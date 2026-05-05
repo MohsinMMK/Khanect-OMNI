@@ -19,6 +19,7 @@ import {
 import {
   fetchHealthTimeline,
   fetchReminders,
+  fetchAllReminders,
   createReminder,
   updateReminder,
   deleteReminder,
@@ -71,6 +72,24 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     return fetchReminders(data.patientId, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
+  });
+
+export const getAllRemindersServerFn = createServerFn({ method: "GET" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "engagement.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchAllReminders({
       tenantId: ctx.tenantId,
       userId: ctx.userId,
       role: ctx.role,
@@ -183,6 +202,13 @@ export const appointmentRemindersQueryOptions = (patientId: string) =>
   queryOptions({
     queryKey: ["engagement", "reminders", patientId],
     queryFn: () => getAppointmentRemindersServerFn({ data: { patientId } }),
+    staleTime: 30 * 1000,
+  });
+
+export const allRemindersQueryOptions = () =>
+  queryOptions({
+    queryKey: ["engagement", "reminders", "all"],
+    queryFn: () => getAllRemindersServerFn(),
     staleTime: 30 * 1000,
   });
 

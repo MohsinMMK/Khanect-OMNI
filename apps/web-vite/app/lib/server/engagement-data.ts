@@ -184,6 +184,18 @@ export async function deleteReminder(
   );
 }
 
+export async function fetchAllReminders(
+  ctx: { tenantId: string; userId: string; role: string }
+): Promise<ReminderListResponse> {
+  return encoreFetch(
+    "/engagement/reminders",
+    { method: "GET" },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role
+  );
+}
+
 export async function fetchHealthEducation(
   input: { language?: string; category?: string },
   ctx: { tenantId: string; userId: string; role: string }

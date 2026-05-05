@@ -20,11 +20,13 @@ import {
 } from "./middleware";
 import {
   fetchPatientConsents,
+  fetchAllConsents,
   fetchAuditLogs,
   fetchComplianceReports,
   createComplianceReport,
   fetchAnonymizationJobs,
   createAnonymizationJob,
+  updateAnonymizationJob,
   updateConsent,
 } from "../server/compliance-data";
 
@@ -50,6 +52,24 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     return fetchPatientConsents(data.patientId, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
+  });
+
+export const getAllConsentsServerFn = createServerFn({ method: "GET" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "compliance.read",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .handler(async ({ context }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    return fetchAllConsents({
       tenantId: ctx.tenantId,
       userId: ctx.userId,
       role: ctx.role,
@@ -191,6 +211,31 @@ export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
     return { id: job.id };
   });
 
+export const updateAnonymizationJobServerFn = createServerFn({ method: "POST" })
+  .middleware([
+    jwtInterceptorMiddleware,
+    tenantFunctionMiddleware,
+    createAuthorizationMiddleware({
+      action: "compliance.write",
+      getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
+    }),
+  ])
+  .inputValidator((input: unknown) => {
+    const obj = input as Record<string, unknown>;
+    if (!obj.id) throw new Error("id is required");
+    if (!obj.status) throw new Error("status is required");
+    return obj as { id: string; status: string };
+  })
+  .handler(async ({ context, data }): Promise<any> => {
+    const ctx = context as TenantFunctionContext;
+    await updateAnonymizationJob(data.id, { status: data.status }, {
+      tenantId: ctx.tenantId,
+      userId: ctx.userId,
+      role: ctx.role,
+    });
+    return { success: true };
+  });
+
 // ============================================================================
 // Query Options
 // ============================================================================
@@ -199,6 +244,13 @@ export const patientConsentsQueryOptions = (patientId: string) =>
   queryOptions({
     queryKey: ["compliance", "consents", patientId],
     queryFn: () => getPatientConsentsServerFn({ data: { patientId } }),
+    staleTime: 30 * 1000,
+  });
+
+export const allConsentsQueryOptions = () =>
+  queryOptions({
+    queryKey: ["compliance", "consents", "all"],
+    queryFn: () => getAllConsentsServerFn(),
     staleTime: 30 * 1000,
   });
 

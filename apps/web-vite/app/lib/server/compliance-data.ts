@@ -376,6 +376,18 @@ export async function fetchPatientConsents(
   );
 }
 
+export async function fetchAllConsents(
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<PatientConsentListResponse> {
+  return encoreFetch(
+    "/compliance/consents",
+    { method: "GET" },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
 export async function fetchAuditLogs(
   input: {
     startDate?: string;
@@ -444,6 +456,20 @@ export async function createAnonymizationJob(
   return encoreFetch(
     "/compliance/anonymization",
     { method: "POST", body: JSON.stringify(data) },
+    ctx.tenantId,
+    ctx.userId,
+    ctx.role,
+  );
+}
+
+export async function updateAnonymizationJob(
+  id: string,
+  data: { status: string },
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<AnonymizationJob> {
+  return encoreFetch(
+    `/compliance/anonymization/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: JSON.stringify(data) },
     ctx.tenantId,
     ctx.userId,
     ctx.role,

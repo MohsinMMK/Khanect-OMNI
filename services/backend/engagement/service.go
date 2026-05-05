@@ -348,6 +348,54 @@ func (s *Service) getReminderByID(ctx context.Context, id uuid.UUID) (*Reminder,
 	return &r, nil
 }
 
+// ListAllRemindersResponse is the response for ListAllReminders.
+type ListAllRemindersResponse struct {
+	Reminders []Reminder `json:"reminders"`
+}
+
+// ListAllReminders returns all reminders for a tenant (admin view).
+//
+//encore:api method=GET path=/engagement/reminders
+func (s *Service) ListAllReminders(ctx context.Context) (*ListAllRemindersResponse, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := s.db.Query(ctx, `
+		SELECT id, tenant_id, patient_id, appointment_id, reminder_type, status, scheduled_at, sent_at, content, created_at
+		FROM appointment_reminders
+		WHERE tenant_id = $1
+		ORDER BY scheduled_at DESC
+		LIMIT 200
+	`, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("query reminders: %w", err)
+	}
+	defer rows.Close()
+
+	var reminders []Reminder
+	for rows.Next() {
+		var r Reminder
+		var aptID sql.NullString
+		var sentAt sql.NullTime
+		err := rows.Scan(&r.ID, &r.TenantID, &r.PatientID, &aptID, &r.Type, &r.Status, &r.ScheduledAt, &sentAt, &r.Content, &r.CreatedAt)
+		if err != nil {
+			return nil, fmt.Errorf("scan reminder: %w", err)
+		}
+		if aptID.Valid {
+			id, _ := uuid.Parse(aptID.String)
+			r.AppointmentID = &id
+		}
+		if sentAt.Valid {
+			r.SentAt = &sentAt.Time
+		}
+		reminders = append(reminders, r)
+	}
+
+	return &ListAllRemindersResponse{Reminders: reminders}, nil
+}
+
 // DeleteReminder deletes a reminder.
 //
 //encore:api method=DELETE path=/engagement/reminders/:id

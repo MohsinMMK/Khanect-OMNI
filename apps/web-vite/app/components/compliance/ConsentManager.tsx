@@ -3,6 +3,7 @@
  */
 
 import { useMemo, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -28,8 +29,12 @@ import {
   MagnifyingGlass,
   Faders,
   X,
+  Spinner,
 } from "@/components/icons/phosphor";
-import { Alert, AlertTitle, AlertDescription } from "@khanect/ui";
+import {
+  allConsentsQueryOptions,
+  updateConsentServerFn,
+} from "@/lib/server-fns/compliance-extended";
 
 interface ConsentRecord {
   id: string;
@@ -40,72 +45,13 @@ interface ConsentRecord {
   expiryDate: string | null;
 }
 
-const MOCK_CONSENTS: ConsentRecord[] = [
-  {
-    id: "c-001",
-    patientName: "Rajesh Kumar",
-    consentType: "Treatment Consent",
-    status: "active",
-    dateGiven: "2025-03-15",
-    expiryDate: "2026-03-15",
-  },
-  {
-    id: "c-002",
-    patientName: "Priya Sharma",
-    consentType: "Data Sharing",
-    status: "active",
-    dateGiven: "2025-01-20",
-    expiryDate: "2027-01-20",
-  },
-  {
-    id: "c-003",
-    patientName: "Amit Patel",
-    consentType: "Research Participation",
-    status: "expired",
-    dateGiven: "2023-06-10",
-    expiryDate: "2024-06-10",
-  },
-  {
-    id: "c-004",
-    patientName: "Sunita Devi",
-    consentType: "Treatment Consent",
-    status: "withdrawn",
-    dateGiven: "2024-09-05",
-    expiryDate: null,
-  },
-  {
-    id: "c-005",
-    patientName: "Vikram Singh",
-    consentType: "Telemedicine",
-    status: "active",
-    dateGiven: "2025-04-01",
-    expiryDate: "2026-04-01",
-  },
-  {
-    id: "c-006",
-    patientName: "Ananya Reddy",
-    consentType: "Data Sharing",
-    status: "active",
-    dateGiven: "2025-02-14",
-    expiryDate: "2028-02-14",
-  },
-  {
-    id: "c-007",
-    patientName: "Mohammed Ali",
-    consentType: "Treatment Consent",
-    status: "expired",
-    dateGiven: "2022-11-30",
-    expiryDate: "2023-11-30",
-  },
-  {
-    id: "c-008",
-    patientName: "Lakshmi Iyer",
-    consentType: "Research Participation",
-    status: "withdrawn",
-    dateGiven: "2024-07-22",
-    expiryDate: null,
-  },
-];
+function mapBackendStatus(status: string): ConsentRecord["status"] {
+  const s = status.toLowerCase();
+  if (s === "granted" || s === "active") return "active";
+  if (s === "expired") return "expired";
+  if (s === "revoked" || s === "withdrawn") return "withdrawn";
+  return "active";
+}
 
 const CONSENT_TYPES = [
   "All",
@@ -131,12 +77,36 @@ function StatusBadge({ status }: { status: ConsentRecord["status"] }) {
 }
 
 export function ConsentManager() {
+  const queryClient = useQueryClient();
+  const { data, isLoading, error } = useQuery(allConsentsQueryOptions());
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("All");
 
+  const updateConsent = useMutation({
+    mutationFn: (vars: { id: string; status: string }) =>
+      updateConsentServerFn({ data: { id: vars.id, input: { status: vars.status } } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["compliance", "consents"] });
+    },
+  });
+
+  const consents: ConsentRecord[] = useMemo(() => {
+    return (
+      data?.consents?.map((c: any) => ({
+        id: c.id,
+        patientName: c.patient_id?.slice(0, 8) + "…" || "Unknown",
+        consentType: c.purpose || "General",
+        status: mapBackendStatus(c.status),
+        dateGiven: c.granted_at,
+        expiryDate: null,
+      })) ?? []
+    );
+  }, [data]);
+
   const filtered = useMemo(() => {
-    return MOCK_CONSENTS.filter((c) => {
+    return consents.filter((c) => {
       const matchesSearch = c.patientName
         .toLowerCase()
         .includes(search.trim().toLowerCase());
@@ -145,7 +115,7 @@ export function ConsentManager() {
       const matchesType = typeFilter === "All" || c.consentType === typeFilter;
       return matchesSearch && matchesStatus && matchesType;
     });
-  }, [search, statusFilter, typeFilter]);
+  }, [consents, search, statusFilter, typeFilter]);
 
   const hasFilters =
     search.trim() !== "" || statusFilter !== "all" || typeFilter !== "All";
@@ -156,16 +126,27 @@ export function ConsentManager() {
     setTypeFilter("All");
   };
 
-  return (
-    <>
-      <Alert className="mb-4 border-warning/20 bg-warning/10 text-warning">
-        <AlertTitle>Backend pending</AlertTitle>
-        <AlertDescription className="text-warning/80">
-          Consent management is not yet connected to the backend. Changes will not persist.
-        </AlertDescription>
-      </Alert>
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-10">
+        <Spinner className="size-6 animate-spin text-primary" />
+        <span className="ml-2 text-sm text-muted-foreground">Loading consents…</span>
+      </div>
+    );
+  }
 
+  if (error) {
+    return (
       <Card>
+        <CardContent className="py-10 text-center text-sm text-destructive">
+          Failed to load consents: {error.message}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -175,7 +156,7 @@ export function ConsentManager() {
             </CardTitle>
           </div>
           <span className="text-xs text-muted-foreground">
-            {filtered.length} of {MOCK_CONSENTS.length} records
+            {filtered.length} of {consents.length} records
           </span>
         </div>
       </CardHeader>
@@ -258,7 +239,7 @@ export function ConsentManager() {
                     <TableHead className="text-xs">Consent Type</TableHead>
                     <TableHead className="text-xs">Status</TableHead>
                     <TableHead className="text-xs">Date Given</TableHead>
-                    <TableHead className="text-xs">Expiry Date</TableHead>
+                    <TableHead className="text-xs">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -276,10 +257,20 @@ export function ConsentManager() {
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(c.dateGiven).toLocaleDateString("en-IN")}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {c.expiryDate
-                          ? new Date(c.expiryDate).toLocaleDateString("en-IN")
-                          : "—"}
+                      <TableCell>
+                        {c.status === "active" && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs"
+                            onClick={() =>
+                              updateConsent.mutate({ id: c.id, status: "revoked" })
+                            }
+                            disabled={updateConsent.isPending}
+                          >
+                            Revoke
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -290,6 +281,5 @@ export function ConsentManager() {
         </div>
       </CardContent>
     </Card>
-    </>
   );
 }

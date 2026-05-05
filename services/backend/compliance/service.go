@@ -140,6 +140,57 @@ func (s *Service) GetPatientConsents(ctx context.Context, patientID string) (*Ge
 	return &GetPatientConsentsResponse{Consents: consents}, nil
 }
 
+// ListAllConsentsResponse is the response for ListAllConsents.
+type ListAllConsentsResponse struct {
+	Consents []PatientConsent `json:"consents"`
+}
+
+// ListAllConsents returns all consents for a tenant (admin view).
+//
+//encore:api method=GET path=/compliance/consents
+func (s *Service) ListAllConsents(ctx context.Context) (*ListAllConsentsResponse, error) {
+	tenantID, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := s.db.Query(ctx, `
+		SELECT id, patient_id, purpose, status, created_at, version
+		FROM abdm_consent_artifacts
+		WHERE tenant_id = $1
+		ORDER BY created_at DESC
+		LIMIT 200
+	`, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("query consents: %w", err)
+	}
+	defer rows.Close()
+
+	var consents []PatientConsent
+	for rows.Next() {
+		var c PatientConsent
+		var status sql.NullString
+		var version sql.NullString
+		err := rows.Scan(&c.ID, &c.PatientID, &c.Purpose, &status, &c.GrantedAt, &version)
+		if err != nil {
+			return nil, fmt.Errorf("scan consent: %w", err)
+		}
+		if status.Valid {
+			c.Status = status.String
+		} else {
+			c.Status = "pending"
+		}
+		if version.Valid {
+			c.Version = version.String
+		} else {
+			c.Version = "1.0"
+		}
+		consents = append(consents, c)
+	}
+
+	return &ListAllConsentsResponse{Consents: consents}, nil
+}
+
 // GetAuditLogsRequest is the request for GetAuditLogs.
 type GetAuditLogsRequest struct {
 	StartDate  string `json:"start_date,omitempty"`
@@ -403,6 +454,71 @@ func (s *Service) CreateAnonymizationJob(ctx context.Context, req *CreateAnonymi
 	}
 
 	return j, nil
+}
+
+// UpdateAnonymizationJobRequest is the request for UpdateAnonymizationJob.
+type UpdateAnonymizationJobRequest struct {
+	Status string `json:"status"`
+}
+
+// UpdateAnonymizationJob updates an anonymization job status.
+//
+//encore:api method=PATCH path=/compliance/anonymization/:id
+func (s *Service) UpdateAnonymizationJob(ctx context.Context, id string, req *UpdateAnonymizationJobRequest) (*AnonymizationJob, error) {
+	_, err := requireTenant(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	jid, err := uuid.Parse(id)
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid id"}
+	}
+
+	_, err = s.db.Exec(ctx, `
+		UPDATE anonymization_jobs
+		SET status = $1, updated_at = NOW()
+		WHERE id = $2
+	`, req.Status, jid)
+	if err != nil {
+		return nil, fmt.Errorf("update job: %w", err)
+	}
+
+	return s.getAnonymizationJobByID(ctx, jid)
+}
+
+func (s *Service) getAnonymizationJobByID(ctx context.Context, id uuid.UUID) (*AnonymizationJob, error) {
+	var j AnonymizationJob
+	var patientIDs []uuid.UUID
+	var rc sql.NullInt32
+	var dl sql.NullString
+	var errMsg sql.NullString
+	var completedAt sql.NullTime
+	err := s.db.QueryRow(ctx, `
+		SELECT id, tenant_id, patient_ids, purpose, status, record_count, download_url, error_message, created_at, completed_at
+		FROM anonymization_jobs
+		WHERE id = $1
+	`, id).Scan(&j.ID, &j.TenantID, &patientIDs, &j.Purpose, &j.Status, &rc, &dl, &errMsg, &j.CreatedAt, &completedAt)
+	if err != nil {
+		return nil, fmt.Errorf("get job: %w", err)
+	}
+	for _, pid := range patientIDs {
+		j.PatientIDs = append(j.PatientIDs, pid.String())
+	}
+	if rc.Valid {
+		v := int(rc.Int32)
+		j.RecordCount = &v
+	}
+	if dl.Valid {
+		j.DownloadURL = &dl.String
+	}
+	if errMsg.Valid {
+		j.ErrorMessage = &errMsg.String
+	}
+	if completedAt.Valid {
+		j.CompletedAt = &completedAt.Time
+	}
+	return &j, nil
 }
 
 // UpdateConsentRequest is the request for UpdateConsent.
