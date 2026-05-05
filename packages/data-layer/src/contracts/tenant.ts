@@ -43,7 +43,7 @@ export type TenantSessionInput = v.InferInput<typeof TenantSessionInputSchema>
 
 export const UpdateProfileInputSchema = v.object({
   fullName: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(200, 'Name too long')),
-  avatarUrl: v.pipe(v.string(), v.maxLength(2048, 'Avatar URL too long')),
+  avatarUrl: v.optional(v.pipe(v.string(), v.maxLength(2048, 'Avatar URL too long'))),
 })
 
 export type UpdateProfileInput = v.InferOutput<typeof UpdateProfileInputSchema>

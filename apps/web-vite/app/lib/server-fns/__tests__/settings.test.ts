@@ -21,7 +21,6 @@ function readServerDataSource(filename: string) {
 describe("settings server function input validators", () => {
   describe("updateProfileServerFn / UpdateProfileInputSchema", () => {
     it("accepts valid profile input", () => {
-      console.log("DEBUG SCHEMA:", UpdateProfileInputSchema);
       const input = { fullName: "Dr. Asha Rao" };
       expect(() => v.parse(UpdateProfileInputSchema, input)).not.toThrow();
     });

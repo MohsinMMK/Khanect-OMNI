@@ -27,6 +27,7 @@ import {
   ChatCircle as ChatCircleIcon,
   Check as CheckIcon,
   CheckCircle as CheckCircleIcon,
+  Circle as CircleIcon,
   CircleNotch as CircleNotchIcon,
   ClipboardText as ClipboardTextIcon,
   Clock as ClockIcon,
@@ -165,6 +166,7 @@ export const ChartBar = createIcon(ChartBarIcon);
 export const ChatCircle = createIcon(ChatCircleIcon);
 export const Check = createIcon(CheckIcon);
 export const CheckCircle = createIcon(CheckCircleIcon);
+export const Circle = createIcon(CircleIcon);
 export const CircleNotch = createIcon(CircleNotchIcon);
 export const ClipboardText = createIcon(ClipboardTextIcon);
 export const Clock = createIcon(ClockIcon);
