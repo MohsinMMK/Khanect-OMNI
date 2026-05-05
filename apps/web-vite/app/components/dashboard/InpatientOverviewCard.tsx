@@ -411,7 +411,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-card px-3 text-xs font-medium text-foreground">
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-card px-3 text-xs font-medium text-foreground">
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>
               <SelectContent>
@@ -422,7 +422,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
               </SelectContent>
             </Select>
             <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-card px-3 text-xs font-medium text-foreground">
+              <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-card px-3 text-xs font-medium text-foreground">
                 <SelectValue placeholder="Source" />
               </SelectTrigger>
               <SelectContent>

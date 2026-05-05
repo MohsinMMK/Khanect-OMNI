@@ -54,7 +54,7 @@ export function DashboardGridItem({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-7 rounded-full bg-card/80 text-muted-foreground hover:bg-card hover:text-foreground"
+                className="size-7 rounded-md bg-card/80 text-muted-foreground hover:bg-card hover:text-foreground"
                 aria-label={`${title} options`}
               >
                 <DotsThree className="size-4" aria-hidden="true" />
