@@ -29,8 +29,8 @@ export function KpiMetricCard({
   const TrendIcon = trendTone === "negative" ? TrendDown : TrendUp;
 
   return (
-    <Card className="h-full gap-0 border border-border bg-secondary p-2 text-card-foreground shadow-none">
-      <CardContent className="flex h-full flex-col gap-2 p-0">
+    <Card className="h-full gap-0 border border-border bg-secondary p-3 text-card-foreground shadow-none">
+      <CardContent className="flex h-full flex-col gap-3 p-0">
         <div className="flex items-start justify-between gap-3 px-3 pb-1 pt-1">
           <h3 className="text-sm font-medium text-foreground">{title}</h3>
           <DotsThree className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

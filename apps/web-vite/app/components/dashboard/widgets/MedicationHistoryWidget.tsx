@@ -89,7 +89,7 @@ const statusConfig: Record<
 };
 
 const cardClassName =
-  "h-full gap-0 overflow-hidden border border-border bg-secondary p-2 text-card-foreground shadow-none";
+  "h-full gap-0 overflow-hidden border border-border bg-secondary p-3 text-card-foreground shadow-none";
 
 export function MedicationHistoryWidget() {
   return (

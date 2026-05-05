@@ -110,7 +110,7 @@ export function InventoryAlertWidget() {
   const sortedAlerts = [...mockAlerts].sort(sortBySeverity);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-2 text-card-foreground shadow-none">
+    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-3 text-card-foreground shadow-none">
       <CardHeader className="flex flex-row items-center justify-between px-3 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Inventory Alerts</CardTitle>
         <Package className="size-4 text-muted-foreground" />

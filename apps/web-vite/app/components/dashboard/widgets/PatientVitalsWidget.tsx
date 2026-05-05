@@ -154,7 +154,7 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
   );
 }
 
-const cardClassName = "h-full gap-0 border border-border bg-secondary p-2 text-card-foreground shadow-none";
+const cardClassName = "h-full gap-0 border border-border bg-secondary p-3 text-card-foreground shadow-none";
 
 export function PatientVitalsWidget() {
   const [selectedIndex, setSelectedIndex] = useState(0);
