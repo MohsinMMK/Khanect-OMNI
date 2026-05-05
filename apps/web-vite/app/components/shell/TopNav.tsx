@@ -1,7 +1,15 @@
 "use client";
 
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useSidebar } from "@khanect/ui/components/sidebar";
 import { Button } from "@khanect/ui/components/button";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@khanect/ui/components/breadcrumb";
 import {
   Tooltip,
   TooltipContent,
@@ -9,12 +17,14 @@ import {
 } from "@khanect/ui/components/tooltip";
 import { cn } from "@khanect/ui/lib/utils";
 import {
+  House,
   List,
   Robot,
   Calendar as CalendarIcon,
 } from "@/components/icons/phosphor";
 import { NotificationCenter } from "@/components/notifications";
 import { useRightSidebarDrawer } from "./RightSidebarDrawer";
+import { getPageLabel, PERSONA_CONFIG, PERSONA_ROOTS } from "./route-labels";
 
 interface TopNavProps {
   showRightDrawer?: boolean;
@@ -23,6 +33,13 @@ interface TopNavProps {
 export function TopNav({ showRightDrawer = false }: TopNavProps) {
   const { toggleSidebar } = useSidebar();
   const { toggleCalendar, toggleAssistant, state } = useRightSidebarDrawer();
+  const routerState = useRouterState();
+  const currentRoute = routerState.matches[routerState.matches.length - 1];
+  const routeId = currentRoute?.routeId || "";
+  const pageLabel = getPageLabel(routeId);
+  const persona = getPersonaFromRoute(routeId);
+  const personaLabel = persona ? PERSONA_CONFIG[persona]?.label : "Khanect";
+  const personaPath = persona ? PERSONA_ROOTS[persona] : "/";
 
   const isCalendarActive = state.isOpen && state.panel === "calendar";
   const isAssistantActive = state.isOpen && state.panel === "assistant";
@@ -35,8 +52,8 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
         "border-b bg-background/80 px-4 backdrop-blur-sm",
       )}
     >
-      {/* Left: hamburger (mobile) + brand */}
-      <div className="flex items-center gap-3">
+      {/* Left: hamburger + shadcn breadcrumb */}
+      <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -46,7 +63,37 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
         >
           <List data-icon="inline-start" className="size-5" />
         </Button>
-        <span className="text-sm font-semibold">Khanect</span>
+
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="flex-nowrap text-sm text-muted-foreground">
+            <BreadcrumbItem>
+              <Link
+                to="/"
+                search={{} as any}
+                className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-secondary text-foreground transition-colors hover:bg-muted"
+                aria-label="Home"
+              >
+                <House className="size-4" aria-hidden="true" />
+              </Link>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="hidden sm:inline-flex">
+              <Link
+                to={personaPath as any}
+                search={{} as any}
+                className="font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {personaLabel}
+              </Link>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator className="hidden sm:inline-flex" />
+            <BreadcrumbItem className="min-w-0">
+              <BreadcrumbPage className="truncate font-semibold text-foreground">
+                {pageLabel}
+              </BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </div>
 
       {/* Right: action icons */}
@@ -95,4 +142,12 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
       )}
     </nav>
   );
+}
+
+function getPersonaFromRoute(routeId: string): keyof typeof PERSONA_CONFIG | null {
+  if (routeId.includes("/_admin/")) return "admin";
+  if (routeId.includes("/_provider/")) return "provider";
+  if (routeId.includes("/_facilities/")) return "facilities";
+  if (routeId.includes("/_fulfillment/")) return "fulfillment";
+  return null;
 }
