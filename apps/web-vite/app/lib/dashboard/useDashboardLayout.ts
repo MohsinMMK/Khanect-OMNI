@@ -4,18 +4,29 @@ import type { DashboardLayoutValue, DataLayerRuntime } from "@khanect/data-layer
 import { dashboardLayoutKeys } from "@khanect/data-layer";
 
 export const DEFAULT_LAYOUT: DashboardLayoutValue = {
-  version: 2,
+  version: 3,
   layouts: {
     lg: [
+      // Row 1: four 1×1 stat cards across all columns
       { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
       { i: "staff-count", x: 1, y: 0, w: 1, h: 1 },
       { i: "appointments-today", x: 2, y: 0, w: 1, h: 1 },
       { i: "bed-availability", x: 3, y: 0, w: 1, h: 1 },
-      { i: "inpatient-overview", x: 0, y: 1, w: 2, h: 1 },
-      { i: "department-occupancy", x: 2, y: 1, w: 1, h: 2 },
-      { i: "average-wait-time", x: 3, y: 1, w: 1, h: 1 },
-      { i: "department-revenue", x: 3, y: 2, w: 1, h: 1 },
-      { i: "alerts-feed", x: 0, y: 2, w: 1, h: 2 },
+
+      // Col 1 (x=0): department occupancy spans rows 2-5
+      { i: "department-occupancy", x: 0, y: 1, w: 1, h: 4 },
+
+      // Cols 2-3 (x=1..2): inpatient overview spans rows 2-3
+      { i: "inpatient-overview", x: 1, y: 1, w: 2, h: 2 },
+
+      // Col 4 (x=3): active alerts spans rows 2-3
+      { i: "alerts-feed", x: 3, y: 1, w: 1, h: 2 },
+
+      // Cols 2-3 (x=1..2): average wait time spans rows 4-5
+      { i: "average-wait-time", x: 1, y: 3, w: 2, h: 2 },
+
+      // Col 4 (x=3): department revenue at row 5
+      { i: "department-revenue", x: 3, y: 4, w: 1, h: 1 },
     ],
     md: [
       { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
