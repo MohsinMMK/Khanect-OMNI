@@ -21,6 +21,77 @@
 
 ---
 
+## Pi — Coding Agent Harness
+
+This project is developed inside **[Pi](https://pi.dev)** (`@mariozechner/pi-coding-agent`), a minimal terminal coding harness. Pi provides the tool layer (`read`, `bash`, `edit`, `write`, `web_search`, `code_search`, etc.) and skill system that agents use to interact with this codebase.
+
+### Running Pi
+```bash
+# Global install
+npm install -g @mariozechner/pi-coding-agent
+
+# Start in this repo
+pi
+```
+
+Pi auto-loads `AGENTS.md` at conversation start. Use `/skill:name` to load skills on demand.
+
+### Project Pi Configuration (`.pi/`)
+
+| Path | Purpose |
+|------|---------|
+| `.pi/gsd/` | GSD workflow agents, hooks, prompts, and workflows |
+| `.pi/gsd/agents/` | GSD sub-agent definitions (planner, executor, verifier, etc.) |
+| `.pi/gsd/hooks/` | Context monitor, workflow guard, statusline hooks |
+| `.pi/gsd/prompts/` | GSD command prompt templates |
+| `.pi/gsd/workflows/` | Workflow definitions (cleanup, convergence, etc.) |
+| `.pi/batch-history.json` | Taskplane batch execution history |
+| `.pi/diagnostics/` | Session diagnostics and event logs |
+
+### Pi Skills Used in This Project
+
+Pi loads skills from `.agents/skills/` (project) and `~/.agents/skills/` (global). Key skills:
+
+| Skill | Use When |
+|-------|----------|
+| `gsd-next`, `gsd-plan-phase`, `gsd-execute-phase` | GSD workflow steps |
+| `shadcn` | Adding, fixing, or styling shadcn/ui components |
+| `coss-ui-ux` | Frontend UI/UX implementation and restyling |
+| `saas-ui-master` | Design system, color palettes, theming decisions |
+| `livekit-agents` | Building voice AI agents |
+| `test-driven-development` | Writing tests before implementation |
+| `systematic-debugging` | Debugging test failures or unexpected behavior |
+| `using-superpowers` | Discovering and loading skills dynamically |
+| `verification-before-completion` | Pre-commit verification checks |
+| `simplify` | Code review and optimization passes |
+
+> **Tip:** Use `/skill:using-superpowers` or type `find-skills` to discover available skills dynamically.
+
+### Pi Tools Available
+
+Pi exposes these tools to agents working on this codebase:
+
+| Tool | Purpose |
+|------|---------|
+| `read` | Read file contents (text + images) |
+| `bash` | Execute shell commands (ls, grep, find, test, build, etc.) |
+| `edit` | Precise string replacement in files |
+| `write` | Create or overwrite files |
+| `web_search` | Web research via Perplexity/Exa/Gemini |
+| `code_search` | Code examples and API docs from GitHub, Stack Overflow |
+| `fetch_content` | Extract readable content from URLs, YouTube, GitHub repos |
+| `Agent` / `dispatch_agent` | Spawn subagents for parallel or isolated work |
+| `ralph_start` / `ralph_done` | Iterative development loops with checkpoints |
+
+### Pi Sessions & Context
+
+- **Session branching:** Use `/branch` to fork a conversation thread
+- **Compaction:** Use `/compact` to summarize context when approaching token limits
+- **Context files:** Pi loads `AGENTS.md` automatically; additional context can be loaded via `/include <path>`
+- **MCP integration:** Profile-based MCP gateway via `.mcp.json` (see MCP Server Configuration section)
+
+---
+
 ## Architecture
 
 ```text
