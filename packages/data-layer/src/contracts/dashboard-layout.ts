@@ -16,7 +16,7 @@ export const DashboardLayoutsSchema = v.object({
 })
 
 export const DashboardLayoutValueSchema = v.object({
-  version: v.literal(1),
+  version: v.number(),
   layouts: DashboardLayoutsSchema,
   visibleWidgets: v.array(v.string()),
 })

@@ -4,7 +4,7 @@ import type { DashboardLayoutValue, DataLayerRuntime } from "@khanect/data-layer
 import { dashboardLayoutKeys } from "@khanect/data-layer";
 
 export const DEFAULT_LAYOUT: DashboardLayoutValue = {
-  version: 1,
+  version: 2,
   layouts: {
     lg: [
       { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
@@ -66,6 +66,10 @@ export function useDashboardLayout({
     queryKey: dashboardLayoutKeys.detail(userId),
     queryFn: async () => {
       const result = await runtime.dashboardLayout.get();
+      // Reset to default if layout version changed (e.g., column count update)
+      if (result && result.version !== DEFAULT_LAYOUT.version) {
+        return DEFAULT_LAYOUT;
+      }
       return result ?? DEFAULT_LAYOUT;
     },
     enabled: typeof window !== "undefined" && Boolean(userId),
