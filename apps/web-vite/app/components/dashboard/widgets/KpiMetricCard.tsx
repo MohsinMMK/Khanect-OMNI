@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@khanect/ui";
-import { DotsThree, TrendDown, TrendUp } from "@/components/icons/phosphor";
+import { TrendDown, TrendUp } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
 
 type TrendTone = "positive" | "negative" | "neutral";
@@ -33,7 +33,6 @@ export function KpiMetricCard({
       <CardContent className="flex h-full flex-col gap-1.5 p-0">
         <div className="flex items-start justify-between gap-3 px-3 pb-1 pt-1">
           <h3 className="text-sm font-medium text-foreground">{title}</h3>
-          <DotsThree className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </div>
 
         <div className="flex flex-1 items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-4">

@@ -1,5 +1,12 @@
-import { CornersOut, X } from "@/components/icons/phosphor";
-import { Button, cn } from "@khanect/ui";
+import { CornersOut, DotsThree, X } from "@/components/icons/phosphor";
+import {
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@khanect/ui";
 import { WidgetDragHandle } from "./WidgetDragHandle";
 
 interface DashboardGridItemProps {
@@ -39,6 +46,29 @@ export function DashboardGridItem({
         isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
       )}
     >
+      {!isEditing && (
+        <div className="absolute right-2 top-2 z-20">
+          <DropdownMenu>
+            <DropdownMenuTrigger>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 rounded-full bg-card/80 text-muted-foreground hover:bg-card hover:text-foreground"
+                aria-label={`${title} options`}
+              >
+                <DotsThree className="size-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-36">
+              <DropdownMenuItem onClick={() => window.location.reload()}>
+                Refresh data
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
+
       {isEditing && (
         <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-2 py-1 shadow-none">
           <div className="flex min-w-0 items-center gap-2">
