@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CaretDown, CaretUp } from "@/components/icons/phosphor";
+
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import {
@@ -434,9 +434,9 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="flex h-full min-h-0 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+        <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
           <div className="min-h-0 flex-1">
-            <ResponsiveContainer width="100%" height="100%" minWidth={240} minHeight={0}>
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={sortedData}
                 margin={{ top: 12, right: 8, left: 8, bottom: -4 }}
@@ -501,16 +501,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 shrink-0 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <div className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary">
-              <CaretUp className="size-3.5" weight="fill" />
-              Peak occupancy is holding above the monthly baseline.
-            </div>
-            <div className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
-              <CaretDown className="size-3.5" weight="fill" />
-              Updated for {source === "all" ? "all" : source} admissions only.
-            </div>
-          </div>
+
         </CardContent>
       </Card>
 
