@@ -18,9 +18,14 @@ import {
 } from "@khanect/ui";
 import { useAppForm } from "../forms/form-hook";
 import { FieldGroup } from "../forms/field";
-import { UpdateProfileInputSchema } from "@khanect/data-layer";
+import * as v from "valibot";
 import { updateProfileServerFn, uploadAvatarServerFn } from "../../lib/server-fns/settings";
 import { toast } from "sonner";
+
+const AccountSettingsFormSchema = v.object({
+  fullName: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(200, 'Name too long')),
+  avatarUrl: v.pipe(v.string(), v.maxLength(2048)),
+});
 
 function getInitials(name: string): string {
   if (!name) return "??";
@@ -84,7 +89,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       avatarUrl: profile.avatarUrl ?? "",
     },
     validators: {
-      onChange: UpdateProfileInputSchema,
+      onChange: AccountSettingsFormSchema,
     },
     onSubmit: async ({ value }) => {
       await updateMutation.mutateAsync({
