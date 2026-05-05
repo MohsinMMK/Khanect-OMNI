@@ -66,19 +66,6 @@ function SettingsPage() {
     enabled: typeof window !== "undefined",
   });
 
-  if (isLoading || !profile) {
-    return (
-      <div className="flex gap-6 p-4">
-        <aside className="w-64 shrink-0">
-          <div className="h-96 rounded-lg bg-muted animate-pulse" />
-        </aside>
-        <main className="flex-1 max-w-2xl">
-          <div className="h-96 rounded-lg bg-muted animate-pulse" />
-        </main>
-      </div>
-    );
-  }
-
   return (
     <div className="flex gap-6 p-4">
       {/* Left sidebar - settings navigation */}
@@ -116,7 +103,15 @@ function SettingsPage() {
 
       {/* Right content */}
       <main className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
-        {activeTab === "account" && <AccountSettings profile={profile} />}
+        {activeTab === "account" && (isLoading ? (
+          <div className="h-96 rounded-lg bg-muted animate-pulse" />
+        ) : !profile ? (
+          <div className="flex h-96 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+            Unable to load profile
+          </div>
+        ) : (
+          <AccountSettings profile={profile} />
+        ))}
         {activeTab === "appearance" && <AppearanceSettings />}
         {activeTab === "general" && (
           <GeneralSettings />
