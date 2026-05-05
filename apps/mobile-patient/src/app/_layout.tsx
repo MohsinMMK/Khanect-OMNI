@@ -209,7 +209,7 @@ export default function RootLayout() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
+      <View className="flex-1 items-center justify-center bg-background dark:bg-background-dark">
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
@@ -249,6 +249,11 @@ export default function RootLayout() {
             {/* Auth screens — default stack push, no gesture back */}
             <Stack.Screen name="login" options={{ gestureEnabled: false }} />
             <Stack.Screen name="signup" options={{ gestureEnabled: false }} />
+
+            {/* Booking flow screens */}
+            <Stack.Screen name="find-care" />
+            <Stack.Screen name="find-doctor" />
+            <Stack.Screen name="doctor-profile" />
 
             {/* Detail/utility screens — default stack push (slide from right) */}
             <Stack.Screen name="billing" />

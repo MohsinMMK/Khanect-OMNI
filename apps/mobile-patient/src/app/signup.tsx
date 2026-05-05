@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Envelope, Lock, User } from 'phosphor-react-native';
 import { buildSignupMetadata, getInitialSelectedTenant, type SignupTenant } from '../lib/signup';
 
 export default function SignupScreen() {
@@ -18,7 +19,6 @@ export default function SignupScreen() {
   const [selectedTenant, setSelectedTenant] = useState<SignupTenant | null>(null);
   const [loadingTenants, setLoadingTenants] = useState(true);
 
-  // Fetch available tenants on mount
   useEffect(() => {
     async function loadTenants() {
       try {
@@ -48,7 +48,7 @@ export default function SignupScreen() {
       const { error: authError } = await supabase.auth.signUp({
         email,
         password,
-        options: { 
+        options: {
           data: buildSignupMetadata({
             fullName,
             tenantId: selectedTenant.id,
@@ -62,57 +62,59 @@ export default function SignupScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="px-6">
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="px-screen-padding">
           <View className="flex-1 justify-center py-12">
-            <Text className="text-3xl font-bold text-gray-900 mb-2">Create account</Text>
-            <Text className="text-gray-600 mb-8">Join Khanect for better healthcare</Text>
+            <Text className="text-headline-lg text-text dark:text-dark-text font-inter mb-2">
+              Create account
+            </Text>
+            <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter mb-8">
+              Join Khanect for better healthcare
+            </Text>
+
             {error && (
-              <View className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
-                <Text className="text-red-600 text-sm">{error}</Text>
+              <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6">
+                <Text className="text-error text-body-sm font-inter">{error}</Text>
               </View>
             )}
 
             {/* Healthcare Provider Selection */}
             {loadingTenants ? (
-              <View className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6">
-                <View className="flex-row items-center justify-center">
-                  <ActivityIndicator size="small" color={colors.primary} />
-                  <Text className="text-gray-600 ml-2">Loading healthcare providers...</Text>
-                </View>
+              <View className="bg-surface-muted dark:bg-surface-dark-muted rounded-lg p-4 mb-6 items-center justify-center flex-row gap-2">
+                <ActivityIndicator size="small" color={colors.textMuted} />
+                <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter">Loading healthcare providers...</Text>
               </View>
             ) : tenants.length === 0 ? (
-              <View className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
-                <Text className="text-red-600 text-sm">No healthcare providers available. Please try again later.</Text>
+              <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6">
+                <Text className="text-error text-body-sm font-inter">No healthcare providers available. Please try again later.</Text>
               </View>
             ) : tenants.length === 1 && selectedTenant ? (
-              <View className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-                <Text className="text-xs font-semibold text-blue-600 uppercase tracking-wide mb-1">Healthcare Provider</Text>
-                <Text className="text-gray-900 font-medium">{selectedTenant.name}</Text>
-                <Text className="text-gray-500 text-xs mt-1">
-                  Automatically selected because it is the only available provider.
-                </Text>
+              <View className="bg-surface dark:bg-surface-dark rounded-lg border border-border dark:border-border-dark p-4 mb-6">
+                <Text className="text-label-sm text-text-muted dark:text-dark-text-muted font-inter mb-1">Healthcare Provider</Text>
+                <Text className="text-body-md text-text dark:text-dark-text font-inter">{selectedTenant.name}</Text>
               </View>
             ) : (
-              <View className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-                <Text className="text-xs font-semibold text-blue-600 uppercase tracking-wide mb-1">Healthcare Provider</Text>
-                <Text className="text-gray-900 font-medium mb-3">Select your healthcare provider</Text>
+              <View className="mb-6">
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-3">Select your healthcare provider</Text>
                 <View className="gap-3">
                   {tenants.map((tenant) => {
                     const isSelected = selectedTenant?.id === tenant.id;
                     return (
                       <TouchableOpacity
                         key={tenant.id}
-                        className={`rounded-xl border px-4 py-3 ${
-                          isSelected ? 'border-blue-500 bg-white' : 'border-blue-100 bg-blue-50'
+                        className={`rounded-lg border px-4 py-3 ${
+                          isSelected
+                            ? 'border-primary dark:border-primary-dark bg-primary dark:bg-primary-dark'
+                            : 'border-border dark:border-border-dark bg-surface dark:bg-surface-dark'
                         }`}
                         onPress={() => setSelectedTenant(tenant)}
+                        activeOpacity={0.8}
                       >
-                        <Text className={`font-medium ${isSelected ? 'text-blue-700' : 'text-gray-900'}`}>
+                        <Text className={`font-inter font-semibold text-label-sm ${isSelected ? 'text-primary-foreground dark:text-primary-dark-foreground' : 'text-text dark:text-dark-text'}`}>
                           {tenant.name}
                         </Text>
-                        <Text className="mt-1 text-xs text-gray-500">
+                        <Text className={`mt-1 text-micro font-inter ${isSelected ? 'text-primary-foreground/70' : 'text-text-muted dark:text-dark-text-muted'}`}>
                           {isSelected ? 'Selected provider' : 'Tap to choose this provider'}
                         </Text>
                       </TouchableOpacity>
@@ -122,65 +124,82 @@ export default function SignupScreen() {
               </View>
             )}
 
-            <View className="space-y-4">
+            <View className="gap-4 mb-6">
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Full Name</Text>
-                <TextInput
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
-                  placeholder="Enter your full name"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={fullName}
-                  onChangeText={setFullName}
-                />
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Full Name</Text>
+                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="mr-3"><User size={20} color={colors.iconMuted} /></View>
+                  <TextInput
+                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                    placeholder="Enter your full name"
+                    placeholderTextColor={colors.textSubtle}
+                    value={fullName}
+                    onChangeText={setFullName}
+                  />
+                </View>
               </View>
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Email</Text>
-                <TextInput
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
-                  placeholder="Enter your email"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Email</Text>
+                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="mr-3"><Envelope size={20} color={colors.iconMuted} /></View>
+                  <TextInput
+                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                    placeholder="Enter your email"
+                    placeholderTextColor={colors.textSubtle}
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
               </View>
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Password</Text>
-                <TextInput
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
-                  placeholder="Create a password"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                />
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Password</Text>
+                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
+                  <TextInput
+                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                    placeholder="Create a password"
+                    placeholderTextColor={colors.textSubtle}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                  />
+                </View>
               </View>
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Confirm Password</Text>
-                <TextInput
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
-                  placeholder="Confirm your password"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  secureTextEntry
-                />
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Confirm Password</Text>
+                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
+                  <TextInput
+                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                    placeholder="Confirm your password"
+                    placeholderTextColor={colors.textSubtle}
+                    value={confirmPassword}
+                    onChangeText={setConfirmPassword}
+                    secureTextEntry
+                  />
+                </View>
               </View>
-              <TouchableOpacity
-                className={`py-4 rounded-xl ${isLoading || loadingTenants || !selectedTenant ? 'bg-primary/50' : 'bg-primary'}`}
-                onPress={handleSignup}
-                disabled={isLoading || loadingTenants || !selectedTenant}
-              >
-                <Text className="text-white font-semibold text-center">
-                  {loadingTenants ? 'Loading...' : isLoading ? 'Creating account...' : 'Create Account'}
-                </Text>
-              </TouchableOpacity>
             </View>
+
+            <TouchableOpacity
+              className={`h-button-height rounded-pill items-center justify-center ${isLoading || loadingTenants || !selectedTenant ? 'bg-primary/50' : 'bg-primary dark:bg-primary-dark'}`}
+              onPress={handleSignup}
+              disabled={isLoading || loadingTenants || !selectedTenant}
+              activeOpacity={0.8}
+            >
+              <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md">
+                {loadingTenants ? 'Loading...' : isLoading ? 'Creating account...' : 'Create Account'}
+              </Text>
+            </TouchableOpacity>
+
             <View className="flex-row justify-center mt-8">
-              <Text className="text-gray-600">Already have an account? </Text>
+              <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter">
+                Already have an account?{' '}
+              </Text>
               <TouchableOpacity onPress={() => router.replace('/login')}>
-                <Text className="text-primary font-semibold">Sign In</Text>
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter">Sign In</Text>
               </TouchableOpacity>
             </View>
           </View>

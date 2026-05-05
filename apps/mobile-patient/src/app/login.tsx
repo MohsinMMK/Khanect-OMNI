@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Envelope, Lock } from 'phosphor-react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -25,53 +26,72 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="px-6">
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="px-screen-padding">
           <View className="flex-1 justify-center py-12">
-            <Text className="text-3xl font-bold text-gray-900 mb-2">Welcome back</Text>
-            <Text className="text-gray-600 mb-8">Sign in to your healthcare account</Text>
+            <Text className="text-headline-lg text-text dark:text-dark-text font-inter mb-2">
+              Welcome back
+            </Text>
+            <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter mb-8">
+              Sign in to your healthcare account
+            </Text>
+
             {error && (
-              <View className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
-                <Text className="text-red-600 text-sm">{error}</Text>
+              <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6">
+                <Text className="text-error text-body-sm font-inter">{error}</Text>
               </View>
             )}
-            <View className="space-y-4">
+
+            <View className="gap-4 mb-6">
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Email</Text>
-                <TextInput
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
-                  placeholder="Enter your email"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                />
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Email</Text>
+                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="mr-3"><Envelope size={20} color={colors.iconMuted} /></View>
+                  <TextInput
+                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                    placeholder="Enter your email"
+                    placeholderTextColor={colors.textSubtle}
+                    value={email}
+                    onChangeText={setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                  />
+                </View>
               </View>
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Password</Text>
-                <TextInput
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900"
-                  placeholder="Enter your password"
-                  placeholderTextColor={colors.mutedForeground}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry
-                />
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2">Password</Text>
+                <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
+                  <TextInput
+                    className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
+                    placeholder="Enter your password"
+                    placeholderTextColor={colors.textSubtle}
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                  />
+                </View>
               </View>
-              <TouchableOpacity
-                className={`py-4 rounded-xl ${isLoading ? 'bg-primary/50' : 'bg-primary'}`}
-                onPress={handleLogin}
-                disabled={isLoading}
-              >
-                <Text className="text-white font-semibold text-center">{isLoading ? 'Signing in...' : 'Sign In'}</Text>
-              </TouchableOpacity>
             </View>
+
+            <TouchableOpacity
+              className={`h-button-height rounded-pill items-center justify-center ${isLoading ? 'bg-primary/50' : 'bg-primary dark:bg-primary-dark'}`}
+              onPress={handleLogin}
+              disabled={isLoading}
+              activeOpacity={0.8}
+            >
+              <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md">
+                {isLoading ? 'Signing in...' : 'Sign In'}
+              </Text>
+            </TouchableOpacity>
+
             <View className="flex-row justify-center mt-8">
-              <Text className="text-gray-600">Don't have an account? </Text>
+              <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter">
+                Don't have an account?{' '}
+              </Text>
               <TouchableOpacity onPress={() => router.push('/signup')}>
-                <Text className="text-primary font-semibold">Sign Up</Text>
+                <Text className="text-label-sm text-text dark:text-dark-text font-inter">Sign Up</Text>
               </TouchableOpacity>
             </View>
           </View>
