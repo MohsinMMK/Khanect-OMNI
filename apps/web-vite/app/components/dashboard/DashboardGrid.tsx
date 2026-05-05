@@ -129,7 +129,7 @@ export function DashboardGrid({
           breakpoints={{ lg: 1024, md: 768, sm: 0 }}
           cols={{ lg: 4, md: 2, sm: 1 }}
           rowHeight={180}
-          margin={[8, 8]}
+          margin={[12, 12]}
           containerPadding={[0, 0]}
           dragConfig={{ enabled: isEditing, handle: ".drag-handle" }}
           resizeConfig={{ enabled: isEditing, handles: ["se"] }}
