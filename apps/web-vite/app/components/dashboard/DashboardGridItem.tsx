@@ -54,13 +54,13 @@ export function DashboardGridItem({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-7 rounded-md bg-card/80 text-muted-foreground hover:bg-card hover:text-foreground"
+                className="size-7 rounded-md bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label={`${title} options`}
               >
                 <DotsThree className="size-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-36">
+            <DropdownMenuContent align="end" className="w-36 border-border bg-secondary text-foreground shadow-none">
               <DropdownMenuItem onClick={() => window.location.reload()}>
                 Refresh data
               </DropdownMenuItem>

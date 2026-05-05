@@ -76,10 +76,10 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
       <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-card px-3 text-xs font-medium text-foreground">
+          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="border-border bg-secondary text-foreground shadow-none">
             {(Object.keys(PERIOD_LABELS) as TimePeriod[]).map((key) => (
               <SelectItem key={key} value={key}>
                 {PERIOD_LABELS[key]}

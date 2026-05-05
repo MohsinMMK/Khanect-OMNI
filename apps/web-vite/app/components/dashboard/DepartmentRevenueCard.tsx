@@ -83,10 +83,10 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
       <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Revenue by Dept.</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-card px-3 text-xs font-medium text-foreground">
+          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
             <SelectValue placeholder="Period" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="border-border bg-secondary text-foreground shadow-none">
             <SelectItem value="month">This Month</SelectItem>
             <SelectItem value="quarter">This Quarter</SelectItem>
             <SelectItem value="year">This Year</SelectItem>
