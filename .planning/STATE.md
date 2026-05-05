@@ -1,7 +1,7 @@
 # State: v0.7 — Feature Velocity Sprint
 
 **Milestone:** v0.7  
-**Status:** Code delivered, verification gaps remain  
+**Status:** Code delivered, audit remediated, backend services pending  
 **Last Updated:** 2026-05-05
 
 ---
@@ -118,13 +118,48 @@ v0.7 features were implemented via **iterative agent development** (direct commi
 
 ---
 
+## Audit Remediation (Completed 2026-05-05)
+
+Commit `9f86787a4` applied the following fixes based on adversarial review:
+
+### Critical
+- [x] Added `compliance_items` migration (table was referenced but non-existent)
+- [x] Changed fake-success write endpoints to throw `Error("Not yet implemented")` (compliance, engagement)
+- [x] Wired `NotificationCenter` to real `alertsListQueryOptions` + added loading/error/empty states
+- [x] Deleted ~450 lines orphaned AI streaming code (`AssistantSidebar`, `ChatMessage`, `StreamingContent`, `ai-hooks`, `ai-chat`)
+- [x] Fixed hardcoded `patientId` in timeline route (`useSearch` instead of static UUID)
+- [x] Passed `patientId`/`runtime` to `HealthTimeline` in `PatientWorkspace`
+
+### High
+- [x] Added "Backend pending" warning banners to `AnonymizationManager`, `ConsentManager`, `RemindersManager`
+- [x] Removed unimplemented shortcuts (`g p`, `g s`, etc.) from `ShortcutsHelp` overlay
+- [x] Fixed docs: `STATE.md`, `AGENTS.md`, `ROADMAP.md`, `v0.7-diagram.md`, `v0.7-runbook.md`
+
+### Verification
+- [x] `vp lint` — 0 errors, 0 warnings
+- [x] `tsc --noEmit` — clean
+- [x] `pnpm build` — succeeds
+
+---
+
+## Remaining Work (Backend Services)
+
+The following require Go backend services + database tables + RLS to be fully production-ready:
+
+| Domain | What's Mocked | Needed |
+|--------|---------------|--------|
+| Compliance | Consent writes, report generation, anonymization jobs | `services/backend/compliance/` service |
+| Engagement | Health timeline, reminders CRUD, health education articles | `services/backend/engagement/` service |
+| Analytics | Bed occupancy, revenue leakage, voice escalation | `services/backend/analytics/` service or extend existing |
+
+---
+
 ## Active Blockers
 
 | Blocker | Impact | Resolution Path |
 |---------|--------|-----------------|
-| Taskplane tracking incomplete | Cannot verify which features were formally reviewed | Retroactive audit needed |
-| No `.DONE` files for most tasks | Batch history doesn't match claimed completion | Update STATE.md (this file) to reflect reality |
-| v0.7 runbook/diagram claim 30 features via Taskplane | Misleading documentation for future sprints | Fix docs (done in commit `TBD`) |
+| No backend services for compliance/engagement/analytics | Write operations fail at runtime | Schedule for v0.8 |
+| Missing component tests (HealthTimeline, VitalsTab, AIChatPanel) | Regression risk | Add tests before v0.8 starts |
 
 ---
 
@@ -155,8 +190,6 @@ The following need audit before claiming v0.7 "complete":
 
 ## Next Steps
 
-1. **Run verification suite** — lint, typecheck, test, build across all projects
-2. **Audit new features** — spot-check each for test coverage, RLS, route wiring
-3. **Fix gaps found** — commit fixes before declaring v0.7 verified
-4. **Update ROADMAP.md** — mark v0.7 as "code delivered, verification pending"
-5. **Plan v0.8** — use proven patterns (subagents, `ralph_start`), not Taskplane
+1. **Write missing component tests** — `HealthTimeline.test.tsx`, `VitalsTab.test.tsx`, `AIChatPanel.test.tsx`
+2. **Build backend services** for compliance, engagement, analytics (v0.8 scope)
+3. **Plan v0.8** — use proven patterns (subagents, `ralph_start`), not Taskplane
