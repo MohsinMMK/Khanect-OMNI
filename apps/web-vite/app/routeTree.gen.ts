@@ -50,6 +50,7 @@ import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminComplianceRouteImport } from './routes/_authenticated._admin.compliance'
 import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated._admin.billing'
 import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authenticated._admin.api-docs'
+import { Route as AuthenticatedAdminAlertRulesRouteImport } from './routes/_authenticated._admin.alert-rules'
 import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
 import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
 import { Route as PlatformPlatformHospitalsIdRouteImport } from './routes/_platform.platform.hospitals.$id'
@@ -398,6 +399,16 @@ const AuthenticatedAdminApiDocsRoute =
   } as any).lazy(() =>
     import('./routes/_authenticated._admin.api-docs.lazy').then((d) => d.Route),
   )
+const AuthenticatedAdminAlertRulesRoute =
+  AuthenticatedAdminAlertRulesRouteImport.update({
+    id: '/alert-rules',
+    path: '/alert-rules',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.alert-rules.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedAdminAiAssistantRoute =
   AuthenticatedAdminAiAssistantRouteImport.update({
     id: '/ai-assistant',
@@ -635,6 +646,7 @@ export interface FileRoutesByFullPath {
   '/api/ready': typeof ApiReadyRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
+  '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/billing': typeof AuthenticatedAdminBillingRoute
   '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
@@ -694,6 +706,7 @@ export interface FileRoutesByTo {
   '/api/ready': typeof ApiReadyRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
+  '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/billing': typeof AuthenticatedAdminBillingRoute
   '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
@@ -762,6 +775,7 @@ export interface FileRoutesById {
   '/api/ready': typeof ApiReadyRoute
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
+  '/_authenticated/_admin/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/_authenticated/_admin/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/_authenticated/_admin/billing': typeof AuthenticatedAdminBillingRoute
   '/_authenticated/_admin/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
@@ -825,6 +839,7 @@ export interface FileRouteTypes {
     | '/api/ready'
     | '/consent/$id'
     | '/ai-assistant'
+    | '/alert-rules'
     | '/api-docs'
     | '/billing'
     | '/compliance'
@@ -884,6 +899,7 @@ export interface FileRouteTypes {
     | '/api/ready'
     | '/consent/$id'
     | '/ai-assistant'
+    | '/alert-rules'
     | '/api-docs'
     | '/billing'
     | '/compliance'
@@ -951,6 +967,7 @@ export interface FileRouteTypes {
     | '/api/ready'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
+    | '/_authenticated/_admin/alert-rules'
     | '/_authenticated/_admin/api-docs'
     | '/_authenticated/_admin/billing'
     | '/_authenticated/_admin/compliance'
@@ -1313,6 +1330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminApiDocsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/_admin/alert-rules': {
+      id: '/_authenticated/_admin/alert-rules'
+      path: '/alert-rules'
+      fullPath: '/alert-rules'
+      preLoaderRoute: typeof AuthenticatedAdminAlertRulesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/_admin/ai-assistant': {
       id: '/_authenticated/_admin/ai-assistant'
       path: '/ai-assistant'
@@ -1534,6 +1558,7 @@ const AuthenticatedAdminPatientsRouteWithChildren =
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiAssistantRoute: typeof AuthenticatedAdminAiAssistantRoute
+  AuthenticatedAdminAlertRulesRoute: typeof AuthenticatedAdminAlertRulesRoute
   AuthenticatedAdminApiDocsRoute: typeof AuthenticatedAdminApiDocsRoute
   AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
   AuthenticatedAdminComplianceRoute: typeof AuthenticatedAdminComplianceRouteWithChildren
@@ -1555,6 +1580,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiAssistantRoute: AuthenticatedAdminAiAssistantRoute,
+  AuthenticatedAdminAlertRulesRoute: AuthenticatedAdminAlertRulesRoute,
   AuthenticatedAdminApiDocsRoute: AuthenticatedAdminApiDocsRoute,
   AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
   AuthenticatedAdminComplianceRoute:
