@@ -42,3 +42,7 @@ lint: 0 errors, 25 pre-existing warnings unrelated to changed files
 | 2026-05-06 10:35 | Worker iter 2 | done in 234s, tools: 17 |
 | 2026-05-06 10:35 | No progress | Iteration 2: 0 new checkboxes (2/3 stall limit) |
 | 2026-05-06 10:35 | Step 1 started | Update Button.tsx |
+| 2026-05-06 10:41 | ⚠️ Steering | Your current assigned task is **MP-004** (emergency.tsx + compliance.tsx), not MP-001. Check your current PROMPT.md and STATUS.md paths — they should point to MP-004-emergency-compliance. Read those f |
+| 2026-05-06 10:41 | Worker iter 3 | error (code 1) in 333s, tools: 26 |
+| 2026-05-06 10:41 | Soft progress | Iteration 3: 0 new checkboxes but uncommitted source changes detected — not counting as stall |
+| 2026-05-06 10:41 | Paused | User paused at iteration 3 |
