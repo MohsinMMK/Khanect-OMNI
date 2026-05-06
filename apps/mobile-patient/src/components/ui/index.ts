@@ -7,3 +7,4 @@ export { SpecialtyTile } from './SpecialtyTile';
 export { FloatingDock } from './FloatingDock';
 export { Avatar } from './Avatar';
 export { SwipeableRow } from './SwipeableRow';
+export { BookingConfirmationSheet } from './BookingConfirmationSheet';

@@ -2,6 +2,7 @@ import { colors } from '../constants/colors';
 import '../global.css';
 import { Stack, useRouter, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useCallback } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
@@ -217,6 +218,7 @@ export default function RootLayout() {
   }
 
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <QueryProvider>
       <SafeAreaProvider>
         <ToastProvider>
@@ -266,5 +268,6 @@ export default function RootLayout() {
         </ToastProvider>
       </SafeAreaProvider>
     </QueryProvider>
+    </GestureHandlerRootView>
   );
 }

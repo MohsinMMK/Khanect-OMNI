@@ -12,6 +12,7 @@ import { AnimatedPressable } from '../components/animations/AnimatedPressable';
 import { FadeIn, StaggerContainer, ParallaxScrollView } from '../components/animations';
 import { useHaptics } from '../hooks/useHaptics';
 import { useToast } from '../components/feedback/Toast';
+import { BookingConfirmationSheet } from '../components/ui/BookingConfirmationSheet';
 import { colors } from '../constants/colors';
 import { cn } from '../lib/utils';
 
@@ -61,6 +62,7 @@ export default function DoctorProfileScreen() {
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<typeof TABS[number]>('About');
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [showBookingSheet, setShowBookingSheet] = useState(false);
 
   const handleTabChange = (tab: typeof TABS[number]) => {
     haptics.light();
@@ -68,8 +70,16 @@ export default function DoctorProfileScreen() {
   };
 
   const handleBook = () => {
-    haptics.success();
-    showToast('Opening booking form', 'info');
+    haptics.medium();
+    if (!selectedTime) {
+      showToast('Please select a time slot first', 'warning');
+      return;
+    }
+    setShowBookingSheet(true);
+  };
+
+  const handleConfirmBooking = () => {
+    showToast('Booking confirmed!', 'success');
     router.push('/booking');
   };
 
@@ -313,6 +323,17 @@ export default function DoctorProfileScreen() {
           Book Now
         </Button>
       </View>
+
+      {/* Booking Confirmation Bottom Sheet */}
+      {showBookingSheet && (
+        <BookingConfirmationSheet
+          doctorName={DOCTOR.name}
+          date={selectedTime?.split('-')[0] ?? 'Mon'}
+          time={selectedTime?.split('-')[1] ?? '09:00 AM'}
+          onConfirm={handleConfirmBooking}
+          onDismiss={() => setShowBookingSheet(false)}
+        />
+      )}
     </SafeAreaView>
   );
 }

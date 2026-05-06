@@ -2,7 +2,8 @@ import { colors } from '../../constants/colors';
 import { View, Text, FlatList, RefreshControl, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Plus, Calendar, Clock, CaretRight, X, Check } from 'phosphor-react-native';
+import { Plus, Calendar, Clock, CaretRight, X, Check, DotsThree } from 'phosphor-react-native';
+import * as DropdownMenu from 'zeego/dropdown-menu';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
 import { useScheduleWindowQuery, useSetScheduleEventStatusMutation, type ScheduleEvent } from '@khanect/data-layer';
@@ -98,6 +99,32 @@ export default function AppointmentsScreen() {
     const isPast = PAST_STATUSES.includes(appointment.status) || toTimestamp(appointment.scheduledAt) < Date.now();
     const canSwipe = !isPast && (appointment.status === 'scheduled');
 
+    const menu = (
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>
+          <View className="p-2"
+          >
+            <DotsThree size={20} color={colors.iconMuted} />
+          </View>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Item key="details" onSelect={() => { haptics.light(); router.push(`/appointments/${appointment.id}`); }}>
+            <DropdownMenu.ItemTitle>View Details</DropdownMenu.ItemTitle>
+          </DropdownMenu.Item>
+          {!isPast && appointment.status === 'scheduled' && (
+            <>
+              <DropdownMenu.Item key="confirm" onSelect={() => handleConfirm(appointment)}>
+                <DropdownMenu.ItemTitle>Confirm</DropdownMenu.ItemTitle>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item key="cancel" onSelect={() => handleCancel(appointment)}>
+                <DropdownMenu.ItemTitle>Cancel</DropdownMenu.ItemTitle>
+              </DropdownMenu.Item>
+            </>
+          )}
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
+    );
+
     const cardContent = (
       <Card variant="default" className="flex-row items-center"
         accessibilityRole="button"
@@ -135,7 +162,7 @@ export default function AppointmentsScreen() {
             </View>
           )}
         </View>
-        <CaretRight color={colors.iconMuted} size={20} />
+        {menu}
       </Card>
     );
 
