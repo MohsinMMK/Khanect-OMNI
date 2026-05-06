@@ -28,7 +28,6 @@
     "@supabase/supabase-js": "^2.105.3",
     "@tanstack/react-query": "^5.100.9",
     "@trpc/client": "^11.16.0",
-    "@zeego/menu": "0.0.2-alpha.28",
     "date-fns": "^4.1.0",
     "expo": "~55.0.15",
     "expo-asset": "~55.0.15",

@@ -3,6 +3,7 @@ import '../global.css';
 import { Stack, useRouter, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useCallback } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
@@ -219,12 +220,13 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-    <QueryProvider>
-      <SafeAreaProvider>
-        <ToastProvider>
-          <StatusBar style="auto" />
-          <VoiceProviderWrapper>
-          <Stack screenOptions={{ headerShown: false }}>
+      <QueryProvider>
+        <SafeAreaProvider>
+          <BottomSheetModalProvider>
+            <ToastProvider>
+              <StatusBar style="auto" />
+              <VoiceProviderWrapper>
+                <Stack screenOptions={{ headerShown: false }}>
             {/* Tab shell — default stack push transition */}
             <Stack.Screen name="(tabs)" />
 
@@ -263,11 +265,12 @@ export default function RootLayout() {
             <Stack.Screen name="billing" />
             <Stack.Screen name="compliance" />
 
-          </Stack>
-        </VoiceProviderWrapper>
-        </ToastProvider>
-      </SafeAreaProvider>
-    </QueryProvider>
+                </Stack>
+              </VoiceProviderWrapper>
+            </ToastProvider>
+          </BottomSheetModalProvider>
+        </SafeAreaProvider>
+      </QueryProvider>
     </GestureHandlerRootView>
   );
 }
