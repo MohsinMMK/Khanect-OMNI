@@ -1,5 +1,4 @@
-import { TouchableOpacity, Text, ActivityIndicator, View, type TouchableOpacityProps } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Platform, TouchableOpacity, Text, ActivityIndicator, View, type TouchableOpacityProps } from 'react-native';
 import { cn } from '../../lib/utils';
 
 interface ButtonProps extends TouchableOpacityProps {
@@ -21,7 +20,7 @@ export function Button({
   const baseStyles = 'items-center justify-center font-inter overflow-hidden';
 
   const variantStyles = {
-    primary: 'rounded-pill',
+    primary: 'bg-primary dark:bg-primary-dark rounded-pill',
     secondary: 'bg-white/75 dark:bg-surface-dark-muted rounded-pill border border-white/70 dark:border-border-dark',
     outline: 'border border-white/80 dark:border-border-dark rounded-pill bg-white/20 dark:bg-transparent',
     ghost: 'bg-transparent rounded-pill',
@@ -34,7 +33,7 @@ export function Button({
   };
 
   const textStyles = {
-    primary: 'text-white font-semibold text-label-md',
+    primary: 'text-primary-foreground dark:text-primary-dark-foreground font-semibold text-label-md',
     secondary: 'text-text dark:text-dark-text font-semibold text-label-md',
     outline: 'text-text dark:text-dark-text font-semibold text-label-md',
     ghost: 'text-text dark:text-dark-text font-semibold text-label-md',
@@ -56,9 +55,9 @@ export function Button({
       style={[
         variant === 'primary'
           ? {
-              shadowColor: '#2D90FF',
+              shadowColor: '#101211',
               shadowOffset: { width: 0, height: 12 },
-              shadowOpacity: 0.26,
+              shadowOpacity: Platform.OS === 'ios' ? 0.12 : 0.18,
               shadowRadius: 20,
               elevation: 6,
             }
@@ -67,14 +66,6 @@ export function Button({
       ]}
       {...props}
     >
-      {variant === 'primary' ? (
-        <LinearGradient
-          colors={['#2D90FF', '#6B5BFF', '#6CE2FF']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          className="absolute inset-0"
-        />
-      ) : null}
       <View className="items-center justify-center">{content}</View>
     </TouchableOpacity>
   );
