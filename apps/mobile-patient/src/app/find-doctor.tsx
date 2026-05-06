@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import {
   CaretLeft,
   MagnifyingGlass,
@@ -9,15 +9,11 @@ import {
   Star,
   Users,
 } from 'phosphor-react-native';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
-import { Chip } from '../components/ui/Chip';
 import { Input } from '../components/ui/Input';
 import { Avatar } from '../components/ui/Avatar';
 import { AnimatedPressable } from '../components/animations/AnimatedPressable';
-import { FadeIn, StaggerContainer } from '../components/animations';
+import { FadeIn } from '../components/animations';
 import { colors } from '../constants/colors';
-import { cn } from '../lib/utils';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -28,33 +24,78 @@ const DOCTORS = [
   { id: '4', name: 'Dr. Emily Davis', specialty: 'Dermatologist', rating: 4.9, reviews: 210, slots: 1, image: 'https://i.pravatar.cc/150?u=emily' },
 ];
 
+const raisedShadow = {
+  shadowColor: '#101211',
+  shadowOffset: { width: 0, height: 16 },
+  shadowOpacity: Platform.OS === 'ios' ? 0.08 : 0.14,
+  shadowRadius: 26,
+  elevation: 8,
+};
+
+const doctorCardStyle = {
+  flexDirection: 'row' as const,
+  alignItems: 'flex-start' as const,
+  gap: 12,
+};
+
+const doctorTextStyle = {
+  flex: 1,
+  minWidth: 0,
+};
+
 export default function FindDoctorScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams();
   const [search, setSearch] = useState('');
   const [selectedDoctor, setSelectedDoctor] = useState<string | null>(null);
 
-  const filtered = DOCTORS.filter((d) =>
-    d.name.toLowerCase().includes(search.toLowerCase()) ||
-    d.specialty.toLowerCase().includes(search.toLowerCase())
+  const filtered = DOCTORS.filter((doctor) =>
+    doctor.name.toLowerCase().includes(search.toLowerCase()) ||
+    doctor.specialty.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      <FadeIn delay={0}>
-        <View className="px-screen-padding pt-4 pb-2 flex-row items-center gap-3">
-          <AnimatedPressable onPress={() => router.back()} scale={0.9} className="p-2">
-            <CaretLeft size={24} color={colors.text} />
-          </AnimatedPressable>
-          <Text className="text-headline-md text-text dark:text-dark-text font-inter flex-1">
-            Find Doctor
-          </Text>
-        </View>
-      </FadeIn>
+      <ScrollView
+        className="flex-1 px-screen-padding"
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: selectedDoctor ? 120 : 32, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <FadeIn delay={0}>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center gap-3">
+              <AnimatedPressable
+                onPress={() => router.back()}
+                scale={0.92}
+                className="h-11 w-11 items-center justify-center rounded-pill bg-surface"
+                style={raisedShadow}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
+              >
+                <CaretLeft size={21} color={colors.icon} />
+              </AnimatedPressable>
+              <View>
+                <Text className="font-inter text-micro font-semibold uppercase tracking-wide text-text-subtle" maxFontSizeMultiplier={1.1}>
+                  Search care
+                </Text>
+                <Text className="font-inter text-title-md font-bold text-text" maxFontSizeMultiplier={1.2}>
+                  Find Doctor
+                </Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              className="h-11 w-11 items-center justify-center rounded-pill bg-surface"
+              style={raisedShadow}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Open filters"
+            >
+              <SlidersHorizontal size={20} color={colors.icon} />
+            </TouchableOpacity>
+          </View>
+        </FadeIn>
 
-      <FadeIn delay={60}>
-        <View className="px-screen-padding mb-3 flex-row items-center gap-3">
-          <View className="flex-1">
+        <FadeIn delay={50}>
+          <View className="rounded-xl border border-border bg-surface p-3" style={raisedShadow}>
             <Input
               icon={<MagnifyingGlass size={20} color={colors.iconMuted} />}
               placeholder="Search doctor or specialty"
@@ -62,71 +103,83 @@ export default function FindDoctorScreen() {
               onChangeText={setSearch}
             />
           </View>
-          <AnimatedPressable
-            scale={0.9}
-            className="w-11 h-11 bg-surface dark:bg-surface-dark rounded-md border border-border dark:border-border-dark items-center justify-center"
-          >
-            <SlidersHorizontal size={20} color={colors.icon} />
-          </AnimatedPressable>
-        </View>
-      </FadeIn>
+        </FadeIn>
 
-      <FadeIn delay={100}>
-        <Text className="px-screen-padding text-body-sm text-text-muted dark:text-dark-text-muted font-inter mb-3">
-          {filtered.length} Doctors found
-        </Text>
-      </FadeIn>
+        <FadeIn delay={85}>
+          <View className="flex-row items-center justify-between">
+            <Text className="font-inter text-body-sm font-semibold text-text-muted" maxFontSizeMultiplier={1.15}>
+              {filtered.length} doctors found
+            </Text>
+            <View className="rounded-pill bg-accent-soft px-3 py-1.5">
+              <Text className="font-inter text-micro font-semibold text-accent" maxFontSizeMultiplier={1.1}>
+                Available today
+              </Text>
+            </View>
+          </View>
+        </FadeIn>
 
-      <ScrollView className="flex-1 px-screen-padding" showsVerticalScrollIndicator={false}>
-        <View className="gap-3 pb-8">
+        <View className="gap-3">
           {filtered.map((doctor, index) => {
             const isSelected = selectedDoctor === doctor.id;
             return (
-              <FadeIn key={doctor.id} delay={140 + index * 70} translateY={12}>
+              <FadeIn key={doctor.id} delay={120 + index * 60} translateY={12}>
                 <AnimatedPressable
-                  scale={0.97}
+                  scale={0.98}
                   onPress={() => setSelectedDoctor(doctor.id)}
-                  className="w-full"
+                  className={`rounded-xl border p-4 ${isSelected ? 'border-primary bg-primary' : 'border-border bg-surface'}`}
+                  style={raisedShadow}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${doctor.name}, ${doctor.specialty}`}
+                  accessibilityState={{ selected: isSelected }}
                 >
-                  <Card
-                    variant={isSelected ? 'selected' : 'default'}
-                    className="flex-row items-start gap-3"
-                  >
-                    <Avatar source={doctor.image} size={56} borderRadius={12} />
-                    <View className="flex-1">
-                      <Text className={cn('text-title-md font-inter', isSelected ? 'text-primary-foreground dark:text-primary-dark-foreground' : 'text-text dark:text-dark-text')}>
-                        {doctor.name}
-                      </Text>
-                      <Text className={cn('text-body-sm font-inter', isSelected ? 'text-primary-foreground/70 dark:text-primary-dark-foreground/70' : 'text-text-muted dark:text-dark-text-muted')}>
-                        {doctor.specialty}
-                      </Text>
-
-                      <View className="flex-row items-center gap-1 mt-1">
-                        <Star size={14} color={colors.accent} weight="fill" />
-                        <Text className={cn('text-micro font-inter', isSelected ? 'text-primary-foreground dark:text-primary-dark-foreground' : 'text-text dark:text-dark-text')}>
-                          {doctor.rating}
-                        </Text>
-                        <Text className={cn('text-micro font-inter', isSelected ? 'text-primary-foreground/60' : 'text-text-muted dark:text-dark-text-muted')}>
-                          ({doctor.reviews} reviews)
-                        </Text>
+                  <View style={doctorCardStyle}>
+                    <Avatar source={doctor.image} size={56} borderRadius={16} />
+                    <View style={doctorTextStyle}>
+                      <View className="flex-row items-start justify-between gap-2">
+                        <View className="flex-1">
+                          <Text className={`font-inter text-title-md font-bold ${isSelected ? 'text-primary-foreground' : 'text-text'}`} maxFontSizeMultiplier={1.2}>
+                            {doctor.name}
+                          </Text>
+                          <Text className={`mt-0.5 font-inter text-body-sm ${isSelected ? 'text-primary-foreground/70' : 'text-text-muted'}`} maxFontSizeMultiplier={1.2}>
+                            {doctor.specialty}
+                          </Text>
+                        </View>
+                        {isSelected ? (
+                          <View className="rounded-pill bg-white/15 px-2.5 py-1">
+                            <Text className="font-inter text-micro font-semibold text-primary-foreground">Selected</Text>
+                          </View>
+                        ) : null}
                       </View>
 
-                      <View className="flex-row items-center gap-1 mt-1">
-                        <Users size={12} color={isSelected ? '#A7F3D0' : colors.success} />
-                        <Text className={cn('text-micro font-inter', isSelected ? 'text-green-300' : 'text-success')}>
-                          {doctor.slots} Slots Available
-                        </Text>
+                      <View className="mt-3 flex-row items-center gap-3">
+                        <View className="flex-row items-center gap-1">
+                          <Star size={14} color={isSelected ? colors.primaryForeground : colors.warning} weight="fill" />
+                          <Text className={`font-inter text-body-sm font-semibold ${isSelected ? 'text-primary-foreground' : 'text-text'}`} maxFontSizeMultiplier={1.15}>
+                            {doctor.rating}
+                          </Text>
+                          <Text className={`font-inter text-body-sm ${isSelected ? 'text-primary-foreground/60' : 'text-text-muted'}`} maxFontSizeMultiplier={1.15}>
+                            ({doctor.reviews})
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center gap-1">
+                          <Users size={13} color={isSelected ? colors.primaryForeground : colors.accent} />
+                          <Text className={`font-inter text-body-sm font-semibold ${isSelected ? 'text-primary-foreground/80' : 'text-accent'}`} maxFontSizeMultiplier={1.15}>
+                            {doctor.slots} slots
+                          </Text>
+                        </View>
                       </View>
 
-                      <View className="flex-row gap-2 mt-3">
+                      <View className="mt-3 flex-row flex-wrap gap-2">
                         {DAYS.map((day) => (
-                          <Chip key={day} selected={false} size="sm" className={isSelected ? 'bg-white/20' : ''}>
-                            {day}
-                          </Chip>
+                          <View key={day} className={`rounded-pill px-3 py-1.5 ${isSelected ? 'bg-white/15' : 'bg-surface-muted'}`}>
+                            <Text className={`font-inter text-micro font-semibold ${isSelected ? 'text-primary-foreground/80' : 'text-text-muted'}`} maxFontSizeMultiplier={1.1}>
+                              {day}
+                            </Text>
+                          </View>
                         ))}
                       </View>
                     </View>
-                  </Card>
+                  </View>
                 </AnimatedPressable>
               </FadeIn>
             );
@@ -134,18 +187,21 @@ export default function FindDoctorScreen() {
         </View>
       </ScrollView>
 
-      {selectedDoctor && (
+      {selectedDoctor ? (
         <FadeIn delay={0}>
-          <View className="px-screen-padding py-4 bg-surface dark:bg-surface-dark border-t border-border dark:border-border-dark">
-            <Button
-              variant="primary"
+          <View className="border-t border-border bg-background px-screen-padding py-4">
+            <TouchableOpacity
+              className="h-button-height items-center justify-center rounded-pill bg-primary"
               onPress={() => router.push({ pathname: '/doctor-profile', params: { id: selectedDoctor } })}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="View selected doctor profile"
             >
-              View Profile
-            </Button>
+              <Text className="font-inter text-label-md font-semibold text-primary-foreground">View Profile</Text>
+            </TouchableOpacity>
           </View>
         </FadeIn>
-      )}
+      ) : null}
     </SafeAreaView>
   );
 }

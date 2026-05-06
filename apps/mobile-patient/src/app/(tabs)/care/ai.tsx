@@ -1,57 +1,59 @@
-import { colors } from '../../../constants/colors';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Robot } from 'phosphor-react-native';
+import { ArrowLeft, Microphone, Robot } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../../../constants/colors';
 
-/**
- * AI assistant placeholder screen within the Care stack.
- *
- * This screen serves as a navigation target for the AI assistant surface.
- * Full AI chat functionality will be implemented in a future phase;
- * for now it provides context and a link to the voice assistant.
- */
 export default function AIScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <View className="flex-1 px-4 items-center justify-center">
-        <View className="w-20 h-20 rounded-full bg-primary-subtle items-center justify-center mb-6">
-          <Robot size={40} color={colors.primary} />
-        </View>
-
-        <Text className="text-xl font-semibold text-gray-900 text-center">
-          AI Health Assistant
-        </Text>
-
-        <Text className="text-gray-500 text-center mt-3 px-8 leading-6">
-          Get health guidance and answers to your medical questions. The AI
-          assistant can help you understand symptoms, medications, and
-          preparation for appointments.
-        </Text>
-
+    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+      <View className="flex-1 px-screen-padding" style={{ paddingTop: 24, paddingBottom: 116 }}>
         <TouchableOpacity
-          className="bg-primary rounded-2xl py-4 px-8 mt-8"
-          onPress={() => router.push('/voice-call')}
-          accessibilityRole="button"
-          accessibilityLabel="Start voice session with AI assistant"
-        >
-          <Text className="text-white font-semibold text-base">
-            Start Voice Session
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          className="mt-4 py-3 px-6"
+          className="mb-8 h-11 w-11 items-center justify-center rounded-pill border border-border bg-surface"
           onPress={() => router.back()}
+          activeOpacity={0.82}
           accessibilityRole="button"
           accessibilityLabel="Go back to care hub"
         >
-          <Text className="text-gray-500 font-medium text-sm">
-            Back to Care
-          </Text>
+          <ArrowLeft size={20} color={colors.icon} />
         </TouchableOpacity>
+
+        <View className="flex-1 items-center justify-center">
+          <View className="mb-6 h-20 w-20 items-center justify-center rounded-pill bg-surface">
+            <Robot size={40} color={colors.primary} weight="bold" />
+          </View>
+
+          <Text className="text-center font-inter text-headline-lg font-bold text-text" maxFontSizeMultiplier={1.2}>
+            AI Health Assistant
+          </Text>
+
+          <Text className="mt-3 max-w-[320px] text-center font-inter text-body-md leading-6 text-text-muted" maxFontSizeMultiplier={1.25}>
+            Get health guidance and answers to medical questions. The assistant can help you understand symptoms, medications, and appointment preparation.
+          </Text>
+
+          <TouchableOpacity
+            className="mt-8 h-button-height flex-row items-center justify-center gap-2 rounded-pill bg-primary px-8"
+            onPress={() => router.push('/voice-call')}
+            activeOpacity={0.82}
+            accessibilityRole="button"
+            accessibilityLabel="Start voice session with AI assistant"
+          >
+            <Microphone size={20} color={colors.primaryForeground} weight="bold" />
+            <Text className="font-inter text-label-md font-semibold text-primary-foreground">Start Voice Session</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            className="mt-4 h-11 items-center justify-center rounded-pill px-6"
+            onPress={() => router.back()}
+            activeOpacity={0.82}
+            accessibilityRole="button"
+            accessibilityLabel="Back to Care"
+          >
+            <Text className="font-inter text-label-sm font-semibold text-text-muted">Back to Care</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </SafeAreaView>
   );

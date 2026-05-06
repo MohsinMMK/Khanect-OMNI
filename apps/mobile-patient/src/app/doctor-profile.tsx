@@ -1,20 +1,16 @@
 import { useState } from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { CaretLeft, ChatCircle, Star, User } from 'phosphor-react-native';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
 import { Chip } from '../components/ui/Chip';
-import { Stat } from '../components/ui/Stat';
 import { Avatar } from '../components/ui/Avatar';
 import { AnimatedPressable } from '../components/animations/AnimatedPressable';
-import { FadeIn, StaggerContainer, ParallaxScrollView } from '../components/animations';
+import { FadeIn, StaggerContainer } from '../components/animations';
 import { useHaptics } from '../hooks/useHaptics';
 import { useToast } from '../components/feedback/Toast';
 import { BookingConfirmationSheet } from '../components/ui/BookingConfirmationSheet';
 import { colors } from '../constants/colors';
-import { cn } from '../lib/utils';
 
 const TABS = ['About', 'Reviews', 'Availability'] as const;
 
@@ -56,15 +52,35 @@ const AVAILABILITY = [
   { day: 'Fri', times: ['09:00 AM', '01:00 PM'] },
 ];
 
+const raisedShadow = {
+  shadowColor: '#101211',
+  shadowOffset: { width: 0, height: 16 },
+  shadowOpacity: Platform.OS === 'ios' ? 0.08 : 0.14,
+  shadowRadius: 26,
+  elevation: 8,
+};
+
+const profileRowStyle = {
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  gap: 14,
+};
+
+const reviewHeaderStyle = {
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  gap: 8,
+};
+
 export default function DoctorProfileScreen() {
   const router = useRouter();
   const haptics = useHaptics();
   const { showToast } = useToast();
-  const [activeTab, setActiveTab] = useState<typeof TABS[number]>('About');
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('About');
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [showBookingSheet, setShowBookingSheet] = useState(false);
 
-  const handleTabChange = (tab: typeof TABS[number]) => {
+  const handleTabChange = (tab: (typeof TABS)[number]) => {
     haptics.light();
     setActiveTab(tab);
   };
@@ -83,249 +99,219 @@ export default function DoctorProfileScreen() {
     router.push('/booking');
   };
 
-  const parallaxHeader = (
-    <View className="relative w-full h-full"
-    >
-      <Image
-        source={{ uri: DOCTOR.image }}
-        className="absolute inset-0 w-full h-full"
-        resizeMode="cover"
-      />
-      <View className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background dark:from-transparent dark:via-background-dark/60 dark:to-background-dark" />
-      <View className="absolute bottom-6 left-5 right-5"
-      >
-        <Text className="text-headline-lg text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>
-          {DOCTOR.name}
-        </Text>
-        <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>
-          {DOCTOR.specialty}
-        </Text>
-      </View>
-    </View>
-  );
-
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark" edges={['top']}
-    >
-      {/* Floating back button */}
-      <View className="absolute top-4 left-4 z-20"
+    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+      <ScrollView
+        className="flex-1 px-screen-padding"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 116, gap: 16 }}
       >
-        <AnimatedPressable
-          onPress={() => router.back()}
-          scale={0.9}
-          className="w-10 h-10 bg-surface/80 dark:bg-surface-dark/80 backdrop-blur-md rounded-full items-center justify-center"
-        >
-          <CaretLeft size={20} color={colors.text} />
-        </AnimatedPressable>
-      </View>
-
-      <ParallaxScrollView
-        parallaxHeaderHeight={260}
-        parallaxHeader={parallaxHeader}
-      >
-        <View className="px-screen-padding pt-4 pb-8"
-        >
-          {/* Profile Info Row */}
-          <FadeIn delay={0}>
-            <View className="flex-row items-center gap-4 mb-4"
-            >
-              <Avatar source={DOCTOR.image} size={72} borderRadius={16} />
-              <View className="flex-1"
+        <FadeIn delay={0}>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center gap-3">
+              <AnimatedPressable
+                onPress={() => router.back()}
+                scale={0.92}
+                className="h-11 w-11 items-center justify-center rounded-pill bg-surface"
+                style={raisedShadow}
+                accessibilityRole="button"
+                accessibilityLabel="Go back"
               >
-                <Text className="text-headline-md text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>
-                  {DOCTOR.name}
+                <CaretLeft size={21} color={colors.icon} />
+              </AnimatedPressable>
+              <View>
+                <Text className="font-inter text-micro font-semibold uppercase tracking-wide text-text-subtle" maxFontSizeMultiplier={1.1}>
+                  Doctor profile
                 </Text>
-                <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>
-                  {DOCTOR.specialty}
+                <Text className="font-inter text-title-md font-bold text-text" maxFontSizeMultiplier={1.2}>
+                  Details
                 </Text>
-                <View className="flex-row items-center gap-1 mt-1"
-                >
-                  <Star size={14} color={colors.accent} weight="fill" />
-                  <Text className="text-micro text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.3}>
+              </View>
+            </View>
+            <TouchableOpacity
+              className="h-11 items-center justify-center rounded-pill border border-border bg-surface px-4"
+              style={raisedShadow}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Message doctor"
+            >
+              <View className="flex-row items-center gap-2">
+                <ChatCircle size={16} color={colors.icon} />
+                <Text className="font-inter text-label-sm font-semibold text-text">Message</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+        </FadeIn>
+
+        <FadeIn delay={45}>
+          <View className="rounded-xl border border-border bg-surface p-4" style={raisedShadow}>
+            <View style={profileRowStyle}>
+              <Avatar source={DOCTOR.image} size={76} borderRadius={22} />
+              <View className="flex-1">
+                <View className="flex-row items-start justify-between gap-2">
+                  <View className="flex-1">
+                    <Text className="font-inter text-headline-md font-bold text-text" maxFontSizeMultiplier={1.2}>
+                      {DOCTOR.name}
+                    </Text>
+                    <Text className="mt-0.5 font-inter text-body-md text-text-muted" maxFontSizeMultiplier={1.2}>
+                      {DOCTOR.specialty}
+                    </Text>
+                  </View>
+                  <View className="rounded-pill bg-accent px-2.5 py-1">
+                    <Text className="font-inter text-micro font-semibold text-primary-foreground">Available</Text>
+                  </View>
+                </View>
+
+                <View className="mt-3 flex-row items-center gap-2">
+                  <Star size={15} color={colors.warning} weight="fill" />
+                  <Text className="font-inter text-body-sm font-semibold text-text" maxFontSizeMultiplier={1.15}>
                     {DOCTOR.rating}
                   </Text>
-                  <Text className="text-micro text-text-muted dark:text-dark-text-muted font-inter">
+                  <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.15}>
                     ({DOCTOR.reviews} reviews)
                   </Text>
                 </View>
               </View>
             </View>
-          </FadeIn>
 
-          {/* Message Button */}
-          <FadeIn delay={80}>
-            <AnimatedPressable
-              scale={0.95}
-              hapticStyle="light"
-              className="self-start flex-row items-center gap-2 px-4 py-2 border border-border dark:border-border-dark rounded-pill mb-5"
-            >
-              <ChatCircle size={16} color={colors.icon} />
-              <Text className="text-label-sm text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>Message</Text>
-            </AnimatedPressable>
-          </FadeIn>
-
-          {/* Stats */}
-          <FadeIn delay={120}>
-            <View className="flex-row gap-3 mb-5">
-              <Stat label="Experience" value={DOCTOR.experience} />
-              <Stat label="Patients" value={DOCTOR.patients} />
-              <Stat label="Operations" value={DOCTOR.operations} />
+            <View className="mt-4 flex-row gap-3">
+              <DoctorStat label="Experience" value={DOCTOR.experience} />
+              <DoctorStat label="Patients" value={DOCTOR.patients} />
+              <DoctorStat label="Cases" value={DOCTOR.operations} />
             </View>
-          </FadeIn>
+          </View>
+        </FadeIn>
 
-          {/* Tabs */}
-          <FadeIn delay={160}>
-            <View className="flex-row gap-2 mb-4">
-              {TABS.map((tab) => (
+        <FadeIn delay={90}>
+          <View className="flex-row gap-2 rounded-xl border border-border bg-surface p-2" style={raisedShadow}>
+            {TABS.map((tab) => {
+              const selected = activeTab === tab;
+              return (
                 <AnimatedPressable
                   key={tab}
                   onPress={() => handleTabChange(tab)}
-                  scale={0.95}
+                  scale={0.96}
                   hapticStyle="light"
-                  className={cn(
-                    'flex-1 py-2.5 items-center rounded-md',
-                    activeTab === tab
-                      ? 'bg-surface dark:bg-surface-dark border border-border dark:border-border-dark'
-                      : 'bg-transparent'
-                  )}
+                  className={`h-10 flex-1 items-center justify-center rounded-pill ${selected ? 'bg-primary' : 'bg-transparent'}`}
                   accessibilityRole="tab"
                   accessibilityLabel={tab}
-                  accessibilityState={{ selected: activeTab === tab }}
+                  accessibilityState={{ selected }}
                 >
-                  <Text
-                    className={cn(
-                      'text-label-sm font-inter',
-                      activeTab === tab
-                        ? 'text-text dark:text-dark-text'
-                        : 'text-text-muted dark:text-dark-text-muted'
-                    )}
-                    maxFontSizeMultiplier={1.2}
-                  >
+                  <Text className={`font-inter text-label-sm font-semibold ${selected ? 'text-primary-foreground' : 'text-text-muted'}`} maxFontSizeMultiplier={1.15}>
                     {tab}
                   </Text>
                 </AnimatedPressable>
-              ))}
-            </View>
-          </FadeIn>
+              );
+            })}
+          </View>
+        </FadeIn>
 
-          {/* Tab Content */}
-          <View className="mb-4">
-            {activeTab === 'About' && (
-              <FadeIn delay={0}>
-                <Card variant="default"
-                >
-                  <Text className="text-title-md text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>
-                    About the doctor
+        <View>
+          {activeTab === 'About' ? (
+            <FadeIn delay={0}>
+              <View className="rounded-xl border border-border bg-surface p-4" style={raisedShadow}>
+                <Text className="font-inter text-title-md font-bold text-text" maxFontSizeMultiplier={1.2}>
+                  About the doctor
+                </Text>
+                <Text className="mt-2 font-inter text-body-md leading-6 text-text-muted" maxFontSizeMultiplier={1.25}>
+                  {DOCTOR.bio}
+                </Text>
+                <TouchableOpacity className="mt-4 h-10 self-start items-center justify-center rounded-pill border border-border bg-surface px-4" activeOpacity={0.82}>
+                  <Text className="font-inter text-label-sm font-semibold text-text" maxFontSizeMultiplier={1.15}>
+                    Read more
                   </Text>
-                  <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter leading-6" maxFontSizeMultiplier={1.3}>
-                    {DOCTOR.bio}
-                  </Text>
-                  <TouchableOpacity className="mt-2"
-                  >
-                    <Text className="text-label-sm text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>Read more</Text>
-                  </TouchableOpacity>
-                </Card>
-              </FadeIn>
-            )}
+                </TouchableOpacity>
+              </View>
+            </FadeIn>
+          ) : null}
 
-            {activeTab === 'Reviews' && (
-              <StaggerContainer staggerDelay={80}>
-                <Card variant="default" className="items-center"
-                >
-                  <Text className="text-display text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.1}>
-                    {DOCTOR.rating}
-                  </Text>
-                  <View className="flex-row gap-1 my-2">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        size={18}
-                        color={s <= Math.round(DOCTOR.rating) ? colors.accent : colors.borderStrong}
-                        weight="fill"
-                      />
-                    ))}
-                  </View>
-                  <Text className="text-body-sm text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>
-                    {DOCTOR.reviews}+ Verified Ratings
-                  </Text>
-                </Card>
+          {activeTab === 'Reviews' ? (
+            <StaggerContainer staggerDelay={80}>
+              <View className="items-center rounded-xl border border-border bg-surface p-4" style={raisedShadow}>
+                <Text className="font-inter text-display font-bold text-text" maxFontSizeMultiplier={1.1}>
+                  {DOCTOR.rating}
+                </Text>
+                <View className="my-2 flex-row gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} size={18} color={star <= Math.round(DOCTOR.rating) ? colors.warning : colors.borderStrong} weight="fill" />
+                  ))}
+                </View>
+                <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
+                  {DOCTOR.reviews}+ verified ratings
+                </Text>
+              </View>
 
-                {REVIEWS.map((review) => (
-                  <Card key={review.id} variant="default"
-                  >
-                    <View className="flex-row items-center gap-2 mb-2"
-                    >
-                      <View className="w-8 h-8 rounded-full bg-surface-muted dark:bg-surface-dark-muted items-center justify-center"
-                      >
-                        <User size={16} color={colors.icon} />
-                      </View>
-                      <Text className="text-label-sm text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>
+              {REVIEWS.map((review) => (
+                <View key={review.id} className="rounded-xl border border-border bg-surface p-4" style={raisedShadow}>
+                  <View style={reviewHeaderStyle}>
+                    <View className="h-9 w-9 items-center justify-center rounded-pill bg-surface-muted">
+                      <User size={16} color={colors.icon} />
+                    </View>
+                    <View className="flex-1">
+                      <Text className="font-inter text-label-sm font-semibold text-text" maxFontSizeMultiplier={1.15}>
                         {review.author}
                       </Text>
+                      <Text className="font-inter text-micro text-text-subtle" maxFontSizeMultiplier={1.1}>
+                        {review.date}
+                      </Text>
                     </View>
-                    <View className="flex-row gap-0.5 mb-2">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          size={12}
-                          color={s <= review.rating ? colors.accent : colors.borderStrong}
-                          weight="fill"
-                        />
-                      ))}
-                    </View>
-                    <Text className="text-body-md text-text dark:text-dark-text font-inter mb-1" maxFontSizeMultiplier={1.3}>
-                      {review.text}
-                    </Text>
-                    <Text className="text-micro text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>
-                      {review.date}
-                    </Text>
-                  </Card>
-                ))}
-              </StaggerContainer>
-            )}
+                  </View>
+                  <View className="my-3 flex-row gap-0.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star key={star} size={12} color={star <= review.rating ? colors.warning : colors.borderStrong} weight="fill" />
+                    ))}
+                  </View>
+                  <Text className="font-inter text-body-md text-text" maxFontSizeMultiplier={1.25}>
+                    {review.text}
+                  </Text>
+                </View>
+              ))}
+            </StaggerContainer>
+          ) : null}
 
-            {activeTab === 'Availability' && (
-              <StaggerContainer staggerDelay={60}>
-                {AVAILABILITY.map((day) => (
-                  <Card key={day.day} variant="default"
-                  >
-                    <Text className="text-label-md text-text dark:text-dark-text font-inter mb-3" maxFontSizeMultiplier={1.2}>
-                      {day.day}
-                    </Text>
-                    <View className="flex-row flex-wrap gap-2">
-                      {day.times.map((time) => (
-                        <Chip
-                          key={time}
-                          selected={selectedTime === `${day.day}-${time}`}
-                          onPress={() => {
-                            haptics.light();
-                            setSelectedTime(`${day.day}-${time}`);
-                            showToast(`${day.day} at ${time} selected`, 'info');
-                          }}
-                          size="md"
-                        >
-                          {time}
-                        </Chip>
-                      ))}
-                    </View>
-                  </Card>
-                ))}
-              </StaggerContainer>
-            )}
-          </View>
+          {activeTab === 'Availability' ? (
+            <StaggerContainer staggerDelay={60}>
+              {AVAILABILITY.map((day) => (
+                <View key={day.day} className="rounded-xl border border-border bg-surface p-4" style={raisedShadow}>
+                  <Text className="mb-3 font-inter text-label-md font-semibold text-text" maxFontSizeMultiplier={1.15}>
+                    {day.day}
+                  </Text>
+                  <View className="flex-row flex-wrap gap-2">
+                    {day.times.map((time) => (
+                      <Chip
+                        key={time}
+                        selected={selectedTime === `${day.day}-${time}`}
+                        onPress={() => {
+                          haptics.light();
+                          setSelectedTime(`${day.day}-${time}`);
+                          showToast(`${day.day} at ${time} selected`, 'info');
+                        }}
+                        size="md"
+                      >
+                        {time}
+                      </Chip>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </StaggerContainer>
+          ) : null}
         </View>
-      </ParallaxScrollView>
+      </ScrollView>
 
-      {/* Bottom Book Now */}
-      <View className="absolute bottom-0 left-0 right-0 px-screen-padding py-4 bg-surface dark:bg-surface-dark border-t border-border dark:border-border-dark"
-      >
-        <Button variant="primary" onPress={handleBook}>
-          Book Now
-        </Button>
+      <View className="absolute bottom-0 left-0 right-0 border-t border-border bg-background px-screen-padding py-4">
+        <TouchableOpacity
+          className="h-button-height items-center justify-center rounded-pill bg-primary"
+          onPress={handleBook}
+          activeOpacity={0.82}
+          accessibilityRole="button"
+          accessibilityLabel="Book appointment"
+        >
+          <Text className="font-inter text-label-md font-semibold text-primary-foreground">Book Now</Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Booking Confirmation Bottom Sheet */}
-      {showBookingSheet && (
+      {showBookingSheet ? (
         <BookingConfirmationSheet
           doctorName={DOCTOR.name}
           date={selectedTime?.split('-')[0] ?? 'Mon'}
@@ -333,7 +319,20 @@ export default function DoctorProfileScreen() {
           onConfirm={handleConfirmBooking}
           onDismiss={() => setShowBookingSheet(false)}
         />
-      )}
+      ) : null}
     </SafeAreaView>
+  );
+}
+
+function DoctorStat({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-1 rounded-xl bg-surface-muted px-3 py-3">
+      <Text className="font-inter text-title-md font-bold text-text" maxFontSizeMultiplier={1.15}>
+        {value}
+      </Text>
+      <Text className="mt-0.5 font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.15}>
+        {label}
+      </Text>
+    </View>
   );
 }

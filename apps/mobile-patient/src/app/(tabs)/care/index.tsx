@@ -1,26 +1,11 @@
-import { colors } from '../../../constants/colors';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import {
-  ChatCircle,
-  Phone,
-  Robot,
-  FirstAid,
-  CaretRight,
-} from 'phosphor-react-native';
+import { CaretRight, ChatCircle, FirstAid, Phone, Robot } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SurfaceCard } from '@khanect/shared';
-import { PatientScreenShell } from '../../../components/patient-screen-shell';
-
-/**
- * Care hub screen -- the unified entry point for care interactions.
- *
- * Provides navigation to:
- * - Messages (in-tab stack: care/messages)
- * - Voice call (app-root modal: /voice-call)
- * - AI assistant (in-tab stack: care/ai)
- * - Emergency (app-root modal: /emergency)
- */
+import { colors } from '../../../constants/colors';
+import { Card } from '../../../components/ui/Card';
+import { AnimatedPressable } from '../../../components/animations/AnimatedPressable';
+import { FadeIn } from '../../../components/animations';
 
 interface CareActionProps {
   icon: React.ReactNode;
@@ -31,26 +16,32 @@ interface CareActionProps {
 }
 
 function CareAction({ icon, title, description, onPress, variant = 'default' }: CareActionProps) {
-  const borderClass = variant === 'destructive'
-    ? 'border-red-200'
-    : 'border-gray-100';
+  const isDestructive = variant === 'destructive';
 
   return (
-    <TouchableOpacity
-      className={`bg-white rounded-2xl border ${borderClass} p-4 mb-3 flex-row items-center`}
+    <AnimatedPressable
+      scale={0.98}
+      hapticStyle={isDestructive ? 'heavy' : 'light'}
+      className={`rounded-xl border bg-surface p-4 ${isDestructive ? 'border-error-soft' : 'border-border'}`}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={title}
     >
-      <View className="w-12 h-12 rounded-full bg-gray-50 items-center justify-center mr-4">
-        {icon}
+      <View className="flex-row items-center gap-3">
+        <View className={`h-12 w-12 items-center justify-center rounded-pill ${isDestructive ? 'bg-error-soft' : 'bg-surface-muted'}`}>
+          {icon}
+        </View>
+        <View className="flex-1">
+          <Text className="font-inter text-title-md font-semibold text-text" maxFontSizeMultiplier={1.2}>
+            {title}
+          </Text>
+          <Text className="mt-0.5 font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
+            {description}
+          </Text>
+        </View>
+        <CaretRight size={20} color={colors.iconMuted} />
       </View>
-      <View className="flex-1">
-        <Text className="text-base font-semibold text-gray-900">{title}</Text>
-        <Text className="text-sm text-gray-500 mt-0.5">{description}</Text>
-      </View>
-      <CaretRight size={20} color={colors.mutedForeground} />
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 }
 
@@ -58,66 +49,87 @@ export default function CareHubScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
-        <PatientScreenShell
-          title="Care"
-          subtitle="Messages, calls, and AI support appear here"
-        >
+    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+      <ScrollView
+        className="flex-1 px-screen-padding"
+        contentContainerStyle={{ paddingTop: 24, paddingBottom: 116, gap: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <FadeIn delay={0}>
+          <View>
+            <Text className="font-inter text-body-sm font-semibold text-text-muted" maxFontSizeMultiplier={1.2}>
+              Messages, calls, and support
+            </Text>
+            <Text className="mt-1 font-inter text-headline-lg font-bold text-text" maxFontSizeMultiplier={1.25}>
+              Care
+            </Text>
+          </View>
+        </FadeIn>
 
-        {/* Primary CTA */}
-        <TouchableOpacity
-          className="bg-primary rounded-2xl p-5 mb-6 items-center"
-          onPress={() => router.push('/voice-call')}
-          accessibilityRole="button"
-          accessibilityLabel="Start Care Session"
-        >
-          <Phone size={28} color={colors.primaryForeground} weight="fill" />
-          <Text className="text-white font-semibold text-lg mt-2">
-            Start Care Session
-          </Text>
-          <Text className="text-primary-subtle text-sm mt-1">
-            Connect with the AI health assistant
-          </Text>
-        </TouchableOpacity>
+        <FadeIn delay={50}>
+          <Card className="rounded-xl border-primary bg-primary">
+            <View className="items-center gap-3">
+              <View className="h-14 w-14 items-center justify-center rounded-pill bg-white/15">
+                <Phone size={27} color={colors.primaryForeground} weight="fill" />
+              </View>
+              <View className="items-center">
+                <Text className="font-inter text-title-lg font-bold text-primary-foreground" maxFontSizeMultiplier={1.2}>
+                  Start Care Session
+                </Text>
+                <Text className="mt-1 text-center font-inter text-body-sm text-primary-foreground/70" maxFontSizeMultiplier={1.2}>
+                  Connect with the AI health assistant
+                </Text>
+              </View>
+              <TouchableOpacity
+                className="mt-2 h-11 items-center justify-center rounded-pill bg-surface px-6"
+                onPress={() => router.push('/voice-call')}
+                activeOpacity={0.82}
+                accessibilityRole="button"
+                accessibilityLabel="Start Care Session"
+              >
+                <Text className="font-inter text-label-md font-semibold text-text">Start now</Text>
+              </TouchableOpacity>
+            </View>
+          </Card>
+        </FadeIn>
 
-        {/* Care actions list */}
-        <CareAction
-          icon={<ChatCircle size={24} color={colors.primary} />}
-          title="Messages"
-          description="View notifications and care updates"
-          onPress={() => router.push('/care/messages')}
-        />
+        <FadeIn delay={90}>
+          <View className="gap-3">
+            <CareAction
+              icon={<ChatCircle size={24} color={colors.primary} />}
+              title="Messages"
+              description="View notifications and care updates"
+              onPress={() => router.push('/care/messages')}
+            />
+            <CareAction
+              icon={<Robot size={24} color={colors.primary} />}
+              title="AI Assistant"
+              description="Get health guidance and information"
+              onPress={() => router.push('/care/ai')}
+            />
+            <CareAction
+              icon={<Phone size={24} color={colors.primary} />}
+              title="Voice Call"
+              description="Talk to the health assistant"
+              onPress={() => router.push('/voice-call')}
+            />
+            <CareAction
+              icon={<FirstAid size={24} color={colors.error} weight="bold" />}
+              title="Emergency"
+              description="Get immediate help and emergency contacts"
+              onPress={() => router.push('/emergency')}
+              variant="destructive"
+            />
+          </View>
+        </FadeIn>
 
-        <CareAction
-          icon={<Robot size={24} color={colors.primary} />}
-          title="AI Assistant"
-          description="Get health guidance and information"
-          onPress={() => router.push('/care/ai')}
-        />
-
-        <CareAction
-          icon={<Phone size={24} color={colors.primary} />}
-          title="Voice Call"
-          description="Talk to the health assistant"
-          onPress={() => router.push('/voice-call')}
-        />
-
-        <CareAction
-          icon={<FirstAid size={24} color={colors.destructive} />}
-          title="Emergency"
-          description="Get immediate help and emergency contacts"
-          onPress={() => router.push('/emergency')}
-          variant="destructive"
-        />
-
-        {/* Empty state hint */}
-        <SurfaceCard persona="patient" style={{ marginTop: 16, marginBottom: 32 }}>
-          <Text className="text-xs text-gray-400 text-center">
-            No active care interactions
-          </Text>
-        </SurfaceCard>
-        </PatientScreenShell>
+        <FadeIn delay={140}>
+          <View className="rounded-xl border border-border bg-surface p-4">
+            <Text className="text-center font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
+              No messages or calls right now
+            </Text>
+          </View>
+        </FadeIn>
       </ScrollView>
     </SafeAreaView>
   );

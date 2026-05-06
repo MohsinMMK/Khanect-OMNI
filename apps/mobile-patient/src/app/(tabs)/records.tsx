@@ -1,11 +1,11 @@
-import { colors } from '../../constants/colors';
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Plus, CaretRight } from 'phosphor-react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { format } from 'date-fns';
+import { CaretRight, FileText, Plus } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@khanect/shared';
-import { format } from 'date-fns';
+import { colors } from '../../constants/colors';
 import { fetchMedicalRecords, fetchPatientClinicalSummary, type MedicalRecord } from '../../lib/api';
 import {
   LOADING_CLINICAL_SUMMARY_STATE,
@@ -19,7 +19,7 @@ import { useHaptics } from '../../hooks/useHaptics';
 import { Card } from '../../components/ui/Card';
 import { Chip } from '../../components/ui/Chip';
 import { AnimatedPressable } from '../../components/animations/AnimatedPressable';
-import { FadeIn, StaggerContainer, SkeletonCard } from '../../components/animations';
+import { FadeIn, SkeletonCard, StaggerContainer } from '../../components/animations';
 import { OfflineBanner } from '../../components/feedback/OfflineBanner';
 
 const categoryIcons: Record<MedicalRecord['category'], string> = {
@@ -29,33 +29,48 @@ const categoryIcons: Record<MedicalRecord['category'], string> = {
   Report: 'DOC',
 };
 
+const summaryToneClasses: Record<ClinicalSummaryCardState['kind'], string> = {
+  loading: 'border-border bg-surface',
+  ready: 'border-border bg-surface',
+  'consent-required': 'border-warning-soft bg-warning-soft',
+  unavailable: 'border-border bg-surface',
+  error: 'border-error-soft bg-error-soft',
+};
+
 function ClinicalSummaryCard({ state }: { state: ClinicalSummaryCardState }) {
-  const toneClasses: Record<ClinicalSummaryCardState['kind'], string> = {
-    loading: 'border-info-soft dark:border-info-dark-soft bg-info-soft dark:bg-info-dark-soft',
-    ready: 'border-success-soft dark:border-success-dark-soft bg-success-soft dark:bg-success-dark-soft',
-    'consent-required': 'border-warning-soft dark:border-warning-dark-soft bg-warning-soft dark:bg-warning-dark-soft',
-    unavailable: 'border-border dark:border-border-dark bg-surface dark:bg-surface-dark',
-    error: 'border-error-soft dark:border-error-dark-soft bg-error-soft dark:bg-error-dark-soft',
-  };
+  const isReady = state.kind === 'ready';
 
   return (
-    <View className={`mb-5 rounded-xl border p-5 ${toneClasses[state.kind]}`}>
-      <View className="gap-2">
-        <Text className="text-title-lg text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>{state.title}</Text>
-        <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>{state.description}</Text>
+    <View className={`rounded-xl border p-5 ${summaryToneClasses[state.kind]}`}>
+      <View className="flex-row items-start gap-3">
+        <View className={`h-11 w-11 items-center justify-center rounded-pill ${isReady ? 'bg-accent-soft' : 'bg-surface-muted'}`}>
+          <FileText color={isReady ? colors.accent : colors.iconMuted} size={21} weight={isReady ? 'bold' : 'regular'} />
+        </View>
+        <View className="flex-1">
+          <Text className="font-inter text-title-lg font-bold text-text" maxFontSizeMultiplier={1.2}>
+            {state.title}
+          </Text>
+          <Text className="mt-1 font-inter text-body-md text-text-muted" maxFontSizeMultiplier={1.25}>
+            {state.description}
+          </Text>
+        </View>
       </View>
 
-      {state.kind === 'ready' ? (
+      {isReady ? (
         <View className="mt-4 gap-4">
-          <View className="rounded-xl bg-surface dark:bg-surface-dark p-4 border border-border dark:border-border-dark">
-            <Text className="text-label-sm text-success dark:text-success font-inter uppercase tracking-wide">Read-only overview</Text>
-            <Text className="mt-2 text-body-md text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.3}>{state.summary.summary}</Text>
+          <View className="rounded-xl border border-border bg-surface-muted p-4">
+            <Text className="font-inter text-label-sm font-semibold uppercase tracking-wide text-accent">Read-only overview</Text>
+            <Text className="mt-2 font-inter text-body-md text-text" maxFontSizeMultiplier={1.25}>
+              {state.summary.summary}
+            </Text>
           </View>
 
           {state.highlights.length > 0 ? (
             <View className="flex-row flex-wrap gap-2">
               {state.highlights.map((highlight) => (
-                <Chip key={highlight} size="sm">{highlight}</Chip>
+                <Chip key={highlight} size="sm">
+                  {highlight}
+                </Chip>
               ))}
             </View>
           ) : null}
@@ -63,12 +78,16 @@ function ClinicalSummaryCard({ state }: { state: ClinicalSummaryCardState }) {
           {state.metadata.length > 0 ? (
             <View className="flex-row flex-wrap gap-3">
               {state.metadata.map((entry) => (
-                <Text key={entry} className="text-body-sm text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>{entry}</Text>
+                <Text key={entry} className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.25}>
+                  {entry}
+                </Text>
               ))}
             </View>
           ) : null}
 
-          <Text className="text-body-sm text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>{state.summary.disclaimer}</Text>
+          <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.25}>
+            {state.summary.disclaimer}
+          </Text>
         </View>
       ) : null}
     </View>
@@ -106,7 +125,11 @@ export default function RecordsScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    try { await loadRecords(); } finally { setRefreshing(false); }
+    try {
+      await loadRecords();
+    } finally {
+      setRefreshing(false);
+    }
   }, [loadRecords]);
 
   const filteredRecords = useMemo(() => {
@@ -116,58 +139,75 @@ export default function RecordsScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
-      {isOffline && <OfflineBanner />}
+      {isOffline ? <OfflineBanner /> : null}
 
       <ScrollView
         className="flex-1 px-screen-padding"
+        contentContainerStyle={{ paddingTop: 24, paddingBottom: 116, gap: 16 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
         <FadeIn delay={0}>
-          <View className="py-6 flex-row items-center justify-between">
-            <Text className="text-headline-lg text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>Medical Records</Text>
+          <View className="flex-row items-start justify-between gap-4">
+            <View className="flex-1">
+              <Text className="font-inter text-body-sm font-semibold text-text-muted" maxFontSizeMultiplier={1.2}>
+                Your health library
+              </Text>
+              <Text className="mt-1 font-inter text-headline-lg font-bold text-text" maxFontSizeMultiplier={1.25}>
+                Medical Records
+              </Text>
+            </View>
             <AnimatedPressable
-              scale={0.9}
-              className="bg-primary dark:bg-primary-dark rounded-full p-2.5"
+              scale={0.92}
+              className="h-12 w-12 items-center justify-center rounded-pill bg-primary"
               onPress={() => router.push('/records/upload')}
               accessibilityRole="button"
               accessibilityLabel="Upload new record"
             >
-              <Plus color={colors.primaryForeground} size={24} />
+              <Plus color={colors.primaryForeground} size={23} weight="bold" />
             </AnimatedPressable>
           </View>
         </FadeIn>
 
-        <FadeIn delay={60}>
-          <ClinicalSummaryCard state={clinicalSummaryState} />
-        </FadeIn>
-
-        <FadeIn delay={100}>
-          <View className="mb-4 flex-row gap-2">
-            {(['All', 'Lab Results', 'Prescription', 'Imaging'] as const).map((filterName) => (
-              <AnimatedPressable
-                key={filterName}
-                onPress={() => { haptics.light(); setActiveFilter(filterName); }}
-                scale={0.95}
-                hapticStyle="light"
-                className={`rounded-full px-4 py-2 ${
-                  activeFilter === filterName
-                    ? 'bg-primary dark:bg-primary-dark'
-                    : 'border border-border dark:border-border-dark bg-surface dark:bg-surface-dark'
-                }`}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter by ${filterName}`}
-                accessibilityState={{ selected: activeFilter === filterName }}
-              >
-                <Text className={`font-inter font-semibold text-label-sm ${activeFilter === filterName ? 'text-primary-foreground dark:text-primary-dark-foreground' : 'text-text dark:text-dark-text'}`} maxFontSizeMultiplier={1.2}>
-                  {filterName}
-                </Text>
-              </AnimatedPressable>
-            ))}
+        <FadeIn delay={50}>
+          <View className="flex-row gap-3">
+            <SummaryCard label="Records" value={String(records.length)} active />
+            <SummaryCard label="Filter" value={activeFilter === 'All' ? 'All' : categoryIcons[activeFilter]} />
           </View>
         </FadeIn>
 
-        <View className="mb-6">
+        <FadeIn delay={80}>
+          <ClinicalSummaryCard state={clinicalSummaryState} />
+        </FadeIn>
+
+        <FadeIn delay={110}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {(['All', 'Lab Results', 'Prescription', 'Imaging'] as const).map((filterName) => {
+              const isActive = activeFilter === filterName;
+              return (
+                <AnimatedPressable
+                  key={filterName}
+                  onPress={() => {
+                    haptics.light();
+                    setActiveFilter(filterName);
+                  }}
+                  scale={0.96}
+                  hapticStyle="light"
+                  className={`rounded-pill px-4 py-2.5 ${isActive ? 'bg-primary' : 'border border-border bg-surface'}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filter by ${filterName}`}
+                  accessibilityState={{ selected: isActive }}
+                >
+                  <Text className={`font-inter text-label-sm font-semibold ${isActive ? 'text-primary-foreground' : 'text-text'}`} maxFontSizeMultiplier={1.15}>
+                    {filterName}
+                  </Text>
+                </AnimatedPressable>
+              );
+            })}
+          </ScrollView>
+        </FadeIn>
+
+        <View className="gap-3">
           {isLoading ? (
             <StaggerContainer staggerDelay={100}>
               <SkeletonCard />
@@ -177,39 +217,67 @@ export default function RecordsScreen() {
           ) : (
             <>
               {filteredRecords.map((record, index) => (
-                <FadeIn key={record.id} delay={index * 60} translateY={10}>
-                  <AnimatedPressable
-                    scale={0.97}
-                    hapticStyle="light"
-                    className="mb-3"
-                    accessibilityRole="button"
-                    accessibilityLabel={`${record.title}, ${record.category}`}
-                  >
-                    <Card variant="default" className="flex-row items-center">
-                      <View className="mr-3 h-12 w-12 items-center justify-center rounded-xl bg-surface-muted dark:bg-surface-dark-muted">
-                        <Text className="text-label-sm text-text-muted dark:text-dark-text-muted font-inter">{categoryIcons[record.category]}</Text>
-                      </View>
-                      <View className="flex-1">
-                        <Text className="text-title-md text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>{record.title}</Text>
-                        <View className="mt-1 flex-row items-center gap-2">
-                          <Text className="text-body-sm text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>{record.category}</Text>
-                          <Text className="text-text-subtle dark:text-dark-text-subtle">|</Text>
-                          <Text className="text-body-sm text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>{format(new Date(record.uploadedAt), 'MMM d, yyyy')}</Text>
-                        </View>
-                      </View>
-                      <CaretRight color={colors.iconMuted} size={20} />
-                    </Card>
-                  </AnimatedPressable>
+                <FadeIn key={record.id} delay={index * 50} translateY={10}>
+                  <RecordRow record={record} />
                 </FadeIn>
               ))}
 
-              {filteredRecords.length === 0 && (
-                <EmptyState persona="patient" title="Nothing here yet" body="No records available offline for this filter." />
-              )}
+              {filteredRecords.length === 0 ? (
+                <View className="rounded-xl border border-border bg-surface p-4">
+                  <EmptyState persona="patient" title="Nothing here yet" body="No records available offline for this filter." />
+                </View>
+              ) : null}
             </>
           )}
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function RecordRow({ record }: { record: MedicalRecord }) {
+  return (
+    <AnimatedPressable
+      scale={0.98}
+      hapticStyle="light"
+      accessibilityRole="button"
+      accessibilityLabel={`${record.title}, ${record.category}`}
+    >
+      <Card className="rounded-xl border-border bg-surface">
+        <View className="flex-row items-center gap-3">
+          <View className="h-12 w-12 items-center justify-center rounded-xl bg-surface-muted">
+            <Text className="font-inter text-label-sm font-semibold text-text-muted">{categoryIcons[record.category]}</Text>
+          </View>
+          <View className="flex-1">
+            <Text className="font-inter text-title-md font-semibold text-text" maxFontSizeMultiplier={1.2}>
+              {record.title}
+            </Text>
+            <View className="mt-1 flex-row items-center gap-2">
+              <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
+                {record.category}
+              </Text>
+              <Text className="text-text-subtle">|</Text>
+              <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
+                {format(new Date(record.uploadedAt), 'MMM d, yyyy')}
+              </Text>
+            </View>
+          </View>
+          <CaretRight color={colors.iconMuted} size={20} />
+        </View>
+      </Card>
+    </AnimatedPressable>
+  );
+}
+
+function SummaryCard({ label, value, active = false }: { label: string; value: string; active?: boolean }) {
+  return (
+    <View className={`flex-1 rounded-xl border p-4 ${active ? 'border-primary bg-primary' : 'border-border bg-surface'}`}>
+      <Text className={`font-inter text-headline-md font-bold ${active ? 'text-primary-foreground' : 'text-text'}`} maxFontSizeMultiplier={1.15}>
+        {value}
+      </Text>
+      <Text className={`mt-1 font-inter text-body-sm ${active ? 'text-primary-foreground/70' : 'text-text-muted'}`} maxFontSizeMultiplier={1.2}>
+        {label}
+      </Text>
+    </View>
   );
 }

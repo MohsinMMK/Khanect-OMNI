@@ -1,31 +1,47 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import { usePathname, useRouter } from 'expo-router';
 import {
-  House,
   CalendarBlank,
   FolderOpen,
   Heart,
-  UserCircle,
+  House,
   MagnifyingGlass,
+  UserCircle,
 } from 'phosphor-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 import { cn } from '../../lib/utils';
 import { useHaptics } from '../../hooks/useHaptics';
-import { GlassSurface } from './GlassSurface';
 
 const TABS = [
   { name: 'index', href: '/', label: 'Home', icon: House },
   { name: 'appointments', href: '/appointments', label: 'Appointments', icon: CalendarBlank },
   { name: 'records', href: '/records', label: 'Records', icon: FolderOpen },
-  { name: 'care', href: '/find-care', label: 'Care', icon: Heart },
+  { name: 'care', href: '/care', label: 'Care', icon: Heart },
   { name: 'profile', href: '/profile', label: 'Profile', icon: UserCircle },
 ];
+
+const dockShadow = {
+  shadowColor: '#101211',
+  shadowOffset: { width: 0, height: 14 },
+  shadowOpacity: Platform.OS === 'ios' ? 0.12 : 0.18,
+  shadowRadius: 24,
+  elevation: 8,
+};
+
+const circularActionShadow = {
+  shadowColor: '#101211',
+  shadowOffset: { width: 0, height: 12 },
+  shadowOpacity: Platform.OS === 'ios' ? 0.1 : 0.16,
+  shadowRadius: 22,
+  elevation: 7,
+};
 
 export function FloatingDock() {
   const pathname = usePathname();
   const router = useRouter();
   const haptics = useHaptics();
+  const insets = useSafeAreaInsets();
 
   const activeTab = TABS.find((t) => {
     if (t.href === '/') return pathname === '/' || pathname === '/index';
@@ -38,57 +54,60 @@ export function FloatingDock() {
   };
 
   return (
-    <View className="absolute bottom-6 left-0 right-0 px-5 flex-row items-center justify-between">
-      <GlassSurface variant="dock" className="flex-row items-center px-2 py-2">
-        <View className="flex-row items-center">
-          {TABS.map((tab) => {
-            const isActive = activeTab === tab.name;
-            const Icon = tab.icon;
-            return (
-              <TouchableOpacity
-                key={tab.name}
-                activeOpacity={0.8}
-                onPress={() => handleTabPress(tab.href)}
-                className={cn('flex-row items-center justify-center h-10 overflow-hidden', isActive ? 'rounded-pill px-4' : 'px-3')}
-                accessibilityRole="tab"
-                accessibilityLabel={tab.label}
-                accessibilityState={{ selected: isActive }}
-              >
-                {isActive ? (
-                  <LinearGradient
-                    colors={['#2D90FF', '#6B5BFF', '#6CE2FF']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    className="absolute inset-0 rounded-pill"
-                  />
-                ) : null}
-                <Icon
-                  size={22}
-                  color={isActive ? colors.primaryForeground : colors.iconMuted}
-                  weight={isActive ? 'fill' : 'regular'}
-                />
-                {isActive && (
-                  <Text className="text-white font-inter font-semibold text-label-sm ml-2" maxFontSizeMultiplier={1.2}>
-                    {tab.label}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </GlassSurface>
+    <View
+      pointerEvents="box-none"
+      className="absolute left-0 right-0 px-5 flex-row items-center justify-between"
+      style={{ bottom: Math.max(insets.bottom + 10, 24) }}
+    >
+      <View
+        className="flex-row items-center rounded-pill border border-border bg-surface px-2 py-2"
+        style={dockShadow}
+        accessibilityRole="tablist"
+      >
+        {TABS.map((tab) => {
+          const isActive = activeTab === tab.name;
+          const Icon = tab.icon;
+          return (
+            <TouchableOpacity
+              key={tab.name}
+              activeOpacity={0.82}
+              onPress={() => handleTabPress(tab.href)}
+              className={cn(
+                'flex-row h-10 items-center justify-center rounded-pill',
+                isActive ? 'bg-primary px-4' : 'px-3'
+              )}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: isActive }}
+            >
+              <Icon
+                size={21}
+                color={isActive ? colors.primaryForeground : colors.iconMuted}
+                weight={isActive ? 'fill' : 'regular'}
+              />
+              {isActive ? (
+                <Text className="ml-2 font-inter text-label-sm font-semibold text-primary-foreground" maxFontSizeMultiplier={1.2}>
+                  {tab.label}
+                </Text>
+              ) : null}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
-      <GlassSurface variant="pill" className="w-12 h-12 ml-3">
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => { haptics.light(); router.push('/find-doctor'); }}
-          className="w-12 h-12 rounded-pill items-center justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Search doctors"
-        >
-          <MagnifyingGlass size={20} color={colors.icon} />
-        </TouchableOpacity>
-      </GlassSurface>
+      <TouchableOpacity
+        activeOpacity={0.82}
+        onPress={() => {
+          haptics.light();
+          router.push('/find-doctor');
+        }}
+        className="ml-3 h-12 w-12 items-center justify-center rounded-pill border border-border bg-surface"
+        style={circularActionShadow}
+        accessibilityRole="button"
+        accessibilityLabel="Search doctors"
+      >
+        <MagnifyingGlass size={20} color={colors.icon} />
+      </TouchableOpacity>
     </View>
   );
 }

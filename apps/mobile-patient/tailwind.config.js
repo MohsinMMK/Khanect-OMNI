@@ -7,23 +7,25 @@ module.exports = {
     extend: {
       colors: {
         background: {
-          DEFAULT: '#F7FAFF',
+          DEFAULT: '#F3F4F2',
+          soft: '#ECEEEC',
           dark: '#0B0D10',
         },
         surface: {
           DEFAULT: '#FFFFFF',
-          muted: '#EEF4FF',
+          muted: '#F7F8F6',
           raised: '#FFFFFF',
+          pressed: '#EEF0EE',
           dark: '#12161B',
           'dark-muted': '#1B2027',
           'dark-raised': '#171B21',
         },
         primary: {
-          DEFAULT: '#2D90FF',
-          active: '#6B5BFF',
+          DEFAULT: '#111111',
+          active: '#111111',
           foreground: '#FFFFFF',
-          dark: '#FFFFFF',
-          'dark-foreground': '#111111',
+          dark: '#F5F7FA',
+          'dark-foreground': '#071018',
         },
         secondary: {
           DEFAULT: '#6F767E',
@@ -31,13 +33,13 @@ module.exports = {
           dark: '#A7B0BA',
         },
         accent: {
-          DEFAULT: '#6CE2FF',
-          soft: '#EAFBFF',
+          DEFAULT: '#19C58F',
+          soft: '#E8F8F2',
           dark: '#FFD75A',
           'dark-soft': '#3A300B',
         },
         text: {
-          DEFAULT: '#101828',
+          DEFAULT: '#101211',
           muted: '#667085',
           subtle: '#98A2B3',
           dark: '#F5F7FA',
@@ -45,19 +47,19 @@ module.exports = {
           'dark-subtle': '#7D8792',
         },
         icon: {
-          DEFAULT: '#3F454B',
+          DEFAULT: '#303332',
           muted: '#9AA1A9',
           dark: '#D0D5DD',
           'dark-muted': '#8A94A1',
         },
         border: {
-          DEFAULT: '#E6E6E2',
-          strong: '#D6D6D0',
+          DEFAULT: '#E6E8E4',
+          strong: '#D8DCD6',
           dark: '#2A3038',
           'dark-strong': '#3A424D',
         },
         input: {
-          DEFAULT: '#FAFAF9',
+          DEFAULT: '#FFFFFF',
           dark: '#151A20',
         },
         success: {
@@ -88,13 +90,13 @@ module.exports = {
           DEFAULT: '#111111',
         },
         // Legacy aliases for gradual migration
-        canvas: '#F7FAFF',
-        ink: '#101828',
-        cream: '#F7FAFF',
+        canvas: '#F3F4F2',
+        ink: '#101211',
+        cream: '#F3F4F2',
         body: '#667085',
         card: {
           DEFAULT: '#FFFFFF',
-          foreground: '#101828',
+          foreground: '#101211',
         },
         muted: {
           DEFAULT: '#F2F2EF',

@@ -1,5 +1,5 @@
 ---
-version: beta
+version: 1.0.0
 name: Khanect Patient Mobile
 description: A premium mobile healthcare UI system using a calm off-white canvas, raised white cards, black primary controls, soft grey chips, compact rounded rows, subtle mint status accents, and a floating capsule dock inspired by clean fintech mobile UI.
 colors:
@@ -14,7 +14,7 @@ colors:
   primary-foreground: "#FFFFFF"
   accent: "#19C58F"
   accent-soft: "#E8F8F2"
-  success: "#12B76A"
+  success: "#1F9D55"
   success-soft: "#E8F7EF"
   warning: "#E9A100"
   warning-soft: "#FFF6D8"
@@ -31,6 +31,13 @@ colors:
   icon-muted: "#9AA1A9"
   input: "#FFFFFF"
   overlay: "#111111"
+  # 2026 Glassmorphism Tokens
+  glass-surface-light: "rgba(255, 255, 255, 0.45)"
+  glass-surface-dark: "rgba(17, 17, 17, 0.45)"
+  glass-tint: "rgba(243, 244, 242, 0.3)"
+  glass-border-light: "rgba(255, 255, 255, 0.5)"
+  glass-border-dark: "rgba(255, 255, 255, 0.15)"
+  # Dark Mode overrides
   dark-background: "#0B0D10"
   dark-surface: "#12161B"
   dark-surface-muted: "#1B2027"
@@ -39,6 +46,7 @@ colors:
   dark-border: "#2A3038"
   dark-text: "#F5F7FA"
   dark-text-muted: "#B3BBC5"
+  dark-accent: "#FFD75A"
 typography:
   display:
     fontFamily: Inter
@@ -129,16 +137,28 @@ components:
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.border}"
     rounded: "{rounded.xl}"
-    shadow: "0 16px 26px rgba(16,18,17,0.08)"
+    shadowIOS:
+      shadowColor: "#101211"
+      shadowOffset: { width: 0, height: 16 }
+      shadowRadius: 26
+      shadowOpacity: 0.08
+    shadowAndroid:
+      elevation: 8
     padding: "{spacing.card-padding}"
   hero-summary-card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
     rounded: "{rounded.xl}"
-    shadow: "0 18px 28px rgba(16,18,17,0.09)"
+    shadowIOS:
+      shadowColor: "#101211"
+      shadowOffset: { width: 0, height: 18 }
+      shadowRadius: 28
+      shadowOpacity: 0.09
+    shadowAndroid:
+      elevation: 9
     padding: "{spacing.card-padding}"
-    statusBadgeBackground: "{colors.accent}"
-    statusBadgeText: "{colors.primary-foreground}"
+    statusBadgeBackground: "{colors.accent-soft}"
+    statusBadgeText: "{colors.text}"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
@@ -157,40 +177,67 @@ components:
     borderColor: "{colors.border}"
     rounded: "{rounded.xl}"
     height: 64px
+  # iOS 26 Liquid Glass Dock Target
+  # Visual target: native floating capsule tab bar.
+  # Implementation: Use expo-router/unstable-native-tabs (NativeTabs).
+  # Do NOT set background, shadow, or radius manually on iOS;
+  # the OS renders Liquid Glass automatically.
+  # For Android, NativeTabs renders Material 3 natively.
   floating-dock:
-    backgroundColor: "{colors.surface}"
-    borderColor: "{colors.border}"
-    rounded: "{rounded.pill}"
-    shadow: "0 14px 24px rgba(16,18,17,0.12)"
-    activeTabBackground: "{colors.primary}"
-    activeTabText: "{colors.primary-foreground}"
+    type: "native-tabs-target"
+    indicatorColor: "{colors.primary}"
+    blurEffect: "systemChromeMaterial"
   circular-action:
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.border}"
     rounded: "{rounded.pill}"
-    shadow: "0 12px 22px rgba(16,18,17,0.10)"
+    shadowIOS:
+      shadowColor: "#101211"
+      shadowOffset: { width: 0, height: 12 }
+      shadowRadius: 22
+      shadowOpacity: 0.10
+    shadowAndroid:
+      elevation: 7
   profile-section-card:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.xl}"
-    groupedRows: true
+    # Implementation: render child rows with no vertical gap
+    # and optional hairline dividers between rows.
+  # Frosted Glass Contextual Overlay
+  # Use ONLY for short-form elements overlapping changing context:
+  # map overlays, sticky sub-headers, contextual modals/bottom sheets.
+  # Never use for body text, forms, or long-form medical data.
+  glass-contextual:
+    backgroundColor: "{colors.glass-surface-light}"
+    overlayTint: "{colors.glass-tint}"
+    borderColor: "{colors.glass-border-light}"
+    borderWidth: 1
+    rounded: "{rounded.xl}"
+    blurLibrary: "expo-blur"
+    blurMethod: "dimezisBlurView"
+    intensity: 20
+    fallbackColor: "{colors.surface}"
 ---
 
 # Khanect Patient Mobile Design System
 
 ## Overview
 
-The patient app should follow a **minimal premium healthcare aesthetic** inspired by the provided reference: a soft warm-grey canvas, elevated white cards, black capsule primary actions, small rounded utility buttons, mint status badges, compact list rows, and a floating pill navigation dock. The result should feel calm, trustworthy, and modern without decorative color washes or overly glossy effects.
+The patient app follows a **minimal premium healthcare aesthetic** inspired by clean fintech mobile UI: a soft warm-grey canvas, elevated white cards, black capsule primary actions, small rounded utility buttons, mint status badges, compact list rows, and a floating pill navigation dock. The result feels calm, trustworthy, and modern without decorative color washes or overly glossy effects.
 
-## Visual Direction
+Elevated layers — such as floating navigation, contextual alerts, and modals — utilise strict, heavily tinted frosted glass to establish a z-axis hierarchy without sacrificing accessibility.
+
+## Visual Direction & Glass Usage
 
 - **Canvas:** use a flat warm off-white or light grey background; avoid pure white full-screen backgrounds.
-- **Cards:** use solid white raised surfaces with large radii, subtle borders, and soft neutral shadows.
-- **Primary actions:** use black filled pills for the main action, with white text/icons.
+- **Cards & Healthcare Content:** use **solid white** raised surfaces with large radii, subtle borders, and soft neutral shadows. Appointments, wallets, vitals, and long-form medical text **must strictly use solid cards**. Never use glass for primary reading surfaces or forms.
+- **Liquid Glass Navigation (iOS 26 Style):** the bottom tab bar floats as a detached capsule above the bezels. It dynamically adapts, refracting background content lightly.
+- **Frosted Glass (Contextual):** use heavily tinted frosted glass *only* for short-form elements overlapping changing context — map overlays, sticky sub-headers / toolbars, and contextual modals / bottom sheets.
+- **Primary actions:** use solid black filled pills for the main action, with white text/icons. Ensure buttons contrast sharply against blurs.
 - **Secondary actions:** use white or light-grey pills with dark text and subtle borders.
 - **Status accents:** use small mint/green badges for positive states such as confirmed, improving, paid, or available.
-- **Navigation:** use a floating white capsule dock with a black active pill and separate circular search/action button when needed.
 - **Profile/settings:** use grouped solid-white sections with compact rows, muted metadata, and subtle dividers.
-- **Healthcare content:** appointment, wallet, vitals, and care-plan cards should prioritize hierarchy, whitespace, and readable numbers over decorative backgrounds.
+- **Healthcare content:** appointment, wallet, vitals, and care-plan cards should prioritise hierarchy, whitespace, and readable numbers over decorative backgrounds.
 
 ## Do
 
@@ -202,6 +249,9 @@ The patient app should follow a **minimal premium healthcare aesthetic** inspire
 - Keep text dark on light surfaces; reserve white text for black primary pills only.
 - Use mint badges sparingly for positive status or trend indicators.
 - Use haptic spring feedback through `AnimatedPressable`.
+- **Do use Tint with Blur:** modern frosted glass must combine Expo `BlurView` `tint="light"` with a solid tint overlay (`{colors.glass-tint}`) to ensure text readability across light/dark dynamic backgrounds.
+- **Do add Edge Highlights:** all glass elements must have a 1px subtle border (`{colors.glass-border-light}`) so UI boundaries remain clearly defined.
+- **Do provide Fallbacks:** use a solid `{colors.surface}` fallback when Android blur support or runtime performance is not acceptable.
 
 ## Don't
 
@@ -211,11 +261,47 @@ The patient app should follow a **minimal premium healthcare aesthetic** inspire
 - Don't add hard shadows; use soft neutral elevation.
 - Don't place low-contrast grey text on tinted backgrounds.
 - Don't rely on color alone for medical state; pair color with text labels.
+- **Don't use overlapping blurs:** avoid stacking more than 2 blurred layers; it creates visual noise and tanks performance.
+- **Don't use glass behind body text:** do not place long-form medical data, paragraphs, or form inputs on transparent or frosted surfaces.
+- **Don't use soft gradients:** keep the UI grounded in solid healthcare reliability; no decorative ambient background colour washes.
 
-## Implementation Notes
+## Expo Implementation Directives
 
-- Prefer solid `backgroundColor` tokens over image-like backgrounds.
-- `expo-blur` is optional and should be limited to the floating dock only if native performance remains smooth; otherwise use solid white.
-- NativeWind remains the styling system.
-- Components should map to: `CalmScreen`, `RaisedCard`, `HeroSummaryCard`, updated `Card`, updated `Button`, updated `FloatingDock`, and `CircularAction`.
-- Use `boxShadow`-style neutral elevation where supported; keep shadow opacity low and avoid platform-specific heavy elevation.
+1. **Font Loading:** Load `Inter` via `expo-font` before rendering any text. React Native 0.72+ gracefully falls back to the system font if a custom font is unavailable, but preloading ensures consistent typography across platforms.
+
+2. **Native Liquid Glass (Tabs):**
+   - Use `NativeTabs` from `expo-router/unstable-native-tabs`. This delegates rendering to the OS, granting automatic native Liquid Glass styling on iOS 26, standard iOS styling on older versions, and Material 3 on Android without custom UI hacking.
+   - The `floating-dock` component above is a **visual target**, not an API prop map. The OS controls background, shadow, and geometry automatically. Do not attempt to pass `rounded`, `shadow`, `detached`, or `activeTabBackground` to `NativeTabs`.
+
+3. **Frosted Glass Components:**
+   - For contextual glass overlays (map overlays, sticky headers, modals), use `expo-blur`:
+
+     ```jsx
+     <BlurView
+       intensity={20}
+       tint="light"
+       blurMethod="dimezisBlurView"
+       style={styles.glass}
+     >
+       <View>{/* interactive content goes here */}</View>
+     </BlurView>
+     ```
+
+   - Wrap interactive content in `View` elements *inside* the `BlurView` to maintain a single render layer.
+   - On Android, follow Expo BlurView's Android support requirements and fall back to a solid `{colors.surface}` background if blur quality or performance is unacceptable.
+
+4. **Shadows (React Native):**
+   - iOS: use `shadowColor`, `shadowOffset`, `shadowRadius`, and `shadowOpacity` with low opacity (<= 0.12).
+   - Android: use low `elevation` values (typically 6–10).
+   - The YAML `shadowIOS` / `shadowAndroid` blocks are the authoritative spec; CSS-style shadow strings in comments are for designer reference only.
+
+5. **Icon System:**
+   - Use Phosphor icons (`phosphor-react-native`) for all in-screen UI elements (cards, lists, buttons, headers).
+   - `NativeTabs` tab bar icons require platform-native symbols: use `sf` (SF Symbols) on iOS and `md` (Material Symbols) on Android via `NativeTabs.Trigger.Icon`. Phosphor icons cannot be used inside `NativeTabs.Trigger.Icon`.
+
+6. **Styling System:**
+   - Continue using `NativeWind` for atomic utility classes, mapping standard components to the definitions defined in the YAML structure above.
+
+6. **Performance:**
+   - Never stack more than 2 blurred layers.
+   - If glass surfaces drop rendering below 60fps, immediately fall back to a solid `surface` background.
