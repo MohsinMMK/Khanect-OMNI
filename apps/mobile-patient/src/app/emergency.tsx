@@ -30,52 +30,40 @@ export default function EmergencyScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <View className="flex-1 px-6 py-8">
+    <SafeAreaView className="flex-1 bg-background">
+      <View className="flex-1 px-screen-padding py-8">
         {/* Header */}
         <View className="items-center mb-8">
-          <View 
-            className="w-20 h-20 rounded-full items-center justify-center mb-4"
-            style={{ backgroundColor: colors.errorSubtle }} // red-100
-          >
-            <Siren size={40} color={colors.destructive} weight="fill" />
+          <View className="w-20 h-20 rounded-full items-center justify-center mb-4 bg-error-soft">
+            <Siren size={40} color={colors.error} weight="fill" />
           </View>
-          
-          <Text 
-            className="text-3xl font-bold text-center"
-            style={{ color: colors.destructive }}
-          >
+
+          <Text className="text-headline-lg font-inter font-bold text-center text-error">
             EMERGENCY
           </Text>
-          
-          <Text className="text-lg text-gray-500 text-center mt-2">
+
+          <Text className="text-body-lg text-text-muted text-center mt-2 font-inter">
             This sounds like a medical emergency
           </Text>
         </View>
 
         {/* Hospital Info Card */}
-        <View 
-          className="rounded-2xl p-6 mb-6 border"
-          style={{ backgroundColor: colors.canvas, borderColor: colors.border }}
-        >
+        <View className="rounded-xl p-card-padding mb-6 border border-border bg-surface">
           <View className="flex-row items-center mb-3">
-            <View 
-              className="w-10 h-10 rounded-full items-center justify-center"
-              style={{ backgroundColor: colors.infoSubtle }}
-            >
-              <Text className="text-blue-600 font-bold text-lg">🏥</Text>
+            <View className="w-10 h-10 rounded-full items-center justify-center bg-info-soft">
+              <Text className="text-info font-bold text-lg">🏥</Text>
             </View>
             <View className="ml-3">
-              <Text className="text-lg font-semibold text-gray-900">
+              <Text className="text-body-lg font-semibold text-text font-inter">
                 {HOSPITAL_NAME}
               </Text>
-              <Text className="text-gray-500">{HOSPITAL_PHONE}</Text>
+              <Text className="text-text-muted font-inter">{HOSPITAL_PHONE}</Text>
             </View>
           </View>
-          
+
           <View className="flex-row items-center">
-            <MapPin size={16} color={colors.mutedForeground} />
-            <Text className="ml-2 text-gray-500 text-sm">
+            <MapPin size={16} color={colors.textMuted} />
+            <Text className="ml-2 text-text-muted text-sm font-inter">
               {HOSPITAL_ADDRESS}
             </Text>
           </View>
@@ -87,20 +75,19 @@ export default function EmergencyScreen() {
           activeOpacity={0.9}
           accessibilityLabel="Call hospital now"
           accessibilityRole="button"
-          className="flex-row items-center justify-center py-4 rounded-xl mb-4"
-          style={{ backgroundColor: colors.destructive, height: 56 }}
+          className="flex-row items-center justify-center py-4 rounded-xl mb-4 bg-error h-button-height"
         >
           <Phone size={24} color={colors.primaryForeground} weight="fill" />
-          <Text className="ml-2 text-white font-semibold text-lg">
+          <Text className="ml-2 text-primary-foreground font-semibold text-label-md font-inter">
             Call Hospital Now
           </Text>
         </TouchableOpacity>
 
         {/* Divider */}
         <View className="flex-row items-center my-4">
-          <View className="flex-1 h-px bg-gray-200" />
-          <Text className="mx-4 text-gray-400">OR</Text>
-          <View className="flex-1 h-px bg-gray-200" />
+          <View className="flex-1 h-px bg-border" />
+          <Text className="mx-4 text-text-subtle font-inter">OR</Text>
+          <View className="flex-1 h-px bg-border" />
         </View>
 
         {/* Dial 112 */}
@@ -111,10 +98,7 @@ export default function EmergencyScreen() {
           accessibilityRole="button"
           className="items-center py-3"
         >
-          <Text 
-            className="font-semibold text-base underline"
-            style={{ color: colors.destructive }}
-          >
+          <Text className="font-semibold text-base underline text-error font-inter">
             Dial 112 (National Emergency)
           </Text>
         </TouchableOpacity>
@@ -128,11 +112,10 @@ export default function EmergencyScreen() {
           activeOpacity={0.8}
           accessibilityLabel="Back to home"
           accessibilityRole="button"
-          className="flex-row items-center justify-center py-4 rounded-xl border"
-          style={{ height: 48, borderColor: colors.input }}
+          className="flex-row items-center justify-center py-4 rounded-xl border border-border bg-surface h-field-height"
         >
-          <ArrowLeft size={20} color={colors.ink} />
-          <Text className="ml-2 text-gray-700 font-medium text-base">
+          <ArrowLeft size={20} color={colors.text} />
+          <Text className="ml-2 text-text font-medium text-base font-inter">
             Back to Home
           </Text>
         </TouchableOpacity>
