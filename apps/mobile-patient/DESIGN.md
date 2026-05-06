@@ -1,24 +1,19 @@
 ---
 version: beta
 name: Khanect Patient Mobile
-description: A premium mobile healthcare UI system using soft grey canvases, elevated white glass cards, blue/purple/cyan liquid gradients, frosted bottom docks, pill controls, compact healthcare cards, and accessible motion-first interactions.
+description: A premium mobile healthcare UI system using a calm off-white canvas, raised white cards, black primary controls, soft grey chips, compact rounded rows, subtle mint status accents, and a floating capsule dock inspired by clean fintech mobile UI.
 colors:
-  background: "#F7FAFF"
-  background-soft: "#EEF4FF"
+  background: "#F3F4F2"
+  background-soft: "#ECEEEC"
   surface: "#FFFFFF"
-  surface-muted: "#EEF4FF"
+  surface-muted: "#F7F8F6"
   surface-raised: "#FFFFFF"
-  glass: "rgba(255,255,255,0.72)"
-  glass-strong: "rgba(255,255,255,0.88)"
-  glass-border: "rgba(255,255,255,0.72)"
-  primary: "#2D90FF"
-  primary-active: "#6B5BFF"
+  surface-pressed: "#EEF0EE"
+  primary: "#111111"
+  primary-active: "#111111"
   primary-foreground: "#FFFFFF"
-  gradient-start: "#2D90FF"
-  gradient-mid: "#6B5BFF"
-  gradient-end: "#6CE2FF"
-  accent: "#6CE2FF"
-  accent-soft: "#EAFBFF"
+  accent: "#19C58F"
+  accent-soft: "#E8F8F2"
   success: "#12B76A"
   success-soft: "#E8F7EF"
   warning: "#E9A100"
@@ -27,19 +22,19 @@ colors:
   error-soft: "#FEE4E2"
   info: "#2D90FF"
   info-soft: "#EAF1FF"
-  border: "#E6ECF5"
-  border-strong: "#D6E0EF"
-  text: "#101828"
+  border: "#E6E8E4"
+  border-strong: "#D8DCD6"
+  text: "#101211"
   text-muted: "#667085"
   text-subtle: "#98A2B3"
-  icon: "#3F454B"
+  icon: "#303332"
   icon-muted: "#9AA1A9"
-  input: "rgba(255,255,255,0.78)"
+  input: "#FFFFFF"
   overlay: "#111111"
   dark-background: "#0B0D10"
   dark-surface: "#12161B"
   dark-surface-muted: "#1B2027"
-  dark-primary: "#6CE2FF"
+  dark-primary: "#F5F7FA"
   dark-primary-foreground: "#071018"
   dark-border: "#2A3038"
   dark-text: "#F5F7FA"
@@ -126,42 +121,56 @@ spacing:
   button-height: 52px
   tab-height: 36px
 components:
-  gradient-screen:
-    background: "linear-gradient(135deg, #F7FAFF 0%, #EEF4FF 34%, #F8F8F5 72%, #FFFFFF 100%)"
-    decorativeBlobs: true
+  calm-screen:
+    backgroundColor: "{colors.background}"
     textColor: "{colors.text}"
-  glass-card:
-    backgroundColor: "{colors.glass}"
-    borderColor: "{colors.glass-border}"
+    decorativeBlobs: false
+  raised-card:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.border}"
     rounded: "{rounded.xl}"
-    shadow: "0 18px 28px rgba(142,165,201,0.22)"
-    blur: 36
+    shadow: "0 16px 26px rgba(16,18,17,0.08)"
     padding: "{spacing.card-padding}"
-  liquid-gradient-card:
-    background: "linear-gradient(135deg, #2D90FF 0%, #6B5BFF 52%, #6CE2FF 100%)"
-    textColor: "{colors.primary-foreground}"
+  hero-summary-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
     rounded: "{rounded.xl}"
-    shadow: "0 18px 30px rgba(45,144,255,0.28)"
+    shadow: "0 18px 28px rgba(16,18,17,0.09)"
     padding: "{spacing.card-padding}"
+    statusBadgeBackground: "{colors.accent}"
+    statusBadgeText: "{colors.primary-foreground}"
   button-primary:
-    background: "linear-gradient(135deg, #2D90FF 0%, #6B5BFF 52%, #6CE2FF 100%)"
+    backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
     typography: "{typography.label-md}"
     rounded: "{rounded.pill}"
     height: "{spacing.button-height}"
-  input-glass:
+  button-secondary:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    borderColor: "{colors.border}"
+    typography: "{typography.label-md}"
+    rounded: "{rounded.pill}"
+    height: "{spacing.button-height}"
+  input-soft:
     backgroundColor: "{colors.input}"
-    borderColor: "{colors.glass-border}"
+    borderColor: "{colors.border}"
     rounded: "{rounded.xl}"
     height: 64px
   floating-dock:
-    backgroundColor: "{colors.glass-strong}"
-    borderColor: "{colors.glass-border}"
-    blur: 36
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.border}"
     rounded: "{rounded.pill}"
-    activeTabBackground: "linear-gradient(135deg, #2D90FF, #6B5BFF, #6CE2FF)"
+    shadow: "0 14px 24px rgba(16,18,17,0.12)"
+    activeTabBackground: "{colors.primary}"
+    activeTabText: "{colors.primary-foreground}"
+  circular-action:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.border}"
+    rounded: "{rounded.pill}"
+    shadow: "0 12px 22px rgba(16,18,17,0.10)"
   profile-section-card:
-    backgroundColor: "{colors.glass}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.xl}"
     groupedRows: true
 ---
@@ -170,36 +179,43 @@ components:
 
 ## Overview
 
-The patient app now follows a **liquid glass healthcare aesthetic** inspired by the provided references: soft grey-blue canvas, white frosted cards, compact rounded rows, blue/purple/cyan gradient CTAs, and a floating translucent dock. The system should feel premium, calm, and medical-grade while staying readable and accessible.
+The patient app should follow a **minimal premium healthcare aesthetic** inspired by the provided reference: a soft warm-grey canvas, elevated white cards, black capsule primary actions, small rounded utility buttons, mint status badges, compact list rows, and a floating pill navigation dock. The result should feel calm, trustworthy, and modern without decorative color washes or overly glossy effects.
 
 ## Visual Direction
 
-- **Canvas:** soft off-white/blue-grey gradient, never flat pure white.
-- **Cards:** frosted glass surfaces with white translucent fills, hairline white borders, large radii, and soft elevation.
-- **Primary actions:** liquid blue → purple → cyan gradient pills.
-- **Navigation:** floating glass dock with gradient active pill and separate circular search action.
-- **Profile/settings:** grouped glass sections with compact rows and subtle dividers.
-- **Healthcare content:** appointment cards can use the liquid gradient for high-priority upcoming events.
+- **Canvas:** use a flat warm off-white or light grey background; avoid pure white full-screen backgrounds.
+- **Cards:** use solid white raised surfaces with large radii, subtle borders, and soft neutral shadows.
+- **Primary actions:** use black filled pills for the main action, with white text/icons.
+- **Secondary actions:** use white or light-grey pills with dark text and subtle borders.
+- **Status accents:** use small mint/green badges for positive states such as confirmed, improving, paid, or available.
+- **Navigation:** use a floating white capsule dock with a black active pill and separate circular search/action button when needed.
+- **Profile/settings:** use grouped solid-white sections with compact rows, muted metadata, and subtle dividers.
+- **Healthcare content:** appointment, wallet, vitals, and care-plan cards should prioritize hierarchy, whitespace, and readable numbers over decorative backgrounds.
 
 ## Do
 
-- Use `GradientScreen` as the root background for polished screens.
-- Use `Card variant="glass"` for elevated white glass content.
-- Use `Card variant="gradient"` for hero appointment or high-value CTA cards.
+- Use a flat `CalmScreen` root background for polished screens.
+- Use solid raised cards for summaries, appointments, vitals, and lists.
+- Use one black primary button per card or section when a clear main action exists.
+- Use compact rounded chips for filters, categories, and quick actions.
 - Keep touch targets at least 44px.
-- Keep text dark on glass; use white text only on gradient surfaces.
+- Keep text dark on light surfaces; reserve white text for black primary pills only.
+- Use mint badges sparingly for positive status or trend indicators.
 - Use haptic spring feedback through `AnimatedPressable`.
 
 ## Don't
 
-- Don't use heavy black blocks except for destructive/confirmation contrast.
-- Don't add hard shadows; use soft blue-grey elevation.
-- Don't overuse gradients on every card — reserve them for CTAs and hero cards.
-- Don't place low-contrast grey text on gradient backgrounds.
+- Don't use decorative color washes, multi-color fills, or glossy hero backgrounds.
+- Don't make every card colorful; keep the interface mostly neutral.
+- Don't use heavy black blocks outside primary actions and active navigation.
+- Don't add hard shadows; use soft neutral elevation.
+- Don't place low-contrast grey text on tinted backgrounds.
+- Don't rely on color alone for medical state; pair color with text labels.
 
 ## Implementation Notes
 
-- `expo-linear-gradient` powers liquid gradients.
-- `expo-blur` powers native frosted surfaces on iOS/Android; web falls back to translucent gradients.
+- Prefer solid `backgroundColor` tokens over image-like backgrounds.
+- `expo-blur` is optional and should be limited to the floating dock only if native performance remains smooth; otherwise use solid white.
 - NativeWind remains the styling system.
-- Components added: `GradientScreen`, `GlassSurface`, updated `Card`, updated `Button`, updated `FloatingDock`.
+- Components should map to: `CalmScreen`, `RaisedCard`, `HeroSummaryCard`, updated `Card`, updated `Button`, updated `FloatingDock`, and `CircularAction`.
+- Use `boxShadow`-style neutral elevation where supported; keep shadow opacity low and avoid platform-specific heavy elevation.
