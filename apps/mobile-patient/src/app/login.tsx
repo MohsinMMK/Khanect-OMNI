@@ -84,7 +84,7 @@ export default function LoginScreen() {
 
             {error && (
               <FadeIn delay={0}>
-                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6"
+                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-xl p-4 mb-6"
                   accessibilityRole="alert"
                   accessibilityLabel={error}
                 >
@@ -101,7 +101,7 @@ export default function LoginScreen() {
                   >
                     Email
                   </Text>
-                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height"
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-xl border border-border dark:border-border-dark px-4 h-field-height"
                     accessibilityLabel="Email input"
                   >
                     <View className="mr-3"><Envelope size={20} color={colors.iconMuted} /></View>
@@ -125,7 +125,7 @@ export default function LoginScreen() {
                   >
                     Password
                   </Text>
-                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height"
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-xl border border-border dark:border-border-dark px-4 h-field-height"
                     accessibilityLabel="Password input"
                   >
                     <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
@@ -154,6 +154,17 @@ export default function LoginScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Sign in"
                 accessibilityHint="Sign in to your account"
+                style={Platform.select({
+                  ios: {
+                    shadowColor: '#101211',
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowRadius: 12,
+                    shadowOpacity: 0.08,
+                  },
+                  android: {
+                    elevation: 4,
+                  },
+                })}
               >
                 <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md"
                   maxFontSizeMultiplier={1.2}
@@ -166,7 +177,7 @@ export default function LoginScreen() {
             {isAvailable && (
               <FadeIn delay={200}>
                 <TouchableOpacity
-                  className="mt-4 h-button-height rounded-pill items-center justify-center border-2 border-border dark:border-border-dark flex-row gap-2"
+                  className="mt-4 h-button-height rounded-pill items-center justify-center bg-surface dark:bg-surface-dark border border-border dark:border-border-dark flex-row gap-2"
                   onPress={handleBiometricLogin}
                   activeOpacity={0.8}
                   accessibilityRole="button"
