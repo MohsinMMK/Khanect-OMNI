@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreditCard, CaretLeft, Receipt } from 'phosphor-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../stores/authStore';
-import { useBillingSummaryQuery, type BillingInvoice, type BillingSummary } from '@khanect/data-layer';
+import { useBillingSummaryQuery, type BillingInvoice } from '@khanect/data-layer';
 import { createMobilePatientRuntime } from '../lib/data-layer/runtime';
 
 const runtime = createMobilePatientRuntime();
@@ -155,18 +155,6 @@ function BillingContent({
   );
 }
 
-function BillingLoading({ onBack }: { onBack: () => void }) {
-  return (
-    <SafeAreaView className="flex-1 bg-background">
-      <BillingHeader onBack={onBack} />
-      <View className="flex-1 justify-center items-center p-6">
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text className="mt-4 font-inter text-body-md text-text-muted" maxFontSizeMultiplier={1.3}>Loading billing data...</Text>
-      </View>
-    </SafeAreaView>
-  );
-}
-
 function BillingError({
   onBack,
   onRetry,
@@ -202,7 +190,6 @@ export default function BillingScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = () => setRefreshing(true);
-  const handleRefreshDone = () => setRefreshing(false);
 
   if (!patientId) {
     return (
