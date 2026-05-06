@@ -109,7 +109,7 @@ export default function SignupScreen() {
 
             {error && (
               <FadeIn delay={0}>
-                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6" accessibilityRole="alert">
+                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-xl p-4 mb-6" accessibilityRole="alert">
                   <Text className="text-error text-body-sm font-inter" maxFontSizeMultiplier={1.3}>{error}</Text>
                 </View>
               </FadeIn>
@@ -118,16 +118,16 @@ export default function SignupScreen() {
             {/* Healthcare Provider Selection */}
             <FadeIn delay={60}>
               {loadingTenants ? (
-                <View className="bg-surface-muted dark:bg-surface-dark-muted rounded-lg p-4 mb-6 items-center justify-center flex-row gap-2">
+                <View className="bg-surface-muted dark:bg-surface-dark-muted rounded-xl p-4 mb-6 items-center justify-center flex-row gap-2">
                   <ActivityIndicator size="small" color={colors.textMuted} />
                   <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>Loading healthcare providers...</Text>
                 </View>
               ) : tenants.length === 0 ? (
-                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-lg p-4 mb-6">
+                <View className="bg-error-soft dark:bg-error-dark-soft border border-error-soft rounded-xl p-4 mb-6">
                   <Text className="text-error text-body-sm font-inter" maxFontSizeMultiplier={1.3}>No healthcare providers available. Please try again later.</Text>
                 </View>
               ) : tenants.length === 1 && selectedTenant ? (
-                <View className="bg-surface dark:bg-surface-dark rounded-lg border border-border dark:border-border-dark p-4 mb-6">
+                <View className="bg-surface dark:bg-surface-dark rounded-xl border border-border dark:border-border-dark p-4 mb-6">
                   <Text className="text-label-sm text-text-muted dark:text-dark-text-muted font-inter mb-1" maxFontSizeMultiplier={1.2}>Healthcare Provider</Text>
                   <Text className="text-body-md text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.3}>{selectedTenant.name}</Text>
                 </View>
@@ -142,7 +142,7 @@ export default function SignupScreen() {
                           key={tenant.id}
                           scale={0.97}
                           hapticStyle="light"
-                          className={`rounded-lg border px-4 py-3 ${
+                          className={`rounded-xl border px-4 py-3 ${
                             isSelected
                               ? 'border-primary dark:border-primary-dark bg-primary dark:bg-primary-dark'
                               : 'border-border dark:border-border-dark bg-surface dark:bg-surface-dark'
@@ -170,7 +170,7 @@ export default function SignupScreen() {
               <View className="gap-4 mb-6">
                 <View>
                   <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Full Name</Text>
-                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                     <View className="mr-3"><User size={20} color={colors.iconMuted} /></View>
                     <TextInput
                       className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
@@ -185,7 +185,7 @@ export default function SignupScreen() {
                 </View>
                 <View>
                   <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Email</Text>
-                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                     <View className="mr-3"><Envelope size={20} color={colors.iconMuted} /></View>
                     <TextInput
                       className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
@@ -202,7 +202,7 @@ export default function SignupScreen() {
                 </View>
                 <View>
                   <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Password</Text>
-                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                     <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
                     <TextInput
                       className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
@@ -218,7 +218,7 @@ export default function SignupScreen() {
                 </View>
                 <View>
                   <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Confirm Password</Text>
-                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+                  <View className="flex-row items-center bg-input dark:bg-dark-input rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                     <View className="mr-3"><Lock size={20} color={colors.iconMuted} /></View>
                     <TextInput
                       className="flex-1 text-text dark:text-dark-text text-body-md font-inter"
@@ -243,6 +243,17 @@ export default function SignupScreen() {
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="Create account"
+                style={Platform.select({
+                  ios: {
+                    shadowColor: '#101211',
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowRadius: 12,
+                    shadowOpacity: 0.08,
+                  },
+                  android: {
+                    elevation: 4,
+                  },
+                })}
               >
                 <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md" maxFontSizeMultiplier={1.2}>
                   {loadingTenants ? 'Loading...' : isLoading ? 'Creating account...' : 'Create Account'}
