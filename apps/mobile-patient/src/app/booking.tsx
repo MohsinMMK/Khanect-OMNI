@@ -6,7 +6,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { View, Text, ScrollView, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Calendar, Clock, NotePencil, User } from 'phosphor-react-native';
 import { createScheduleEvent } from '../lib/api';
-import { AnimatedPressable } from '../components/animations/AnimatedPressable';
 import { FadeIn, StaggerContainer } from '../components/animations';
 import { useHaptics } from '../hooks/useHaptics';
 import { useToast } from '../components/feedback/Toast';
@@ -91,17 +90,17 @@ export default function BookingScreen() {
 
         {error && (
           <FadeIn delay={0}>
-            <View className="mb-4 rounded-lg border border-error-soft bg-error-soft dark:bg-error-dark-soft p-3" accessibilityRole="alert">
+            <View className="mb-4 rounded-xl border border-error-soft bg-error-soft dark:bg-error-dark-soft p-3" accessibilityRole="alert">
               <Text className="text-body-sm text-error font-inter" maxFontSizeMultiplier={1.3}>{error}</Text>
             </View>
           </FadeIn>
         )}
 
         <StaggerContainer staggerDelay={60}>
-          <View className="bg-surface dark:bg-surface-dark rounded-lg border border-border dark:border-border-dark p-card-padding mb-4 gap-4">
+          <View className="bg-surface dark:bg-surface-dark rounded-xl border border-border dark:border-border-dark p-card-padding mb-4 gap-4">
             <View>
               <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Provider ID</Text>
-              <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+              <View className="flex-row items-center bg-input dark:bg-input-dark rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                 <View className="mr-3"><User size={20} color={colors.iconMuted} /></View>
                 <TextInput
                   value={providerId}
@@ -118,7 +117,7 @@ export default function BookingScreen() {
 
             <View>
               <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Date (YYYY-MM-DD)</Text>
-              <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+              <View className="flex-row items-center bg-input dark:bg-input-dark rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                 <View className="mr-3"><Calendar size={20} color={colors.iconMuted} /></View>
                 <TextInput
                   value={date}
@@ -135,7 +134,7 @@ export default function BookingScreen() {
 
             <View>
               <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Time (HH:mm)</Text>
-              <View className="flex-row items-center bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 h-field-height">
+              <View className="flex-row items-center bg-input dark:bg-input-dark rounded-xl border border-border dark:border-border-dark px-4 h-field-height">
                 <View className="mr-3"><Clock size={20} color={colors.iconMuted} /></View>
                 <TextInput
                   value={time}
@@ -152,7 +151,7 @@ export default function BookingScreen() {
 
             <View>
               <Text className="text-label-sm text-text dark:text-dark-text font-inter mb-2" maxFontSizeMultiplier={1.2}>Reason (optional)</Text>
-              <View className="flex-row items-start bg-input dark:bg-dark-input rounded-md border border-border dark:border-border-dark px-4 py-3">
+              <View className="flex-row items-start bg-input dark:bg-input-dark rounded-xl border border-border dark:border-border-dark px-4 py-3">
                 <View className="mr-3 mt-0.5"><NotePencil size={20} color={colors.iconMuted} /></View>
                 <TextInput
                   value={reason}
@@ -179,7 +178,7 @@ export default function BookingScreen() {
             accessibilityLabel="Book appointment"
           >
             {submitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.primaryForeground} />
             ) : (
               <Text className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md" maxFontSizeMultiplier={1.2}>Book appointment</Text>
             )}
