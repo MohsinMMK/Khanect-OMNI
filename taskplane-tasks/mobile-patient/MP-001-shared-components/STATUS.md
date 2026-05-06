@@ -5,6 +5,19 @@
 **Current Step:** Step 4: Deprecate GradientScreen.tsx
 **Last Updated:** 2026-05-06
 **Status:** ✅ Complete
+
+---
+
+## Verification Notes
+
+All component changes verified against DESIGN.md v1.0.0:
+- `Button.tsx`: solid `bg-primary` (`#111111`), no `LinearGradient`, neutral `#101211` shadow (opacity 0.12/0.18, radius 20, elevation 6)
+- `Card.tsx`: solid `bg-surface`, `border-border`, removed `glass`/`gradient` variants, neutral shadow
+- `GlassSurface.tsx`: `BlurView` intensity 20, `tint="light"`, `backgroundColor: colors.glassSurfaceLight`, contextual-only JSDoc
+- `GradientScreen.tsx`: `@deprecated` JSDoc added
+
+typecheck: 0 new errors (pre-existing `@khanect/shared` module errors only)
+lint: 0 errors, 25 pre-existing warnings unrelated to changed files
 - **Priority:** High
 - **Blocked By:** None
 - **Blocks:** MP-005 (find-care uses Button)
