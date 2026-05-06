@@ -21,42 +21,80 @@ const cardShadowStyle =
   Platform.OS === 'web'
     ? { boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)' }
     : {
-        shadowColor: colors.ink,
+        shadowColor: '#101211',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
         shadowRadius: 2,
         elevation: 2,
       };
 
-const runtime = createMobilePatientRuntime();
-
-function getStatusColor(status: string) {
+function getStatusBadgeStyle(status: string): { bg: string; text: string } {
   switch (status) {
     case 'granted':
     case 'compliant':
     case 'active':
-      return colors.success;
+      return { bg: 'bg-success-soft', text: 'text-success' };
     case 'pending':
     case 'partial':
-      return colors.warning;
+      return { bg: 'bg-warning-soft', text: 'text-warning' };
     case 'revoked':
     case 'non_compliant':
     case 'inactive':
     case 'expired':
-      return colors.destructive;
+      return { bg: 'bg-error-soft', text: 'text-error' };
     default:
-      return colors.mutedForeground;
+      return { bg: 'bg-surface-muted', text: 'text-text-muted' };
   }
 }
 
 function ComplianceHeader({ onBack }: { onBack: () => void }) {
   return (
-    <View style={styles.header}>
-      <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <CaretLeft color={colors.ink} size={24} />
+    <View className="flex-row items-center justify-between px-4 py-3 bg-surface border-b border-border">
+      <TouchableOpacity onPress={onBack} className="p-1">
+        <CaretLeft color={colors.text} size={24} />
       </TouchableOpacity>
-      <Text style={styles.headerTitle}>Compliance & Data</Text>
+      <Text className="font-inter text-title-md font-semibold text-text">
+        Compliance & Data
+      </Text>
       <View style={{ width: 24 }} />
+    </View>
+  );
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const { bg, text } = getStatusBadgeStyle(status);
+  return (
+    <View className={`px-2 py-1 rounded-pill ${bg}`}>
+      <Text className={`font-inter text-micro font-semibold uppercase ${text}`}>
+        {status.replace('_', ' ')}
+      </Text>
+    </View>
+  );
+}
+
+function ComplianceCard({
+  icon,
+  title,
+  status,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  status: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <View className="rounded-xl border border-border bg-surface p-card-padding mb-4" style={cardShadowStyle}>
+      <View className="flex-row justify-between items-center mb-4 pb-3 border-b border-border">
+        <View className="flex-row items-center">
+          {icon}
+          <Text className="font-inter text-title-md font-semibold text-text ml-2">
+            {title}
+          </Text>
+        </View>
+        <StatusBadge status={status} />
+      </View>
+      <View>{children}</View>
     </View>
   );
 }
@@ -79,99 +117,97 @@ function ComplianceContent({
 
   return (
     <ScrollView
-      contentContainerStyle={styles.scrollContent}
+      className="flex-1"
+      contentContainerStyle={{ padding: 16 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
     >
-      <View style={styles.infoBox}>
-        <Text style={styles.infoText}>
+      <View className="rounded-xl p-card-padding mb-4 bg-info-soft">
+        <Text className="font-inter text-body-sm text-info leading-5">
           You have the right to access and control your data under the DPDP Act. Review your current consent and compliance status below.
         </Text>
       </View>
 
       {/* Consent Card */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.cardTitleContainer}>
-            <Shield color={colors.body} size={20} />
-            <Text style={styles.cardTitle}>Primary Consent</Text>
-          </View>
-          <View style={[styles.badge, { backgroundColor: getStatusColor(summary.consent.status) }]}>
-            <Text style={styles.badgeText}>{summary.consent.status}</Text>
-          </View>
-        </View>
-        <View style={styles.cardBody}>
-          <Text style={styles.label}>Purpose</Text>
-          <Text style={styles.value}>{summary.consent.purpose || 'General Healthcare Services'}</Text>
+      <ComplianceCard
+        icon={<Shield color={colors.textMuted} size={20} />}
+        title="Primary Consent"
+        status={summary.consent.status}
+      >
+        <Text className="font-inter text-label-sm text-text-muted mb-1">Purpose</Text>
+        <Text className="font-inter text-body-md text-text font-medium mb-3">
+          {summary.consent.purpose || 'General Healthcare Services'}
+        </Text>
 
-          <Text style={styles.label}>Last Updated</Text>
-          <Text style={styles.value}>{summary.consent.date ? new Date(summary.consent.date).toLocaleDateString() : 'N/A'}</Text>
-        </View>
-      </View>
+        <Text className="font-inter text-label-sm text-text-muted mb-1">Last Updated</Text>
+        <Text className="font-inter text-body-md text-text font-medium">
+          {summary.consent.date ? new Date(summary.consent.date).toLocaleDateString() : 'N/A'}
+        </Text>
+      </ComplianceCard>
 
       {/* DPDP Card */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.cardTitleContainer}>
-            <Database color={colors.body} size={20} />
-            <Text style={styles.cardTitle}>DPDP Act Compliance</Text>
-          </View>
-          <View style={[styles.badge, { backgroundColor: getStatusColor(summary.dpdp.overall_status) }]}>
-            <Text style={styles.badgeText}>{summary.dpdp.overall_status.replace('_', ' ')}</Text>
-          </View>
+      <ComplianceCard
+        icon={<Database color={colors.textMuted} size={20} />}
+        title="DPDP Act Compliance"
+        status={summary.dpdp.overall_status}
+      >
+        <View className="flex-row justify-between py-2 border-b border-border">
+          <Text className="font-inter text-body-sm text-text-muted">Data Retention Compliant</Text>
+          <Text className="font-inter text-body-sm text-text font-medium">
+            {summary.dpdp.retention_compliant ? 'Yes' : 'No'}
+          </Text>
         </View>
-        <View style={styles.cardBody}>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Data Retention Compliant</Text>
-            <Text style={styles.rowValue}>{summary.dpdp.retention_compliant ? 'Yes' : 'No'}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>Access Logs Available</Text>
-            <Text style={styles.rowValue}>{summary.dpdp.access_logs_available ? 'Yes' : 'No'}</Text>
-          </View>
-          {summary.dpdp.last_audit_date && (
-            <View style={styles.row}>
-              <Text style={styles.rowLabel}>Last Audited</Text>
-              <Text style={styles.rowValue}>{new Date(summary.dpdp.last_audit_date).toLocaleDateString()}</Text>
-            </View>
-          )}
+        <View className="flex-row justify-between py-2 border-b border-border">
+          <Text className="font-inter text-body-sm text-text-muted">Access Logs Available</Text>
+          <Text className="font-inter text-body-sm text-text font-medium">
+            {summary.dpdp.access_logs_available ? 'Yes' : 'No'}
+          </Text>
         </View>
-      </View>
+        {summary.dpdp.last_audit_date && (
+          <View className="flex-row justify-between py-2">
+            <Text className="font-inter text-body-sm text-text-muted">Last Audited</Text>
+            <Text className="font-inter text-body-sm text-text font-medium">
+              {new Date(summary.dpdp.last_audit_date).toLocaleDateString()}
+            </Text>
+          </View>
+        )}
+      </ComplianceCard>
 
       {/* ABDM Card */}
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.cardTitleContainer}>
-            <Pulse color={colors.body} size={20} />
-            <Text style={styles.cardTitle}>ABDM Integration</Text>
-          </View>
-          <View style={[styles.badge, { backgroundColor: getStatusColor(summary.abdm.consent_manager_status) }]}>
-            <Text style={styles.badgeText}>{summary.abdm.consent_manager_status}</Text>
-          </View>
+      <ComplianceCard
+        icon={<Pulse color={colors.textMuted} size={20} />}
+        title="ABDM Integration"
+        status={summary.abdm.consent_manager_status}
+      >
+        <View className="flex-row justify-between py-2 border-b border-border">
+          <Text className="font-inter text-body-sm text-text-muted">ABHA Linked</Text>
+          <Text className="font-inter text-body-sm text-text font-medium">
+            {summary.abdm.health_id_linked ? 'Yes' : 'No'}
+          </Text>
         </View>
-        <View style={styles.cardBody}>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>ABHA Linked</Text>
-            <Text style={styles.rowValue}>{summary.abdm.health_id_linked ? 'Yes' : 'No'}</Text>
+        {summary.abdm.health_id && (
+          <View className="flex-row justify-between py-2 border-b border-border">
+            <Text className="font-inter text-body-sm text-text-muted">ABHA Address</Text>
+            <Text className="font-inter text-body-sm text-text font-medium">
+              {summary.abdm.health_id}
+            </Text>
           </View>
-          {summary.abdm.health_id && (
-            <View style={styles.row}>
-              <Text style={styles.rowLabel}>ABHA Address</Text>
-              <Text style={styles.rowValue}>{summary.abdm.health_id}</Text>
-            </View>
-          )}
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>FHIR Compliant Data</Text>
-            <Text style={styles.rowValue}>{summary.abdm.fhir_compliant ? 'Yes' : 'No'}</Text>
-          </View>
+        )}
+        <View className="flex-row justify-between py-2">
+          <Text className="font-inter text-body-sm text-text-muted">FHIR Compliant Data</Text>
+          <Text className="font-inter text-body-sm text-text font-medium">
+            {summary.abdm.fhir_compliant ? 'Yes' : 'No'}
+          </Text>
         </View>
-      </View>
+      </ComplianceCard>
 
-      <Text style={styles.timestamp}>
+      <Text className="text-center font-inter text-body-sm text-text-muted mt-2 mb-6">
         Last updated: {new Date(summary.generated_at).toLocaleString()}
       </Text>
     </ScrollView>
   );
 }
+
+const runtime = createMobilePatientRuntime();
 
 export default function ComplianceScreen() {
   const router = useRouter();
@@ -184,15 +220,22 @@ export default function ComplianceScreen() {
 
   if (!patientId) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView className="flex-1 bg-background">
         <ComplianceHeader onBack={() => router.back()} />
         <ScrollView
           contentContainerStyle={styles.centerContainer}
           refreshControl={<RefreshControl refreshing={false} onRefresh={() => router.back()} />}
         >
-          <Text style={styles.errorText}>Patient record not linked to account</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => router.back()}>
-            <Text style={styles.retryButtonText}>Go Back</Text>
+          <Text className="font-inter text-body-lg text-error text-center mb-4">
+            Patient record not linked to account
+          </Text>
+          <TouchableOpacity
+            className="bg-primary px-6 py-3 rounded-lg"
+            onPress={() => router.back()}
+          >
+            <Text className="font-inter text-label-md font-semibold text-primary-foreground">
+              Go Back
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -200,13 +243,15 @@ export default function ComplianceScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-background">
       <ComplianceHeader onBack={() => router.back()} />
       <Suspense
         fallback={
           <View style={styles.centerContainer}>
             <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>Loading compliance data...</Text>
+            <Text className="font-inter text-body-md text-text-muted mt-4">
+              Loading compliance data...
+            </Text>
           </View>
         }
       >
@@ -221,140 +266,10 @@ export default function ComplianceScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.canvas,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backButton: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  scrollContent: {
-    padding: 16,
-  },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-  },
-  loadingText: {
-    marginTop: 16,
-    color: colors.mutedForeground,
-    fontSize: 16,
-  },
-  infoBox: {
-    backgroundColor: colors.infoSubtle,
-    padding: 16,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  infoText: {
-    color: colors.info,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    ...cardShadowStyle,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  cardTitleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.ink,
-    marginLeft: 8,
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  badgeText: {
-    color: colors.primaryForeground,
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'capitalize',
-  },
-  cardBody: {},
-  label: {
-    fontSize: 12,
-    color: colors.mutedForeground,
-    marginBottom: 4,
-  },
-  value: {
-    fontSize: 15,
-    color: colors.ink,
-    marginBottom: 12,
-    fontWeight: '500',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  rowLabel: {
-    fontSize: 14,
-    color: colors.body,
-  },
-  rowValue: {
-    fontSize: 14,
-    color: colors.ink,
-    fontWeight: '500',
-  },
-  timestamp: {
-    textAlign: 'center',
-    fontSize: 12,
-    color: colors.mutedForeground,
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  errorText: {
-    fontSize: 16,
-    color: colors.destructive,
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  retryButton: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  retryButtonText: {
-    color: colors.primaryForeground,
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

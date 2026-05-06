@@ -2,6 +2,9 @@ import { View, type ViewProps } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { cn } from '../../lib/utils';
 
+/**
+ * @deprecated Use a solid background-color screen instead. DESIGN.md v1.0.0 prohibits decorative gradients.
+ */
 interface GradientScreenProps extends ViewProps {
   children: React.ReactNode;
 }
