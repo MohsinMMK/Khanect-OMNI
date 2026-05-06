@@ -1,11 +1,10 @@
 import { colors } from '../../constants/colors';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { User, Bell, Shield, Question, SignOut, CaretRight, Fingerprint, CreditCard, SealCheck } from 'phosphor-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Card } from '../../components/ui/Card';
+import { Card, GradientScreen } from '../../components/ui';
 import { AnimatedPressable } from '../../components/animations/AnimatedPressable';
-import { FadeIn, StaggerContainer } from '../../components/animations';
+import { FadeIn } from '../../components/animations';
 import { useAuthStore } from '../../stores/authStore';
 import { useHaptics } from '../../hooks/useHaptics';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
@@ -31,12 +30,12 @@ export default function ProfileScreen() {
     <AnimatedPressable
       scale={0.98}
       hapticStyle="light"
-      className="flex-row items-center py-4 border-b border-border dark:border-border-dark"
+      className="flex-row items-center py-4 border-b border-white/50 dark:border-border-dark"
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={title}
     >
-      <View className="w-10 h-10 rounded-full bg-surface-muted dark:bg-surface-dark-muted items-center justify-center mr-3">
+      <View className="w-10 h-10 rounded-full bg-white/70 dark:bg-surface-dark-muted items-center justify-center mr-3 border border-white/70 dark:border-border-dark">
         {icon}
       </View>
       <View className="flex-1">
@@ -48,18 +47,18 @@ export default function ProfileScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+    <GradientScreen>
       {isOffline && <OfflineBanner />}
 
-      <ScrollView className="flex-1 px-screen-padding" showsVerticalScrollIndicator={false}>
-        {/* Profile Card */}
+      <ScrollView className="flex-1 px-screen-padding" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12, paddingBottom: 120 }}>
         <FadeIn delay={0}>
-          <Card variant="default" className="mb-6">
+          <Text className="text-headline-md text-text dark:text-dark-text font-inter text-center mb-6">Profile</Text>
+          <Card variant="glass" className="mb-6">
             <View className="flex-row items-center">
-              <View className="w-16 h-16 rounded-full bg-surface-muted dark:bg-surface-dark-muted items-center justify-center">
+              <View className="w-16 h-16 rounded-full bg-white/75 dark:bg-surface-dark-muted items-center justify-center border border-white/80 dark:border-border-dark">
                 <User color={colors.primary} size={32} />
               </View>
-              <View className="ml-4">
+              <View className="ml-4 flex-1">
                 <Text className="text-headline-md text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.2}>{userName}</Text>
                 <Text className="text-body-md text-text-muted dark:text-dark-text-muted font-inter" maxFontSizeMultiplier={1.3}>{userEmail}</Text>
               </View>
@@ -67,24 +66,29 @@ export default function ProfileScreen() {
           </Card>
         </FadeIn>
 
-        {/* Settings */}
         <FadeIn delay={80}>
-          <Card variant="default" className="mb-6">
+          <Text className="text-label-md text-text-muted dark:text-dark-text-muted font-inter mb-2 ml-1">Account</Text>
+          <Card variant="glass" className="mb-5">
             <SettingItem icon={<CreditCard color={colors.iconMuted} size={20} />} title="Billing & Payments" subtitle="View invoices and balance" onPress={() => router.push('/billing')} />
             <SettingItem icon={<SealCheck color={colors.iconMuted} size={20} />} title="Compliance & Data" subtitle="DPDP & ABDM status" onPress={() => router.push('/compliance')} />
             <SettingItem icon={<Bell color={colors.iconMuted} size={20} />} title="Notifications" subtitle="Manage notification preferences" />
             <SettingItem icon={<Fingerprint color={colors.iconMuted} size={20} />} title="Biometric Login" subtitle="Use Face ID or fingerprint" />
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={120}>
+          <Text className="text-label-md text-text-muted dark:text-dark-text-muted font-inter mb-2 ml-1">Support</Text>
+          <Card variant="glass" className="mb-6">
             <SettingItem icon={<Shield color={colors.iconMuted} size={20} />} title="Privacy & Security" />
             <SettingItem icon={<Question color={colors.iconMuted} size={20} />} title="Help & Support" />
           </Card>
         </FadeIn>
 
-        {/* Sign Out */}
         <FadeIn delay={160}>
           <AnimatedPressable
             scale={0.97}
             hapticStyle="medium"
-            className="bg-surface dark:bg-surface-dark rounded-xl border border-border dark:border-border-dark p-4 flex-row items-center justify-center"
+            className="bg-white/70 dark:bg-surface-dark/80 rounded-xl border border-white/70 dark:border-border-dark p-4 flex-row items-center justify-center"
             onPress={handleSignOut}
             accessibilityRole="button"
             accessibilityLabel="Sign out"
@@ -94,6 +98,6 @@ export default function ProfileScreen() {
           </AnimatedPressable>
         </FadeIn>
       </ScrollView>
-    </SafeAreaView>
+    </GradientScreen>
   );
 }

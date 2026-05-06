@@ -1,4 +1,5 @@
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -17,6 +18,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { VoiceButton } from '../../components/voice/VoiceButton';
 import { Card } from '../../components/ui/Card';
+import { GradientScreen, GlassSurface } from '../../components/ui';
 import { OfflineBanner } from '../../components/feedback/OfflineBanner';
 import { AnimatedPressable } from '../../components/animations/AnimatedPressable';
 import { FadeIn, StaggerContainer, SkeletonCard } from '../../components/animations';
@@ -40,7 +42,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
+    <GradientScreen>
       {isOffline && <OfflineBanner />}
 
       <ScrollView
@@ -76,17 +78,40 @@ export default function HomeScreen() {
           </StaggerContainer>
         ) : (
           <>
+            {/* Liquid glass hero search */}
+            <FadeIn delay={40}>
+              <GlassSurface variant="card" className="mb-5">
+                <View className="p-4">
+                  <Text className="text-display text-text dark:text-dark-text font-inter" maxFontSizeMultiplier={1.15}>
+                    Health solution{`\n`}made simple 🧑‍⚕️
+                  </Text>
+                  <AnimatedPressable
+                    scale={0.97}
+                    hapticStyle="light"
+                    onPress={() => router.push('/find-doctor')}
+                    className="mt-5 h-16 rounded-xl bg-white/80 dark:bg-surface-dark/80 border border-white/80 dark:border-border-dark px-4 flex-row items-center"
+                    accessibilityRole="button"
+                    accessibilityLabel="Search doctors or health packages"
+                  >
+                    <MagnifyingGlass color={colors.icon} size={28} />
+                    <Text className="ml-3 text-body-lg text-text-subtle dark:text-dark-text-subtle font-inter">Search Doctor</Text>
+                  </AnimatedPressable>
+                </View>
+              </GlassSurface>
+            </FadeIn>
+
             {/* Quick Actions */}
             <FadeIn delay={60}>
               <View className="flex-row gap-3 mb-5">
                 <AnimatedPressable
                   scale={0.95}
                   hapticStyle="light"
-                  className="flex-1 bg-primary dark:bg-primary-dark rounded-xl p-4"
+                  className="flex-1 rounded-xl p-4 overflow-hidden"
                   onPress={() => router.push('/find-care')}
                   accessibilityRole="button"
                   accessibilityLabel="Find a doctor"
                 >
+                  <LinearGradient colors={['#2D90FF', '#6B5BFF', '#6CE2FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="absolute inset-0" />
                   <MagnifyingGlass color={colors.primaryForeground} size={24} />
                   <Text
                     className="text-primary-foreground dark:text-primary-dark-foreground font-inter font-semibold text-label-md mt-3"
@@ -129,7 +154,7 @@ export default function HomeScreen() {
 
             {/* Upcoming Appointment */}
             <FadeIn delay={120}>
-              <Card variant="default" className="mb-4">
+              <Card variant="gradient" className="mb-4">
                 <Text
                   className="text-title-md text-text dark:text-dark-text font-inter mb-3"
                   maxFontSizeMultiplier={1.2}
@@ -220,7 +245,7 @@ export default function HomeScreen() {
 
             {/* Health Tip */}
             <FadeIn delay={240}>
-              <Card variant="default" className="mb-8">
+              <Card variant="glass" className="mb-8">
                 <View className="flex-row items-start gap-3">
                   <View className="w-10 h-10 rounded-full bg-surface-muted dark:bg-surface-dark-muted items-center justify-center">
                     <Lightbulb color={colors.primary} size={20} />
@@ -246,6 +271,6 @@ export default function HomeScreen() {
         )}
       </ScrollView>
       <VoiceButton />
-    </SafeAreaView>
+    </GradientScreen>
   );
 }

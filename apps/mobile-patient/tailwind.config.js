@@ -7,20 +7,20 @@ module.exports = {
     extend: {
       colors: {
         background: {
-          DEFAULT: '#F7F7F5',
+          DEFAULT: '#F7FAFF',
           dark: '#0B0D10',
         },
         surface: {
           DEFAULT: '#FFFFFF',
-          muted: '#F2F2EF',
+          muted: '#EEF4FF',
           raised: '#FFFFFF',
           dark: '#12161B',
           'dark-muted': '#1B2027',
           'dark-raised': '#171B21',
         },
         primary: {
-          DEFAULT: '#111111',
-          active: '#2A2A2A',
+          DEFAULT: '#2D90FF',
+          active: '#6B5BFF',
           foreground: '#FFFFFF',
           dark: '#FFFFFF',
           'dark-foreground': '#111111',
@@ -31,8 +31,8 @@ module.exports = {
           dark: '#A7B0BA',
         },
         accent: {
-          DEFAULT: '#F5C542',
-          soft: '#FFF4C7',
+          DEFAULT: '#6CE2FF',
+          soft: '#EAFBFF',
           dark: '#FFD75A',
           'dark-soft': '#3A300B',
         },
@@ -79,7 +79,7 @@ module.exports = {
           'dark-soft': '#351412',
         },
         info: {
-          DEFAULT: '#2563EB',
+          DEFAULT: '#2D90FF',
           foreground: '#FFFFFF',
           soft: '#EAF1FF',
           'dark-soft': '#101D35',
@@ -88,9 +88,9 @@ module.exports = {
           DEFAULT: '#111111',
         },
         // Legacy aliases for gradual migration
-        canvas: '#F7F7F5',
+        canvas: '#F7FAFF',
         ink: '#101828',
-        cream: '#F7F7F5',
+        cream: '#F7FAFF',
         body: '#667085',
         card: {
           DEFAULT: '#FFFFFF',

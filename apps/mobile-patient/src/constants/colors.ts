@@ -1,12 +1,17 @@
 export const colors = {
-  primary: '#111111',
-  primaryActive: '#2A2A2A',
+  primary: '#2D90FF',
+  primaryActive: '#6B5BFF',
   primaryForeground: '#FFFFFF',
 
-  background: '#F7F7F5',
+  background: '#F7FAFF',
   surface: '#FFFFFF',
-  surfaceMuted: '#F2F2EF',
+  surfaceMuted: '#EEF4FF',
   surfaceRaised: '#FFFFFF',
+  glass: 'rgba(255,255,255,0.72)',
+  glassBorder: 'rgba(255,255,255,0.72)',
+  gradientStart: '#2D90FF',
+  gradientMid: '#6B5BFF',
+  gradientEnd: '#6CE2FF',
 
   text: '#101828',
   textMuted: '#667085',
@@ -28,7 +33,7 @@ export const colors = {
   warningSoft: '#FFF6D8',
   error: '#D92D20',
   errorSoft: '#FEE4E2',
-  info: '#2563EB',
+  info: '#2D90FF',
   infoSoft: '#EAF1FF',
 
   overlay: '#111111',
@@ -47,8 +52,8 @@ export const colors = {
 
   // Legacy aliases
   ink: '#101828',
-  canvas: '#F7F7F5',
-  cream: '#F7F7F5',
+  canvas: '#F7FAFF',
+  cream: '#F7FAFF',
   mutedForeground: '#667085',
   body: '#667085',
   card: '#FFFFFF',
