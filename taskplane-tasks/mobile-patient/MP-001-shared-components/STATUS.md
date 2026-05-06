@@ -1,8 +1,8 @@
 ## Status
 
 - **Phase:** Complete
-**Iteration:** 1
-**Current Step:** Testing & Verification
+**Iteration:** 2
+**Current Step:** Step 4: Deprecate GradientScreen.tsx
 **Last Updated:** 2026-05-06
 **Status:** ✅ Complete
 - **Priority:** High
@@ -20,3 +20,8 @@
 
 | 2026-05-06 10:25 | Task started | Runtime V2 lane-runner execution |
 | 2026-05-06 10:25 | Step 1 started | Update Button.tsx |
+| 2026-05-06 10:30 | Exit intercept reprompt | Supervisor provided instructions (86 chars) — reprompting worker |
+| 2026-05-06 10:32 | Exit intercept timeout | Supervisor did not respond within 60s — closing session |
+| 2026-05-06 10:32 | Worker iter 1 | done in 398s, tools: 29 |
+| 2026-05-06 10:32 | No progress | Iteration 1: 0 new checkboxes (1/3 stall limit) |
+| 2026-05-06 10:32 | Step 1 started | Update Button.tsx |
