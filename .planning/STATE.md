@@ -1,195 +1,491 @@
-# State: v0.7 — Feature Velocity Sprint
+# State: Autonomous Execution v0.8 → v0.15
 
-**Milestone:** v0.7  
-**Status:** Code delivered, audit remediated, backend services implemented  
-**Last Updated:** 2026-05-05
-
----
-
-## Summary
-
-v0.7 features were implemented via **iterative agent development** (direct commits + subagents) over ~2 weeks, **not** via the originally planned Taskplane batch + Swarm coordination stack. The 3-extension pilot (GSD + Taskplane + pi-messenger-swarm) was attempted but proved unreliable; work shifted to proven patterns (subagents, `ralph_start`, direct commits) after Wave 1 partial success.
-
-**Result:** ~20+ UI features and backend integrations committed and functional. **Taskplane tracking incomplete:** only 2 of 20 task packets have `.DONE` files; 4 phase areas have no task packets.
+> **Autonomous Execution Charter**  
+> Human operator absent. Agent must self-orchestrate using GSD phase patterns + pi-subagents.  
+> This file is the single source of truth for current status, next actions, and decision rules.  
+> **Update this file after every phase completion. Commit with conventional commit.**
 
 ---
 
-## What Was Actually Built
+## 1. Execution Stack
 
-### Shell & Navigation (5 features)
-| Feature | Commit | Status |
-|---------|--------|--------|
-| Global Cmd+K command palette | `6c3451d91` | ✅ Delivered |
-| Notification center dropdown | `8b87598f8` | ✅ Delivered |
-| Recent activity widget | `0bf9e3351` | ✅ Delivered |
-| Keyboard shortcuts overlay | `0d4a1a5aa` | ✅ Delivered |
-| AI assistant panel | `dd8582b61` | ✅ Delivered |
+| Layer | Tool | Usage |
+|-------|------|-------|
+| Planning | GSD workflows (`discuss-phase`, `plan-phase`) | Phase scope, requirements, plans |
+| Research | `pi-subagents` parallel research | External docs + local codebase context |
+| Implementation | `pi-subagents` chain: scout → planner → worker | One writer per wave |
+| Review | `pi-subagents` parallel reviewers (fresh context) | Correctness, tests, simplicity |
+| Fix | `pi-subagents` worker (forked) | Apply synthesized review fixes |
+| Verification | `vp lint`, `tsc --noEmit`, `vitest`, `playwright` | Must pass before phase complete |
+| State tracking | This file + `pi-gsd-tools` | Source of truth |
+| Commit | `git commit` conventional commits | After every phase + state update |
 
-### Settings Hardening (5 features)
-| Feature | Commit | Status |
-|---------|--------|--------|
-| Persist general settings to backend | `f06bd7700` | ✅ Delivered |
-| Persist notification preferences | `eb52f31ba` | ✅ Delivered |
-| Account settings form schema refinement | `ff46dcf57` | ✅ Delivered |
-| Settings hardening completion | `871098c16` | ✅ Delivered |
-| Profile avatar integration | `WS-005` packet exists, no `.DONE` | ⚠️ Partial |
-
-### Patient Management (5 features)
-| Feature | Commit | Status |
-|---------|--------|--------|
-| Patient vitals widget | `49616218d` | ✅ Delivered |
-| Lab results widget | `f2ef3725d` | ✅ Delivered |
-| Health timeline visualization | `1fa340daf` | ✅ Delivered |
-| Interactive health timeline | `1fa340daf` | ✅ Delivered |
-| Patient filters/bulk actions | part of `760e815d1` | ⚠️ Check coverage |
-
-### Clinical & Operations (5 features)
-| Feature | Commit | Status |
-|---------|--------|--------|
-| Kanban task management board | `6b0ad6b82` | ✅ Delivered |
-| Staff shift calendar with coverage gaps | `c7ee81d18` | ✅ Delivered |
-| Bed board / ward management | part of `760e815d1` | ⚠️ Check coverage |
-| Inventory alert widget | `ddcefb95d` | ✅ Delivered |
-| Ops dashboard widgets | `3c6131c4e` | ✅ Delivered |
-
-### Billing & Compliance (5 features)
-| Feature | Commit | Status |
-|---------|--------|--------|
-| Consent manager page | `d73bf6c95` | ✅ Delivered |
-| Anonymization manager page | `0e0b4fe57` | ✅ Delivered |
-| Audit log viewer | `760e815d1` | ✅ Delivered |
-| Claims table improvements | `760e815d1` | ✅ Delivered |
-| Billing export / PDF | `760e815d1` | ✅ Delivered |
-
-### AI & Engagement (5 features)
-| Feature | Commit | Status |
-|---------|--------|--------|
-| AI chat panel with server integration | `dd8582b61` | ✅ Delivered |
-| Real Genkit backend for AI chat | `4b8847853` | ✅ Delivered |
-| Smart alert rules engine | `0fbad1dc3` | ✅ Delivered |
-| Appointment reminders manager | `4703b306f` | ✅ Delivered |
-| Health education widget | `51f071123` | ✅ Delivered |
+**Model:** All subagents use `kimi-for-coding` (verified working). Parent orchestrator uses default model.
 
 ---
 
-## Taskplane Tracking Status
+## 2. Milestone Roadmap
 
-| Area | Tasks Created | Tasks with `.DONE` | Notes |
-|------|---------------|-------------------|-------|
-| `design-system` | 10 (DS-001..010) | 0 | DS-008..010 overlap with shell-navigation |
-| `shell-navigation` | 5 (WF-001..005) | 2 (WF-001, WF-003) | WF-002 pending/skipped in batch |
-| `backend-settings` | 5 (WS-001..005) | 0 | Packets exist, never executed |
-| `patient-mgmt` | 0 | 0 | No task packets created |
-| `operations` | 0 | 0 | No task packets created |
-| `billing` | 0 | 0 | No task packets created |
-| `ai-engagement` | 0 | 0 | No task packets created |
+### v0.8 — Mobile Parity & API Hardening
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | Mobile Patient Auth | Auth flow, biometric, onboarding screens | 3 | ⏳ pending |
+| 02 | Mobile Patient Appointments | Book, reschedule, cancel, reminders | 3 | ⏳ pending |
+| 03 | Mobile Patient Records | View vitals, labs, timeline, documents | 3 | ⏳ pending |
+| 04 | Mobile Staff Auth | Staff login, role-based dashboard entry | 2 | ⏳ pending |
+| 05 | Mobile Staff Tasks | Kanban-style task list, assignments | 3 | ⏳ pending |
+| 06 | Mobile Staff Shifts | Shift calendar, swaps, coverage alerts | 3 | ⏳ pending |
+| 07 | API Contract Hardening | OpenAPI spec, Zod validation, error contracts | 3 | ⏳ pending |
+| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 3 | ⏳ pending |
+| 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | ⏳ pending |
+| 10 | Mobile Error Boundaries | Sentry integration, crash reporting, offline handling | 2 | ⏳ pending |
+| 11 | Push Notifications | Expo push setup, notification service | 3 | ⏳ pending |
+| 12 | Mobile E2E Integration | Detox or Maestro tests for critical flows | 2 | ⏳ pending |
 
-**Total task packets on disk:** 20  
-**Total `.DONE` files:** 2  
-**Batch history:** 1 batch, 3 tasks, 2 succeeded, 1 pending/skipped
+### v0.9 — ABDM Integration & Govt Compliance
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | ABDM Sandbox | Health ID generation, ABHA address linking | 3 | ⏳ pending |
+| 02 | Consent Manager v2 | ABDM consent flow, granular permissions | 3 | ⏳ pending |
+| 03 | HIE Gateway | Health information exchange, FHIR compliance | 3 | ⏳ pending |
+| 04 | DPDP Compliance | Data principal rights, consent audit trail | 3 | ⏳ pending |
+| 05 | Data Retention | Automated purge, anonymization pipeline | 2 | ⏳ pending |
+| 06 | NABH Checklist | Accreditation requirements mapping | 2 | ⏳ pending |
+| 07 | Govt Reporting | HMIS formats, quarterly reporting automation | 2 | ⏳ pending |
+| 08 | Security Audit | Penetration test fixes, CVE scanning | 2 | ⏳ pending |
+| 09 | Audit Log Completeness | All admin actions logged, tamper-proof | 2 | ⏳ pending |
+| 10 | Compliance Dashboard | Real-time compliance score, alerts | 2 | ⏳ pending |
+| 11 | Document Vault | DigiLocker integration, document signing | 2 | ⏳ pending |
+| 12 | Final Compliance Gate | End-to-end compliance verification | 2 | ⏳ pending |
+
+### v0.10 — Advanced Clinical Workflows
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | ICU Monitoring | Real-time vitals, alarms, nurse station | 3 | ⏳ pending |
+| 02 | OT Management | Scheduling, staff assignment, equipment | 3 | ⏳ pending |
+| 03 | Discharge Summary | Auto-generate from episode data, PDF export | 3 | ⏳ pending |
+| 04 | Clinical Decision Support | Drug alerts, allergy checks, protocols | 3 | ⏳ pending |
+| 05 | Care Plans | Pathway templates, milestone tracking | 3 | ⏳ pending |
+| 06 | Nursing Documentation | MAR, intake/output, shift notes | 3 | ⏳ pending |
+| 07 | Pathology Workflow | Sample tracking, result entry, QC | 3 | ⏳ pending |
+| 08 | Radiology Workflow | Order, schedule, report, PACS link | 3 | ⏳ pending |
+| 09 | Blood Bank | Inventory, cross-match, transfusion log | 2 | ⏳ pending |
+| 10 | Dietary Management | Patient diet orders, kitchen integration | 2 | ⏳ pending |
+| 11 | Physiotherapy | Session tracking, outcome measures | 2 | ⏳ pending |
+| 12 | Clinical Alerts v2 | Escalation chains, snooze, acknowledgment | 2 | ⏳ pending |
+
+### v0.11 — Pharmacy & External Lab Integration
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | Pharmacy Deep | Stock, batches, expiry, formulary | 3 | ⏳ pending |
+| 02 | Prescription Management | ePrescribe, pharmacy queue, dispensing | 3 | ⏳ pending |
+| 03 | Drug Interactions | Database integration, alerts | 2 | ⏳ pending |
+| 04 | External Lab APIs | Order to external labs, result pull | 3 | ⏳ pending |
+| 05 | Lab Result Integration | HL7/FHIR parsing, auto-mapping | 3 | ⏳ pending |
+| 06 | PACS Integration | DICOM viewer, study access | 2 | ⏳ pending |
+| 07 | Equipment Maintenance | PM schedules, breakdown tracking | 2 | ⏳ pending |
+| 08 | Vendor Management | Contracts, POs, delivery tracking | 2 | ⏳ pending |
+| 09 | Purchase Orders | Approval workflow, GRN, invoicing | 2 | ⏳ pending |
+| 10 | Inter-hospital Stock | Transfer between tenant hospitals | 2 | ⏳ pending |
+| 11 | Barcode/QR Scanning | Inventory, patient ID, specimen tracking | 2 | ⏳ pending |
+| 12 | Integration Testing | End-to-end external system tests | 2 | ⏳ pending |
+
+### v0.12 — Insurance & Billing Automation
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | Insurance Master | Payers, plans, coverage rules, exclusions | 2 | ⏳ pending |
+| 02 | Pre-authorization | TPA API integration, status tracking | 3 | ⏳ pending |
+| 03 | Cashless Claims | Real-time eligibility, claim submission | 3 | ⏳ pending |
+| 04 | Reimbursement Claims | Patient pay + claim, document upload | 3 | ⏳ pending |
+| 05 | TPA Integration | API specs, error handling, reconciliation | 3 | ⏳ pending |
+| 06 | Billing Rules Engine | Charge master, auto-coding, tariff | 3 | ⏳ pending |
+| 07 | GST/Tax Compliance | Tax calculation, invoice formatting | 2 | ⏳ pending |
+| 08 | Invoice Automation | Recurring, package billing, auto-send | 2 | ⏳ pending |
+| 09 | Payment Gateway | Razorpay/CCAvenue integration, UPI | 3 | ⏳ pending |
+| 10 | Financial Reporting | P&L, MIS, receivables aging | 2 | ⏳ pending |
+| 11 | Cost Center Accounting | Department-wise P&L, doctor payouts | 2 | ⏳ pending |
+| 12 | Billing Reconciliation | TPA vs internal, settlement tracking | 2 | ⏳ pending |
+
+### v0.13 — AI Assistant v2
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | Voice Agent v2 | Better STT/LLM/TTS, interrupt handling | 3 | ⏳ pending |
+| 02 | Medical NLP | Symptom extraction, coding suggestions | 3 | ⏳ pending |
+| 03 | Predictive Analytics | Admission forecasting, resource planning | 3 | ⏳ pending |
+| 04 | Smart Scheduling | AI-optimized OT/bed/appointment scheduling | 3 | ⏳ pending |
+| 05 | Clinical Doc AI | Auto-generate notes from voice/text | 3 | ⏳ pending |
+| 06 | Patient Risk Scoring | Readmission, sepsis, fall risk | 3 | ⏳ pending |
+| 07 | Drug Recommendation | Evidence-based suggestions, contraindications | 2 | ⏳ pending |
+| 08 | Image Analysis | Radiology AI integration (partner API) | 2 | ⏳ pending |
+| 09 | Knowledge Base | Searchable clinical content, SOPs | 2 | ⏳ pending |
+| 10 | AI Monitoring | Model drift, accuracy tracking, alerts | 2 | ⏳ pending |
+| 11 | Feedback Loop | Clinician feedback on AI suggestions | 2 | ⏳ pending |
+| 12 | A/B Testing | Feature flags, experiment framework | 2 | ⏳ pending |
+
+### v0.14 — Multi-hospital Orchestration
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | Cross-hospital Transfer | Patient move, records sync, bed reservation | 3 | ⏳ pending |
+| 02 | Resource Sharing | Staff pool, equipment sharing, blood bank | 2 | ⏳ pending |
+| 03 | Centralized Reporting | Group-level dashboards, comparisons | 2 | ⏳ pending |
+| 04 | Hospital Group Admin | Master admin, policies, branding | 2 | ⏳ pending |
+| 05 | White-label Branding | Per-hospital theme, logo, URL | 2 | ⏳ pending |
+| 06 | Tenant Onboarding | Self-service setup, data migration | 3 | ⏳ pending |
+| 07 | Regional DR | Multi-region failover, RPO/RTO targets | 2 | ⏳ pending |
+| 08 | Load Balancing | Auto-scaling, circuit breakers | 2 | ⏳ pending |
+| 09 | DB Sharding | Tenant shard strategy, rebalancing | 3 | ⏳ pending |
+| 10 | Central Monitoring | Grafana, log aggregation, tracing | 2 | ⏳ pending |
+| 11 | Multi-tenant Billing | Per-hospital invoicing, usage metering | 2 | ⏳ pending |
+| 12 | Group Security | Cross-tenant isolation audit, pentest | 2 | ⏳ pending |
+
+### v0.15 — Production Grade & Final Compliance
+| Phase | Name | Goal | Waves | Status |
+|-------|------|------|-------|--------|
+| 01 | Performance | Target <200ms p95 API, <2s TTI web | 3 | ⏳ pending |
+| 02 | Security Hardening | Final CVE sweep, secrets audit, WAF | 2 | ⏳ pending |
+| 03 | Chaos Engineering | Failure injection, recovery validation | 2 | ⏳ pending |
+| 04 | Load Testing | 1000 concurrent users, soak test | 2 | ⏳ pending |
+| 05 | Documentation | API docs, user guides, runbooks | 2 | ⏳ pending |
+| 06 | Training Materials | Video scripts, quick-start guides | 2 | ⏳ pending |
+| 07 | Pilot Onboarding | First real hospital go-live support | 3 | ⏳ pending |
+| 08 | Support System | Ticketing, SLA, escalation | 2 | ⏳ pending |
+| 09 | SLA Monitoring | Uptime, response time, error budget | 2 | ⏳ pending |
+| 10 | Final DPDP Audit | External review, certification prep | 2 | ⏳ pending |
+| 11 | Go-live Checklist | Infrastructure, backups, rollback plan | 2 | ⏳ pending |
+| 12 | Post-launch Monitoring | 30-day monitoring, issue triage | 2 | ⏳ pending |
 
 ---
 
-## Pilot Retrospective: 3-Extension Stack
+## 3. Phase Execution Protocol
 
-### What Was Attempted
-- GSD phase planning: ✅ Completed for all 6 phases
-- Taskplane task packets: ✅ Created for Phase 01-02 only
-- pi-messenger-swarm coordination: ❌ Never achieved functional coordination
-- `/orch` batch execution: ⚠️ Partial — 1 batch ran, merge agent timed out
+Every phase follows this exact loop. Do not skip steps.
 
-### Why It Failed
-1. **Merge agent timeouts** — automatic merge blocked by untracked files; manual intervention required
-2. **Context overflow** — agents working on parallel lanes exceeded token budgets
-3. **File collision** — multiple agents targeting `TopNav.tsx` and `registry.ts` caused conflicts
-4. **Swarm API mismatch** — documentation referenced shell commands that don't exist; JS API was undocumented
-5. **Overhead > value** — setting up channels, spawning agents, and resolving blockers took longer than direct subagent execution
+```
+DISCUSS → PLAN → EXECUTE → VERIFY → COMPLETE
+```
 
-### What Worked Instead
-- Direct subagent execution via `Agent` tool with `run_in_background`
-- `ralph_start` iterative loops for multi-step features
-- Sequential commits with manual verification between steps
-- Batch history confirms: 103 code commits in ~2 weeks, all green CI
+### 3.1 DISCUSS (Parallel Context Build)
 
-### Decision
-- **Do not use** Taskplane + Swarm for v0.8 unless stability improves
-- **Continue using** subagents, `ralph_start`, and direct commits
-- **Archive** v0.7 runbook/diagram as historical documentation of the pilot
+**Goal:** Gather all context needed for planning.
+
+**Subagent pattern:**
+```typescript
+subagent({
+  chain: [{
+    parallel: [
+      { agent: "researcher", task: "Research external standards/APIs/docs for [phase goal]", output: "context-build/external.md" },
+      { agent: "context-builder", task: "Build local codebase context for [phase goal]. Read relevant files, patterns, conventions.", output: "context-build/local.md" },
+      { agent: "context-builder", task: "Identify risks, blockers, and validation strategy for [phase goal]", output: "context-build/risks.md" }
+    ]
+  }],
+  context: "fresh"
+})
+```
+
+**Parent action:** Synthesize three outputs into `phase/XX-NAME/CONTEXT.md`.
+
+**Autonomous decision rules:**
+- If external research reveals API deprecation or breaking change → escalate to next oracle review
+- If local context reveals missing dependency (table, service, component) → note as blocker, plan dependency first
+- If risk assessment shows >2 high-severity blockers → split phase into two smaller phases
+
+### 3.2 PLAN (Planner Subagent)
+
+**Goal:** Create executable plans with DAG dependencies.
+
+**Subagent pattern:**
+```typescript
+subagent({
+  chain: [
+    { agent: "planner", task: "Create implementation plan for [phase]. Read CONTEXT.md and ROADMAP.md. Output plan.md with DAG, file list, test strategy.", output: "phase/XX-NAME/plan.md" },
+    { agent: "reviewer", task: "Review plan.md for completeness, feasibility, and missing edge cases. Read plan.md only.", output: "phase/XX-NAME/plan-review.md" }
+  ],
+  context: "fresh"
+})
+```
+
+**Parent action:** If reviewer finds issues, send planner back for revision (max 2 iterations). Otherwise, commit plan.
+
+**Plan must include:**
+- REQ-ID traceability
+- File list with estimated sizes
+- Wave breakdown (which tasks parallel, which serial)
+- Test strategy (unit, integration, e2e)
+- Rollback plan
+
+### 3.3 EXECUTE (Waves)
+
+**Goal:** Implement all plans. Use waves for parallelization.
+
+**Wave rules:**
+- **Wave 1:** Independent tasks with zero shared files → parallel workers with `worktree: true`
+- **Wave 2:** Tasks touching shared files (registry, index.ts, shell) → serial workers
+- **Wave 3:** Integration tasks requiring prior waves → serial, validate after each
+- **Max 3 waves per phase.** If more needed, phase is too big → split.
+
+**Subagent pattern per wave:**
+```typescript
+// Wave 1: parallel independent tasks
+subagent({
+  tasks: [
+    { agent: "worker", task: "Implement [task A]. Read plan.md section A. Follow conventions.", output: "phase/XX-NAME/wave1-a.md" },
+    { agent: "worker", task: "Implement [task B]. Read plan.md section B. Follow conventions.", output: "phase/XX-NAME/wave1-b.md" }
+  ],
+  worktree: true,
+  context: "fresh"
+})
+
+// Merge worktrees, resolve conflicts
+// Wave 2: serial shared-file tasks
+subagent({
+  agent: "worker",
+  task: "Implement [task C]. Prior waves merged. Read plan.md section C. Update shared files.",
+  context: "fresh"
+})
+
+// Wave 3: integration
+subagent({
+  agent: "worker",
+  task: "Wire all Wave 1-2 outputs. Add integration tests. Run verification gate.",
+  context: "fresh"
+})
+```
+
+**Autonomous decision rules:**
+- If worker exceeds 30 min with no output → soft interrupt, inspect status, nudge or replace
+- If worktree merge has conflicts → launch conflict-resolver worker, do not guess
+- If integration tests fail → diagnose with `diagnose` skill, fix, re-run
+
+### 3.4 VERIFY (Parallel Review + Tests)
+
+**Goal:** Validate implementation quality before marking complete.
+
+**Mandatory verification gate:**
+```bash
+cd apps/web-vite
+pnpm exec vp lint
+pnpm exec tsc --noEmit -p tsconfig.json --skipLibCheck
+pnpm exec vitest run --shard=1/4
+pnpm exec vp build
+```
+
+**Subagent pattern:**
+```typescript
+subagent({
+  tasks: [
+    { agent: "reviewer", task: "Review diff for correctness and regressions. Inspect changed files directly. Do not edit.", output: false },
+    { agent: "reviewer", task: "Review diff for test coverage and validation quality.", output: false },
+    { agent: "reviewer", task: "Review diff for simplicity, maintainability, and AI-slop.", output: false }
+  ],
+  concurrency: 3,
+  context: "fresh"
+})
+```
+
+**Parent action:** Synthesize findings. Launch fix worker for blockers + fixes worth doing now. Skip cosmetic-only issues.
+
+**Autonomous decision rules:**
+- If any reviewer finds blocker (crash, security issue, broken tenant isolation) → fix before complete
+- If test coverage <70% on new code → send back to worker for tests
+- If lint/typecheck fails → fix immediately, do not mark complete
+
+### 3.5 COMPLETE
+
+**Actions:**
+1. Write `phase/XX-NAME/SUMMARY.md` with accomplishments, files changed, tests added
+2. Run `pi-gsd-tools commit "feat(v0.8): complete phase XX — [name]" --files "phase/XX-NAME/"`
+3. Update this STATE.md: change phase status to `✅ complete`, update progress counts
+4. Commit STATE.md: `git commit -m "docs(state): update after phase XX completion"`
+5. Proceed to next phase (return to 3.1 DISCUSS)
 
 ---
 
-## Audit Remediation (Completed 2026-05-05)
+## 4. Wave Scheduling Template
 
-Commit `9f86787a4` applied the following fixes based on adversarial review:
+Every phase uses this wave template:
 
-### Critical
-- [x] Added `compliance_items` migration (table was referenced but non-existent)
-- [x] Changed fake-success write endpoints to throw `Error("Not yet implemented")` (compliance, engagement)
-- [x] Wired `NotificationCenter` to real `alertsListQueryOptions` + added loading/error/empty states
-- [x] Deleted ~450 lines orphaned AI streaming code (`AssistantSidebar`, `ChatMessage`, `StreamingContent`, `ai-hooks`, `ai-chat`)
-- [x] Fixed hardcoded `patientId` in timeline route (`useSearch` instead of static UUID)
-- [x] Passed `patientId`/`runtime` to `HealthTimeline` in `PatientWorkspace`
+| Wave | Tasks | Parallel? | Worktree? | Validation |
+|------|-------|-----------|-----------|------------|
+| 1 | Schema/migrations + backend API + independent UI components | ✅ Yes | ✅ Yes | `go test`, component tests |
+| 2 | Shared files (shell, registry, routes, server-fn index) | ❌ Serial | ❌ No | lint + typecheck |
+| 3 | Integration wiring + E2E tests + docs | ❌ Serial | ❌ No | full verification gate |
 
-### High
-- [x] Wired `AnonymizationManager`, `ConsentManager`, `RemindersManager` to real backends (commit `92e91cc12`)
-- [x] Removed unimplemented shortcuts (`g p`, `g s`, etc.) from `ShortcutsHelp` overlay
-- [x] Fixed docs: `STATE.md`, `AGENTS.md`, `ROADMAP.md`, `v0.7-diagram.md`, `v0.7-runbook.md`
-
-### Verification
-- [x] `vp lint` — 0 errors, 0 warnings
-- [x] `tsc --noEmit` — clean
-- [x] `pnpm build` — succeeds
+**Never exceed 3 waves.** If plan needs 4+ waves, the phase is too big. Split it.
 
 ---
 
-## Remaining Work
+## 5. Subagent Role Matrix
 
-| Item | Status |
-|------|--------|
-| Backend services | ✅ Implemented (engagement, compliance) |
-| Frontend wiring | ✅ Server functions proxy to Encore |
-| Mock UIs | ✅ Wired to real backends — AnonymizationManager, ConsentManager, RemindersManager now use live APIs |
-| Component tests | ❌ HealthTimeline, VitalsTab, AIChatPanel still need tests |
-| Deploy + migrate | ⏳ Needs `encore db migrate` for engagement/compliance databases |
+| Role | When to Use | Context | Output |
+|------|-------------|---------|--------|
+| `scout` | Fast codebase recon before planning | fresh | `context.md` handoff |
+| `planner` | Create implementation plans | fresh | `plan.md` with DAG |
+| `worker` | Implement approved plans | fresh | code + tests |
+| `reviewer` x3 | Parallel adversarial review | fresh | findings (no edits) |
+| `oracle` | Direction review when drift detected | fork | advice |
+| `researcher` | External docs, APIs, standards | fresh | `research.md` |
+| `context-builder` | Requirements/codebase handoff | fresh | structured context |
 
----
-
-## Active Blockers
-
-| Blocker | Impact | Resolution Path |
-|---------|--------|-----------------|
-| Missing component tests | Regression risk | Add tests before v0.8 starts |
-| Deploy new services | Engagement/compliance DBs need migration | Run `encore db migrate` on deploy |
-
----
-
-## Verification Gaps
-
-The following need audit before claiming v0.7 "complete":
-
-- [ ] Test coverage on new widgets (patient vitals, lab results, inventory alerts, health education)
-- [ ] Type safety on new server functions (settings persistence, notification preferences)
-- [ ] RLS policies for new tables (alert rules, appointment reminders, consent logs)
-- [ ] Route wiring — all new pages registered in sidebar/navigation
-- [ ] Error boundaries on new components
-- [ ] Build passes with all new features (`pnpm nx run-many -t build --all`)
-- [ ] Backend tests for new Go endpoints (Genkit integration, alert rules)
+**Rules:**
+- One writer at a time per filesystem view (use worktrees for parallel writes)
+- Reviewers never edit files
+- Workers never launch subagents
+- Oracle only advises, never implements
 
 ---
 
-## Decisions Log
+## 6. Decision Matrix (Autonomous Choices)
 
-| Date | Decision | Context |
-|------|----------|---------|
-| 2026-05-05 | Abandon Taskplane + Swarm for v0.8 | Merge agent timeouts, context overflow, file collisions |
-| 2026-05-05 | Shift to direct subagent execution | Proven pattern, faster feedback, less overhead |
-| 2026-05-05 | Keep Taskplane config for potential future use | Extension may improve; don't uninstall |
-| 2026-05-05 | Document pilot failure in STATE.md | Prevent future sprints from repeating same mistakes |
+When the agent encounters ambiguity, use this matrix. No human input available.
+
+| Scenario | Decision Rule |
+|----------|--------------|
+| Two valid implementation approaches | Choose the one with: (1) fewer file changes, (2) better testability, (3) closer to existing patterns |
+| External API unavailable (sandbox down, no credentials) | Build against mock interface with clear TODO markers. Do not block phase. |
+| Security vs convenience tradeoff | Security always wins. Add friction if needed. |
+| Performance vs readability tradeoff | Readability first unless p95 >500ms or bundle >100KB. |
+| New dependency vs hand-rolling | Prefer existing deps in monorepo. New dep needs: >1k stars, active maintenance, small bundle. |
+| Skip tests vs delay phase | Never skip tests. Delay phase if tests cannot be written. |
+| Refactor vs patch | Refactor only if it reduces wave 2+3 complexity. Otherwise patch. |
+| Complex visualization | Use existing chart library (`recharts` already in project). Do not add new viz deps. |
+| Mobile vs web priority | Web first for admin/clinical features. Mobile first for patient-facing features. |
+| Break existing pattern vs follow | Follow existing pattern unless it causes known bugs. Consistency > perfection. |
 
 ---
 
-## Next Steps
+## 7. Self-Update Protocol
 
-1. **Write missing component tests** — `HealthTimeline.test.tsx`, `VitalsTab.test.tsx`, `AIChatPanel.test.tsx`
-2. **Build backend services** for compliance, engagement, analytics (v0.8 scope)
-3. **Plan v0.8** — use proven patterns (subagents, `ralph_start`), not Taskplane
+After every phase completion, update this file:
+
+1. Change phase status from `⏳ pending` to `✅ complete`
+2. Update `Current Milestone` section below
+3. Update `Progress Summary`
+4. Update `Next Immediate Action`
+5. Write conventional commit and push
+
+**Commit message template:**
+```
+docs(state): v0.X phase YY complete — [name]
+
+- Phase accomplishments: [brief list]
+- Tests added: [N] unit, [N] integration
+- Files changed: [approx count]
+- Blockers resolved: [list or "none"]
+- Next: phase ZZ — [name]
+```
+
+---
+
+## 8. Rollback & Recovery
+
+| Failure Mode | Recovery Action |
+|--------------|-----------------|
+| Worker corrupts shared file | `git checkout HEAD -- [file]`, relaunch worker with narrower scope |
+| Worktree merge fails | Abort merge, relaunch Wave 1 tasks serially instead |
+| Tests fail after wave 3 | `git bisect` between last good commit and HEAD, identify breaking wave, fix |
+| Subagent crashes / context overflow | Reduce task scope by 50%, relaunch with smaller file list |
+| Database migration conflict | Rollback migration, fix conflict, re-apply. Never edit applied migrations. |
+| Typecheck fails across packages | Fix root cause first (usually shared type), then propagate |
+| Lint autofix unsafe | Do not use `vp lint --fix` blindly. Review each fix. |
+| OpenFGA model conflict | Keep shadow mode. Do not flip to enforce without operator. |
+
+---
+
+## 9. Blockers & Escalation
+
+**Blockers that STOP execution (do not proceed):**
+1. Tenant isolation bypass possible
+2. Patient data leaves India (violates DPDP)
+3. Secret/credential committed to git
+4. Database migration would lose production data
+5. OpenFGA enforce mode flip (requires operator)
+
+**Blockers that PAUSE execution (oracle review required):**
+1. External API breaking change discovered
+2. Architecture decision affects >3 future phases
+3. Security vulnerability found in dependency
+4. Cost increase >20% for infrastructure
+
+**Blockers that ALLOW continuation (note and proceed):**
+1. Mock data needed for unavailable external API
+2. Cosmetic issues found in review
+3. Documentation gaps
+4. Test coverage at 65-70% (proceed, note gap)
+
+---
+
+## 10. Current Milestone
+
+**Milestone:** v0.8 — Mobile Parity & API Hardening  
+**Status:** 🔄 Starting  
+**Started:** 2026-05-08  
+**Target Completion:** 2026-06-15 (autonomous pace: ~1 phase every 3-4 days)
+
+### Progress Summary
+
+| Milestone | Phases Total | Complete | In Progress | Pending |
+|-----------|-------------|----------|-------------|---------|
+| v0.8 | 12 | 0 | 0 | 12 |
+| v0.9 | 12 | 0 | 0 | 12 |
+| v0.10 | 12 | 0 | 0 | 12 |
+| v0.11 | 12 | 0 | 0 | 12 |
+| v0.12 | 12 | 0 | 0 | 12 |
+| v0.13 | 12 | 0 | 0 | 12 |
+| v0.14 | 12 | 0 | 0 | 12 |
+| v0.15 | 12 | 0 | 0 | 12 |
+| **Total** | **96** | **0** | **0** | **96** |
+
+### v0.8 Phase Detail
+
+| # | Phase | Status | Commit |
+|---|-------|--------|--------|
+| 01 | Mobile Patient Auth | ⏳ pending | — |
+| 02 | Mobile Patient Appointments | ⏳ pending | — |
+| 03 | Mobile Patient Records | ⏳ pending | — |
+| 04 | Mobile Staff Auth | ⏳ pending | — |
+| 05 | Mobile Staff Tasks | ⏳ pending | — |
+| 06 | Mobile Staff Shifts | ⏳ pending | — |
+| 07 | API Contract Hardening | ⏳ pending | — |
+| 08 | Backend Test Coverage | ⏳ pending | — |
+| 09 | RLS Audit & Fix | ⏳ pending | — |
+| 10 | Mobile Error Boundaries | ⏳ pending | — |
+| 11 | Push Notifications | ⏳ pending | — |
+| 12 | Mobile E2E Integration | ⏳ pending | — |
+
+---
+
+## 11. Next Immediate Action
+
+**Phase 01: Mobile Patient Auth**
+
+**Step:** DISCUSS — Run parallel context build  
+**Command pattern:**
+```typescript
+subagent({
+  chain: [{
+    parallel: [
+      { agent: "researcher", task: "Research Expo 55 auth patterns, biometrics, secure storage best practices for healthcare apps", output: "phase/01-mobile-patient-auth/external.md" },
+      { agent: "context-builder", task: "Build local context for mobile-patient auth. Read apps/mobile-patient/src/, packages/shared/auth/, services/backend/auth/", output: "phase/01-mobile-patient-auth/local.md" },
+      { agent: "context-builder", task: "Identify risks for patient auth: biometric fallback, session expiry, token refresh, offline mode", output: "phase/01-mobile-patient-auth/risks.md" }
+    ]
+  }],
+  context: "fresh"
+})
+```
+
+**Expected output:** `phase/01-mobile-patient-auth/CONTEXT.md` (synthesized from three inputs)
+
+**After completion:** Proceed to PLAN (3.2)
+
+---
+
+## 12. Historical Context
+
+**v0.7:** Code delivered via iterative agent dev (subagents + direct commits). ~20 features. Taskplane abandoned (merge timeouts, context overflow). Decision: use pi-subagents directly with wave-based execution. See `.planning/v0.7-runbook.md` for pilot retrospective.
+
+**v0.6-op:** Production hardening complete. Web deployed. Bundle optimized -65%.
+
+---
+
+*Last updated: 2026-05-08*  
+*Autonomous execution active. Next checkpoint: Phase 01 DISCUSS completion.*
