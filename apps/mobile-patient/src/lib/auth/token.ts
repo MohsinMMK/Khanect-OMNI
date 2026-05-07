@@ -1,6 +1,6 @@
 /**
  * Token Management for Auth Gateway
- * 
+ *
  * Aligns mobile apps with the new auth gateway by:
  * - Forwarding Supabase access tokens in Authorization header
  * - Managing tenant context for multi-tenant requests
@@ -8,27 +8,21 @@
  * - Storing tokens securely via expo-secure-store
  */
 
-import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { supabase } from '../supabase';
 import {
-  storeTokens as storeTokensBase,
-  getStoredTokens as getStoredTokensBase,
-  getAccessToken as getAccessTokenBase,
-  getRefreshToken as getRefreshTokenBase,
+  storeTokens,
+  getStoredTokens,
+  getAccessToken,
   clearTokens as clearTokensBase,
   hasValidTokens as hasValidTokensBase,
-  shouldRefreshToken as shouldRefreshTokenBase,
-  storeSessionData,
-  getSessionData,
+  shouldRefreshToken,
   type StoredTokens,
   TokenStorageError,
 } from './token-storage';
 
-// Storage key for tenant ID
-const TENANT_ID_KEY = 'auth.tenant_id';
-
-// Token refresh threshold (5 minutes before expiry)
-const TOKEN_REFRESH_THRESHOLD_SECONDS = 300;
+// Token refresh threshold (10 minutes before expiry)
+const TOKEN_REFRESH_THRESHOLD_SECONDS = 600;
 
 // Error types for auth gateway
 export class TokenError extends Error {
@@ -54,28 +48,47 @@ export interface GatewayTokens {
 // Request headers interface
 export interface AuthHeaders {
   Authorization: string;
-  'X-Tenant-ID'?: string;
   'X-Client-Platform': string;
   'X-Client-Version': string;
 }
 
+// Singleton refresh gate to prevent concurrent refresh races
+let refreshPromise: Promise<boolean> | null = null;
+
+function base64UrlDecode(str: string): string {
+  const normalized = str.replace(/-/g, '+').replace(/_/g, '/');
+  const padding = normalized.length % 4;
+  const padded = padding ? normalized + '='.repeat(4 - padding) : normalized;
+  return atob(padded);
+}
+
+/**
+ * Decode JWT payload and extract tenant_id.
+ */
+export function decodeJwtTenantId(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(base64UrlDecode(parts[1]));
+    return payload?.tenant_id || payload?.app_metadata?.tenant_id || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Store tokens with gateway alignment
- * Stores both tokens and tenant context
+ * Stores both tokens and tenant context in a single atomic blob
  */
 export async function storeGatewayTokens(tokens: GatewayTokens): Promise<void> {
   try {
-    await storeTokensBase({
+    await storeTokens({
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
       expiresAt: tokens.expiresAt,
       issuedAt: tokens.issuedAt,
+      tenantId: tokens.tenantId || '',
     });
-
-    // Store tenant ID if provided
-    if (tokens.tenantId) {
-      await SecureStore.setItemAsync(TENANT_ID_KEY, tokens.tenantId);
-    }
   } catch (error) {
     throw new TokenError('Failed to store gateway tokens', 'UNKNOWN', undefined);
   }
@@ -86,14 +99,15 @@ export async function storeGatewayTokens(tokens: GatewayTokens): Promise<void> {
  */
 export async function getGatewayTokens(): Promise<GatewayTokens | null> {
   try {
-    const tokens = await getStoredTokensBase();
+    const tokens = await getStoredTokens();
     if (!tokens) return null;
 
-    const tenantId = await SecureStore.getItemAsync(TENANT_ID_KEY);
-
     return {
-      ...tokens,
-      tenantId: tenantId || undefined,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresAt: tokens.expiresAt,
+      issuedAt: tokens.issuedAt,
+      tenantId: tokens.tenantId || undefined,
     };
   } catch (error) {
     throw new TokenError('Failed to retrieve gateway tokens', 'UNKNOWN', undefined);
@@ -105,21 +119,21 @@ export async function getGatewayTokens(): Promise<GatewayTokens | null> {
  * Refreshes if token is expired or about to expire
  */
 export async function getValidAccessToken(): Promise<string> {
-  const needsRefresh = await shouldRefreshTokenBase();
-  
+  const needsRefresh = await shouldRefreshToken();
+
   if (needsRefresh) {
     const refreshed = await refreshAccessToken();
     if (!refreshed) {
       throw new TokenError('Session expired. Please sign in again.', 'TOKEN_EXPIRED', 401);
     }
-    const token = await getAccessTokenBase();
+    const token = await getAccessToken();
     if (!token) {
       throw new TokenError('Not authenticated', 'UNAUTHORIZED', 401);
     }
     return token;
   }
 
-  const token = await getAccessTokenBase();
+  const token = await getAccessToken();
   if (!token) {
     throw new TokenError('Not authenticated', 'UNAUTHORIZED', 401);
   }
@@ -131,78 +145,75 @@ export async function getValidAccessToken(): Promise<string> {
  */
 export async function getTenantId(): Promise<string | null> {
   try {
-    return await SecureStore.getItemAsync(TENANT_ID_KEY);
+    const tokens = await getStoredTokens();
+    return tokens?.tenantId || null;
   } catch {
     return null;
   }
 }
 
 /**
- * Store tenant ID separately
- */
-export async function storeTenantId(tenantId: string): Promise<void> {
-  try {
-    await SecureStore.setItemAsync(TENANT_ID_KEY, tenantId);
-  } catch (error) {
-    throw new TokenError('Failed to store tenant ID', 'UNKNOWN', undefined);
-  }
-}
-
-/**
  * Build authentication headers for API requests
- * Includes Authorization header and tenant context
+ * Includes Authorization header and client context
  */
 export async function buildAuthHeaders(): Promise<AuthHeaders> {
   const accessToken = await getValidAccessToken();
-  const tenantId = await getTenantId();
-  
-  const headers: AuthHeaders = {
+
+  return {
     Authorization: `Bearer ${accessToken}`,
     'X-Client-Platform': Platform.OS,
     'X-Client-Version': process.env.EXPO_PUBLIC_APP_VERSION || '1.0.0',
   };
-
-  if (tenantId) {
-    headers['X-Tenant-ID'] = tenantId;
-  }
-
-  return headers;
 }
 
 /**
  * Refresh the access token using Supabase
  * Returns true if refresh was successful
+ * Singleton gate prevents concurrent refresh races
  */
 export async function refreshAccessToken(): Promise<boolean> {
-  try {
-    const { data, error } = await supabase.auth.refreshSession();
-    
-    if (error || !data.session) {
-      console.error('Token refresh failed:', error);
-      await clearTokens();
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+
+  refreshPromise = (async (): Promise<boolean> => {
+    try {
+      const existingTokens = await getStoredTokens();
+      const { data, error } = await supabase.auth.refreshSession();
+
+      if (error || !data.session) {
+        console.error('Token refresh failed:', error);
+        await clearTokensBase();
+        return false;
+      }
+
+      // Calculate expiry
+      const expiresIn = (data.session as { expires_in?: number }).expires_in ?? 3600;
+      const issuedAt = Math.floor(Date.now() / 1000);
+
+      // Preserve existing tenantId
+      const tenantId = existingTokens?.tenantId || '';
+
+      await storeTokens({
+        accessToken: data.session.access_token,
+        refreshToken: data.session.refresh_token!,
+        expiresAt: issuedAt + expiresIn,
+        issuedAt,
+        tenantId,
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Token refresh error:', error);
+      await clearTokensBase();
       return false;
     }
+  })();
 
-    // Calculate expiry
-    const expiresIn = (data.session as { expires_in?: number }).expires_in ?? 3600;
-    const issuedAt = Math.floor(Date.now() / 1000);
-    
-    // Get existing tenant ID to preserve it
-    const existingTenantId = await getTenantId();
-
-    await storeGatewayTokens({
-      accessToken: data.session.access_token,
-      refreshToken: data.session.refresh_token!,
-      expiresAt: issuedAt + expiresIn,
-      issuedAt,
-      tenantId: existingTenantId || undefined,
-    });
-
-    return true;
-  } catch (error) {
-    console.error('Token refresh error:', error);
-    await clearTokens();
-    return false;
+  try {
+    return await refreshPromise;
+  } finally {
+    refreshPromise = null;
   }
 }
 
@@ -212,15 +223,15 @@ export async function refreshAccessToken(): Promise<boolean> {
  */
 export async function initializeFromSession(): Promise<void> {
   const { data: { session } } = await supabase.auth.getSession();
-  
+
   if (session?.access_token && session?.refresh_token) {
     const expiresIn = (session as { expires_in?: number }).expires_in ?? 3600;
     const issuedAt = Math.floor(Date.now() / 1000);
-    
-    // Extract tenant ID from user metadata if available
-    const tenantId = session.user?.user_metadata?.tenant_id as string | undefined;
 
-    await storeGatewayTokens({
+    // Extract tenant ID from user metadata if available
+    const tenantId = (session.user?.user_metadata?.tenant_id as string) || '';
+
+    await storeTokens({
       accessToken: session.access_token,
       refreshToken: session.refresh_token,
       expiresAt: issuedAt + expiresIn,
@@ -236,7 +247,6 @@ export async function initializeFromSession(): Promise<void> {
 export async function clearTokens(): Promise<void> {
   try {
     await clearTokensBase();
-    await SecureStore.deleteItemAsync(TENANT_ID_KEY);
   } catch (error) {
     throw new TokenError('Failed to clear tokens', 'UNKNOWN', undefined);
   }
@@ -254,7 +264,6 @@ export async function hasValidTokens(): Promise<boolean> {
  * Returns true if refresh was successful and request should be retried
  */
 export async function handleUnauthorizedError(): Promise<boolean> {
-  // Prevent multiple simultaneous refresh attempts
   return await refreshAccessToken();
 }
 
@@ -277,8 +286,8 @@ export async function getTokenStatus(): Promise<{
   expiresInSeconds: number | null;
   tenantId: string | null;
 }> {
-  const tokens = await getGatewayTokens();
-  
+  const tokens = await getStoredTokens();
+
   if (!tokens) {
     return {
       hasTokens: false,
@@ -301,7 +310,4 @@ export async function getTokenStatus(): Promise<{
 }
 
 // Re-export types from token-storage for convenience
-export { StoredTokens, TokenStorageError, storeSessionData, getSessionData };
-
-// Import Platform at the end to avoid circular issues
-import { Platform } from 'react-native';
+export { StoredTokens, TokenStorageError };

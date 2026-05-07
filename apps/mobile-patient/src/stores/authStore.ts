@@ -8,7 +8,11 @@ interface AuthState {
   session: Session | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  biometricEnabled: boolean;
+  biometricConsentGiven: boolean;
   setUser: (user: User | null) => void;
+  setBiometricEnabled: (enabled: boolean) => void;
+  setBiometricConsentGiven: (given: boolean) => void;
   signOut: () => Promise<void>;
   initializeAuth: () => Promise<void>;
 }
@@ -18,7 +22,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   session: null,
   isLoading: true,
   isAuthenticated: false,
+  biometricEnabled: false,
+  biometricConsentGiven: false,
   setUser: (user) => set({ user, isAuthenticated: !!user }),
+  setBiometricEnabled: (enabled) => set({ biometricEnabled: enabled }),
+  setBiometricConsentGiven: (given) => set({ biometricConsentGiven: given }),
   signOut: async () => {
     const currentSession = useAuthStore.getState().session;
     const accessToken = currentSession?.access_token;
@@ -31,7 +39,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
     }
     await supabase.auth.signOut();
-    set({ user: null, session: null, isAuthenticated: false });
+    set({
+      user: null,
+      session: null,
+      isAuthenticated: false,
+      biometricEnabled: false,
+      biometricConsentGiven: false,
+    });
   },
   initializeAuth: async () => {
     const { data: { session } } = await supabase.auth.getSession();

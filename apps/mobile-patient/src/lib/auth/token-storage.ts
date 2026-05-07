@@ -1,20 +1,26 @@
 /**
  * Secure Token Storage Module
- * 
+ *
  * Handles secure storage and retrieval of JWT tokens using expo-secure-store.
- * Provides typed access to tokens with proper error handling and offline support.
+ * Uses a single atomic key for session bundle to prevent partial-write inconsistency.
+ * Includes migration from legacy dual-key storage.
  */
 
 import * as SecureStore from 'expo-secure-store';
 
-// Storage keys
-const TOKEN_KEYS = {
+// Atomic storage key
+const SESSION_BUNDLE_KEY = 'auth.session_bundle';
+
+// Legacy keys (for migration)
+const LEGACY_KEYS = {
   ACCESS_TOKEN: 'auth.access_token',
   REFRESH_TOKEN: 'auth.refresh_token',
   TOKEN_EXPIRY: 'auth.token_expiry',
-  SESSION_DATA: 'auth.session_data',
   TOKEN_ISSUED_AT: 'auth.token_issued_at',
+  SESSION_DATA: 'auth.session_data',
 } as const;
+
+const MAX_BUNDLE_SIZE = 1536; // 1.5KB
 
 // Token data structure
 export interface StoredTokens {
@@ -22,6 +28,7 @@ export interface StoredTokens {
   refreshToken: string;
   expiresAt: number; // Unix timestamp in seconds
   issuedAt: number;  // Unix timestamp in seconds
+  tenantId: string;
 }
 
 // Token storage error
@@ -33,88 +40,147 @@ export class TokenStorageError extends Error {
 }
 
 /**
- * Store tokens securely
+ * Migrate legacy dual-key tokens into a single atomic bundle.
+ * If any legacy key exists, assemble the bundle, write it, then clear legacy keys.
+ */
+async function migrateLegacyTokens(): Promise<StoredTokens | null> {
+  try {
+    const [accessToken, refreshToken, expiresAtStr, issuedAtStr] = await Promise.all([
+      SecureStore.getItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
+      SecureStore.getItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
+      SecureStore.getItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
+      SecureStore.getItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
+    ]);
+
+    const hasAnyLegacy = accessToken || refreshToken || expiresAtStr || issuedAtStr;
+    if (!hasAnyLegacy) {
+      return null;
+    }
+
+    const expiresAt = expiresAtStr ? parseInt(expiresAtStr, 10) : 0;
+    const issuedAt = issuedAtStr ? parseInt(issuedAtStr, 10) : 0;
+
+    // Attempt to extract tenantId from legacy session data if present
+    let tenantId = '';
+    try {
+      const sessionDataStr = await SecureStore.getItemAsync(LEGACY_KEYS.SESSION_DATA);
+      if (sessionDataStr) {
+        const parsed = JSON.parse(sessionDataStr) as Record<string, unknown>;
+        if (typeof parsed.tenantId === 'string') {
+          tenantId = parsed.tenantId;
+        }
+      }
+    } catch {
+      // ignore malformed session data
+    }
+
+    const bundle: StoredTokens = {
+      accessToken: accessToken || '',
+      refreshToken: refreshToken || '',
+      expiresAt: isNaN(expiresAt) ? 0 : expiresAt,
+      issuedAt: isNaN(issuedAt) ? 0 : issuedAt,
+      tenantId,
+    };
+
+    // Write atomic bundle
+    const serialized = JSON.stringify(bundle);
+    if (serialized.length > MAX_BUNDLE_SIZE) {
+      throw new TokenStorageError('Legacy token bundle exceeds max size after migration');
+    }
+    await SecureStore.setItemAsync(SESSION_BUNDLE_KEY, serialized);
+
+    // Clear all legacy keys
+    await Promise.all([
+      SecureStore.deleteItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.SESSION_DATA),
+    ]);
+
+    return bundle;
+  } catch (error) {
+    if (error instanceof TokenStorageError) throw error;
+    throw new TokenStorageError('Failed to migrate legacy tokens', error);
+  }
+}
+
+/**
+ * Store tokens securely as a single atomic bundle.
  */
 export async function storeTokens(tokens: StoredTokens): Promise<void> {
   try {
-    await Promise.all([
-      SecureStore.setItemAsync(TOKEN_KEYS.ACCESS_TOKEN, tokens.accessToken),
-      SecureStore.setItemAsync(TOKEN_KEYS.REFRESH_TOKEN, tokens.refreshToken),
-      SecureStore.setItemAsync(TOKEN_KEYS.TOKEN_EXPIRY, String(tokens.expiresAt)),
-      SecureStore.setItemAsync(TOKEN_KEYS.TOKEN_ISSUED_AT, String(tokens.issuedAt)),
-    ]);
+    const serialized = JSON.stringify(tokens);
+    if (serialized.length > MAX_BUNDLE_SIZE) {
+      throw new TokenStorageError(
+        `Token bundle size (${serialized.length} bytes) exceeds maximum (${MAX_BUNDLE_SIZE} bytes)`
+      );
+    }
+    await SecureStore.setItemAsync(SESSION_BUNDLE_KEY, serialized);
   } catch (error) {
+    if (error instanceof TokenStorageError) throw error;
     throw new TokenStorageError('Failed to store tokens securely', error);
   }
 }
 
 /**
- * Retrieve stored tokens
+ * Retrieve stored tokens.
+ * Attempts migration from legacy keys if atomic bundle is missing.
  */
 export async function getStoredTokens(): Promise<StoredTokens | null> {
   try {
-    const [accessToken, refreshToken, expiresAtStr, issuedAtStr] = await Promise.all([
-      SecureStore.getItemAsync(TOKEN_KEYS.ACCESS_TOKEN),
-      SecureStore.getItemAsync(TOKEN_KEYS.REFRESH_TOKEN),
-      SecureStore.getItemAsync(TOKEN_KEYS.TOKEN_EXPIRY),
-      SecureStore.getItemAsync(TOKEN_KEYS.TOKEN_ISSUED_AT),
-    ]);
-
-    if (!accessToken || !refreshToken || !expiresAtStr) {
-      return null;
+    const bundle = await SecureStore.getItemAsync(SESSION_BUNDLE_KEY);
+    if (bundle) {
+      return JSON.parse(bundle) as StoredTokens;
     }
 
-    const expiresAt = parseInt(expiresAtStr, 10);
-    const issuedAt = issuedAtStr ? parseInt(issuedAtStr, 10) : 0;
-
-    if (isNaN(expiresAt)) {
-      return null;
-    }
-
-    return {
-      accessToken,
-      refreshToken,
-      expiresAt,
-      issuedAt,
-    };
+    // Attempt migration from legacy keys
+    return await migrateLegacyTokens();
   } catch (error) {
+    if (error instanceof TokenStorageError) throw error;
     throw new TokenStorageError('Failed to retrieve stored tokens', error);
   }
 }
 
 /**
- * Get only the access token
+ * Get only the access token.
  */
 export async function getAccessToken(): Promise<string | null> {
   try {
-    return await SecureStore.getItemAsync(TOKEN_KEYS.ACCESS_TOKEN);
+    const tokens = await getStoredTokens();
+    return tokens?.accessToken ?? null;
   } catch (error) {
+    if (error instanceof TokenStorageError) throw error;
     throw new TokenStorageError('Failed to retrieve access token', error);
   }
 }
 
 /**
- * Get only the refresh token
+ * Get only the refresh token.
  */
 export async function getRefreshToken(): Promise<string | null> {
   try {
-    return await SecureStore.getItemAsync(TOKEN_KEYS.REFRESH_TOKEN);
+    const tokens = await getStoredTokens();
+    return tokens?.refreshToken ?? null;
   } catch (error) {
+    if (error instanceof TokenStorageError) throw error;
     throw new TokenStorageError('Failed to retrieve refresh token', error);
   }
 }
 
 /**
- * Clear all stored tokens (logout)
+ * Clear all stored tokens (logout).
  */
 export async function clearTokens(): Promise<void> {
   try {
+    await SecureStore.deleteItemAsync(SESSION_BUNDLE_KEY);
+    // Also clear legacy keys in case migration never ran
     await Promise.all([
-      SecureStore.deleteItemAsync(TOKEN_KEYS.ACCESS_TOKEN),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.REFRESH_TOKEN),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.TOKEN_EXPIRY),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.TOKEN_ISSUED_AT),
-      SecureStore.deleteItemAsync(TOKEN_KEYS.SESSION_DATA),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
+      SecureStore.deleteItemAsync(LEGACY_KEYS.SESSION_DATA),
     ]);
   } catch (error) {
     throw new TokenStorageError('Failed to clear tokens', error);
@@ -122,14 +188,13 @@ export async function clearTokens(): Promise<void> {
 }
 
 /**
- * Check if tokens exist and are not expired
+ * Check if tokens exist and are not expired.
  */
 export async function hasValidTokens(): Promise<boolean> {
   try {
     const tokens = await getStoredTokens();
     if (!tokens) return false;
 
-    // Check if token is expired (with 60-second buffer)
     const now = Math.floor(Date.now() / 1000);
     return tokens.expiresAt > now + 60;
   } catch {
@@ -138,7 +203,7 @@ export async function hasValidTokens(): Promise<boolean> {
 }
 
 /**
- * Check if token needs refresh (expires within 5 minutes)
+ * Check if token needs refresh (expires within 10 minutes).
  */
 export async function shouldRefreshToken(): Promise<boolean> {
   try {
@@ -146,7 +211,7 @@ export async function shouldRefreshToken(): Promise<boolean> {
     if (!tokens) return false;
 
     const now = Math.floor(Date.now() / 1000);
-    const refreshThreshold = 300; // 5 minutes
+    const refreshThreshold = 600; // 10 minutes
 
     return tokens.expiresAt - now < refreshThreshold;
   } catch {
@@ -155,42 +220,13 @@ export async function shouldRefreshToken(): Promise<boolean> {
 }
 
 /**
- * Get token expiration time
+ * Get token expiration time.
  */
 export async function getTokenExpiry(): Promise<number | null> {
   try {
-    const expiryStr = await SecureStore.getItemAsync(TOKEN_KEYS.TOKEN_EXPIRY);
-    if (!expiryStr) return null;
-    const expiry = parseInt(expiryStr, 10);
-    return isNaN(expiry) ? null : expiry;
+    const tokens = await getStoredTokens();
+    return tokens?.expiresAt ?? null;
   } catch {
     return null;
   }
 }
-
-/**
- * Store additional session data
- */
-export async function storeSessionData(data: Record<string, unknown>): Promise<void> {
-  try {
-    await SecureStore.setItemAsync(TOKEN_KEYS.SESSION_DATA, JSON.stringify(data));
-  } catch (error) {
-    throw new TokenStorageError('Failed to store session data', error);
-  }
-}
-
-/**
- * Get stored session data
- */
-export async function getSessionData<T = Record<string, unknown>>(): Promise<T | null> {
-  try {
-    const data = await SecureStore.getItemAsync(TOKEN_KEYS.SESSION_DATA);
-    if (!data) return null;
-    return JSON.parse(data) as T;
-  } catch {
-    return null;
-  }
-}
-
-// Export token keys for testing
-export { TOKEN_KEYS };

@@ -23,21 +23,26 @@
 
 ## Pi — Coding Agent Harness
 
-This project is developed inside **[Pi](https://pi.dev)** (`@mariozechner/pi-coding-agent`). Pi auto-loads `AGENTS.md` at conversation start and exposes tools (`read`, `bash`, `edit`, `write`, `web_search`, `code_search`, `Agent`, `ralph_start`, etc.) and skills (`/skill:name`).
+This project is developed inside **[Pi](https://pi.dev)** (`@earendil-works/pi-coding-agent`). Pi auto-loads `AGENTS.md`/`CLAUDE.md` context files at startup and supports project-specific customization through `.pi/` settings, extensions, skills, prompt templates, themes, and packages.
 
 ```bash
-npm install -g @mariozechner/pi-coding-agent
-pi   # starts in this repo, auto-loads .mcp.json
+npm install -g @earendil-works/pi-coding-agent
+pi   # start in this repo; AGENTS.md is loaded automatically
 ```
 
-### Project Pi Config (`.pi/`)
+### Pi Context & Project Config
 | Path | Purpose |
 |------|---------|
-| `.pi/gsd/` | GSD workflow agents, hooks, prompts, workflows |
-| `.pi/batch-history.json` | Taskplane batch execution history |
-| `.pi/diagnostics/` | Session diagnostics and event logs |
+| `AGENTS.md` / `CLAUDE.md` | Project instructions loaded from parent directories and current directory |
+| `.pi/settings.json` | Optional project settings; overrides `~/.pi/agent/settings.json` |
+| `.pi/extensions/` | Optional project-local TypeScript extensions, hot-reloadable with `/reload` |
+| `.pi/skills/` | Optional project-local skills |
+| `.agents/skills/` | Optional project/ancestor skills discovered up to the git root |
+| `.pi/prompts/` | Optional prompt templates exposed as slash commands |
 
 ### Key Pi Skills
+Skills are loaded on demand from global and project skill locations. Use `/skill:name` to force-load a specific skill when available.
+
 | Skill | Use When |
 |-------|----------|
 | `gsd-next`, `gsd-plan-phase`, `gsd-execute-phase` | GSD workflow steps |
@@ -48,9 +53,11 @@ pi   # starts in this repo, auto-loads .mcp.json
 | `verification-before-completion` | Pre-commit verification |
 | `simplify` | Code review and optimization |
 
-> **Tip:** Use `/skill:using-superpowers` or type `find-skills` to discover skills dynamically.
+> **Tip:** Type `/` to inspect available commands. Skills register as `/skill:name` when skill commands are enabled.
 
-### Pi Extensions Installed
+### Pi Extensions
+Pi has a small core. Capabilities such as subagents, MCP integration, permission gates, custom compaction, custom UI, and extra commands are extension-provided, not core guarantees. Only use extension commands/tools that are visible in the current Pi session.
+
 | Extension | Purpose |
 |-----------|---------|
 | `taskplane` | Batch task orchestration with parallel agent lanes, wave-based execution, and merge agents |
@@ -63,16 +70,17 @@ pi   # starts in this repo, auto-loads .mcp.json
 | `git:github.com/tmustier/pi-extensions` | Additional Pi extension patterns and orchestration |
 | `pi-superpowers` | Skills library: TDD, debugging, parallel agents, code review, verification, git worktrees |
 
-- **Session branching:** `/branch` — fork a conversation thread
+- **Session branching:** `/tree`, `/fork`, `/clone` — navigate or branch the session tree
 - **Compaction:** `/compact` — summarize context at token limits
-- **Context files:** `AGENTS.md` auto-loaded; use `/include <path>` for more
-- **MCP integration:** Profile-based gateway via `.mcp.json` — see MCP Server Configuration section
+- **Context files:** `AGENTS.md`/`CLAUDE.md` auto-loaded; run `/reload` after edits
+- **Packages:** `pi install <source> [-l]`, `pi update`, `pi list`, `pi config`
+- **MCP integration:** extension-provided only; see MCP Server Configuration section before assuming MCP tools exist
 
 ---
 
 ## Agent Capabilities & Limits
 
-**What I am:** The AI agent running inside Pi v0.73.0. I have tool access, skill loading, and web research, but no persistent memory across sessions.
+**What I am:** The AI agent running inside Pi. I have the tools, extensions, skills, and prompt templates exposed by the current session, but no persistent memory across fresh `pi` invocations unless an extension provides it.
 
 ### What I Can Do
 | Capability | Tool / Method |
@@ -81,24 +89,23 @@ pi   # starts in this repo, auto-loads .mcp.json
 | Execute shell commands | `bash` |
 | Edit files precisely | `edit` (string replacement) |
 | Create/overwrite files | `write` |
-| Web research | `web_search`, `fetch_content`, `code_search` |
-| Spawn subagents | `Agent`, `dispatch_agent` |
-| Iterative loops | `ralph_start`, `ralph_done` |
-| Batch orchestration | `orch_start`, `orch_status`, `orch_pause`, etc. |
-| MCP server calls | `mcp({ tool, args })` |
-| Steer running agents | `send_agent_message`, `broadcast_message` |
+| Read-only discovery | Optional `grep`, `find`, `ls` tools when enabled |
+| Web research | Extension-provided tools such as `web_search`, `fetch_content`, `code_search` when installed |
+| Spawn subagents | Extension-provided tools such as `Agent` or `dispatch_agent` when installed |
+| Batch orchestration | Extension-provided commands/tools such as Taskplane when installed |
+| MCP server calls | Extension-provided `mcp(...)` tool when installed and connected |
+| Steer a running agent | Enter queues steering; Alt+Enter queues follow-up; Escape aborts |
 | Load skills on demand | `/skill:name` |
 
 ### What I Cannot Do
 | Limitation | Why |
 |------------|-----|
-| No persistent memory across sessions | Each `pi` invocation is fresh |
-| No autonomous background execution | I stop when the terminal closes |
+| No guaranteed persistent memory across sessions | Each fresh `pi` invocation starts from session/context files unless an extension adds memory |
+| No guaranteed autonomous background execution | Use terminal/session managers such as tmux or explicit extensions |
 | No direct IDE/LSP integration | File-based only, no inline editor |
-| No live web browsing | `web_search` gives synthesized answers only |
-| No image generation | Read-only for images |
-| No mobile device control | Can write code, not run on physical devices |
-| No production deployments | Can write scripts, but cannot `kubectl apply` without explicit user command |
+| No built-in MCP/subagents/permission popups/plan mode | Build or install extensions/packages if needed |
+| No mobile device control by default | Can write code, not run on physical devices unless tools are added |
+| No production deployments without explicit user command | Can write scripts, but must not deploy production changes without approval |
 | Finite token budget | Early turns compact automatically |
 ---
 
@@ -132,7 +139,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ## Agent Skills
 
-35+ skills across `.agents/skills/` and `.claude/skills/`. Discover dynamically with `find-skills`.
+Skills are discovered dynamically by Pi from global and project skill locations. Current project-local skill folders may be absent; verify available skills from the active Pi session before relying on them.
 
 | Category | Skills |
 |----------|--------|
@@ -358,7 +365,7 @@ Profile-based gateway wrapper (`C:\Users\Acer\.docker\mcp\mcp-gateway-wrapper.ps
 
 ### Pi MCP Integration
 
-Pi connects to MCP servers via the **`mcp` tool**. Auto-discovers tools and exposes them natively.
+Pi core does not include MCP. This repository may use an MCP extension/gateway in sessions where it is installed and visible. Verify the `mcp` tool exists before using these examples.
 
 | Command | Purpose |
 |---------|---------|
@@ -377,7 +384,7 @@ mcp({ tool: "supabase_query", args: '{"table":"patients"}' })
 **Mode precedence:** `tool (call)` > `connect` > `describe` > `search` > `server (list)` > `action` > nothing (status)
 
 ### Client Configurations
-- **Pi** — `.mcp.json` in repo root (auto-loaded)
+- **Pi** — extension/profile dependent; no repo `.mcp.json` is currently required by Pi core
 - **Kimi CLI** — `C:\Users\Acer\.kimi\mcp-docker.json`
 - **Claude Code** — `C:\Users\Acer\.claude\settings.json`
 - **Codex CLI** — `C:\Users\Acer\.codex\mcp.json`
@@ -386,10 +393,10 @@ mcp({ tool: "supabase_query", args: '{"table":"patients"}' })
 ### Usage
 ```powershell
 $env:MCP_PROFILE = "platform"
-pi   # auto-loads .mcp.json
+pi   # MCP availability depends on the active Pi extension/profile setup
 ```
 
-### Dynamic MCP Tools (always available in Pi)
+### Dynamic MCP Tools (extension-provided)
 `mcp-find`, `mcp-add`, `mcp-remove`, `mcp-config-set`, `mcp-exec`, `code-mode`
 
 > **Important:** `mcp-add` and `mcp-remove` are **session-scoped**.
