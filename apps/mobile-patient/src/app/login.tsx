@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Envelope, Lock, Fingerprint } from 'phosphor-react-native';
 import { FadeIn } from '../components/animations';
 import { useBiometricAuth } from '../hooks/useBiometricAuth';
+import { useAuthStore } from '../stores/authStore';
 import { useHaptics } from '../hooks/useHaptics';
 import { useToast } from '../components/feedback/Toast';
 
@@ -14,7 +15,8 @@ export default function LoginScreen() {
   const router = useRouter();
   const { showToast } = useToast();
   const haptics = useHaptics();
-  const { isAvailable, checkAvailability, authenticate } = useBiometricAuth();
+  const { isAvailable, checkAvailability, authenticate, isEnrolled } = useBiometricAuth();
+  const { biometricEnabled, biometricConsentGiven } = useAuthStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -52,15 +54,22 @@ export default function LoginScreen() {
   };
 
   const handleBiometricLogin = async () => {
+    if (!biometricConsentGiven) {
+      router.push('/consent/biometric');
+      return;
+    }
+    if (!isEnrolled) {
+      showToast('Biometric login not set up', 'error');
+      return;
+    }
     const result = await authenticate('Log in with biometrics');
     if (result.success) {
       haptics.success();
       showToast('Authenticated with biometrics', 'success');
-      // In production, you would verify the biometric against stored credentials
-      // For demo, we just show success
+      router.replace('/');
     } else {
       haptics.error();
-      showToast(result.error ?? 'Biometric authentication failed', 'error');
+      showToast('Authentication failed. Please try again.', 'error');
     }
   };
 
@@ -141,6 +150,15 @@ export default function LoginScreen() {
                       maxFontSizeMultiplier={1.3}
                     />
                   </View>
+                  <View className="flex-row justify-end mt-2">
+                    <TouchableOpacity onPress={() => router.push('/forgot-password')}>
+                      <Text className="text-label-sm text-text dark:text-dark-text font-inter"
+                        maxFontSizeMultiplier={1.2}
+                      >
+                        Forgot password?
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </FadeIn>
@@ -174,7 +192,7 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </FadeIn>
 
-            {isAvailable && (
+            {biometricEnabled && (
               <FadeIn delay={200}>
                 <TouchableOpacity
                   className="mt-4 h-button-height rounded-pill items-center justify-center bg-surface dark:bg-surface-dark border border-border dark:border-border-dark flex-row gap-2"
