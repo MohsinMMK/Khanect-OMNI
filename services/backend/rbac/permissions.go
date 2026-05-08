@@ -575,6 +575,42 @@ func GetPermissionInfo(perm Permission) PermissionInfo {
 		info.DisplayName = "Clock In/Out"
 		info.Description = "Clock in and out of shifts"
 		info.Category = "Shift"
+	case PermWardView:
+		info.DisplayName = "View Wards"
+		info.Description = "View ward information"
+		info.Category = "Inpatient"
+	case PermWardCreate:
+		info.DisplayName = "Create Wards"
+		info.Description = "Create new wards"
+		info.Category = "Inpatient"
+	case PermWardUpdate:
+		info.DisplayName = "Update Wards"
+		info.Description = "Update ward information"
+		info.Category = "Inpatient"
+	case PermWardDelete:
+		info.DisplayName = "Delete Wards"
+		info.Description = "Delete wards"
+		info.Category = "Inpatient"
+	case PermBedView:
+		info.DisplayName = "View Beds"
+		info.Description = "View bed information"
+		info.Category = "Inpatient"
+	case PermBedUpdate:
+		info.DisplayName = "Update Beds"
+		info.Description = "Update bed information"
+		info.Category = "Inpatient"
+	case PermAdmissionCreate:
+		info.DisplayName = "Create Admissions"
+		info.Description = "Create patient admissions"
+		info.Category = "Inpatient"
+	case PermAdmissionView:
+		info.DisplayName = "View Admissions"
+		info.Description = "View patient admissions"
+		info.Category = "Inpatient"
+	case PermDischargeCreate:
+		info.DisplayName = "Create Discharges"
+		info.Description = "Create patient discharges"
+		info.Category = "Inpatient"
 	case PermDocumentView:
 		info.DisplayName = "View Documents"
 		info.Description = "View documents"
@@ -769,6 +805,16 @@ func GetPermissionGroups() []PermissionGroup {
 			Description: "Tenant management permissions",
 			Permissions: []Permission{
 				PermTenantView, PermTenantUpdate, PermTenantManage,
+			},
+		},
+		{
+			Name:        "Inpatient",
+			Description: "Inpatient and ward management permissions",
+			Permissions: []Permission{
+				PermWardView, PermWardCreate, PermWardUpdate, PermWardDelete,
+				PermBedView, PermBedUpdate,
+				PermAdmissionCreate, PermAdmissionView,
+				PermDischargeCreate,
 			},
 		},
 		{

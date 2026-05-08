@@ -4,10 +4,12 @@
 In Progress
 
 ## Tasks
-- Wave 3C — Mobile Response Validation Tests ✅
+- [x] Phase 08 DISCUSS — Backend Test Coverage (External Research)
+  - Researched Go coverage tools, table-driven tests, DB mocking strategies, Encore.go testing patterns, 80%+ coverage tactics, test categorization, and security-sensitive test patterns.
+  - Written to `.planning/phases/v0.8/08-backend-test-coverage/external.md`
 
 ## Files Changed
-- apps/mobile-patient/src/lib/api/__tests__/patient-self.test.ts (new, 9 tests)
+- `.planning/phases/v0.8/08-backend-test-coverage/external.md`
 
 ## Notes
-- 9/9 vitest tests pass (parseMobileError unified envelope, legacy Encore, legacy agent, unknown errors; MobileApiError retryable; vitalsListSchema valid + malformed; labResultsListSchema valid; timelineListSchema valid)
+External research complete. Ready for internal codebase audit or test plan authoring.

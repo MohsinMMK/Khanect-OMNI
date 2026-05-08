@@ -8,7 +8,7 @@ import (
 	"github.com/getsentry/sentry-go"
 )
 
-func TestHashForSentry(t *testing.T) {
+func TestTruncateForSentry(t *testing.T) {
 	tests := []struct {
 		input    string
 		expected string
@@ -20,9 +20,9 @@ func TestHashForSentry(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		result := hashForSentry(tt.input)
+		result := truncateForSentry(tt.input)
 		if result != tt.expected {
-			t.Errorf("hashForSentry(%q) = %q, want %q", tt.input, result, tt.expected)
+			t.Errorf("truncateForSentry(%q) = %q, want %q", tt.input, result, tt.expected)
 		}
 	}
 }

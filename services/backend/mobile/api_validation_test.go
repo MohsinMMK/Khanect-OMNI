@@ -9,7 +9,7 @@ import (
 )
 
 func TestRecordVitalValidation(t *testing.T) {
-	validUUID := uuid.New().String()
+	validUUID := uuid.New()
 	tests := []struct {
 		name    string
 		req     RecordVitalRequest
@@ -136,7 +136,7 @@ func TestCreateShiftValidation(t *testing.T) {
 		{
 			name: "valid shift",
 			req: CreateShiftRequest{
-				StaffID:   uuid.New().String(),
+				StaffID:   uuid.New(),
 				ShiftType: "day",
 				StartsAt:  now,
 				EndsAt:    now.Add(8 * time.Hour),
@@ -146,7 +146,7 @@ func TestCreateShiftValidation(t *testing.T) {
 		{
 			name: "invalid shift type",
 			req: CreateShiftRequest{
-				StaffID:   uuid.New().String(),
+				StaffID:   uuid.New(),
 				ShiftType: "malicious",
 				StartsAt:  now,
 				EndsAt:    now.Add(8 * time.Hour),
@@ -156,7 +156,7 @@ func TestCreateShiftValidation(t *testing.T) {
 		{
 			name: "missing shift type",
 			req: CreateShiftRequest{
-				StaffID:  uuid.New().String(),
+				StaffID:  uuid.New(),
 				StartsAt: now,
 				EndsAt:   now.Add(8 * time.Hour),
 			},
@@ -165,7 +165,7 @@ func TestCreateShiftValidation(t *testing.T) {
 		{
 			name: "starts_at after ends_at",
 			req: CreateShiftRequest{
-				StaffID:   uuid.New().String(),
+				StaffID:   uuid.New(),
 				ShiftType: "night",
 				StartsAt:  now.Add(8 * time.Hour),
 				EndsAt:    now,
@@ -256,7 +256,7 @@ func TestAddClinicalNoteValidation(t *testing.T) {
 		{
 			name: "valid note",
 			req: AddClinicalNoteRequest{
-				PatientID: uuid.New().String(),
+				PatientID: uuid.New(),
 				NoteType:  "progress",
 				Title:     "Daily progress",
 				Body:      "Patient showing improvement.",
@@ -266,7 +266,7 @@ func TestAddClinicalNoteValidation(t *testing.T) {
 		{
 			name: "invalid note type",
 			req: AddClinicalNoteRequest{
-				PatientID: uuid.New().String(),
+				PatientID: uuid.New(),
 				NoteType:  "random",
 				Title:     "Daily progress",
 				Body:      "Patient showing improvement.",
@@ -276,7 +276,7 @@ func TestAddClinicalNoteValidation(t *testing.T) {
 		{
 			name: "title too long",
 			req: AddClinicalNoteRequest{
-				PatientID: uuid.New().String(),
+				PatientID: uuid.New(),
 				NoteType:  "progress",
 				Title:     string(make([]byte, 201)),
 				Body:      "Patient showing improvement.",
@@ -286,7 +286,7 @@ func TestAddClinicalNoteValidation(t *testing.T) {
 		{
 			name: "missing title",
 			req: AddClinicalNoteRequest{
-				PatientID: uuid.New().String(),
+				PatientID: uuid.New(),
 				NoteType:  "progress",
 				Body:      "Patient showing improvement.",
 			},
@@ -295,7 +295,7 @@ func TestAddClinicalNoteValidation(t *testing.T) {
 		{
 			name: "missing body",
 			req: AddClinicalNoteRequest{
-				PatientID: uuid.New().String(),
+				PatientID: uuid.New(),
 				NoteType:  "progress",
 				Title:     "Daily progress",
 			},
