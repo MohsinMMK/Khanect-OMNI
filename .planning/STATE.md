@@ -526,26 +526,24 @@ docs(state): v0.X phase YY complete - [name]
 
 ## 10. Current Milestone
 
-**Milestone:** v0.8 - Mobile Parity & API Hardening
+**Milestone:** v0.10 - Advanced Clinical Workflows
 **Status:** 🔄 In Progress
 **Started:** 2026-05-08
-**Phase 01 Completed:** 2026-05-08
-**Phase 02 Completed:** 2026-05-08
-**Target Completion:** 2026-06-15 (autonomous pace: ~1 phase every 3-4 days)
+**Target Completion:** 2026-06-30 (Fast Track: ~1 phase every 1-2 days)
 
 ### Progress Summary
 
-| Milestone | Phases Total | Complete | In Progress | Pending |
-|-----------|-------------|----------|-------------|---------|
-| v0.8 | 12 | 10 | 1 | 1 |
-| v0.9 | 12 | 0 | 0 | 12 |
-| v0.10 | 12 | 0 | 0 | 12 |
-| v0.11 | 12 | 0 | 0 | 12 |
-| v0.12 | 12 | 0 | 0 | 12 |
-| v0.13 | 12 | 0 | 0 | 12 |
-| v0.14 | 12 | 0 | 0 | 12 |
-| v0.15 | 12 | 0 | 0 | 12 |
-| **Total** | **96** | **10** | **1** | **85** |
+| Milestone | Phases Total | Complete | In Progress | Pending | Status |
+|-----------|-------------|----------|-------------|---------|--------|
+| v0.8 | 12 | 12 | 0 | 0 | ✅ DONE |
+| v0.9 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
+| v0.10 | 12 | 0 | 0 | 12 | 🔄 ACTIVE |
+| v0.11 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.12 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.13 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.14 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.15 | 12 | 0 | 0 | 12 | ⏳ pending |
+| **Total** | **96** | **12** | **0** | **84** | |
 
 ### v0.8 Phase Detail
 
@@ -568,7 +566,31 @@ docs(state): v0.X phase YY complete - [name]
 
 ## 11. Next Immediate Action
 
-**Phase 07: API Contract Hardening**
+**v0.9 SKIPPED** — ABDM Integration & Govt Compliance deferred to post-launch (sandbox credentials blocked, not on critical path for pilot).
+
+**STARTING v0.10 — Advanced Clinical Workflows**
+
+**Phase 01: ICU Monitoring** (Real-time vitals, alarms, nurse station)
+
+**Step:** DISCUSS+PLAN merged chain
+**Command:**
+```typescript
+subagent({
+  chain: [{
+    parallel: [
+      { agent: "researcher", task: "Research ICU monitoring patterns, real-time vitals dashboards, alarm escalation protocols in hospital systems", output: ".planning/phases/v0.10/01-icu-monitoring/external.md" },
+      { agent: "context-builder", task: "Build local context for ICU. Read services/backend/inpatient/, services/backend/mobile/, existing vital schemas, ward/bed models", output: ".planning/phases/v0.10/01-icu-monitoring/local.md" }
+    ]
+  }, {
+    agent: "planner",
+    task: "Create plan for ICU Monitoring phase. Read external.md + local.md. Output plan.md with DAG, 2-wave breakdown.",
+    output: ".planning/phases/v0.10/01-icu-monitoring/plan.md"
+  }],
+  context: "fresh"
+})
+```
+
+**After completion:** EXECUTE Wave 1 (4-6 parallel workers) → Wave 2 (integration) → VERIFY → COMPLETE
 
 **Step:** DISCUSS — Run parallel context build
 **Command pattern:**
