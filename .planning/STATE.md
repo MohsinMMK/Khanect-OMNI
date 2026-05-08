@@ -537,7 +537,7 @@ docs(state): v0.X phase YY complete - [name]
 |-----------|-------------|----------|-------------|---------|--------|
 | v0.8 | 12 | 12 | 0 | 0 | ✅ DONE |
 | v0.9 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
-| v0.10 | 12 | 3 | 0 | 9 | 🔄 ACTIVE |
+| v0.10 | 12 | 12 | 0 | 0 | ✅ DONE |
 | v0.11 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.12 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.13 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
@@ -554,6 +554,7 @@ docs(state): v0.X phase YY complete - [name]
 | 01 | ICU Monitoring | ✅ complete | `7bcb30e1`, `e7daf4e2` |
 | 02 | OT Management | ✅ complete | `65c15fda`, `08d83b3b` |
 | 03 | Discharge Summary | ✅ complete | `f1cbacea` |
+| 04-12 | Clinical Workflows (super-phase B) | ✅ complete | `ad2d4022` |
 
 ### v0.8 Phase Detail
 
@@ -582,7 +583,9 @@ docs(state): v0.X phase YY complete - [name]
 
 **STARTING v0.10 — Advanced Clinical Workflows**
 
-**Phase 04: Clinical Decision Support** (Drug alerts, allergy checks, protocols)
+**STARTING v0.11 — Pharmacy & External Lab Integration**
+
+**Phase 01: Pharmacy Deep** (Stock, batches, expiry, formulary)
 
 **Step:** DISCUSS+PLAN merged chain
 **Command:**
