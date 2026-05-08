@@ -16,7 +16,6 @@ import {
   Clock,
   NotePencil,
 } from 'phosphor-react-native';
-import * as Notifications from 'expo-notifications';
 import { colors } from '../../constants/colors';
 import { FadeIn, StaggerContainer } from '../../components/animations';
 import { useHaptics } from '../../hooks/useHaptics';
@@ -26,6 +25,7 @@ import {
   createAppointment,
   AppointmentApiError,
 } from '../../lib/appointment-api';
+import { scheduleAppointmentReminder } from '../../lib/notifications';
 
 export default function ConfirmScreen() {
   const router = useRouter();
@@ -76,30 +76,11 @@ export default function ConfirmScreen() {
       haptics.success();
       showToast('Appointment booked successfully!', 'success');
 
-      // Schedule local notification reminder
       try {
-        const appointmentDate = new Date(appointment.scheduled_at);
-        const reminderDate = new Date(
-          appointmentDate.getTime() - 60 * 60 * 1000
-        ); // 1 hour before
-        const now = new Date();
-        if (reminderDate > now) {
-          await Notifications.scheduleNotificationAsync({
-            content: {
-              title: 'Upcoming Appointment',
-              body: `You have an appointment at ${startTime.slice(
-                0,
-                5
-              )} IST`,
-              data: {
-                link: `khanect:///appointments/${appointment.id}`,
-              },
-            },
-            trigger: {
-              date: reminderDate,
-            } as Notifications.NotificationTriggerInput,
-          });
-        }
+        await scheduleAppointmentReminder(
+          appointment.id,
+          appointment.scheduled_at
+        );
       } catch {
         // Silently ignore notification scheduling failures
       }

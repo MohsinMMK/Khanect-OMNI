@@ -17,7 +17,6 @@ import {
   CheckCircle,
   XCircle,
 } from 'phosphor-react-native';
-import * as Notifications from 'expo-notifications';
 import { colors } from '../../constants/colors';
 import { Card } from '../../components/ui/Card';
 import { Chip } from '../../components/ui/Chip';
@@ -32,6 +31,10 @@ import {
   type Appointment,
   type TimeSlot,
 } from '../../lib/appointment-api';
+import {
+  cancelAppointmentReminders,
+  scheduleAppointmentReminder,
+} from '../../lib/notifications';
 
 function formatDateTimeIST(value: string): string {
   const date = new Date(value);
@@ -161,34 +164,9 @@ export default function RescheduleScreen() {
         durationMinutes: 30,
       });
 
-      // Cancel old notification if present
       try {
-        const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-        const old = scheduled.find(
-          (n) =>
-            n.content.data &&
-            typeof n.content.data === 'object' &&
-            (n.content.data as Record<string, unknown>).appointmentId === appointment.id
-        );
-        if (old) {
-          await Notifications.cancelScheduledNotificationAsync(old.identifier);
-        }
-      } catch {
-        // Ignore notification cancellation errors
-      }
-
-      // Schedule new notification (1 hour before, or at appointment time if sooner)
-      try {
-        const apptTime = new Date(selectedSlot.start_time).getTime();
-        const reminderDate = new Date(Math.max(apptTime - 60 * 60 * 1000, Date.now() + 5000));
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: 'Upcoming Appointment',
-            body: `Your appointment with ${appointment.provider_id} is at ${formatTime(selectedSlot.start_time)}`,
-            data: { appointmentId: appointment.id, link: `khanect://appointments/${appointment.id}` },
-          },
-          trigger: { date: reminderDate } as Notifications.NotificationTriggerInput,
-        });
+        await cancelAppointmentReminders(appointment.id);
+        await scheduleAppointmentReminder(updated.id, updated.scheduled_at);
       } catch {
         // Ignore notification scheduling errors
       }

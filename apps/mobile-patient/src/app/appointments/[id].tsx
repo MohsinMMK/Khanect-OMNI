@@ -31,6 +31,7 @@ import {
   checkInAppointment,
   type Appointment,
 } from '../../lib/appointment-api';
+import { cancelAppointmentReminders } from '../../lib/notifications';
 
 const statusClasses: Record<Appointment['status'], string> = {
   scheduled: 'bg-surface-muted text-text-muted',
@@ -133,6 +134,11 @@ export default function AppointmentDetailScreen() {
     setIsCancelling(true);
     try {
       await cancelAppointment(appointment.id);
+      try {
+        await cancelAppointmentReminders(appointment.id);
+      } catch {
+        // Ignore notification cleanup errors
+      }
       haptics.warning();
       showToast('Appointment cancelled', 'warning');
       setShowCancelModal(false);

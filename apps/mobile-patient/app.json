@@ -23,7 +23,8 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.khanect.patient"
+      "package": "com.khanect.patient",
+      "permissions": ["SCHEDULE_EXACT_ALARM"]
     },
     "scheme": "khanect",
     "privacyPolicy": "https://khanect.com/privacy",
