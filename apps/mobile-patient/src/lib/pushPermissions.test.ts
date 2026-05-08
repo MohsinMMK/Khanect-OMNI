@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import * as Notifications from 'expo-notifications';
 import { hasGrantedNotificationPermission } from './pushPermissions';
 
 describe('hasGrantedNotificationPermission', () => {
@@ -6,7 +7,7 @@ describe('hasGrantedNotificationPermission', () => {
     expect(
       hasGrantedNotificationPermission({
         status: 'granted',
-      }),
+      } as unknown as Notifications.NotificationPermissionsStatus),
     ).toBe(true);
   });
 
@@ -17,7 +18,7 @@ describe('hasGrantedNotificationPermission', () => {
         ios: {
           status: 3,
         },
-      }),
+      } as unknown as Notifications.NotificationPermissionsStatus),
     ).toBe(true);
   });
 
@@ -28,7 +29,7 @@ describe('hasGrantedNotificationPermission', () => {
         ios: {
           status: 1,
         },
-      }),
+      } as unknown as Notifications.NotificationPermissionsStatus),
     ).toBe(false);
   });
 });

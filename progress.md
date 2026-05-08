@@ -4,15 +4,18 @@
 In Progress
 
 ## Tasks
-- [x] Wave 3A — Error Handling Tests
-  - [x] apps/mobile-patient/src/lib/error/__tests__/offline-queue.test.ts
-  - [x] apps/mobile-patient/src/components/error/__tests__/ErrorBoundary.test.tsx
+- [x] Wave 1A — Shared Push Permissions + Refactor
 
 ## Files Changed
-- apps/mobile-patient/src/lib/error/__tests__/offline-queue.test.ts (new)
-- apps/mobile-patient/src/components/error/__tests__/ErrorBoundary.test.tsx (new)
+- `packages/shared/src/push/permissions.ts` (new)
+- `packages/shared/src/push/index.ts` (new)
+- `packages/shared/src/index.ts` (export push)
+- `packages/shared/package.json` (add `expo-notifications` dep + `./push` export)
+- `apps/mobile-patient/src/lib/pushPermissions.ts` (re-export from shared)
+- `apps/mobile-patient/src/lib/push.ts` (import from shared)
+- `apps/mobile-patient/src/lib/pushPermissions.test.ts` (cast mocks to expo-notifications type)
+- `apps/mobile-staff/src/lib/push.ts` (remove inline helper, import from shared)
 
 ## Notes
-- offline-queue.test.ts: 4/4 passing — queues errors, limits to 50 entries, flushes queue, survives storage round-trip
-- ErrorBoundary.test.tsx: 2/2 passing — renders children when no error, renders fallback on error
-- Used @testing-library/react for ErrorBoundary (react-native-web alias compatibility)
+- All three packages pass `tsc --noEmit` after building `packages/shared`.
+- `packages/shared` dist rebuilt to include new `push` subpath exports used by mobile app tsconfig path mappings.

@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { mobilePatientTrpcClient } from './trpc/client';
-import { hasGrantedNotificationPermission } from './pushPermissions';
+import { hasGrantedNotificationPermission } from '@khanect/shared/push/permissions';
 
 let registeredToken: string | null = null;
 

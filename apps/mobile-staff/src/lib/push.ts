@@ -17,28 +17,7 @@ import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 
 import { mobileStaffTrpcClient } from './trpc/client';
-
-// ---------------------------------------------------------------------------
-// Permission helper (inline — staff app has no pushPermissions module yet)
-// ---------------------------------------------------------------------------
-
-type NotificationPermissionStatusLike = {
-  status?: 'granted' | 'undetermined' | 'denied' | string;
-  ios?: {
-    status?: number | null;
-  } | null;
-};
-
-const IOS_PROVISIONAL_AUTHORIZATION_STATUS = 3;
-
-function hasGrantedNotificationPermission(
-  permissionStatus: NotificationPermissionStatusLike,
-): boolean {
-  return (
-    permissionStatus.status === 'granted' ||
-    permissionStatus.ios?.status === IOS_PROVISIONAL_AUTHORIZATION_STATUS
-  );
-}
+import { hasGrantedNotificationPermission } from '@khanect/shared/push/permissions';
 
 // ---------------------------------------------------------------------------
 // Token registration
