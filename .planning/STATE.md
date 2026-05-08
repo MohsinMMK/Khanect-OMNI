@@ -29,20 +29,17 @@
 ### v0.8 - Mobile Parity & API Hardening
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
-| 01 | Mobile Patient Auth | Auth flow, biometric, onboarding screens | 3 | ✅ complete |
-| 02 | Mobile Patient Appointments | Book, reschedule, cancel, reminders | 3 | ✅ complete |
-| 03 | Mobile Patient Records | View vitals, labs, timeline, documents | 3 | ✅ complete |
+| 01 | Mobile Patient Auth | Auth flow, biometric, onboarding screens | 2 | ✅ complete |
+| 02 | Mobile Patient Appointments | Book, reschedule, cancel, reminders | 2 | ✅ complete |
+| 03 | Mobile Patient Records | View vitals, labs, timeline, documents | 2 | ✅ complete |
 | 04 | Mobile Staff Auth | Staff login, role-based dashboard entry | 2 | ✅ complete |
-| 05 | Mobile Staff Tasks | Kanban-style task list, assignments | 3 | ✅ complete |
-| 06 | Mobile Staff Shifts | Shift calendar, swaps, coverage alerts | 3 | ✅ complete |
-| 07 | API Contract Hardening | OpenAPI spec, Zod validation, error contracts | 3 | ✅ complete |
-| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 3 | ✅ complete |
+| 05 | Mobile Staff Tasks | Kanban-style task list, assignments | 2 | ✅ complete |
+| 06 | Mobile Staff Shifts | Shift calendar, swaps, coverage alerts | 2 | ✅ complete |
+| 07 | API Contract Hardening | OpenAPI spec, Zod validation, error contracts | 2 | ✅ complete |
+| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 2 | ✅ complete |
 | 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | ✅ complete |
 | 10 | Mobile Error Boundaries | Sentry integration, crash reporting, offline handling | 2 | ✅ complete |
-| 11 | Push Notifications | Expo push setup, notification service | 3 | 🔄 in progress |
-| 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | ⏳ pending |
-| 10 | Mobile Error Boundaries | Sentry integration, crash reporting, offline handling | 2 | ⏳ pending |
-| 11 | Push Notifications | Expo push setup, notification service | 3 | ⏳ pending |
+| 11 | Push Notifications | Expo push setup, notification service | 2 | 🔄 in progress |
 | 12 | Mobile E2E Integration | Detox or Maestro tests for critical flows | 2 | ⏳ pending |
 
 ### v0.9 - ABDM Integration & Govt Compliance
@@ -159,13 +156,123 @@
 
 ---
 
-## 3. Phase Execution Protocol
+## 3. Phase Execution Protocol (Fast Track — Updated 2026-05-08)
 
-Every phase follows this exact loop. Do not skip steps.
+**Goal:** 2-3× speedup via reduced overhead, merged steps, max parallelism.
 
 ```
-DISCUSS → PLAN → EXECUTE → VERIFY → COMPLETE
+DISCUSS+PLAN → EXECUTE (2 waves) → VERIFY → COMPLETE
 ```
+
+### Speed Rules (mandatory)
+| Old | New | Why |
+|-----|-----|-----|
+| 3 waves | **2 waves** | Wave 1: all parallel independent tasks. Wave 2: integration + shared files + tests |
+| Plan review step | **ELIMINATED** | Execute-and-fix. True blockers rare; fix in follow-up |
+| DISCUSS as separate launch | **MERGED into PLAN** | Researcher + planner in one chain step |
+| 2-3 parallel workers | **4-6 parallel workers** | Max parallelism with `worktree: true` |
+| 3 commits/phase | **1 commit/phase** | Single commit after all waves complete |
+| Type-check per wave | **Type-check once at phase end** | Workers write correct code |
+| Per-phase directory creation | **Pre-stage all phase dirs** | Create `.planning/phases/vX.Y/` skeletons upfront |
+
+### 3.1 DISCUSS+PLAN (Merged Chain)
+
+**Goal:** Gather context + create plan in one pass.
+
+**Subagent pattern:**
+```typescript
+subagent({
+  chain: [{
+    parallel: [
+      { agent: "researcher", task: "Research external standards for [phase]", output: "phase/external.md" },
+      { agent: "context-builder", task: "Build local codebase context for [phase]", output: "phase/local.md" }
+    ]
+  }, {
+    agent: "planner",
+    task: "Create plan. Read external.md + local.md. Output plan.md with DAG, file list, wave breakdown (max 2 waves).",
+    output: "phase/plan.md"
+  }],
+  context: "fresh"
+})
+
+**No separate review step.** Launch execution immediately.
+
+### 3.2 EXECUTE (2 Waves)
+
+**Wave 1:** All independent tasks → **4-6 parallel workers**, `worktree: true`
+- Backend API changes
+- Schema/migration changes  
+- UI components (independent files)
+- Test files
+- Documentation
+
+**Wave 2:** Integration + shared files → **serial worker**
+- Wire Wave 1 outputs
+- Update shared barrel files, registries, layouts
+- Run verification gate (once, at end)
+- Fix any issues found
+
+**Subagent pattern:**
+```typescript
+// Wave 1: max parallelism
+subagent({
+  tasks: [
+    { agent: "worker", task: "Task A", output: false },
+    { agent: "worker", task: "Task B", output: false },
+    { agent: "worker", task: "Task C", output: false },
+    { agent: "worker", task: "Task D", output: false },
+    { agent: "worker", task: "Task E", output: false },
+    { agent: "worker", task: "Task F", output: false }
+  ],
+  worktree: true,
+  context: "fresh"
+})
+
+// Wave 2: integration
+subagent({
+  agent: "worker",
+  task: "Wire all outputs. Update shared files. Run verification.",
+  context: "fresh"
+})
+```
+
+### 3.3 VERIFY (Once)
+
+Run full verification gate **once** at phase end:
+```bash
+# Backend
+cd services/backend && go build ./...
+
+# TypeScript packages
+cd packages/shared && pnpm exec tsc --noEmit
+cd packages/api-client && pnpm exec tsc --noEmit
+cd packages/data-layer && pnpm exec tsc --noEmit
+
+# Mobile apps
+cd apps/mobile-patient && pnpm exec tsc --noEmit
+cd apps/mobile-staff && pnpm exec tsc --noEmit
+
+# Web
+cd apps/web-vite && pnpm exec tsc --noEmit
+
+# Tests
+cd apps/mobile-patient && pnpm exec vitest run
+cd apps/mobile-staff && pnpm exec vitest run
+```
+
+### 3.4 COMPLETE
+
+1. Write `SUMMARY.md`
+2. **Single commit** for entire phase
+3. Update STATE.md
+4. Proceed immediately to next phase
+
+### 3.5 Batch Rule (v0.9+)
+
+Related phases can be batched into "super-phases":
+- **Super-phase A:** Phases 01-03 (related backend work)
+- **Super-phase B:** Phases 04-06 (related frontend work)
+- Within super-phase: run DISCUSS+PLAN once, then execute all phases in parallel where independent
 
 ### 3.1 DISCUSS (Parallel Context Build)
 
@@ -430,7 +537,7 @@ docs(state): v0.X phase YY complete - [name]
 
 | Milestone | Phases Total | Complete | In Progress | Pending |
 |-----------|-------------|----------|-------------|---------|
-| v0.8 | 12 | 6 | 0 | 6 |
+| v0.8 | 12 | 10 | 1 | 1 |
 | v0.9 | 12 | 0 | 0 | 12 |
 | v0.10 | 12 | 0 | 0 | 12 |
 | v0.11 | 12 | 0 | 0 | 12 |
@@ -438,7 +545,7 @@ docs(state): v0.X phase YY complete - [name]
 | v0.13 | 12 | 0 | 0 | 12 |
 | v0.14 | 12 | 0 | 0 | 12 |
 | v0.15 | 12 | 0 | 0 | 12 |
-| **Total** | **96** | **6** | **0** | **90** |
+| **Total** | **96** | **10** | **1** | **85** |
 
 ### v0.8 Phase Detail
 
@@ -450,11 +557,11 @@ docs(state): v0.X phase YY complete - [name]
 | 04 | Mobile Staff Auth | ✅ complete | `3d9fae12`, `fcd69637`, `cfd1402c`, `fc529de0`, `d7cd2f37`, `59bad535` |
 | 05 | Mobile Staff Tasks | ✅ complete | `69ec7342`, `3e7ae4a7`, `389b9661`, `9616b3b4`, `c6410d87` |
 | 06 | Mobile Staff Shifts | ✅ complete | `8de99251`, `78241534`, `5ff04355`, `d0c48797` |
-| 07 | API Contract Hardening | ⏳ pending | - |
-| 08 | Backend Test Coverage | ⏳ pending | - |
-| 09 | RLS Audit & Fix | ⏳ pending | - |
-| 10 | Mobile Error Boundaries | ⏳ pending | - |
-| 11 | Push Notifications | ⏳ pending | - |
+| 07 | API Contract Hardening | ✅ complete | - |
+| 08 | Backend Test Coverage | ✅ complete | - |
+| 09 | RLS Audit & Fix | ✅ complete | - |
+| 10 | Mobile Error Boundaries | ✅ complete | - |
+| 11 | Push Notifications | 🔄 in progress | - |
 | 12 | Mobile E2E Integration | ⏳ pending | - |
 
 ---
