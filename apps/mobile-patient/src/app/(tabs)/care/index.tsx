@@ -1,6 +1,6 @@
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CaretRight, ChatCircle, FirstAid, Heart, Phone, Robot } from 'phosphor-react-native';
+import { CaretRight, ChatCircle, FirstAid, Flask, Heart, Phone, Robot, Calendar } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../../constants/colors';
 import { Card } from '../../../components/ui/Card';
@@ -100,6 +100,18 @@ export default function CareHubScreen() {
               title="Vitals"
               description="View your blood pressure, pulse, and more"
               onPress={() => router.push('/care/vitals')}
+            />
+            <CareAction
+              icon={<Flask size={24} color={colors.accent} />}
+              title="Lab Results"
+              description="View your test results and reference ranges"
+              onPress={() => router.push('/care/labs')}
+            />
+            <CareAction
+              icon={<Calendar size={24} color={colors.primary} />}
+              title="Health Timeline"
+              description="See your appointments, vitals, and labs chronologically"
+              onPress={() => router.push('/care/timeline')}
             />
             <CareAction
               icon={<ChatCircle size={24} color={colors.primary} />}

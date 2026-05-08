@@ -15,12 +15,7 @@ import {
   type AppointmentCachePayload,
   type CachedAppointment,
 } from '../db/appointmentRepository';
-import {
-  listMedicalRecords,
-  listNotifications,
-  type MedicalRecord,
-  type NotificationMessage,
-} from '../db/contentRepository';
+// contentRepository removed — patient records now fetched via patient-self APIs
 import { enqueueCreateScheduleEventSync, enqueueSetScheduleEventStatusSync } from '../db/syncQueue';
 import { mobilePatientTrpcClient } from './trpc/client';
 
@@ -46,7 +41,7 @@ export interface CreateScheduleEventInput {
   durationMinutes?: number;
 }
 
-export type { MedicalRecord, NotificationMessage, RemotePatientClinicalSummary as PatientClinicalSummary };
+export type { RemotePatientClinicalSummary as PatientClinicalSummary };
 
 function isScheduleStatus(value: unknown): value is ScheduleEventStatus {
   return typeof value === 'string' && VALID_STATUSES.includes(value as ScheduleEventStatus);
@@ -244,10 +239,4 @@ export async function fetchPatientClinicalSummary(patientId: string): Promise<Re
   return result.data;
 }
 
-export async function fetchMedicalRecords(): Promise<MedicalRecord[]> {
-  return listMedicalRecords();
-}
-
-export async function fetchNotifications(): Promise<NotificationMessage[]> {
-  return listNotifications();
-}
+// fetchMedicalRecords and fetchNotifications removed — use patient-self APIs from './api/patient-self'

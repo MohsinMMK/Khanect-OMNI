@@ -1,33 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { format } from 'date-fns';
-import { CaretRight, FileText, Plus } from 'phosphor-react-native';
+import { formatDistanceToNow } from 'date-fns';
+import { CaretRight, FileText, Flask, Heart, Calendar } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@khanect/shared';
 import { colors } from '../../constants/colors';
-import { fetchMedicalRecords, fetchPatientClinicalSummary, type MedicalRecord } from '../../lib/api';
+import { fetchPatientClinicalSummary } from '../../lib/api';
 import {
   LOADING_CLINICAL_SUMMARY_STATE,
   loadClinicalSummaryCardState,
   resolvePatientRecordId,
   type ClinicalSummaryCardState,
 } from '../../lib/clinical-summary';
+import { getMyVitals, getMyLabResults, getMyTimeline } from '../../lib/api/patient-self';
+import { getCachedData } from '../../db/secureCache';
 import { useAuthStore } from '../../stores/authStore';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { useHaptics } from '../../hooks/useHaptics';
 import { Card } from '../../components/ui/Card';
-import { Chip } from '../../components/ui/Chip';
 import { AnimatedPressable } from '../../components/animations/AnimatedPressable';
 import { FadeIn, SkeletonCard, StaggerContainer } from '../../components/animations';
 import { OfflineBanner } from '../../components/feedback/OfflineBanner';
-
-const categoryIcons: Record<MedicalRecord['category'], string> = {
-  'Lab Results': 'LAB',
-  Prescription: 'RX',
-  Imaging: 'IMG',
-  Report: 'DOC',
-};
+import type { Vital, LabResult, TimelineEvent } from '../../lib/api/patient-self';
 
 const summaryToneClasses: Record<ClinicalSummaryCardState['kind'], string> = {
   loading: 'border-border bg-surface',
@@ -68,9 +63,9 @@ function ClinicalSummaryCard({ state }: { state: ClinicalSummaryCardState }) {
           {state.highlights.length > 0 ? (
             <View className="flex-row flex-wrap gap-2">
               {state.highlights.map((highlight) => (
-                <Chip key={highlight} size="sm">
-                  {highlight}
-                </Chip>
+                <View key={highlight} className="rounded-pill bg-accent-soft px-3 py-1">
+                  <Text className="font-inter text-label-sm font-semibold text-accent">{highlight}</Text>
+                </View>
               ))}
             </View>
           ) : null}
@@ -94,48 +89,121 @@ function ClinicalSummaryCard({ state }: { state: ClinicalSummaryCardState }) {
   );
 }
 
+interface RecordSummaryCardProps {
+  icon: React.ReactNode;
+  title: string;
+  count: number;
+  lastUpdated: string | null;
+  onPress: () => void;
+  accentColor: string;
+}
+
+function RecordSummaryCard({ icon, title, count, lastUpdated, onPress, accentColor }: RecordSummaryCardProps) {
+  return (
+    <AnimatedPressable
+      scale={0.98}
+      hapticStyle="light"
+      className="rounded-xl border border-border bg-surface p-4"
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+    >
+      <View className="flex-row items-center gap-3">
+        <View className="h-12 w-12 items-center justify-center rounded-pill" style={{ backgroundColor: `${accentColor}15` }}>
+          {icon}
+        </View>
+        <View className="flex-1">
+          <Text className="font-inter text-title-md font-semibold text-text" maxFontSizeMultiplier={1.2}>
+            {title}
+          </Text>
+          <Text className="mt-0.5 font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
+            {count} {count === 1 ? 'entry' : 'entries'}
+            {lastUpdated ? ` · Updated ${lastUpdated}` : ''}
+          </Text>
+        </View>
+        <CaretRight size={20} color={colors.iconMuted} />
+      </View>
+    </AnimatedPressable>
+  );
+}
+
 export default function RecordsScreen() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, patientId } = useAuthStore();
   const { isOffline } = useNetworkStatus();
   const haptics = useHaptics();
-  const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState<'All' | MedicalRecord['category']>('All');
   const [clinicalSummaryState, setClinicalSummaryState] = useState<ClinicalSummaryCardState>(LOADING_CLINICAL_SUMMARY_STATE);
+  const [vitalsCount, setVitalsCount] = useState(0);
+  const [labsCount, setLabsCount] = useState(0);
+  const [timelineCount, setTimelineCount] = useState(0);
+  const [vitalsUpdated, setVitalsUpdated] = useState<string | null>(null);
+  const [labsUpdated, setLabsUpdated] = useState<string | null>(null);
+  const [timelineUpdated, setTimelineUpdated] = useState<string | null>(null);
 
   const patientRecordId = useMemo(() => resolvePatientRecordId(user), [user]);
 
-  const loadRecords = useCallback(async () => {
+  const loadSummary = useCallback(async () => {
     setIsLoading(true);
-    const [nextRecords, nextClinicalSummaryState] = await Promise.all([
-      fetchMedicalRecords(),
-      loadClinicalSummaryCardState(patientRecordId, fetchPatientClinicalSummary),
-    ]);
-    setRecords(nextRecords);
-    setClinicalSummaryState(nextClinicalSummaryState);
+    try {
+      const [clinicalState] = await Promise.all([
+        loadClinicalSummaryCardState(patientRecordId, fetchPatientClinicalSummary),
+      ]);
+      setClinicalSummaryState(clinicalState);
+    } catch {
+      setClinicalSummaryState(LOADING_CLINICAL_SUMMARY_STATE);
+    }
+
+    // Load counts from cache (fast, offline-capable)
+    if (patientId) {
+      const [vCached, lCached, tCached] = await Promise.all([
+        getCachedData<Vital[]>(`vitals:${patientId}`),
+        getCachedData<LabResult[]>(`labs:${patientId}`),
+        getCachedData<TimelineEvent[]>(`timeline:${patientId}`),
+      ]);
+      setVitalsCount(vCached?.length ?? 0);
+      setLabsCount(lCached?.length ?? 0);
+      setTimelineCount(tCached?.length ?? 0);
+    }
+
+    // Try to refresh from network
+    if (!isOffline) {
+      try {
+        const [vitals, labs, timeline] = await Promise.all([
+          getMyVitals().catch(() => [] as Vital[]),
+          getMyLabResults().catch(() => [] as LabResult[]),
+          getMyTimeline().catch(() => [] as TimelineEvent[]),
+        ]);
+        setVitalsCount(vitals.length);
+        setLabsCount(labs.length);
+        setTimelineCount(timeline.length);
+        setVitalsUpdated(formatDistanceToNow(new Date(), { addSuffix: false }));
+        setLabsUpdated(formatDistanceToNow(new Date(), { addSuffix: false }));
+        setTimelineUpdated(formatDistanceToNow(new Date(), { addSuffix: false }));
+      } catch {
+        // Keep cached counts on network error
+      }
+    }
+
     setIsLoading(false);
-  }, [patientRecordId]);
+  }, [patientRecordId, patientId, isOffline]);
 
   useEffect(() => {
     setClinicalSummaryState(LOADING_CLINICAL_SUMMARY_STATE);
-    void loadRecords();
-  }, [loadRecords]);
+    void loadSummary();
+  }, [loadSummary]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await loadRecords();
+      await loadSummary();
     } finally {
       setRefreshing(false);
     }
-  }, [loadRecords]);
+  }, [loadSummary]);
 
-  const filteredRecords = useMemo(() => {
-    if (activeFilter === 'All') return records;
-    return records.filter((record) => record.category === activeFilter);
-  }, [activeFilter, records]);
+  const totalEntries = vitalsCount + labsCount + timelineCount;
 
   return (
     <SafeAreaView className="flex-1 bg-background dark:bg-background-dark">
@@ -157,54 +225,18 @@ export default function RecordsScreen() {
                 Medical Records
               </Text>
             </View>
-            <AnimatedPressable
-              scale={0.92}
-              className="h-12 w-12 items-center justify-center rounded-pill bg-primary"
-              onPress={() => router.push('/records/upload')}
-              accessibilityRole="button"
-              accessibilityLabel="Upload new record"
-            >
-              <Plus color={colors.primaryForeground} size={23} weight="bold" />
-            </AnimatedPressable>
           </View>
         </FadeIn>
 
         <FadeIn delay={50}>
           <View className="flex-row gap-3">
-            <SummaryCard label="Records" value={String(records.length)} active />
-            <SummaryCard label="Filter" value={activeFilter === 'All' ? 'All' : categoryIcons[activeFilter]} />
+            <SummaryCard label="Entries" value={String(totalEntries)} active />
+            <SummaryCard label="Status" value={isOffline ? 'Offline' : 'Live'} />
           </View>
         </FadeIn>
 
         <FadeIn delay={80}>
           <ClinicalSummaryCard state={clinicalSummaryState} />
-        </FadeIn>
-
-        <FadeIn delay={110}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {(['All', 'Lab Results', 'Prescription', 'Imaging'] as const).map((filterName) => {
-              const isActive = activeFilter === filterName;
-              return (
-                <AnimatedPressable
-                  key={filterName}
-                  onPress={() => {
-                    haptics.light();
-                    setActiveFilter(filterName);
-                  }}
-                  scale={0.96}
-                  hapticStyle="light"
-                  className={`rounded-pill px-4 py-2.5 ${isActive ? 'bg-primary' : 'border border-border bg-surface'}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Filter by ${filterName}`}
-                  accessibilityState={{ selected: isActive }}
-                >
-                  <Text className={`font-inter text-label-sm font-semibold ${isActive ? 'text-primary-foreground' : 'text-text'}`} maxFontSizeMultiplier={1.15}>
-                    {filterName}
-                  </Text>
-                </AnimatedPressable>
-              );
-            })}
-          </ScrollView>
         </FadeIn>
 
         <View className="gap-3">
@@ -216,15 +248,40 @@ export default function RecordsScreen() {
             </StaggerContainer>
           ) : (
             <>
-              {filteredRecords.map((record, index) => (
-                <FadeIn key={record.id} delay={index * 50} translateY={10}>
-                  <RecordRow record={record} />
-                </FadeIn>
-              ))}
+              <FadeIn delay={0}>
+                <RecordSummaryCard
+                  icon={<Heart size={24} color={colors.error} weight="fill" />}
+                  title="Vitals"
+                  count={vitalsCount}
+                  lastUpdated={vitalsUpdated}
+                  onPress={() => router.push('/care/vitals')}
+                  accentColor={colors.error}
+                />
+              </FadeIn>
+              <FadeIn delay={50}>
+                <RecordSummaryCard
+                  icon={<Flask size={24} color={colors.accent} />}
+                  title="Lab Results"
+                  count={labsCount}
+                  lastUpdated={labsUpdated}
+                  onPress={() => router.push('/care/labs')}
+                  accentColor={colors.accent}
+                />
+              </FadeIn>
+              <FadeIn delay={100}>
+                <RecordSummaryCard
+                  icon={<Calendar size={24} color={colors.primary} />}
+                  title="Health Timeline"
+                  count={timelineCount}
+                  lastUpdated={timelineUpdated}
+                  onPress={() => router.push('/care/timeline')}
+                  accentColor={colors.primary}
+                />
+              </FadeIn>
 
-              {filteredRecords.length === 0 ? (
+              {totalEntries === 0 ? (
                 <View className="rounded-xl border border-border bg-surface p-4">
-                  <EmptyState persona="patient" title="Nothing here yet" body="No records available offline for this filter." />
+                  <EmptyState persona="patient" title="Nothing here yet" body="No records available. Pull down to refresh or check back after your next visit." />
                 </View>
               ) : null}
             </>
@@ -232,40 +289,6 @@ export default function RecordsScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function RecordRow({ record }: { record: MedicalRecord }) {
-  return (
-    <AnimatedPressable
-      scale={0.98}
-      hapticStyle="light"
-      accessibilityRole="button"
-      accessibilityLabel={`${record.title}, ${record.category}`}
-    >
-      <Card className="rounded-xl border-border bg-surface">
-        <View className="flex-row items-center gap-3">
-          <View className="h-12 w-12 items-center justify-center rounded-xl bg-surface-muted">
-            <Text className="font-inter text-label-sm font-semibold text-text-muted">{categoryIcons[record.category]}</Text>
-          </View>
-          <View className="flex-1">
-            <Text className="font-inter text-title-md font-semibold text-text" maxFontSizeMultiplier={1.2}>
-              {record.title}
-            </Text>
-            <View className="mt-1 flex-row items-center gap-2">
-              <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
-                {record.category}
-              </Text>
-              <Text className="text-text-subtle">|</Text>
-              <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
-                {format(new Date(record.uploadedAt), 'MMM d, yyyy')}
-              </Text>
-            </View>
-          </View>
-          <CaretRight color={colors.iconMuted} size={20} />
-        </View>
-      </Card>
-    </AnimatedPressable>
   );
 }
 
