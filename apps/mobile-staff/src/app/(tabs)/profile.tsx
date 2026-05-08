@@ -5,6 +5,7 @@ import { SurfaceCard } from '@khanect/shared';
 import { useAuthStore } from '../../stores/authStore';
 import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
 import { StaffScreenShell } from '../../components/staff-screen-shell';
+import { endShift, confirmEndShift } from '../../lib/auth/end-shift';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -17,6 +18,13 @@ export default function ProfileScreen() {
   const handleSignOut = async () => {
     await signOut();
     router.replace('/login');
+  };
+
+  const handleEndShift = async () => {
+    confirmEndShift(async () => {
+      await endShift();
+      router.replace('/login');
+    });
   };
 
   return (
@@ -52,6 +60,13 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </SurfaceCard>
+
+        <TouchableOpacity
+          onPress={handleEndShift}
+          className="bg-white rounded-2xl border border-orange-200 p-4 items-center mb-3"
+        >
+          <Text className="text-orange-600 font-semibold">End Shift</Text>
+        </TouchableOpacity>
 
         <TouchableOpacity
           onPress={handleSignOut}
