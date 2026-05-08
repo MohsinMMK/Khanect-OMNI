@@ -1,13 +1,15 @@
 /**
  * useAuth Hook
- * 
+ *
  * React hook for managing authentication state, token refresh,
  * and background/foreground session validation.
  * Updated for Phase 11 (Auth Integration And JWT Gateway).
+ * Updated for Phase 04 (DPDP consent + offline banner).
  */
 
 import { useEffect, useCallback, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../supabase';
 import {
@@ -31,6 +33,7 @@ interface UseAuthReturn {
   user: User | null;
   session: Session | null;
   error: Error | null;
+  isOffline: boolean;
   signOut: () => Promise<void>;
   refreshSession: () => Promise<boolean>;
   validateSession: () => Promise<boolean>;
@@ -46,9 +49,10 @@ export function useAuth(): UseAuthReturn {
   const isLoading = store.isLoading;
   const isAuthenticated = store.isAuthenticated;
   const storeSignOut = store.signOut;
-  
+
   const [error, setError] = useState<Error | null>(null);
-  
+  const [isOffline, setIsOffline] = useState(false);
+
   // Refs for managing intervals and state
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
@@ -64,7 +68,7 @@ export function useAuth(): UseAuthReturn {
       try {
         // Get initial session
         const { data: { session: initialSession } } = await supabase.auth.getSession();
-        
+
         if (isMountedRef.current) {
           if (initialSession) {
             // Initialize tokens in secure storage for gateway
@@ -155,6 +159,10 @@ export function useAuth(): UseAuthReturn {
     // Set up periodic refresh
     refreshIntervalRef.current = setInterval(async () => {
       try {
+        const netInfo = await NetInfo.fetch();
+        if (!netInfo.isConnected) {
+          return; // Skip refresh when offline
+        }
         await refreshAccessToken();
       } catch (err) {
         console.error('Periodic token refresh failed:', err);
@@ -179,16 +187,41 @@ export function useAuth(): UseAuthReturn {
         appStateRef.current.match(/inactive|background/) &&
         nextAppState === 'active'
       ) {
+        // Check network status first
+        const netInfo = await NetInfo.fetch();
+        const offline = !netInfo.isConnected;
+        setIsOffline(offline);
+
+        if (offline) {
+          // Offline: skip refresh attempt entirely
+          return;
+        }
+
         // Validate session on foreground
         const hasValid = await hasValidTokens();
-        
+
         if (!hasValid && isAuthenticated) {
           // Try to refresh token
-          const refreshed = await refreshAccessToken();
-          if (!refreshed) {
-            // Session expired while in background
-            setError(new TokenError('Session expired. Please sign in again.', 'TOKEN_EXPIRED', 401));
-            await storeSignOut();
+          try {
+            const refreshed = await refreshAccessToken();
+            if (!refreshed) {
+              // Session expired while in background
+              setError(new TokenError('Session expired. Please sign in again.', 'TOKEN_EXPIRED', 401));
+              await storeSignOut();
+            }
+          } catch (err) {
+            // Network-like error: show offline state, do NOT hard sign-out
+            const isNetworkError = err instanceof Error &&
+              (/network|fetch|timeout|offline/i.test(err.message) ||
+               (err instanceof TokenError && err.code === 'NETWORK_ERROR'));
+
+            if (isNetworkError) {
+              setIsOffline(true);
+              setError(null);
+            } else {
+              setError(err instanceof Error ? err : new Error('Session refresh failed'));
+              await storeSignOut();
+            }
           }
         }
       }
@@ -209,10 +242,27 @@ export function useAuth(): UseAuthReturn {
   const refreshSession = useCallback(async (): Promise<boolean> => {
     try {
       setError(null);
+
+      const netInfo = await NetInfo.fetch();
+      if (!netInfo.isConnected) {
+        setIsOffline(true);
+        return false;
+      }
+      setIsOffline(false);
+
       const success = await refreshAccessToken();
       return success;
     } catch (err) {
-      setError(err instanceof Error ? err : new Error('Session refresh failed'));
+      const isNetworkError = err instanceof Error &&
+        (/network|fetch|timeout|offline/i.test(err.message) ||
+         (err instanceof TokenError && err.code === 'NETWORK_ERROR'));
+
+      if (isNetworkError) {
+        setIsOffline(true);
+        setError(null);
+      } else {
+        setError(err instanceof Error ? err : new Error('Session refresh failed'));
+      }
       return false;
     }
   }, []);
@@ -225,7 +275,11 @@ export function useAuth(): UseAuthReturn {
       setError(null);
       const status = await getTokenStatus();
       if (status.isExpired && status.hasTokens) {
-        // Try to refresh
+        const netInfo = await NetInfo.fetch();
+        if (!netInfo.isConnected) {
+          setIsOffline(true);
+          return false;
+        }
         return await refreshAccessToken();
       }
       return status.hasTokens && !status.isExpired;
@@ -256,6 +310,7 @@ export function useAuth(): UseAuthReturn {
     user,
     session,
     error,
+    isOffline,
     signOut,
     refreshSession,
     validateSession,

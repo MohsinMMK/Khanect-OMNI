@@ -1,10 +1,10 @@
-const PUBLIC_PATHS = new Set(['/login']);
+const PUBLIC_PATHS = new Set(['/login', '/consent']);
 
 export function resolveStaffAuthRedirect(params: {
   isAuthenticated: boolean;
   isLoading: boolean;
   pathname: string;
-}): '/' | '/login' | null {
+}): '/' | '/login' | '/consent' | null {
   const { isAuthenticated, isLoading, pathname } = params;
 
   if (isLoading) {

@@ -69,6 +69,7 @@ class AuthClient {
         refreshToken: session.refresh_token,
         issuedAt,
         expiresAt: issuedAt + expiresIn,
+        tenantId: '',
       });
     }
   }
@@ -142,6 +143,7 @@ class AuthClient {
         refreshToken: data.session.refresh_token!,
         issuedAt,
         expiresAt: issuedAt + expiresIn,
+        tenantId: '',
       });
 
       // Process queued requests
