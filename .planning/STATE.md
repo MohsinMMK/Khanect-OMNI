@@ -417,15 +417,16 @@ docs(state): v0.X phase YY complete — [name]
 ## 10. Current Milestone
 
 **Milestone:** v0.8 — Mobile Parity & API Hardening  
-**Status:** 🔄 Starting  
+**Status:** 🔄 In Progress  
 **Started:** 2026-05-08  
+**Phase 01 Completed:** 2026-05-08  
 **Target Completion:** 2026-06-15 (autonomous pace: ~1 phase every 3-4 days)
 
 ### Progress Summary
 
 | Milestone | Phases Total | Complete | In Progress | Pending |
 |-----------|-------------|----------|-------------|---------|
-| v0.8 | 12 | 0 | 0 | 12 |
+| v0.8 | 12 | 1 | 0 | 11 |
 | v0.9 | 12 | 0 | 0 | 12 |
 | v0.10 | 12 | 0 | 0 | 12 |
 | v0.11 | 12 | 0 | 0 | 12 |
@@ -433,13 +434,13 @@ docs(state): v0.X phase YY complete — [name]
 | v0.13 | 12 | 0 | 0 | 12 |
 | v0.14 | 12 | 0 | 0 | 12 |
 | v0.15 | 12 | 0 | 0 | 12 |
-| **Total** | **96** | **0** | **0** | **96** |
+| **Total** | **96** | **1** | **0** | **95** |
 
 ### v0.8 Phase Detail
 
 | # | Phase | Status | Commit |
 |---|-------|--------|--------|
-| 01 | Mobile Patient Auth | ⏳ pending | — |
+| 01 | Mobile Patient Auth | ✅ complete | `02e98dee`, `017356ad`, `60533b70`, `8d3aeae5`, `d564a960` |
 | 02 | Mobile Patient Appointments | ⏳ pending | — |
 | 03 | Mobile Patient Records | ⏳ pending | — |
 | 04 | Mobile Staff Auth | ⏳ pending | — |
@@ -456,7 +457,7 @@ docs(state): v0.X phase YY complete — [name]
 
 ## 11. Next Immediate Action
 
-**Phase 01: Mobile Patient Auth**
+**Phase 02: Mobile Patient Appointments**
 
 **Step:** DISCUSS — Run parallel context build  
 **Command pattern:**
@@ -464,16 +465,16 @@ docs(state): v0.X phase YY complete — [name]
 subagent({
   chain: [{
     parallel: [
-      { agent: "researcher", task: "Research Expo 55 auth patterns, biometrics, secure storage best practices for healthcare apps", output: "phase/01-mobile-patient-auth/external.md" },
-      { agent: "context-builder", task: "Build local context for mobile-patient auth. Read apps/mobile-patient/src/, packages/shared/auth/, services/backend/auth/", output: "phase/01-mobile-patient-auth/local.md" },
-      { agent: "context-builder", task: "Identify risks for patient auth: biometric fallback, session expiry, token refresh, offline mode", output: "phase/01-mobile-patient-auth/risks.md" }
+      { agent: "researcher", task: "Research Expo 55 calendar/appointment patterns, push notification scheduling, healthcare booking UX", output: "phase/02-mobile-patient-appointments/external.md" },
+      { agent: "context-builder", task: "Build local context for mobile-patient appointments. Read apps/mobile-patient/src/app/(tabs)/appointments*, services/backend/appointments/, packages/api-client/", output: "phase/02-mobile-patient-appointments/local.md" },
+      { agent: "context-builder", task: "Identify risks: double-booking, timezone handling, cancellation policies, reminder reliability", output: "phase/02-mobile-patient-appointments/risks.md" }
     ]
   }],
   context: "fresh"
 })
 ```
 
-**Expected output:** `phase/01-mobile-patient-auth/CONTEXT.md` (synthesized from three inputs)
+**Expected output:** `phase/02-mobile-patient-appointments/CONTEXT.md`
 
 **After completion:** Proceed to PLAN (3.2)
 
