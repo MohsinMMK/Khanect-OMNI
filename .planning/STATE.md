@@ -39,8 +39,8 @@
 | 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 2 | ✅ complete |
 | 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | ✅ complete |
 | 10 | Mobile Error Boundaries | Sentry integration, crash reporting, offline handling | 2 | ✅ complete |
-| 11 | Push Notifications | Expo push setup, notification service | 2 | 🔄 in progress |
-| 12 | Mobile E2E Integration | Detox or Maestro tests for critical flows | 2 | ⏳ pending |
+| 11 | Push Notifications | Expo push setup, notification service | 2 | ✅ complete |
+| 12 | Mobile E2E Integration | Detox or Maestro tests for critical flows | 2 | ✅ complete |
 
 ### v0.9 - ABDM Integration & Govt Compliance
 | Phase | Name | Goal | Waves | Status |
@@ -61,7 +61,7 @@
 ### v0.10 - Advanced Clinical Workflows
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
-| 01 | ICU Monitoring | Real-time vitals, alarms, nurse station | 3 | ⏳ pending |
+| 01 | ICU Monitoring | Real-time vitals, alarms, nurse station | 3 | ✅ complete |
 | 02 | OT Management | Scheduling, staff assignment, equipment | 3 | ⏳ pending |
 | 03 | Discharge Summary | Auto-generate from episode data, PDF export | 3 | ⏳ pending |
 | 04 | Clinical Decision Support | Drug alerts, allergy checks, protocols | 3 | ⏳ pending |
@@ -537,7 +537,7 @@ docs(state): v0.X phase YY complete - [name]
 |-----------|-------------|----------|-------------|---------|--------|
 | v0.8 | 12 | 12 | 0 | 0 | ✅ DONE |
 | v0.9 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
-| v0.10 | 12 | 0 | 0 | 12 | 🔄 ACTIVE |
+| v0.10 | 12 | 1 | 0 | 11 | 🔄 ACTIVE |
 | v0.11 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.12 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.13 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
@@ -546,6 +546,12 @@ docs(state): v0.X phase YY complete - [name]
 | **Total** | **96** | **12** | **0** | **84** | |
 
 > **Skipped milestones:** v0.9 (ABDM/compliance — sandbox creds blocked), v0.13 (AI Assistant v2 — not on pilot critical path). Both deferred post-launch.
+
+### v0.10 Phase Detail
+
+| # | Phase | Status | Commit |
+|---|-------|--------|--------|
+| 01 | ICU Monitoring | ✅ complete | `7bcb30e1`, `e7daf4e2` |
 
 ### v0.8 Phase Detail
 
@@ -574,7 +580,7 @@ docs(state): v0.X phase YY complete - [name]
 
 **STARTING v0.10 — Advanced Clinical Workflows**
 
-**Phase 01: ICU Monitoring** (Real-time vitals, alarms, nurse station)
+**Phase 02: OT Management** (Scheduling, staff assignment, equipment)
 
 **Step:** DISCUSS+PLAN merged chain
 **Command:**
