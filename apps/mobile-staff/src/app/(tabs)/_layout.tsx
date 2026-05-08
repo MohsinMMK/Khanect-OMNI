@@ -28,6 +28,7 @@ const TAB_CONFIGS: Record<StaffRole, TabConfig[]> = {
   provider: [
     { name: 'index', label: 'Rounds', sf: 'clipboard.fill', md: 'assignment' },
     { name: 'tasks', label: 'Tasks', sf: 'checkmark.square.fill', md: 'check_box' },
+    { name: 'ot', label: 'OT', sf: 'cross.fill', md: 'local_hospital' },
     { name: 'schedule', label: 'Schedule', sf: 'calendar', md: 'calendar_today' },
     { name: 'patients', label: 'Patients', sf: 'person.2.fill', md: 'people' },
     { name: 'alerts', label: 'Alerts', sf: 'bell.fill', md: 'notifications' },
@@ -50,6 +51,7 @@ const TAB_CONFIGS: Record<StaffRole, TabConfig[]> = {
   admin: [
     { name: 'index', label: 'Rounds', sf: 'clipboard.fill', md: 'assignment' },
     { name: 'tasks', label: 'Tasks', sf: 'checkmark.square.fill', md: 'check_box' },
+    { name: 'ot', label: 'OT', sf: 'cross.fill', md: 'local_hospital' },
     { name: 'schedule', label: 'Schedule', sf: 'calendar', md: 'calendar_today' },
     { name: 'patients', label: 'Patients', sf: 'person.2.fill', md: 'people' },
     { name: 'pharmacy', label: 'Pharmacy', sf: 'pills.fill', md: 'medication' },
@@ -60,6 +62,7 @@ const TAB_CONFIGS: Record<StaffRole, TabConfig[]> = {
   super_admin: [
     { name: 'index', label: 'Rounds', sf: 'clipboard.fill', md: 'assignment' },
     { name: 'tasks', label: 'Tasks', sf: 'checkmark.square.fill', md: 'check_box' },
+    { name: 'ot', label: 'OT', sf: 'cross.fill', md: 'local_hospital' },
     { name: 'schedule', label: 'Schedule', sf: 'calendar', md: 'calendar_today' },
     { name: 'patients', label: 'Patients', sf: 'person.2.fill', md: 'people' },
     { name: 'pharmacy', label: 'Pharmacy', sf: 'pills.fill', md: 'medication' },
@@ -72,6 +75,7 @@ const TAB_CONFIGS: Record<StaffRole, TabConfig[]> = {
 const ALL_TABS: TabConfig[] = [
   { name: 'index', label: 'Rounds', sf: 'clipboard.fill', md: 'assignment' },
   { name: 'tasks', label: 'Tasks', sf: 'checkmark.square.fill', md: 'check_box' },
+  { name: 'ot', label: 'OT', sf: 'cross.fill', md: 'local_hospital' },
   { name: 'schedule', label: 'Schedule', sf: 'calendar', md: 'calendar_today' },
   { name: 'patients', label: 'Patients', sf: 'person.2.fill', md: 'people' },
   { name: 'pharmacy', label: 'Pharmacy', sf: 'pills.fill', md: 'medication' },

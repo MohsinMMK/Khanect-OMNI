@@ -21,6 +21,8 @@ export type AuthorizationAction =
   | "inpatient.icu.view"
   | "inpatient.icu.alarms.view"
   | "inpatient.icu.alarms.acknowledge"
+  | "ot.read"
+  | "ot.write"
   // Billing & financial
   | "billing.read"
   | "billing.write"
