@@ -1,132 +1,331 @@
-import { useMemo } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  FlatList,
+  RefreshControl,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useScheduleWindowQuery, type ScheduleEvent } from '@khanect/data-layer';
-import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { CaretLeft, CaretRight } from 'phosphor-react-native';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type { Shift } from '@khanect/data-layer';
+import { EmptyState, ScreenHeader } from '@khanect/shared';
 import { ScanHeaderIcon } from '../../components/ScanHeaderIcon';
-import { EmptyState, ErrorState, ScreenHeader } from '@khanect/shared';
+import { ShiftCard } from '../../components/shift/ShiftCard';
+import { MonthlyGrid } from '../../components/shift/MonthlyGrid';
+import {
+  addDays,
+  addMonths,
+  endOfWeek,
+  formatShiftDate,
+  isSameDay,
+  startOfWeek,
+  weekRange,
+  monthRange,
+  toIsoLocal,
+} from '../../lib/shift/date';
+import { calculateTotalHours } from '../../lib/shift/overtime';
+import { mobileStaffTrpcClient } from '../../lib/trpc/client';
 
-// Singleton runtime created once per module load.
-const mobileRuntime = createMobileStaffRuntime();
+type CalendarView = 'week' | 'month';
 
-function startOfTodayIso() {
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  return now.toISOString();
+function useShiftsQuery(from: Date, to: Date) {
+  return useQuery({
+    queryKey: ['shifts', 'list', from.toISOString(), to.toISOString()],
+    queryFn: async () => {
+      const res = await mobileStaffTrpcClient.mobile.shifts.list.query({
+        from: toIsoLocal(from),
+        to: toIsoLocal(to),
+      });
+      return res.data ?? [];
+    },
+    staleTime: 30_000,
+  });
 }
 
-function endOfTodayIso() {
-  const now = new Date();
-  now.setHours(23, 59, 59, 999);
-  return now.toISOString();
+function useClockInMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await mobileStaffTrpcClient.mobile.shifts.clockIn.mutate({ id });
+      return res.data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['shifts'] });
+    },
+  });
 }
 
-function formatTime(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'TBD';
-  return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+function useClockOutMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await mobileStaffTrpcClient.mobile.shifts.clockOut.mutate({ id });
+      return res.data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['shifts'] });
+    },
+  });
 }
 
-function eventStatusColor(status: string): string {
-  const normalized = status.toLowerCase();
-  if (normalized === 'completed') return 'text-success';
-  if (normalized === 'in_progress' || normalized === 'confirmed') return 'text-primary-active';
-  if (normalized === 'cancelled' || normalized === 'no_show') return 'text-red-700';
-  return 'text-yellow-700';
+interface DaySection {
+  day: Date;
+  label: string;
+  shifts: Shift[];
 }
 
 export default function ScheduleScreen() {
-  const todayWindow = useMemo(
-    () => ({ from: startOfTodayIso(), to: endOfTodayIso() }),
-    [],
-  );
+  const [view, setView] = useState<CalendarView>('week');
+  const [anchorDate, setAnchorDate] = useState<Date>(() => new Date());
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+
+  const { from, to } = useMemo(() => {
+    if (view === 'week') {
+      return weekRange(selectedDay ?? anchorDate);
+    }
+    return monthRange(anchorDate);
+  }, [view, anchorDate, selectedDay]);
 
   const {
-    data: scheduleResult,
+    data: shifts = [],
     isLoading,
     isRefetching,
     refetch,
-    error,
-  } = useScheduleWindowQuery(mobileRuntime, todayWindow);
+  } = useShiftsQuery(from, to);
 
-  const events: ScheduleEvent[] = scheduleResult?.events ?? [];
+  const clockIn = useClockInMutation();
+  const clockOut = useClockOutMutation();
 
-  const groupedEvents = useMemo(() => {
-    const buckets: Record<string, ScheduleEvent[]> = {};
-    for (const event of events) {
-      const key = formatTime(event.scheduledAt);
-      if (!buckets[key]) buckets[key] = [];
-      buckets[key].push(event);
+  const weeklyHours = useMemo(() => calculateTotalHours(shifts), [shifts]);
+
+  const handleClockIn = useCallback(
+    (shiftId: string) => {
+      clockIn.mutate(shiftId);
+    },
+    [clockIn],
+  );
+
+  const handleClockOut = useCallback(
+    (shiftId: string) => {
+      clockOut.mutate(shiftId);
+    },
+    [clockOut],
+  );
+
+  const handlePrev = useCallback(() => {
+    if (view === 'week') {
+      setAnchorDate((prev) => addDays(prev, -7));
+    } else {
+      setAnchorDate((prev) => addMonths(prev, -1));
     }
-    return buckets;
-  }, [events]);
+    setSelectedDay(null);
+  }, [view]);
+
+  const handleNext = useCallback(() => {
+    if (view === 'week') {
+      setAnchorDate((prev) => addDays(prev, 7));
+    } else {
+      setAnchorDate((prev) => addMonths(prev, 1));
+    }
+    setSelectedDay(null);
+  }, [view]);
+
+  const handleToday = useCallback(() => {
+    setAnchorDate(new Date());
+    setSelectedDay(null);
+  }, []);
+
+  const handleSelectDay = useCallback(
+    (day: Date) => {
+      setSelectedDay(day);
+      setView('week');
+      setAnchorDate(day);
+    },
+    [],
+  );
+
+  const formatRangeLabel = useMemo(() => {
+    if (view === 'week') {
+      const start = startOfWeek(selectedDay ?? anchorDate);
+      const end = endOfWeek(selectedDay ?? anchorDate);
+      const sameMonth = start.getMonth() === end.getMonth();
+      const startStr = start.toLocaleDateString([], {
+        month: 'short',
+        day: 'numeric',
+      });
+      const endStr = end.toLocaleDateString([], {
+        month: sameMonth ? undefined : 'short',
+        day: 'numeric',
+      });
+      return `${startStr} – ${endStr}`;
+    }
+    return anchorDate.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  }, [view, anchorDate, selectedDay]);
+
+  const daySections: DaySection[] = useMemo(() => {
+    const weekStart = startOfWeek(selectedDay ?? anchorDate);
+    const sections: DaySection[] = [];
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(weekStart, i);
+      const dayShifts = shifts.filter((s) => isSameDay(new Date(s.starts_at), day));
+      sections.push({
+        day,
+        label: formatShiftDate(day.toISOString()),
+        shifts: dayShifts,
+      });
+    }
+    return sections;
+  }, [shifts, anchorDate, selectedDay]);
+
+  const flatListData = useMemo(() => {
+    const items: Array<{ type: 'header'; label: string } | { type: 'shift'; shift: Shift }> = [];
+    for (const section of daySections) {
+      items.push({ type: 'header', label: section.label });
+      for (const shift of section.shifts) {
+        items.push({ type: 'shift', shift });
+      }
+    }
+    return items;
+  }, [daySections]);
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
-      <ScrollView
-        className="flex-1 p-6"
+      <FlatList
+        className="flex-1 px-4"
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: 100 }}
+        data={flatListData}
+        keyExtractor={(item, index) =>
+          item.type === 'header' ? `header-${index}` : item.shift.id
+        }
         refreshControl={
           <RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} />
         }
-      >
-        <View className="flex-row justify-between items-center mb-2">
-          <ScreenHeader persona="staff" title="Schedule" />
-          <ScanHeaderIcon />
-        </View>
-        <Text className="text-gray-600 mb-6">Today's timeline</Text>
+        ListHeaderComponent={
+          <View className="mb-4">
+            <View className="flex-row justify-between items-center mb-2">
+              <ScreenHeader persona="staff" title="My Shifts" />
+              <ScanHeaderIcon />
+            </View>
 
-        {error ? (
-          <ErrorState
-            persona="staff"
-            title="Unable to load the latest data."
-            body={error instanceof Error ? error.message : 'Failed to load schedule'}
-          />
-        ) : null}
+            {/* View toggle + navigation */}
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <TouchableOpacity
+                  onPress={() => setView('week')}
+                  className={`px-4 py-2 ${view === 'week' ? 'bg-blue-500' : ''}`}
+                >
+                  <Text
+                    className={`text-sm font-semibold ${
+                      view === 'week' ? 'text-white' : 'text-gray-700'
+                    }`}
+                  >
+                    Week
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setView('month')}
+                  className={`px-4 py-2 ${view === 'month' ? 'bg-blue-500' : ''}`}
+                >
+                  <Text
+                    className={`text-sm font-semibold ${
+                      view === 'month' ? 'text-white' : 'text-gray-700'
+                    }`}
+                  >
+                    Month
+                  </Text>
+                </TouchableOpacity>
+              </View>
 
-        {isLoading ? (
-          <View className="items-center py-8">
-            <Text className="text-gray-500">Loading schedule...</Text>
-          </View>
-        ) : events.length === 0 ? (
-          <EmptyState
-            persona="staff"
-            title="No active items"
-            body="No items scheduled for today"
-          />
-        ) : (
-          Object.entries(groupedEvents).map(([timeLabel, timeEvents]) => (
-            <View key={timeLabel} className="mb-4">
-              <Text className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
-                {timeLabel}
-              </Text>
-              <View className="gap-2">
-                {timeEvents.map((event) => (
-                  <View key={event.id} className="rounded-2xl border border-gray-200 bg-white p-4">
-                    <View className="flex-row justify-between items-start">
-                      <View className="flex-1">
-                        <Text className="text-gray-900 font-semibold">
-                          {event.reason ?? 'Event'}
-                        </Text>
-                      </View>
-                      <Text
-                        className={`text-xs font-semibold uppercase ${eventStatusColor(event.status)}`}
-                      >
-                        {event.status.replace('_', ' ')}
-                      </Text>
-                    </View>
-                    <Text className="text-gray-500 text-sm mt-2">
-                      {formatTime(event.scheduledAt)}
-                    </Text>
-                    {event.notes ? (
-                      <Text className="text-gray-600 text-sm mt-2">{event.notes}</Text>
-                    ) : null}
-                  </View>
-                ))}
+              <View className="flex-row items-center gap-2">
+                <TouchableOpacity
+                  onPress={handleToday}
+                  className="px-3 py-2 rounded-xl border border-gray-200 bg-white"
+                >
+                  <Text className="text-sm font-semibold text-gray-700">Today</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handlePrev}
+                  className="w-9 h-9 rounded-xl border border-gray-200 bg-white items-center justify-center"
+                >
+                  <CaretLeft size={18} color="#374151" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleNext}
+                  className="w-9 h-9 rounded-xl border border-gray-200 bg-white items-center justify-center"
+                >
+                  <CaretRight size={18} color="#374151" />
+                </TouchableOpacity>
               </View>
             </View>
-          ))
-        )}
-      </ScrollView>
+
+            {/* Range label */}
+            <Text className="text-sm font-medium text-gray-900 mb-3">
+              {formatRangeLabel}
+            </Text>
+
+            {/* Overtime badge */}
+            {weeklyHours > 40 && (
+              <View
+                className={`rounded-xl px-3 py-2 mb-3 ${
+                  weeklyHours > 48 ? 'bg-red-100' : 'bg-yellow-100'
+                }`}
+              >
+                <Text
+                  className={`text-sm font-semibold ${
+                    weeklyHours > 48 ? 'text-red-700' : 'text-yellow-700'
+                  }`}
+                >
+                  {weeklyHours > 48
+                    ? `Overtime alert: ${weeklyHours}h this week (max 48h)`
+                    : `Approaching limit: ${weeklyHours}h this week`}
+                </Text>
+              </View>
+            )}
+
+            {/* Monthly grid */}
+            {view === 'month' && (
+              <MonthlyGrid
+                shifts={shifts}
+                selectedMonth={anchorDate}
+                onSelectDay={handleSelectDay}
+                selectedDay={selectedDay}
+              />
+            )}
+          </View>
+        }
+        renderItem={({ item }) => {
+          if (item.type === 'header') {
+            return (
+              <Text className="text-xs font-semibold uppercase tracking-wider text-gray-500 mt-4 mb-2">
+                {item.label}
+              </Text>
+            );
+          }
+          return (
+            <ShiftCard
+              shift={item.shift}
+              onClockIn={handleClockIn}
+              onClockOut={handleClockOut}
+              weeklyHours={weeklyHours}
+            />
+          );
+        }}
+        ListEmptyComponent={
+          isLoading ? (
+            <View className="items-center py-8">
+              <Text className="text-gray-500">Loading shifts...</Text>
+            </View>
+          ) : (
+            <EmptyState
+              persona="staff"
+              title="No shifts scheduled"
+              body={`No shifts found for ${formatRangeLabel.toLowerCase()}`}
+            />
+          )
+        }
+      />
     </SafeAreaView>
   );
 }

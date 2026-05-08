@@ -94,6 +94,7 @@ import type {
   DashboardLayoutValue,
   UpdateDashboardLayoutInput,
 } from '../contracts/dashboard-layout.js'
+import type { Shift, ShiftListResponse } from '../contracts/shift.js'
 import type {
   HealthTimelineResponse,
   ReminderListResponse,
@@ -286,6 +287,11 @@ export interface DataLayerRuntime {
     listJobs: (input?: FacilitiesJobListInput) => Promise<FacilitiesJobListResult>
     listAlerts: (input?: FacilitiesAlertListInput) => Promise<FacilitiesAlertListResult>
     listHistory: (input?: FacilitiesHistoryListInput) => Promise<FacilitiesHistoryListResult>
+  }
+  shifts: {
+    list: (input?: { from?: string; to?: string }) => Promise<ShiftListResponse>
+    clockIn: (id: string) => Promise<Shift>
+    clockOut: (id: string) => Promise<Shift>
   }
   dashboardLayout: {
     get: () => Promise<DashboardLayoutValue | null>

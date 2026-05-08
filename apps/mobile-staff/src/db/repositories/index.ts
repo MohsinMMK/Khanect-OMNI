@@ -6,6 +6,12 @@ export {
   upsertTask,
   upsertTasks,
 } from './tasksRepository';
+export {
+  getShiftById,
+  listShifts,
+  upsertShift,
+  upsertShifts,
+} from './shiftsRepository';
 export { listAlerts, replaceAlerts } from './alertsRepository';
 export { listScheduleEvents, replaceScheduleEvents, upsertScheduleEvents } from './scheduleRepository';
 export {

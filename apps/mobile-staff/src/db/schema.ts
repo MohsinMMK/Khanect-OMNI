@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export const staffDbSchema = appSchema({
-  version: 3,
+  version: 4,
   tables: [
     tableSchema({
       name: 'tasks',
@@ -120,6 +120,22 @@ export const staffDbSchema = appSchema({
         { name: 'description', type: 'string', isOptional: true },
         { name: 'diagnosed_at', type: 'string', isIndexed: true },
         { name: 'created_at_iso', type: 'string' },
+      ],
+    }),
+    tableSchema({
+      name: 'shifts',
+      columns: [
+        { name: 'remote_id', type: 'string', isIndexed: true },
+        { name: 'tenant_id', type: 'string', isIndexed: true },
+        { name: 'staff_id', type: 'string', isIndexed: true },
+        { name: 'department_id', type: 'string', isOptional: true },
+        { name: 'shift_type', type: 'string' },
+        { name: 'starts_at', type: 'string', isIndexed: true },
+        { name: 'ends_at', type: 'string' },
+        { name: 'status', type: 'string', isIndexed: true },
+        { name: 'created_by', type: 'string', isOptional: true },
+        { name: 'created_at_iso', type: 'string' },
+        { name: 'updated_at_iso', type: 'string' },
       ],
     }),
     tableSchema({

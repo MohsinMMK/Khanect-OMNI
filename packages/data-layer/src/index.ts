@@ -11,6 +11,7 @@ export * from './contracts/index.js'
 
 export * from './contracts/facilities.js'
 export * from './contracts/fulfillment.js'
+export * from './contracts/shift.js'
 export * from './contracts/table.js'
 export * from './contracts/tasks.js'
 export * from './contracts/wards.js'

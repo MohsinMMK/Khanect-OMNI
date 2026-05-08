@@ -1,4 +1,4 @@
-import type { Task } from '@khanect/data-layer';
+import type { Task, Shift } from '@khanect/data-layer';
 import { tasksKeys, patientKeys } from '@khanect/data-layer';
 import { normalizeTask } from '../trpc/task-normalizer';
 import {
@@ -71,6 +71,7 @@ interface StaffSyncWorkerDeps {
   upsertVital?: (vital: { id: string; recordedAt: string; temperatureC: number | null; pulseBpm: number | null; systolicBp: number | null; diastolicBp: number | null; oxygenSaturationPct: number | null; respiratoryRateBpm: number | null; notes: string | null }) => Promise<void>;
   upsertNote?: (note: { id: string; recordedAt: string; authorName: string | null; authorId: string | null; noteType: string; title: string; body: string }) => Promise<void>;
   upsertMedication?: (medication: { id: string; prescribedAt: string; name: string; genericName: string | null; dosage: string | null; frequency: string | null; route: string | null; durationDays: number | null; status: string; instructions: string | null; prescriberName: string | null }) => Promise<void>;
+  upsertShift?: (shift: Shift) => Promise<void>;
   trpcClient: {
     mobile: {
       tasks: {
@@ -81,6 +82,14 @@ interface StaffSyncWorkerDeps {
             priority?: SyncableTaskPriority;
             lock_version?: number;
           }) => Promise<{ data?: Task }>;
+        };
+      };
+      shifts: {
+        clockIn?: {
+          mutate: (input: { id: string }) => Promise<{ data?: Shift }>;
+        };
+        clockOut?: {
+          mutate: (input: { id: string }) => Promise<{ data?: Shift }>;
         };
       };
       patients: {
@@ -130,6 +139,9 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
     upsertVital: db.upsertVital,
     upsertNote: db.upsertNote,
     upsertMedication: db.upsertMedication,
+    upsertShift: async (shift) => {
+      await db.upsertShift(shift as import('@khanect/data-layer').Shift);
+    },
     trpcClient: {
       mobile: {
         tasks: {
@@ -176,6 +188,20 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
               return {
                 data: result.data ? normalizeMedication(result.data) : undefined,
               };
+            },
+          },
+        },
+        shifts: {
+          clockIn: {
+            mutate: async (input: { id: string }) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.shifts.clockIn.mutate(input);
+              return { data: result.data };
+            },
+          },
+          clockOut: {
+            mutate: async (input: { id: string }) => {
+              const result = await trpc.mobileStaffTrpcClient.mobile.shifts.clockOut.mutate(input);
+              return { data: result.data };
             },
           },
         },
@@ -558,6 +584,66 @@ async function reconcileMedicationAdministered(
   });
 }
 
+function parseShiftClockInPayload(item: SyncQueueItem): { id: string } | null {
+  if (item.entityType !== 'shift' || item.operation !== 'clock_in') {
+    return null;
+  }
+  const id = typeof item.payload.id === 'string' ? item.payload.id : item.entityId;
+  if (!id) return null;
+  return { id };
+}
+
+function parseShiftClockOutPayload(item: SyncQueueItem): { id: string } | null {
+  if (item.entityType !== 'shift' || item.operation !== 'clock_out') {
+    return null;
+  }
+  const id = typeof item.payload.id === 'string' ? item.payload.id : item.entityId;
+  if (!id) return null;
+  return { id };
+}
+
+async function reconcileShiftClockIn(
+  item: SyncQueueItem,
+  payload: { id: string },
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  if (!deps.trpcClient.mobile.shifts?.clockIn) {
+    throw new Error('clockIn not available on sync worker trpcClient');
+  }
+  const result = await deps.trpcClient.mobile.shifts.clockIn.mutate(payload);
+  if (result.data && deps.upsertShift) {
+    await deps.upsertShift(result.data);
+  }
+  await emitTelemetry(deps.logger, {
+    itemId: item.id,
+    entityType: item.entityType,
+    operation: item.operation,
+    attempt: item.attempts + 1,
+    outcome: 'completed',
+  });
+}
+
+async function reconcileShiftClockOut(
+  item: SyncQueueItem,
+  payload: { id: string },
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  if (!deps.trpcClient.mobile.shifts?.clockOut) {
+    throw new Error('clockOut not available on sync worker trpcClient');
+  }
+  const result = await deps.trpcClient.mobile.shifts.clockOut.mutate(payload);
+  if (result.data && deps.upsertShift) {
+    await deps.upsertShift(result.data);
+  }
+  await emitTelemetry(deps.logger, {
+    itemId: item.id,
+    entityType: item.entityType,
+    operation: item.operation,
+    attempt: item.attempts + 1,
+    outcome: 'completed',
+  });
+}
+
 async function processQueueItem(item: SyncQueueItem, deps: StaffSyncWorkerDeps): Promise<void> {
   deps.logger.info('[processQueueItem] start', item.entityType, item.operation);
   const parsedStatus = parseTaskStatusSyncPayload(item);
@@ -593,6 +679,18 @@ async function processQueueItem(item: SyncQueueItem, deps: StaffSyncWorkerDeps):
   const parsedMedicationAdministered = parseMedicationAdministeredSyncPayload(item);
   if (parsedMedicationAdministered) {
     await reconcileMedicationAdministered(item, parsedMedicationAdministered, deps);
+    return;
+  }
+
+  const parsedShiftClockIn = parseShiftClockInPayload(item);
+  if (parsedShiftClockIn) {
+    await reconcileShiftClockIn(item, parsedShiftClockIn, deps);
+    return;
+  }
+
+  const parsedShiftClockOut = parseShiftClockOutPayload(item);
+  if (parsedShiftClockOut) {
+    await reconcileShiftClockOut(item, parsedShiftClockOut, deps);
     return;
   }
 

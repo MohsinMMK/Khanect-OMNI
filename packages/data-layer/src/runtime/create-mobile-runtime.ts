@@ -27,6 +27,7 @@ import type {
   UpdatePatientClinicalNoteInput,
 } from '../contracts/patients.js'
 import type { TaskListInput, TaskListResponse } from '../contracts/tasks.js'
+import type { Shift, ShiftListResponse } from '../contracts/shift.js'
 import type { WardsListInput, WardsListResponse } from '../contracts/wards.js'
 import type { AlertsListInput, AlertsListResponse } from '../contracts/alerts.js'
 import type { BillingSummary } from '../contracts/billing.js'
@@ -173,6 +174,12 @@ export interface MobileRuntimeDeps {
   listWards?: (params: { limit?: number; offset?: number }) => Promise<MobileWardsListResult>
   /** tRPC mobile.alerts.list.query — staff app */
   listAlerts?: (params: { severity?: string; limit?: number; offset?: number }) => Promise<MobileAlertsListResult>
+  /** tRPC mobile.shifts.list.query — staff app */
+  listShifts?: (params: { from?: string; to?: string }) => Promise<{ data: Array<{ id: string; tenant_id: string; staff_id: string; department_id?: string | null; shift_type: string; starts_at: string; ends_at: string; status: string; created_by?: string | null; created_at: string; updated_at: string }> }>
+  /** tRPC mobile.shifts.clockIn.mutate — staff app */
+  clockIn?: (params: { id: string }) => Promise<{ data: { id: string; tenant_id: string; staff_id: string; department_id?: string | null; shift_type: string; starts_at: string; ends_at: string; status: string; created_by?: string | null; created_at: string; updated_at: string } }>
+  /** tRPC mobile.shifts.clockOut.mutate — staff app */
+  clockOut?: (params: { id: string }) => Promise<{ data: { id: string; tenant_id: string; staff_id: string; department_id?: string | null; shift_type: string; starts_at: string; ends_at: string; status: string; created_by?: string | null; created_at: string; updated_at: string } }>
   /** tRPC mobile.patients.recordVital.mutate — staff app */
   recordVital?: (params: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string }) => Promise<{ data: { id: string; recorded_at: string; temperature?: number | null; blood_pressure?: string | null; pulse?: number | null; respiratory_rate?: number | null; spo2?: number | null; notes?: string | null } }>
   /** tRPC mobile.patients.addClinicalNote.mutate — staff app */
@@ -738,6 +745,68 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       },
       async listHistory() {
         return { items: [], pageInfo: emptyPageInfo() }
+      },
+    },
+
+    shifts: {
+      async list(input?): Promise<ShiftListResponse> {
+        if (!deps.listShifts) {
+          return { data: [] }
+        }
+        const result = await deps.listShifts({ from: input?.from, to: input?.to })
+        return {
+          data: result.data.map((s) => ({
+            id: s.id,
+            tenant_id: s.tenant_id,
+            staff_id: s.staff_id,
+            department_id: s.department_id ?? null,
+            shift_type: s.shift_type as Shift['shift_type'],
+            starts_at: s.starts_at,
+            ends_at: s.ends_at,
+            status: s.status as Shift['status'],
+            created_by: s.created_by ?? null,
+            created_at: s.created_at,
+            updated_at: s.updated_at,
+          })),
+        }
+      },
+      async clockIn(id: string): Promise<Shift> {
+        if (!deps.clockIn) {
+          throw new Error('clockIn not supported on mobile runtime')
+        }
+        const result = await deps.clockIn({ id })
+        return {
+          id: result.data.id,
+          tenant_id: result.data.tenant_id,
+          staff_id: result.data.staff_id,
+          department_id: result.data.department_id ?? null,
+          shift_type: result.data.shift_type as Shift['shift_type'],
+          starts_at: result.data.starts_at,
+          ends_at: result.data.ends_at,
+          status: result.data.status as Shift['status'],
+          created_by: result.data.created_by ?? null,
+          created_at: result.data.created_at,
+          updated_at: result.data.updated_at,
+        }
+      },
+      async clockOut(id: string): Promise<Shift> {
+        if (!deps.clockOut) {
+          throw new Error('clockOut not supported on mobile runtime')
+        }
+        const result = await deps.clockOut({ id })
+        return {
+          id: result.data.id,
+          tenant_id: result.data.tenant_id,
+          staff_id: result.data.staff_id,
+          department_id: result.data.department_id ?? null,
+          shift_type: result.data.shift_type as Shift['shift_type'],
+          starts_at: result.data.starts_at,
+          ends_at: result.data.ends_at,
+          status: result.data.status as Shift['status'],
+          created_by: result.data.created_by ?? null,
+          created_at: result.data.created_at,
+          updated_at: result.data.updated_at,
+        }
       },
     },
     dashboardLayout: {

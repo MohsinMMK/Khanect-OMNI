@@ -18,3 +18,9 @@ export const ShiftSchema = v.object({
 })
 
 export type Shift = v.InferOutput<typeof ShiftSchema>
+
+export const ShiftListResponseSchema = v.object({
+  data: v.array(ShiftSchema),
+})
+
+export type ShiftListResponse = v.InferOutput<typeof ShiftListResponseSchema>

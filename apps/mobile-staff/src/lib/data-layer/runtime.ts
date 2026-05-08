@@ -59,6 +59,11 @@ export function createMobileStaffRuntime(): DataLayerRuntime {
       return result as import('@khanect/data-layer').AlertsListResponse
     },
 
+    // Shifts
+    listShifts: (params) => mobileStaffTrpcClient.mobile.shifts.list.query(params),
+    clockIn: (params) => mobileStaffTrpcClient.mobile.shifts.clockIn.mutate(params),
+    clockOut: (params) => mobileStaffTrpcClient.mobile.shifts.clockOut.mutate(params),
+
     // Clinical workspace
     recordVital: (params) => mobileStaffTrpcClient.mobile.patients.recordVital.mutate(params),
     addClinicalNote: (params) =>

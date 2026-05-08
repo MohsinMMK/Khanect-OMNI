@@ -36,6 +36,10 @@ export class MedicationModel extends Model {
   static table = 'medications';
 }
 
+export class ShiftModel extends Model {
+  static table = 'shifts';
+}
+
 export const staffDbModels = [
   TaskModel,
   AlertModel,
@@ -46,4 +50,5 @@ export const staffDbModels = [
   ClinicalNoteModel,
   DiagnosisModel,
   MedicationModel,
+  ShiftModel,
 ];
