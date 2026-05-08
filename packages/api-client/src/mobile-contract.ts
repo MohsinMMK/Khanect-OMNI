@@ -32,6 +32,12 @@ import {
   mobileMarkMedicationAdministeredInputSchema,
   mobileMarkMedicationAdministeredResponseSchema,
 } from './schemas.js'
+import {
+  shiftListResponseSchema,
+  createShiftInputSchema,
+  clockInResponseSchema,
+  clockOutResponseSchema,
+} from './schemas/shift.js'
 
 // Mobile bundlers import this contract for type inference; tRPC's server-env
 // check would fail inside Metro's resolver context.
@@ -461,6 +467,24 @@ export const mobileAppRouter = router({
           .output(mobileScheduleEventResponseSchema)
           .mutation(createTypeOnlyResolver<z.infer<typeof mobileScheduleEventResponseSchema>>()),
       }),
+    }),
+    shifts: router({
+      list: procedure
+        .input(z.object({ from: z.string().datetime().optional(), to: z.string().datetime().optional() }))
+        .output(shiftListResponseSchema)
+        .query(createTypeOnlyResolver<z.infer<typeof shiftListResponseSchema>>()),
+      create: procedure
+        .input(createShiftInputSchema)
+        .output(shiftListResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof shiftListResponseSchema>>()),
+      clockIn: procedure
+        .input(z.object({ id: z.string().uuid() }))
+        .output(clockInResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof clockInResponseSchema>>()),
+      clockOut: procedure
+        .input(z.object({ id: z.string().uuid() }))
+        .output(clockOutResponseSchema)
+        .mutation(createTypeOnlyResolver<z.infer<typeof clockOutResponseSchema>>()),
     }),
     push: router({
       register: procedure
