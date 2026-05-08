@@ -151,6 +151,21 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 			}
 		}
 
+		// Extract staff_id from user_metadata or app_metadata, fallback to user_id
+		if claims.UserMetadata != nil {
+			if sid, ok := claims.UserMetadata["staff_id"].(string); ok {
+				userCtx.StaffID = sid
+			}
+		}
+		if userCtx.StaffID == "" && claims.AppMetadata != nil {
+			if sid, ok := claims.AppMetadata["staff_id"].(string); ok {
+				userCtx.StaffID = sid
+			}
+		}
+		if userCtx.StaffID == "" {
+			userCtx.StaffID = userCtx.UserID
+		}
+
 		// Inject user context into request context
 		newCtx := WithUserContext(ctx, userCtx)
 		newReq := req.WithContext(newCtx)
@@ -211,6 +226,21 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 		if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
 			userCtx.PatientID = pid
 		}
+	}
+
+	// Extract staff_id from user_metadata or app_metadata, fallback to user_id
+	if claims.UserMetadata != nil {
+		if sid, ok := claims.UserMetadata["staff_id"].(string); ok {
+			userCtx.StaffID = sid
+		}
+	}
+	if userCtx.StaffID == "" && claims.AppMetadata != nil {
+		if sid, ok := claims.AppMetadata["staff_id"].(string); ok {
+			userCtx.StaffID = sid
+		}
+	}
+	if userCtx.StaffID == "" {
+		userCtx.StaffID = userCtx.UserID
 	}
 
 	// Check profile status — revoked/suspended/inactive users must be blocked

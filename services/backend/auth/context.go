@@ -15,6 +15,7 @@ type UserContext struct {
 	Role        string
 	Email       string
 	PatientID   string
+	StaffID     string
 	IsEmergency bool
 	Status      string // "active", "revoked", "suspended", "inactive"
 }

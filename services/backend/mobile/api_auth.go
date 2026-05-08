@@ -31,7 +31,7 @@ func (s *Service) LogBiometricAttempt(ctx context.Context, req *LogBiometricAtte
 	}
 
 	checker := rbac.NewChecker()
-	if err := checker.Require(role, rbac.PermPatientView); err != nil {
+	if err := checker.Require(role, rbac.PermUserView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 
@@ -79,7 +79,7 @@ func (s *Service) ExchangeDeviceToken(ctx context.Context, req *ExchangeDeviceTo
 	}
 
 	checker := rbac.NewChecker()
-	if err := checker.Require(role, rbac.PermPatientView); err != nil {
+	if err := checker.Require(role, rbac.PermUserView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 
