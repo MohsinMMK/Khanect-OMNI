@@ -541,8 +541,8 @@ docs(state): v0.X phase YY complete - [name]
 | v0.11 | 12 | 12 | 0 | 0 | ✅ DONE |
 | v0.12 | 12 | 12 | 0 | 0 | ✅ DONE |
 | v0.13 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
-| v0.14 | 12 | 0 | 0 | 12 | 🔄 ACTIVE |
-| v0.15 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.14 | 12 | 12 | 0 | 0 | ✅ DONE |
+| v0.15 | 12 | 0 | 0 | 12 | 🔄 ACTIVE |
 | **Total** | **96** | **12** | **0** | **84** | |
 
 > **Skipped milestones:** v0.9 (ABDM/compliance — sandbox creds blocked), v0.13 (AI Assistant v2 — not on pilot critical path). Both deferred post-launch.
@@ -585,7 +585,9 @@ docs(state): v0.X phase YY complete - [name]
 
 **v0.13 SKIPPED** — AI Assistant v2 deferred post-launch (not on pilot critical path).
 
-**STARTING v0.14 — Multi-hospital Orchestration**
+**v0.14 COMPLETE** — Multi-hospital Orchestration done.
+
+**STARTING v0.15 — Pilot Launch Readiness**
 
 **Phase 01: Insurance Master** (Payers, plans, coverage rules, exclusions)
 
