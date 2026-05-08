@@ -23,6 +23,7 @@ import (
 type Service struct {
 	db     *sqldb.Database
 	logger *auditlog.Logger
+	now    func() time.Time
 }
 
 var dbReports = sqldb.NewDatabase("reports", sqldb.DatabaseConfig{
@@ -34,6 +35,7 @@ func initService() (*Service, error) {
 	return &Service{
 		db:     dbReports,
 		logger: auditlog.NewLogger(dbReports),
+		now:    time.Now,
 	}, nil
 }
 
@@ -47,7 +49,7 @@ func (s *Service) GenerateInventorySummary(ctx context.Context, req *GenerateRep
 	}
 
 	report := &InventorySummaryReport{
-		GeneratedAt: time.Now(),
+		GeneratedAt: s.now(),
 		TenantID:    tenantID,
 	}
 
@@ -149,7 +151,7 @@ func (s *Service) GenerateLowStockReport(ctx context.Context, req *GenerateRepor
 	}
 
 	report := &LowStockReport{
-		GeneratedAt: time.Now(),
+		GeneratedAt: s.now(),
 		TenantID:    tenantID,
 	}
 
@@ -211,7 +213,7 @@ func (s *Service) GenerateUsageReport(ctx context.Context, req *GenerateReportRe
 	}
 
 	report := &UsageReport{
-		GeneratedAt: time.Now(),
+		GeneratedAt: s.now(),
 		TenantID:    tenantID,
 		PeriodStart: startDate,
 		PeriodEnd:   endDate,
@@ -349,7 +351,7 @@ func (s *Service) GenerateValuationReport(ctx context.Context, req *GenerateRepo
 	}
 
 	report := &ValuationReport{
-		GeneratedAt: time.Now(),
+		GeneratedAt: s.now(),
 		TenantID:    tenantID,
 		Method:      "Average Cost", // Default method
 	}
@@ -447,7 +449,7 @@ func (s *Service) GenerateStockMovementReport(ctx context.Context, req *Generate
 	}
 
 	report := &StockMovementReport{
-		GeneratedAt: time.Now(),
+		GeneratedAt: s.now(),
 		TenantID:    tenantID,
 		PeriodStart: startDate,
 		PeriodEnd:   endDate,
@@ -627,13 +629,13 @@ func (s *Service) CreateScheduledReport(ctx context.Context, req *CreateSchedule
 		Recipients: req.Recipients,
 		Parameters: req.Parameters,
 		IsActive:   true,
-		CreatedAt:  time.Now(),
-		UpdatedAt:  time.Now(),
+		CreatedAt:  s.now(),
+		UpdatedAt:  s.now(),
 		CreatedBy:  getUserID(ctx),
 	}
 
 	// Calculate next run time based on schedule (simplified - would use cron parser)
-	nextRun := time.Now().Add(24 * time.Hour)
+	nextRun := s.now().Add(24 * time.Hour)
 	report.NextRunAt = &nextRun
 
 	query := `
@@ -790,7 +792,7 @@ func (s *Service) UpdateScheduledReport(ctx context.Context, id string, req *Upd
 	if req.IsActive != nil {
 		existing.IsActive = *req.IsActive
 	}
-	existing.UpdatedAt = time.Now()
+	existing.UpdatedAt = s.now()
 
 	_, err = s.db.Exec(ctx, `
 		UPDATE scheduled_reports SET
@@ -864,7 +866,7 @@ func (s *Service) GetBedOccupancyForecast(ctx context.Context) (*BedOccupancyFor
 		return nil, err
 	}
 
-	now := time.Now()
+	now := s.now()
 	forecast := &BedOccupancyForecast{
 		GeneratedAt: now,
 		TenantID:    tenantID,
@@ -998,7 +1000,7 @@ func (s *Service) GetRevenueLeakagePatterns(ctx context.Context) (*RevenueLeakag
 		return nil, err
 	}
 
-	now := time.Now()
+	now := s.now()
 	startDate := now.AddDate(0, 0, -7).Format("2006-01-02")
 	endDate := now.Format("2006-01-02")
 
@@ -1107,7 +1109,7 @@ func (s *Service) GetVoiceEscalationMetrics(ctx context.Context) (*VoiceEscalati
 		return nil, err
 	}
 
-	now := time.Now()
+	now := s.now()
 	periodStart := now.AddDate(0, 0, -7).Format("2006-01-02")
 	periodEnd := now.Format("2006-01-02")
 

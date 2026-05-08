@@ -35,6 +35,8 @@ type TokenVerifier struct {
 	seenTokens           map[string]time.Time // Token ID -> Expiration
 	seenTokensMu         sync.RWMutex
 	tokenCleanupInterval time.Duration
+
+	now func() time.Time
 }
 
 // JWKS represents a JSON Web Key Set.
@@ -62,6 +64,7 @@ func NewTokenVerifier(supabaseURL, expectedAudience string) *TokenVerifier {
 		httpClient:           &http.Client{Timeout: 10 * time.Second},
 		seenTokens:           make(map[string]time.Time),
 		tokenCleanupInterval: 5 * time.Minute,
+		now:                  time.Now,
 	}
 
 	// Start cleanup goroutine for replay protection
@@ -82,6 +85,7 @@ func NewTokenVerifierWithJWKS(supabaseURL, expectedAudience string, jwks *JWKS) 
 		httpClient:           &http.Client{Timeout: 10 * time.Second},
 		seenTokens:           make(map[string]time.Time),
 		tokenCleanupInterval: 5 * time.Minute,
+		now:                  time.Now,
 	}
 	go v.cleanupSeenTokens()
 	return v
@@ -173,7 +177,7 @@ func (v *TokenVerifier) getPublicKey(kid string) (*rsa.PublicKey, error) {
 	// Check if cache needs refresh
 	shouldFetch := false
 	v.jwksCacheMu.Lock()
-	if v.jwksCache == nil || time.Since(v.jwksLastFetch) > v.jwksCacheTTL {
+	if v.jwksCache == nil || v.now().Sub(v.jwksLastFetch) > v.jwksCacheTTL {
 		shouldFetch = true
 	}
 	v.jwksCacheMu.Unlock()
@@ -239,7 +243,7 @@ func (v *TokenVerifier) fetchJWKS() error {
 	defer v.jwksCacheMu.Unlock()
 
 	// Double-check after acquiring lock
-	if v.jwksCache != nil && time.Since(v.jwksLastFetch) <= v.jwksCacheTTL {
+	if v.jwksCache != nil && v.now().Sub(v.jwksLastFetch) <= v.jwksCacheTTL {
 		return nil
 	}
 
@@ -269,7 +273,7 @@ func (v *TokenVerifier) fetchJWKS() error {
 	}
 
 	v.jwksCache = &jwks
-	v.jwksLastFetch = time.Now()
+	v.jwksLastFetch = v.now()
 
 	return nil
 }
