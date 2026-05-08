@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS support_escalations;
+DROP TABLE IF EXISTS alerting_rules;
+DROP TABLE IF EXISTS monitoring_dashboards;
+DROP TABLE IF EXISTS go_live_runbooks;
+DROP TABLE IF EXISTS pilot_checklists;
+DROP TABLE IF EXISTS training_materials;
+DROP TABLE IF EXISTS project_documents;
+DROP TABLE IF EXISTS chaos_experiments;
+DROP TABLE IF EXISTS load_test_results;
+DROP TABLE IF EXISTS security_audits;
+DROP TABLE IF EXISTS performance_benchmarks;
+DROP TABLE IF EXISTS e2e_test_results;

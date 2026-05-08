@@ -35,6 +35,8 @@ export type AuthorizationAction =
   | "billing.write"
   | "group.read"
   | "group.write"
+  | "launch.read"
+  | "launch.write"
   // Dashboard & analytics
   | "dashboard.read"
   | "dashboard.write"
