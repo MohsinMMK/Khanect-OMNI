@@ -4,8 +4,20 @@ import { Bell } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@khanect/shared';
 import { colors } from '../../../constants/colors';
-import { fetchNotifications, type NotificationMessage } from '../../../lib/api';
 import { FadeIn } from '../../../components/animations';
+
+interface NotificationMessage {
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}
+
+// TODO: Replace with real notification API once push notification backend is ready
+async function fetchNotifications(): Promise<NotificationMessage[]> {
+  return [];
+}
 
 export default function MessagesScreen() {
   const [refreshing, setRefreshing] = useState(false);
@@ -57,7 +69,7 @@ export default function MessagesScreen() {
 
           {notifications.length === 0 ? (
             <View className="rounded-xl border border-border bg-surface p-4">
-              <EmptyState persona="patient" title="Nothing here yet" body="No notifications are currently available offline." />
+              <EmptyState persona="patient" title="Nothing here yet" body="No notifications are currently available." />
             </View>
           ) : null}
         </View>
