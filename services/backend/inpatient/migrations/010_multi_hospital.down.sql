@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS group_security_audits;
+DROP TABLE IF EXISTS group_billing_invoices;
+DROP TABLE IF EXISTS monitoring_alerts;
+DROP TABLE IF EXISTS shard_mappings;
+DROP TABLE IF EXISTS lb_configs;
+DROP TABLE IF EXISTS dr_configs;
+DROP TABLE IF EXISTS tenant_onboardings;
+DROP TABLE IF EXISTS white_label_configs;
+DROP TABLE IF EXISTS hospital_groups;
+DROP TABLE IF EXISTS group_reports;
+DROP TABLE IF EXISTS shared_resources;
+DROP TABLE IF EXISTS cross_hospital_transfers;
