@@ -127,6 +127,13 @@ export default function RootLayout() {
     (url: string) => {
       if (!isAuthenticated) return;
 
+      const appointmentsMatch = url.match(/^khanect:\/\/appointments\/(.+)$/);
+      if (appointmentsMatch) {
+        const id = appointmentsMatch[1];
+        router.replace(`/appointments/${id}`);
+        return;
+      }
+
       const result = parseDeepLink(url);
       if (!result.success) {
         // Invalid deep link — stay on current screen
@@ -262,6 +269,32 @@ export default function RootLayout() {
             <Stack.Screen name="find-care" />
             <Stack.Screen name="find-doctor" />
             <Stack.Screen name="doctor-profile" />
+
+            {/* Booking modal screens */}
+            <Stack.Screen
+              name="booking/slots"
+              options={{
+                presentation: 'modal',
+                gestureEnabled: false,
+              }}
+            />
+            <Stack.Screen
+              name="booking/confirm"
+              options={{
+                presentation: 'modal',
+                gestureEnabled: false,
+              }}
+            />
+            <Stack.Screen
+              name="booking/reschedule"
+              options={{
+                presentation: 'modal',
+                gestureEnabled: false,
+              }}
+            />
+
+            {/* Appointment detail — default stack push */}
+            <Stack.Screen name="appointments/[id]" />
 
             {/* Detail/utility screens — default stack push (slide from right) */}
             <Stack.Screen name="billing" />
