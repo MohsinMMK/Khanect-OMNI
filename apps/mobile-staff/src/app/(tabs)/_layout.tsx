@@ -1,6 +1,7 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import * as Haptics from 'expo-haptics';
 import { useTaskBadgeCount, useAlertBadgeCount } from '../../hooks/useBadgeCounts';
+import { useNotifications } from '../../hooks/useNotifications';
 import { mobileColorTokens, mobilePersonas } from '@khanect/shared';
 import { useAuthStore } from '../../stores/authStore';
 
@@ -92,11 +93,13 @@ const ALL_TABS: TabConfig[] = [
 export default function TabLayout() {
   const taskCount = useTaskBadgeCount();
   const { count: alertCount, hasEmergency } = useAlertBadgeCount();
+  const { unreadCount } = useNotifications();
   const staffPersona = mobilePersonas.staff;
   const role = useAuthStore((state) => state.role);
 
   const taskBadge = formatBadge(taskCount);
   const alertBadge = formatBadge(alertCount);
+  const notificationBadge = formatBadge(unreadCount);
 
   const visibleTabs = role ? (TAB_CONFIGS[role as StaffRole] ?? ALL_TABS) : ALL_TABS;
 
@@ -121,6 +124,9 @@ export default function TabLayout() {
           )}
           {tab.name === 'alerts' && alertBadge != null && (
             <NativeTabs.Trigger.Badge>{alertBadge}</NativeTabs.Trigger.Badge>
+          )}
+          {tab.name === 'profile' && notificationBadge != null && (
+            <NativeTabs.Trigger.Badge>{notificationBadge}</NativeTabs.Trigger.Badge>
           )}
         </NativeTabs.Trigger>
       ))}
