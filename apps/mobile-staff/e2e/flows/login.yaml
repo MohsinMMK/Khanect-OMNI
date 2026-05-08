@@ -1,0 +1,14 @@
+# Staff app login flow
+appId: com.khanect.staff
+---
+- launchApp
+- tapOn:
+    id: "login-email-input"
+- inputText: "staff@khanect.com"
+- tapOn:
+    id: "login-password-input"
+- inputText: "password123"
+- tapOn:
+    id: "login-signin-button"
+- assertVisible:
+    id: "tab-index"

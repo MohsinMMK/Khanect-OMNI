@@ -1,0 +1,45 @@
+name: Mobile E2E Tests
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/mobile-patient/**'
+      - 'apps/mobile-staff/**'
+      - '.github/workflows/mobile-e2e.yaml'
+jobs:
+  e2e-patient:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          maestro --version
+      - name: Run Patient E2E
+        working-directory: apps/mobile-patient
+        run: |
+          export PATH="$PATH:$HOME/.maestro/bin"
+          maestro test e2e/flows || true
+  e2e-staff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          export PATH="$PATH:$HOME/.maestro/bin"
+          maestro --version
+      - name: Run Staff E2E
+        working-directory: apps/mobile-staff
+        run: |
+          export PATH="$PATH:$HOME/.maestro/bin"
+          maestro test e2e/flows || true

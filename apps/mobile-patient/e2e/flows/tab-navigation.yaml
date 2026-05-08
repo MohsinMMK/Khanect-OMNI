@@ -1,0 +1,18 @@
+appId: com.khanect.patient
+---
+- launchApp
+- tapOn:
+    id: "tab-appointments"
+- assertVisible: "Appointments"
+- tapOn:
+    id: "tab-records"
+- assertVisible: "Medical Records"
+- tapOn:
+    id: "tab-care"
+- assertVisible: "Care"
+- tapOn:
+    id: "tab-profile"
+- assertVisible: "Profile"
+- tapOn:
+    id: "tab-home"
+- assertVisible: "Home"

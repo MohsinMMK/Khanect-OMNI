@@ -1,0 +1,13 @@
+# Tab navigation smoke test
+appId: com.khanect.staff
+---
+- launchApp
+- assertVisible: "Rounds"
+- tapOn: "Tasks"
+- assertVisible: "Tasks"
+- tapOn: "Alerts"
+- assertVisible: "Alerts"
+- tapOn: "Profile"
+- assertVisible: "Profile"
+- tapOn: "Rounds"
+- assertVisible: "Rounds"

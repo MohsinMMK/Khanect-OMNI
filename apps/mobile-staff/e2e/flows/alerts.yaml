@@ -1,0 +1,10 @@
+# Alerts screen flow (P1)
+appId: com.khanect.staff
+---
+- launchApp
+- tapOn:
+    id: "tab-alerts"
+- assertVisible: "Alerts"
+- assertVisible: "Critical notifications"
+- swipe:
+    direction: UP

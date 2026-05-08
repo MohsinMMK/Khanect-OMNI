@@ -105,6 +105,7 @@ export default function TasksScreen() {
                 key={f}
                 onPress={() => setFilter(f)}
                 className={`px-4 py-2 rounded-full ${filter === f ? 'bg-primary' : 'bg-white border border-gray-200'}`}
+                testID={`task-filter-${f}`}
               >
                 <Text className={filter === f ? 'text-white font-medium text-sm' : 'text-gray-700 text-sm'}>
                   {filterLabels[f]}

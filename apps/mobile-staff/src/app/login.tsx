@@ -124,6 +124,7 @@ export default function StaffLoginScreen() {
             onChangeText={setEmail}
             placeholder="Email"
             placeholderTextColor={colors.mutedForeground}
+            testID="login-email-input"
             value={email}
           />
           <TextInput
@@ -131,6 +132,7 @@ export default function StaffLoginScreen() {
             onChangeText={setPassword}
             placeholder="Password"
             placeholderTextColor={colors.mutedForeground}
+            testID="login-password-input"
             secureTextEntry
             value={password}
           />
@@ -140,6 +142,7 @@ export default function StaffLoginScreen() {
           className="mt-5 items-center rounded-xl bg-primary px-4 py-3 disabled:opacity-60"
           disabled={isSubmitting}
           onPress={handleLogin}
+          testID="login-signin-button"
         >
           <Text className="text-base font-semibold text-white">
             {isSubmitting ? 'Signing in...' : 'Sign In'}

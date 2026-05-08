@@ -1,0 +1,11 @@
+appId: com.khanect.patient
+---
+- launchApp
+- tapOn:
+    id: "tab-appointments"
+- assertVisible:
+    id: "appointments-header"
+- assertVisible:
+    id: "appointment-card"
+- tapOn:
+    id: "appointment-card"

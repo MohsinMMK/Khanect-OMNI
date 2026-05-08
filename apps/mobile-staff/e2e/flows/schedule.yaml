@@ -1,0 +1,13 @@
+# Schedule screen flow (P1)
+appId: com.khanect.staff
+---
+- launchApp
+- tapOn:
+    id: "tab-schedule"
+- assertVisible: "My Shifts"
+- assertVisible: "Week"
+- assertVisible: "Today"
+- tapOn: "Month"
+- assertVisible: "Month"
+- swipe:
+    direction: UP

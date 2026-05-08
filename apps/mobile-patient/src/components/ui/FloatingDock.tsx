@@ -83,6 +83,7 @@ export function FloatingDock({ badgeCounts }: FloatingDockProps) {
               accessibilityRole="tab"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
+              testID={`tab-${tab.name}`}
             >
               <View className="relative">
                 <Icon

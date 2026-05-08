@@ -1,0 +1,12 @@
+appId: com.khanect.patient
+---
+- launchApp
+- tapOn:
+    id: "login-email-input"
+- inputText: "test@example.com"
+- tapOn:
+    id: "login-password-input"
+- inputText: "password123"
+- tapOn:
+    id: "login-signin-button"
+- assertVisible: "Home"

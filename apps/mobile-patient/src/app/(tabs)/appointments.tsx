@@ -252,6 +252,7 @@ export default function AppointmentsScreen() {
             <Text
               className="mt-1 font-inter text-headline-lg font-bold text-text"
               maxFontSizeMultiplier={1.25}
+              testID="appointments-header"
             >
               Appointments
             </Text>
@@ -332,6 +333,7 @@ function AppointmentCard({
         appointment.scheduled_at,
         'EEEE, MMMM do',
       )}`}
+      testID="appointment-card"
     >
       <View className="flex-row items-start gap-3">
         <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface-muted">

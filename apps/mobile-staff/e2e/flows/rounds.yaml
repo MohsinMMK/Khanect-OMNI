@@ -1,0 +1,9 @@
+# Rounds screen flow
+appId: com.khanect.staff
+---
+- launchApp
+- assertVisible: "Rounds"
+- assertVisible: "Wards"
+- assertVisible: "Total Beds"
+- swipe:
+    direction: UP

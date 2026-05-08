@@ -1,0 +1,9 @@
+appId: com.khanect.patient
+---
+- launchApp
+- tapOn:
+    id: "tab-records"
+- assertVisible:
+    id: "records-header"
+- assertVisible:
+    id: "records-content"

@@ -33,6 +33,10 @@
     "./push": {
       "types": "./dist/push/index.d.ts",
       "default": "./dist/push/index.js"
+    },
+    "./push/permissions": {
+      "types": "./dist/push/permissions.d.ts",
+      "default": "./dist/push/permissions.js"
     }
   },
   "scripts": {

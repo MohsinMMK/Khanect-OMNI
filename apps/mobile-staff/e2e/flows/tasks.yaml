@@ -1,0 +1,19 @@
+# Tasks screen flow
+appId: com.khanect.staff
+---
+- launchApp
+- tapOn:
+    id: "tab-tasks"
+- assertVisible: "Tasks"
+- tapOn:
+    id: "task-filter-all"
+- assertVisible: "All Active"
+- tapOn:
+    id: "task-filter-urgent"
+- assertVisible: "Urgent"
+- tapOn:
+    id: "task-filter-pending"
+- assertVisible: "Pending"
+- tapOn:
+    id: "task-filter-in_progress"
+- assertVisible: "In Progress"

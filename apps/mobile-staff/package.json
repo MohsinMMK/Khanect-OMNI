@@ -10,7 +10,8 @@
     "lint": "vp lint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:run": "vp test --run"
+    "test:run": "vp test --run",
+    "e2e": "maestro test e2e/flows"
   },
   "dependencies": {
     "@khanect/api-client": "workspace:*",

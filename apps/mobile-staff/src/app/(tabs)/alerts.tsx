@@ -41,6 +41,7 @@ function AlertsContent() {
       <TouchableOpacity
         onPress={() => handlePress(alert)}
         className={`bg-white p-4 rounded-2xl border ${colors.border} mb-3`}
+        testID={`alert-item-${alert.id}`}
       >
         <View className="flex-row justify-between items-start mb-2">
           <View className="flex-row items-center flex-1">

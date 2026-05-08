@@ -214,6 +214,7 @@ export default function RecordsScreen() {
         contentContainerStyle={{ paddingTop: 24, paddingBottom: 116, gap: 16 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        testID="records-content"
       >
         <FadeIn delay={0}>
           <View className="flex-row items-start justify-between gap-4">
@@ -221,7 +222,7 @@ export default function RecordsScreen() {
               <Text className="font-inter text-body-sm font-semibold text-text-muted" maxFontSizeMultiplier={1.2}>
                 Your health library
               </Text>
-              <Text className="mt-1 font-inter text-headline-lg font-bold text-text" maxFontSizeMultiplier={1.25}>
+              <Text className="mt-1 font-inter text-headline-lg font-bold text-text" maxFontSizeMultiplier={1.25} testID="records-header">
                 Medical Records
               </Text>
             </View>

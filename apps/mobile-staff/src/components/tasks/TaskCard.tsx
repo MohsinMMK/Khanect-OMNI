@@ -123,6 +123,7 @@ export function TaskCard({ task, onPress, onStatusChange }: TaskCardProps) {
           className={`bg-white p-4 rounded-2xl border border-gray-200 border-l-4 ${priorityBorderColors[task.priority]}`}
           accessibilityRole="button"
           accessibilityLabel={`${task.title}, ${task.priority} priority`}
+          testID={`task-item-${task.id}`}
         >
           <View className="flex-row justify-between items-start mb-1">
             <Text className="text-gray-900 font-semibold flex-1" numberOfLines={1}>

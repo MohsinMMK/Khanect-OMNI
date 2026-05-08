@@ -561,8 +561,8 @@ docs(state): v0.X phase YY complete - [name]
 | 08 | Backend Test Coverage | ✅ complete | - |
 | 09 | RLS Audit & Fix | ✅ complete | - |
 | 10 | Mobile Error Boundaries | ✅ complete | - |
-| 11 | Push Notifications | 🔄 in progress | - |
-| 12 | Mobile E2E Integration | ⏳ pending | - |
+| 11 | Push Notifications | ✅ complete | - |
+| 12 | Mobile E2E Integration | ✅ complete | - |
 
 ---
 

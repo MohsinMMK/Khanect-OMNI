@@ -33,6 +33,7 @@ function RoundsContent() {
     <TouchableOpacity
       className="bg-white p-4 rounded-2xl border border-gray-200 mb-3"
       onPress={() => router.push(`/patients?ward_id=${ward.id}`)}
+      testID={`ward-item-${ward.id}`}
     >
       <View className="flex-row justify-between items-center mb-2">
         <Text className="text-gray-900 font-semibold text-lg">{ward.name}</Text>

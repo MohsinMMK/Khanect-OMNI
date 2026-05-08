@@ -124,6 +124,7 @@ export default function LoginScreen() {
                       autoCapitalize="none"
                       accessibilityLabel="Email address"
                       accessibilityHint="Enter your registered email address"
+                      testID="login-email-input"
                       maxFontSizeMultiplier={1.3}
                     />
                   </View>
@@ -147,6 +148,7 @@ export default function LoginScreen() {
                       secureTextEntry
                       accessibilityLabel="Password"
                       accessibilityHint="Enter your password"
+                      testID="login-password-input"
                       maxFontSizeMultiplier={1.3}
                     />
                   </View>
@@ -172,6 +174,7 @@ export default function LoginScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Sign in"
                 accessibilityHint="Sign in to your account"
+                testID="login-signin-button"
                 style={Platform.select({
                   ios: {
                     shadowColor: '#101211',
