@@ -363,7 +363,7 @@ export const abdmHealthRecordsFetchInputSchema = z.object({
 })
 
 // Clinical workspace schemas
-export const mobileRecordVitalInputSchema = z.object({
+export const mobileRecordVitalInputLegacySchema = z.object({
   patient_id: z.string().uuid(),
   temperature: z.number().optional(),
   blood_pressure: z.string().optional(),
@@ -373,15 +373,27 @@ export const mobileRecordVitalInputSchema = z.object({
   notes: z.string().optional(),
 })
 
+export const mobileRecordVitalInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  temperature_c: z.number().optional(),
+  systolic_bp: z.number().optional(),
+  diastolic_bp: z.number().optional(),
+  pulse_bpm: z.number().optional(),
+  respiratory_rate_bpm: z.number().optional(),
+  oxygen_saturation_pct: z.number().optional(),
+  notes: z.string().optional(),
+})
+
 export const mobileVitalResponseSchema = z.object({
   data: z.object({
     id: z.string(),
     recorded_at: z.string(),
-    temperature: z.number().nullable().optional(),
-    blood_pressure: z.string().nullable().optional(),
-    pulse: z.number().nullable().optional(),
-    respiratory_rate: z.number().nullable().optional(),
-    spo2: z.number().nullable().optional(),
+    temperature_c: z.number().nullable().optional(),
+    systolic_bp: z.number().nullable().optional(),
+    diastolic_bp: z.number().nullable().optional(),
+    pulse_bpm: z.number().nullable().optional(),
+    respiratory_rate_bpm: z.number().nullable().optional(),
+    oxygen_saturation_pct: z.number().nullable().optional(),
     notes: z.string().nullable().optional(),
   }),
 })

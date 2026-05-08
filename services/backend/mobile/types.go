@@ -90,6 +90,13 @@ type RecordVitalRequest struct {
 	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty" validate:"omitempty,vital_spo2"`
 	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty" validate:"omitempty,min=1,max=100"`
 	Notes               *string   `json:"notes,omitempty"`
+
+	// Alias fields for backward compatibility
+	Temperature     *float64 `json:"temperature,omitempty"`
+	Pulse           *int     `json:"pulse,omitempty"`
+	SpO2            *float64 `json:"spo2,omitempty"`
+	RespiratoryRate *int     `json:"respiratory_rate,omitempty"`
+	BloodPressure   string   `json:"blood_pressure,omitempty"`
 }
 
 // VitalResponse wraps a vital for API responses.

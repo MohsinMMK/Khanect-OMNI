@@ -3,6 +3,7 @@ package mobile
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"time"
 
 	"encore.dev/beta/auth"
@@ -243,6 +244,34 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 
 	if err := validate.Struct(req); err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
+	}
+
+	// Alias resolution: canonical fields win if both present
+	if req.TemperatureC == nil && req.Temperature != nil {
+		req.TemperatureC = req.Temperature
+	}
+	if req.PulseBpm == nil && req.Pulse != nil {
+		req.PulseBpm = req.Pulse
+	}
+	if req.OxygenSaturationPct == nil && req.SpO2 != nil {
+		req.OxygenSaturationPct = req.SpO2
+	}
+	if req.RespiratoryRateBpm == nil && req.RespiratoryRate != nil {
+		req.RespiratoryRateBpm = req.RespiratoryRate
+	}
+	// Parse blood_pressure "120/80" → systolic/diastolic
+	if req.SystolicBp == nil && req.DiastolicBp == nil && req.BloodPressure != "" {
+		var sys, dia int
+		if _, err := fmt.Sscanf(req.BloodPressure, "%d/%d", &sys, &dia); err == nil {
+			if sys >= 0 && sys <= 300 && dia >= 0 && dia <= 300 {
+				req.SystolicBp = &sys
+				req.DiastolicBp = &dia
+			} else {
+				return nil, &errs.Error{Code: errs.InvalidArgument, Message: "blood_pressure values out of range"}
+			}
+		} else {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "blood_pressure must be in NNN/NNN format"}
+		}
 	}
 
 	patientID, err := uuid.Parse(id)

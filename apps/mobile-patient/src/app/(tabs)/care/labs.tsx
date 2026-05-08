@@ -53,7 +53,7 @@ function groupByMonth(labs: LabResult[]): LabGroup[] {
 }
 
 function LabRow({ lab, isExpanded, onToggle }: { lab: LabResult; isExpanded: boolean; onToggle: () => void }) {
-  const numericValue = parseNumericValue(lab.result_value);
+  const numericValue = parseNumericValue(lab.result_value ?? '');
 
   return (
     <AnimatedPressable
@@ -91,9 +91,9 @@ function LabRow({ lab, isExpanded, onToggle }: { lab: LabResult; isExpanded: boo
           {numericValue !== null ? (
             <LabResultBar
               value={numericValue}
-              min={lab.reference_range_min}
-              max={lab.reference_range_max}
-              unit={lab.unit}
+              min={lab.reference_range_min ?? undefined}
+              max={lab.reference_range_max ?? undefined}
+              unit={lab.unit ?? undefined}
             />
           ) : (
             <View className="gap-1">

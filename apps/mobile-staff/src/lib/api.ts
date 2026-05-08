@@ -14,6 +14,12 @@ import {
   normalizeMedication,
 } from './trpc/clinical-normalizer';
 import {
+  validateVitalResponse,
+  validateClinicalNoteResponse,
+  validateTaskResponse,
+  validateMedicationResponse,
+} from './trpc/response-validator';
+import {
   enqueueSyncItem,
   getTaskById,
   insertNoteOptimistic,
@@ -320,14 +326,26 @@ export async function recordPatientVital(input: {
   try {
     const result = await mobileStaffTrpcClient.mobile.patients.recordVital.mutate({
       patient_id: input.patientId,
-      temperature: input.temperatureC,
-      blood_pressure: input.systolicBp && input.diastolicBp ? `${input.systolicBp}/${input.diastolicBp}` : undefined,
-      pulse: input.pulseBpm,
-      respiratory_rate: input.respiratoryRateBpm,
-      spo2: input.oxygenSaturationPct,
+      temperature_c: input.temperatureC,
+      systolic_bp: input.systolicBp,
+      diastolic_bp: input.diastolicBp,
+      pulse_bpm: input.pulseBpm,
+      respiratory_rate_bpm: input.respiratoryRateBpm,
+      oxygen_saturation_pct: input.oxygenSaturationPct,
       notes: input.notes,
     });
-    const normalizedVital = normalizeVital(result.data);
+    const validated = validateVitalResponse(result)
+    if (!validated) {
+      await enqueueSyncItem({
+        entityType: 'vital',
+        entityId: optimisticVital.id,
+        operation: 'create',
+        payload: { patient_id: input.patientId, ...input },
+        lastError: 'Vital response validation failed',
+      });
+      return optimisticVital;
+    }
+    const normalizedVital = normalizeVital(validated);
     await upsertVital(normalizedVital);
     return normalizedVital;
   } catch (error) {

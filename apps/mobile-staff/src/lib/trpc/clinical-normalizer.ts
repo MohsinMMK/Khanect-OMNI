@@ -15,12 +15,12 @@ export function normalizeVital(remote: MobileVitalResponse['data']): PatientVita
   return {
     id: remote.id,
     recordedAt: remote.recorded_at,
-    temperatureC: remote.temperature ?? null,
-    pulseBpm: remote.pulse ?? null,
-    systolicBp: null,
-    diastolicBp: null,
-    oxygenSaturationPct: remote.spo2 ?? null,
-    respiratoryRateBpm: remote.respiratory_rate ?? null,
+    temperatureC: remote.temperature_c ?? null,
+    pulseBpm: remote.pulse_bpm ?? null,
+    systolicBp: remote.systolic_bp ?? null,
+    diastolicBp: remote.diastolic_bp ?? null,
+    oxygenSaturationPct: remote.oxygen_saturation_pct ?? null,
+    respiratoryRateBpm: remote.respiratory_rate_bpm ?? null,
     notes: remote.notes ?? null,
   };
 }

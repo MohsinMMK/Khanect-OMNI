@@ -35,7 +35,7 @@ const kindConfig = {
 } as const;
 
 export function TimelineItem({ event, isFirst, isLast, onPress }: TimelineItemProps) {
-  const config = kindConfig[event.kind] ?? kindConfig.appointment;
+  const config = kindConfig[event.kind as keyof typeof kindConfig] ?? kindConfig.appointment;
   const Icon = config.icon;
   const relativeDate = formatDistanceToNow(new Date(event.occurred_at), { addSuffix: true });
 

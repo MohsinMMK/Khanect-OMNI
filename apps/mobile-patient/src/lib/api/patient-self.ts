@@ -8,6 +8,12 @@
 import { getValidAccessToken } from '../auth/token';
 import { getCachedData, setCachedData } from '../../db/secureCache';
 import { useAuthStore } from '../../stores/authStore';
+import {
+  vitalsListSchema,
+  labResultsListSchema,
+  timelineListSchema,
+} from './schemas';
+import { parseMobileError, MobileApiError } from './error-parser';
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL || '';
 
@@ -19,33 +25,41 @@ export interface Vital {
   id: string;
   patient_id: string;
   recorded_at: string;
-  temperature_c?: number;
-  pulse_bpm?: number;
-  systolic_bp?: number;
-  diastolic_bp?: number;
-  oxygen_saturation_pct?: number;
-  respiratory_rate_bpm?: number;
-  notes?: string;
+  temperature_c?: number | null;
+  pulse_bpm?: number | null;
+  systolic_bp?: number | null;
+  diastolic_bp?: number | null;
+  oxygen_saturation_pct?: number | null;
+  respiratory_rate_bpm?: number | null;
+  notes?: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface LabResult {
   id: string;
-  test_name: string;
-  result_value: string;
-  reference_range?: string;
-  reference_range_min?: number;
-  reference_range_max?: number;
-  unit?: string;
-  interpretation?: string;
+  patient_id: string;
   resulted_at: string;
+  test_name: string;
+  status: string;
+  result_value?: string | null;
+  reference_range?: string | null;
+  reference_range_min?: number | null;
+  reference_range_max?: number | null;
+  unit?: string | null;
+  interpretation?: string | null;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface TimelineEvent {
-  kind: 'appointment' | 'vital' | 'lab';
-  entity_id: string;
+  kind: string;
   occurred_at: string;
   title: string;
-  subtitle: string;
+  subtitle?: string | null;
+  entity_id: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -62,7 +76,7 @@ function cacheKey(scope: string): string {
   return `${scope}:${patientId}`;
 }
 
-async function patientFetch<T>(path: string): Promise<T> {
+async function patientFetch(path: string): Promise<unknown> {
   const token = await getValidAccessToken();
   const res = await fetch(`${API_BASE}${path}`, {
     method: 'GET',
@@ -73,11 +87,12 @@ async function patientFetch<T>(path: string): Promise<T> {
   });
 
   if (!res.ok) {
-    const body = await res.text().catch(() => 'Unknown error');
-    throw new Error(`Patient API error ${res.status}: ${body}`);
+    const body = await res.json().catch(() => ({}));
+    const parsedErr = parseMobileError(body);
+    throw new MobileApiError(parsedErr);
   }
 
-  return res.json() as Promise<T>;
+  return res.json();
 }
 
 // ---------------------------------------------------------------------------
@@ -89,8 +104,13 @@ export async function getMyVitals(): Promise<Vital[]> {
   const cached = await getCachedData<Vital[]>(key);
 
   try {
-    const res = await patientFetch<{ data: Vital[] }>('/mobile/patient/vitals');
-    const data = res.data ?? [];
+    const raw = await patientFetch('/mobile/patient/vitals');
+    const parsed = vitalsListSchema.safeParse(raw);
+    if (!parsed.success) {
+      console.error('Vitals validation failed', parsed.error);
+      return cached ?? [];
+    }
+    const data = parsed.data.data;
     await setCachedData(key, data);
     return data;
   } catch (err) {
@@ -111,8 +131,13 @@ export async function getMyLabResults(): Promise<LabResult[]> {
   const cached = await getCachedData<LabResult[]>(key);
 
   try {
-    const res = await patientFetch<{ data: LabResult[] }>('/mobile/patient/labs');
-    const data = res.data ?? [];
+    const raw = await patientFetch('/mobile/patient/labs');
+    const parsed = labResultsListSchema.safeParse(raw);
+    if (!parsed.success) {
+      console.error('Lab results validation failed', parsed.error);
+      return cached ?? [];
+    }
+    const data = parsed.data.data;
     await setCachedData(key, data);
     return data;
   } catch (err) {
@@ -133,8 +158,13 @@ export async function getMyTimeline(): Promise<TimelineEvent[]> {
   const cached = await getCachedData<TimelineEvent[]>(key);
 
   try {
-    const res = await patientFetch<{ data: TimelineEvent[] }>('/mobile/patient/timeline');
-    const data = res.data ?? [];
+    const raw = await patientFetch('/mobile/patient/timeline');
+    const parsed = timelineListSchema.safeParse(raw);
+    if (!parsed.success) {
+      console.error('Timeline validation failed', parsed.error);
+      return cached ?? [];
+    }
+    const data = parsed.data.data;
     await setCachedData(key, data);
     return data;
   } catch (err) {

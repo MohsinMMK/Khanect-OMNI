@@ -1,5 +1,8 @@
 import { initTRPC } from '@trpc/server'
 import { z } from 'zod'
+
+// tRPC routes MUST proxy to Go REST endpoints for server-side validation
+
 import {
   mobileAlertsListInputSchema,
   mobilePatientCreateInputSchema,
@@ -57,7 +60,7 @@ const taskStatusSchema = z.enum(['pending', 'in_progress', 'completed', 'cancell
 const taskPrioritySchema = z.enum(['low', 'medium', 'high', 'urgent'])
 const nullableStringSchema = z.string().nullable().optional()
 
-const mobileTaskSchema = z.object({
+export const mobileTaskSchema = z.object({
   id: z.string(),
   tenant_id: z.string(),
   assigned_to: z.string(),
@@ -76,14 +79,14 @@ const mobileTaskSchema = z.object({
   updated_at: z.string(),
 })
 
-const mobileTaskListResponseSchema = z.object({
+export const mobileTaskListResponseSchema = z.object({
   data: z.array(mobileTaskSchema),
   total: z.number().int().nonnegative(),
   offset: z.number().int().nonnegative(),
   limit: z.number().int().positive(),
 })
 
-const mobileTaskResponseSchema = z.object({
+export const mobileTaskResponseSchema = z.object({
   data: mobileTaskSchema,
 })
 
