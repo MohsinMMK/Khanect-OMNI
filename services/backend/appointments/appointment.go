@@ -239,6 +239,12 @@ type AppointmentListResponse struct {
 	TotalPages int           `json:"total_pages"`
 }
 
+// AvailabilityRequest represents a request for provider availability.
+type AvailabilityRequest struct {
+	ID   string `json:"id"`
+	Date string `json:"date"`
+}
+
 // MultiProviderAvailabilityRequest for querying multiple providers.
 type MultiProviderAvailabilityRequest struct {
 	ProviderIDs  []string `json:"provider_ids,omitempty"`

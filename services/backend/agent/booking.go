@@ -27,7 +27,7 @@ type AppointmentService interface {
 	Reschedule(ctx context.Context, req *RescheduleRequest) (*appointments.Appointment, error)
 	ListByPatient(ctx context.Context, patientID string, statuses []string) (*appointments.AppointmentListResponse, error)
 	// Internal methods used by adapter implementations
-	GetProviderAvailability(ctx context.Context, providerID string) (*appointments.AvailabilityResponse, error)
+	GetProviderAvailability(ctx context.Context, req *appointments.AvailabilityRequest) (*appointments.AvailabilityResponse, error)
 	CreateAppointment(ctx context.Context, req *appointments.CreateAppointmentRequest) (*appointments.Appointment, error)
 	CancelAppointment(ctx context.Context, appointmentID string) error
 	GetAppointment(ctx context.Context, appointmentID string) (*appointments.Appointment, error)
@@ -67,7 +67,7 @@ func (a *AppointmentAdapter) GetSlots(ctx context.Context, req *SlotsRequest) ([
 		return syntheticDepartmentSlots(req.Department, date, duration), nil
 	}
 
-	availability, err := a.svc.GetProviderAvailability(ctx, req.DoctorID)
+	availability, err := a.svc.GetProviderAvailability(ctx, &appointments.AvailabilityRequest{ID: req.DoctorID, Date: date})
 	if err != nil {
 		return nil, err
 	}
@@ -143,11 +143,11 @@ func (a *AppointmentAdapter) ListByPatient(ctx context.Context, patientID string
 
 // Raw service methods for interface compliance
 
-func (a *AppointmentAdapter) GetProviderAvailability(ctx context.Context, providerID string) (*appointments.AvailabilityResponse, error) {
+func (a *AppointmentAdapter) GetProviderAvailability(ctx context.Context, req *appointments.AvailabilityRequest) (*appointments.AvailabilityResponse, error) {
 	if a.svc == nil {
 		return nil, fmt.Errorf("appointment service not configured")
 	}
-	return a.svc.GetProviderAvailability(ctx, providerID)
+	return a.svc.GetProviderAvailability(ctx, req)
 }
 
 func (a *AppointmentAdapter) CreateAppointment(ctx context.Context, req *appointments.CreateAppointmentRequest) (*appointments.Appointment, error) {

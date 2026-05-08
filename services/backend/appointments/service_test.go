@@ -13,11 +13,15 @@ import (
 )
 
 func testContext(tenantID, userID string) context.Context {
+	return testContextWithRole(tenantID, userID, "admin")
+}
+
+func testContextWithRole(tenantID, userID, role string) context.Context {
 	ctx := context.Background()
 	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
 		UserID:   userID,
 		TenantID: tenantID,
-		Role:     "admin",
+		Role:     role,
 		Email:    "test@example.com",
 	})
 	ctx = tenant.WithTenantContext(ctx, &tenant.TenantContext{
@@ -653,7 +657,7 @@ func TestGetProviderAvailability(t *testing.T) {
 	today10am := time.Now().Truncate(24 * time.Hour).Add(10 * time.Hour)
 	mustCreateAppointment(t, svc, ctx, uuid.New().String(), providerID, today10am, 30)
 
-	avail, err := svc.GetProviderAvailability(ctx, providerID)
+	avail, err := svc.GetProviderAvailability(ctx, &AvailabilityRequest{ID: providerID})
 	if err != nil {
 		t.Fatalf("GetProviderAvailability() error = %v", err)
 	}
@@ -846,5 +850,121 @@ func TestCreateAppointment_MissingTenant(t *testing.T) {
 	}
 	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
 		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}
+
+// ================== Patient Role Security Tests ==================
+
+func TestGetAppointment_PatientCannotAccessOtherPatient(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	patientUserID := uuid.New().String()
+	otherPatientID := uuid.New().String()
+
+	adminCtx := testContext(tenantID, uuid.New().String())
+	appt := mustCreateAppointment(t, svc, adminCtx, otherPatientID, uuid.New().String(), time.Now().Add(24*time.Hour).Truncate(time.Hour), 30)
+
+	patientCtx := testContextWithRole(tenantID, patientUserID, "patient")
+	_, err = svc.GetAppointment(patientCtx, appt.ID.String())
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.NotFound {
+		t.Errorf("expected NotFound, got %v", err)
+	}
+}
+
+func TestListAppointments_PatientRoleRequiresPatientID(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	patientCtx := testContextWithRole(tenantID, uuid.New().String(), "patient")
+
+	_, err = svc.ListAppointments(patientCtx, &AppointmentListCriteria{Page: 1, Limit: 20})
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.PermissionDenied {
+		t.Errorf("expected PermissionDenied, got %v", err)
+	}
+}
+
+func TestCancelAppointment_GracePeriodBlocksPatient(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	patientUserID := uuid.New().String()
+	patientCtx := testContextWithRole(tenantID, patientUserID, "patient")
+
+	// Create appointment less than 2 hours away
+	scheduledAt := time.Now().Add(1 * time.Hour).Truncate(time.Minute)
+	appt := mustCreateAppointment(t, svc, patientCtx, patientUserID, uuid.New().String(), scheduledAt, 30)
+
+	err = svc.CancelAppointment(patientCtx, appt.ID.String())
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	if e, ok := err.(*errs.Error); !ok || e.Code != errs.FailedPrecondition {
+		t.Errorf("expected FailedPrecondition, got %v", err)
+	}
+	if e, ok := err.(*errs.Error); ok && e.Message != "Cancellation window closed. Appointments can only be cancelled more than 2 hours in advance." {
+		t.Errorf("message = %q, want cancellation window closed", e.Message)
+	}
+}
+
+func TestGetProviderAvailability_WithDateParam(t *testing.T) {
+	svc, err := initService()
+	if err != nil {
+		t.Fatalf("initService() error = %v", err)
+	}
+
+	tenantID := uuid.New().String()
+	ctx := testContext(tenantID, uuid.New().String())
+
+	providerID := uuid.New().String()
+	tomorrow := time.Now().Add(24 * time.Hour).Truncate(24 * time.Hour)
+	tomorrow10am := tomorrow.Add(10 * time.Hour)
+
+	mustCreateAppointment(t, svc, ctx, uuid.New().String(), providerID, tomorrow10am, 30)
+
+	avail, err := svc.GetProviderAvailability(ctx, &AvailabilityRequest{
+		ID:   providerID,
+		Date: tomorrow.Format("2006-01-02"),
+	})
+	if err != nil {
+		t.Fatalf("GetProviderAvailability() error = %v", err)
+	}
+	if avail.ProviderID != providerID {
+		t.Errorf("provider_id = %v, want %v", avail.ProviderID, providerID)
+	}
+	if avail.Date != tomorrow.Format("2006-01-02") {
+		t.Errorf("date = %v, want %v", avail.Date, tomorrow.Format("2006-01-02"))
+	}
+
+	foundBooked := false
+	for _, slot := range avail.Slots {
+		if slot.StartTime == "10:00" {
+			foundBooked = true
+			if slot.IsAvailable {
+				t.Error("expected 10:00 slot to be booked")
+			}
+			if slot.Reason != "BOOKED" {
+				t.Errorf("reason = %v, want BOOKED", slot.Reason)
+			}
+			break
+		}
+	}
+	if !foundBooked {
+		t.Error("did not find 10:00 slot")
 	}
 }

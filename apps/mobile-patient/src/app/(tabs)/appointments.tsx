@@ -1,12 +1,13 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { format } from 'date-fns';
 import { Calendar, Clock, DotsThree, Plus } from 'phosphor-react-native';
 import * as DropdownMenu from 'zeego/dropdown-menu';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useScheduleWindowQuery, useSetScheduleEventStatusMutation, type ScheduleEvent } from '@khanect/data-layer';
+import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ErrorState } from '@khanect/shared';
+import { useSetScheduleEventStatusMutation } from '@khanect/data-layer';
 import { colors } from '../../constants/colors';
 import { Card } from '../../components/ui/Card';
 import { SwipeableRow } from '../../components/ui/SwipeableRow';
@@ -16,11 +17,14 @@ import { useHaptics } from '../../hooks/useHaptics';
 import { useToast } from '../../components/feedback/Toast';
 import { OfflineBanner } from '../../components/feedback/OfflineBanner';
 import { createMobilePatientRuntime } from '../../lib/data-layer/runtime';
+import { useAuthStore } from '../../stores/authStore';
+import { listCachedAppointments } from '../../db/appointmentRepository';
+import { listAppointments, type Appointment } from '../../lib/appointment-api';
 
 const mobileRuntime = createMobilePatientRuntime();
-const PAST_STATUSES: ScheduleEvent['status'][] = ['completed', 'cancelled', 'no_show'];
+const PAST_STATUSES: Appointment['status'][] = ['completed', 'cancelled', 'no_show'];
 
-const statusClasses: Record<ScheduleEvent['status'], string> = {
+const statusClasses: Record<Appointment['status'], string> = {
   scheduled: 'bg-surface-muted text-text-muted',
   confirmed: 'bg-accent text-primary-foreground',
   completed: 'bg-success-soft text-success',
@@ -52,34 +56,76 @@ function endOfNow30DaysIso(): string {
   return now.toISOString();
 }
 
-type ListItem = ScheduleEvent | { type: 'header'; title: string; id: string } | { type: 'empty'; message: string; id: string };
+function getSafeMessage(_error: unknown): string {
+  return 'Something went wrong while loading your appointments. Please try again.';
+}
+
+type ListItem =
+  | Appointment
+  | { type: 'header'; title: string; id: string }
+  | { type: 'empty'; message: string; id: string };
 
 export default function AppointmentsScreen() {
   const router = useRouter();
   const { isOffline } = useNetworkStatus();
   const haptics = useHaptics();
   const { showToast } = useToast();
+  const user = useAuthStore((state) => state.user);
+  const patientId = (user?.user_metadata?.patient_id || user?.app_metadata?.patient_id) as
+    | string
+    | undefined;
+
   const window = useMemo(() => ({ from: startOfTodayIso(), to: endOfNow30DaysIso() }), []);
 
+  const [unsyncedIds, setUnsyncedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadUnsynced() {
+      try {
+        const cached = await listCachedAppointments();
+        const ids = new Set(cached.filter((a) => a.syncState !== 'synced').map((a) => a.id));
+        if (!cancelled) setUnsyncedIds(ids);
+      } catch {
+        // Silently ignore cache read failures
+      }
+    }
+    loadUnsynced();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const {
-    data: scheduleResult,
+    data: response,
     isLoading,
     isRefetching,
     refetch,
     error,
-  } = useScheduleWindowQuery(mobileRuntime, window);
+  } = useQuery({
+    queryKey: ['appointments', patientId, window.from, window.to],
+    queryFn: () =>
+      listAppointments({ patientId: patientId!, from: window.from, to: window.to }),
+    enabled: !!patientId,
+  });
 
   const setStatusMutation = useSetScheduleEventStatusMutation(mobileRuntime);
-  const events: ScheduleEvent[] = scheduleResult?.events ?? [];
+  const events: Appointment[] = response?.data ?? [];
 
   const { upcomingEvents, pastEvents } = useMemo(() => {
     const now = Date.now();
     const upcoming = events
-      .filter((event) => !PAST_STATUSES.includes(event.status) && toTimestamp(event.scheduledAt) >= now)
-      .sort((a, b) => toTimestamp(a.scheduledAt) - toTimestamp(b.scheduledAt));
+      .filter(
+        (event) =>
+          !PAST_STATUSES.includes(event.status) && toTimestamp(event.scheduled_at) >= now,
+      )
+      .sort((a, b) => toTimestamp(a.scheduled_at) - toTimestamp(b.scheduled_at));
     const past = events
-      .filter((event) => PAST_STATUSES.includes(event.status) || toTimestamp(event.scheduledAt) < now)
-      .sort((a, b) => toTimestamp(b.scheduledAt) - toTimestamp(a.scheduledAt));
+      .filter(
+        (event) =>
+          PAST_STATUSES.includes(event.status) || toTimestamp(event.scheduled_at) < now,
+      )
+      .sort((a, b) => toTimestamp(b.scheduled_at) - toTimestamp(a.scheduled_at));
     return { upcomingEvents: upcoming, pastEvents: past };
   }, [events]);
 
@@ -98,26 +144,36 @@ export default function AppointmentsScreen() {
     return items;
   }, [upcomingEvents, pastEvents]);
 
-  const handleConfirm = (appointment: ScheduleEvent) => {
+  const handleConfirm = (appointment: Appointment) => {
     setStatusMutation.mutate({ id: appointment.id, status: 'confirmed' });
     haptics.success();
     showToast('Appointment confirmed', 'success');
   };
 
-  const handleCancel = (appointment: ScheduleEvent) => {
+  const handleCancel = (appointment: Appointment) => {
     setStatusMutation.mutate({ id: appointment.id, status: 'cancelled' });
     haptics.warning();
     showToast('Appointment cancelled', 'warning');
   };
 
-  const renderAppointmentItem = ({ item: appointment, index }: { item: ScheduleEvent; index: number }) => {
-    const isPast = PAST_STATUSES.includes(appointment.status) || toTimestamp(appointment.scheduledAt) < Date.now();
+  const renderAppointmentItem = ({
+    item: appointment,
+    index,
+  }: {
+    item: Appointment;
+    index: number;
+  }) => {
+    const isPast =
+      PAST_STATUSES.includes(appointment.status) ||
+      toTimestamp(appointment.scheduled_at) < Date.now();
     const canSwipe = !isPast && appointment.status === 'scheduled';
+    const isUnsynced = unsyncedIds.has(appointment.id);
 
     const card = (
       <AppointmentCard
         appointment={appointment}
         isPast={isPast}
+        isUnsynced={isUnsynced}
         onDetails={() => {
           haptics.light();
           router.push(`/appointments/${appointment.id}`);
@@ -132,13 +188,25 @@ export default function AppointmentsScreen() {
         {canSwipe ? (
           <SwipeableRow
             rightActions={[
-              { label: 'Confirm', color: colors.success, textColor: 'text-white', onPress: () => handleConfirm(appointment) },
-              { label: 'Cancel', color: colors.error, textColor: 'text-white', onPress: () => handleCancel(appointment) },
+              {
+                label: 'Confirm',
+                color: colors.success,
+                textColor: 'text-white',
+                onPress: () => handleConfirm(appointment),
+              },
+              {
+                label: 'Cancel',
+                color: colors.error,
+                textColor: 'text-white',
+                onPress: () => handleCancel(appointment),
+              },
             ]}
           >
             {card}
           </SwipeableRow>
-        ) : card}
+        ) : (
+          card
+        )}
       </FadeIn>
     );
   };
@@ -147,7 +215,10 @@ export default function AppointmentsScreen() {
     if ('type' in item && item.type === 'header') {
       return (
         <View className="mb-3 mt-5 flex-row items-center justify-between">
-          <Text className="font-inter text-title-lg font-bold text-text" maxFontSizeMultiplier={1.2}>
+          <Text
+            className="font-inter text-title-lg font-bold text-text"
+            maxFontSizeMultiplier={1.2}
+          >
             {item.title}
           </Text>
         </View>
@@ -162,7 +233,7 @@ export default function AppointmentsScreen() {
       );
     }
 
-    return renderAppointmentItem({ item: item as ScheduleEvent, index });
+    return renderAppointmentItem({ item: item as Appointment, index });
   };
 
   return (
@@ -172,10 +243,16 @@ export default function AppointmentsScreen() {
       <View className="px-screen-padding pb-2 pt-6">
         <View className="flex-row items-start justify-between gap-4">
           <View className="flex-1">
-            <Text className="font-inter text-body-sm font-semibold text-text-muted" maxFontSizeMultiplier={1.2}>
+            <Text
+              className="font-inter text-body-sm font-semibold text-text-muted"
+              maxFontSizeMultiplier={1.2}
+            >
               Your care schedule
             </Text>
-            <Text className="mt-1 font-inter text-headline-lg font-bold text-text" maxFontSizeMultiplier={1.25}>
+            <Text
+              className="mt-1 font-inter text-headline-lg font-bold text-text"
+              maxFontSizeMultiplier={1.25}
+            >
               Appointments
             </Text>
           </View>
@@ -201,7 +278,7 @@ export default function AppointmentsScreen() {
           <ErrorState
             persona="patient"
             title="We couldn't load this right now."
-            body={error instanceof Error ? error.message : 'Failed to load appointments'}
+            body={getSafeMessage(error)}
           />
         </View>
       ) : null}
@@ -218,7 +295,13 @@ export default function AppointmentsScreen() {
           renderItem={renderItem}
           keyExtractor={(item) => ('type' in item ? item.id : item.id)}
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 116 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.primary} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => refetch()}
+              tintColor={colors.primary}
+            />
+          }
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -229,12 +312,14 @@ export default function AppointmentsScreen() {
 function AppointmentCard({
   appointment,
   isPast,
+  isUnsynced,
   onDetails,
   onConfirm,
   onCancel,
 }: {
-  appointment: ScheduleEvent;
+  appointment: Appointment;
   isPast: boolean;
+  isUnsynced: boolean;
   onDetails: () => void;
   onConfirm: () => void;
   onCancel: () => void;
@@ -243,54 +328,97 @@ function AppointmentCard({
     <Card
       className="mb-3 rounded-xl border-border bg-surface"
       accessibilityRole="button"
-      accessibilityLabel={`${appointment.reason ?? 'Appointment'} on ${formatDateTime(appointment.scheduledAt, 'EEEE, MMMM do')}`}
+      accessibilityLabel={`${appointment.reason ?? 'Appointment'} on ${formatDateTime(
+        appointment.scheduled_at,
+        'EEEE, MMMM do',
+      )}`}
     >
       <View className="flex-row items-start gap-3">
         <View className="h-12 w-12 items-center justify-center rounded-pill bg-surface-muted">
-          <Calendar color={isPast ? colors.iconMuted : colors.primary} size={22} weight={isPast ? 'regular' : 'bold'} />
+          <Calendar
+            color={isPast ? colors.iconMuted : colors.primary}
+            size={22}
+            weight={isPast ? 'regular' : 'bold'}
+          />
         </View>
 
         <View className="flex-1">
           <View className="flex-row items-start justify-between gap-2">
             <View className="flex-1">
-              <Text className="font-inter text-title-md font-semibold text-text" maxFontSizeMultiplier={1.2}>
+              <Text
+                className="font-inter text-title-md font-semibold text-text"
+                maxFontSizeMultiplier={1.2}
+              >
                 {appointment.reason ?? 'Appointment'}
               </Text>
-              <Text className="mt-0.5 font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.25}>
-                {appointment.providerId ?? 'Provider to be assigned'}
+              <Text
+                className="mt-0.5 font-inter text-body-sm text-text-muted"
+                maxFontSizeMultiplier={1.25}
+              >
+                {appointment.provider_id ?? 'Provider to be assigned'}
               </Text>
             </View>
-            <StatusBadge status={appointment.status} />
+            <View className="flex-row items-center gap-1.5">
+              {isUnsynced ? (
+                <View
+                  className="h-2.5 w-2.5 rounded-full bg-warning"
+                  accessibilityLabel="Pending sync"
+                />
+              ) : null}
+              <StatusBadge status={appointment.status} />
+            </View>
           </View>
 
           <View className="mt-3 flex-row items-center gap-4">
             <View className="flex-row items-center gap-1">
               <Calendar color={colors.iconMuted} size={14} />
-              <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
-                {formatDateTime(appointment.scheduledAt, 'EEE, MMM d')}
+              <Text
+                className="font-inter text-body-sm text-text-muted"
+                maxFontSizeMultiplier={1.2}
+              >
+                {formatDateTime(appointment.scheduled_at, 'EEE, MMM d')}
               </Text>
             </View>
             <View className="flex-row items-center gap-1">
               <Clock color={colors.iconMuted} size={14} />
-              <Text className="font-inter text-body-sm text-text-muted" maxFontSizeMultiplier={1.2}>
-                {formatDateTime(appointment.scheduledAt, 'h:mm a')}
+              <Text
+                className="font-inter text-body-sm text-text-muted"
+                maxFontSizeMultiplier={1.2}
+              >
+                {formatDateTime(appointment.scheduled_at, 'h:mm a')} IST
               </Text>
             </View>
           </View>
 
           {!isPast && appointment.status === 'scheduled' ? (
             <View className="mt-4 flex-row gap-2">
-              <TouchableOpacity className="h-10 flex-1 items-center justify-center rounded-pill bg-primary" onPress={onConfirm} activeOpacity={0.82}>
-                <Text className="font-inter text-label-sm font-semibold text-primary-foreground">Confirm</Text>
+              <TouchableOpacity
+                className="h-10 flex-1 items-center justify-center rounded-pill bg-primary"
+                onPress={onConfirm}
+                activeOpacity={0.82}
+              >
+                <Text className="font-inter text-label-sm font-semibold text-primary-foreground">
+                  Confirm
+                </Text>
               </TouchableOpacity>
-              <TouchableOpacity className="h-10 flex-1 items-center justify-center rounded-pill border border-border bg-surface" onPress={onCancel} activeOpacity={0.82}>
+              <TouchableOpacity
+                className="h-10 flex-1 items-center justify-center rounded-pill border border-border bg-surface"
+                onPress={onCancel}
+                activeOpacity={0.82}
+              >
                 <Text className="font-inter text-label-sm font-semibold text-text">Cancel</Text>
               </TouchableOpacity>
             </View>
           ) : null}
         </View>
 
-        <AppointmentMenu isPast={isPast} status={appointment.status} onDetails={onDetails} onConfirm={onConfirm} onCancel={onCancel} />
+        <AppointmentMenu
+          isPast={isPast}
+          status={appointment.status}
+          onDetails={onDetails}
+          onConfirm={onConfirm}
+          onCancel={onCancel}
+        />
       </View>
     </Card>
   );
@@ -304,7 +432,7 @@ function AppointmentMenu({
   onCancel,
 }: {
   isPast: boolean;
-  status: ScheduleEvent['status'];
+  status: Appointment['status'];
   onDetails: () => void;
   onConfirm: () => void;
   onCancel: () => void;
@@ -335,23 +463,42 @@ function AppointmentMenu({
   );
 }
 
-function StatusBadge({ status }: { status: ScheduleEvent['status'] }) {
+function StatusBadge({ status }: { status: Appointment['status'] }) {
   return (
     <View className={`rounded-pill px-2.5 py-1 ${statusClasses[status]}`}>
-      <Text className="font-inter text-micro font-semibold capitalize" maxFontSizeMultiplier={1.15}>
+      <Text
+        className="font-inter text-micro font-semibold capitalize"
+        maxFontSizeMultiplier={1.15}
+      >
         {status.replace('_', ' ')}
       </Text>
     </View>
   );
 }
 
-function SummaryPill({ label, value, active = false }: { label: string; value: string; active?: boolean }) {
+function SummaryPill({
+  label,
+  value,
+  active = false,
+}: {
+  label: string;
+  value: string;
+  active?: boolean;
+}) {
   return (
-    <View className={`flex-1 rounded-xl border p-4 ${active ? 'border-primary bg-primary' : 'border-border bg-surface'}`}>
-      <Text className={`font-inter text-headline-md font-bold ${active ? 'text-primary-foreground' : 'text-text'}`} maxFontSizeMultiplier={1.15}>
+    <View
+      className={`flex-1 rounded-xl border p-4 ${active ? 'border-primary bg-primary' : 'border-border bg-surface'}`}
+    >
+      <Text
+        className={`font-inter text-headline-md font-bold ${active ? 'text-primary-foreground' : 'text-text'}`}
+        maxFontSizeMultiplier={1.15}
+      >
         {value}
       </Text>
-      <Text className={`mt-1 font-inter text-body-sm ${active ? 'text-primary-foreground/70' : 'text-text-muted'}`} maxFontSizeMultiplier={1.2}>
+      <Text
+        className={`mt-1 font-inter text-body-sm ${active ? 'text-primary-foreground/70' : 'text-text-muted'}`}
+        maxFontSizeMultiplier={1.2}
+      >
         {label}
       </Text>
     </View>

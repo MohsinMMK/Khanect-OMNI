@@ -14,7 +14,10 @@ import (
 	"github.com/google/uuid"
 
 	"backend/auditlog"
+	"backend/rbac"
 	"backend/tenant"
+
+	bauth "backend/auth"
 )
 
 // Service provides appointment operations.
@@ -169,6 +172,15 @@ func (s *Service) GetAppointment(ctx context.Context, id string) (*Appointment, 
 		}
 		return nil, err
 	}
+
+	uc, ok := bauth.UserContextFrom(ctx)
+	if ok {
+		role := rbac.ParseRole(uc.Role)
+		if role == rbac.RolePatient && appt.PatientID != getUserID(ctx) {
+			return nil, &errs.Error{Code: errs.NotFound, Message: "appointment not found"}
+		}
+	}
+
 	return appt, nil
 }
 
@@ -312,6 +324,19 @@ func (s *Service) CancelAppointment(ctx context.Context, id string) error {
 		return err
 	}
 
+	uc, ok := bauth.UserContextFrom(ctx)
+	if ok {
+		role := rbac.ParseRole(uc.Role)
+		if role == rbac.RolePatient {
+			if time.Until(old.ScheduledAt) < 2*time.Hour {
+				return &errs.Error{
+					Code:    errs.FailedPrecondition,
+					Message: "Cancellation window closed. Appointments can only be cancelled more than 2 hours in advance.",
+				}
+			}
+		}
+	}
+
 	query := `
 		UPDATE appointments SET status=$1, updated_at=$2, updated_by=$3
 		WHERE id=$4 AND tenant_id=$5
@@ -433,6 +458,14 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	uc, ok := bauth.UserContextFrom(ctx)
+	if ok {
+		role := rbac.ParseRole(uc.Role)
+		if role == rbac.RolePatient && criteria.PatientID == "" {
+			return nil, &errs.Error{Code: errs.PermissionDenied, Message: "patient must filter by their own patient_id"}
+		}
 	}
 
 	if criteria == nil {
@@ -569,9 +602,9 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 
 // GetProviderAvailability returns available time slots for a provider on a date.
 //
-//encore:api method=GET path=/availability/providers/:id
-func (s *Service) GetProviderAvailability(ctx context.Context, id string) (*AvailabilityResponse, error) {
-	providerID, err := uuid.Parse(id)
+//encore:api method=GET path=/availability/providers
+func (s *Service) GetProviderAvailability(ctx context.Context, req *AvailabilityRequest) (*AvailabilityResponse, error) {
+	providerID, err := uuid.Parse(req.ID)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid provider ID"}
 	}
@@ -587,8 +620,15 @@ func (s *Service) GetProviderAvailability(ctx context.Context, id string) (*Avai
 	workEnd := 17
 	slotDuration := 30
 
-	// Parse date from query (simplified: use today if not provided)
+	// Parse date from query; default to today if not provided
 	date := time.Now().Truncate(24 * time.Hour)
+	if req.Date != "" {
+		parsedDate, err := time.Parse("2006-01-02", req.Date)
+		if err != nil {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid date format, expected YYYY-MM-DD"}
+		}
+		date = parsedDate
+	}
 
 	// Get booked appointments for this provider on this date
 	dayStart := time.Date(date.Year(), date.Month(), date.Day(), workStart, 0, 0, 0, time.UTC)
@@ -641,7 +681,7 @@ func (s *Service) GetProviderAvailability(ctx context.Context, id string) (*Avai
 	}
 
 	return &AvailabilityResponse{
-		ProviderID: id,
+		ProviderID: req.ID,
 		Date:       date.Format("2006-01-02"),
 		Slots:      slots,
 		WorkingHours: &struct {
@@ -665,7 +705,7 @@ func (s *Service) CheckMultiProviderAvailability(ctx context.Context, req *Multi
 
 	var results []AvailabilityResponse
 	for _, pid := range req.ProviderIDs {
-		avail, err := s.GetProviderAvailability(ctx, pid)
+		avail, err := s.GetProviderAvailability(ctx, &AvailabilityRequest{ID: pid, Date: req.Date})
 		if err != nil {
 			continue // Skip providers that error
 		}

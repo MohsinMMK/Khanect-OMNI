@@ -48,7 +48,7 @@ func (f *fakeAppointmentService) ListByPatient(context.Context, string, []string
 	return nil, nil
 }
 
-func (f *fakeAppointmentService) GetProviderAvailability(context.Context, string) (*appointments.AvailabilityResponse, error) {
+func (f *fakeAppointmentService) GetProviderAvailability(context.Context, *appointments.AvailabilityRequest) (*appointments.AvailabilityResponse, error) {
 	return &appointments.AvailabilityResponse{}, nil
 }
 

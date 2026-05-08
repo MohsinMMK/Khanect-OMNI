@@ -39,7 +39,7 @@ func (a *AgentAdapter) FindAvailableSlots(
 ) ([]VoiceSlotInfo, error) {
 	// Get provider availability for the date
 	// Use the first available provider in the department
-	availResp, err := a.svc.GetProviderAvailability(ctx, "") // Empty provider ID for department search
+	availResp, err := a.svc.GetProviderAvailability(ctx, &AvailabilityRequest{ID: ""}) // Empty provider ID for department search
 	if err != nil {
 		return nil, fmt.Errorf("unable to check availability: %w", err)
 	}
