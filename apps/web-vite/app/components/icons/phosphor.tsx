@@ -82,6 +82,7 @@ import {
   Network as NetworkIcon,
   Note as NoteIcon,
   Package as PackageIcon,
+  ActivityIcon,
   Palette as PaletteIcon,
   PaperPlaneRight as PaperPlaneRightIcon,
   Pencil as PencilIcon,
@@ -91,6 +92,7 @@ import {
   Pill as PillIcon,
   Plus as PlusIcon,
   Power as PowerIcon,
+  PulseIcon,
   Printer as PrinterIcon,
   QrCode as QrCodeIcon,
   Receipt as ReceiptIcon,
@@ -228,6 +230,8 @@ export const Moon = createIcon(MoonIcon);
 export const Network = createIcon(NetworkIcon);
 export const Note = createIcon(NoteIcon);
 export const Package = createIcon(PackageIcon);
+export const Activity = createIcon(ActivityIcon);
+export const Pulse = createIcon(PulseIcon);
 export const Palette = createIcon(PaletteIcon);
 export const PaperPlaneRight = createIcon(PaperPlaneRightIcon);
 export const Pencil = createIcon(PencilIcon);

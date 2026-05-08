@@ -7,6 +7,17 @@ import (
 	"github.com/google/uuid"
 )
 
+// WardType represents the classification of a hospital ward.
+type WardType string
+
+const (
+	WardTypeGeneral WardType = "general"
+	WardTypeICU     WardType = "icu"
+	WardTypeNICU    WardType = "nicu"
+	WardTypePICU    WardType = "picu"
+	WardTypeHDU     WardType = "hdu"
+)
+
 // BedStatus represents the current state of a bed.
 type BedStatus string
 
@@ -23,6 +34,7 @@ type Ward struct {
 	TenantID  uuid.UUID `json:"tenant_id"`
 	Name      string    `json:"name"`
 	Floor     *string   `json:"floor,omitempty"`
+	WardType  WardType  `json:"ward_type"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	CreatedBy uuid.UUID `json:"created_by"`
@@ -37,6 +49,7 @@ type Bed struct {
 	BedNumber string     `json:"bed_number"`
 	Status    BedStatus  `json:"status"`
 	PatientID *uuid.UUID `json:"patient_id,omitempty"`
+	BedType   *string    `json:"bed_type,omitempty"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 }

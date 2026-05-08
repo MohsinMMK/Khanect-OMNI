@@ -570,11 +570,11 @@ export function createWebRuntime(): DataLayerRuntime {
       async getAuditLogs(input = {}) {
         return getAuditLogsServerFn({ data: input });
       },
-      async getComplianceReports(tenantId: string) {
-        return getComplianceReportsServerFn({ data: { tenantId } });
+      async getComplianceReports(_tenantId: string) {
+        return getComplianceReportsServerFn();
       },
-      async getAnonymizationJobs(tenantId: string) {
-        return getAnonymizationJobsServerFn({ data: { tenantId } });
+      async getAnonymizationJobs(_tenantId: string) {
+        return getAnonymizationJobsServerFn();
       },
       async createConsent(input) {
         return createConsentServerFn({ data: input });
@@ -587,6 +587,17 @@ export function createWebRuntime(): DataLayerRuntime {
       },
       async createAnonymizationJob(input) {
         return createAnonymizationJobServerFn({ data: input });
+      },
+    },
+    shifts: {
+      async list() {
+        return { data: [] } as any;
+      },
+      async clockIn(id: string) {
+        return { id, status: "in_progress" } as any;
+      },
+      async clockOut(id: string) {
+        return { id, status: "completed" } as any;
       },
     },
     dashboardLayout: {

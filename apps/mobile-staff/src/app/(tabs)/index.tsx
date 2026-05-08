@@ -78,6 +78,17 @@ function RoundsContent() {
             <Text className="text-lg font-semibold text-gray-900 mb-4">Wards</Text>
           </StaffScreenShell>
         }
+        ListFooterComponent={
+          <View className="px-6 pt-4 pb-8">
+            <TouchableOpacity
+              onPress={() => router.push('/patient/00000000-0000-0000-0000-000000000000/icu-vitals')}
+              className="bg-white p-4 rounded-2xl border border-gray-200 flex-row items-center justify-between"
+            >
+              <Text className="text-gray-900 font-medium">ICU Vitals Monitor</Text>
+              <Text className="text-primary font-medium">→</Text>
+            </TouchableOpacity>
+          </View>
+        }
         ListEmptyComponent={
           <EmptyState persona="staff" title="No active items" body="No wards found" />
         }

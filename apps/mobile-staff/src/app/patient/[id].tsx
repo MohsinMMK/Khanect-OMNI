@@ -106,6 +106,12 @@ function PatientChartContent({ patientId, activeTab, onRefresh }: PatientChartCo
               >
                 <Text className="text-white font-medium">+ Record</Text>
               </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push(`/patient/${patientId}/icu-vitals`)}
+                className="bg-orange-600 px-4 py-2 rounded-lg ml-2"
+              >
+                <Text className="text-white font-medium">ICU</Text>
+              </TouchableOpacity>
             </View>
 
             {vitals.length === 0 ? (

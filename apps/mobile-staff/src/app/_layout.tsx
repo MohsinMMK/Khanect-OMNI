@@ -199,6 +199,7 @@ export default function RootLayout() {
             {/* Detail screens — default stack push (slide from right) */}
             <Stack.Screen name="patient/[id]" />
             <Stack.Screen name="patient/[id]_vitals" />
+            <Stack.Screen name="patient/[id]_icu-vitals" />
             <Stack.Screen name="patient/[id]_note" />
 
             {/* Claims / Billing screens */}

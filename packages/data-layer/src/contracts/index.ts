@@ -1,5 +1,6 @@
 export * from './appointments.js'
 export * from './dashboard-layout.js'
 export * from './documents.js'
+export * from './icu.js'
 export * from './inpatient.js'
 export * from './shift.js'

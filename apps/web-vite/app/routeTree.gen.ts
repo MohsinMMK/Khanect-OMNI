@@ -15,6 +15,7 @@ import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as IcuThresholdsRouteImport } from './routes/icu/thresholds'
 import { Route as ApiReadyRouteImport } from './routes/api.ready'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiConfigRouteImport } from './routes/api.config'
@@ -85,6 +86,12 @@ const AuthenticatedAdminReferralsLazyRouteImport = createFileRoute(
 const AuthenticatedAdminAiInsightsLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/ai-insights',
 )()
+const AuthenticatedProviderIcuNurseStationLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/icu/nurse-station',
+)()
+const AuthenticatedProviderIcuAlarmsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/icu/alarms',
+)()
 const AuthenticatedAdminEngagementTimelineLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/engagement/timeline',
 )()
@@ -109,6 +116,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const IcuThresholdsRoute = IcuThresholdsRouteImport.update({
+  id: '/icu/thresholds',
+  path: '/icu/thresholds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReadyRoute = ApiReadyRouteImport.update({
   id: '/api/ready',
   path: '/api/ready',
@@ -426,6 +438,26 @@ const AuthConsentIdRoute = AuthConsentIdRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_auth.consent.$id.lazy').then((d) => d.Route),
 )
+const AuthenticatedProviderIcuNurseStationLazyRoute =
+  AuthenticatedProviderIcuNurseStationLazyRouteImport.update({
+    id: '/icu/nurse-station',
+    path: '/icu/nurse-station',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.icu.nurse-station.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderIcuAlarmsLazyRoute =
+  AuthenticatedProviderIcuAlarmsLazyRouteImport.update({
+    id: '/icu/alarms',
+    path: '/icu/alarms',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.icu.alarms.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedAdminEngagementTimelineLazyRoute =
   AuthenticatedAdminEngagementTimelineLazyRouteImport.update({
     id: '/engagement/timeline',
@@ -644,6 +676,7 @@ export interface FileRoutesByFullPath {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
+  '/icu/thresholds': typeof IcuThresholdsRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
@@ -692,6 +725,8 @@ export interface FileRoutesByFullPath {
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
   '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
+  '/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
+  '/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
   '/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRoutesByTo {
@@ -704,6 +739,7 @@ export interface FileRoutesByTo {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
+  '/icu/thresholds': typeof IcuThresholdsRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
@@ -752,6 +788,8 @@ export interface FileRoutesByTo {
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
   '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
+  '/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
+  '/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
   '/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRoutesById {
@@ -773,6 +811,7 @@ export interface FileRoutesById {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
+  '/icu/thresholds': typeof IcuThresholdsRoute
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/_authenticated/_admin/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
@@ -822,6 +861,8 @@ export interface FileRoutesById {
   '/_platform/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
   '/_authenticated/_admin/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/_authenticated/_admin/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
+  '/_authenticated/_provider/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
+  '/_authenticated/_provider/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
   '/_authenticated/_provider/provider_/patients_/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRouteTypes {
@@ -837,6 +878,7 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
+    | '/icu/thresholds'
     | '/consent/$id'
     | '/ai-assistant'
     | '/alert-rules'
@@ -885,6 +927,8 @@ export interface FileRouteTypes {
     | '/platform/hospitals/$id'
     | '/engagement/education'
     | '/engagement/timeline'
+    | '/icu/alarms'
+    | '/icu/nurse-station'
     | '/provider/patients/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -897,6 +941,7 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
+    | '/icu/thresholds'
     | '/consent/$id'
     | '/ai-assistant'
     | '/alert-rules'
@@ -945,6 +990,8 @@ export interface FileRouteTypes {
     | '/platform/hospitals/$id'
     | '/engagement/education'
     | '/engagement/timeline'
+    | '/icu/alarms'
+    | '/icu/nurse-station'
     | '/provider/patients/$id'
   id:
     | '__root__'
@@ -965,6 +1012,7 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
+    | '/icu/thresholds'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
     | '/_authenticated/_admin/alert-rules'
@@ -1014,6 +1062,8 @@ export interface FileRouteTypes {
     | '/_platform/platform/hospitals/$id'
     | '/_authenticated/_admin/engagement/education'
     | '/_authenticated/_admin/engagement/timeline'
+    | '/_authenticated/_provider/icu/alarms'
+    | '/_authenticated/_provider/icu/nurse-station'
     | '/_authenticated/_provider/provider_/patients_/$id'
   fileRoutesById: FileRoutesById
 }
@@ -1025,6 +1075,7 @@ export interface RootRouteChildren {
   ApiConfigRoute: typeof ApiConfigRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiReadyRoute: typeof ApiReadyRoute
+  IcuThresholdsRoute: typeof IcuThresholdsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1055,6 +1106,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/icu/thresholds': {
+      id: '/icu/thresholds'
+      path: '/icu/thresholds'
+      fullPath: '/icu/thresholds'
+      preLoaderRoute: typeof IcuThresholdsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ready': {
@@ -1350,6 +1408,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/consent/$id'
       preLoaderRoute: typeof AuthConsentIdRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/_authenticated/_provider/icu/nurse-station': {
+      id: '/_authenticated/_provider/icu/nurse-station'
+      path: '/icu/nurse-station'
+      fullPath: '/icu/nurse-station'
+      preLoaderRoute: typeof AuthenticatedProviderIcuNurseStationLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/icu/alarms': {
+      id: '/_authenticated/_provider/icu/alarms'
+      path: '/icu/alarms'
+      fullPath: '/icu/alarms'
+      preLoaderRoute: typeof AuthenticatedProviderIcuAlarmsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
     }
     '/_authenticated/_admin/engagement/timeline': {
       id: '/_authenticated/_admin/engagement/timeline'
@@ -1700,6 +1772,8 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderProviderPatientsRoute: typeof AuthenticatedProviderProviderPatientsRoute
   AuthenticatedProviderProviderScheduleRoute: typeof AuthenticatedProviderProviderScheduleRoute
   AuthenticatedProviderProviderSettingsRoute: typeof AuthenticatedProviderProviderSettingsRoute
+  AuthenticatedProviderIcuAlarmsLazyRoute: typeof AuthenticatedProviderIcuAlarmsLazyRoute
+  AuthenticatedProviderIcuNurseStationLazyRoute: typeof AuthenticatedProviderIcuNurseStationLazyRoute
   AuthenticatedProviderProviderPatientsIdRoute: typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 
@@ -1711,6 +1785,10 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderProviderScheduleRoute,
   AuthenticatedProviderProviderSettingsRoute:
     AuthenticatedProviderProviderSettingsRoute,
+  AuthenticatedProviderIcuAlarmsLazyRoute:
+    AuthenticatedProviderIcuAlarmsLazyRoute,
+  AuthenticatedProviderIcuNurseStationLazyRoute:
+    AuthenticatedProviderIcuNurseStationLazyRoute,
   AuthenticatedProviderProviderPatientsIdRoute:
     AuthenticatedProviderProviderPatientsIdRoute,
 }
@@ -1802,17 +1880,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConfigRoute: ApiConfigRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiReadyRoute: ApiReadyRoute,
+  IcuThresholdsRoute: IcuThresholdsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

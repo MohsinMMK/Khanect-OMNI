@@ -474,6 +474,50 @@ export const mobileMarkMedicationAdministeredResponseSchema = z.object({
   data: mobileMedicationSchema,
 })
 
+// ICU schemas
+export const icuVitalInputSchema = z.object({
+  patient_id: z.string().uuid(),
+  admission_id: z.string().uuid().optional(),
+  bed_id: z.string().uuid().optional(),
+  source: z.enum(['manual', 'device', 'integration']).optional(),
+  temperature_c: z.number().optional(),
+  pulse_bpm: z.number().int().optional(),
+  systolic_bp: z.number().int().optional(),
+  diastolic_bp: z.number().int().optional(),
+  oxygen_saturation_pct: z.number().optional(),
+  respiratory_rate_bpm: z.number().int().optional(),
+  cvp: z.number().optional(),
+  etco2: z.number().optional(),
+  fio2: z.number().optional(),
+  peep: z.number().optional(),
+  gcs_total: z.number().int().min(3).max(15).optional(),
+  gcs_eye: z.number().int().min(1).max(4).optional(),
+  gcs_verbal: z.number().int().min(1).max(5).optional(),
+  gcs_motor: z.number().int().min(1).max(6).optional(),
+  notes: z.string().max(1000).optional(),
+})
+
+export const alarmThresholdSchema = z.object({
+  id: z.string(),
+  vital_type: z.string(),
+  min_value: z.number().nullable().optional(),
+  max_value: z.number().nullable().optional(),
+  severity: z.enum(['warning', 'critical']),
+  enabled: z.boolean(),
+})
+
+export const icuAlarmSchema = z.object({
+  id: z.string(),
+  patient_id: z.string(),
+  vital_type: z.string(),
+  vital_value: z.number(),
+  threshold_value: z.number().nullable().optional(),
+  threshold_type: z.enum(['min', 'max']),
+  severity: z.enum(['warning', 'critical']),
+  status: z.enum(['active', 'acknowledged', 'resolved']),
+  created_at: z.string(),
+})
+
 // Compliance schemas
 export const consentStatusSchema = z.object({
   patient_id: z.string().uuid(),
@@ -561,3 +605,7 @@ export type MobileMedication = z.infer<typeof mobileMedicationSchema>
 export type MobileListMedicationsResponse = z.infer<typeof mobileListMedicationsResponseSchema>
 export type MobileMarkMedicationAdministeredInput = z.infer<typeof mobileMarkMedicationAdministeredInputSchema>
 export type MobileMarkMedicationAdministeredResponse = z.infer<typeof mobileMarkMedicationAdministeredResponseSchema>
+
+export type IcuVitalInput = z.infer<typeof icuVitalInputSchema>
+export type AlarmThreshold = z.infer<typeof alarmThresholdSchema>
+export type IcuAlarm = z.infer<typeof icuAlarmSchema>

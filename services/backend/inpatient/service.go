@@ -98,11 +98,21 @@ var dbInpatient = sqldb.NewDatabase("inpatient", sqldb.DatabaseConfig{
 	Migrations: "./migrations",
 })
 
+var serviceInstance *Service
+
 func initService() (*Service, error) {
-	return &Service{
+	svc := &Service{
 		db:     sqldbExecutor{db: dbInpatient},
 		logger: auditlog.NewLogger(dbInpatient),
-	}, nil
+	}
+	serviceInstance = svc
+	return svc, nil
+}
+
+// GetService returns the initialized inpatient service instance.
+// Primarily useful for cross-package alarm evaluation from mobile.
+func GetService() *Service {
+	return serviceInstance
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
@@ -208,6 +218,8 @@ func (r *fakeRows) Scan(dest ...any) error {
 				*ptr = val.(*int)
 			case *sql.Null[string]:
 				*ptr = val.(sql.Null[string])
+			case *sql.Null[float64]:
+				*ptr = val.(sql.Null[float64])
 			case *sql.Null[time.Time]:
 				*ptr = val.(sql.Null[time.Time])
 			}
