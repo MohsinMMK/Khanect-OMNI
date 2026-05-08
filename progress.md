@@ -4,14 +4,13 @@
 In Progress
 
 ## Tasks
-- [x] Wave 2A — Auth Verifier Tests
+- ✅ Phase 09 DISCUSS — RLS Audit & Fix (External Research)
+  - Researched PostgreSQL RLS best practices for multi-tenant healthcare systems
+  - Wrote findings to `.planning/phases/v0.8/09-rls-audit-fix/external.md`
 
 ## Files Changed
-- `services/backend/auth/verifier_test.go` (new, ~380 lines)
+- `.planning/phases/v0.8/09-rls-audit-fix/external.md`
 
 ## Notes
-- verifier_test.go compiles successfully with `go test -c ./auth/...`
-- Runtime test execution requires `encore test` (Docker-dependent), not available in this environment
-- Table-driven tests cover all 13 specified categories
-- Reuses generateTestRSAKey from middleware_test.go
-- cleanupSeenTokens goroutine leak documented in test helper comment
+- 18 key findings compiled covering GUC-per-request pattern, `FORCE ROW LEVEL SECURITY`, indexing strategy (`tenant_id` leading), bypass vectors, HIPAA compliance alignment, and performance pitfalls.
+- Suggested next steps: audit all tenant tables for RLS enablement + force, verify `USING`/`WITH CHECK`, check role separation, test backup pipeline, review `SECURITY DEFINER` functions.

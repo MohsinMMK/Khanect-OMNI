@@ -1,0 +1,3 @@
+DROP POLICY IF EXISTS tenant_isolation_referrals ON referrals;
+ALTER TABLE IF EXISTS referrals DISABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS referrals DROP COLUMN IF EXISTS tenant_id;
