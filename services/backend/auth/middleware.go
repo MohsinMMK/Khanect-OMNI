@@ -139,6 +139,18 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 			}
 		}
 
+		// Extract patient_id from user_metadata or app_metadata
+		if claims.UserMetadata != nil {
+			if pid, ok := claims.UserMetadata["patient_id"].(string); ok {
+				userCtx.PatientID = pid
+			}
+		}
+		if userCtx.PatientID == "" && claims.AppMetadata != nil {
+			if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
+				userCtx.PatientID = pid
+			}
+		}
+
 		// Inject user context into request context
 		newCtx := WithUserContext(ctx, userCtx)
 		newReq := req.WithContext(newCtx)
@@ -186,6 +198,18 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 	if userCtx.TenantID == "" && claims.AppMetadata != nil {
 		if tenantID, ok := claims.AppMetadata["tenant_id"].(string); ok {
 			userCtx.TenantID = tenantID
+		}
+	}
+
+	// Extract patient_id from user_metadata or app_metadata
+	if claims.UserMetadata != nil {
+		if pid, ok := claims.UserMetadata["patient_id"].(string); ok {
+			userCtx.PatientID = pid
+		}
+	}
+	if userCtx.PatientID == "" && claims.AppMetadata != nil {
+		if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
+			userCtx.PatientID = pid
 		}
 	}
 

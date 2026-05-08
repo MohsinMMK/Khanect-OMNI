@@ -29,6 +29,7 @@ export interface StoredTokens {
   expiresAt: number; // Unix timestamp in seconds
   issuedAt: number;  // Unix timestamp in seconds
   tenantId: string;
+  patientId?: string;
 }
 
 // Token storage error
@@ -80,6 +81,7 @@ async function migrateLegacyTokens(): Promise<StoredTokens | null> {
       expiresAt: isNaN(expiresAt) ? 0 : expiresAt,
       issuedAt: isNaN(issuedAt) ? 0 : issuedAt,
       tenantId,
+      patientId: '',
     };
 
     // Write atomic bundle

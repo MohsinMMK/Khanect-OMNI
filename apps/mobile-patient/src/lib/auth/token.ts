@@ -77,6 +77,21 @@ export function decodeJwtTenantId(token: string): string | null {
 }
 
 /**
+ * Decode JWT payload and extract patient_id.
+ * Searches user_metadata, then app_metadata, then top-level claim.
+ */
+export function decodeJwtPatientId(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(base64UrlDecode(parts[1]));
+    return payload?.user_metadata?.patient_id || payload?.app_metadata?.patient_id || payload?.patient_id || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Store tokens with gateway alignment
  * Stores both tokens and tenant context in a single atomic blob
  */
@@ -228,8 +243,9 @@ export async function initializeFromSession(): Promise<void> {
     const expiresIn = (session as { expires_in?: number }).expires_in ?? 3600;
     const issuedAt = Math.floor(Date.now() / 1000);
 
-    // Extract tenant ID from user metadata if available
+    // Extract tenant ID and patient ID from user metadata if available
     const tenantId = (session.user?.user_metadata?.tenant_id as string) || '';
+    const patientId = (session.user?.user_metadata?.patient_id as string) || '';
 
     await storeTokens({
       accessToken: session.access_token,
@@ -237,6 +253,7 @@ export async function initializeFromSession(): Promise<void> {
       expiresAt: issuedAt + expiresIn,
       issuedAt,
       tenantId,
+      patientId,
     });
   }
 }

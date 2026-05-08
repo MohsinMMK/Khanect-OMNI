@@ -10,9 +10,11 @@ interface AuthState {
   isAuthenticated: boolean;
   biometricEnabled: boolean;
   biometricConsentGiven: boolean;
+  patientId: string | null;
   setUser: (user: User | null) => void;
   setBiometricEnabled: (enabled: boolean) => void;
   setBiometricConsentGiven: (given: boolean) => void;
+  setPatientId: (patientId: string | null) => void;
   signOut: () => Promise<void>;
   initializeAuth: () => Promise<void>;
 }
@@ -24,9 +26,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   isAuthenticated: false,
   biometricEnabled: false,
   biometricConsentGiven: false,
+  patientId: null,
   setUser: (user) => set({ user, isAuthenticated: !!user }),
   setBiometricEnabled: (enabled) => set({ biometricEnabled: enabled }),
   setBiometricConsentGiven: (given) => set({ biometricConsentGiven: given }),
+  setPatientId: (patientId) => set({ patientId }),
   signOut: async () => {
     const currentSession = useAuthStore.getState().session;
     const accessToken = currentSession?.access_token;
@@ -45,13 +49,16 @@ export const useAuthStore = create<AuthState>((set) => ({
       isAuthenticated: false,
       biometricEnabled: false,
       biometricConsentGiven: false,
+      patientId: null,
     });
   },
   initializeAuth: async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    set({ session, user: session?.user ?? null, isAuthenticated: !!session, isLoading: false });
+    const patientId = (session?.user?.user_metadata?.patient_id as string) || null;
+    set({ session, user: session?.user ?? null, isAuthenticated: !!session, isLoading: false, patientId });
     supabase.auth.onAuthStateChange((_event: string, session: Session | null) => {
-      set({ session, user: session?.user ?? null, isAuthenticated: !!session });
+      const pid = (session?.user?.user_metadata?.patient_id as string) || null;
+      set({ session, user: session?.user ?? null, isAuthenticated: !!session, patientId: pid });
     });
   },
 }));
