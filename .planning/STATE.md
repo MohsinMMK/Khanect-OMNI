@@ -427,7 +427,7 @@ docs(state): v0.X phase YY complete - [name]
 
 | Milestone | Phases Total | Complete | In Progress | Pending |
 |-----------|-------------|----------|-------------|---------|
-| v0.8 | 12 | 3 | 0 | 9 |
+| v0.8 | 12 | 4 | 0 | 8 |
 | v0.9 | 12 | 0 | 0 | 12 |
 | v0.10 | 12 | 0 | 0 | 12 |
 | v0.11 | 12 | 0 | 0 | 12 |
@@ -435,7 +435,7 @@ docs(state): v0.X phase YY complete - [name]
 | v0.13 | 12 | 0 | 0 | 12 |
 | v0.14 | 12 | 0 | 0 | 12 |
 | v0.15 | 12 | 0 | 0 | 12 |
-| **Total** | **96** | **3** | **0** | **93** |
+| **Total** | **96** | **4** | **0** | **92** |
 
 ### v0.8 Phase Detail
 
@@ -444,7 +444,7 @@ docs(state): v0.X phase YY complete - [name]
 | 01 | Mobile Patient Auth | ✅ complete | `02e98dee`, `017356ad`, `60533b70`, `8d3aeae5`, `d564a960` |
 | 02 | Mobile Patient Appointments | ✅ complete | `7785de84`, `f7f0412e`, `b0db75ce` |
 | 03 | Mobile Patient Records | ✅ complete | `f8e52d30`, `19bfb5e4`, `ec1d8eaa`, `6040aaad`, `72e8e73e`, `d19e6538`, `db7aade2`, `ac747af6`, `947e68f5` |
-| 04 | Mobile Staff Auth | ⏳ pending | - |
+| 04 | Mobile Staff Auth | ✅ complete | `3d9fae12`, `fcd69637`, `cfd1402c`, `fc529de0`, `d7cd2f37`, `59bad535` |
 | 05 | Mobile Staff Tasks | ⏳ pending | - |
 | 06 | Mobile Staff Shifts | ⏳ pending | - |
 | 07 | API Contract Hardening | ⏳ pending | - |
@@ -458,7 +458,7 @@ docs(state): v0.X phase YY complete - [name]
 
 ## 11. Next Immediate Action
 
-**Phase 04: Mobile Staff Auth**
+**Phase 05: Mobile Staff Tasks**
 
 **Step:** DISCUSS — Run parallel context build
 **Command pattern:**
@@ -466,16 +466,16 @@ docs(state): v0.X phase YY complete - [name]
 subagent({
   chain: [{
     parallel: [
-      { agent: "researcher", task: "Research healthcare staff mobile auth patterns, role-based access, shift handoff security", output: "phase/04-mobile-staff-auth/external.md" },
-      { agent: "context-builder", task: "Build local context for mobile-staff auth. Read apps/mobile-staff/src/, services/backend/auth/, services/backend/rbac/", output: "phase/04-mobile-staff-auth/local.md" },
-      { agent: "context-builder", task: "Identify risks: shared device login, shift overlap, role escalation, offline auth", output: "phase/04-mobile-staff-auth/risks.md" }
+      { agent: "researcher", task: "Research healthcare staff task management patterns, Kanban mobile UX, offline task queues", output: "phase/05-mobile-staff-tasks/external.md" },
+      { agent: "context-builder", task: "Build local context for mobile-staff tasks. Read apps/mobile-staff/src/app/(tabs)/tasks.tsx, services/backend/mobile/api.go (task endpoints), apps/mobile-staff/src/db/", output: "phase/05-mobile-staff-tasks/local.md" },
+      { agent: "context-builder", task: "Identify risks: task assignment race conditions, offline task completion sync, audit trail for task updates", output: "phase/05-mobile-staff-tasks/risks.md" }
     ]
   }],
   context: "fresh"
 })
 ```
 
-**Expected output:** `phase/04-mobile-staff-auth/CONTEXT.md`
+**Expected output:** `phase/05-mobile-staff-tasks/CONTEXT.md`
 
 **After completion:** Proceed to PLAN (3.2)
 
