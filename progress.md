@@ -25,3 +25,10 @@ Phase 05 Wave 2.3-2.4 COMPLETE
 - Mobile staff tests: 16/16 files passing, 93 tests total
 - Used @testing-library/react (not react-native) due to vitest react-native-web alias
 - Mocked @khanect/shared EmptyState in KanbanBoard test to avoid dist/ import issues
+
+## Phase 05 Wave 2.1-2.2 Complete
+
+- TaskCard with Reanimated 4 swipe gestures (PanResponder)
+- TaskDetailSheet modal with status actions
+- 14 new tests, all passing
+- Typecheck + lint clean
