@@ -70,3 +70,21 @@ export function resolveTaskPriorityConflict(
     reason: 'local_override',
   };
 }
+
+export interface AssignmentDriftResult {
+  action: 'proceed' | 'abort_and_refetch';
+  reason?: string;
+}
+
+export function resolveAssignmentDrift(
+  localAssignedTo: string,
+  remoteAssignedTo: string,
+): AssignmentDriftResult {
+  if (localAssignedTo === remoteAssignedTo) {
+    return { action: 'proceed' };
+  }
+  return {
+    action: 'abort_and_refetch',
+    reason: `Assignment drift detected: local=${localAssignedTo}, remote=${remoteAssignedTo}`,
+  };
+}

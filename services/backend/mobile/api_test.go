@@ -403,6 +403,156 @@ func TestListMedications_Success(t *testing.T) {
 	}
 }
 
+func TestUpdateTask_SetsClaimedBy(t *testing.T) {
+	tenantUUID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440000")
+	userID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440001")
+	taskID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
+	now := time.Now()
+
+	fakeDB := &fakeQueryExecutor{
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
+			*(dest[0].(*uuid.UUID)) = taskID
+			*(dest[1].(*uuid.UUID)) = tenantUUID
+			*(dest[2].(*uuid.UUID)) = userID
+			*(dest[3].(*uuid.UUID)) = userID
+			*(dest[4].(*string)) = "Check vitals"
+			*(dest[5].(**string)) = &[]string{"Q4h vitals"}[0]
+			*(dest[6].(*string)) = "medium"
+			*(dest[7].(*string)) = "pending"
+			*(dest[8].(**time.Time)) = nil
+			*(dest[9].(**time.Time)) = nil
+			*(dest[10].(**uuid.UUID)) = nil
+			*(dest[11].(**uuid.UUID)) = nil
+			*(dest[12].(**time.Time)) = nil
+			*(dest[13].(*int)) = 1
+			*(dest[14].(*time.Time)) = now
+			*(dest[15].(*time.Time)) = now
+			return nil
+		}},
+	}
+	svc := newTestService(fakeDB)
+	ctx := testContext(tenantUUID.String(), userID.String(), "provider")
+
+	status := TaskStatusInProgress
+	req := &UpdateTaskRequest{Status: &status}
+	resp, err := svc.UpdateTask(ctx, taskID.String(), req)
+	if err != nil {
+		t.Fatalf("UpdateTask() error = %v", err)
+	}
+	if resp == nil || resp.Data == nil {
+		t.Fatal("expected task response")
+	}
+	if resp.Data.Status != TaskStatusInProgress {
+		t.Errorf("Status = %v, want %v", resp.Data.Status, TaskStatusInProgress)
+	}
+	if resp.Data.ClaimedBy == nil || *resp.Data.ClaimedBy != userID {
+		t.Errorf("ClaimedBy = %v, want %v", resp.Data.ClaimedBy, userID)
+	}
+	if resp.Data.LockVersion != 2 {
+		t.Errorf("LockVersion = %d, want 2", resp.Data.LockVersion)
+	}
+	if fakeDB.execQuery == "" {
+		t.Error("expected update query to be executed")
+	}
+}
+
+func TestCompleteTask_SetsCompletedBy(t *testing.T) {
+	tenantUUID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440000")
+	userID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440001")
+	taskID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
+	now := time.Now()
+
+	fakeDB := &fakeQueryExecutor{
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
+			*(dest[0].(*uuid.UUID)) = taskID
+			*(dest[1].(*uuid.UUID)) = tenantUUID
+			*(dest[2].(*uuid.UUID)) = userID
+			*(dest[3].(*uuid.UUID)) = userID
+			*(dest[4].(*string)) = "Administer medication"
+			*(dest[5].(**string)) = &[]string{"Paracetamol 500mg"}[0]
+			*(dest[6].(*string)) = "high"
+			*(dest[7].(*string)) = "in_progress"
+			*(dest[8].(**time.Time)) = nil
+			*(dest[9].(**time.Time)) = nil
+			*(dest[10].(**uuid.UUID)) = nil
+			*(dest[11].(**uuid.UUID)) = nil
+			*(dest[12].(**time.Time)) = nil
+			*(dest[13].(*int)) = 3
+			*(dest[14].(*time.Time)) = now
+			*(dest[15].(*time.Time)) = now
+			return nil
+		}},
+	}
+	svc := newTestService(fakeDB)
+	ctx := testContext(tenantUUID.String(), userID.String(), "provider")
+
+	req := &CompleteTaskRequest{}
+	resp, err := svc.CompleteTask(ctx, taskID.String(), req)
+	if err != nil {
+		t.Fatalf("CompleteTask() error = %v", err)
+	}
+	if resp == nil || resp.Data == nil {
+		t.Fatal("expected task response")
+	}
+	if resp.Data.Status != TaskStatusCompleted {
+		t.Errorf("Status = %v, want %v", resp.Data.Status, TaskStatusCompleted)
+	}
+	if resp.Data.CompletedBy == nil || *resp.Data.CompletedBy != userID {
+		t.Errorf("CompletedBy = %v, want %v", resp.Data.CompletedBy, userID)
+	}
+	if resp.Data.LockVersion != 4 {
+		t.Errorf("LockVersion = %d, want 4", resp.Data.LockVersion)
+	}
+	if fakeDB.execQuery == "" {
+		t.Error("expected update query to be executed")
+	}
+}
+
+func TestUpdateTask_RaceCondition_409(t *testing.T) {
+	tenantUUID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440000")
+	userID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440001")
+	taskID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
+	now := time.Now()
+
+	callCount := 0
+	fakeDB := &fakeQueryExecutor{
+		queryRowResult: fakeRow{scanFn: func(dest ...any) error {
+			callCount++
+			*(dest[0].(*uuid.UUID)) = taskID
+			*(dest[1].(*uuid.UUID)) = tenantUUID
+			*(dest[2].(*uuid.UUID)) = userID
+			*(dest[3].(*uuid.UUID)) = userID
+			*(dest[4].(*string)) = "Check vitals"
+			*(dest[5].(**string)) = &[]string{"Q4h vitals"}[0]
+			*(dest[6].(*string)) = "medium"
+			*(dest[7].(*string)) = "pending"
+			*(dest[8].(**time.Time)) = nil
+			*(dest[9].(**time.Time)) = nil
+			*(dest[10].(**uuid.UUID)) = nil
+			*(dest[11].(**uuid.UUID)) = nil
+			*(dest[12].(**time.Time)) = nil
+			*(dest[13].(*int)) = 1
+			*(dest[14].(*time.Time)) = now
+			*(dest[15].(*time.Time)) = now
+			return nil
+		}},
+		execResult: fakeExecResult{rowsAffected: 0},
+	}
+	svc := newTestService(fakeDB)
+	ctx := testContext(tenantUUID.String(), userID.String(), "provider")
+
+	status := TaskStatusInProgress
+	req := &UpdateTaskRequest{Status: &status}
+	_, err := svc.UpdateTask(ctx, taskID.String(), req)
+	if err == nil {
+		t.Fatal("expected error for stale lock_version")
+	}
+	e, ok := err.(*errs.Error)
+	if !ok || e.Code != errs.Conflict {
+		t.Fatalf("expected Conflict, got %v", err)
+	}
+}
+
 func TestAdministerMedication_Success(t *testing.T) {
 	medID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440003")
 	patientID := uuid.MustParse("550e8400-e29b-41d4-a716-446655440002")

@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export const staffDbSchema = appSchema({
-  version: 2,
+  version: 3,
   tables: [
     tableSchema({
       name: 'tasks',
@@ -15,6 +15,10 @@ export const staffDbSchema = appSchema({
         { name: 'status', type: 'string', isIndexed: true },
         { name: 'due_at', type: 'string', isOptional: true },
         { name: 'completed_at', type: 'string', isOptional: true },
+        { name: 'completed_by', type: 'string', isOptional: true },
+        { name: 'claimed_by', type: 'string', isOptional: true },
+        { name: 'claimed_at', type: 'string', isOptional: true },
+        { name: 'lock_version', type: 'number', isOptional: true },
         { name: 'created_at_iso', type: 'string' },
         { name: 'updated_at_iso', type: 'string' },
       ],

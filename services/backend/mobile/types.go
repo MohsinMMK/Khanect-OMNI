@@ -38,14 +38,19 @@ type Task struct {
 	Status      TaskStatus   `json:"status"`
 	DueAt       *time.Time   `json:"due_at,omitempty"`
 	CompletedAt *time.Time   `json:"completed_at,omitempty"`
+	CompletedBy *uuid.UUID   `json:"completed_by,omitempty"`
+	ClaimedBy   *uuid.UUID   `json:"claimed_by,omitempty"`
+	ClaimedAt   *time.Time   `json:"claimed_at,omitempty"`
+	LockVersion int          `json:"lock_version"`
 	CreatedAt   time.Time    `json:"created_at"`
 	UpdatedAt   time.Time    `json:"updated_at"`
 }
 
 // UpdateTaskRequest is the request to update a task.
 type UpdateTaskRequest struct {
-	Status   *TaskStatus   `json:"status,omitempty"`
-	Priority *TaskPriority `json:"priority,omitempty"`
+	Status      *TaskStatus   `json:"status,omitempty"`
+	Priority    *TaskPriority `json:"priority,omitempty"`
+	LockVersion *int          `json:"lock_version,omitempty"`
 }
 
 // CompleteTaskRequest is the request to complete a task.

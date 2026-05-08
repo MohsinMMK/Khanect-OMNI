@@ -7,6 +7,7 @@ import (
 
 	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
+	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
 	bauth "backend/auth"
@@ -60,31 +61,53 @@ func (s *Service) UpdateTask(ctx context.Context, id string, req *UpdateTaskRequ
 	}
 
 	now := time.Now()
+	var completedBy *uuid.UUID
+	var claimedBy *uuid.UUID
+	var claimedAt *time.Time
 
+	if req.Status != nil {
+		if *req.Status == TaskStatusCompleted {
+			completedBy = &userID
+		}
+		if task.Status == TaskStatusPending && *req.Status == TaskStatusInProgress {
+			claimedBy = &userID
+			claimedAt = &now
+		}
+	}
+
+	var result sqldb.ExecResult
 	switch {
 	case req.Status != nil && req.Priority != nil:
-		_, err = s.db.Exec(ctx,
-			`UPDATE tasks SET status=$1, priority=$2, updated_at=$3 WHERE id=$4 AND tenant_id=$5`,
-			string(*req.Status), string(*req.Priority), now, taskID, tenantID)
+		completedAt := task.CompletedAt
+		if *req.Status == TaskStatusCompleted {
+			completedAt = &now
+		}
+		result, err = s.db.Exec(ctx,
+			`UPDATE tasks SET status=$1, priority=$2, completed_at=$3, completed_by=$4, claimed_by=$5, claimed_at=$6, lock_version=lock_version+1, updated_at=$7 WHERE id=$8 AND tenant_id=$9 AND lock_version=$10`,
+			string(*req.Status), string(*req.Priority), completedAt, completedBy, claimedBy, claimedAt, now, taskID, tenantID, task.LockVersion)
 		task.Status = *req.Status
 		task.Priority = *req.Priority
-		if *req.Status == TaskStatusCompleted {
-			task.CompletedAt = &now
-		}
+		task.CompletedAt = completedAt
+		task.CompletedBy = completedBy
+		task.ClaimedBy = claimedBy
+		task.ClaimedAt = claimedAt
 	case req.Status != nil:
 		completedAt := task.CompletedAt
 		if *req.Status == TaskStatusCompleted {
 			completedAt = &now
 		}
-		_, err = s.db.Exec(ctx,
-			`UPDATE tasks SET status=$1, completed_at=$2, updated_at=$3 WHERE id=$4 AND tenant_id=$5`,
-			string(*req.Status), completedAt, now, taskID, tenantID)
+		result, err = s.db.Exec(ctx,
+			`UPDATE tasks SET status=$1, completed_at=$2, completed_by=$3, claimed_by=$4, claimed_at=$5, lock_version=lock_version+1, updated_at=$6 WHERE id=$7 AND tenant_id=$8 AND lock_version=$9`,
+			string(*req.Status), completedAt, completedBy, claimedBy, claimedAt, now, taskID, tenantID, task.LockVersion)
 		task.Status = *req.Status
 		task.CompletedAt = completedAt
+		task.CompletedBy = completedBy
+		task.ClaimedBy = claimedBy
+		task.ClaimedAt = claimedAt
 	case req.Priority != nil:
-		_, err = s.db.Exec(ctx,
-			`UPDATE tasks SET priority=$1, updated_at=$2 WHERE id=$3 AND tenant_id=$4`,
-			string(*req.Priority), now, taskID, tenantID)
+		result, err = s.db.Exec(ctx,
+			`UPDATE tasks SET priority=$1, lock_version=lock_version+1, updated_at=$2 WHERE id=$3 AND tenant_id=$4 AND lock_version=$5`,
+			string(*req.Priority), now, taskID, tenantID, task.LockVersion)
 		task.Priority = *req.Priority
 	default:
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "at least one of status or priority is required"}
@@ -94,6 +117,19 @@ func (s *Service) UpdateTask(ctx context.Context, id string, req *UpdateTaskRequ
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to update task"}
 	}
 
+	if result != nil && result.RowsAffected() == 0 {
+		current, fetchErr := s.getTaskByID(ctx, tenantID, taskID)
+		if fetchErr != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to fetch current task state"}
+		}
+		return nil, &errs.Error{
+			Code:    errs.Conflict,
+			Message: "task was modified by another user",
+			Details: map[string]any{"current_task": current},
+		}
+	}
+
+	task.LockVersion++
 	task.UpdatedAt = now
 	s.auditLog(ctx, "TASK_UPDATED", "task", taskID, nil, task)
 	return &TaskResponse{Data: task}, nil
@@ -149,15 +185,29 @@ func (s *Service) CompleteTask(ctx context.Context, id string, req *CompleteTask
 		now = *req.CompletedAt
 	}
 
-	_, err = s.db.Exec(ctx,
-		`UPDATE tasks SET status=$1, completed_at=$2, updated_at=$3 WHERE id=$4 AND tenant_id=$5`,
-		TaskStatusCompleted, now, now, taskID, tenantID)
+	result, err := s.db.Exec(ctx,
+		`UPDATE tasks SET status=$1, completed_at=$2, completed_by=$3, lock_version=lock_version+1, updated_at=$4 WHERE id=$5 AND tenant_id=$6 AND lock_version=$7`,
+		TaskStatusCompleted, now, userID, now, taskID, tenantID, task.LockVersion)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to complete task"}
 	}
 
+	if result != nil && result.RowsAffected() == 0 {
+		current, fetchErr := s.getTaskByID(ctx, tenantID, taskID)
+		if fetchErr != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to fetch current task state"}
+		}
+		return nil, &errs.Error{
+			Code:    errs.Conflict,
+			Message: "task was modified by another user",
+			Details: map[string]any{"current_task": current},
+		}
+	}
+
 	task.Status = TaskStatusCompleted
 	task.CompletedAt = &now
+	task.CompletedBy = &userID
+	task.LockVersion++
 	task.UpdatedAt = now
 
 	s.auditLog(ctx, "TASK_COMPLETED", "task", taskID, nil, task)
@@ -513,14 +563,14 @@ func (s *Service) AdministerMedication(ctx context.Context, id string, req *Admi
 
 func (s *Service) getTaskByID(ctx context.Context, tenantID, taskID uuid.UUID) (*Task, error) {
 	query := `
-		SELECT id, tenant_id, assigned_to, created_by, title, description, priority, status, due_at, completed_at, created_at, updated_at
+		SELECT id, tenant_id, assigned_to, created_by, title, description, priority, status, due_at, completed_at, completed_by, claimed_by, claimed_at, lock_version, created_at, updated_at
 		FROM tasks
 		WHERE id = $1 AND tenant_id = $2
 	`
 	var task Task
 	err := s.db.QueryRow(ctx, query, taskID, tenantID).Scan(
 		&task.ID, &task.TenantID, &task.AssignedTo, &task.CreatedBy, &task.Title, &task.Description,
-		&task.Priority, &task.Status, &task.DueAt, &task.CompletedAt, &task.CreatedAt, &task.UpdatedAt,
+		&task.Priority, &task.Status, &task.DueAt, &task.CompletedAt, &task.CompletedBy, &task.ClaimedBy, &task.ClaimedAt, &task.LockVersion, &task.CreatedAt, &task.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err

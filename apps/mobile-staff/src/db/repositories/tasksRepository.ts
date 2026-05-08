@@ -38,6 +38,10 @@ function parseTask(raw: RawRecord): Task | null {
     status: normalizeStatus(asString(raw.status)),
     due_at: asString(raw.due_at) ?? null,
     completed_at: asString(raw.completed_at) ?? null,
+    completed_by: asString(raw.completed_by) ?? null,
+    claimed_by: asString(raw.claimed_by) ?? null,
+    claimed_at: asString(raw.claimed_at) ?? null,
+    lock_version: typeof raw.lock_version === 'number' ? raw.lock_version : 1,
     created_at: createdAt,
     updated_at: updatedAt,
   };
@@ -54,6 +58,10 @@ function writeTaskRaw(raw: RawRecord, task: Task): void {
   raw.status = task.status;
   raw.due_at = task.due_at ?? null;
   raw.completed_at = task.completed_at ?? null;
+  raw.completed_by = task.completed_by ?? null;
+  raw.claimed_by = task.claimed_by ?? null;
+  raw.claimed_at = task.claimed_at ?? null;
+  raw.lock_version = task.lock_version ?? 1;
   raw.created_at_iso = task.created_at;
   raw.updated_at_iso = task.updated_at;
 }
@@ -167,7 +175,8 @@ export async function upsertTask(task: Task): Promise<void> {
 
 export async function updateTaskStatusOptimistic(
   taskId: string,
-  status: 'in_progress' | 'completed'
+  status: 'in_progress' | 'completed',
+  currentUserId?: string,
 ): Promise<Task | null> {
   await hydrateCache();
 
@@ -177,10 +186,15 @@ export async function updateTaskStatusOptimistic(
   }
 
   const now = new Date().toISOString();
+  const isClaiming = existing.status === 'pending' && status === 'in_progress';
   const optimisticTask: Task = {
     ...existing,
     status,
     completed_at: status === 'completed' ? now : existing.completed_at,
+    completed_by: status === 'completed' ? (currentUserId ?? existing.completed_by) : existing.completed_by,
+    claimed_by: isClaiming ? (currentUserId ?? existing.claimed_by) : existing.claimed_by,
+    claimed_at: isClaiming ? now : existing.claimed_at,
+    lock_version: (existing.lock_version ?? 1) + 1,
     updated_at: now,
   };
 

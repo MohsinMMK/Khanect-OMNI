@@ -9,6 +9,7 @@ import {
 import {
   isSyncableTaskPriority,
   isSyncableTaskStatus,
+  resolveAssignmentDrift,
   resolveTaskPriorityConflict,
   resolveTaskStatusConflict,
 } from './conflictPolicy';
@@ -78,6 +79,7 @@ interface StaffSyncWorkerDeps {
             id: string;
             status?: SyncableTaskStatus;
             priority?: SyncableTaskPriority;
+            lock_version?: number;
           }) => Promise<{ data?: Task }>;
         };
       };
@@ -281,9 +283,13 @@ async function reconcileTaskStatus(
   taskId: string,
   deps: StaffSyncWorkerDeps,
 ): Promise<void> {
+  const payload = item.payload as Record<string, unknown>;
+  const lockVersion = typeof payload.lock_version === 'number' ? payload.lock_version : undefined;
+
   const firstResult = await deps.trpcClient.mobile.tasks.update.mutate({
     id: taskId,
     status: desiredStatus,
+    lock_version: lockVersion,
   });
 
   if (firstResult.data) {
@@ -291,6 +297,27 @@ async function reconcileTaskStatus(
   }
 
   const remoteStatus = firstResult.data?.status ?? desiredStatus;
+
+  // Check for assignment drift before proceeding with conflict resolution
+  const localAssignedTo = typeof payload.assigned_to === 'string' ? payload.assigned_to : undefined;
+  const remoteAssignedTo = firstResult.data?.assigned_to;
+  if (localAssignedTo && remoteAssignedTo) {
+    const drift = resolveAssignmentDrift(localAssignedTo, remoteAssignedTo);
+    if (drift.action === 'abort_and_refetch') {
+      await emitTelemetry(deps.logger, {
+        itemId: item.id,
+        entityType: item.entityType,
+        operation: item.operation,
+        attempt: item.attempts + 1,
+        outcome: 'completed',
+        winner: 'remote',
+        reason: drift.reason,
+      });
+      await deps.invalidateTaskQueries?.().catch(() => undefined);
+      return;
+    }
+  }
+
   const resolution = resolveTaskStatusConflict(desiredStatus, remoteStatus);
 
   if (resolution.winner === 'local' && isSyncableTaskStatus(resolution.status) && resolution.status !== remoteStatus) {
@@ -323,9 +350,13 @@ async function reconcileTaskPriority(
   taskId: string,
   deps: StaffSyncWorkerDeps,
 ): Promise<void> {
+  const payload = item.payload as Record<string, unknown>;
+  const lockVersion = typeof payload.lock_version === 'number' ? payload.lock_version : undefined;
+
   const firstResult = await deps.trpcClient.mobile.tasks.update.mutate({
     id: taskId,
     priority: desiredPriority,
+    lock_version: lockVersion,
   });
 
   if (firstResult.data) {
@@ -333,6 +364,27 @@ async function reconcileTaskPriority(
   }
 
   const remotePriority = firstResult.data?.priority ?? desiredPriority;
+
+  // Check for assignment drift before proceeding with conflict resolution
+  const localAssignedTo = typeof payload.assigned_to === 'string' ? payload.assigned_to : undefined;
+  const remoteAssignedTo = firstResult.data?.assigned_to;
+  if (localAssignedTo && remoteAssignedTo) {
+    const drift = resolveAssignmentDrift(localAssignedTo, remoteAssignedTo);
+    if (drift.action === 'abort_and_refetch') {
+      await emitTelemetry(deps.logger, {
+        itemId: item.id,
+        entityType: item.entityType,
+        operation: item.operation,
+        attempt: item.attempts + 1,
+        outcome: 'completed',
+        winner: 'remote',
+        reason: drift.reason,
+      });
+      await deps.invalidateTaskQueries?.().catch(() => undefined);
+      return;
+    }
+  }
+
   const resolution = resolveTaskPriorityConflict(desiredPriority, remotePriority);
 
   if (resolution.winner === 'local' && resolution.priority !== remotePriority) {
