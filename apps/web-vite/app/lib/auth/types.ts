@@ -31,6 +31,8 @@ export type AuthorizationAction =
   | "lab.write"
   | "operations.read"
   | "operations.write"
+  | "billing.read"
+  | "billing.write"
   // Billing & financial
   | "billing.read"
   | "billing.write"

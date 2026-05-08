@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS billing_reconciliations;
+DROP TABLE IF EXISTS cost_centers;
+DROP TABLE IF EXISTS financial_reports;
+DROP TABLE IF EXISTS payment_transactions;
+DROP TABLE IF EXISTS recurring_invoices;
+DROP TABLE IF EXISTS tax_rates;
+DROP TABLE IF EXISTS billing_rules;
+DROP TABLE IF EXISTS reimbursement_claims;
+DROP TABLE IF EXISTS cashless_claims;
+DROP TABLE IF EXISTS pre_authorizations;
+DROP TABLE IF EXISTS insurance_plans;
+DROP TABLE IF EXISTS insurance_payers;
