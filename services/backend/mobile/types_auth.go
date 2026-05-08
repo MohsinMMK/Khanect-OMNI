@@ -25,7 +25,7 @@ type LogBiometricAttemptResponse struct {
 
 // ExchangeDeviceTokenRequest is the request to validate a device token.
 type ExchangeDeviceTokenRequest struct {
-	TokenHash string  `json:"token_hash"`
+	TokenHash string  `json:"token_hash" validate:"required,min=8,alphanum"`
 	DeviceID  *string `json:"device_id,omitempty"`
 }
 

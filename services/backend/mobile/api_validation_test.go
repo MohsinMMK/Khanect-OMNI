@@ -204,28 +204,28 @@ func TestUpdateTaskValidation(t *testing.T) {
 		{
 			name: "valid status",
 			req: UpdateTaskRequest{
-				Status: strPtr("completed"),
+				Status: (*TaskStatus)(strPtr("completed")),
 			},
 			wantErr: false,
 		},
 		{
 			name: "invalid status",
 			req: UpdateTaskRequest{
-				Status: strPtr("deleted"),
+				Status: (*TaskStatus)(strPtr("deleted")),
 			},
 			wantErr: true,
 		},
 		{
 			name: "invalid priority",
 			req: UpdateTaskRequest{
-				Priority: strPtr("critical"),
+				Priority: (*TaskPriority)(strPtr("critical")),
 			},
 			wantErr: true,
 		},
 		{
 			name: "valid priority",
 			req: UpdateTaskRequest{
-				Priority: strPtr("urgent"),
+				Priority: (*TaskPriority)(strPtr("urgent")),
 			},
 			wantErr: false,
 		},
@@ -333,14 +333,14 @@ func TestUpdateClinicalNoteValidation(t *testing.T) {
 		{
 			name: "title too long",
 			req: UpdateClinicalNoteRequest{
-				Title: strPtr(string(make([]byte, 201))),
+				Title: string(make([]byte, 201)),
 			},
 			wantErr: true,
 		},
 		{
 			name: "valid partial update",
 			req: UpdateClinicalNoteRequest{
-				Title: strPtr("Updated title"),
+				Title: "Updated title",
 			},
 			wantErr: false,
 		},

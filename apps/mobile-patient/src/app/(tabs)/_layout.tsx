@@ -4,6 +4,7 @@ import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import * as Haptics from 'expo-haptics';
 import { colors } from '../../constants/colors';
 import { FloatingDock } from '../../components/ui/FloatingDock';
+import { useNotifications } from '../../hooks/useNotifications';
 
 /**
  * Patient app tab shell.
@@ -13,6 +14,8 @@ import { FloatingDock } from '../../components/ui/FloatingDock';
  * - Android/web: custom floating pill dock for the exact premium reference style.
  */
 export default function TabLayout() {
+  const { unreadCount } = useNotifications();
+
   if (Platform.OS !== 'ios') {
     return (
       <View className="flex-1 bg-background dark:bg-background-dark">
@@ -23,7 +26,7 @@ export default function TabLayout() {
           <Stack.Screen name="care" />
           <Stack.Screen name="profile" />
         </Stack>
-        <FloatingDock />
+        <FloatingDock badgeCounts={{ profile: unreadCount }} />
       </View>
     );
   }
@@ -71,6 +74,9 @@ export default function TabLayout() {
       <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} md="account_circle" />
         <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+        {unreadCount > 0 ? (
+          <NativeTabs.Trigger.Badge>{String(unreadCount)}</NativeTabs.Trigger.Badge>
+        ) : null}
       </NativeTabs.Trigger>
     </NativeTabs>
   );

@@ -1,21 +1,24 @@
 # Progress
 
 ## Status
-In Progress
+Wave 3A Complete — Notification Center UI (Patient App)
 
 ## Tasks
-- [x] Wave 1A — Shared Push Permissions + Refactor
+- [x] Create `useNotifications` hook (load/persist via AsyncStorage, unread count, mark read, clear all)
+- [x] Create `NotificationCenter` modal/drawer component (list, mark all read, clear all, empty state)
+- [x] Add notification badge to profile tab in `_layout.tsx` (iOS NativeTabs.Badge + Android/web FloatingDock badge)
+- [x] Integrate NotificationCenter into Profile screen via "Notifications" setting row
+- [x] Verify TypeScript compilation (`tsc --noEmit`)
 
 ## Files Changed
-- `packages/shared/src/push/permissions.ts` (new)
-- `packages/shared/src/push/index.ts` (new)
-- `packages/shared/src/index.ts` (export push)
-- `packages/shared/package.json` (add `expo-notifications` dep + `./push` export)
-- `apps/mobile-patient/src/lib/pushPermissions.ts` (re-export from shared)
-- `apps/mobile-patient/src/lib/push.ts` (import from shared)
-- `apps/mobile-patient/src/lib/pushPermissions.test.ts` (cast mocks to expo-notifications type)
-- `apps/mobile-staff/src/lib/push.ts` (remove inline helper, import from shared)
+- apps/mobile-patient/src/hooks/useNotifications.ts (new)
+- apps/mobile-patient/src/components/notifications/NotificationCenter.tsx (new)
+- apps/mobile-patient/src/app/(tabs)/_layout.tsx
+- apps/mobile-patient/src/components/ui/FloatingDock.tsx
+- apps/mobile-patient/src/app/(tabs)/profile.tsx
 
 ## Notes
-- All three packages pass `tsc --noEmit` after building `packages/shared`.
-- `packages/shared` dist rebuilt to include new `push` subpath exports used by mobile app tsconfig path mappings.
+- Phosphor icons only (`Bell`, `X`, `Checks`, `Trash`)
+- Uses `cn()` for conditional classes
+- Badge clears automatically when NotificationCenter opens (markAllRead)
+- FloatingDock accepts optional `badgeCounts` map for future extensibility

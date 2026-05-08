@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"encore.dev/beta/errs"
+	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
 	"backend/rbac"
@@ -63,6 +64,10 @@ func (s *Service) LogBiometricAttempt(ctx context.Context, req *LogBiometricAtte
 //
 //encore:api method=POST path=/mobile/auth/device-token auth
 func (s *Service) ExchangeDeviceToken(ctx context.Context, req *ExchangeDeviceTokenRequest) (*ExchangeDeviceTokenResponse, error) {
+	// Rate limiting deferred to v0.9 (see roadmap).
+	if err := validate.Struct(req); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
+	}
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err

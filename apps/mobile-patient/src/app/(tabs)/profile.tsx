@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Alert, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -19,6 +20,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useHaptics } from '../../hooks/useHaptics';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { OfflineBanner } from '../../components/feedback/OfflineBanner';
+import { NotificationCenter } from '../../components/notifications/NotificationCenter';
 
 type SettingRowProps = {
   icon: React.ReactNode;
@@ -120,6 +122,7 @@ export default function ProfileScreen() {
   const { isOffline } = useNetworkStatus();
   const userName = user?.user_metadata?.full_name || 'Patient';
   const userEmail = user?.email || '';
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const handleSignOut = async () => {
     haptics.medium();
@@ -224,7 +227,7 @@ export default function ProfileScreen() {
             <Divider />
             <SettingRow icon={<SealCheck color={colors.iconMuted} size={20} />} title="Compliance & Data" subtitle="DPDP consent and ABDM status" onPress={() => router.push('/compliance')} />
             <Divider />
-            <SettingRow icon={<Bell color={colors.iconMuted} size={20} />} title="Notifications" subtitle="Appointment and care reminders" />
+            <SettingRow icon={<Bell color={colors.iconMuted} size={20} />} title="Notifications" subtitle="Appointment and care reminders" onPress={() => setShowNotifications(true)} />
             <Divider />
             <SettingRow icon={<Fingerprint color={colors.iconMuted} size={20} />} title="Biometric Login" subtitle="Face ID or fingerprint unlock" />
           </GroupedSection>
@@ -244,6 +247,8 @@ export default function ProfileScreen() {
           </View>
         </FadeIn>
       </ScrollView>
+
+      <NotificationCenter visible={showNotifications} onClose={() => setShowNotifications(false)} />
     </View>
   );
 }

@@ -37,7 +37,11 @@ const circularActionShadow = {
   elevation: 7,
 };
 
-export function FloatingDock() {
+interface FloatingDockProps {
+  badgeCounts?: Record<string, number>;
+}
+
+export function FloatingDock({ badgeCounts }: FloatingDockProps) {
   const pathname = usePathname();
   const router = useRouter();
   const haptics = useHaptics();
@@ -80,11 +84,23 @@ export function FloatingDock() {
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: isActive }}
             >
-              <Icon
-                size={21}
-                color={isActive ? colors.primaryForeground : colors.iconMuted}
-                weight={isActive ? 'fill' : 'regular'}
-              />
+              <View className="relative">
+                <Icon
+                  size={21}
+                  color={isActive ? colors.primaryForeground : colors.iconMuted}
+                  weight={isActive ? 'fill' : 'regular'}
+                />
+                {badgeCounts && badgeCounts[tab.name] ? (
+                  <View className="absolute -right-2 -top-1.5 h-4 min-w-[16px] items-center justify-center rounded-full bg-error px-1">
+                    <Text
+                      className="font-inter text-[10px] font-bold text-white"
+                      maxFontSizeMultiplier={1.1}
+                    >
+                      {badgeCounts[tab.name] > 99 ? '99+' : badgeCounts[tab.name]}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               {isActive ? (
                 <Text className="ml-2 font-inter text-label-sm font-semibold text-primary-foreground" maxFontSizeMultiplier={1.2}>
                   {tab.label}
