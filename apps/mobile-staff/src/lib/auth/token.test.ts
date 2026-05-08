@@ -11,6 +11,10 @@ vi.mock('../supabase', () => ({
   },
 }))
 
+vi.mock('react-native', () => ({
+  Platform: { OS: 'ios' },
+}))
+
 vi.mock('./token-storage', () => ({
   TokenStorageError: class TokenStorageError extends Error {},
   clearTokens: clearTokensBaseMock,

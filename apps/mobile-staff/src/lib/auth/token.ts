@@ -8,7 +8,6 @@
  * - Storing tokens securely via expo-secure-store (atomic blob)
  */
 
-import { Platform } from 'react-native';
 import { supabase } from '../supabase';
 import {
   storeTokens,
@@ -169,6 +168,15 @@ export async function storeTenantId(tenantId: string): Promise<void> {
   }
 }
 
+async function getClientPlatform(): Promise<string> {
+  try {
+    const { Platform } = await import('react-native');
+    return Platform.OS;
+  } catch {
+    return 'web';
+  }
+}
+
 /**
  * Build authentication headers for API requests
  * Includes Authorization header and client context
@@ -179,7 +187,7 @@ export async function buildAuthHeaders(): Promise<AuthHeaders> {
 
   const headers: AuthHeaders = {
     Authorization: `Bearer ${accessToken}`,
-    'X-Client-Platform': Platform.OS,
+    'X-Client-Platform': (await getClientPlatform()),
     'X-Client-Version': process.env.EXPO_PUBLIC_APP_VERSION || '1.0.0',
   };
 

@@ -181,17 +181,17 @@ export async function getRefreshToken(): Promise<string | null> {
 export async function clearTokens(): Promise<void> {
   try {
     await SecureStore.deleteItemAsync(SESSION_BUNDLE_KEY);
-    // Also clear legacy keys in case migration never ran
-    await Promise.all([
-      SecureStore.deleteItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.SESSION_DATA),
-    ]);
-  } catch (error) {
-    throw new TokenStorageError('Failed to clear tokens', error);
+  } catch {
+    // Best-effort: atomic key deletion failure should not block legacy cleanup
   }
+  // Also clear legacy keys in case migration never ran (best-effort)
+  await Promise.allSettled([
+    SecureStore.deleteItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
+    SecureStore.deleteItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
+    SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
+    SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
+    SecureStore.deleteItemAsync(LEGACY_KEYS.SESSION_DATA),
+  ]);
 }
 
 /**

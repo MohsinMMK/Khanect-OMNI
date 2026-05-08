@@ -150,6 +150,17 @@ describe('Token Storage', () => {
       expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('auth.token_issued_at');
       expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('auth.session_data');
     });
+
+    it('should resolve even if legacy key deletion fails', async () => {
+      (SecureStore.deleteItemAsync as ReturnType<typeof vi.fn>).mockImplementation((key: string) => {
+        if (key === 'auth.refresh_token') {
+          return Promise.reject(new Error('storage unavailable'));
+        }
+        return Promise.resolve();
+      });
+
+      await expect(clearTokens()).resolves.toBeUndefined();
+    });
   });
 
   describe('hasValidTokens', () => {

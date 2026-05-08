@@ -1,36 +1,35 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 
-// Mock expo-secure-store
-const mockSecureStore = {
-  setItemAsync: vi.fn(),
-  getItemAsync: vi.fn(),
-  deleteItemAsync: vi.fn(),
-};
-vi.mock('expo-secure-store', () => mockSecureStore);
-
-// Mock expo-router
+// Hoisted mocks must be declared before any other imports
 const mockReplace = vi.fn();
+const mockSignOut = vi.fn();
+const mockClearTokens = vi.fn();
+const mockSetItemAsync = vi.fn();
+const mockDeleteItemAsync = vi.fn();
+
+vi.mock('expo-secure-store', () => ({
+  setItemAsync: (...args: unknown[]) => mockSetItemAsync(...args),
+  getItemAsync: vi.fn(),
+  deleteItemAsync: (...args: unknown[]) => mockDeleteItemAsync(...args),
+}));
+
 vi.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace }),
 }));
 
-// Mock supabase
-const mockSignOut = vi.fn();
 vi.mock('../../lib/supabase', () => ({
   supabase: {
     auth: {
-      signOut: mockSignOut,
+      signOut: () => mockSignOut(),
     },
   },
 }));
 
-// Mock token clearTokens
-const mockClearTokens = vi.fn();
 vi.mock('../../lib/auth/token', () => ({
-  clearTokens: mockClearTokens,
+  clearTokens: () => mockClearTokens(),
 }));
 
+import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import ConsentScreen from '../consent';
 
 describe('ConsentScreen', () => {
@@ -52,7 +51,7 @@ describe('ConsentScreen', () => {
     fireEvent.press(screen.getByLabelText('I Agree to data privacy consent'));
 
     await waitFor(() => {
-      expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given', 'true');
+      expect(mockSetItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given', 'true');
       expect(mockReplace).toHaveBeenCalledWith('/(tabs)');
     });
   });
@@ -65,7 +64,7 @@ describe('ConsentScreen', () => {
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalled();
       expect(mockClearTokens).toHaveBeenCalled();
-      expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given');
+      expect(mockDeleteItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given');
       expect(mockReplace).toHaveBeenCalledWith('/login');
     });
   });

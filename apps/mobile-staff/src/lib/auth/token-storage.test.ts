@@ -26,6 +26,6 @@ describe('token-storage clearTokens', () => {
     const { clearTokens } = await import('./token-storage')
 
     await expect(clearTokens()).resolves.toBeUndefined()
-    expect(deleteItemAsyncMock).toHaveBeenCalledTimes(5)
+    expect(deleteItemAsyncMock).toHaveBeenCalledTimes(6)
   })
 })

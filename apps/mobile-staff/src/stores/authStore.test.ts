@@ -23,6 +23,8 @@ vi.mock('../lib/supabase', () => ({
 vi.mock('../lib/auth/token', () => ({
   clearTokens: clearGatewayTokensMock,
   storeGatewayTokens: storeGatewayTokensMock,
+  decodeJwtRole: vi.fn(() => 'provider'),
+  decodeJwtStaffId: vi.fn(() => 'staff-1'),
 }))
 
 function createSession() {
@@ -77,8 +79,12 @@ describe('useAuthStore', () => {
       expiresAt: 4_242_424_242,
       issuedAt: expect.any(Number),
       tenantId: 'tenant-1',
+      staffId: 'staff-1',
+      role: 'provider',
     })
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
+    expect(useAuthStore.getState().role).toBe('provider')
+    expect(useAuthStore.getState().staffId).toBe('staff-1')
   })
 
   it('hydrates gateway tokens from an existing session during initialization', async () => {
@@ -99,9 +105,13 @@ describe('useAuthStore', () => {
       expiresAt: 4_242_424_242,
       issuedAt: expect.any(Number),
       tenantId: 'tenant-1',
+      staffId: 'staff-1',
+      role: 'provider',
     })
     expect(useAuthStore.getState().session).toBe(session)
     expect(useAuthStore.getState().isAuthenticated).toBe(true)
+    expect(useAuthStore.getState().role).toBe('provider')
+    expect(useAuthStore.getState().staffId).toBe('staff-1')
   })
 
   it('clears gateway tokens on sign-out', async () => {
@@ -120,5 +130,8 @@ describe('useAuthStore', () => {
     expect(clearGatewayTokensMock).toHaveBeenCalledTimes(1)
     expect(useAuthStore.getState().isAuthenticated).toBe(false)
     expect(useAuthStore.getState().session).toBeNull()
+    expect(useAuthStore.getState().role).toBeNull()
+    expect(useAuthStore.getState().staffId).toBeNull()
+    expect(useAuthStore.getState().biometricEnabled).toBe(false)
   })
 })
