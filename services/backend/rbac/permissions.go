@@ -54,6 +54,13 @@ const (
 	PermTaskAssign   Permission = "task:assign"
 	PermTaskComplete Permission = "task:complete"
 
+	// Shift permissions
+	PermShiftView   Permission = "shift:view"
+	PermShiftCreate Permission = "shift:create"
+	PermShiftUpdate Permission = "shift:update"
+	PermShiftDelete Permission = "shift:delete"
+	PermShiftClock  Permission = "shift:clock"
+
 	// Inpatient / Ward permissions
 	PermWardView        Permission = "ward:view"
 	PermWardCreate      Permission = "ward:create"
@@ -125,6 +132,10 @@ var PermissionMatrix = map[Role][]Permission{
 		PermTaskUpdate,
 		PermTaskAssign,
 		PermTaskComplete,
+		PermShiftView,
+		PermShiftCreate,
+		PermShiftUpdate,
+		PermShiftClock,
 		PermSettingsView,
 		PermWardView,
 		PermBedView,
@@ -183,6 +194,9 @@ var PermissionMatrix = map[Role][]Permission{
 		// Tasks (view/complete assigned)
 		PermTaskView,
 		PermTaskComplete,
+		// Shifts
+		PermShiftView,
+		PermShiftClock,
 		// Inpatient
 		PermWardView,
 		PermBedView,
@@ -229,6 +243,12 @@ var PermissionMatrix = map[Role][]Permission{
 		PermTaskUpdate,
 		PermTaskAssign,
 		PermTaskComplete,
+		// All shift permissions
+		PermShiftView,
+		PermShiftCreate,
+		PermShiftUpdate,
+		PermShiftDelete,
+		PermShiftClock,
 		// All document permissions
 		PermDocumentView,
 		PermDocumentCreate,
@@ -301,6 +321,11 @@ var PermissionMatrix = map[Role][]Permission{
 		PermTaskUpdate,
 		PermTaskAssign,
 		PermTaskComplete,
+		PermShiftView,
+		PermShiftCreate,
+		PermShiftUpdate,
+		PermShiftDelete,
+		PermShiftClock,
 		PermDocumentView,
 		PermDocumentCreate,
 		PermDocumentUpdate,
@@ -530,6 +555,26 @@ func GetPermissionInfo(perm Permission) PermissionInfo {
 		info.DisplayName = "Complete Tasks"
 		info.Description = "Complete tasks"
 		info.Category = "Task"
+	case PermShiftView:
+		info.DisplayName = "View Shifts"
+		info.Description = "View shift schedules"
+		info.Category = "Shift"
+	case PermShiftCreate:
+		info.DisplayName = "Create Shifts"
+		info.Description = "Create shift schedules"
+		info.Category = "Shift"
+	case PermShiftUpdate:
+		info.DisplayName = "Update Shifts"
+		info.Description = "Update shift schedules"
+		info.Category = "Shift"
+	case PermShiftDelete:
+		info.DisplayName = "Delete Shifts"
+		info.Description = "Delete shift schedules"
+		info.Category = "Shift"
+	case PermShiftClock:
+		info.DisplayName = "Clock In/Out"
+		info.Description = "Clock in and out of shifts"
+		info.Category = "Shift"
 	case PermDocumentView:
 		info.DisplayName = "View Documents"
 		info.Description = "View documents"
@@ -693,6 +738,14 @@ func GetPermissionGroups() []PermissionGroup {
 			Permissions: []Permission{
 				PermTaskView, PermTaskCreate, PermTaskUpdate,
 				PermTaskAssign, PermTaskComplete,
+			},
+		},
+		{
+			Name:        "Shift",
+			Description: "Shift scheduling permissions",
+			Permissions: []Permission{
+				PermShiftView, PermShiftCreate, PermShiftUpdate,
+				PermShiftDelete, PermShiftClock,
 			},
 		},
 		{

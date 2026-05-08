@@ -224,3 +224,62 @@ type TimelineEvent struct {
 type TimelineResponse struct {
 	Data []TimelineEvent `json:"data"`
 }
+
+// ShiftStatus represents the current state of a shift.
+type ShiftStatus string
+
+const (
+	ShiftStatusScheduled  ShiftStatus = "scheduled"
+	ShiftStatusConfirmed  ShiftStatus = "confirmed"
+	ShiftStatusInProgress ShiftStatus = "in_progress"
+	ShiftStatusCompleted  ShiftStatus = "completed"
+	ShiftStatusCancelled  ShiftStatus = "cancelled"
+)
+
+// ShiftType represents the type of shift.
+type ShiftType string
+
+const (
+	ShiftTypeDay    ShiftType = "day"
+	ShiftTypeNight  ShiftType = "night"
+	ShiftTypeOnCall ShiftType = "on_call"
+)
+
+// Shift represents a staff shift.
+type Shift struct {
+	ID           uuid.UUID   `json:"id"`
+	TenantID     uuid.UUID   `json:"tenant_id"`
+	StaffID      uuid.UUID   `json:"staff_id"`
+	DepartmentID *uuid.UUID  `json:"department_id,omitempty"`
+	ShiftType    ShiftType   `json:"shift_type"`
+	StartsAt     time.Time   `json:"starts_at"`
+	EndsAt       time.Time   `json:"ends_at"`
+	Status       ShiftStatus `json:"status"`
+	CreatedBy    *uuid.UUID  `json:"created_by,omitempty"`
+	CreatedAt    time.Time   `json:"created_at"`
+	UpdatedAt    time.Time   `json:"updated_at"`
+}
+
+// CreateShiftRequest is the request to create a shift.
+type CreateShiftRequest struct {
+	StaffID      uuid.UUID  `json:"staff_id"`
+	DepartmentID *uuid.UUID `json:"department_id,omitempty"`
+	ShiftType    ShiftType  `json:"shift_type"`
+	StartsAt     time.Time  `json:"starts_at"`
+	EndsAt       time.Time  `json:"ends_at"`
+}
+
+// ShiftListResponse wraps a list of shifts for API responses.
+type ShiftListResponse struct {
+	Data []Shift `json:"data"`
+}
+
+// ClockInResponse wraps a shift after clock-in.
+type ClockInResponse struct {
+	Data Shift `json:"data"`
+}
+
+// ClockOutResponse wraps a shift after clock-out.
+type ClockOutResponse struct {
+	Data Shift `json:"data"`
+}

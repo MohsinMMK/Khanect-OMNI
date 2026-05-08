@@ -202,14 +202,11 @@ func TestGetMyLabResults_Success(t *testing.T) {
 	if resp.Data[0].TestName != "HbA1c" {
 		t.Errorf("TestName = %v, want HbA1c", resp.Data[0].TestName)
 	}
-	if resp.Data[0].ReferenceRangeParsed == nil {
-		t.Fatal("expected ReferenceRangeParsed to be populated")
+	if resp.Data[0].ReferenceRangeMin == nil || *resp.Data[0].ReferenceRangeMin != 70 {
+		t.Errorf("ReferenceRangeMin = %v, want 70", resp.Data[0].ReferenceRangeMin)
 	}
-	if resp.Data[0].ReferenceRangeParsed.Min == nil || *resp.Data[0].ReferenceRangeParsed.Min != 70 {
-		t.Errorf("Parsed min = %v, want 70", resp.Data[0].ReferenceRangeParsed.Min)
-	}
-	if resp.Data[0].ReferenceRangeParsed.Max == nil || *resp.Data[0].ReferenceRangeParsed.Max != 110 {
-		t.Errorf("Parsed max = %v, want 110", resp.Data[0].ReferenceRangeParsed.Max)
+	if resp.Data[0].ReferenceRangeMax == nil || *resp.Data[0].ReferenceRangeMax != 110 {
+		t.Errorf("ReferenceRangeMax = %v, want 110", resp.Data[0].ReferenceRangeMax)
 	}
 }
 
