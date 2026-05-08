@@ -89,7 +89,7 @@ export async function getMyVitals(): Promise<Vital[]> {
   const cached = await getCachedData<Vital[]>(key);
 
   try {
-    const res = await patientFetch<{ data: Vital[] }>('/mobile/patients/me/vitals');
+    const res = await patientFetch<{ data: Vital[] }>('/mobile/patient/vitals');
     const data = res.data ?? [];
     await setCachedData(key, data);
     return data;
@@ -111,7 +111,7 @@ export async function getMyLabResults(): Promise<LabResult[]> {
   const cached = await getCachedData<LabResult[]>(key);
 
   try {
-    const res = await patientFetch<{ data: LabResult[] }>('/mobile/patients/me/labs');
+    const res = await patientFetch<{ data: LabResult[] }>('/mobile/patient/labs');
     const data = res.data ?? [];
     await setCachedData(key, data);
     return data;
@@ -133,7 +133,7 @@ export async function getMyTimeline(): Promise<TimelineEvent[]> {
   const cached = await getCachedData<TimelineEvent[]>(key);
 
   try {
-    const res = await patientFetch<{ data: TimelineEvent[] }>('/mobile/patients/me/timeline');
+    const res = await patientFetch<{ data: TimelineEvent[] }>('/mobile/patient/timeline');
     const data = res.data ?? [];
     await setCachedData(key, data);
     return data;

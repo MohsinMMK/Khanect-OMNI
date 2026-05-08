@@ -180,19 +180,20 @@ type MedicationResponse struct {
 
 // LabResult represents a patient-facing lab result.
 type LabResult struct {
-	ID              uuid.UUID    `json:"id"`
-	PatientID       uuid.UUID    `json:"patient_id"`
-	ResultedAt      time.Time    `json:"resulted_at"`
-	TestName        string       `json:"test_name"`
-	Status          string       `json:"status"`
-	ResultValue     *string      `json:"result_value,omitempty"`
-	ReferenceRange  *string      `json:"reference_range,omitempty"`
-	ReferenceRangeParsed *ParsedRange `json:"reference_range_parsed,omitempty"`
-	Unit            *string      `json:"unit,omitempty"`
-	Interpretation  *string      `json:"interpretation,omitempty"`
-	Notes           *string      `json:"notes,omitempty"`
-	CreatedAt       time.Time    `json:"created_at"`
-	UpdatedAt       time.Time    `json:"updated_at"`
+	ID               uuid.UUID  `json:"id"`
+	PatientID        uuid.UUID  `json:"patient_id"`
+	ResultedAt       time.Time  `json:"resulted_at"`
+	TestName         string     `json:"test_name"`
+	Status           string     `json:"status"`
+	ResultValue      *string    `json:"result_value,omitempty"`
+	ReferenceRange   *string    `json:"reference_range,omitempty"`
+	ReferenceRangeMin *float64  `json:"reference_range_min,omitempty"`
+	ReferenceRangeMax *float64  `json:"reference_range_max,omitempty"`
+	Unit             string     `json:"unit,omitempty"`
+	Interpretation   *string    `json:"interpretation,omitempty"`
+	Notes            *string    `json:"notes,omitempty"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
 }
 
 // ListVitalsResponse wraps a list of vitals for API responses.

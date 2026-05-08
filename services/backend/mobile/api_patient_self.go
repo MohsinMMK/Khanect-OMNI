@@ -108,7 +108,11 @@ func (s *Service) GetMyLabResults(ctx context.Context) (*ListLabResultsResponse,
 		}
 		if l.ReferenceRange != nil {
 			parsed := parseReferenceRange(*l.ReferenceRange)
-			l.ReferenceRangeParsed = parsed
+			if parsed != nil {
+				l.ReferenceRangeMin = parsed.Min
+				l.ReferenceRangeMax = parsed.Max
+				l.Unit = parsed.Unit
+			}
 		}
 		labs = append(labs, l)
 	}
