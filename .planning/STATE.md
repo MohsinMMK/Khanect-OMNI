@@ -1,8 +1,8 @@
 # State: Autonomous Execution v0.8 → v0.15
 
-> **Autonomous Execution Charter**  
-> Human operator absent. Agent must self-orchestrate using GSD phase patterns + pi-subagents.  
-> This file is the single source of truth for current status, next actions, and decision rules.  
+> **Autonomous Execution Charter**
+> Human operator absent. Agent must self-orchestrate using GSD phase patterns + pi-subagents.
+> This file is the single source of truth for current status, next actions, and decision rules.
 > **Update this file after every phase completion. Commit with conventional commit.**
 
 ---
@@ -26,7 +26,7 @@
 
 ## 2. Milestone Roadmap
 
-### v0.8 — Mobile Parity & API Hardening
+### v0.8 - Mobile Parity & API Hardening
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | Mobile Patient Auth | Auth flow, biometric, onboarding screens | 3 | ⏳ pending |
@@ -42,7 +42,7 @@
 | 11 | Push Notifications | Expo push setup, notification service | 3 | ⏳ pending |
 | 12 | Mobile E2E Integration | Detox or Maestro tests for critical flows | 2 | ⏳ pending |
 
-### v0.9 — ABDM Integration & Govt Compliance
+### v0.9 - ABDM Integration & Govt Compliance
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | ABDM Sandbox | Health ID generation, ABHA address linking | 3 | ⏳ pending |
@@ -58,7 +58,7 @@
 | 11 | Document Vault | DigiLocker integration, document signing | 2 | ⏳ pending |
 | 12 | Final Compliance Gate | End-to-end compliance verification | 2 | ⏳ pending |
 
-### v0.10 — Advanced Clinical Workflows
+### v0.10 - Advanced Clinical Workflows
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | ICU Monitoring | Real-time vitals, alarms, nurse station | 3 | ⏳ pending |
@@ -74,7 +74,7 @@
 | 11 | Physiotherapy | Session tracking, outcome measures | 2 | ⏳ pending |
 | 12 | Clinical Alerts v2 | Escalation chains, snooze, acknowledgment | 2 | ⏳ pending |
 
-### v0.11 — Pharmacy & External Lab Integration
+### v0.11 - Pharmacy & External Lab Integration
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | Pharmacy Deep | Stock, batches, expiry, formulary | 3 | ⏳ pending |
@@ -90,7 +90,7 @@
 | 11 | Barcode/QR Scanning | Inventory, patient ID, specimen tracking | 2 | ⏳ pending |
 | 12 | Integration Testing | End-to-end external system tests | 2 | ⏳ pending |
 
-### v0.12 — Insurance & Billing Automation
+### v0.12 - Insurance & Billing Automation
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | Insurance Master | Payers, plans, coverage rules, exclusions | 2 | ⏳ pending |
@@ -106,7 +106,7 @@
 | 11 | Cost Center Accounting | Department-wise P&L, doctor payouts | 2 | ⏳ pending |
 | 12 | Billing Reconciliation | TPA vs internal, settlement tracking | 2 | ⏳ pending |
 
-### v0.13 — AI Assistant v2
+### v0.13 - AI Assistant v2
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | Voice Agent v2 | Better STT/LLM/TTS, interrupt handling | 3 | ⏳ pending |
@@ -122,7 +122,7 @@
 | 11 | Feedback Loop | Clinician feedback on AI suggestions | 2 | ⏳ pending |
 | 12 | A/B Testing | Feature flags, experiment framework | 2 | ⏳ pending |
 
-### v0.14 — Multi-hospital Orchestration
+### v0.14 - Multi-hospital Orchestration
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | Cross-hospital Transfer | Patient move, records sync, bed reservation | 3 | ⏳ pending |
@@ -138,7 +138,7 @@
 | 11 | Multi-tenant Billing | Per-hospital invoicing, usage metering | 2 | ⏳ pending |
 | 12 | Group Security | Cross-tenant isolation audit, pentest | 2 | ⏳ pending |
 
-### v0.15 — Production Grade & Final Compliance
+### v0.15 - Production Grade & Final Compliance
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
 | 01 | Performance | Target <200ms p95 API, <2s TTI web | 3 | ⏳ pending |
@@ -293,7 +293,7 @@ subagent({
 
 **Actions:**
 1. Write `phase/XX-NAME/SUMMARY.md` with accomplishments, files changed, tests added
-2. Run `pi-gsd-tools commit "feat(v0.8): complete phase XX — [name]" --files "phase/XX-NAME/"`
+2. Run `pi-gsd-tools commit "feat(v0.8): complete phase XX - [name]" --files "phase/XX-NAME/"`
 3. Update this STATE.md: change phase status to `✅ complete`, update progress counts
 4. Commit STATE.md: `git commit -m "docs(state): update after phase XX completion"`
 5. Proceed to next phase (return to 3.1 DISCUSS)
@@ -365,13 +365,13 @@ After every phase completion, update this file:
 
 **Commit message template:**
 ```
-docs(state): v0.X phase YY complete — [name]
+docs(state): v0.X phase YY complete - [name]
 
 - Phase accomplishments: [brief list]
 - Tests added: [N] unit, [N] integration
 - Files changed: [approx count]
 - Blockers resolved: [list or "none"]
-- Next: phase ZZ — [name]
+- Next: phase ZZ - [name]
 ```
 
 ---
@@ -416,18 +416,18 @@ docs(state): v0.X phase YY complete — [name]
 
 ## 10. Current Milestone
 
-**Milestone:** v0.8 — Mobile Parity & API Hardening  
-**Status:** 🔄 In Progress  
-**Started:** 2026-05-08  
-**Phase 01 Completed:** 2026-05-08  
-**Phase 02 Completed:** 2026-05-08  
+**Milestone:** v0.8 - Mobile Parity & API Hardening
+**Status:** 🔄 In Progress
+**Started:** 2026-05-08
+**Phase 01 Completed:** 2026-05-08
+**Phase 02 Completed:** 2026-05-08
 **Target Completion:** 2026-06-15 (autonomous pace: ~1 phase every 3-4 days)
 
 ### Progress Summary
 
 | Milestone | Phases Total | Complete | In Progress | Pending |
 |-----------|-------------|----------|-------------|---------|
-| v0.8 | 12 | 2 | 0 | 10 |
+| v0.8 | 12 | 3 | 0 | 9 |
 | v0.9 | 12 | 0 | 0 | 12 |
 | v0.10 | 12 | 0 | 0 | 12 |
 | v0.11 | 12 | 0 | 0 | 12 |
@@ -435,7 +435,7 @@ docs(state): v0.X phase YY complete — [name]
 | v0.13 | 12 | 0 | 0 | 12 |
 | v0.14 | 12 | 0 | 0 | 12 |
 | v0.15 | 12 | 0 | 0 | 12 |
-| **Total** | **96** | **2** | **0** | **94** |
+| **Total** | **96** | **3** | **0** | **93** |
 
 ### v0.8 Phase Detail
 
@@ -443,39 +443,39 @@ docs(state): v0.X phase YY complete — [name]
 |---|-------|--------|--------|
 | 01 | Mobile Patient Auth | ✅ complete | `02e98dee`, `017356ad`, `60533b70`, `8d3aeae5`, `d564a960` |
 | 02 | Mobile Patient Appointments | ✅ complete | `7785de84`, `f7f0412e`, `b0db75ce` |
-| 03 | Mobile Patient Records | ⏳ pending | — |
-| 04 | Mobile Staff Auth | ⏳ pending | — |
-| 05 | Mobile Staff Tasks | ⏳ pending | — |
-| 06 | Mobile Staff Shifts | ⏳ pending | — |
-| 07 | API Contract Hardening | ⏳ pending | — |
-| 08 | Backend Test Coverage | ⏳ pending | — |
-| 09 | RLS Audit & Fix | ⏳ pending | — |
-| 10 | Mobile Error Boundaries | ⏳ pending | — |
-| 11 | Push Notifications | ⏳ pending | — |
-| 12 | Mobile E2E Integration | ⏳ pending | — |
+| 03 | Mobile Patient Records | ✅ complete | `f8e52d30`, `19bfb5e4`, `ec1d8eaa`, `6040aaad`, `72e8e73e`, `d19e6538`, `db7aade2`, `ac747af6`, `947e68f5` |
+| 04 | Mobile Staff Auth | ⏳ pending | - |
+| 05 | Mobile Staff Tasks | ⏳ pending | - |
+| 06 | Mobile Staff Shifts | ⏳ pending | - |
+| 07 | API Contract Hardening | ⏳ pending | - |
+| 08 | Backend Test Coverage | ⏳ pending | - |
+| 09 | RLS Audit & Fix | ⏳ pending | - |
+| 10 | Mobile Error Boundaries | ⏳ pending | - |
+| 11 | Push Notifications | ⏳ pending | - |
+| 12 | Mobile E2E Integration | ⏳ pending | - |
 
 ---
 
 ## 11. Next Immediate Action
 
-**Phase 03: Mobile Patient Records**
+**Phase 04: Mobile Staff Auth**
 
-**Step:** DISCUSS — Run parallel context build  
+**Step:** DISCUSS — Run parallel context build
 **Command pattern:**
 ```typescript
 subagent({
   chain: [{
     parallel: [
-      { agent: "researcher", task: "Research healthcare patient record UX patterns, vitals visualization, lab result presentation on mobile", output: "phase/03-mobile-patient-records/external.md" },
-      { agent: "context-builder", task: "Build local context for mobile-patient records. Read apps/mobile-patient/src/app/(tabs)/records*, services/backend/patients/, packages/data-layer/", output: "phase/03-mobile-patient-records/local.md" },
-      { agent: "context-builder", task: "Identify risks: PHI display compliance, offline document access, vitals data accuracy", output: "phase/03-mobile-patient-records/risks.md" }
+      { agent: "researcher", task: "Research healthcare staff mobile auth patterns, role-based access, shift handoff security", output: "phase/04-mobile-staff-auth/external.md" },
+      { agent: "context-builder", task: "Build local context for mobile-staff auth. Read apps/mobile-staff/src/, services/backend/auth/, services/backend/rbac/", output: "phase/04-mobile-staff-auth/local.md" },
+      { agent: "context-builder", task: "Identify risks: shared device login, shift overlap, role escalation, offline auth", output: "phase/04-mobile-staff-auth/risks.md" }
     ]
   }],
   context: "fresh"
 })
 ```
 
-**Expected output:** `phase/03-mobile-patient-records/CONTEXT.md`
+**Expected output:** `phase/04-mobile-staff-auth/CONTEXT.md`
 
 **After completion:** Proceed to PLAN (3.2)
 
@@ -489,5 +489,5 @@ subagent({
 
 ---
 
-*Last updated: 2026-05-08*  
+*Last updated: 2026-05-08*
 *Autonomous execution active. Next checkpoint: Phase 01 DISCUSS completion.*
