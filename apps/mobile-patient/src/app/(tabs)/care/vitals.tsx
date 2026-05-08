@@ -7,7 +7,7 @@ import {
   Thermometer,
   Wind,
   Drop,
-  Activity,
+  Pulse,
   CaretDown,
   CaretUp,
   CalendarBlank,
@@ -372,7 +372,7 @@ export default function VitalsScreen() {
           <FadeIn delay={80}>
             <View className="items-center gap-4 rounded-xl border border-border bg-surface p-8">
               <View className="h-16 w-16 items-center justify-center rounded-full bg-surface-muted">
-                <Activity size={28} color={colors.iconMuted} />
+                <Pulse size={28} color={colors.iconMuted} />
               </View>
               <View className="items-center gap-1">
                 <Text className="font-inter text-title-lg font-bold text-text" maxFontSizeMultiplier={1.2}>
@@ -400,7 +400,7 @@ export default function VitalsScreen() {
           /* No data in selected timeframe */
           <FadeIn delay={80}>
             <View className="items-center gap-3 rounded-xl border border-border bg-surface p-8">
-              <Activity size={28} color={colors.iconMuted} />
+              <Pulse size={28} color={colors.iconMuted} />
               <Text className="font-inter text-title-md font-semibold text-text" maxFontSizeMultiplier={1.2}>
                 No data for this period
               </Text>
