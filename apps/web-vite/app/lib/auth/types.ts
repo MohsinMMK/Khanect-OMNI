@@ -25,6 +25,12 @@ export type AuthorizationAction =
   | "ot.write"
   | "clinical.read"
   | "clinical.write"
+  | "pharma.read"
+  | "pharma.write"
+  | "lab.read"
+  | "lab.write"
+  | "operations.read"
+  | "operations.write"
   // Billing & financial
   | "billing.read"
   | "billing.write"

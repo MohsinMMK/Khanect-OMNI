@@ -1,0 +1,14 @@
+DROP TABLE IF EXISTS barcode_scans;
+DROP TABLE IF EXISTS stock_transfers;
+DROP TABLE IF EXISTS purchase_order_items;
+DROP TABLE IF EXISTS purchase_orders;
+DROP TABLE IF EXISTS vendors;
+DROP TABLE IF EXISTS equipment_maintenance;
+DROP TABLE IF EXISTS pacs_studies;
+DROP TABLE IF EXISTS external_lab_results;
+DROP TABLE IF EXISTS external_lab_requests;
+DROP TABLE IF EXISTS drug_interactions;
+DROP TABLE IF EXISTS prescription_items;
+DROP TABLE IF EXISTS prescriptions;
+DROP TABLE IF EXISTS drug_formulary;
+DROP TABLE IF EXISTS pharmacy_stock;
