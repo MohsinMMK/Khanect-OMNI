@@ -27,6 +27,10 @@ export const TaskSchema = v.object({
   status: TaskStatusSchema,
   due_at: OptionalNullableTextSchema,
   completed_at: OptionalNullableTextSchema,
+  completed_by: v.optional(v.nullable(v.string())),
+  claimed_by: v.optional(v.nullable(v.string())),
+  claimed_at: v.optional(v.nullable(v.string())),
+  lock_version: v.optional(v.number()),
   created_at: v.string(),
   updated_at: v.string(),
 })

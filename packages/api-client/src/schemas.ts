@@ -108,6 +108,7 @@ export const mobileTaskUpdateInputSchema = z.object({
   id: z.string().uuid(),
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  lock_version: z.number().int().min(1).optional(),
 })
 
 export const mobilePatientsListInputSchema = z.object({

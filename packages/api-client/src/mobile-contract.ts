@@ -62,6 +62,10 @@ const mobileTaskSchema = z.object({
   status: taskStatusSchema,
   due_at: nullableStringSchema,
   completed_at: nullableStringSchema,
+  completed_by: z.string().uuid().nullable().optional(),
+  claimed_by: z.string().uuid().nullable().optional(),
+  claimed_at: z.string().nullable().optional(),
+  lock_version: z.number().int().min(1).optional(),
   created_at: z.string(),
   updated_at: z.string(),
 })
