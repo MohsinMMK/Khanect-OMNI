@@ -48,8 +48,8 @@ type Task struct {
 
 // UpdateTaskRequest is the request to update a task.
 type UpdateTaskRequest struct {
-	Status      *TaskStatus   `json:"status,omitempty"`
-	Priority    *TaskPriority `json:"priority,omitempty"`
+	Status      *TaskStatus   `json:"status,omitempty" validate:"omitempty,oneof=pending in_progress completed cancelled"`
+	Priority    *TaskPriority `json:"priority,omitempty" validate:"omitempty,oneof=low medium high urgent"`
 	LockVersion *int          `json:"lock_version,omitempty"`
 }
 
@@ -83,12 +83,12 @@ type Vital struct {
 // RecordVitalRequest is the request to record a patient vital.
 type RecordVitalRequest struct {
 	PatientID           uuid.UUID `json:"patient_id"`
-	TemperatureC        *float64  `json:"temperature_c,omitempty"`
-	PulseBpm            *int      `json:"pulse_bpm,omitempty"`
-	SystolicBp          *int      `json:"systolic_bp,omitempty"`
-	DiastolicBp         *int      `json:"diastolic_bp,omitempty"`
-	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty"`
-	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty"`
+	TemperatureC        *float64  `json:"temperature_c,omitempty" validate:"omitempty,vital_temp"`
+	PulseBpm            *int      `json:"pulse_bpm,omitempty" validate:"omitempty,vital_pulse"`
+	SystolicBp          *int      `json:"systolic_bp,omitempty" validate:"omitempty,vital_bp"`
+	DiastolicBp         *int      `json:"diastolic_bp,omitempty" validate:"omitempty,vital_bp"`
+	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty" validate:"omitempty,vital_spo2"`
+	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty" validate:"omitempty,min=1,max=100"`
 	Notes               *string   `json:"notes,omitempty"`
 }
 
@@ -114,15 +114,15 @@ type ClinicalNote struct {
 // AddClinicalNoteRequest is the request to add a clinical note.
 type AddClinicalNoteRequest struct {
 	PatientID uuid.UUID `json:"patient_id"`
-	NoteType  string    `json:"note_type"`
-	Title     string    `json:"title"`
-	Body      string    `json:"body"`
+	NoteType  string    `json:"note_type" validate:"required,oneof=progress assessment plan consult discharge"`
+	Title     string    `json:"title" validate:"required,min=1,max=200"`
+	Body      string    `json:"body" validate:"required,min=1,max=10000"`
 }
 
 // UpdateClinicalNoteRequest is the request to update a clinical note.
 type UpdateClinicalNoteRequest struct {
-	Title string `json:"title"`
-	Body  string `json:"body"`
+	Title string `json:"title" validate:"omitempty,min=1,max=200"`
+	Body  string `json:"body" validate:"omitempty,min=1,max=10000"`
 }
 
 // ClinicalNoteResponse wraps a clinical note for API responses.
@@ -264,9 +264,9 @@ type Shift struct {
 type CreateShiftRequest struct {
 	StaffID      uuid.UUID  `json:"staff_id"`
 	DepartmentID *uuid.UUID `json:"department_id,omitempty"`
-	ShiftType    ShiftType  `json:"shift_type"`
-	StartsAt     time.Time  `json:"starts_at"`
-	EndsAt       time.Time  `json:"ends_at"`
+	ShiftType    ShiftType  `json:"shift_type" validate:"required,oneof=day night on_call"`
+	StartsAt     time.Time  `json:"starts_at" validate:"required"`
+	EndsAt       time.Time  `json:"ends_at" validate:"required"`
 }
 
 // ShiftListResponse wraps a list of shifts for API responses.

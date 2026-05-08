@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"encore.dev/beta/errs"
+	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
 	"backend/rbac"
@@ -36,8 +37,16 @@ func (s *Service) CreateShift(ctx context.Context, req *CreateShiftRequest) (*Sh
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 
+	if err := validate.Struct(req); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
+	}
+
 	if req.StartsAt.After(req.EndsAt) || req.StartsAt.Equal(req.EndsAt) {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "starts_at must be before ends_at"}
+	}
+
+	if req.EndsAt.Sub(req.StartsAt) > 24*time.Hour {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "shift duration exceeds 24 hours"}
 	}
 
 	// Overlap check

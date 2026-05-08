@@ -8,6 +8,7 @@ import (
 	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
 	"encore.dev/storage/sqldb"
+	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
 	bauth "backend/auth"
@@ -37,6 +38,10 @@ func (s *Service) UpdateTask(ctx context.Context, id string, req *UpdateTaskRequ
 	checker := rbac.NewChecker()
 	if err := checker.Require(role, rbac.PermTaskUpdate); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
+	}
+
+	if err := validate.Struct(req); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
 	}
 
 	taskID, err := uuid.Parse(id)
@@ -236,6 +241,10 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 
+	if err := validate.Struct(req); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
+	}
+
 	patientID, err := uuid.Parse(id)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid patient ID"}
@@ -298,6 +307,10 @@ func (s *Service) AddClinicalNote(ctx context.Context, req *AddClinicalNoteReque
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 
+	if err := validate.Struct(req); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
+	}
+
 	now := time.Now()
 	noteID := uuid.New()
 	authorName := getUserDisplayName(ctx)
@@ -349,6 +362,10 @@ func (s *Service) UpdateClinicalNote(ctx context.Context, id string, req *Update
 	checker := rbac.NewChecker()
 	if err := checker.Require(role, rbac.PermRecordUpdate); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
+	}
+
+	if err := validate.Struct(req); err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: ValidationErrors(err.(validator.ValidationErrors))}
 	}
 
 	noteID, err := uuid.Parse(id)
