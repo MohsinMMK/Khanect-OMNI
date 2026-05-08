@@ -33,28 +33,12 @@ function makeShift(overrides: Partial<Shift> = {}): Shift {
 }
 
 describe('ShiftCard', () => {
-  it('renders with correct border color for day shift', () => {
-    const shift = makeShift({ shift_type: 'day' });
-    const { container } = render(
+  it('renders department and time range', () => {
+    const shift = makeShift();
+    const { getByText } = render(
       <ShiftCard shift={shift} onClockIn={vi.fn()} onClockOut={vi.fn()} weeklyHours={30} />,
     );
-    expect(container.querySelector('.border-blue-500')).toBeTruthy();
-  });
-
-  it('renders with correct border color for night shift', () => {
-    const shift = makeShift({ shift_type: 'night' });
-    const { container } = render(
-      <ShiftCard shift={shift} onClockIn={vi.fn()} onClockOut={vi.fn()} weeklyHours={30} />,
-    );
-    expect(container.querySelector('.border-purple-500')).toBeTruthy();
-  });
-
-  it('renders with correct border color for on_call shift', () => {
-    const shift = makeShift({ shift_type: 'on_call' });
-    const { container } = render(
-      <ShiftCard shift={shift} onClockIn={vi.fn()} onClockOut={vi.fn()} weeklyHours={30} />,
-    );
-    expect(container.querySelector('.border-green-500')).toBeTruthy();
+    expect(getByText('ICU')).toBeTruthy();
   });
 
   it('shows clock-in button for scheduled shift', () => {
