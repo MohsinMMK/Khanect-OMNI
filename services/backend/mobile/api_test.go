@@ -548,7 +548,7 @@ func TestUpdateTask_RaceCondition_409(t *testing.T) {
 		t.Fatal("expected error for stale lock_version")
 	}
 	e, ok := err.(*errs.Error)
-	if !ok || e.Code != errs.Conflict {
+	if !ok || e.Code != errs.FailedPrecondition {
 		t.Fatalf("expected Conflict, got %v", err)
 	}
 }

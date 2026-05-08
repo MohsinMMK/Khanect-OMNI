@@ -118,14 +118,13 @@ func (s *Service) UpdateTask(ctx context.Context, id string, req *UpdateTaskRequ
 	}
 
 	if result != nil && result.RowsAffected() == 0 {
-		current, fetchErr := s.getTaskByID(ctx, tenantID, taskID)
+		_, fetchErr := s.getTaskByID(ctx, tenantID, taskID)
 		if fetchErr != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to fetch current task state"}
 		}
 		return nil, &errs.Error{
-			Code:    errs.Conflict,
+			Code:    errs.FailedPrecondition,
 			Message: "task was modified by another user",
-			Details: map[string]any{"current_task": current},
 		}
 	}
 
@@ -193,14 +192,13 @@ func (s *Service) CompleteTask(ctx context.Context, id string, req *CompleteTask
 	}
 
 	if result != nil && result.RowsAffected() == 0 {
-		current, fetchErr := s.getTaskByID(ctx, tenantID, taskID)
+		_, fetchErr := s.getTaskByID(ctx, tenantID, taskID)
 		if fetchErr != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to fetch current task state"}
 		}
 		return nil, &errs.Error{
-			Code:    errs.Conflict,
+			Code:    errs.FailedPrecondition,
 			Message: "task was modified by another user",
-			Details: map[string]any{"current_task": current},
 		}
 	}
 
