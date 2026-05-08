@@ -2,10 +2,13 @@ import { colors } from '../constants/colors';
 import '../global.css';
 import { Stack, useRouter, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ErrorBoundary } from '../components/error/ErrorBoundary';
+import { SafeAreaErrorFallback } from '../components/error/SafeAreaErrorFallback';
+import { setupGlobalErrorHandler } from '../lib/error/global-handler';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { QueryProvider } from '../components/providers/QueryProvider';
 import { ToastProvider } from '../components/feedback/Toast';
 import { OfflineBanner } from '../components/feedback/OfflineBanner';
@@ -76,12 +79,17 @@ export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, isLoading, session, initializeAuth } = useAuthStore();
+  const [errorBoundaryKey, setErrorBoundaryKey] = useState(0);
 
   useEffect(() => { initializeAuth(); }, []);
 
   // Initialize LiveKit on app startup
   useEffect(() => {
     initializeLiveKit();
+  }, []);
+
+  useEffect(() => {
+    setupGlobalErrorHandler();
   }, []);
 
   useEffect(() => {
@@ -234,6 +242,19 @@ export default function RootLayout() {
             <ToastProvider>
               <StatusBar style="auto" />
               <VoiceProviderWrapper>
+              <ErrorBoundary
+                key={errorBoundaryKey}
+                fallback={
+                  <SafeAreaErrorFallback
+                    onReset={() => setErrorBoundaryKey(k => k + 1)}
+                  />
+                }
+                onError={(error, errorInfo) => {
+                  if (__DEV__) {
+                    console.error('ErrorBoundary:', error, errorInfo);
+                  }
+                }}
+              >
                 <OfflineBanner />
                 <Stack screenOptions={{ headerShown: false }}>
             {/* Tab shell — default stack push transition */}
@@ -301,7 +322,8 @@ export default function RootLayout() {
             <Stack.Screen name="compliance" />
 
                 </Stack>
-              </VoiceProviderWrapper>
+              </ErrorBoundary>
+            </VoiceProviderWrapper>
             </ToastProvider>
           </BottomSheetModalProvider>
         </SafeAreaProvider>

@@ -89,6 +89,7 @@ async function patientFetch(path: string): Promise<unknown> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     const parsedErr = parseMobileError(body);
+    // TODO(Phase 10 Wave 2): queueOfflineError({ type: 'api', endpoint: url, error: parsedErr.code })
     throw new MobileApiError(parsedErr);
   }
 

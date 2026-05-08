@@ -3,8 +3,11 @@ import '../global.css';
 import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
+import { ErrorBoundary } from '../components/error/ErrorBoundary';
+import { SafeAreaErrorFallback } from '../components/error/SafeAreaErrorFallback';
+import { setupGlobalErrorHandler } from '../lib/error/global-handler';
 import * as Linking from 'expo-linking';
 import { useAuthStore } from '../stores/authStore';
 import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
@@ -16,6 +19,7 @@ export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, isLoading, session, initializeAuth } = useAuthStore();
+  const [errorBoundaryKey, setErrorBoundaryKey] = useState(0);
 
   useEffect(() => {
     initializeAuth();
@@ -159,33 +163,51 @@ export default function RootLayout() {
     return <Redirect href={redirectPath} />;
   }
 
+  useEffect(() => {
+    setupGlobalErrorHandler();
+  }, []);
+
   return (
     <QueryProvider>
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }}>
-          {/* Tab shell — default stack push transition */}
-          <Stack.Screen name="(tabs)" />
+        <ErrorBoundary
+          key={errorBoundaryKey}
+          fallback={
+            <SafeAreaErrorFallback
+              onReset={() => setErrorBoundaryKey(k => k + 1)}
+            />
+          }
+          onError={(error, errorInfo) => {
+            if (__DEV__) {
+              console.error('ErrorBoundary:', error, errorInfo);
+            }
+          }}
+        >
+          <Stack screenOptions={{ headerShown: false }}>
+            {/* Tab shell — default stack push transition */}
+            <Stack.Screen name="(tabs)" />
 
-          {/* Modal screens (D-13): slide from bottom, all platforms */}
-          <Stack.Screen
-            name="scan"
-            options={{
-              presentation: 'modal',
-            }}
-          />
+            {/* Modal screens (D-13): slide from bottom, all platforms */}
+            <Stack.Screen
+              name="scan"
+              options={{
+                presentation: 'modal',
+              }}
+            />
 
-          {/* Detail screens — default stack push (slide from right) */}
-          <Stack.Screen name="patient/[id]" />
-          <Stack.Screen name="patient/[id]_vitals" />
-          <Stack.Screen name="patient/[id]_note" />
+            {/* Detail screens — default stack push (slide from right) */}
+            <Stack.Screen name="patient/[id]" />
+            <Stack.Screen name="patient/[id]_vitals" />
+            <Stack.Screen name="patient/[id]_note" />
 
-          {/* Claims / Billing screens */}
-          <Stack.Screen name="claims/upload" />
+            {/* Claims / Billing screens */}
+            <Stack.Screen name="claims/upload" />
 
-          {/* Auth screen — no gesture back */}
-          <Stack.Screen name="login" options={{ gestureEnabled: false }} />
-        </Stack>
+            {/* Auth screen — no gesture back */}
+            <Stack.Screen name="login" options={{ gestureEnabled: false }} />
+          </Stack>
+        </ErrorBoundary>
       </SafeAreaProvider>
     </QueryProvider>
   );
