@@ -382,6 +382,17 @@ export const mobileRecordVitalInputSchema = z.object({
   respiratory_rate_bpm: z.number().optional(),
   oxygen_saturation_pct: z.number().optional(),
   notes: z.string().optional(),
+  cvp: z.number().optional(),
+  etco2: z.number().optional(),
+  fio2: z.number().optional(),
+  peep: z.number().optional(),
+  gcs_total: z.number().int().min(3).max(15).optional(),
+  gcs_eye: z.number().int().min(1).max(4).optional(),
+  gcs_verbal: z.number().int().min(1).max(5).optional(),
+  gcs_motor: z.number().int().min(1).max(6).optional(),
+  admission_id: z.string().uuid().optional(),
+  bed_id: z.string().uuid().optional(),
+  source: z.string().optional(),
 })
 
 export const mobileVitalResponseSchema = z.object({
@@ -395,6 +406,17 @@ export const mobileVitalResponseSchema = z.object({
     respiratory_rate_bpm: z.number().nullable().optional(),
     oxygen_saturation_pct: z.number().nullable().optional(),
     notes: z.string().nullable().optional(),
+    cvp: z.number().nullable().optional(),
+    etco2: z.number().nullable().optional(),
+    fio2: z.number().nullable().optional(),
+    peep: z.number().nullable().optional(),
+    gcs_total: z.number().nullable().optional(),
+    gcs_eye: z.number().nullable().optional(),
+    gcs_verbal: z.number().nullable().optional(),
+    gcs_motor: z.number().nullable().optional(),
+    admission_id: z.string().nullable().optional(),
+    bed_id: z.string().nullable().optional(),
+    source: z.string().nullable().optional(),
   }),
 })
 

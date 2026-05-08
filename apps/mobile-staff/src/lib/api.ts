@@ -321,6 +321,17 @@ export async function recordPatientVital(input: {
   oxygenSaturationPct?: number;
   respiratoryRateBpm?: number;
   notes?: string;
+  cvp?: number;
+  etco2?: number;
+  fio2?: number;
+  peep?: number;
+  gcsTotal?: number;
+  gcsEye?: number;
+  gcsVerbal?: number;
+  gcsMotor?: number;
+  admissionId?: string;
+  bedId?: string;
+  source?: string;
 }): Promise<PatientVital> {
   const optimisticVital: PatientVital = {
     id: `local_${Date.now()}`,
@@ -345,6 +356,17 @@ export async function recordPatientVital(input: {
       respiratory_rate_bpm: input.respiratoryRateBpm,
       oxygen_saturation_pct: input.oxygenSaturationPct,
       notes: input.notes,
+      cvp: input.cvp,
+      etco2: input.etco2,
+      fio2: input.fio2,
+      peep: input.peep,
+      gcs_total: input.gcsTotal,
+      gcs_eye: input.gcsEye,
+      gcs_verbal: input.gcsVerbal,
+      gcs_motor: input.gcsMotor,
+      admission_id: input.admissionId,
+      bed_id: input.bedId,
+      source: input.source,
     });
     const validated = validateVitalResponse(result)
     if (!validated) {

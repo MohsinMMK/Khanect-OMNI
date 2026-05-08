@@ -256,6 +256,65 @@ func (s *Service) evaluateAlarms(ctx context.Context, tenantID uuid.UUID, patien
 	return nil
 }
 
+// EvaluateAlarmsForVital checks a single vital against thresholds and creates alarms.
+func (s *Service) EvaluateAlarmsForVital(ctx context.Context, tenantID, patientID uuid.UUID, vitalType string, value float64) error {
+	rows, err := s.db.Query(ctx,
+		`SELECT id, min_value, max_value, severity FROM icu_alarm_thresholds WHERE tenant_id = $1 AND vital_type = $2 AND enabled = true`,
+		tenantID, vitalType)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	if !rows.Next() {
+		return nil
+	}
+
+	var id uuid.UUID
+	var minVal, maxVal sql.Null[float64]
+	var severity string
+	if err := rows.Scan(&id, &minVal, &maxVal, &severity); err != nil {
+		return err
+	}
+
+	var minPtr, maxPtr *float64
+	if minVal.Valid {
+		minPtr = &minVal.V
+	}
+	if maxVal.Valid {
+		maxPtr = &maxVal.V
+	}
+
+	var breached bool
+	var thresholdType string
+	var thresholdValue *float64
+
+	if minPtr != nil && value < *minPtr {
+		breached = true
+		thresholdType = "min"
+		thresholdValue = minPtr
+	}
+	if maxPtr != nil && value > *maxPtr {
+		breached = true
+		thresholdType = "max"
+		thresholdValue = maxPtr
+	}
+
+	if breached {
+		alarmID := uuid.New()
+		now := time.Now()
+		_, err := s.db.Exec(ctx,
+			`INSERT INTO icu_alarms (id, tenant_id, patient_id, vital_type, vital_value, threshold_value, threshold_type, severity, status, created_at)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+			alarmID, tenantID, patientID, vitalType, value, thresholdValue, thresholdType, severity, "active", now)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // ListIcuAlarms lists active ICU alarms for a tenant.
 //
 //encore:api method=GET path=/inpatient/icu/alarms auth

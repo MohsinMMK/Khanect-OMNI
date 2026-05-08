@@ -282,11 +282,33 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 	now := time.Now()
 	vitalID := uuid.New()
 
+	source := req.Source
+	if source == "" {
+		source = "manual"
+	}
+
+	var admissionID, bedID *uuid.UUID
+	if req.AdmissionID != nil && *req.AdmissionID != "" {
+		aid, err := uuid.Parse(*req.AdmissionID)
+		if err != nil {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid admission_id"}
+		}
+		admissionID = &aid
+	}
+	if req.BedID != nil && *req.BedID != "" {
+		bid, err := uuid.Parse(*req.BedID)
+		if err != nil {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid bed_id"}
+		}
+		bedID = &bid
+	}
+
 	_, err = s.db.Exec(ctx,
-		`INSERT INTO patient_vitals (id, tenant_id, patient_id, recorded_at, temperature_c, pulse_bpm, systolic_bp, diastolic_bp, oxygen_saturation_pct, respiratory_rate_bpm, notes, created_by, updated_by, created_at, updated_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
-		vitalID, tenantID, patientID, now,
-		req.TemperatureC, req.PulseBpm, req.SystolicBp, req.DiastolicBp, req.OxygenSaturationPct, req.RespiratoryRateBpm, req.Notes,
+		`INSERT INTO patient_vitals (id, tenant_id, patient_id, admission_id, bed_id, source, recorded_at, temperature_c, pulse_bpm, systolic_bp, diastolic_bp, oxygen_saturation_pct, respiratory_rate_bpm, cvp, etco2, fio2, peep, gcs_total, gcs_eye, gcs_verbal, gcs_motor, notes, created_by, updated_by, created_at, updated_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)`,
+		vitalID, tenantID, patientID, admissionID, bedID, source, now,
+		req.TemperatureC, req.PulseBpm, req.SystolicBp, req.DiastolicBp, req.OxygenSaturationPct, req.RespiratoryRateBpm,
+		req.CVP, req.EtCO2, req.FiO2, req.PEEP, req.GCSTotal, req.GCSEye, req.GCSVerbal, req.GCSMotor, req.Notes,
 		userID, userID, now, now)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to record vital"}
@@ -303,9 +325,26 @@ func (s *Service) RecordVital(ctx context.Context, id string, req *RecordVitalRe
 		OxygenSaturationPct: req.OxygenSaturationPct,
 		RespiratoryRateBpm:  req.RespiratoryRateBpm,
 		Notes:               req.Notes,
+		CVP:                 req.CVP,
+		EtCO2:               req.EtCO2,
+		FiO2:                req.FiO2,
+		PEEP:                req.PEEP,
+		GCSTotal:            req.GCSTotal,
+		GCSEye:              req.GCSEye,
+		GCSVerbal:           req.GCSVerbal,
+		GCSMotor:            req.GCSMotor,
+		Source:              source,
 		CreatedBy:           userID,
 		CreatedAt:           now,
 		UpdatedAt:           now,
+	}
+	if admissionID != nil {
+		s := admissionID.String()
+		vital.AdmissionID = &s
+	}
+	if bedID != nil {
+		s := bedID.String()
+		vital.BedID = &s
 	}
 
 	s.auditLog(ctx, "VITAL_RECORDED", "patient_vital", vitalID, nil, vital)

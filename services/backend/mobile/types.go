@@ -75,6 +75,17 @@ type Vital struct {
 	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty"`
 	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty"`
 	Notes               *string   `json:"notes,omitempty"`
+	CVP                 *float64  `json:"cvp,omitempty"`
+	EtCO2               *float64  `json:"etco2,omitempty"`
+	FiO2                *float64  `json:"fio2,omitempty"`
+	PEEP                *float64  `json:"peep,omitempty"`
+	GCSTotal            *int      `json:"gcs_total,omitempty"`
+	GCSEye              *int      `json:"gcs_eye,omitempty"`
+	GCSVerbal           *int      `json:"gcs_verbal,omitempty"`
+	GCSMotor            *int      `json:"gcs_motor,omitempty"`
+	AdmissionID         *string   `json:"admission_id,omitempty"`
+	BedID               *string   `json:"bed_id,omitempty"`
+	Source              string    `json:"source,omitempty"`
 	CreatedBy           uuid.UUID `json:"created_by"`
 	CreatedAt           time.Time `json:"created_at"`
 	UpdatedAt           time.Time `json:"updated_at"`
@@ -90,6 +101,19 @@ type RecordVitalRequest struct {
 	OxygenSaturationPct *float64  `json:"oxygen_saturation_pct,omitempty" validate:"omitempty,vital_spo2"`
 	RespiratoryRateBpm  *int      `json:"respiratory_rate_bpm,omitempty" validate:"omitempty,min=1,max=100"`
 	Notes               *string   `json:"notes,omitempty"`
+
+	// ICU-specific fields
+	CVP        *float64 `json:"cvp,omitempty"`
+	EtCO2      *float64 `json:"etco2,omitempty"`
+	FiO2       *float64 `json:"fio2,omitempty"`
+	PEEP       *float64 `json:"peep,omitempty"`
+	GCSTotal   *int     `json:"gcs_total,omitempty"`
+	GCSEye     *int     `json:"gcs_eye,omitempty"`
+	GCSVerbal  *int     `json:"gcs_verbal,omitempty"`
+	GCSMotor   *int     `json:"gcs_motor,omitempty"`
+	AdmissionID *string `json:"admission_id,omitempty"`
+	BedID      *string  `json:"bed_id,omitempty"`
+	Source     string   `json:"source,omitempty"`
 
 	// Alias fields for backward compatibility
 	Temperature     *float64 `json:"temperature,omitempty"`

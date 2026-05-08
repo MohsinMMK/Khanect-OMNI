@@ -18,6 +18,9 @@ export type AuthorizationAction =
   | "inpatient.admit"
   | "inpatient.discharge"
   | "inpatient.bed.update"
+  | "inpatient.icu.view"
+  | "inpatient.icu.alarms.view"
+  | "inpatient.icu.alarms.acknowledge"
   // Billing & financial
   | "billing.read"
   | "billing.write"

@@ -133,17 +133,6 @@ export function IcuVitalForm({ patientId, onSaved, onCancel }: IcuVitalFormProps
 
     setIsSaving(true);
 
-    const icuNotes = [
-      notes,
-      cvp ? `CVP: ${cvp} mmHg` : '',
-      etco2 ? `EtCO2: ${etco2} mmHg` : '',
-      fio2 ? `FiO2: ${fio2}%` : '',
-      peep ? `PEEP: ${peep} cmH2O` : '',
-      gcsTotal !== null ? `GCS: ${gcsTotal} (E${gcsEye} V${gcsVerbal} M${gcsMotor})` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
     try {
       await recordPatientVital({
         patientId,
@@ -153,7 +142,16 @@ export function IcuVitalForm({ patientId, onSaved, onCancel }: IcuVitalFormProps
         pulseBpm: pulseBpm ? parseInt(pulseBpm, 10) : undefined,
         oxygenSaturationPct: oxygenSaturationPct ? parseInt(oxygenSaturationPct, 10) : undefined,
         respiratoryRateBpm: respiratoryRateBpm ? parseInt(respiratoryRateBpm, 10) : undefined,
-        notes: icuNotes || undefined,
+        cvp: cvp ? parseFloat(cvp) : undefined,
+        etco2: etco2 ? parseFloat(etco2) : undefined,
+        fio2: fio2 ? parseFloat(fio2) : undefined,
+        peep: peep ? parseFloat(peep) : undefined,
+        gcsTotal: gcsTotal ?? undefined,
+        gcsEye: gcsEye ? parseInt(gcsEye, 10) : undefined,
+        gcsVerbal: gcsVerbal ? parseInt(gcsVerbal, 10) : undefined,
+        gcsMotor: gcsMotor ? parseInt(gcsMotor, 10) : undefined,
+        notes: notes || undefined,
+        source: 'manual',
       });
 
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);

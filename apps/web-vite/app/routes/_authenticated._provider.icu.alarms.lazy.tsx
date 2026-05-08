@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Card, CardContent, Badge, Button } from "@khanect/ui";
 import {
   Table,
@@ -11,6 +11,7 @@ import {
 } from "@khanect/ui";
 import { Warning, CheckCircle, Funnel } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui/lib/utils";
+import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/alarms")({
   component: AlarmsPage,
@@ -28,20 +29,42 @@ interface Alarm {
   status: "active" | "acknowledged";
 }
 
-const MOCK_ALARMS: Alarm[] = [
-  { id: "1", time: "2026-05-09T14:30:00", patient: "Ravi Kumar", bed: "ICU-1", vital: "SpO2", value: "87%", threshold: "> 90%", severity: "critical", status: "active" },
-  { id: "2", time: "2026-05-09T14:25:00", patient: "Sita Devi", bed: "ICU-2", vital: "HR", value: "132", threshold: "< 130", severity: "critical", status: "active" },
-  { id: "3", time: "2026-05-09T14:20:00", patient: "Amit Shah", bed: "ICU-3", vital: "RR", value: "32", threshold: "< 30", severity: "warning", status: "active" },
-  { id: "4", time: "2026-05-09T14:15:00", patient: "Priya Rao", bed: "ICU-5", vital: "BP", value: "160/100", threshold: "< 140/90", severity: "warning", status: "acknowledged" },
-  { id: "5", time: "2026-05-09T14:10:00", patient: "John Doe", bed: "ICU-7", vital: "SpO2", value: "93%", threshold: "> 95%", severity: "warning", status: "active" },
-  { id: "6", time: "2026-05-09T14:05:00", patient: "Anita Singh", bed: "ICU-8", vital: "HR", value: "115", threshold: "< 110", severity: "warning", status: "active" },
-  { id: "7", time: "2026-05-09T14:00:00", patient: "Rajesh Khanna", bed: "ICU-10", vital: "RR", value: "28", threshold: "< 25", severity: "warning", status: "acknowledged" },
-  { id: "8", time: "2026-05-09T13:55:00", patient: "Meena Kumari", bed: "ICU-11", vital: "SpO2", value: "88%", threshold: "> 90%", severity: "critical", status: "active" },
-];
-
 function AlarmsPage() {
-  const [alarms, setAlarms] = useState<Alarm[]>(MOCK_ALARMS);
+  const [alarms, setAlarms] = useState<Alarm[]>([]);
   const [filter, setFilter] = useState<"all" | "critical" | "warning">("all");
+  const [loading, setLoading] = useState(true);
+
+  const refreshAlarms = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await listIcuAlarmsServerFn();
+      setAlarms(
+        data.map((a) => ({
+          id: a.id,
+          time: a.createdAt,
+          patient: a.patientId.slice(0, 8),
+          bed: "-",
+          vital: a.vitalType,
+          value: String(a.vitalValue),
+          threshold: a.thresholdValue
+            ? `${a.thresholdType === "min" ? ">" : "<"} ${a.thresholdValue}`
+            : "-",
+          severity: a.severity as "critical" | "warning",
+          status: a.status as "active" | "acknowledged",
+        })),
+      );
+    } catch {
+      // keep existing on error
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshAlarms();
+    const interval = setInterval(refreshAlarms, 30_000);
+    return () => clearInterval(interval);
+  }, [refreshAlarms]);
 
   const filteredAlarms = useMemo(() => {
     let sorted = [...alarms].sort(
@@ -53,10 +76,15 @@ function AlarmsPage() {
     return sorted;
   }, [alarms, filter]);
 
-  const acknowledge = (id: string) => {
-    setAlarms((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status: "acknowledged" as const } : a)),
-    );
+  const acknowledge = async (id: string) => {
+    try {
+      await acknowledgeAlarmServerFn({ data: { id, notes: "" } });
+      setAlarms((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, status: "acknowledged" as const } : a)),
+      );
+    } catch {
+      // swallow error; UI stays unchanged
+    }
   };
 
   return (
@@ -66,17 +94,26 @@ function AlarmsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Alarm Panel</h1>
           <p className="text-sm text-muted-foreground">Active ICU alarms and alerts</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Funnel className="size-4 text-muted-foreground" />
-          <select
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as typeof filter)}
+        <div className="flex items-center gap-4">
+          <button
+            onClick={refreshAlarms}
+            disabled={loading}
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
-            <option value="all">All</option>
-            <option value="critical">Critical</option>
-            <option value="warning">Warning</option>
-          </select>
+            {loading ? "Loading..." : "Refresh"}
+          </button>
+          <div className="flex items-center gap-2">
+            <Funnel className="size-4 text-muted-foreground" />
+            <select
+              className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as typeof filter)}
+            >
+              <option value="all">All</option>
+              <option value="critical">Critical</option>
+              <option value="warning">Warning</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -87,7 +124,6 @@ function AlarmsPage() {
               <TableRow>
                 <TableHead>Time</TableHead>
                 <TableHead>Patient</TableHead>
-                <TableHead>Bed</TableHead>
                 <TableHead>Vital</TableHead>
                 <TableHead>Value</TableHead>
                 <TableHead>Threshold</TableHead>
@@ -106,7 +142,6 @@ function AlarmsPage() {
                     })}
                   </TableCell>
                   <TableCell>{alarm.patient}</TableCell>
-                  <TableCell>{alarm.bed}</TableCell>
                   <TableCell>{alarm.vital}</TableCell>
                   <TableCell>{alarm.value}</TableCell>
                   <TableCell>{alarm.threshold}</TableCell>
@@ -144,13 +179,13 @@ function AlarmsPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              {filteredAlarms.length === 0 && (
+              {filteredAlarms.length === 0 && !loading && (
                 <TableRow>
                   <TableCell
-                    colSpan={9}
+                    colSpan={8}
                     className="text-center text-muted-foreground py-8"
                   >
-                    No alarms match the selected filter.
+                    No active alarms.
                   </TableCell>
                 </TableRow>
               )}

@@ -276,3 +276,125 @@ func TestUpdateBedStatus_Success(t *testing.T) {
 		t.Errorf("status = %v, want %v", resp.Data.Status, BedStatusCleaning)
 	}
 }
+
+func TestEvaluateAlarms_MinThresholdBreached(t *testing.T) {
+	thresholdID := uuid.New()
+	minVal := 90.0
+	fakeDB := &fakeQueryExecutor{
+		rows: &fakeRows{
+			data: []map[int]any{
+				{
+					0: thresholdID,
+					1: "oxygen_saturation_pct",
+					2: sql.Null[float64]{V: minVal, Valid: true},
+					3: sql.Null[float64]{Valid: false},
+					4: "critical",
+				},
+			},
+		},
+	}
+	svc := newTestInpatientService(fakeDB)
+	ctx := context.Background()
+	tenantID := uuid.New()
+	patientID := uuid.New()
+
+	vitals := map[string]float64{"oxygen_saturation_pct": 85.0}
+	err := svc.evaluateAlarms(ctx, tenantID, patientID, vitals)
+	if err != nil {
+		t.Fatalf("evaluateAlarms() error = %v", err)
+	}
+	if fakeDB.execQuery == "" {
+		t.Error("expected alarm insert to be executed")
+	}
+}
+
+func TestEvaluateAlarms_MaxThresholdBreached(t *testing.T) {
+	thresholdID := uuid.New()
+	maxVal := 120.0
+	fakeDB := &fakeQueryExecutor{
+		rows: &fakeRows{
+			data: []map[int]any{
+				{
+					0: thresholdID,
+					1: "pulse_bpm",
+					2: sql.Null[float64]{Valid: false},
+					3: sql.Null[float64]{V: maxVal, Valid: true},
+					4: "warning",
+				},
+			},
+		},
+	}
+	svc := newTestInpatientService(fakeDB)
+	ctx := context.Background()
+	tenantID := uuid.New()
+	patientID := uuid.New()
+
+	vitals := map[string]float64{"pulse_bpm": 130.0}
+	err := svc.evaluateAlarms(ctx, tenantID, patientID, vitals)
+	if err != nil {
+		t.Fatalf("evaluateAlarms() error = %v", err)
+	}
+	if fakeDB.execQuery == "" {
+		t.Error("expected alarm insert to be executed")
+	}
+}
+
+func TestEvaluateAlarms_NoBreach(t *testing.T) {
+	thresholdID := uuid.New()
+	minVal := 90.0
+	fakeDB := &fakeQueryExecutor{
+		rows: &fakeRows{
+			data: []map[int]any{
+				{
+					0: thresholdID,
+					1: "oxygen_saturation_pct",
+					2: sql.Null[float64]{V: minVal, Valid: true},
+					3: sql.Null[float64]{Valid: false},
+					4: "critical",
+				},
+			},
+		},
+	}
+	svc := newTestInpatientService(fakeDB)
+	ctx := context.Background()
+	tenantID := uuid.New()
+	patientID := uuid.New()
+
+	vitals := map[string]float64{"oxygen_saturation_pct": 95.0}
+	err := svc.evaluateAlarms(ctx, tenantID, patientID, vitals)
+	if err != nil {
+		t.Fatalf("evaluateAlarms() error = %v", err)
+	}
+	if fakeDB.execQuery != "" {
+		t.Error("expected no alarm insert for normal vital")
+	}
+}
+
+func TestEvaluateAlarmsForVital_Breach(t *testing.T) {
+	thresholdID := uuid.New()
+	minVal := 36.0
+	fakeDB := &fakeQueryExecutor{
+		rows: &fakeRows{
+			data: []map[int]any{
+				{
+					0: thresholdID,
+					1: sql.Null[float64]{V: minVal, Valid: true},
+					2: sql.Null[float64]{Valid: false},
+					3: "warning",
+				},
+			},
+		},
+	}
+	svc := newTestInpatientService(fakeDB)
+	ctx := context.Background()
+	tenantID := uuid.New()
+	patientID := uuid.New()
+
+	err := svc.EvaluateAlarmsForVital(ctx, tenantID, patientID, "temperature_c", 34.5)
+	if err != nil {
+		t.Fatalf("EvaluateAlarmsForVital() error = %v", err)
+	}
+	if fakeDB.execQuery == "" {
+		t.Error("expected alarm insert to be executed")
+	}
+}
