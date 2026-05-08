@@ -29,14 +29,14 @@
 ### v0.8 - Mobile Parity & API Hardening
 | Phase | Name | Goal | Waves | Status |
 |-------|------|------|-------|--------|
-| 01 | Mobile Patient Auth | Auth flow, biometric, onboarding screens | 3 | ⏳ pending |
-| 02 | Mobile Patient Appointments | Book, reschedule, cancel, reminders | 3 | ⏳ pending |
-| 03 | Mobile Patient Records | View vitals, labs, timeline, documents | 3 | ⏳ pending |
-| 04 | Mobile Staff Auth | Staff login, role-based dashboard entry | 2 | ⏳ pending |
-| 05 | Mobile Staff Tasks | Kanban-style task list, assignments | 3 | ⏳ pending |
-| 06 | Mobile Staff Shifts | Shift calendar, swaps, coverage alerts | 3 | ⏳ pending |
-| 07 | API Contract Hardening | OpenAPI spec, Zod validation, error contracts | 3 | ⏳ pending |
-| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 3 | ⏳ pending |
+| 01 | Mobile Patient Auth | Auth flow, biometric, onboarding screens | 3 | ✅ complete |
+| 02 | Mobile Patient Appointments | Book, reschedule, cancel, reminders | 3 | ✅ complete |
+| 03 | Mobile Patient Records | View vitals, labs, timeline, documents | 3 | ✅ complete |
+| 04 | Mobile Staff Auth | Staff login, role-based dashboard entry | 2 | ✅ complete |
+| 05 | Mobile Staff Tasks | Kanban-style task list, assignments | 3 | ✅ complete |
+| 06 | Mobile Staff Shifts | Shift calendar, swaps, coverage alerts | 3 | ✅ complete |
+| 07 | API Contract Hardening | OpenAPI spec, Zod validation, error contracts | 3 | ✅ complete |
+| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 3 | 🔄 in progress |
 | 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | ⏳ pending |
 | 10 | Mobile Error Boundaries | Sentry integration, crash reporting, offline handling | 2 | ⏳ pending |
 | 11 | Push Notifications | Expo push setup, notification service | 3 | ⏳ pending |
