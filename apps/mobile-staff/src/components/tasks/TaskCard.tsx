@@ -1,25 +1,20 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import type { Task, TaskStatus } from '@khanect/data-layer';
+import React, { useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, PanResponder } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  runOnJS,
+} from 'react-native-reanimated';
+import type { Task } from '@khanect/data-layer';
+
+type TaskStatus = Task['status'];
 
 const priorityBorderColors: Record<Task['priority'], string> = {
   low: 'border-green-500',
   medium: 'border-yellow-500',
   high: 'border-orange-500',
   urgent: 'border-red-500',
-};
-
-const priorityBgColors: Record<Task['priority'], string> = {
-  low: 'bg-green-50',
-  medium: 'bg-yellow-50',
-  high: 'bg-orange-50',
-  urgent: 'bg-red-50',
-};
-
-const priorityTextColors: Record<Task['priority'], string> = {
-  low: 'text-green-700',
-  medium: 'text-yellow-700',
-  high: 'text-orange-700',
-  urgent: 'text-red-700',
 };
 
 function formatDueTime(dueAt?: string | null): string {
@@ -36,74 +31,121 @@ function formatDueTime(dueAt?: string | null): string {
   return date.toLocaleDateString();
 }
 
-function getNextStatus(current: Task['status']): TaskStatus | null {
-  if (current === 'pending') return 'in_progress';
-  if (current === 'in_progress') return 'completed';
-  return null;
-}
-
-function getActionLabel(current: Task['status']): string | null {
-  if (current === 'pending') return 'Start';
-  if (current === 'in_progress') return 'Complete';
-  return null;
+function getInitials(id: string): string {
+  return id.charAt(0).toUpperCase();
 }
 
 export interface TaskCardProps {
   task: Task;
-  onPress?: (task: Task) => void;
-  onStatusChange?: (taskId: string, status: TaskStatus) => void;
+  onPress: () => void;
+  onStatusChange: (status: TaskStatus) => void;
 }
 
+/**
+ * Task card with priority-colored left border, assignee badge,
+ * due time, and swipe gestures for quick status changes.
+ *
+ * Swipe right > 80px → "Start" (pending → in_progress)
+ * Swipe left > 80px → "Complete" (in_progress → completed)
+ */
 export function TaskCard({ task, onPress, onStatusChange }: TaskCardProps) {
-  const borderColor = priorityBorderColors[task.priority];
-  const nextStatus = getNextStatus(task.status);
-  const actionLabel = getActionLabel(task.status);
+  const translateX = useSharedValue(0);
+
+  const canStart = task.status === 'pending';
+  const canComplete = task.status === 'in_progress';
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
+
+  const startOverlayStyle = useAnimatedStyle(() => ({
+    opacity: translateX.value > 0 ? Math.min(translateX.value / 80, 1) : 0,
+  }));
+
+  const completeOverlayStyle = useAnimatedStyle(() => ({
+    opacity: translateX.value < 0 ? Math.min(Math.abs(translateX.value) / 80, 1) : 0,
+  }));
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_evt, gestureState) => {
+        return Math.abs(gestureState.dx) > 10;
+      },
+      onPanResponderMove: (_evt, gestureState) => {
+        translateX.value = gestureState.dx;
+      },
+      onPanResponderRelease: (_evt, gestureState) => {
+        if (gestureState.dx > 80 && canStart) {
+          translateX.value = withSpring(0);
+          runOnJS(onStatusChange)('in_progress');
+        } else if (gestureState.dx < -80 && canComplete) {
+          translateX.value = withSpring(0);
+          runOnJS(onStatusChange)('completed');
+        } else {
+          translateX.value = withSpring(0);
+        }
+      },
+      onPanResponderTerminate: () => {
+        translateX.value = withSpring(0);
+      },
+    }),
+  ).current;
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.85}
-      onPress={() => onPress?.(task)}
-      accessibilityRole="button"
-      accessibilityLabel={`${task.title}, ${task.priority} priority`}
-    >
-      <View className={`bg-white rounded-xl border border-gray-200 border-l-4 ${borderColor} p-3 mb-2 shadow-sm`}>
-        <View className="flex-row justify-between items-start mb-1.5">
-          <Text className="text-gray-900 font-semibold flex-1 text-sm" numberOfLines={1}>
-            {task.title}
-          </Text>
-          <View className={`${priorityBgColors[task.priority]} px-2 py-0.5 rounded ml-2`}>
-            <Text className={`${priorityTextColors[task.priority]} text-xs font-medium uppercase`}>
-              {task.priority}
+    <Animated.View style={animatedStyle} className="relative mb-3">
+      {/* Start action overlay (swipe right) */}
+      {canStart && (
+        <Animated.View
+          style={[StyleSheet.absoluteFillObject, startOverlayStyle]}
+          className="bg-green-500 items-center justify-center"
+          pointerEvents="none"
+        >
+          <Text className="text-white font-bold text-lg">Start</Text>
+        </Animated.View>
+      )}
+
+      {/* Complete action overlay (swipe left) */}
+      {canComplete && (
+        <Animated.View
+          style={[StyleSheet.absoluteFillObject, completeOverlayStyle]}
+          className="bg-blue-500 items-center justify-center"
+          pointerEvents="none"
+        >
+          <Text className="text-white font-bold text-lg">Complete</Text>
+        </Animated.View>
+      )}
+
+      {/* Card content */}
+      <View {...panResponder.panHandlers}>
+        <TouchableOpacity
+          onPress={onPress}
+          activeOpacity={0.9}
+          className={`bg-white p-4 rounded-2xl border border-gray-200 border-l-4 ${priorityBorderColors[task.priority]}`}
+          accessibilityRole="button"
+          accessibilityLabel={`${task.title}, ${task.priority} priority`}
+        >
+          <View className="flex-row justify-between items-start mb-1">
+            <Text className="text-gray-900 font-semibold flex-1" numberOfLines={1}>
+              {task.title}
             </Text>
+            <View className="w-8 h-8 rounded-full bg-gray-100 items-center justify-center ml-2">
+              <Text className="text-gray-600 font-bold text-sm">
+                {getInitials(task.assigned_to)}
+              </Text>
+            </View>
           </View>
-        </View>
 
-        {task.description && (
-          <Text className="text-gray-600 text-xs mb-2" numberOfLines={2}>
-            {task.description}
-          </Text>
-        )}
-
-        <View className="flex-row justify-between items-center">
-          <Text className="text-gray-500 text-xs">
-            Due: {formatDueTime(task.due_at)}
-          </Text>
-
-          {actionLabel && nextStatus && onStatusChange && (
-            <TouchableOpacity
-              onPress={(e) => {
-                e.stopPropagation();
-                onStatusChange(task.id, nextStatus);
-              }}
-              className={`px-3 py-1 rounded-lg ${task.status === 'pending' ? 'bg-primary' : 'bg-success'}`}
-              accessibilityRole="button"
-              accessibilityLabel={actionLabel}
-            >
-              <Text className="text-white text-xs font-medium">{actionLabel}</Text>
-            </TouchableOpacity>
+          {task.description && (
+            <Text className="text-gray-600 text-sm mb-2" numberOfLines={2}>
+              {task.description}
+            </Text>
           )}
-        </View>
+
+          <Text className="text-gray-500 text-sm">
+            {formatDueTime(task.due_at)}
+          </Text>
+        </TouchableOpacity>
       </View>
-    </TouchableOpacity>
+    </Animated.View>
   );
 }

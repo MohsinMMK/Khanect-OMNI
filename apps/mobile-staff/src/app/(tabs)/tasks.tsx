@@ -48,6 +48,11 @@ function TasksContent({ filter }: TasksContentProps) {
     }
   }, [refetch]);
 
+  const handleDetailStatusChange = useCallback((newStatus: TaskStatus) => {
+    if (!selectedTask) return;
+    handleStatusChange(selectedTask.id, newStatus);
+  }, [selectedTask, handleStatusChange]);
+
   const handleCloseDetail = useCallback(() => {
     setDetailVisible(false);
     setSelectedTask(null);
@@ -72,7 +77,7 @@ function TasksContent({ filter }: TasksContentProps) {
         task={selectedTask}
         visible={detailVisible}
         onClose={handleCloseDetail}
-        onStatusChange={handleStatusChange}
+        onStatusChange={handleDetailStatusChange}
       />
     </View>
   );

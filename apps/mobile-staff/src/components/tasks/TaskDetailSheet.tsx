@@ -15,7 +15,7 @@ export interface TaskDetailSheetProps {
   task: Task | null;
   visible: boolean;
   onClose: () => void;
-  onStatusChange: (taskId: string, status: TaskStatus) => void;
+  onStatusChange: (status: TaskStatus) => void;
 }
 
 function formatDateTime(dateStr?: string | null): string {
@@ -32,7 +32,7 @@ export function TaskDetailSheet({ task, visible, onClose, onStatusChange }: Task
   if (!task) return null;
 
   const handleStatusChange = (status: TaskStatus) => {
-    onStatusChange(task.id, status);
+    onStatusChange(status);
     onClose();
   };
 

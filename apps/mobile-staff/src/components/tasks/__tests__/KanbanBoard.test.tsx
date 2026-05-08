@@ -6,6 +6,8 @@ import { render, screen, within, fireEvent } from '@testing-library/react';
 import { KanbanBoard } from '../KanbanBoard';
 import type { Task } from '@khanect/data-layer';
 
+vi.mock('react-native-reanimated');
+
 vi.mock('@khanect/shared', () => ({
   EmptyState: ({ title, body }: { title: string; body: string }) => (
     <div data-testid="empty-state">

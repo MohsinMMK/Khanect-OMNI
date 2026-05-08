@@ -89,8 +89,8 @@ export function KanbanBoard({ tasks, onTaskPress, onStatusChange, onRefresh, ref
                 renderItem={({ item }) => (
                   <TaskCard
                     task={item}
-                    onPress={onTaskPress}
-                    onStatusChange={onStatusChange}
+                    onPress={() => onTaskPress(item)}
+                    onStatusChange={(status) => onStatusChange(item.id, status)}
                   />
                 )}
                 refreshControl={
