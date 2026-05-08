@@ -3,25 +3,34 @@
 ## Status
 In Progress
 
-## Completed
-- Wave 1A: Shared ErrorBoundary + Fallback UI
-  - Created `packages/ui/src/components/error-boundary.tsx`
-  - Created `packages/ui/src/components/safe-area-error-fallback.tsx`
-  - Added exports to `packages/ui/src/index.ts`
-  - Added `react-native` + `react-native-safe-area-context` devDependencies to `packages/ui/package.json`
-  - Added `packages/ui/src/types/native-classname.d.ts` for React Native `className` prop support
-  - Typecheck passes (`cd packages/ui && pnpm exec tsc --noEmit` clean)
-
 ## Tasks
-- Wave 1B: Mobile Patient Error Handling
+- [x] Wave 2A — Sentry Scaffolding
+  - [x] Create `apps/mobile-patient/src/lib/error/sentry.config.ts`
+  - [x] Create `apps/mobile-staff/src/lib/error/sentry.config.ts`
+  - [x] Modify `apps/mobile-patient/src/lib/error/global-handler.ts`
+  - [x] Modify `apps/mobile-staff/src/lib/error/global-handler.ts`
+  - [x] Run `tsc --noEmit` for both apps (pass)
+- [x] Wave 2B — Offline Error Queue
+  - [x] Create `apps/mobile-patient/src/lib/error/offline-queue.ts`
+  - [x] Create `apps/mobile-staff/src/lib/error/offline-queue.ts`
+  - [x] Modify `apps/mobile-patient/src/lib/api/patient-self.ts`
+  - [x] Modify `apps/mobile-staff/src/lib/api.ts`
+  - [x] Run `tsc --noEmit` for both apps (pass)
 
 ## Files Changed
-- `packages/ui/src/components/error-boundary.tsx` (new)
-- `packages/ui/src/components/safe-area-error-fallback.tsx` (new)
-- `packages/ui/src/types/native-classname.d.ts` (new)
-- `packages/ui/src/index.ts`
-- `packages/ui/package.json`
+- `apps/mobile-patient/src/lib/error/sentry.config.ts` (new)
+- `apps/mobile-staff/src/lib/error/sentry.config.ts` (new)
+- `apps/mobile-patient/src/lib/error/global-handler.ts`
+- `apps/mobile-staff/src/lib/error/global-handler.ts`
+- `apps/mobile-patient/src/lib/error/offline-queue.ts` (new)
+- `apps/mobile-staff/src/lib/error/offline-queue.ts` (new)
+- `apps/mobile-patient/src/lib/api/patient-self.ts`
+- `apps/mobile-staff/src/lib/api.ts`
 
 ## Notes
-- `@khanect/ui` now hosts shared React Native error components.
-- Mobile apps can import `ErrorBoundary` and `SafeAreaErrorFallback` from `@khanect/ui`.
+- Sentry config uses dynamic `require` with try/catch so tsc passes without `@sentry/react-native` installed.
+- PHI/PII scrubbing implemented in `beforeSend`: stack frame vars, user identifiers, request body, extra context, xhr/fetch breadcrumbs.
+- Both apps `tsc --noEmit` clean.
+- Offline queue uses AsyncStorage (`@react-native-async-storage/async-storage`), caps at 50 entries, silently drops on storage failure.
+- Patient app: `queueOfflineError` called inside `patientFetch` before throwing `MobileApiError`.
+- Staff app: `queueOfflineError` called in all 6 tRPC mutation catch blocks (`updateTaskStatus`, `updateTaskPriority`, `recordPatientVital`, `addClinicalNote`, `updateClinicalNote`, `markMedicatedAdministered`). TODO comments added for query paths without catch blocks.

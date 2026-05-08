@@ -4,6 +4,7 @@ import type {
 } from '@khanect/api-client';
 import type { Task, PatientVital, PatientClinicalNote, PatientDiagnosis, PatientMedication } from '@khanect/data-layer';
 import { TokenError } from './auth/token';
+import { queueOfflineError } from './error/offline-queue';
 import { mobileStaffTrpcClient } from './trpc/client';
 import { normalizeTask } from './trpc/task-normalizer';
 import { useAuthStore } from '../stores/authStore';
@@ -167,6 +168,11 @@ export async function updateTaskStatus(taskId: string, status: 'in_progress' | '
     await upsertTask(normalizedTask);
     return normalizedTask;
   } catch (error) {
+    await queueOfflineError({
+      type: 'api',
+      message: error instanceof Error ? error.message : 'Remote update failed',
+      endpoint: 'trpc.mobile.tasks.update',
+    });
     await enqueueSyncItem({
       entityType: 'task',
       entityId: taskId,
@@ -211,6 +217,11 @@ export async function updateTaskPriority(taskId: string, priority: TaskPriority)
     await upsertTask(normalizedTask);
     return normalizedTask;
   } catch (error) {
+    await queueOfflineError({
+      type: 'api',
+      message: error instanceof Error ? error.message : 'Remote update failed',
+      endpoint: 'trpc.mobile.tasks.update',
+    });
     await enqueueSyncItem({
       entityType: 'task',
       entityId: taskId,
@@ -241,6 +252,7 @@ export async function updateTaskPriority(taskId: string, priority: TaskPriority)
 // Barcode scan — not a read migration domain; stays here
 // ---------------------------------------------------------------------------
 
+// TODO(Phase 10 Wave 2): queueOfflineError for scanBarcode on network failure
 /**
  * Scan barcode and get patient info
  */
@@ -349,6 +361,11 @@ export async function recordPatientVital(input: {
     await upsertVital(normalizedVital);
     return normalizedVital;
   } catch (error) {
+    await queueOfflineError({
+      type: 'api',
+      message: error instanceof Error ? error.message : 'Remote update failed',
+      endpoint: 'trpc.mobile.patients.recordVital',
+    });
     await enqueueSyncItem({
       entityType: 'vital',
       entityId: optimisticVital.id,
@@ -388,6 +405,11 @@ export async function addClinicalNote(input: {
     await upsertNote(normalizedNote);
     return normalizedNote;
   } catch (error) {
+    await queueOfflineError({
+      type: 'api',
+      message: error instanceof Error ? error.message : 'Remote update failed',
+      endpoint: 'trpc.mobile.patients.addClinicalNote',
+    });
     await enqueueSyncItem({
       entityType: 'note',
       entityId: optimisticNote.id,
@@ -418,6 +440,11 @@ export async function updateClinicalNote(input: {
     await upsertNote(normalizedNote);
     return normalizedNote;
   } catch (error) {
+    await queueOfflineError({
+      type: 'api',
+      message: error instanceof Error ? error.message : 'Remote update failed',
+      endpoint: 'trpc.mobile.patients.updateClinicalNote',
+    });
     await enqueueSyncItem({
       entityType: 'note',
       entityId: input.id,
@@ -430,6 +457,7 @@ export async function updateClinicalNote(input: {
   }
 }
 
+// TODO(Phase 10 Wave 2): queueOfflineError for fetchDiagnoses on network failure
 export async function fetchDiagnoses(patientId: string): Promise<PatientDiagnosis[]> {
   const cached = await listDiagnoses();
   if (cached.length > 0) {
@@ -441,6 +469,7 @@ export async function fetchDiagnoses(patientId: string): Promise<PatientDiagnosi
   return normalized;
 }
 
+// TODO(Phase 10 Wave 2): queueOfflineError for fetchMedications on network failure
 export async function fetchMedications(patientId: string): Promise<PatientMedication[]> {
   const cached = await listMedications();
   if (cached.length > 0) {
@@ -466,6 +495,11 @@ export async function markMedicationAdministered(medicationId: string, patientId
     await upsertMedication(normalizedMedication);
     return normalizedMedication;
   } catch (error) {
+    await queueOfflineError({
+      type: 'api',
+      message: error instanceof Error ? error.message : 'Remote update failed',
+      endpoint: 'trpc.mobile.patients.markMedicationAdministered',
+    });
     await enqueueSyncItem({
       entityType: 'medication',
       entityId: medicationId,

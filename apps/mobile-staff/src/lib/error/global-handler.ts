@@ -1,4 +1,5 @@
 import { ErrorUtils } from 'react-native'
+import { captureException } from './sentry.config'
 
 export function setupGlobalErrorHandler() {
   const originalHandler = ErrorUtils.getGlobalHandler()
@@ -7,8 +8,7 @@ export function setupGlobalErrorHandler() {
     if (__DEV__) {
       console.error('Global error handler:', error, isFatal)
     }
-    // TODO: Send to crash reporting service in v0.9
-    // sentryCaptureException(error, { level: isFatal ? 'fatal' : 'error' })
+    captureException(error, { isFatal })
     originalHandler(error, isFatal)
   })
 }

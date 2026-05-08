@@ -14,6 +14,7 @@ import {
   timelineListSchema,
 } from './schemas';
 import { parseMobileError, MobileApiError } from './error-parser';
+import { queueOfflineError } from '../error/offline-queue';
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL || '';
 
@@ -78,7 +79,8 @@ function cacheKey(scope: string): string {
 
 async function patientFetch(path: string): Promise<unknown> {
   const token = await getValidAccessToken();
-  const res = await fetch(`${API_BASE}${path}`, {
+  const url = `${API_BASE}${path}`;
+  const res = await fetch(url, {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -89,7 +91,11 @@ async function patientFetch(path: string): Promise<unknown> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     const parsedErr = parseMobileError(body);
-    // TODO(Phase 10 Wave 2): queueOfflineError({ type: 'api', endpoint: url, error: parsedErr.code })
+    await queueOfflineError({
+      type: 'api',
+      message: parsedErr.code || 'UNKNOWN',
+      endpoint: url,
+    });
     throw new MobileApiError(parsedErr);
   }
 
