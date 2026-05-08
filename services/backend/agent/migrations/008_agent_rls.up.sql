@@ -8,9 +8,9 @@ DROP POLICY IF EXISTS tenant_isolation_voice_sessions ON voice_sessions;
 DROP POLICY IF EXISTS tenant_isolation_agent_audit_logs ON agent_audit_logs;
 
 CREATE POLICY tenant_isolation_voice_sessions ON voice_sessions
-  FOR ALL TO encore_backend
+  FOR ALL 
   USING (tenant_id = current_setting('app.current_tenant')::UUID);
 
 CREATE POLICY tenant_isolation_agent_audit_logs ON agent_audit_logs
-  FOR ALL TO encore_backend
+  FOR ALL 
   USING (tenant_id = current_setting('app.current_tenant')::UUID);

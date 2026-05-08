@@ -493,7 +493,7 @@ func (s *Service) CreateOTEquipment(ctx context.Context, req *OTEquipmentRequest
 
 	role := getRole(ctx)
 	checker := rbac.NewChecker()
-	if err := checker.Require(role, rbac.PermSettingsUpdate); err != nil {
+	if err := checker.Require(role, rbac.PermRecordCreate); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 

@@ -12,9 +12,9 @@ DROP POLICY IF EXISTS tenant_isolation_discharge_summaries ON discharge_summarie
 
 -- Tenant isolation policies
 CREATE POLICY tenant_isolation_admissions ON admissions
-  FOR ALL TO encore_backend
+  FOR ALL 
   USING (tenant_id = current_setting('app.current_tenant')::UUID);
 
 CREATE POLICY tenant_isolation_discharge_summaries ON discharge_summaries
-  FOR ALL TO encore_backend
+  FOR ALL 
   USING (tenant_id = current_setting('app.current_tenant')::UUID);

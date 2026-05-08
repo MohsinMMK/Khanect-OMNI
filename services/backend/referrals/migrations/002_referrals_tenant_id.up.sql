@@ -13,5 +13,5 @@ ALTER TABLE IF EXISTS referrals FORCE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS tenant_isolation_referrals ON referrals;
 CREATE POLICY tenant_isolation_referrals ON referrals
-  FOR ALL TO encore_backend
+  FOR ALL 
   USING (tenant_id = current_setting('app.current_tenant')::UUID);

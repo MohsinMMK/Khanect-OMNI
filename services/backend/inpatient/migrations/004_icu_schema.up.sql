@@ -16,5 +16,12 @@ ALTER TABLE IF EXISTS patient_vitals
   ADD COLUMN IF NOT EXISTS gcs_verbal INT,
   ADD COLUMN IF NOT EXISTS gcs_motor INT;
 
-CREATE INDEX IF NOT EXISTS idx_patient_vitals_admission ON patient_vitals(admission_id);
-CREATE INDEX IF NOT EXISTS idx_patient_vitals_bed ON patient_vitals(bed_id);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'patient_vitals') THEN
+    CREATE INDEX IF NOT EXISTS idx_patient_vitals_admission ON patient_vitals(admission_id);
+    CREATE INDEX IF NOT EXISTS idx_patient_vitals_bed ON patient_vitals(bed_id);
+  END IF;
+EXCEPTION WHEN undefined_table THEN
+  NULL;
+END $$;
