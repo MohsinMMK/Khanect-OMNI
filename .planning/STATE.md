@@ -427,7 +427,7 @@ docs(state): v0.X phase YY complete - [name]
 
 | Milestone | Phases Total | Complete | In Progress | Pending |
 |-----------|-------------|----------|-------------|---------|
-| v0.8 | 12 | 5 | 0 | 7 |
+| v0.8 | 12 | 6 | 0 | 6 |
 | v0.9 | 12 | 0 | 0 | 12 |
 | v0.10 | 12 | 0 | 0 | 12 |
 | v0.11 | 12 | 0 | 0 | 12 |
@@ -435,7 +435,7 @@ docs(state): v0.X phase YY complete - [name]
 | v0.13 | 12 | 0 | 0 | 12 |
 | v0.14 | 12 | 0 | 0 | 12 |
 | v0.15 | 12 | 0 | 0 | 12 |
-| **Total** | **96** | **5** | **0** | **91** |
+| **Total** | **96** | **6** | **0** | **90** |
 
 ### v0.8 Phase Detail
 
@@ -446,7 +446,7 @@ docs(state): v0.X phase YY complete - [name]
 | 03 | Mobile Patient Records | ✅ complete | `f8e52d30`, `19bfb5e4`, `ec1d8eaa`, `6040aaad`, `72e8e73e`, `d19e6538`, `db7aade2`, `ac747af6`, `947e68f5` |
 | 04 | Mobile Staff Auth | ✅ complete | `3d9fae12`, `fcd69637`, `cfd1402c`, `fc529de0`, `d7cd2f37`, `59bad535` |
 | 05 | Mobile Staff Tasks | ✅ complete | `69ec7342`, `3e7ae4a7`, `389b9661`, `9616b3b4`, `c6410d87` |
-| 06 | Mobile Staff Shifts | ⏳ pending | - |
+| 06 | Mobile Staff Shifts | ✅ complete | `8de99251`, `78241534`, `5ff04355`, `d0c48797` |
 | 07 | API Contract Hardening | ⏳ pending | - |
 | 08 | Backend Test Coverage | ⏳ pending | - |
 | 09 | RLS Audit & Fix | ⏳ pending | - |
@@ -458,7 +458,7 @@ docs(state): v0.X phase YY complete - [name]
 
 ## 11. Next Immediate Action
 
-**Phase 06: Mobile Staff Shifts**
+**Phase 07: API Contract Hardening**
 
 **Step:** DISCUSS — Run parallel context build
 **Command pattern:**
@@ -466,16 +466,16 @@ docs(state): v0.X phase YY complete - [name]
 subagent({
   chain: [{
     parallel: [
-      { agent: "researcher", task: "Research healthcare staff shift scheduling patterns, shift swap workflows, coverage alerts", output: "phase/06-mobile-staff-shifts/external.md" },
-      { agent: "context-builder", task: "Build local context for mobile-staff shifts. Read apps/mobile-staff/src/app/(tabs)/schedule.tsx, services/backend/mobile/api.go, services/backend/jobs/", output: "phase/06-mobile-staff-shifts/local.md" },
-      { agent: "context-builder", task: "Identify risks: shift overlap, unauthorized swap approvals, coverage gaps, overtime compliance", output: "phase/06-mobile-staff-shifts/risks.md" }
+      { agent: "researcher", task: "Research API contract hardening patterns, OpenAPI generation from Go, error contract standardization", output: "phase/07-api-contract-hardening/external.md" },
+      { agent: "context-builder", task: "Build local context for API contracts. Read services/backend/*/api*.go, packages/api-client/src/, packages/data-layer/src/contracts/", output: "phase/07-api-contract-hardening/local.md" },
+      { agent: "context-builder", task: "Identify risks: contract drift between backend and mobile, missing validation, inconsistent error shapes", output: "phase/07-api-contract-hardening/risks.md" }
     ]
   }],
   context: "fresh"
 })
 ```
 
-**Expected output:** `phase/06-mobile-staff-shifts/CONTEXT.md`
+**Expected output:** `phase/07-api-contract-hardening/CONTEXT.md`
 
 **After completion:** Proceed to PLAN (3.2)
 
