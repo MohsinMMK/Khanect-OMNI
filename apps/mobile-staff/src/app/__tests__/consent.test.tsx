@@ -1,6 +1,9 @@
+/**
+ * @vitest-environment happy-dom
+ */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
-// Hoisted mocks must be declared before any other imports
 const mockReplace = vi.fn();
 const mockSignOut = vi.fn();
 const mockClearTokens = vi.fn();
@@ -29,7 +32,27 @@ vi.mock('../../lib/auth/token', () => ({
   clearTokens: () => mockClearTokens(),
 }));
 
-import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
+vi.mock('react-native-safe-area-context', () => ({
+  SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+vi.mock('phosphor-react-native', () => ({
+  ShieldCheck: () => null,
+}));
+
+vi.mock('react-native', async () => {
+  const actual = await vi.importActual('react-native');
+  return {
+    ...actual,
+    Alert: {
+      alert: (_title: string, _message: string, buttons?: Array<{ text: string; onPress?: () => void }>) => {
+        // In tests, immediately call the first button's onPress
+        buttons?.[0]?.onPress?.();
+      },
+    },
+  };
+});
+
 import ConsentScreen from '../consent';
 
 describe('ConsentScreen', () => {
@@ -48,7 +71,7 @@ describe('ConsentScreen', () => {
   it('Agree writes consent flag and navigates to tabs', async () => {
     render(<ConsentScreen />);
 
-    fireEvent.press(screen.getByLabelText('I Agree to data privacy consent'));
+    fireEvent.click(screen.getByText('I Agree'));
 
     await waitFor(() => {
       expect(mockSetItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given', 'true');
@@ -59,13 +82,13 @@ describe('ConsentScreen', () => {
   it('Decline calls signOut, clears tokens, deletes consent, and navigates to login', async () => {
     render(<ConsentScreen />);
 
-    fireEvent.press(screen.getByLabelText('Decline data privacy consent'));
+    fireEvent.click(screen.getByText('Decline'));
 
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalled();
       expect(mockClearTokens).toHaveBeenCalled();
       expect(mockDeleteItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given');
-      expect(mockReplace).toHaveBeenCalledWith('/login');
     });
+    expect(mockReplace).toHaveBeenCalledWith('/login');
   });
 });

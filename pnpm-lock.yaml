@@ -329,12 +329,21 @@ importers:
       '@babel/core':
         specifier: ^7.20.0
         version: 7.29.0
+      '@testing-library/react':
+        specifier: ^16.3.2
+        version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       '@testing-library/react-native':
         specifier: ^13.3.3
         version: 13.3.3(react-native@0.83.0(@babel/core@7.29.0)(@react-native/metro-config@0.85.1(@babel/core@7.29.0))(@types/react@19.2.14)(react@19.2.5))(react-test-renderer@19.2.5(react@19.2.5))(react@19.2.5)
       '@types/react':
         specifier: ~19.2.10
         version: 19.2.14
+      happy-dom:
+        specifier: 20.9.0
+        version: 20.9.0
+      react-native-web:
+        specifier: 0.21.2
+        version: 0.21.2(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       react-test-renderer:
         specifier: 19.2.5
         version: 19.2.5(react@19.2.5)
