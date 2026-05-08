@@ -1,16 +1,19 @@
 # Progress
 
 ## Status
-In Progress
+In Progress — Wave 3A COMPLETE
 
 ## Tasks
-- ✅ Phase 09 DISCUSS — RLS Audit & Fix (External Research)
-  - Researched PostgreSQL RLS best practices for multi-tenant healthcare systems
-  - Wrote findings to `.planning/phases/v0.8/09-rls-audit-fix/external.md`
+- [x] Fix services/backend/mobile/migrations/004_patient_rls_policies.up.sql → NO-OP (tables don't exist in mobile DB)
+- [x] Fix services/backend/mobile/migrations/004_patient_rls_policies.down.sql → NO-OP
+- [x] Create services/backend/rbac/rls_negative_test.go (~100 lines, skipped with BYPASSRLS TODO)
 
 ## Files Changed
-- `.planning/phases/v0.8/09-rls-audit-fix/external.md`
+- services/backend/mobile/migrations/004_patient_rls_policies.up.sql
+- services/backend/mobile/migrations/004_patient_rls_policies.down.sql
+- services/backend/rbac/rls_negative_test.go
 
 ## Notes
-- 18 key findings compiled covering GUC-per-request pattern, `FORCE ROW LEVEL SECURITY`, indexing strategy (`tenant_id` leading), bypass vectors, HIPAA compliance alignment, and performance pitfalls.
-- Suggested next steps: audit all tenant tables for RLS enablement + force, verify `USING`/`WITH CHECK`, check role separation, test backup pipeline, review `SECURITY DEFINER` functions.
+- go build ./rbac/... passes
+- go test -c ./rbac/... passes
+- Migration retained for historical consistency (not dropped)
