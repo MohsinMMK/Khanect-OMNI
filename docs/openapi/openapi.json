@@ -1,0 +1,2382 @@
+{
+  "components": {
+    "responses": {
+      "APIError": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "externalDocs": {
+                "url": "https://pkg.go.dev/encore.dev/beta/errs#Error"
+              },
+              "properties": {
+                "code": {
+                  "description": "Error code",
+                  "example": "not_found",
+                  "externalDocs": {
+                    "url": "https://pkg.go.dev/encore.dev/beta/errs#ErrCode"
+                  },
+                  "type": "string"
+                },
+                "details": {
+                  "description": "Error details",
+                  "type": "object"
+                },
+                "message": {
+                  "description": "Error message",
+                  "type": "string"
+                }
+              },
+              "title": "APIError",
+              "type": "object"
+            }
+          }
+        },
+        "description": "Error response"
+      }
+    },
+    "schemas": {
+      "mobile.ClinicalNote": {
+        "properties": {
+          "author_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "note_type": {
+            "type": "string"
+          },
+          "patient_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "recorded_at",
+          "author_id",
+          "author_name",
+          "note_type",
+          "title",
+          "body",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ClinicalNote represents a patient clinical note.\n",
+        "type": "object"
+      },
+      "mobile.Diagnosis": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "label": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "patient_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "system": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "recorded_at",
+          "code",
+          "system",
+          "label",
+          "status",
+          "notes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Diagnosis represents a patient diagnosis.\n",
+        "type": "object"
+      },
+      "mobile.LabResult": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "interpretation": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "patient_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "reference_range": {
+            "type": "string"
+          },
+          "reference_range_max": {
+            "type": "number"
+          },
+          "reference_range_min": {
+            "type": "number"
+          },
+          "result_value": {
+            "type": "string"
+          },
+          "resulted_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "test_name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "resulted_at",
+          "test_name",
+          "status",
+          "result_value",
+          "reference_range",
+          "reference_range_min",
+          "reference_range_max",
+          "unit",
+          "interpretation",
+          "notes",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LabResult represents a patient-facing lab result.\n",
+        "type": "object"
+      },
+      "mobile.Medication": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dosage": {
+            "type": "string"
+          },
+          "duration_days": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "generic_name": {
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "patient_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "prescribed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "prescribed_by": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "prescriber_name": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "prescribed_at",
+          "name",
+          "generic_name",
+          "dosage",
+          "frequency",
+          "route",
+          "duration_days",
+          "status",
+          "instructions",
+          "prescribed_by",
+          "prescriber_name",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Medication represents a patient medication.\n",
+        "type": "object"
+      },
+      "mobile.Shift": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "department_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "shift_type": {
+            "$ref": "#/components/schemas/mobile.ShiftType"
+          },
+          "staff_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/mobile.ShiftStatus"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "staff_id",
+          "department_id",
+          "shift_type",
+          "starts_at",
+          "ends_at",
+          "status",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Shift represents a staff shift.\n",
+        "type": "object"
+      },
+      "mobile.ShiftStatus": {
+        "title": "ShiftStatus represents the current state of a shift.\n",
+        "type": "string"
+      },
+      "mobile.ShiftType": {
+        "title": "ShiftType represents the type of shift.\n",
+        "type": "string"
+      },
+      "mobile.Task": {
+        "properties": {
+          "assigned_to": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "claimed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "claimed_by": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "completed_by": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "lock_version": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/mobile.TaskPriority"
+          },
+          "status": {
+            "$ref": "#/components/schemas/mobile.TaskStatus"
+          },
+          "tenant_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "assigned_to",
+          "created_by",
+          "title",
+          "description",
+          "priority",
+          "status",
+          "due_at",
+          "completed_at",
+          "completed_by",
+          "claimed_by",
+          "claimed_at",
+          "lock_version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Task represents a staff task.\n",
+        "type": "object"
+      },
+      "mobile.TaskPriority": {
+        "title": "TaskPriority represents the priority level of a task.\n",
+        "type": "string"
+      },
+      "mobile.TaskStatus": {
+        "title": "TaskStatus represents the current state of a task.\n",
+        "type": "string"
+      },
+      "mobile.TimelineEvent": {
+        "properties": {
+          "entity_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "kind": {
+            "title": "\"appointment\", \"vital\", \"lab\"\n",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "occurred_at",
+          "title",
+          "subtitle",
+          "entity_id"
+        ],
+        "title": "TimelineEvent represents a single event in the patient health timeline.\n",
+        "type": "object"
+      },
+      "mobile.Vital": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "diastolic_bp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "oxygen_saturation_pct": {
+            "type": "number"
+          },
+          "patient_id": {
+            "$ref": "#/components/schemas/uuid.UUID"
+          },
+          "pulse_bpm": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "respiratory_rate_bpm": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "systolic_bp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "temperature_c": {
+            "type": "number"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "patient_id",
+          "recorded_at",
+          "temperature_c",
+          "pulse_bpm",
+          "systolic_bp",
+          "diastolic_bp",
+          "oxygen_saturation_pct",
+          "respiratory_rate_bpm",
+          "notes",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "Vital represents a recorded patient vital.\n",
+        "type": "object"
+      },
+      "uuid.UUID": {
+        "description": "4122\\.\n",
+        "format": "byte",
+        "title": "A UUID is a 128 bit (16 byte) Universal Unique IDentifier as defined in RFC\n",
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "description": "Generated by encore",
+    "title": "API for khanect-backend-66p2",
+    "version": "1",
+    "x-logo": {
+      "altText": "Encore logo",
+      "backgroundColor": "#EEEEE1",
+      "url": "https://encore.dev/assets/branding/logo/logo-black.png"
+    }
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/mobile/auth/biometric-log": {
+      "post": {
+        "operationId": "POST:mobile.LogBiometricAttempt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "device_id": {
+                    "type": "string"
+                  },
+                  "event_type": {
+                    "type": "string"
+                  },
+                  "hospital_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "user_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "hospital_id",
+                  "event_type",
+                  "device_id",
+                  "success",
+                  "metadata"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "created_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "$ref": "#/components/schemas/uuid.UUID"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "LogBiometricAttempt logs a biometric authentication attempt.\n"
+      }
+    },
+    "/mobile/auth/device-token": {
+      "post": {
+        "operationId": "POST:mobile.ExchangeDeviceToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "device_id": {
+                    "type": "string"
+                  },
+                  "token_hash": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token_hash",
+                  "device_id"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expires_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "valid",
+                    "expires_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ExchangeDeviceToken validates a device token hash.\n"
+      }
+    },
+    "/mobile/clinical-notes": {
+      "post": {
+        "operationId": "POST:mobile.AddClinicalNote",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "note_type": {
+                    "type": "string"
+                  },
+                  "patient_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "patient_id",
+                  "note_type",
+                  "title",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.ClinicalNote"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "AddClinicalNote adds a clinical note with RBAC and tenant validation.\n"
+      }
+    },
+    "/mobile/clinical-notes/{id}": {
+      "patch": {
+        "operationId": "PATCH:mobile.UpdateClinicalNote",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.ClinicalNote"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "UpdateClinicalNote updates a clinical note with RBAC, tenant validation,\nauthor check, and 24h edit window.\n"
+      }
+    },
+    "/mobile/medications/{id}/administer": {
+      "patch": {
+        "operationId": "PATCH:mobile.AdministerMedication",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "administered_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "administered_at"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Medication"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "AdministerMedication marks a medication as administered with RBAC and tenant\nvalidation.\n"
+      }
+    },
+    "/mobile/patient/labs": {
+      "get": {
+        "operationId": "GET:mobile.GetMyLabResults",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.LabResult"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "GetMyLabResults returns the authenticated patient's own lab results.\n"
+      }
+    },
+    "/mobile/patient/timeline": {
+      "get": {
+        "description": "Aggregates appointments (via appointments service), vitals, and lab results.\n",
+        "operationId": "GET:mobile.GetMyTimeline",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.TimelineEvent"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "GetMyTimeline returns a chronological health timeline for the authenticated\npatient.\n"
+      }
+    },
+    "/mobile/patient/vitals": {
+      "get": {
+        "operationId": "GET:mobile.GetMyVitals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Vital"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "GetMyVitals returns the authenticated patient's own vitals history.\n"
+      }
+    },
+    "/mobile/patients/{id}/diagnoses": {
+      "get": {
+        "operationId": "GET:mobile.ListDiagnoses",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Diagnosis"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ListDiagnoses lists active diagnoses for a patient with RBAC and tenant\nvalidation.\n"
+      }
+    },
+    "/mobile/patients/{id}/medications": {
+      "get": {
+        "operationId": "GET:mobile.ListMedications",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Medication"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ListMedications lists medications for a patient with RBAC and tenant validation.\n"
+      }
+    },
+    "/mobile/patients/{id}/vitals": {
+      "post": {
+        "operationId": "POST:mobile.RecordVital",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "blood_pressure": {
+                    "type": "string"
+                  },
+                  "diastolic_bp": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "oxygen_saturation_pct": {
+                    "type": "number"
+                  },
+                  "patient_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "pulse": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "pulse_bpm": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "respiratory_rate": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "respiratory_rate_bpm": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "spo2": {
+                    "type": "number"
+                  },
+                  "systolic_bp": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "temperature": {
+                    "title": "Alias fields for backward compatibility\n",
+                    "type": "number"
+                  },
+                  "temperature_c": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "patient_id",
+                  "temperature_c",
+                  "pulse_bpm",
+                  "systolic_bp",
+                  "diastolic_bp",
+                  "oxygen_saturation_pct",
+                  "respiratory_rate_bpm",
+                  "notes",
+                  "temperature",
+                  "pulse",
+                  "spo2",
+                  "respiratory_rate",
+                  "blood_pressure"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Vital"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "RecordVital records a patient vital with RBAC and tenant validation.\n"
+      }
+    },
+    "/mobile/shifts": {
+      "get": {
+        "operationId": "GET:mobile.ListShifts",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": true,
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form"
+          },
+          {
+            "allowEmptyValue": true,
+            "explode": true,
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Shift"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ListShifts returns shifts for the authenticated staff member within a date\nrange.\n"
+      },
+      "post": {
+        "operationId": "POST:mobile.CreateShift",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "department_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "ends_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "shift_type": {
+                    "$ref": "#/components/schemas/mobile.ShiftType"
+                  },
+                  "staff_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "starts_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "staff_id",
+                  "department_id",
+                  "shift_type",
+                  "starts_at",
+                  "ends_at"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Shift"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "CreateShift creates a new shift with overlap and overtime validation.\n"
+      }
+    },
+    "/mobile/shifts/{id}/clock-in": {
+      "patch": {
+        "description": "Idempotent: returns 200 if already in\\_progress.\n",
+        "operationId": "PATCH:mobile.ClockIn",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Shift"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ClockIn marks a shift as in_progress and records attendance.\n"
+      }
+    },
+    "/mobile/shifts/{id}/clock-out": {
+      "patch": {
+        "description": "Idempotent: returns 200 if already completed.\n",
+        "operationId": "PATCH:mobile.ClockOut",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Shift"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ClockOut marks a shift as completed and records clock-out time.\n"
+      }
+    },
+    "/mobile/tasks/{id}/complete": {
+      "post": {
+        "operationId": "POST:mobile.CompleteTask",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "completed_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "completed_at"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Task"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "CompleteTask marks a task as completed with RBAC validation.\n"
+      }
+    },
+    "/mobile/tasks/{id}/update": {
+      "post": {
+        "operationId": "POST:mobile.UpdateTask",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "lock_version": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "priority": {
+                    "$ref": "#/components/schemas/mobile.TaskPriority"
+                  },
+                  "status": {
+                    "$ref": "#/components/schemas/mobile.TaskStatus"
+                  }
+                },
+                "required": [
+                  "status",
+                  "priority",
+                  "lock_version"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Task"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "UpdateTask updates a task's status and/or priority with RBAC and tenant\nvalidation.\n"
+      }
+    },
+    "/mobile/v1/auth/biometric-log": {
+      "post": {
+        "operationId": "POST:mobile.LogBiometricAuthV1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "device_id": {
+                    "type": "string"
+                  },
+                  "event_type": {
+                    "type": "string"
+                  },
+                  "hospital_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "metadata": {
+                    "type": "object"
+                  },
+                  "success": {
+                    "type": "boolean"
+                  },
+                  "user_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "hospital_id",
+                  "event_type",
+                  "device_id",
+                  "success",
+                  "metadata"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "created_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "id": {
+                      "$ref": "#/components/schemas/uuid.UUID"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "created_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "LogBiometricAuthV1 logs a biometric authentication attempt.\n"
+      }
+    },
+    "/mobile/v1/auth/device-token": {
+      "post": {
+        "operationId": "POST:mobile.RegisterDeviceTokenV1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "device_id": {
+                    "type": "string"
+                  },
+                  "token_hash": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token_hash",
+                  "device_id"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expires_at": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "valid",
+                    "expires_at"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "RegisterDeviceTokenV1 validates a device token hash.\n"
+      }
+    },
+    "/mobile/v1/clinical-notes": {
+      "post": {
+        "operationId": "POST:mobile.AddClinicalNoteV1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "note_type": {
+                    "type": "string"
+                  },
+                  "patient_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "patient_id",
+                  "note_type",
+                  "title",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.ClinicalNote"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "AddClinicalNoteV1 adds a clinical note.\n"
+      }
+    },
+    "/mobile/v1/clinical-notes/{id}": {
+      "patch": {
+        "operationId": "PATCH:mobile.UpdateClinicalNoteV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.ClinicalNote"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "UpdateClinicalNoteV1 updates a clinical note.\n"
+      }
+    },
+    "/mobile/v1/medications/{id}/administer": {
+      "post": {
+        "operationId": "POST:mobile.AdministerMedicationV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "administered_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "administered_at"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Medication"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "AdministerMedicationV1 marks a medication as administered.\n"
+      }
+    },
+    "/mobile/v1/patient/labs": {
+      "get": {
+        "operationId": "GET:mobile.GetMyLabResultsV1",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.LabResult"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "GetMyLabResultsV1 returns the authenticated patient's own lab results.\n"
+      }
+    },
+    "/mobile/v1/patient/timeline": {
+      "get": {
+        "operationId": "GET:mobile.GetMyTimelineV1",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.TimelineEvent"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "GetMyTimelineV1 returns a chronological health timeline for the authenticated\npatient.\n"
+      }
+    },
+    "/mobile/v1/patient/vitals": {
+      "get": {
+        "operationId": "GET:mobile.GetMyVitalsV1",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Vital"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "GetMyVitalsV1 returns the authenticated patient's own vitals history.\n"
+      }
+    },
+    "/mobile/v1/patients/{id}/diagnoses": {
+      "get": {
+        "operationId": "GET:mobile.ListDiagnosesV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Diagnosis"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ListDiagnosesV1 lists active diagnoses for a patient.\n"
+      }
+    },
+    "/mobile/v1/patients/{id}/medications": {
+      "get": {
+        "operationId": "GET:mobile.ListMedicationsV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Medication"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ListMedicationsV1 lists medications for a patient.\n"
+      }
+    },
+    "/mobile/v1/patients/{id}/vitals": {
+      "post": {
+        "operationId": "POST:mobile.RecordVitalV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "blood_pressure": {
+                    "type": "string"
+                  },
+                  "diastolic_bp": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "oxygen_saturation_pct": {
+                    "type": "number"
+                  },
+                  "patient_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "pulse": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "pulse_bpm": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "respiratory_rate": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "respiratory_rate_bpm": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "spo2": {
+                    "type": "number"
+                  },
+                  "systolic_bp": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "temperature": {
+                    "title": "Alias fields for backward compatibility\n",
+                    "type": "number"
+                  },
+                  "temperature_c": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "patient_id",
+                  "temperature_c",
+                  "pulse_bpm",
+                  "systolic_bp",
+                  "diastolic_bp",
+                  "oxygen_saturation_pct",
+                  "respiratory_rate_bpm",
+                  "notes",
+                  "temperature",
+                  "pulse",
+                  "spo2",
+                  "respiratory_rate",
+                  "blood_pressure"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Vital"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "RecordVitalV1 records a patient vital.\n"
+      }
+    },
+    "/mobile/v1/shifts": {
+      "post": {
+        "operationId": "POST:mobile.CreateShiftV1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "department_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "ends_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "shift_type": {
+                    "$ref": "#/components/schemas/mobile.ShiftType"
+                  },
+                  "staff_id": {
+                    "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "starts_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "staff_id",
+                  "department_id",
+                  "shift_type",
+                  "starts_at",
+                  "ends_at"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/mobile.Shift"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "CreateShiftV1 creates a new shift.\n"
+      }
+    },
+    "/mobile/v1/shifts/{id}/clock-in": {
+      "patch": {
+        "operationId": "PATCH:mobile.ClockInV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Shift"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ClockInV1 marks a shift as in_progress.\n"
+      }
+    },
+    "/mobile/v1/shifts/{id}/clock-out": {
+      "patch": {
+        "operationId": "PATCH:mobile.ClockOutV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Shift"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "ClockOutV1 marks a shift as completed.\n"
+      }
+    },
+    "/mobile/v1/tasks/{id}/complete": {
+      "post": {
+        "operationId": "POST:mobile.CompleteTaskV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "completed_at": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "completed_at"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Task"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "CompleteTaskV1 marks a task as completed.\n"
+      }
+    },
+    "/mobile/v1/tasks/{id}/update": {
+      "post": {
+        "operationId": "POST:mobile.UpdateTaskV1",
+        "parameters": [
+          {
+            "allowEmptyValue": true,
+            "explode": false,
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "style": "simple"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "lock_version": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "priority": {
+                    "$ref": "#/components/schemas/mobile.TaskPriority"
+                  },
+                  "status": {
+                    "$ref": "#/components/schemas/mobile.TaskStatus"
+                  }
+                },
+                "required": [
+                  "status",
+                  "priority",
+                  "lock_version"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/mobile.Task"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success response"
+          },
+          "default": {
+            "$ref": "#/components/responses/APIError"
+          }
+        },
+        "summary": "UpdateTaskV1 updates a task's status and/or priority.\n"
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Encore local dev environment",
+      "url": "http://localhost:4000"
+    }
+  ]
+}

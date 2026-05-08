@@ -28,7 +28,8 @@
     "test:run": "vp test --run",
     "test:changed": "vp test --run --changed",
     "test:coverage": "vp test --run --coverage",
-    "check": "vp run -r check"
+    "check": "vp run -r check",
+    "gen:openapi": "cd services/backend && encore gen client --lang=openapi --services=mobile -o ../../docs/openapi/openapi.json"
   },
   "devDependencies": {
     "@openfga/syntax-transformer": "^0.2.1",

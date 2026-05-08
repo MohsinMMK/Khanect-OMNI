@@ -1,0 +1,22 @@
+name: OpenAPI Spec Check
+on:
+  pull_request:
+    paths:
+      - 'services/backend/mobile/**'
+  push:
+    branches: [master]
+    paths:
+      - 'services/backend/mobile/**'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Encore CLI
+        run: curl -L 'https://encore.dev/install.sh' | bash
+      - name: Generate OpenAPI spec
+        run: |
+          cd services/backend
+          encore gen client --lang=openapi --services=mobile -o ../../docs/openapi/openapi.json
+      - name: Check for drift
+        run: git diff --exit-code docs/openapi/openapi.json
