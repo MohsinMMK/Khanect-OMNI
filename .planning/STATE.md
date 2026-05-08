@@ -36,7 +36,8 @@
 | 05 | Mobile Staff Tasks | Kanban-style task list, assignments | 3 | ✅ complete |
 | 06 | Mobile Staff Shifts | Shift calendar, swaps, coverage alerts | 3 | ✅ complete |
 | 07 | API Contract Hardening | OpenAPI spec, Zod validation, error contracts | 3 | ✅ complete |
-| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 3 | 🔄 in progress |
+| 08 | Backend Test Coverage | Target 80%+ coverage on critical paths | 3 | ✅ complete |
+| 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | 🔄 in progress |
 | 09 | RLS Audit & Fix | All new tables have RLS, policies tested | 2 | ⏳ pending |
 | 10 | Mobile Error Boundaries | Sentry integration, crash reporting, offline handling | 2 | ⏳ pending |
 | 11 | Push Notifications | Expo push setup, notification service | 3 | ⏳ pending |
