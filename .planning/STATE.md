@@ -540,10 +540,12 @@ docs(state): v0.X phase YY complete - [name]
 | v0.10 | 12 | 0 | 0 | 12 | 🔄 ACTIVE |
 | v0.11 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.12 | 12 | 0 | 0 | 12 | ⏳ pending |
-| v0.13 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.13 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
 | v0.14 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.15 | 12 | 0 | 0 | 12 | ⏳ pending |
 | **Total** | **96** | **12** | **0** | **84** | |
+
+> **Skipped milestones:** v0.9 (ABDM/compliance — sandbox creds blocked), v0.13 (AI Assistant v2 — not on pilot critical path). Both deferred post-launch.
 
 ### v0.8 Phase Detail
 
@@ -567,6 +569,8 @@ docs(state): v0.X phase YY complete - [name]
 ## 11. Next Immediate Action
 
 **v0.9 SKIPPED** — ABDM Integration & Govt Compliance deferred to post-launch (sandbox credentials blocked, not on critical path for pilot).
+
+**v0.13 SKIPPED** — AI Assistant v2 deferred to post-launch (not on pilot critical path; voice/NLP/risk scoring are nice-to-have for go-live).
 
 **STARTING v0.10 — Advanced Clinical Workflows**
 
