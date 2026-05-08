@@ -538,8 +538,8 @@ docs(state): v0.X phase YY complete - [name]
 | v0.8 | 12 | 12 | 0 | 0 | ✅ DONE |
 | v0.9 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
 | v0.10 | 12 | 12 | 0 | 0 | ✅ DONE |
-| v0.11 | 12 | 0 | 0 | 12 | ⏳ pending |
-| v0.12 | 12 | 0 | 0 | 12 | ⏳ pending |
+| v0.11 | 12 | 12 | 0 | 0 | ✅ DONE |
+| v0.12 | 12 | 0 | 0 | 12 | 🔄 ACTIVE |
 | v0.13 | 12 | 0 | 0 | 12 | ⏸️ SKIPPED (deferred post-launch) |
 | v0.14 | 12 | 0 | 0 | 12 | ⏳ pending |
 | v0.15 | 12 | 0 | 0 | 12 | ⏳ pending |
@@ -583,9 +583,9 @@ docs(state): v0.X phase YY complete - [name]
 
 **STARTING v0.10 — Advanced Clinical Workflows**
 
-**STARTING v0.11 — Pharmacy & External Lab Integration**
+**STARTING v0.12 — Insurance & Billing Automation**
 
-**Phase 01: Pharmacy Deep** (Stock, batches, expiry, formulary)
+**Phase 01: Insurance Master** (Payers, plans, coverage rules, exclusions)
 
 **Step:** DISCUSS+PLAN merged chain
 **Command:**
