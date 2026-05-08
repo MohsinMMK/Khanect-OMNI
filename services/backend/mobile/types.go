@@ -177,3 +177,44 @@ type AdministerMedicationRequest struct {
 type MedicationResponse struct {
 	Data *Medication `json:"data"`
 }
+
+// LabResult represents a patient-facing lab result.
+type LabResult struct {
+	ID              uuid.UUID    `json:"id"`
+	PatientID       uuid.UUID    `json:"patient_id"`
+	ResultedAt      time.Time    `json:"resulted_at"`
+	TestName        string       `json:"test_name"`
+	Status          string       `json:"status"`
+	ResultValue     *string      `json:"result_value,omitempty"`
+	ReferenceRange  *string      `json:"reference_range,omitempty"`
+	ReferenceRangeParsed *ParsedRange `json:"reference_range_parsed,omitempty"`
+	Unit            *string      `json:"unit,omitempty"`
+	Interpretation  *string      `json:"interpretation,omitempty"`
+	Notes           *string      `json:"notes,omitempty"`
+	CreatedAt       time.Time    `json:"created_at"`
+	UpdatedAt       time.Time    `json:"updated_at"`
+}
+
+// ListVitalsResponse wraps a list of vitals for API responses.
+type ListVitalsResponse struct {
+	Data []Vital `json:"data"`
+}
+
+// ListLabResultsResponse wraps a list of lab results for API responses.
+type ListLabResultsResponse struct {
+	Data []LabResult `json:"data"`
+}
+
+// TimelineEvent represents a single event in the patient health timeline.
+type TimelineEvent struct {
+	Kind       string    `json:"kind"`        // "appointment", "vital", "lab"
+	OccurredAt time.Time `json:"occurred_at"`
+	Title      string    `json:"title"`
+	Subtitle   *string   `json:"subtitle,omitempty"`
+	EntityID   uuid.UUID `json:"entity_id"`
+}
+
+// TimelineResponse wraps a chronological list of patient events.
+type TimelineResponse struct {
+	Data []TimelineEvent `json:"data"`
+}
