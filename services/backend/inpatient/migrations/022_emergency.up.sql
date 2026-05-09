@@ -6,194 +6,199 @@ CREATE TABLE IF NOT EXISTS er_triage (
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
     triage_level INT NOT NULL CHECK (triage_level BETWEEN 1 AND 5),
-    chief_complaint TEXT NOT NULL,
+    chief_complaint TEXT,
     vitals JSONB,
-    nurse_id UUID,
-    status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'in_progress', 'admitted', 'discharged', 'transferred')),
+    assigned_doctor_id UUID,
+    triage_time TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'in_treatment', 'admitted', 'discharged')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 02 Trauma Workflows
+-- 02 ER Trauma Workflows
 CREATE TABLE IF NOT EXISTS er_trauma_workflows (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    trauma_type TEXT NOT NULL,
-    severity TEXT NOT NULL CHECK (severity IN ('minor', 'moderate', 'severe', 'critical')),
-    team_leader_id UUID,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'deceased')),
-    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    completed_at TIMESTAMPTZ,
+    trauma_type TEXT,
+    mechanism TEXT,
+    injury_severity_score INT,
+    primary_survey JSONB,
+    secondary_survey JSONB,
+    interventions TEXT[],
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'stable', 'transferred')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 03 Mass Casualty
+-- 03 ER Mass Casualty
 CREATE TABLE IF NOT EXISTS er_mass_casualty (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     incident_name TEXT NOT NULL,
-    incident_type TEXT NOT NULL,
+    incident_type TEXT,
     location TEXT,
-    total_patients INT NOT NULL DEFAULT 0,
-    critical_count INT NOT NULL DEFAULT 0,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'resolved', 'standby')),
-    declared_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    resolved_at TIMESTAMPTZ,
+    casualties_expected INT,
+    casualties_arrived INT,
+    triage_distribution JSONB,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'resolved')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 04 Bed Allocation
+-- 04 ER Bed Allocation
 CREATE TABLE IF NOT EXISTS er_bed_allocation (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     bed_number TEXT NOT NULL,
-    ward_type TEXT NOT NULL,
+    bed_type TEXT CHECK (bed_type IN ('general', 'icu', 'trauma', 'isolation')),
+    patient_id UUID,
+    assigned_at TIMESTAMPTZ,
     status TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'occupied', 'reserved', 'maintenance')),
-    current_patient_id UUID,
-    allocated_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 05 Blood Emergency
+-- 05 ER Blood Emergency
 CREATE TABLE IF NOT EXISTS er_blood_emergency (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    blood_group TEXT NOT NULL,
-    units_required INT NOT NULL DEFAULT 1,
-    units_available INT NOT NULL DEFAULT 0,
-    urgency TEXT NOT NULL DEFAULT 'routine' CHECK (urgency IN ('routine', 'urgent', 'critical')),
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'partial', 'fulfilled', 'cancelled')),
-    requested_by UUID,
+    blood_group TEXT,
+    units_required INT,
+    units_available INT,
+    urgency TEXT CHECK (urgency IN ('routine', 'urgent', 'critical')),
+    request_time TIMESTAMPTZ,
+    fulfilled_at TIMESTAMPTZ,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'partial', 'fulfilled')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 06 Medico-Legal
+-- 06 ER Medico Legal
 CREATE TABLE IF NOT EXISTS er_medico_legal (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    case_number TEXT NOT NULL,
-    incident_type TEXT NOT NULL,
+    case_number TEXT,
+    incident_date TIMESTAMPTZ,
     police_station TEXT,
     fir_number TEXT,
-    examining_doctor_id UUID,
+    examining_doctor UUID,
+    findings TEXT,
     status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed', 'court')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 07 Ambulance Handoff
+-- 07 ER Ambulance Handoff
 CREATE TABLE IF NOT EXISTS er_ambulance_handoff (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    ambulance_id TEXT NOT NULL,
+    ambulance_id TEXT,
     paramedic_name TEXT,
-    handoff_time TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    vital_signs JSONB,
-    treatment_given TEXT,
-    receiving_nurse_id UUID,
+    handoff_time TIMESTAMPTZ,
+    chief_complaint TEXT,
+    initial_vitals JSONB,
+    receiving_doctor UUID,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'completed')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 08 Patient Tracking
+-- 08 ER Patient Tracking
 CREATE TABLE IF NOT EXISTS er_patient_tracking (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    current_location TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'registered' CHECK (status IN ('registered', 'triage', 'waiting', 'treatment', 'observation', 'discharged', 'admitted')),
-    entered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    exited_at TIMESTAMPTZ,
+    current_location TEXT,
+    stage TEXT CHECK (stage IN ('triage', 'treatment', 'imaging', 'lab', 'admission', 'discharge')),
+    entered_at TIMESTAMPTZ,
+    expected_duration INT,
+    actual_duration INT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 09 Staff Roster
+-- 09 ER Staff Roster
 CREATE TABLE IF NOT EXISTS er_staff_roster (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     staff_id UUID NOT NULL,
-    role TEXT NOT NULL,
-    shift_start TIMESTAMPTZ NOT NULL,
-    shift_end TIMESTAMPTZ NOT NULL,
-    is_on_call BOOLEAN NOT NULL DEFAULT FALSE,
-    status TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'active', 'off_duty', 'leave')),
+    role TEXT CHECK (role IN ('doctor', 'nurse', 'paramedic', 'technician')),
+    shift_start TIMESTAMPTZ,
+    shift_end TIMESTAMPTZ,
+    is_on_duty BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 10 Equipment
+-- 10 ER Equipment
 CREATE TABLE IF NOT EXISTS er_equipment (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     equipment_name TEXT NOT NULL,
-    equipment_type TEXT NOT NULL,
+    equipment_type TEXT,
     serial_number TEXT,
     location TEXT,
-    status TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'in_use', 'maintenance', 'out_of_order')),
     last_maintenance DATE,
     next_maintenance DATE,
+    status TEXT NOT NULL DEFAULT 'operational' CHECK (status IN ('operational', 'in_use', 'maintenance', 'faulty')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 11 Protocols
+-- 11 ER Protocols
 CREATE TABLE IF NOT EXISTS er_protocols (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     protocol_name TEXT NOT NULL,
-    protocol_type TEXT NOT NULL,
-    description TEXT,
-    steps JSONB,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'draft', 'archived')),
-    created_by UUID,
+    protocol_type TEXT,
+    steps TEXT[],
+    applicable_conditions TEXT[],
+    last_reviewed DATE,
+    next_review DATE,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'under_review', 'archived')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 12 Statistics
+-- 12 ER Statistics
 CREATE TABLE IF NOT EXISTS er_statistics (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
-    period TEXT NOT NULL,
-    total_visits INT NOT NULL DEFAULT 0,
-    avg_wait_time_minutes INT,
+    stat_period TEXT NOT NULL,
+    total_visits INT,
+    avg_wait_time INT,
     admission_rate NUMERIC(5,2),
     mortality_rate NUMERIC(5,2),
-    ambulance_arrivals INT NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    peak_hour INT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- Indexes
-CREATE INDEX IF NOT EXISTS idx_er_triage_tenant ON er_triage(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_triage_patient ON er_triage(patient_id);
-CREATE INDEX IF NOT EXISTS idx_er_triage_status ON er_triage(status);
-CREATE INDEX IF NOT EXISTS idx_er_trauma_tenant ON er_trauma_workflows(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_trauma_patient ON er_trauma_workflows(patient_id);
-CREATE INDEX IF NOT EXISTS idx_er_mass_casualty_tenant ON er_mass_casualty(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_mass_casualty_status ON er_mass_casualty(status);
-CREATE INDEX IF NOT EXISTS idx_er_bed_tenant ON er_bed_allocation(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_bed_status ON er_bed_allocation(status);
-CREATE INDEX IF NOT EXISTS idx_er_blood_tenant ON er_blood_emergency(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_blood_status ON er_blood_emergency(status);
-CREATE INDEX IF NOT EXISTS idx_er_medico_legal_tenant ON er_medico_legal(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_medico_legal_case ON er_medico_legal(case_number);
-CREATE INDEX IF NOT EXISTS idx_er_handoff_tenant ON er_ambulance_handoff(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_tracking_tenant ON er_patient_tracking(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_tracking_patient ON er_patient_tracking(patient_id);
-CREATE INDEX IF NOT EXISTS idx_er_roster_tenant ON er_staff_roster(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_equipment_tenant ON er_equipment(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_protocols_tenant ON er_protocols(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_er_statistics_tenant ON er_statistics(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_triage ON er_triage(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_triage_status ON er_triage(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_trauma_workflows ON er_trauma_workflows(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_trauma_workflows_status ON er_trauma_workflows(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_mass_casualty ON er_mass_casualty(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_mass_casualty_status ON er_mass_casualty(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_bed_allocation ON er_bed_allocation(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_bed_allocation_status ON er_bed_allocation(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_blood_emergency ON er_blood_emergency(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_blood_emergency_status ON er_blood_emergency(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_medico_legal ON er_medico_legal(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_medico_legal_status ON er_medico_legal(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_ambulance_handoff ON er_ambulance_handoff(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_ambulance_handoff_status ON er_ambulance_handoff(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_patient_tracking ON er_patient_tracking(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_staff_roster ON er_staff_roster(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_equipment ON er_equipment(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_equipment_status ON er_equipment(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_protocols ON er_protocols(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_er_protocols_status ON er_protocols(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_er_statistics ON er_statistics(tenant_id);
 
 -- Enable Row Level Security
 ALTER TABLE er_triage ENABLE ROW LEVEL SECURITY;
@@ -243,4 +248,3 @@ CREATE TRIGGER update_er_patient_tracking_updated_at BEFORE UPDATE ON er_patient
 CREATE TRIGGER update_er_staff_roster_updated_at BEFORE UPDATE ON er_staff_roster FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_er_equipment_updated_at BEFORE UPDATE ON er_equipment FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_er_protocols_updated_at BEFORE UPDATE ON er_protocols FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_er_statistics_updated_at BEFORE UPDATE ON er_statistics FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

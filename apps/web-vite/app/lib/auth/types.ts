@@ -37,6 +37,8 @@ export type AuthorizationAction =
   | "group.write"
   | "home_care.read"
   | "home_care.write"
+  | "emergency.read"
+  | "emergency.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

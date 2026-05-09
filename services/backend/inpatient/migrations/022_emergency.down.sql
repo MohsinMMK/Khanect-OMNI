@@ -1,4 +1,4 @@
--- Drop triggers
+-- Drop triggers first
 DROP TRIGGER IF EXISTS update_er_triage_updated_at ON er_triage;
 DROP TRIGGER IF EXISTS update_er_trauma_workflows_updated_at ON er_trauma_workflows;
 DROP TRIGGER IF EXISTS update_er_mass_casualty_updated_at ON er_mass_casualty;
@@ -10,7 +10,6 @@ DROP TRIGGER IF EXISTS update_er_patient_tracking_updated_at ON er_patient_track
 DROP TRIGGER IF EXISTS update_er_staff_roster_updated_at ON er_staff_roster;
 DROP TRIGGER IF EXISTS update_er_equipment_updated_at ON er_equipment;
 DROP TRIGGER IF EXISTS update_er_protocols_updated_at ON er_protocols;
-DROP TRIGGER IF EXISTS update_er_statistics_updated_at ON er_statistics;
 
 -- Drop function
 DROP FUNCTION IF EXISTS update_updated_at_column();

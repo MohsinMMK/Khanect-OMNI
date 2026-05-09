@@ -395,6 +395,34 @@ const AuthenticatedProviderGroupDrLazyRouteImport = createFileRoute(
 const AuthenticatedProviderGroupBrandingLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/group/branding',
 )()
+const AuthenticatedProviderEmergencyTriageLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emergency/triage',
+)()
+const AuthenticatedProviderEmergencyTraumaWorkflowsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/trauma-workflows')()
+const AuthenticatedProviderEmergencyStatisticsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emergency/statistics',
+)()
+const AuthenticatedProviderEmergencyStaffRosterLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/staff-roster')()
+const AuthenticatedProviderEmergencyProtocolsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emergency/protocols',
+)()
+const AuthenticatedProviderEmergencyPatientTrackingLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/patient-tracking')()
+const AuthenticatedProviderEmergencyMedicoLegalLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/medico-legal')()
+const AuthenticatedProviderEmergencyMassCasualtyLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/mass-casualty')()
+const AuthenticatedProviderEmergencyEquipmentLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emergency/equipment',
+)()
+const AuthenticatedProviderEmergencyBloodEmergencyLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/blood-emergency')()
+const AuthenticatedProviderEmergencyBedAllocationLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/bed-allocation')()
+const AuthenticatedProviderEmergencyAmbulanceHandoffLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emergency/ambulance-handoff')()
 const AuthenticatedProviderDischargeIdLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/discharge/$id',
 )()
@@ -1947,6 +1975,126 @@ const AuthenticatedProviderGroupBrandingLazyRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedProviderEmergencyTriageLazyRoute =
+  AuthenticatedProviderEmergencyTriageLazyRouteImport.update({
+    id: '/emergency/triage',
+    path: '/emergency/triage',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.triage.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute =
+  AuthenticatedProviderEmergencyTraumaWorkflowsLazyRouteImport.update({
+    id: '/emergency/trauma-workflows',
+    path: '/emergency/trauma-workflows',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.trauma-workflows.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyStatisticsLazyRoute =
+  AuthenticatedProviderEmergencyStatisticsLazyRouteImport.update({
+    id: '/emergency/statistics',
+    path: '/emergency/statistics',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.statistics.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyStaffRosterLazyRoute =
+  AuthenticatedProviderEmergencyStaffRosterLazyRouteImport.update({
+    id: '/emergency/staff-roster',
+    path: '/emergency/staff-roster',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.staff-roster.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyProtocolsLazyRoute =
+  AuthenticatedProviderEmergencyProtocolsLazyRouteImport.update({
+    id: '/emergency/protocols',
+    path: '/emergency/protocols',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.protocols.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyPatientTrackingLazyRoute =
+  AuthenticatedProviderEmergencyPatientTrackingLazyRouteImport.update({
+    id: '/emergency/patient-tracking',
+    path: '/emergency/patient-tracking',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.patient-tracking.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyMedicoLegalLazyRoute =
+  AuthenticatedProviderEmergencyMedicoLegalLazyRouteImport.update({
+    id: '/emergency/medico-legal',
+    path: '/emergency/medico-legal',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.medico-legal.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyMassCasualtyLazyRoute =
+  AuthenticatedProviderEmergencyMassCasualtyLazyRouteImport.update({
+    id: '/emergency/mass-casualty',
+    path: '/emergency/mass-casualty',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.mass-casualty.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyEquipmentLazyRoute =
+  AuthenticatedProviderEmergencyEquipmentLazyRouteImport.update({
+    id: '/emergency/equipment',
+    path: '/emergency/equipment',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.equipment.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyBloodEmergencyLazyRoute =
+  AuthenticatedProviderEmergencyBloodEmergencyLazyRouteImport.update({
+    id: '/emergency/blood-emergency',
+    path: '/emergency/blood-emergency',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.blood-emergency.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyBedAllocationLazyRoute =
+  AuthenticatedProviderEmergencyBedAllocationLazyRouteImport.update({
+    id: '/emergency/bed-allocation',
+    path: '/emergency/bed-allocation',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.bed-allocation.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute =
+  AuthenticatedProviderEmergencyAmbulanceHandoffLazyRouteImport.update({
+    id: '/emergency/ambulance-handoff',
+    path: '/emergency/ambulance-handoff',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emergency.ambulance-handoff.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderDischargeIdLazyRoute =
   AuthenticatedProviderDischargeIdLazyRouteImport.update({
     id: '/discharge/$id',
@@ -2588,6 +2736,18 @@ export interface FileRoutesByFullPath {
   '/clinical/physio': typeof AuthenticatedProviderClinicalPhysioLazyRoute
   '/clinical/radiology': typeof AuthenticatedProviderClinicalRadiologyLazyRoute
   '/discharge/$id': typeof AuthenticatedProviderDischargeIdLazyRoute
+  '/emergency/ambulance-handoff': typeof AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute
+  '/emergency/bed-allocation': typeof AuthenticatedProviderEmergencyBedAllocationLazyRoute
+  '/emergency/blood-emergency': typeof AuthenticatedProviderEmergencyBloodEmergencyLazyRoute
+  '/emergency/equipment': typeof AuthenticatedProviderEmergencyEquipmentLazyRoute
+  '/emergency/mass-casualty': typeof AuthenticatedProviderEmergencyMassCasualtyLazyRoute
+  '/emergency/medico-legal': typeof AuthenticatedProviderEmergencyMedicoLegalLazyRoute
+  '/emergency/patient-tracking': typeof AuthenticatedProviderEmergencyPatientTrackingLazyRoute
+  '/emergency/protocols': typeof AuthenticatedProviderEmergencyProtocolsLazyRoute
+  '/emergency/staff-roster': typeof AuthenticatedProviderEmergencyStaffRosterLazyRoute
+  '/emergency/statistics': typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
+  '/emergency/trauma-workflows': typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
+  '/emergency/triage': typeof AuthenticatedProviderEmergencyTriageLazyRoute
   '/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -2794,6 +2954,18 @@ export interface FileRoutesByTo {
   '/clinical/physio': typeof AuthenticatedProviderClinicalPhysioLazyRoute
   '/clinical/radiology': typeof AuthenticatedProviderClinicalRadiologyLazyRoute
   '/discharge/$id': typeof AuthenticatedProviderDischargeIdLazyRoute
+  '/emergency/ambulance-handoff': typeof AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute
+  '/emergency/bed-allocation': typeof AuthenticatedProviderEmergencyBedAllocationLazyRoute
+  '/emergency/blood-emergency': typeof AuthenticatedProviderEmergencyBloodEmergencyLazyRoute
+  '/emergency/equipment': typeof AuthenticatedProviderEmergencyEquipmentLazyRoute
+  '/emergency/mass-casualty': typeof AuthenticatedProviderEmergencyMassCasualtyLazyRoute
+  '/emergency/medico-legal': typeof AuthenticatedProviderEmergencyMedicoLegalLazyRoute
+  '/emergency/patient-tracking': typeof AuthenticatedProviderEmergencyPatientTrackingLazyRoute
+  '/emergency/protocols': typeof AuthenticatedProviderEmergencyProtocolsLazyRoute
+  '/emergency/staff-roster': typeof AuthenticatedProviderEmergencyStaffRosterLazyRoute
+  '/emergency/statistics': typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
+  '/emergency/trauma-workflows': typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
+  '/emergency/triage': typeof AuthenticatedProviderEmergencyTriageLazyRoute
   '/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3010,6 +3182,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/clinical/physio': typeof AuthenticatedProviderClinicalPhysioLazyRoute
   '/_authenticated/_provider/clinical/radiology': typeof AuthenticatedProviderClinicalRadiologyLazyRoute
   '/_authenticated/_provider/discharge/$id': typeof AuthenticatedProviderDischargeIdLazyRoute
+  '/_authenticated/_provider/emergency/ambulance-handoff': typeof AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute
+  '/_authenticated/_provider/emergency/bed-allocation': typeof AuthenticatedProviderEmergencyBedAllocationLazyRoute
+  '/_authenticated/_provider/emergency/blood-emergency': typeof AuthenticatedProviderEmergencyBloodEmergencyLazyRoute
+  '/_authenticated/_provider/emergency/equipment': typeof AuthenticatedProviderEmergencyEquipmentLazyRoute
+  '/_authenticated/_provider/emergency/mass-casualty': typeof AuthenticatedProviderEmergencyMassCasualtyLazyRoute
+  '/_authenticated/_provider/emergency/medico-legal': typeof AuthenticatedProviderEmergencyMedicoLegalLazyRoute
+  '/_authenticated/_provider/emergency/patient-tracking': typeof AuthenticatedProviderEmergencyPatientTrackingLazyRoute
+  '/_authenticated/_provider/emergency/protocols': typeof AuthenticatedProviderEmergencyProtocolsLazyRoute
+  '/_authenticated/_provider/emergency/staff-roster': typeof AuthenticatedProviderEmergencyStaffRosterLazyRoute
+  '/_authenticated/_provider/emergency/statistics': typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
+  '/_authenticated/_provider/emergency/trauma-workflows': typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
+  '/_authenticated/_provider/emergency/triage': typeof AuthenticatedProviderEmergencyTriageLazyRoute
   '/_authenticated/_provider/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/_authenticated/_provider/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/_authenticated/_provider/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3219,6 +3403,18 @@ export interface FileRouteTypes {
     | '/clinical/physio'
     | '/clinical/radiology'
     | '/discharge/$id'
+    | '/emergency/ambulance-handoff'
+    | '/emergency/bed-allocation'
+    | '/emergency/blood-emergency'
+    | '/emergency/equipment'
+    | '/emergency/mass-casualty'
+    | '/emergency/medico-legal'
+    | '/emergency/patient-tracking'
+    | '/emergency/protocols'
+    | '/emergency/staff-roster'
+    | '/emergency/statistics'
+    | '/emergency/trauma-workflows'
+    | '/emergency/triage'
     | '/group/branding'
     | '/group/dr'
     | '/group/hospitals'
@@ -3425,6 +3621,18 @@ export interface FileRouteTypes {
     | '/clinical/physio'
     | '/clinical/radiology'
     | '/discharge/$id'
+    | '/emergency/ambulance-handoff'
+    | '/emergency/bed-allocation'
+    | '/emergency/blood-emergency'
+    | '/emergency/equipment'
+    | '/emergency/mass-casualty'
+    | '/emergency/medico-legal'
+    | '/emergency/patient-tracking'
+    | '/emergency/protocols'
+    | '/emergency/staff-roster'
+    | '/emergency/statistics'
+    | '/emergency/trauma-workflows'
+    | '/emergency/triage'
     | '/group/branding'
     | '/group/dr'
     | '/group/hospitals'
@@ -3640,6 +3848,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/clinical/physio'
     | '/_authenticated/_provider/clinical/radiology'
     | '/_authenticated/_provider/discharge/$id'
+    | '/_authenticated/_provider/emergency/ambulance-handoff'
+    | '/_authenticated/_provider/emergency/bed-allocation'
+    | '/_authenticated/_provider/emergency/blood-emergency'
+    | '/_authenticated/_provider/emergency/equipment'
+    | '/_authenticated/_provider/emergency/mass-casualty'
+    | '/_authenticated/_provider/emergency/medico-legal'
+    | '/_authenticated/_provider/emergency/patient-tracking'
+    | '/_authenticated/_provider/emergency/protocols'
+    | '/_authenticated/_provider/emergency/staff-roster'
+    | '/_authenticated/_provider/emergency/statistics'
+    | '/_authenticated/_provider/emergency/trauma-workflows'
+    | '/_authenticated/_provider/emergency/triage'
     | '/_authenticated/_provider/group/branding'
     | '/_authenticated/_provider/group/dr'
     | '/_authenticated/_provider/group/hospitals'
@@ -4873,6 +5093,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderGroupBrandingLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
+    '/_authenticated/_provider/emergency/triage': {
+      id: '/_authenticated/_provider/emergency/triage'
+      path: '/emergency/triage'
+      fullPath: '/emergency/triage'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyTriageLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/trauma-workflows': {
+      id: '/_authenticated/_provider/emergency/trauma-workflows'
+      path: '/emergency/trauma-workflows'
+      fullPath: '/emergency/trauma-workflows'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/statistics': {
+      id: '/_authenticated/_provider/emergency/statistics'
+      path: '/emergency/statistics'
+      fullPath: '/emergency/statistics'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyStatisticsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/staff-roster': {
+      id: '/_authenticated/_provider/emergency/staff-roster'
+      path: '/emergency/staff-roster'
+      fullPath: '/emergency/staff-roster'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyStaffRosterLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/protocols': {
+      id: '/_authenticated/_provider/emergency/protocols'
+      path: '/emergency/protocols'
+      fullPath: '/emergency/protocols'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyProtocolsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/patient-tracking': {
+      id: '/_authenticated/_provider/emergency/patient-tracking'
+      path: '/emergency/patient-tracking'
+      fullPath: '/emergency/patient-tracking'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyPatientTrackingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/medico-legal': {
+      id: '/_authenticated/_provider/emergency/medico-legal'
+      path: '/emergency/medico-legal'
+      fullPath: '/emergency/medico-legal'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyMedicoLegalLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/mass-casualty': {
+      id: '/_authenticated/_provider/emergency/mass-casualty'
+      path: '/emergency/mass-casualty'
+      fullPath: '/emergency/mass-casualty'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyMassCasualtyLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/equipment': {
+      id: '/_authenticated/_provider/emergency/equipment'
+      path: '/emergency/equipment'
+      fullPath: '/emergency/equipment'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyEquipmentLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/blood-emergency': {
+      id: '/_authenticated/_provider/emergency/blood-emergency'
+      path: '/emergency/blood-emergency'
+      fullPath: '/emergency/blood-emergency'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyBloodEmergencyLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/bed-allocation': {
+      id: '/_authenticated/_provider/emergency/bed-allocation'
+      path: '/emergency/bed-allocation'
+      fullPath: '/emergency/bed-allocation'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyBedAllocationLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emergency/ambulance-handoff': {
+      id: '/_authenticated/_provider/emergency/ambulance-handoff'
+      path: '/emergency/ambulance-handoff'
+      fullPath: '/emergency/ambulance-handoff'
+      preLoaderRoute: typeof AuthenticatedProviderEmergencyAmbulanceHandoffLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
     '/_authenticated/_provider/discharge/$id': {
       id: '/_authenticated/_provider/discharge/$id'
       path: '/discharge/$id'
@@ -5494,6 +5798,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderClinicalPhysioLazyRoute: typeof AuthenticatedProviderClinicalPhysioLazyRoute
   AuthenticatedProviderClinicalRadiologyLazyRoute: typeof AuthenticatedProviderClinicalRadiologyLazyRoute
   AuthenticatedProviderDischargeIdLazyRoute: typeof AuthenticatedProviderDischargeIdLazyRoute
+  AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute: typeof AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute
+  AuthenticatedProviderEmergencyBedAllocationLazyRoute: typeof AuthenticatedProviderEmergencyBedAllocationLazyRoute
+  AuthenticatedProviderEmergencyBloodEmergencyLazyRoute: typeof AuthenticatedProviderEmergencyBloodEmergencyLazyRoute
+  AuthenticatedProviderEmergencyEquipmentLazyRoute: typeof AuthenticatedProviderEmergencyEquipmentLazyRoute
+  AuthenticatedProviderEmergencyMassCasualtyLazyRoute: typeof AuthenticatedProviderEmergencyMassCasualtyLazyRoute
+  AuthenticatedProviderEmergencyMedicoLegalLazyRoute: typeof AuthenticatedProviderEmergencyMedicoLegalLazyRoute
+  AuthenticatedProviderEmergencyPatientTrackingLazyRoute: typeof AuthenticatedProviderEmergencyPatientTrackingLazyRoute
+  AuthenticatedProviderEmergencyProtocolsLazyRoute: typeof AuthenticatedProviderEmergencyProtocolsLazyRoute
+  AuthenticatedProviderEmergencyStaffRosterLazyRoute: typeof AuthenticatedProviderEmergencyStaffRosterLazyRoute
+  AuthenticatedProviderEmergencyStatisticsLazyRoute: typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
+  AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute: typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
+  AuthenticatedProviderEmergencyTriageLazyRoute: typeof AuthenticatedProviderEmergencyTriageLazyRoute
   AuthenticatedProviderGroupBrandingLazyRoute: typeof AuthenticatedProviderGroupBrandingLazyRoute
   AuthenticatedProviderGroupDrLazyRoute: typeof AuthenticatedProviderGroupDrLazyRoute
   AuthenticatedProviderGroupHospitalsLazyRoute: typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -5684,6 +6000,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderClinicalRadiologyLazyRoute,
   AuthenticatedProviderDischargeIdLazyRoute:
     AuthenticatedProviderDischargeIdLazyRoute,
+  AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute:
+    AuthenticatedProviderEmergencyAmbulanceHandoffLazyRoute,
+  AuthenticatedProviderEmergencyBedAllocationLazyRoute:
+    AuthenticatedProviderEmergencyBedAllocationLazyRoute,
+  AuthenticatedProviderEmergencyBloodEmergencyLazyRoute:
+    AuthenticatedProviderEmergencyBloodEmergencyLazyRoute,
+  AuthenticatedProviderEmergencyEquipmentLazyRoute:
+    AuthenticatedProviderEmergencyEquipmentLazyRoute,
+  AuthenticatedProviderEmergencyMassCasualtyLazyRoute:
+    AuthenticatedProviderEmergencyMassCasualtyLazyRoute,
+  AuthenticatedProviderEmergencyMedicoLegalLazyRoute:
+    AuthenticatedProviderEmergencyMedicoLegalLazyRoute,
+  AuthenticatedProviderEmergencyPatientTrackingLazyRoute:
+    AuthenticatedProviderEmergencyPatientTrackingLazyRoute,
+  AuthenticatedProviderEmergencyProtocolsLazyRoute:
+    AuthenticatedProviderEmergencyProtocolsLazyRoute,
+  AuthenticatedProviderEmergencyStaffRosterLazyRoute:
+    AuthenticatedProviderEmergencyStaffRosterLazyRoute,
+  AuthenticatedProviderEmergencyStatisticsLazyRoute:
+    AuthenticatedProviderEmergencyStatisticsLazyRoute,
+  AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute:
+    AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute,
+  AuthenticatedProviderEmergencyTriageLazyRoute:
+    AuthenticatedProviderEmergencyTriageLazyRoute,
   AuthenticatedProviderGroupBrandingLazyRoute:
     AuthenticatedProviderGroupBrandingLazyRoute,
   AuthenticatedProviderGroupDrLazyRoute: AuthenticatedProviderGroupDrLazyRoute,
