@@ -1,38 +1,35 @@
-# Progress
+# Progress — v0.46 Medical Tourism
 
-## Status
-v0.43 Wave 1 — Backend types complete
+## Completed
 
-## Tasks
-- [x] Create migration 042_facilities.up.sql — 12 tables with RLS, triggers, indexes
-- [x] Create migration 042_facilities.down.sql — clean rollback
-- [x] Create types_facilities.go — 12 structs matching SQL exactly
-- [x] Validation: go build ./... → clean ✅
+### Backend
+- [x] Migration `045_medical_tourism.up.sql` + `.down.sql` — 12 tables with RLS, triggers, indexes
+- [x] `types_medical_tourism.go` — 12 structs matching SQL schema (pointers for nullable, []byte for JSONB)
+- [x] `api_medical_tourism.go` — 12 list endpoints with:
+  - tenant scoping via `requireTenant(ctx)`
+  - RBAC `PermRecordView` with TODO
+  - `rows.Err()` checked after every `Next()` loop
+  - scan errors propagated (return on error, not silently dropped)
+  - `sql.Null[T]` for all nullable columns
+
+### Frontend
+- [x] 12 lazy route shells under `/medical-tourism/*`
+- [x] Auth types: `medical_tourism.read`, `medical_tourism.write`
+- [x] OpenFGA tuples in `auth/tuples.ts`
+
+## Validation
+- `go build ./...` ✅ clean
+- `encore check --tests` ✅ clean
+- `tsc --noEmit` ✅ no errors
+- `vp lint` ✅ 0 errors, 1002 files
 
 ## Files Changed
-- services/backend/inpatient/migrations/042_facilities.up.sql
-- services/backend/inpatient/migrations/042_facilities.down.sql
-- services/backend/inpatient/types_facilities.go
-
-## Notes
-Types created:
-1. FacilitiesHousekeeping
-2. FacilitiesRoomCleaning
-3. FacilitiesInfectionControl
-4. FacilitiesLinen
-5. FacilitiesHVAC
-6. FacilitiesFireSafety
-7. FacilitiesVisitor
-8. FacilitiesWaste
-9. FacilitiesPestControl
-10. FacilitiesAssetMaintenance
-11. FacilitiesParking
-12. FacilitiesSecurityPatrol
-
-Rules followed:
-- NOT NULL → non-pointer
-- nullable → pointer
-- JSONB → json.RawMessage
-- TEXT[] → []string
-- 12 ListResponse wrappers defined
-- Pattern from types_cafeteria.go
+| File | Action |
+|------|--------|
+| `services/backend/inpatient/migrations/045_medical_tourism.up.sql` | created |
+| `services/backend/inpatient/migrations/045_medical_tourism.down.sql` | created |
+| `services/backend/inpatient/types_medical_tourism.go` | rewritten |
+| `services/backend/inpatient/api_medical_tourism.go` | rewritten |
+| `apps/web-vite/app/routes/_authenticated._provider.medical-tourism.*.lazy.tsx` | ×12 created |
+| `apps/web-vite/app/lib/auth/types.ts` | updated |
+| `apps/web-vite/app/lib/auth/tuples.ts` | updated |

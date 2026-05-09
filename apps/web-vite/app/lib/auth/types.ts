@@ -79,6 +79,8 @@ export type AuthorizationAction =
   | "waste_cssd.write"
   | "mortuary.read"
   | "mortuary.write"
+  | "medical_tourism.read"
+  | "medical_tourism.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"
