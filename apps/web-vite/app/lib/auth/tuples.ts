@@ -280,6 +280,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "dental.write":
       return { user, relation: "can_write", object: `dental:${input.tenantId}` };
 
+    // Ophthalmology
+    case "ophthalmology.read":
+      return { user, relation: "can_read", object: `ophthalmology:${input.tenantId}` };
+    case "ophthalmology.write":
+      return { user, relation: "can_write", object: `ophthalmology:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };
