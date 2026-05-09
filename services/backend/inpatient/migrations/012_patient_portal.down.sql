@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS portal_analytics;
+DROP TABLE IF EXISTS portal_health_articles;
+DROP TABLE IF EXISTS portal_feedback;
+DROP TABLE IF EXISTS portal_consents;
+DROP TABLE IF EXISTS portal_dependents;
+DROP TABLE IF EXISTS portal_health_timeline;
+DROP TABLE IF EXISTS portal_lab_notifications;
+DROP TABLE IF EXISTS portal_prescription_renewals;
+DROP TABLE IF EXISTS portal_records;
+DROP TABLE IF EXISTS portal_payments;
+DROP TABLE IF EXISTS portal_bookings;
+DROP TABLE IF EXISTS portal_registrations;
