@@ -1,33 +1,20 @@
 # v0.18 Advanced Analytics & BI — SUMMARY
 
-## Status
-✅ COMPLETE
-
-## Changes
-
-### Backend
-- **Migration `017_analytics.up.sql`**: 12 analytics tables with RLS, policies, updated_at triggers
-- **Migration `017_analytics.down.sql`**: Drop policies/triggers/tables
-- **`types_analytics.go`**: 12 struct definitions + response wrappers, `json.RawMessage` for JSONB fields
-- **`api_analytics.go`**: 12 list endpoints with tenant scoping, `PermAnalyticsView` RBAC, proper scan error propagation, `rows.Err()` checks
-- **`rbac/permissions.go`**: Added `PermAnalyticsView` and `PermAnalyticsWrite`
-
-### Web
-- **`auth/tuples.ts`**: Added `analytics.read` and `analytics.write` OpenFGA tuples
-- **12 route shells**: `_authenticated._provider.analytics.*.lazy.tsx` for all domains
+## Delivered
+- **Migration:** `017_analytics` — 12 tables (executive dashboards, revenue, demographics, clinical outcomes, operational efficiency, predictive occupancy, ALOS, readmission rates, doctor performance, department P&L, custom reports, data exports) with RLS policies, updated_at triggers, indexes
+- **Types:** `types_analytics.go` — 12 structs with `json.RawMessage` for JSONB fields
+- **API:** `api_analytics.go` — 12 list endpoints with `PermAnalyticsView`, proper `rows.Err()` checks, scan error propagation
+- **Routes:** 12 lazy web route shells under `/analytics/*`
+- **Auth:** `analytics.read` / `analytics.write` in types.ts, OpenFGA tuples in tuples.ts
+- **RBAC:** `PermAnalyticsView` / `PermAnalyticsWrite` added to permissions.go
 
 ## Verification
-| Gate | Result |
-|------|--------|
-| `go build ./...` | ✅ |
-| `encore check --tests` | ✅ |
-| `tsc --noEmit` | ✅ |
-| `vp lint` | ✅ |
-| `pnpm test:run` | ⚠️ Pre-existing failures in form-hook.test.ts |
+- `go build ./...` ✅
+- `encore check --tests` ✅
+- `tsc --noEmit` ✅
+- `vp lint` ✅ (0 errors, 0 warnings)
+- `pnpm test:run` ⚠️ 16 pre-existing failures in form components, 0 analytics-related failures
 
-## Commits
-- `aff9214e` fix(v0.18): analytics migration RLS, API scan errors, RBAC perms, json.RawMessage
-- `29f4be87` fix(migrations): renumber 012→015, 013→016, 014→017
-
-## Next
-v0.19 Supply Chain & Inventory Deep
+## Notes
+- Foreign keys not added to analytics tables (reference tables may not exist in inpatient service scope)
+- Write APIs (POST/PUT/DELETE) deferred to future phase — current deliverable is read-only analytics foundation
