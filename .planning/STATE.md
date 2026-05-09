@@ -177,7 +177,24 @@ API gateway v2, developer portal, partner integration hub, marketplace, plugin a
 
 ## Execution Protocol
 
-Same fast-track rules as v0.8–v0.15:
+Same fast-track rules as v0.8–v0.15, with **dual-track design system**:
+
+### Dual-Track UI Design (v0.16+)
+Every milestone runs **two separate UI design contracts** before backend/frontend work:
+
+| Track | Design Source | Output | Key Gates |
+|-------|--------------|--------|-----------|
+| **Web** | `design.md` (root) | `01-UI-SPEC-web.md` | `colors.canvas` floor, `gap-*`, hairline borders, **no shadows**, phosphor icons, `rounded.lg` cards |
+| **Mobile** | `apps/mobile-patient/DESIGN.md` | `01-UI-SPEC-mobile.md` | `colors.background` off-white, black pills, **soft shadows**, mint accents, glassmorphism for overlays only, 44px touch targets |
+
+### Execution Flow
+1. **UI Phase** (parallel): Web UI-SPEC + Mobile UI-SPEC
+2. **Backend** (Wave 1): Schema, types, APIs with tenant scoping + RBAC
+3. **Frontend** (Wave 2): Web routes + Mobile screens
+4. **Verify**: `go build`, `encore check`, `tsc`, `vp lint`, `test:run`
+5. **Complete**: SUMMARY.md, commit, update STATE.md
+
+### Rules
 - DISCUSS+PLAN merged
 - Max 2 waves
 - 4–6 parallel workers
