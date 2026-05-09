@@ -53,8 +53,8 @@
 | v0.40 | 12/12 | ✅ DONE | Diagnostics & Imaging Deep |
 | v0.41 | 12/12 | ✅ DONE | Pharmacy Automation Deep |
 | v0.42 | 12/12 | ✅ DONE | Cafeteria & Dietary Deep |
-| v0.43 | 0/12 | 🔄 ACTIVE | Housekeeping & Facilities |
-| v0.44 | 0/12 | ⏳ PLANNED | Waste Management & CSSD |
+| v0.43 | 12/12 | ✅ DONE | Housekeeping & Facilities |
+| v0.44 | 0/12 | 🔄 ACTIVE | Waste Management & CSSD |
 | v0.45 | 0/12 | ⏳ PLANNED | Mortuary & Forensics |
 | v0.46 | 0/12 | ⏳ PLANNED | Medical Tourism |
 | v0.47 | 0/12 | ⏳ PLANNED | Corporate Health & OHC |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.42 COMPLETE** — Cafeteria & Dietary Deep delivered.
-**STARTING v0.43** — Housekeeping & Facilities.
+**v0.43 COMPLETE** — Housekeeping & Facilities delivered.
+**STARTING v0.44** — Waste Management & CSSD.
