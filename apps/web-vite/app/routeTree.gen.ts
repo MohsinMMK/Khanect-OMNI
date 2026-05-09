@@ -118,6 +118,41 @@ const AuthenticatedProviderSupplyChainAssetsLazyRouteImport = createFileRoute(
 )()
 const AuthenticatedProviderSupplyChainAnalyticsLazyRouteImport =
   createFileRoute('/_authenticated/_provider/supply-chain/analytics')()
+const AuthenticatedProviderQualitySafetyGoalsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/safety-goals',
+)()
+const AuthenticatedProviderQualityRcaCapaLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/rca-capa',
+)()
+const AuthenticatedProviderQualityPeerReviewLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/peer-review',
+)()
+const AuthenticatedProviderQualityNabhLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/nabh',
+)()
+const AuthenticatedProviderQualityMedicationLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/medication',
+)()
+const AuthenticatedProviderQualityInfectionLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/infection',
+)()
+const AuthenticatedProviderQualityIndicatorsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/indicators',
+)()
+const AuthenticatedProviderQualityIncidentsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/incidents',
+)()
+const AuthenticatedProviderQualityDashboardLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/dashboard',
+)()
+const AuthenticatedProviderQualityBenchmarkingLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/benchmarking',
+)()
+const AuthenticatedProviderQualityAuditsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/quality/audits',
+)()
+const AuthenticatedProviderQualityAccreditationLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/quality/accreditation')()
 const AuthenticatedProviderPortalTimelineLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/portal/timeline',
 )()
@@ -862,6 +897,126 @@ const AuthenticatedProviderSupplyChainAnalyticsLazyRoute =
     getParentRoute: () => AuthenticatedProviderRoute,
   } as any).lazy(() =>
     import('./routes/_authenticated._provider.supply-chain.analytics.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualitySafetyGoalsLazyRoute =
+  AuthenticatedProviderQualitySafetyGoalsLazyRouteImport.update({
+    id: '/quality/safety-goals',
+    path: '/quality/safety-goals',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.safety-goals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityRcaCapaLazyRoute =
+  AuthenticatedProviderQualityRcaCapaLazyRouteImport.update({
+    id: '/quality/rca-capa',
+    path: '/quality/rca-capa',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.rca-capa.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityPeerReviewLazyRoute =
+  AuthenticatedProviderQualityPeerReviewLazyRouteImport.update({
+    id: '/quality/peer-review',
+    path: '/quality/peer-review',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.peer-review.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityNabhLazyRoute =
+  AuthenticatedProviderQualityNabhLazyRouteImport.update({
+    id: '/quality/nabh',
+    path: '/quality/nabh',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.nabh.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityMedicationLazyRoute =
+  AuthenticatedProviderQualityMedicationLazyRouteImport.update({
+    id: '/quality/medication',
+    path: '/quality/medication',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.medication.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityInfectionLazyRoute =
+  AuthenticatedProviderQualityInfectionLazyRouteImport.update({
+    id: '/quality/infection',
+    path: '/quality/infection',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.infection.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityIndicatorsLazyRoute =
+  AuthenticatedProviderQualityIndicatorsLazyRouteImport.update({
+    id: '/quality/indicators',
+    path: '/quality/indicators',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.indicators.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityIncidentsLazyRoute =
+  AuthenticatedProviderQualityIncidentsLazyRouteImport.update({
+    id: '/quality/incidents',
+    path: '/quality/incidents',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.incidents.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityDashboardLazyRoute =
+  AuthenticatedProviderQualityDashboardLazyRouteImport.update({
+    id: '/quality/dashboard',
+    path: '/quality/dashboard',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.dashboard.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityBenchmarkingLazyRoute =
+  AuthenticatedProviderQualityBenchmarkingLazyRouteImport.update({
+    id: '/quality/benchmarking',
+    path: '/quality/benchmarking',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.benchmarking.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityAuditsLazyRoute =
+  AuthenticatedProviderQualityAuditsLazyRouteImport.update({
+    id: '/quality/audits',
+    path: '/quality/audits',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.audits.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderQualityAccreditationLazyRoute =
+  AuthenticatedProviderQualityAccreditationLazyRouteImport.update({
+    id: '/quality/accreditation',
+    path: '/quality/accreditation',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.quality.accreditation.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -2199,6 +2354,18 @@ export interface FileRoutesByFullPath {
   '/portal/records': typeof AuthenticatedProviderPortalRecordsLazyRoute
   '/portal/registrations': typeof AuthenticatedProviderPortalRegistrationsLazyRoute
   '/portal/timeline': typeof AuthenticatedProviderPortalTimelineLazyRoute
+  '/quality/accreditation': typeof AuthenticatedProviderQualityAccreditationLazyRoute
+  '/quality/audits': typeof AuthenticatedProviderQualityAuditsLazyRoute
+  '/quality/benchmarking': typeof AuthenticatedProviderQualityBenchmarkingLazyRoute
+  '/quality/dashboard': typeof AuthenticatedProviderQualityDashboardLazyRoute
+  '/quality/incidents': typeof AuthenticatedProviderQualityIncidentsLazyRoute
+  '/quality/indicators': typeof AuthenticatedProviderQualityIndicatorsLazyRoute
+  '/quality/infection': typeof AuthenticatedProviderQualityInfectionLazyRoute
+  '/quality/medication': typeof AuthenticatedProviderQualityMedicationLazyRoute
+  '/quality/nabh': typeof AuthenticatedProviderQualityNabhLazyRoute
+  '/quality/peer-review': typeof AuthenticatedProviderQualityPeerReviewLazyRoute
+  '/quality/rca-capa': typeof AuthenticatedProviderQualityRcaCapaLazyRoute
+  '/quality/safety-goals': typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
   '/supply-chain/analytics': typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   '/supply-chain/assets': typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   '/supply-chain/audits': typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -2369,6 +2536,18 @@ export interface FileRoutesByTo {
   '/portal/records': typeof AuthenticatedProviderPortalRecordsLazyRoute
   '/portal/registrations': typeof AuthenticatedProviderPortalRegistrationsLazyRoute
   '/portal/timeline': typeof AuthenticatedProviderPortalTimelineLazyRoute
+  '/quality/accreditation': typeof AuthenticatedProviderQualityAccreditationLazyRoute
+  '/quality/audits': typeof AuthenticatedProviderQualityAuditsLazyRoute
+  '/quality/benchmarking': typeof AuthenticatedProviderQualityBenchmarkingLazyRoute
+  '/quality/dashboard': typeof AuthenticatedProviderQualityDashboardLazyRoute
+  '/quality/incidents': typeof AuthenticatedProviderQualityIncidentsLazyRoute
+  '/quality/indicators': typeof AuthenticatedProviderQualityIndicatorsLazyRoute
+  '/quality/infection': typeof AuthenticatedProviderQualityInfectionLazyRoute
+  '/quality/medication': typeof AuthenticatedProviderQualityMedicationLazyRoute
+  '/quality/nabh': typeof AuthenticatedProviderQualityNabhLazyRoute
+  '/quality/peer-review': typeof AuthenticatedProviderQualityPeerReviewLazyRoute
+  '/quality/rca-capa': typeof AuthenticatedProviderQualityRcaCapaLazyRoute
+  '/quality/safety-goals': typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
   '/supply-chain/analytics': typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   '/supply-chain/assets': typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   '/supply-chain/audits': typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -2549,6 +2728,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/portal/records': typeof AuthenticatedProviderPortalRecordsLazyRoute
   '/_authenticated/_provider/portal/registrations': typeof AuthenticatedProviderPortalRegistrationsLazyRoute
   '/_authenticated/_provider/portal/timeline': typeof AuthenticatedProviderPortalTimelineLazyRoute
+  '/_authenticated/_provider/quality/accreditation': typeof AuthenticatedProviderQualityAccreditationLazyRoute
+  '/_authenticated/_provider/quality/audits': typeof AuthenticatedProviderQualityAuditsLazyRoute
+  '/_authenticated/_provider/quality/benchmarking': typeof AuthenticatedProviderQualityBenchmarkingLazyRoute
+  '/_authenticated/_provider/quality/dashboard': typeof AuthenticatedProviderQualityDashboardLazyRoute
+  '/_authenticated/_provider/quality/incidents': typeof AuthenticatedProviderQualityIncidentsLazyRoute
+  '/_authenticated/_provider/quality/indicators': typeof AuthenticatedProviderQualityIndicatorsLazyRoute
+  '/_authenticated/_provider/quality/infection': typeof AuthenticatedProviderQualityInfectionLazyRoute
+  '/_authenticated/_provider/quality/medication': typeof AuthenticatedProviderQualityMedicationLazyRoute
+  '/_authenticated/_provider/quality/nabh': typeof AuthenticatedProviderQualityNabhLazyRoute
+  '/_authenticated/_provider/quality/peer-review': typeof AuthenticatedProviderQualityPeerReviewLazyRoute
+  '/_authenticated/_provider/quality/rca-capa': typeof AuthenticatedProviderQualityRcaCapaLazyRoute
+  '/_authenticated/_provider/quality/safety-goals': typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
   '/_authenticated/_provider/supply-chain/analytics': typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   '/_authenticated/_provider/supply-chain/assets': typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   '/_authenticated/_provider/supply-chain/audits': typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -2722,6 +2913,18 @@ export interface FileRouteTypes {
     | '/portal/records'
     | '/portal/registrations'
     | '/portal/timeline'
+    | '/quality/accreditation'
+    | '/quality/audits'
+    | '/quality/benchmarking'
+    | '/quality/dashboard'
+    | '/quality/incidents'
+    | '/quality/indicators'
+    | '/quality/infection'
+    | '/quality/medication'
+    | '/quality/nabh'
+    | '/quality/peer-review'
+    | '/quality/rca-capa'
+    | '/quality/safety-goals'
     | '/supply-chain/analytics'
     | '/supply-chain/assets'
     | '/supply-chain/audits'
@@ -2892,6 +3095,18 @@ export interface FileRouteTypes {
     | '/portal/records'
     | '/portal/registrations'
     | '/portal/timeline'
+    | '/quality/accreditation'
+    | '/quality/audits'
+    | '/quality/benchmarking'
+    | '/quality/dashboard'
+    | '/quality/incidents'
+    | '/quality/indicators'
+    | '/quality/infection'
+    | '/quality/medication'
+    | '/quality/nabh'
+    | '/quality/peer-review'
+    | '/quality/rca-capa'
+    | '/quality/safety-goals'
     | '/supply-chain/analytics'
     | '/supply-chain/assets'
     | '/supply-chain/audits'
@@ -3071,6 +3286,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/portal/records'
     | '/_authenticated/_provider/portal/registrations'
     | '/_authenticated/_provider/portal/timeline'
+    | '/_authenticated/_provider/quality/accreditation'
+    | '/_authenticated/_provider/quality/audits'
+    | '/_authenticated/_provider/quality/benchmarking'
+    | '/_authenticated/_provider/quality/dashboard'
+    | '/_authenticated/_provider/quality/incidents'
+    | '/_authenticated/_provider/quality/indicators'
+    | '/_authenticated/_provider/quality/infection'
+    | '/_authenticated/_provider/quality/medication'
+    | '/_authenticated/_provider/quality/nabh'
+    | '/_authenticated/_provider/quality/peer-review'
+    | '/_authenticated/_provider/quality/rca-capa'
+    | '/_authenticated/_provider/quality/safety-goals'
     | '/_authenticated/_provider/supply-chain/analytics'
     | '/_authenticated/_provider/supply-chain/assets'
     | '/_authenticated/_provider/supply-chain/audits'
@@ -3510,6 +3737,90 @@ declare module '@tanstack/react-router' {
       path: '/supply-chain/analytics'
       fullPath: '/supply-chain/analytics'
       preLoaderRoute: typeof AuthenticatedProviderSupplyChainAnalyticsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/safety-goals': {
+      id: '/_authenticated/_provider/quality/safety-goals'
+      path: '/quality/safety-goals'
+      fullPath: '/quality/safety-goals'
+      preLoaderRoute: typeof AuthenticatedProviderQualitySafetyGoalsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/rca-capa': {
+      id: '/_authenticated/_provider/quality/rca-capa'
+      path: '/quality/rca-capa'
+      fullPath: '/quality/rca-capa'
+      preLoaderRoute: typeof AuthenticatedProviderQualityRcaCapaLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/peer-review': {
+      id: '/_authenticated/_provider/quality/peer-review'
+      path: '/quality/peer-review'
+      fullPath: '/quality/peer-review'
+      preLoaderRoute: typeof AuthenticatedProviderQualityPeerReviewLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/nabh': {
+      id: '/_authenticated/_provider/quality/nabh'
+      path: '/quality/nabh'
+      fullPath: '/quality/nabh'
+      preLoaderRoute: typeof AuthenticatedProviderQualityNabhLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/medication': {
+      id: '/_authenticated/_provider/quality/medication'
+      path: '/quality/medication'
+      fullPath: '/quality/medication'
+      preLoaderRoute: typeof AuthenticatedProviderQualityMedicationLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/infection': {
+      id: '/_authenticated/_provider/quality/infection'
+      path: '/quality/infection'
+      fullPath: '/quality/infection'
+      preLoaderRoute: typeof AuthenticatedProviderQualityInfectionLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/indicators': {
+      id: '/_authenticated/_provider/quality/indicators'
+      path: '/quality/indicators'
+      fullPath: '/quality/indicators'
+      preLoaderRoute: typeof AuthenticatedProviderQualityIndicatorsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/incidents': {
+      id: '/_authenticated/_provider/quality/incidents'
+      path: '/quality/incidents'
+      fullPath: '/quality/incidents'
+      preLoaderRoute: typeof AuthenticatedProviderQualityIncidentsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/dashboard': {
+      id: '/_authenticated/_provider/quality/dashboard'
+      path: '/quality/dashboard'
+      fullPath: '/quality/dashboard'
+      preLoaderRoute: typeof AuthenticatedProviderQualityDashboardLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/benchmarking': {
+      id: '/_authenticated/_provider/quality/benchmarking'
+      path: '/quality/benchmarking'
+      fullPath: '/quality/benchmarking'
+      preLoaderRoute: typeof AuthenticatedProviderQualityBenchmarkingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/audits': {
+      id: '/_authenticated/_provider/quality/audits'
+      path: '/quality/audits'
+      fullPath: '/quality/audits'
+      preLoaderRoute: typeof AuthenticatedProviderQualityAuditsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/quality/accreditation': {
+      id: '/_authenticated/_provider/quality/accreditation'
+      path: '/quality/accreditation'
+      fullPath: '/quality/accreditation'
+      preLoaderRoute: typeof AuthenticatedProviderQualityAccreditationLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
     '/_authenticated/_provider/portal/timeline': {
@@ -4637,6 +4948,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderPortalRecordsLazyRoute: typeof AuthenticatedProviderPortalRecordsLazyRoute
   AuthenticatedProviderPortalRegistrationsLazyRoute: typeof AuthenticatedProviderPortalRegistrationsLazyRoute
   AuthenticatedProviderPortalTimelineLazyRoute: typeof AuthenticatedProviderPortalTimelineLazyRoute
+  AuthenticatedProviderQualityAccreditationLazyRoute: typeof AuthenticatedProviderQualityAccreditationLazyRoute
+  AuthenticatedProviderQualityAuditsLazyRoute: typeof AuthenticatedProviderQualityAuditsLazyRoute
+  AuthenticatedProviderQualityBenchmarkingLazyRoute: typeof AuthenticatedProviderQualityBenchmarkingLazyRoute
+  AuthenticatedProviderQualityDashboardLazyRoute: typeof AuthenticatedProviderQualityDashboardLazyRoute
+  AuthenticatedProviderQualityIncidentsLazyRoute: typeof AuthenticatedProviderQualityIncidentsLazyRoute
+  AuthenticatedProviderQualityIndicatorsLazyRoute: typeof AuthenticatedProviderQualityIndicatorsLazyRoute
+  AuthenticatedProviderQualityInfectionLazyRoute: typeof AuthenticatedProviderQualityInfectionLazyRoute
+  AuthenticatedProviderQualityMedicationLazyRoute: typeof AuthenticatedProviderQualityMedicationLazyRoute
+  AuthenticatedProviderQualityNabhLazyRoute: typeof AuthenticatedProviderQualityNabhLazyRoute
+  AuthenticatedProviderQualityPeerReviewLazyRoute: typeof AuthenticatedProviderQualityPeerReviewLazyRoute
+  AuthenticatedProviderQualityRcaCapaLazyRoute: typeof AuthenticatedProviderQualityRcaCapaLazyRoute
+  AuthenticatedProviderQualitySafetyGoalsLazyRoute: typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
   AuthenticatedProviderSupplyChainAnalyticsLazyRoute: typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   AuthenticatedProviderSupplyChainAssetsLazyRoute: typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   AuthenticatedProviderSupplyChainAuditsLazyRoute: typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -4850,6 +5173,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderPortalRegistrationsLazyRoute,
   AuthenticatedProviderPortalTimelineLazyRoute:
     AuthenticatedProviderPortalTimelineLazyRoute,
+  AuthenticatedProviderQualityAccreditationLazyRoute:
+    AuthenticatedProviderQualityAccreditationLazyRoute,
+  AuthenticatedProviderQualityAuditsLazyRoute:
+    AuthenticatedProviderQualityAuditsLazyRoute,
+  AuthenticatedProviderQualityBenchmarkingLazyRoute:
+    AuthenticatedProviderQualityBenchmarkingLazyRoute,
+  AuthenticatedProviderQualityDashboardLazyRoute:
+    AuthenticatedProviderQualityDashboardLazyRoute,
+  AuthenticatedProviderQualityIncidentsLazyRoute:
+    AuthenticatedProviderQualityIncidentsLazyRoute,
+  AuthenticatedProviderQualityIndicatorsLazyRoute:
+    AuthenticatedProviderQualityIndicatorsLazyRoute,
+  AuthenticatedProviderQualityInfectionLazyRoute:
+    AuthenticatedProviderQualityInfectionLazyRoute,
+  AuthenticatedProviderQualityMedicationLazyRoute:
+    AuthenticatedProviderQualityMedicationLazyRoute,
+  AuthenticatedProviderQualityNabhLazyRoute:
+    AuthenticatedProviderQualityNabhLazyRoute,
+  AuthenticatedProviderQualityPeerReviewLazyRoute:
+    AuthenticatedProviderQualityPeerReviewLazyRoute,
+  AuthenticatedProviderQualityRcaCapaLazyRoute:
+    AuthenticatedProviderQualityRcaCapaLazyRoute,
+  AuthenticatedProviderQualitySafetyGoalsLazyRoute:
+    AuthenticatedProviderQualitySafetyGoalsLazyRoute,
   AuthenticatedProviderSupplyChainAnalyticsLazyRoute:
     AuthenticatedProviderSupplyChainAnalyticsLazyRoute,
   AuthenticatedProviderSupplyChainAssetsLazyRoute:
