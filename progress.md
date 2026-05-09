@@ -1,40 +1,18 @@
-# Progress — v0.41 Pharmacy Automation Deep
+# Progress: v0.42 Cafeteria & Dietary Deep
 
-## v0.41 Wave 1: Migration ✅ DONE
+## Completed
+- **Migration 041_cafeteria.up.sql** — 12 tables (meal_orders, diet_prescriptions, kitchen_inventory, allergy_alerts, nutrition_counseling, menu_planning, food_preparation, suppliers, meal_delivery, dietary_compliance, food_safety, event_catering) with RLS policies, updated_at triggers, indexes
+- **Migration 041_cafeteria.down.sql** — Full rollback
+- **types_cafeteria.go** — 12 structs matching SQL schema exactly (pointers for nullable, []string for TEXT[])
+- **api_cafeteria.go** — 12 list endpoints with tenant scoping, rows.Err checks, scan error propagation, RBAC PermRecordView
+- **12 lazy web routes** under `/cafeteria/*`
+- **Auth types** — `cafeteria.read` / `cafeteria.write` in types.ts and tuples.ts
 
-**Worker:** W1 (migration)
+## Verification
+- `go build ./...` ✅ clean
+- `encore check --tests` ✅ clean
+- `tsc --noEmit` ✅ no errors
+- `vp lint` ✅ 0 warnings, 0 errors (954 files)
 
-### Files Created
-- `services/backend/inpatient/migrations/040_pharmacy_auto.up.sql` — 12 tables, RLS, policies, triggers, indexes
-- `services/backend/inpatient/migrations/040_pharmacy_auto.down.sql` — clean teardown
-
-### Tables Created
-1. `pharmacy_automated_dispensing` — machine slots, maintenance, error logs
-2. `pharmacy_robot_integration` — robot specs, calibration, API endpoints
-3. `pharmacy_compounding` — formulas, ingredients, quality checks, labels
-4. `pharmacy_iv_admixture` — base solutions, additives, sterile tests, BUD
-5. `pharmacy_antimicrobial_stewardship` — antibiotics, cultures, sensitivity, de-escalation
-6. `pharmacy_narcotics_control` — vault access, dual control, DEA reg, discrepancies
-7. `pharmacy_24_7_operations` — shift logs, orders, interventions, errors
-8. `pharmacy_inventory_robots` — SKU tracking, reorder levels, temp logs
-9. `pharmacy_prescription_verification` — drug match, dose/allergy/interaction checks
-10. `pharmacy_drug_interaction_ai` — AI-detected interactions, confidence scores
-11. `pharmacy_batch_tracking` — GRN, recalls, expiry, quantity remaining
-12. `pharmacy_cold_chain_monitoring` — temp/humidity sensors, alert thresholds
-
-### Patterns Applied
-- UUID PK, `tenant_id UUID NOT NULL`
-- `CHECK` constraints on all status/enum columns
-- `JSONB` for complex data (ingredients, logs, arrays)
-- `TIMESTAMPTZ` for temporal data
-- RLS enabled + `tenant_isolation_policy` per table
-- `update_updated_at_column()` trigger per table
-- `idx_*_tenant` indexes per table
-
-### Validation
-- `go build ./...` ✅
-- `encore check --tests` ✅
-
-## Next
-- Wave 1 W2: types_pharmacy_auto.go
-- Wave 1 W3: api_pharmacy_auto.go
+## Status
+v0.42 Wave 1 + Wave 2 complete. Ready for commit.
