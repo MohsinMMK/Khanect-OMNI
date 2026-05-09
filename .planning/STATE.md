@@ -1,6 +1,6 @@
-# State: Full Roadmap v0.8 → v0.30
+# State: Full Roadmap v0.8 → v0.50
 
-> **Status:** v0.8–v0.15 COMPLETE. v0.16–v0.30 PLANNED.
+> **Status:** v0.8–v0.15 COMPLETE. v0.16–v0.50 PLANNED.
 > **Date:** 2026-05-09
 > **Skippable:** v0.9 (ABHA/ABDM), v0.13 (AI)
 
@@ -40,9 +40,29 @@
 | v0.28 | 0/12 | ⏳ PLANNED | Marketing & Patient Acquisition |
 | v0.29 | 0/12 | ⏳ PLANNED | Compliance & Accreditation |
 | v0.30 | 0/12 | ⏳ PLANNED | Scale & Enterprise Features |
+| v0.31 | 0/12 | ⏳ PLANNED | Dental & Specialty Clinics |
+| v0.32 | 0/12 | ⏳ PLANNED | Ophthalmology & Vision Care |
+| v0.33 | 0/12 | ⏳ PLANNED | Cardiology & Cath Lab |
+| v0.34 | 0/12 | ⏳ PLANNED | Orthopedics & Sports Medicine |
+| v0.35 | 0/12 | ⏳ PLANNED | Oncology & Chemo Unit |
+| v0.36 | 0/12 | ⏳ PLANNED | Maternity & NICU |
+| v0.37 | 0/12 | ⏳ PLANNED | Pediatrics & Child Health |
+| v0.38 | 0/12 | ⏳ PLANNED | Mental Health & Psychiatry |
+| v0.39 | 0/12 | ⏳ PLANNED | Rehabilitation & PT/OT |
+| v0.40 | 0/12 | ⏳ PLANNED | Diagnostics & Imaging Deep |
+| v0.41 | 0/12 | ⏳ PLANNED | Pharmacy Automation Deep |
+| v0.42 | 0/12 | ⏳ PLANNED | Cafeteria & Dietary Deep |
+| v0.43 | 0/12 | ⏳ PLANNED | Housekeeping & Facilities |
+| v0.44 | 0/12 | ⏳ PLANNED | Waste Management & CSSD |
+| v0.45 | 0/12 | ⏳ PLANNED | Mortuary & Forensics |
+| v0.46 | 0/12 | ⏳ PLANNED | Medical Tourism |
+| v0.47 | 0/12 | ⏳ PLANNED | Corporate Health & OHC |
+| v0.48 | 0/12 | ⏳ PLANNED | Insurance TPA Deep |
+| v0.49 | 0/12 | ⏳ PLANNED | Patient Financing & EMI |
+| v0.50 | 0/12 | ⏳ PLANNED | Platform Maturity & v1.0 |
 
-**Total Planned:** 180 phases across 15 milestones  
-**Total Overall:** 264 phases (84 done + 180 planned)
+**Total Planned:** 420 phases across 35 milestones  
+**Total Overall:** 504 phases (84 done + 420 planned)
 
 ---
 
@@ -92,6 +112,66 @@ DPDP v2, data retention, consent audit, NABH/JCI/ISO documentation, breach respo
 
 ### v0.30 Scale & Enterprise Features
 Horizontal scaling, multi-region, edge caching, webhooks, rate limits, feature flags, tenant quotas, SSO.
+
+### v0.31 Dental & Specialty Clinics
+Dental charting, treatment plans, orthodontic tracking, oral surgery, endodontics, prosthodontics, dental imaging.
+
+### v0.32 Ophthalmology & Vision Care
+Eye exams, visual acuity, IOP monitoring, cataract surgery, retinal imaging, optical dispensing, contact lens tracking.
+
+### v0.33 Cardiology & Cath Lab
+ECG management, echocardiography, stress tests, cath lab scheduling, angiography, pacemaker registry, cardiac rehab.
+
+### v0.34 Orthopedics & Sports Medicine
+Ortho exams, fracture registry, joint replacement, arthroscopy, sports injury clinic, physio integration, orthotics.
+
+### v0.35 Oncology & Chemo Unit
+Cancer registry, chemo protocols, day care chemo, radiation therapy, tumor board, biopsy tracking, palliative care.
+
+### v0.36 Maternity & NICU
+Antenatal registration, ANC visits, high-risk pregnancy, labor & delivery, NICU admission, neonatal vitals, lactation support.
+
+### v0.37 Pediatrics & Child Health
+Growth charts, developmental milestones, vaccination management, well-child visits, pediatric dosing, school health.
+
+### v0.38 Mental Health & Psychiatry
+Psychiatric assessment, mood tracking, therapy notes, crisis intervention, ECT scheduling, group therapy, rehab psychiatry.
+
+### v0.39 Rehabilitation & PT/OT
+Rehab assessment, PT/OT sessions, speech therapy, neuro-rehab, cardiac rehab, functional outcomes, home exercise programs.
+
+### v0.40 Diagnostics & Imaging Deep
+Radiology scheduling, CT/MRI/ultrasound workflows, DICOM viewer, radiologist worklist, TAT monitoring, imaging analytics.
+
+### v0.41 Pharmacy Automation Deep
+Automated dispensing, robot integration, compounding, IV admixture, antimicrobial stewardship, narcotics control, 24/7 ops.
+
+### v0.42 Cafeteria & Dietary Deep
+Patient meal ordering, diet prescription kitchen, therapeutic diets, food allergy alerts, kitchen inventory, nutrition counseling.
+
+### v0.43 Housekeeping & Facilities
+Housekeeping roster, room cleaning, infection control cleaning, linen management, HVAC monitoring, fire safety, visitor management.
+
+### v0.44 Waste Management & CSSD
+Bio-waste tracking, CSSD workflow, sterilization tracking, instrument traceability, autoclave monitoring, sterility indicators.
+
+### v0.45 Mortuary & Forensics
+Mortuary registration, body identification, post-mortem scheduling, forensic cases, organ donation, death certificates, coroner integration.
+
+### v0.46 Medical Tourism
+International patient desk, visa assistance, interpreter services, package tours, airport transfers, international billing.
+
+### v0.47 Corporate Health & OHC
+Corporate tie-ups, annual health checkups, pre-employment screening, occupational health, wellness programs, group billing.
+
+### v0.48 Insurance TPA Deep
+TPA master data, claim intake, adjudication, pre-auth automation, cashless workflow, denial management, settlement reconciliation.
+
+### v0.49 Patient Financing & EMI
+Financing eligibility, EMI calculator, lender integration, loan disbursement, repayment tracking, credit bureau checks.
+
+### v0.50 Platform Maturity & v1.0
+API gateway v2, developer portal, partner integration hub, marketplace, plugin architecture, global deploy, v1.0 launch.
 
 ---
 
