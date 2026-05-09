@@ -1,11 +1,11 @@
 # Progress Report — Khanect OMNI Autonomous Delivery
 
 ## Date: 2026-05-10
-## Current Milestone: v0.48 COMPLETE
+## Current Milestone: v0.49 COMPLETE
 
 ---
 
-## Completed Milestones (v0.8 → v0.48)
+## Completed Milestones (v0.8 → v0.49)
 
 | Milestone | Status | Theme |
 |-----------|--------|-------|
@@ -50,8 +50,9 @@
 | v0.46 | ✅ DONE | Medical Tourism |
 | v0.47 | ✅ DONE | Corporate Health & OHC |
 | v0.48 | ✅ DONE | Insurance TPA Deep |
+| v0.49 | ✅ DONE | Patient Financing & EMI |
 
-**Total:** 40/43 milestones complete (468/504 phases)
+**Total:** 41/43 milestones complete (492/504 phases)
 
 ---
 
@@ -59,29 +60,28 @@
 
 | Milestone | Status | Theme |
 |-----------|--------|-------|
-| v0.49 | 🔄 ACTIVE | Patient Financing & EMI |
-| v0.50 | ⏳ PLANNED | Platform Maturity & v1.0 |
+| v0.50 | 🔄 ACTIVE | Platform Maturity & v1.0 |
 
 ---
 
-## v0.48 Deliverables
+## v0.49 Deliverables
 
-- **Migration:** `047_insurance_tpa` — 12 tables (masters, claims, preauth, cashless, denials, settlements, policies, network hospitals, grievances, reconciliation, documents, reports)
-- **Types:** `types_insurance_tpa.go` — 12 structs matching SQL schema
-- **API:** `api_insurance_tpa.go` — 12 list endpoints with tenant scoping, rows.Err checks, scan error propagation
-- **Routes:** 12 lazy web route shells under `/insurance-tpa/*`
-- **Auth:** `insurance_tpa.read` / `insurance_tpa.write` added to types.ts and tuples.ts
+- **Migration:** `048_patient_financing` — 12 tables (lenders, eligibility, loans, repayments, credit bureau, EMI calculations, applications, guarantors, collateral, NPA tracking, settlement offers, reports)
+- **Types:** `types_patient_financing.go` — 12 structs matching SQL schema
+- **API:** `api_patient_financing.go` — 12 list endpoints with tenant scoping, rows.Err checks, scan error propagation
+- **Routes:** 12 lazy web route shells under `/patient-financing/*`
+- **Auth:** `patient_financing.read` / `patient_financing.write` added to types.ts and tuples.ts
 
 ## Verification Results
 - `go build ./...` ✅ PASS
 - `encore check --tests` ✅ PASS
 - `tsc --noEmit` ✅ PASS (no errors)
-- `vp lint` ✅ PASS (0 errors, 1026 files)
+- `vp lint` ✅ PASS (0 errors, 1038 files)
 
 ---
 
 ## Next Steps
-1. Execute v0.49 Patient Financing & EMI
-2. Execute v0.50 Platform Maturity & v1.0
-3. Final verification gate across all milestones
-4. Update final delivery report
+1. Execute v0.50 Platform Maturity & v1.0 (FINAL MILESTONE)
+2. Final verification gate across all milestones
+3. Update final delivery report
+4. Tag v1.0 release

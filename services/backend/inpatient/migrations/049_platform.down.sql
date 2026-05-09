@@ -1,0 +1,27 @@
+DROP POLICY IF EXISTS tenant_isolation_platform_api_gateways ON platform_api_gateways;
+DROP POLICY IF EXISTS tenant_isolation_platform_developer_portals ON platform_developer_portals;
+DROP POLICY IF EXISTS tenant_isolation_platform_partner_integrations ON platform_partner_integrations;
+DROP POLICY IF EXISTS tenant_isolation_platform_marketplace ON platform_marketplace;
+DROP POLICY IF EXISTS tenant_isolation_platform_plugins ON platform_plugins;
+DROP POLICY IF EXISTS tenant_isolation_platform_deployments ON platform_deployments;
+DROP POLICY IF EXISTS tenant_isolation_platform_feature_flags ON platform_feature_flags;
+DROP POLICY IF EXISTS tenant_isolation_platform_webhooks ON platform_webhooks;
+DROP POLICY IF EXISTS tenant_isolation_platform_audit_logs ON platform_audit_logs;
+DROP POLICY IF EXISTS tenant_isolation_platform_rate_limits ON platform_rate_limits;
+DROP POLICY IF EXISTS tenant_isolation_platform_service_health ON platform_service_health;
+DROP POLICY IF EXISTS tenant_isolation_platform_changelog ON platform_changelog;
+DROP POLICY IF EXISTS tenant_isolation_platform_v1_readiness ON platform_v1_readiness;
+
+DROP TABLE IF EXISTS platform_v1_readiness;
+DROP TABLE IF EXISTS platform_changelog;
+DROP TABLE IF EXISTS platform_service_health;
+DROP TABLE IF EXISTS platform_rate_limits;
+DROP TABLE IF EXISTS platform_audit_logs;
+DROP TABLE IF EXISTS platform_webhooks;
+DROP TABLE IF EXISTS platform_feature_flags;
+DROP TABLE IF EXISTS platform_deployments;
+DROP TABLE IF EXISTS platform_plugins;
+DROP TABLE IF EXISTS platform_marketplace;
+DROP TABLE IF EXISTS platform_partner_integrations;
+DROP TABLE IF EXISTS platform_developer_portals;
+DROP TABLE IF EXISTS platform_api_gateways;
