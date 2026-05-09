@@ -69,6 +69,8 @@ export type AuthorizationAction =
   | "mental_health.write"
   | "rehabilitation.read"
   | "rehabilitation.write"
+  | "diagnostics.read"
+  | "diagnostics.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

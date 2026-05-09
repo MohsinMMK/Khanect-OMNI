@@ -1,0 +1,38 @@
+DROP TRIGGER IF EXISTS update_diagnostics_rad_sched_updated_at ON diagnostics_radiology_scheduling;
+DROP TRIGGER IF EXISTS update_diagnostics_ct_updated_at ON diagnostics_ct_workflow;
+DROP TRIGGER IF EXISTS update_diagnostics_mri_updated_at ON diagnostics_mri_workflow;
+DROP TRIGGER IF EXISTS update_diagnostics_us_updated_at ON diagnostics_ultrasound_workflow;
+DROP TRIGGER IF EXISTS update_diagnostics_dicom_updated_at ON diagnostics_dicom_viewer;
+DROP TRIGGER IF EXISTS update_diagnostics_worklist_updated_at ON diagnostics_radiologist_worklist;
+DROP TRIGGER IF EXISTS update_diagnostics_tat_updated_at ON diagnostics_tat_monitoring;
+DROP TRIGGER IF EXISTS update_diagnostics_analytics_updated_at ON diagnostics_imaging_analytics;
+DROP TRIGGER IF EXISTS update_diagnostics_nuc_med_updated_at ON diagnostics_nuclear_medicine;
+DROP TRIGGER IF EXISTS update_diagnostics_mammo_updated_at ON diagnostics_mammography;
+DROP TRIGGER IF EXISTS update_diagnostics_ir_updated_at ON diagnostics_interventional_radiology;
+DROP TRIGGER IF EXISTS update_diagnostics_pacs_updated_at ON diagnostics_pacs_integration;
+
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_radiology_scheduling;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_ct_workflow;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_mri_workflow;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_ultrasound_workflow;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_dicom_viewer;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_radiologist_worklist;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_tat_monitoring;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_imaging_analytics;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_nuclear_medicine;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_mammography;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_interventional_radiology;
+DROP POLICY IF EXISTS tenant_isolation_policy ON diagnostics_pacs_integration;
+
+DROP TABLE IF EXISTS diagnostics_pacs_integration;
+DROP TABLE IF EXISTS diagnostics_interventional_radiology;
+DROP TABLE IF EXISTS diagnostics_mammography;
+DROP TABLE IF EXISTS diagnostics_nuclear_medicine;
+DROP TABLE IF EXISTS diagnostics_imaging_analytics;
+DROP TABLE IF EXISTS diagnostics_tat_monitoring;
+DROP TABLE IF EXISTS diagnostics_radiologist_worklist;
+DROP TABLE IF EXISTS diagnostics_dicom_viewer;
+DROP TABLE IF EXISTS diagnostics_ultrasound_workflow;
+DROP TABLE IF EXISTS diagnostics_mri_workflow;
+DROP TABLE IF EXISTS diagnostics_ct_workflow;
+DROP TABLE IF EXISTS diagnostics_radiology_scheduling;
