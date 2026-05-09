@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS hr_analytics;
+DROP TABLE IF EXISTS hr_payroll_deductions;
+DROP TABLE IF EXISTS hr_exit_offboarding;
+DROP TABLE IF EXISTS hr_recruitment_jobs;
+DROP TABLE IF EXISTS hr_performance_reviews;
+DROP TABLE IF EXISTS hr_training_records;
+DROP TABLE IF EXISTS hr_skill_matrices;
+DROP TABLE IF EXISTS hr_shift_rosters;
+DROP TABLE IF EXISTS hr_payroll_runs;
+DROP TABLE IF EXISTS hr_leave_requests;
+DROP TABLE IF EXISTS hr_attendance;
+DROP TABLE IF EXISTS hr_employees;
