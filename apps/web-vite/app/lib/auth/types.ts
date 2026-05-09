@@ -35,6 +35,8 @@ export type AuthorizationAction =
   | "billing.write"
   | "group.read"
   | "group.write"
+  | "home_care.read"
+  | "home_care.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

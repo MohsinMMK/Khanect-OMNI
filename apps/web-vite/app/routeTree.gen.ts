@@ -328,6 +328,37 @@ const AuthenticatedProviderHrAttendanceLazyRouteImport = createFileRoute(
 const AuthenticatedProviderHrAnalyticsLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/hr/analytics',
 )()
+const AuthenticatedProviderHomeCareVitalsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/vitals',
+)()
+const AuthenticatedProviderHomeCareRecoveryTrackingLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/home-care/recovery-tracking')()
+const AuthenticatedProviderHomeCareReadmissionAlertsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/home-care/readmission-alerts')()
+const AuthenticatedProviderHomeCareNurseVisitsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/nurse-visits',
+)()
+const AuthenticatedProviderHomeCareMedicineDeliveryLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/home-care/medicine-delivery')()
+const AuthenticatedProviderHomeCareMedicationAdherenceLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/home-care/medication-adherence')()
+const AuthenticatedProviderHomeCareIncidentsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/incidents',
+)()
+const AuthenticatedProviderHomeCareFeedbackLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/feedback',
+)()
+const AuthenticatedProviderHomeCareDeviceRentalsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/home-care/device-rentals')()
+const AuthenticatedProviderHomeCareCaregiversLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/caregivers',
+)()
+const AuthenticatedProviderHomeCareCarePlansLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/care-plans',
+)()
+const AuthenticatedProviderHomeCareBookingsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/home-care/bookings',
+)()
 const AuthenticatedProviderGroupTransfersLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/group/transfers',
 )()
@@ -1676,6 +1707,126 @@ const AuthenticatedProviderHrAnalyticsLazyRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedProviderHomeCareVitalsLazyRoute =
+  AuthenticatedProviderHomeCareVitalsLazyRouteImport.update({
+    id: '/home-care/vitals',
+    path: '/home-care/vitals',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.vitals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute =
+  AuthenticatedProviderHomeCareRecoveryTrackingLazyRouteImport.update({
+    id: '/home-care/recovery-tracking',
+    path: '/home-care/recovery-tracking',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.recovery-tracking.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute =
+  AuthenticatedProviderHomeCareReadmissionAlertsLazyRouteImport.update({
+    id: '/home-care/readmission-alerts',
+    path: '/home-care/readmission-alerts',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.readmission-alerts.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareNurseVisitsLazyRoute =
+  AuthenticatedProviderHomeCareNurseVisitsLazyRouteImport.update({
+    id: '/home-care/nurse-visits',
+    path: '/home-care/nurse-visits',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.nurse-visits.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute =
+  AuthenticatedProviderHomeCareMedicineDeliveryLazyRouteImport.update({
+    id: '/home-care/medicine-delivery',
+    path: '/home-care/medicine-delivery',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.medicine-delivery.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute =
+  AuthenticatedProviderHomeCareMedicationAdherenceLazyRouteImport.update({
+    id: '/home-care/medication-adherence',
+    path: '/home-care/medication-adherence',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.medication-adherence.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareIncidentsLazyRoute =
+  AuthenticatedProviderHomeCareIncidentsLazyRouteImport.update({
+    id: '/home-care/incidents',
+    path: '/home-care/incidents',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.incidents.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareFeedbackLazyRoute =
+  AuthenticatedProviderHomeCareFeedbackLazyRouteImport.update({
+    id: '/home-care/feedback',
+    path: '/home-care/feedback',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.feedback.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareDeviceRentalsLazyRoute =
+  AuthenticatedProviderHomeCareDeviceRentalsLazyRouteImport.update({
+    id: '/home-care/device-rentals',
+    path: '/home-care/device-rentals',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.device-rentals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareCaregiversLazyRoute =
+  AuthenticatedProviderHomeCareCaregiversLazyRouteImport.update({
+    id: '/home-care/caregivers',
+    path: '/home-care/caregivers',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.caregivers.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareCarePlansLazyRoute =
+  AuthenticatedProviderHomeCareCarePlansLazyRouteImport.update({
+    id: '/home-care/care-plans',
+    path: '/home-care/care-plans',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.care-plans.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderHomeCareBookingsLazyRoute =
+  AuthenticatedProviderHomeCareBookingsLazyRouteImport.update({
+    id: '/home-care/bookings',
+    path: '/home-care/bookings',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.home-care.bookings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderGroupTransfersLazyRoute =
   AuthenticatedProviderGroupTransfersLazyRouteImport.update({
     id: '/group/transfers',
@@ -2449,6 +2600,18 @@ export interface FileRoutesByFullPath {
   '/group/security': typeof AuthenticatedProviderGroupSecurityLazyRoute
   '/group/sharding': typeof AuthenticatedProviderGroupShardingLazyRoute
   '/group/transfers': typeof AuthenticatedProviderGroupTransfersLazyRoute
+  '/home-care/bookings': typeof AuthenticatedProviderHomeCareBookingsLazyRoute
+  '/home-care/care-plans': typeof AuthenticatedProviderHomeCareCarePlansLazyRoute
+  '/home-care/caregivers': typeof AuthenticatedProviderHomeCareCaregiversLazyRoute
+  '/home-care/device-rentals': typeof AuthenticatedProviderHomeCareDeviceRentalsLazyRoute
+  '/home-care/feedback': typeof AuthenticatedProviderHomeCareFeedbackLazyRoute
+  '/home-care/incidents': typeof AuthenticatedProviderHomeCareIncidentsLazyRoute
+  '/home-care/medication-adherence': typeof AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute
+  '/home-care/medicine-delivery': typeof AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute
+  '/home-care/nurse-visits': typeof AuthenticatedProviderHomeCareNurseVisitsLazyRoute
+  '/home-care/readmission-alerts': typeof AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute
+  '/home-care/recovery-tracking': typeof AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute
+  '/home-care/vitals': typeof AuthenticatedProviderHomeCareVitalsLazyRoute
   '/hr/analytics': typeof AuthenticatedProviderHrAnalyticsLazyRoute
   '/hr/attendance': typeof AuthenticatedProviderHrAttendanceLazyRoute
   '/hr/deductions': typeof AuthenticatedProviderHrDeductionsLazyRoute
@@ -2643,6 +2806,18 @@ export interface FileRoutesByTo {
   '/group/security': typeof AuthenticatedProviderGroupSecurityLazyRoute
   '/group/sharding': typeof AuthenticatedProviderGroupShardingLazyRoute
   '/group/transfers': typeof AuthenticatedProviderGroupTransfersLazyRoute
+  '/home-care/bookings': typeof AuthenticatedProviderHomeCareBookingsLazyRoute
+  '/home-care/care-plans': typeof AuthenticatedProviderHomeCareCarePlansLazyRoute
+  '/home-care/caregivers': typeof AuthenticatedProviderHomeCareCaregiversLazyRoute
+  '/home-care/device-rentals': typeof AuthenticatedProviderHomeCareDeviceRentalsLazyRoute
+  '/home-care/feedback': typeof AuthenticatedProviderHomeCareFeedbackLazyRoute
+  '/home-care/incidents': typeof AuthenticatedProviderHomeCareIncidentsLazyRoute
+  '/home-care/medication-adherence': typeof AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute
+  '/home-care/medicine-delivery': typeof AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute
+  '/home-care/nurse-visits': typeof AuthenticatedProviderHomeCareNurseVisitsLazyRoute
+  '/home-care/readmission-alerts': typeof AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute
+  '/home-care/recovery-tracking': typeof AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute
+  '/home-care/vitals': typeof AuthenticatedProviderHomeCareVitalsLazyRoute
   '/hr/analytics': typeof AuthenticatedProviderHrAnalyticsLazyRoute
   '/hr/attendance': typeof AuthenticatedProviderHrAttendanceLazyRoute
   '/hr/deductions': typeof AuthenticatedProviderHrDeductionsLazyRoute
@@ -2847,6 +3022,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/group/security': typeof AuthenticatedProviderGroupSecurityLazyRoute
   '/_authenticated/_provider/group/sharding': typeof AuthenticatedProviderGroupShardingLazyRoute
   '/_authenticated/_provider/group/transfers': typeof AuthenticatedProviderGroupTransfersLazyRoute
+  '/_authenticated/_provider/home-care/bookings': typeof AuthenticatedProviderHomeCareBookingsLazyRoute
+  '/_authenticated/_provider/home-care/care-plans': typeof AuthenticatedProviderHomeCareCarePlansLazyRoute
+  '/_authenticated/_provider/home-care/caregivers': typeof AuthenticatedProviderHomeCareCaregiversLazyRoute
+  '/_authenticated/_provider/home-care/device-rentals': typeof AuthenticatedProviderHomeCareDeviceRentalsLazyRoute
+  '/_authenticated/_provider/home-care/feedback': typeof AuthenticatedProviderHomeCareFeedbackLazyRoute
+  '/_authenticated/_provider/home-care/incidents': typeof AuthenticatedProviderHomeCareIncidentsLazyRoute
+  '/_authenticated/_provider/home-care/medication-adherence': typeof AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute
+  '/_authenticated/_provider/home-care/medicine-delivery': typeof AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute
+  '/_authenticated/_provider/home-care/nurse-visits': typeof AuthenticatedProviderHomeCareNurseVisitsLazyRoute
+  '/_authenticated/_provider/home-care/readmission-alerts': typeof AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute
+  '/_authenticated/_provider/home-care/recovery-tracking': typeof AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute
+  '/_authenticated/_provider/home-care/vitals': typeof AuthenticatedProviderHomeCareVitalsLazyRoute
   '/_authenticated/_provider/hr/analytics': typeof AuthenticatedProviderHrAnalyticsLazyRoute
   '/_authenticated/_provider/hr/attendance': typeof AuthenticatedProviderHrAttendanceLazyRoute
   '/_authenticated/_provider/hr/deductions': typeof AuthenticatedProviderHrDeductionsLazyRoute
@@ -3044,6 +3231,18 @@ export interface FileRouteTypes {
     | '/group/security'
     | '/group/sharding'
     | '/group/transfers'
+    | '/home-care/bookings'
+    | '/home-care/care-plans'
+    | '/home-care/caregivers'
+    | '/home-care/device-rentals'
+    | '/home-care/feedback'
+    | '/home-care/incidents'
+    | '/home-care/medication-adherence'
+    | '/home-care/medicine-delivery'
+    | '/home-care/nurse-visits'
+    | '/home-care/readmission-alerts'
+    | '/home-care/recovery-tracking'
+    | '/home-care/vitals'
     | '/hr/analytics'
     | '/hr/attendance'
     | '/hr/deductions'
@@ -3238,6 +3437,18 @@ export interface FileRouteTypes {
     | '/group/security'
     | '/group/sharding'
     | '/group/transfers'
+    | '/home-care/bookings'
+    | '/home-care/care-plans'
+    | '/home-care/caregivers'
+    | '/home-care/device-rentals'
+    | '/home-care/feedback'
+    | '/home-care/incidents'
+    | '/home-care/medication-adherence'
+    | '/home-care/medicine-delivery'
+    | '/home-care/nurse-visits'
+    | '/home-care/readmission-alerts'
+    | '/home-care/recovery-tracking'
+    | '/home-care/vitals'
     | '/hr/analytics'
     | '/hr/attendance'
     | '/hr/deductions'
@@ -3441,6 +3652,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/group/security'
     | '/_authenticated/_provider/group/sharding'
     | '/_authenticated/_provider/group/transfers'
+    | '/_authenticated/_provider/home-care/bookings'
+    | '/_authenticated/_provider/home-care/care-plans'
+    | '/_authenticated/_provider/home-care/caregivers'
+    | '/_authenticated/_provider/home-care/device-rentals'
+    | '/_authenticated/_provider/home-care/feedback'
+    | '/_authenticated/_provider/home-care/incidents'
+    | '/_authenticated/_provider/home-care/medication-adherence'
+    | '/_authenticated/_provider/home-care/medicine-delivery'
+    | '/_authenticated/_provider/home-care/nurse-visits'
+    | '/_authenticated/_provider/home-care/readmission-alerts'
+    | '/_authenticated/_provider/home-care/recovery-tracking'
+    | '/_authenticated/_provider/home-care/vitals'
     | '/_authenticated/_provider/hr/analytics'
     | '/_authenticated/_provider/hr/attendance'
     | '/_authenticated/_provider/hr/deductions'
@@ -4482,6 +4705,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderHrAnalyticsLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
+    '/_authenticated/_provider/home-care/vitals': {
+      id: '/_authenticated/_provider/home-care/vitals'
+      path: '/home-care/vitals'
+      fullPath: '/home-care/vitals'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareVitalsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/recovery-tracking': {
+      id: '/_authenticated/_provider/home-care/recovery-tracking'
+      path: '/home-care/recovery-tracking'
+      fullPath: '/home-care/recovery-tracking'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareRecoveryTrackingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/readmission-alerts': {
+      id: '/_authenticated/_provider/home-care/readmission-alerts'
+      path: '/home-care/readmission-alerts'
+      fullPath: '/home-care/readmission-alerts'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareReadmissionAlertsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/nurse-visits': {
+      id: '/_authenticated/_provider/home-care/nurse-visits'
+      path: '/home-care/nurse-visits'
+      fullPath: '/home-care/nurse-visits'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareNurseVisitsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/medicine-delivery': {
+      id: '/_authenticated/_provider/home-care/medicine-delivery'
+      path: '/home-care/medicine-delivery'
+      fullPath: '/home-care/medicine-delivery'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareMedicineDeliveryLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/medication-adherence': {
+      id: '/_authenticated/_provider/home-care/medication-adherence'
+      path: '/home-care/medication-adherence'
+      fullPath: '/home-care/medication-adherence'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareMedicationAdherenceLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/incidents': {
+      id: '/_authenticated/_provider/home-care/incidents'
+      path: '/home-care/incidents'
+      fullPath: '/home-care/incidents'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareIncidentsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/feedback': {
+      id: '/_authenticated/_provider/home-care/feedback'
+      path: '/home-care/feedback'
+      fullPath: '/home-care/feedback'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareFeedbackLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/device-rentals': {
+      id: '/_authenticated/_provider/home-care/device-rentals'
+      path: '/home-care/device-rentals'
+      fullPath: '/home-care/device-rentals'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareDeviceRentalsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/caregivers': {
+      id: '/_authenticated/_provider/home-care/caregivers'
+      path: '/home-care/caregivers'
+      fullPath: '/home-care/caregivers'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareCaregiversLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/care-plans': {
+      id: '/_authenticated/_provider/home-care/care-plans'
+      path: '/home-care/care-plans'
+      fullPath: '/home-care/care-plans'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareCarePlansLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/home-care/bookings': {
+      id: '/_authenticated/_provider/home-care/bookings'
+      path: '/home-care/bookings'
+      fullPath: '/home-care/bookings'
+      preLoaderRoute: typeof AuthenticatedProviderHomeCareBookingsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
     '/_authenticated/_provider/group/transfers': {
       id: '/_authenticated/_provider/group/transfers'
       path: '/group/transfers'
@@ -5199,6 +5506,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderGroupSecurityLazyRoute: typeof AuthenticatedProviderGroupSecurityLazyRoute
   AuthenticatedProviderGroupShardingLazyRoute: typeof AuthenticatedProviderGroupShardingLazyRoute
   AuthenticatedProviderGroupTransfersLazyRoute: typeof AuthenticatedProviderGroupTransfersLazyRoute
+  AuthenticatedProviderHomeCareBookingsLazyRoute: typeof AuthenticatedProviderHomeCareBookingsLazyRoute
+  AuthenticatedProviderHomeCareCarePlansLazyRoute: typeof AuthenticatedProviderHomeCareCarePlansLazyRoute
+  AuthenticatedProviderHomeCareCaregiversLazyRoute: typeof AuthenticatedProviderHomeCareCaregiversLazyRoute
+  AuthenticatedProviderHomeCareDeviceRentalsLazyRoute: typeof AuthenticatedProviderHomeCareDeviceRentalsLazyRoute
+  AuthenticatedProviderHomeCareFeedbackLazyRoute: typeof AuthenticatedProviderHomeCareFeedbackLazyRoute
+  AuthenticatedProviderHomeCareIncidentsLazyRoute: typeof AuthenticatedProviderHomeCareIncidentsLazyRoute
+  AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute: typeof AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute
+  AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute: typeof AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute
+  AuthenticatedProviderHomeCareNurseVisitsLazyRoute: typeof AuthenticatedProviderHomeCareNurseVisitsLazyRoute
+  AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute: typeof AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute
+  AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute: typeof AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute
+  AuthenticatedProviderHomeCareVitalsLazyRoute: typeof AuthenticatedProviderHomeCareVitalsLazyRoute
   AuthenticatedProviderHrAnalyticsLazyRoute: typeof AuthenticatedProviderHrAnalyticsLazyRoute
   AuthenticatedProviderHrAttendanceLazyRoute: typeof AuthenticatedProviderHrAttendanceLazyRoute
   AuthenticatedProviderHrDeductionsLazyRoute: typeof AuthenticatedProviderHrDeductionsLazyRoute
@@ -5387,6 +5706,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderGroupShardingLazyRoute,
   AuthenticatedProviderGroupTransfersLazyRoute:
     AuthenticatedProviderGroupTransfersLazyRoute,
+  AuthenticatedProviderHomeCareBookingsLazyRoute:
+    AuthenticatedProviderHomeCareBookingsLazyRoute,
+  AuthenticatedProviderHomeCareCarePlansLazyRoute:
+    AuthenticatedProviderHomeCareCarePlansLazyRoute,
+  AuthenticatedProviderHomeCareCaregiversLazyRoute:
+    AuthenticatedProviderHomeCareCaregiversLazyRoute,
+  AuthenticatedProviderHomeCareDeviceRentalsLazyRoute:
+    AuthenticatedProviderHomeCareDeviceRentalsLazyRoute,
+  AuthenticatedProviderHomeCareFeedbackLazyRoute:
+    AuthenticatedProviderHomeCareFeedbackLazyRoute,
+  AuthenticatedProviderHomeCareIncidentsLazyRoute:
+    AuthenticatedProviderHomeCareIncidentsLazyRoute,
+  AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute:
+    AuthenticatedProviderHomeCareMedicationAdherenceLazyRoute,
+  AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute:
+    AuthenticatedProviderHomeCareMedicineDeliveryLazyRoute,
+  AuthenticatedProviderHomeCareNurseVisitsLazyRoute:
+    AuthenticatedProviderHomeCareNurseVisitsLazyRoute,
+  AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute:
+    AuthenticatedProviderHomeCareReadmissionAlertsLazyRoute,
+  AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute:
+    AuthenticatedProviderHomeCareRecoveryTrackingLazyRoute,
+  AuthenticatedProviderHomeCareVitalsLazyRoute:
+    AuthenticatedProviderHomeCareVitalsLazyRoute,
   AuthenticatedProviderHrAnalyticsLazyRoute:
     AuthenticatedProviderHrAnalyticsLazyRoute,
   AuthenticatedProviderHrAttendanceLazyRoute:
