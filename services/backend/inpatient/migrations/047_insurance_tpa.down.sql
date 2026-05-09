@@ -1,0 +1,25 @@
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_masters ON insurance_tpa_masters;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_claims ON insurance_tpa_claims;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_preauth ON insurance_tpa_preauth;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_cashless ON insurance_tpa_cashless;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_denials ON insurance_tpa_denials;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_settlements ON insurance_tpa_settlements;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_policies ON insurance_tpa_policies;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_network ON insurance_tpa_network_hospitals;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_grievances ON insurance_tpa_grievances;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_reconciliation ON insurance_tpa_reconciliation;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_documents ON insurance_tpa_documents;
+DROP POLICY IF EXISTS tenant_isolation_insurance_tpa_reports ON insurance_tpa_reports;
+
+DROP TABLE IF EXISTS insurance_tpa_reports;
+DROP TABLE IF EXISTS insurance_tpa_documents;
+DROP TABLE IF EXISTS insurance_tpa_reconciliation;
+DROP TABLE IF EXISTS insurance_tpa_grievances;
+DROP TABLE IF EXISTS insurance_tpa_network_hospitals;
+DROP TABLE IF EXISTS insurance_tpa_policies;
+DROP TABLE IF EXISTS insurance_tpa_settlements;
+DROP TABLE IF EXISTS insurance_tpa_denials;
+DROP TABLE IF EXISTS insurance_tpa_cashless;
+DROP TABLE IF EXISTS insurance_tpa_preauth;
+DROP TABLE IF EXISTS insurance_tpa_claims;
+DROP TABLE IF EXISTS insurance_tpa_masters;
