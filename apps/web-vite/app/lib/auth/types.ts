@@ -122,6 +122,8 @@ export type AuthorizationAction =
   | "corporate_health.write"
   | "insurance_tpa.read"
   | "insurance_tpa.write"
+  | "patient_financing.read"
+  | "patient_financing.write"
   | "ward.read"
   | "ward.write"
   // Lab & fulfillment

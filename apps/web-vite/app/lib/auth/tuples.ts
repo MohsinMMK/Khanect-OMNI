@@ -376,6 +376,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "insurance_tpa.write":
       return { user, relation: "can_write", object: `insurance_tpa:${input.tenantId}` };
 
+    // Patient Financing
+    case "patient_financing.read":
+      return { user, relation: "can_read", object: `patient_financing:${input.tenantId}` };
+    case "patient_financing.write":
+      return { user, relation: "can_write", object: `patient_financing:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };

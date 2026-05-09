@@ -1,11 +1,11 @@
 # Progress Report — Khanect OMNI Autonomous Delivery
 
 ## Date: 2026-05-10
-## Current Milestone: v0.47 COMPLETE
+## Current Milestone: v0.48 COMPLETE
 
 ---
 
-## Completed Milestones (v0.8 → v0.47)
+## Completed Milestones (v0.8 → v0.48)
 
 | Milestone | Status | Theme |
 |-----------|--------|-------|
@@ -49,8 +49,9 @@
 | v0.45 | ✅ DONE | Mortuary & Forensics |
 | v0.46 | ✅ DONE | Medical Tourism |
 | v0.47 | ✅ DONE | Corporate Health & OHC |
+| v0.48 | ✅ DONE | Insurance TPA Deep |
 
-**Total:** 39/43 milestones complete (456/504 phases)
+**Total:** 40/43 milestones complete (468/504 phases)
 
 ---
 
@@ -58,31 +59,29 @@
 
 | Milestone | Status | Theme |
 |-----------|--------|-------|
-| v0.48 | 🔄 ACTIVE | Insurance TPA Deep |
-| v0.49 | ⏳ PLANNED | Patient Financing & EMI |
+| v0.49 | 🔄 ACTIVE | Patient Financing & EMI |
 | v0.50 | ⏳ PLANNED | Platform Maturity & v1.0 |
 
 ---
 
-## v0.47 Deliverables
+## v0.48 Deliverables
 
-- **Migration:** `046_corporate_health` — 12 tables (clients, checkups, pre-employment, occupational health, wellness, billing, camps, employee records, safety audits, vaccination, mental wellness, reports)
-- **Types:** `types_corporate_health.go` — 12 structs with pointers for nullable fields
-- **API:** `api_corporate_health.go` — 12 list endpoints with tenant scoping, rows.Err checks, scan error propagation
-- **Routes:** 12 lazy web route shells under `/corporate-health/*`
-- **Auth:** `corporate_health.read` / `corporate_health.write` added to types.ts and tuples.ts
+- **Migration:** `047_insurance_tpa` — 12 tables (masters, claims, preauth, cashless, denials, settlements, policies, network hospitals, grievances, reconciliation, documents, reports)
+- **Types:** `types_insurance_tpa.go` — 12 structs matching SQL schema
+- **API:** `api_insurance_tpa.go` — 12 list endpoints with tenant scoping, rows.Err checks, scan error propagation
+- **Routes:** 12 lazy web route shells under `/insurance-tpa/*`
+- **Auth:** `insurance_tpa.read` / `insurance_tpa.write` added to types.ts and tuples.ts
 
 ## Verification Results
 - `go build ./...` ✅ PASS
 - `encore check --tests` ✅ PASS
 - `tsc --noEmit` ✅ PASS (no errors)
-- `vp lint` ✅ PASS (0 errors, 1014 files)
+- `vp lint` ✅ PASS (0 errors, 1026 files)
 
 ---
 
 ## Next Steps
-1. Execute v0.48 Insurance TPA Deep
-2. Execute v0.49 Patient Financing & EMI
-3. Execute v0.50 Platform Maturity & v1.0
-4. Final verification gate across all milestones
-5. Update final delivery report
+1. Execute v0.49 Patient Financing & EMI
+2. Execute v0.50 Platform Maturity & v1.0
+3. Final verification gate across all milestones
+4. Update final delivery report

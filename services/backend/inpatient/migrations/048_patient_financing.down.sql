@@ -1,0 +1,25 @@
+DROP POLICY IF EXISTS tenant_isolation_financing_lenders ON financing_lenders;
+DROP POLICY IF EXISTS tenant_isolation_financing_eligibility ON financing_eligibility;
+DROP POLICY IF EXISTS tenant_isolation_financing_loans ON financing_loans;
+DROP POLICY IF EXISTS tenant_isolation_financing_repayments ON financing_repayments;
+DROP POLICY IF EXISTS tenant_isolation_financing_credit_bureau ON financing_credit_bureau;
+DROP POLICY IF EXISTS tenant_isolation_financing_emi_calculations ON financing_emi_calculations;
+DROP POLICY IF EXISTS tenant_isolation_financing_applications ON financing_applications;
+DROP POLICY IF EXISTS tenant_isolation_financing_guarantors ON financing_guarantors;
+DROP POLICY IF EXISTS tenant_isolation_financing_collateral ON financing_collateral;
+DROP POLICY IF EXISTS tenant_isolation_financing_npa ON financing_npa_tracking;
+DROP POLICY IF EXISTS tenant_isolation_financing_settlement_offers ON financing_settlement_offers;
+DROP POLICY IF EXISTS tenant_isolation_financing_reports ON financing_reports;
+
+DROP TABLE IF EXISTS financing_reports;
+DROP TABLE IF EXISTS financing_settlement_offers;
+DROP TABLE IF EXISTS financing_npa_tracking;
+DROP TABLE IF EXISTS financing_collateral;
+DROP TABLE IF EXISTS financing_guarantors;
+DROP TABLE IF EXISTS financing_applications;
+DROP TABLE IF EXISTS financing_emi_calculations;
+DROP TABLE IF EXISTS financing_credit_bureau;
+DROP TABLE IF EXISTS financing_repayments;
+DROP TABLE IF EXISTS financing_loans;
+DROP TABLE IF EXISTS financing_eligibility;
+DROP TABLE IF EXISTS financing_lenders;
