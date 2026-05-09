@@ -1,0 +1,38 @@
+DROP TRIGGER IF EXISTS update_rehab_assessments_updated_at ON rehabilitation_assessments;
+DROP TRIGGER IF EXISTS update_rehab_pt_updated_at ON rehabilitation_pt_sessions;
+DROP TRIGGER IF EXISTS update_rehab_ot_updated_at ON rehabilitation_ot_sessions;
+DROP TRIGGER IF EXISTS update_rehab_speech_updated_at ON rehabilitation_speech_therapy;
+DROP TRIGGER IF EXISTS update_rehab_neuro_updated_at ON rehabilitation_neuro_rehab;
+DROP TRIGGER IF EXISTS update_rehab_cardiac_updated_at ON rehabilitation_cardiac_rehab;
+DROP TRIGGER IF EXISTS update_rehab_outcomes_updated_at ON rehabilitation_functional_outcomes;
+DROP TRIGGER IF EXISTS update_rehab_home_exercise_updated_at ON rehabilitation_home_exercise;
+DROP TRIGGER IF EXISTS update_rehab_wheelchair_updated_at ON rehabilitation_wheelchair_mobility;
+DROP TRIGGER IF EXISTS update_rehab_prosthetics_updated_at ON rehabilitation_prosthetics_orthotics;
+DROP TRIGGER IF EXISTS update_rehab_vocational_updated_at ON rehabilitation_vocational;
+DROP TRIGGER IF EXISTS update_rehab_equipment_updated_at ON rehabilitation_equipment;
+
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_assessments;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_pt_sessions;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_ot_sessions;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_speech_therapy;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_neuro_rehab;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_cardiac_rehab;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_functional_outcomes;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_home_exercise;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_wheelchair_mobility;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_prosthetics_orthotics;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_vocational;
+DROP POLICY IF EXISTS tenant_isolation_policy ON rehabilitation_equipment;
+
+DROP TABLE IF EXISTS rehabilitation_equipment;
+DROP TABLE IF EXISTS rehabilitation_vocational;
+DROP TABLE IF EXISTS rehabilitation_prosthetics_orthotics;
+DROP TABLE IF EXISTS rehabilitation_wheelchair_mobility;
+DROP TABLE IF EXISTS rehabilitation_home_exercise;
+DROP TABLE IF EXISTS rehabilitation_functional_outcomes;
+DROP TABLE IF EXISTS rehabilitation_cardiac_rehab;
+DROP TABLE IF EXISTS rehabilitation_neuro_rehab;
+DROP TABLE IF EXISTS rehabilitation_speech_therapy;
+DROP TABLE IF EXISTS rehabilitation_ot_sessions;
+DROP TABLE IF EXISTS rehabilitation_pt_sessions;
+DROP TABLE IF EXISTS rehabilitation_assessments;
