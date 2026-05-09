@@ -458,6 +458,9 @@ When a user says `GSD START`, the agent must:
 GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as source of truth. Load the matching GSD command and workflow first, state the active workflow step, then continue.
 ```
 
+### Autonomous Milestone Execution
+When executing milestones autonomously (v0.16–v0.50), **read `.planning/ORCHESTRATION.md` at the start of every milestone**. It contains the canonical GSD + pi-subagents orchestration pattern: Context → Discuss → Plan → Execute (parallel workers with worktrees) → Verify (reviewers + gates) → Complete (SUMMARY + STATE update + commit + tag).
+
 ---
 
 ## Documentation Reference

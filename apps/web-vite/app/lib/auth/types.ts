@@ -41,6 +41,8 @@ export type AuthorizationAction =
   | "portal.write"
   | "hr.read"
   | "hr.write"
+  | "analytics.read"
+  | "analytics.write"
   // Dashboard & analytics
   | "dashboard.read"
   | "dashboard.write"
