@@ -57,6 +57,8 @@ export type AuthorizationAction =
   | "ophthalmology.write"
   | "cardiology.read"
   | "cardiology.write"
+  | "orthopedics.read"
+  | "orthopedics.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"
