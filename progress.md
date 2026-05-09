@@ -1,71 +1,40 @@
-# Progress Report
+# Progress — v0.41 Pharmacy Automation Deep
 
-## Completed (v0.8 – v0.35)
+## v0.41 Wave 1: Migration ✅ DONE
 
-| Milestone | Status | Date |
-|-----------|--------|------|
-| v0.8 | ✅ DONE | 2026-05-09 |
-| v0.9 | ⏭️ SKIPPED | — |
-| v0.10 | ✅ DONE | 2026-05-09 |
-| v0.11 | ✅ DONE | 2026-05-09 |
-| v0.12 | ✅ DONE | 2026-05-09 |
-| v0.13 | ⏭️ SKIPPED | — |
-| v0.14 | ✅ DONE | 2026-05-09 |
-| v0.15 | ✅ DONE | 2026-05-09 |
-| v0.16 | ✅ DONE | 2026-05-09 |
-| v0.17 | ✅ DONE | 2026-05-09 |
-| v0.18 | ✅ DONE | 2026-05-09 |
-| v0.19 | ✅ DONE | 2026-05-09 |
-| v0.20 | ✅ DONE | 2026-05-09 |
-| v0.21 | ✅ DONE | 2026-05-09 |
-| v0.22 | ✅ DONE | 2026-05-09 |
-| v0.23 | ✅ DONE | 2026-05-09 |
-| v0.24 | ✅ DONE | 2026-05-09 |
-| v0.25 | ✅ DONE | 2026-05-09 |
-| v0.26 | ✅ DONE | 2026-05-09 |
-| v0.27 | ✅ DONE | 2026-05-09 |
-| v0.28 | ✅ DONE | 2026-05-09 |
-| v0.29 | ✅ DONE | 2026-05-09 |
-| v0.30 | ✅ DONE | 2026-05-09 |
-| v0.31 | ✅ DONE | 2026-05-09 |
-| v0.32 | ✅ DONE | 2026-05-09 |
-| v0.33 | ✅ DONE | 2026-05-09 |
-| v0.34 | ✅ DONE | 2026-05-09 |
-| v0.35 | ✅ DONE | 2026-05-09 |
+**Worker:** W1 (migration)
 
-## In Progress
+### Files Created
+- `services/backend/inpatient/migrations/040_pharmacy_auto.up.sql` — 12 tables, RLS, policies, triggers, indexes
+- `services/backend/inpatient/migrations/040_pharmacy_auto.down.sql` — clean teardown
 
-| Milestone | Status |
-|-----------|--------|
-| v0.36 | 🔄 ACTIVE — Maternity & NICU |
+### Tables Created
+1. `pharmacy_automated_dispensing` — machine slots, maintenance, error logs
+2. `pharmacy_robot_integration` — robot specs, calibration, API endpoints
+3. `pharmacy_compounding` — formulas, ingredients, quality checks, labels
+4. `pharmacy_iv_admixture` — base solutions, additives, sterile tests, BUD
+5. `pharmacy_antimicrobial_stewardship` — antibiotics, cultures, sensitivity, de-escalation
+6. `pharmacy_narcotics_control` — vault access, dual control, DEA reg, discrepancies
+7. `pharmacy_24_7_operations` — shift logs, orders, interventions, errors
+8. `pharmacy_inventory_robots` — SKU tracking, reorder levels, temp logs
+9. `pharmacy_prescription_verification` — drug match, dose/allergy/interaction checks
+10. `pharmacy_drug_interaction_ai` — AI-detected interactions, confidence scores
+11. `pharmacy_batch_tracking` — GRN, recalls, expiry, quantity remaining
+12. `pharmacy_cold_chain_monitoring` — temp/humidity sensors, alert thresholds
 
-## Remaining (v0.36 – v0.50)
+### Patterns Applied
+- UUID PK, `tenant_id UUID NOT NULL`
+- `CHECK` constraints on all status/enum columns
+- `JSONB` for complex data (ingredients, logs, arrays)
+- `TIMESTAMPTZ` for temporal data
+- RLS enabled + `tenant_isolation_policy` per table
+- `update_updated_at_column()` trigger per table
+- `idx_*_tenant` indexes per table
 
-| Milestone | Theme |
-|-----------|-------|
-| v0.36 | Maternity & NICU |
-| v0.37 | Pediatrics & Child Health |
-| v0.38 | Mental Health & Psychiatry |
-| v0.39 | Rehabilitation & PT/OT |
-| v0.40 | Diagnostics & Imaging Deep |
-| v0.41 | Pharmacy Automation Deep |
-| v0.42 | Cafeteria & Dietary Deep |
-| v0.43 | Housekeeping & Facilities |
-| v0.44 | Waste Management & CSSD |
-| v0.45 | Mortuary & Forensics |
-| v0.46 | Medical Tourism |
-| v0.47 | Corporate Health & OHC |
-| v0.48 | Insurance TPA Deep |
-| v0.49 | Patient Financing & EMI |
-| v0.50 | Platform Maturity & v1.0 |
-
-## Verification Status (Last Run)
-
+### Validation
 - `go build ./...` ✅
 - `encore check --tests` ✅
-- `tsc --noEmit` ✅
-- `vp lint` ✅ (0 errors, 870 files)
 
-## Latest Commit
-
-`8728911b` — feat(v0.35): oncology & chemo unit — 12 domains, RLS, rows.Err
+## Next
+- Wave 1 W2: types_pharmacy_auto.go
+- Wave 1 W3: api_pharmacy_auto.go

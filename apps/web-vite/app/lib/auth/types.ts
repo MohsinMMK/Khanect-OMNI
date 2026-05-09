@@ -71,6 +71,8 @@ export type AuthorizationAction =
   | "rehabilitation.write"
   | "diagnostics.read"
   | "diagnostics.write"
+  | "pharmacy_auto.read"
+  | "pharmacy_auto.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

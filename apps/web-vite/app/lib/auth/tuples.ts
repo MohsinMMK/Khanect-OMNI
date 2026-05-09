@@ -334,6 +334,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "diagnostics.write":
       return { user, relation: "can_write", object: `diagnostics:${input.tenantId}` };
 
+    // Pharmacy Automation
+    case "pharmacy_auto.read":
+      return { user, relation: "can_read", object: `pharmacy_auto:${input.tenantId}` };
+    case "pharmacy_auto.write":
+      return { user, relation: "can_write", object: `pharmacy_auto:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };

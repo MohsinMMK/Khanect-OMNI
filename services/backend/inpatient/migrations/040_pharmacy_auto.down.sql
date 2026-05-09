@@ -1,0 +1,38 @@
+DROP TRIGGER IF EXISTS update_pharmacy_auto_dispensing_updated_at ON pharmacy_automated_dispensing;
+DROP TRIGGER IF EXISTS update_pharmacy_robot_updated_at ON pharmacy_robot_integration;
+DROP TRIGGER IF EXISTS update_pharmacy_compounding_updated_at ON pharmacy_compounding;
+DROP TRIGGER IF EXISTS update_pharmacy_iv_updated_at ON pharmacy_iv_admixture;
+DROP TRIGGER IF EXISTS update_pharmacy_antimicrobial_updated_at ON pharmacy_antimicrobial_stewardship;
+DROP TRIGGER IF EXISTS update_pharmacy_narcotics_updated_at ON pharmacy_narcotics_control;
+DROP TRIGGER IF EXISTS update_pharmacy_24_7_updated_at ON pharmacy_24_7_operations;
+DROP TRIGGER IF EXISTS update_pharmacy_inv_robots_updated_at ON pharmacy_inventory_robots;
+DROP TRIGGER IF EXISTS update_pharmacy_verify_updated_at ON pharmacy_prescription_verification;
+DROP TRIGGER IF EXISTS update_pharmacy_interaction_updated_at ON pharmacy_drug_interaction_ai;
+DROP TRIGGER IF EXISTS update_pharmacy_batch_updated_at ON pharmacy_batch_tracking;
+DROP TRIGGER IF EXISTS update_pharmacy_cold_chain_updated_at ON pharmacy_cold_chain_monitoring;
+
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_automated_dispensing;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_robot_integration;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_compounding;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_iv_admixture;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_antimicrobial_stewardship;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_narcotics_control;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_24_7_operations;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_inventory_robots;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_prescription_verification;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_drug_interaction_ai;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_batch_tracking;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pharmacy_cold_chain_monitoring;
+
+DROP TABLE IF EXISTS pharmacy_cold_chain_monitoring;
+DROP TABLE IF EXISTS pharmacy_batch_tracking;
+DROP TABLE IF EXISTS pharmacy_drug_interaction_ai;
+DROP TABLE IF EXISTS pharmacy_prescription_verification;
+DROP TABLE IF EXISTS pharmacy_inventory_robots;
+DROP TABLE IF EXISTS pharmacy_24_7_operations;
+DROP TABLE IF EXISTS pharmacy_narcotics_control;
+DROP TABLE IF EXISTS pharmacy_antimicrobial_stewardship;
+DROP TABLE IF EXISTS pharmacy_iv_admixture;
+DROP TABLE IF EXISTS pharmacy_compounding;
+DROP TABLE IF EXISTS pharmacy_robot_integration;
+DROP TABLE IF EXISTS pharmacy_automated_dispensing;
