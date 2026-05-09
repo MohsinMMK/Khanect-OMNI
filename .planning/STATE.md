@@ -42,8 +42,8 @@
 | v0.29 | 12/12 | ✅ DONE | Compliance & Accreditation |
 | v0.30 | 12/12 | ✅ DONE | Scale & Enterprise Features |
 | v0.31 | 12/12 | ✅ DONE | Dental & Specialty Clinics |
-| v0.32 | 0/12 | 🔄 ACTIVE | Ophthalmology & Vision Care |
-| v0.33 | 0/12 | ⏳ PLANNED | Cardiology & Cath Lab |
+| v0.32 | 12/12 | ✅ DONE | Ophthalmology & Vision Care |
+| v0.33 | 0/12 | 🔄 ACTIVE | Cardiology & Cath Lab |
 | v0.34 | 0/12 | ⏳ PLANNED | Orthopedics & Sports Medicine |
 | v0.35 | 0/12 | ⏳ PLANNED | Oncology & Chemo Unit |
 | v0.36 | 0/12 | ⏳ PLANNED | Maternity & NICU |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.31 COMPLETE** — Dental & Specialty Clinics delivered.
-**STARTING v0.32** — Ophthalmology & Vision Care.
+**v0.32 COMPLETE** — Ophthalmology & Vision Care delivered.
+**STARTING v0.33** — Cardiology & Cath Lab.
