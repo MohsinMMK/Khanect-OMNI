@@ -238,6 +238,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "emergency.write":
       return { user, relation: "can_write", object: `emergency:${input.tenantId}` };
 
+    // Ambulance
+    case "ambulance.read":
+      return { user, relation: "can_read", object: `ambulance:${input.tenantId}` };
+    case "ambulance.write":
+      return { user, relation: "can_write", object: `ambulance:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };

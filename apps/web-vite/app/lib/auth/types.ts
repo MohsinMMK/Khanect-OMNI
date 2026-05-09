@@ -39,6 +39,8 @@ export type AuthorizationAction =
   | "home_care.write"
   | "emergency.read"
   | "emergency.write"
+  | "ambulance.read"
+  | "ambulance.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

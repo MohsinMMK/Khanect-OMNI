@@ -1,10 +1,10 @@
 -- Drop triggers first
 DROP TRIGGER IF EXISTS update_ambulance_fleet_updated_at ON ambulance_fleet;
 DROP TRIGGER IF EXISTS update_ambulance_dispatch_updated_at ON ambulance_dispatch;
+DROP TRIGGER IF EXISTS update_ambulance_patient_handoff_updated_at ON ambulance_patient_handoff;
 DROP TRIGGER IF EXISTS update_ambulance_maintenance_updated_at ON ambulance_maintenance;
 DROP TRIGGER IF EXISTS update_ambulance_staff_updated_at ON ambulance_staff;
 DROP TRIGGER IF EXISTS update_ambulance_equipment_updated_at ON ambulance_equipment;
-DROP TRIGGER IF EXISTS update_ambulance_routes_updated_at ON ambulance_routes;
 DROP TRIGGER IF EXISTS update_ambulance_incidents_updated_at ON ambulance_incidents;
 DROP TRIGGER IF EXISTS update_ambulance_schedules_updated_at ON ambulance_schedules;
 

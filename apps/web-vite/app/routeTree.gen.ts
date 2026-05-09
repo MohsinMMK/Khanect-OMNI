@@ -519,6 +519,37 @@ const AuthenticatedProviderAnalyticsClinicalLazyRouteImport = createFileRoute(
 const AuthenticatedProviderAnalyticsAlosLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/analytics/alos',
 )()
+const AuthenticatedProviderAmbulanceStaffLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/staff',
+)()
+const AuthenticatedProviderAmbulanceSchedulesLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/schedules',
+)()
+const AuthenticatedProviderAmbulanceRoutesLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/routes',
+)()
+const AuthenticatedProviderAmbulanceResponseAnalyticsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/ambulance/response-analytics')()
+const AuthenticatedProviderAmbulancePatientHandoffLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/ambulance/patient-handoff')()
+const AuthenticatedProviderAmbulanceMaintenanceLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/ambulance/maintenance')()
+const AuthenticatedProviderAmbulanceIncidentsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/incidents',
+)()
+const AuthenticatedProviderAmbulanceGpsTrackingLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/ambulance/gps-tracking')()
+const AuthenticatedProviderAmbulanceFuelTrackingLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/ambulance/fuel-tracking')()
+const AuthenticatedProviderAmbulanceFleetLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/fleet',
+)()
+const AuthenticatedProviderAmbulanceEquipmentLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/equipment',
+)()
+const AuthenticatedProviderAmbulanceDispatchLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ambulance/dispatch',
+)()
 const AuthenticatedAdminEngagementTimelineLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/engagement/timeline',
 )()
@@ -2435,6 +2466,126 @@ const AuthenticatedProviderAnalyticsAlosLazyRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedProviderAmbulanceStaffLazyRoute =
+  AuthenticatedProviderAmbulanceStaffLazyRouteImport.update({
+    id: '/ambulance/staff',
+    path: '/ambulance/staff',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.staff.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceSchedulesLazyRoute =
+  AuthenticatedProviderAmbulanceSchedulesLazyRouteImport.update({
+    id: '/ambulance/schedules',
+    path: '/ambulance/schedules',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.schedules.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceRoutesLazyRoute =
+  AuthenticatedProviderAmbulanceRoutesLazyRouteImport.update({
+    id: '/ambulance/routes',
+    path: '/ambulance/routes',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.routes.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute =
+  AuthenticatedProviderAmbulanceResponseAnalyticsLazyRouteImport.update({
+    id: '/ambulance/response-analytics',
+    path: '/ambulance/response-analytics',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.response-analytics.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulancePatientHandoffLazyRoute =
+  AuthenticatedProviderAmbulancePatientHandoffLazyRouteImport.update({
+    id: '/ambulance/patient-handoff',
+    path: '/ambulance/patient-handoff',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.patient-handoff.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceMaintenanceLazyRoute =
+  AuthenticatedProviderAmbulanceMaintenanceLazyRouteImport.update({
+    id: '/ambulance/maintenance',
+    path: '/ambulance/maintenance',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.maintenance.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceIncidentsLazyRoute =
+  AuthenticatedProviderAmbulanceIncidentsLazyRouteImport.update({
+    id: '/ambulance/incidents',
+    path: '/ambulance/incidents',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.incidents.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceGpsTrackingLazyRoute =
+  AuthenticatedProviderAmbulanceGpsTrackingLazyRouteImport.update({
+    id: '/ambulance/gps-tracking',
+    path: '/ambulance/gps-tracking',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.gps-tracking.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceFuelTrackingLazyRoute =
+  AuthenticatedProviderAmbulanceFuelTrackingLazyRouteImport.update({
+    id: '/ambulance/fuel-tracking',
+    path: '/ambulance/fuel-tracking',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.fuel-tracking.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceFleetLazyRoute =
+  AuthenticatedProviderAmbulanceFleetLazyRouteImport.update({
+    id: '/ambulance/fleet',
+    path: '/ambulance/fleet',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.fleet.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceEquipmentLazyRoute =
+  AuthenticatedProviderAmbulanceEquipmentLazyRouteImport.update({
+    id: '/ambulance/equipment',
+    path: '/ambulance/equipment',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.equipment.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderAmbulanceDispatchLazyRoute =
+  AuthenticatedProviderAmbulanceDispatchLazyRouteImport.update({
+    id: '/ambulance/dispatch',
+    path: '/ambulance/dispatch',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ambulance.dispatch.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedAdminEngagementTimelineLazyRoute =
   AuthenticatedAdminEngagementTimelineLazyRouteImport.update({
     id: '/engagement/timeline',
@@ -2702,6 +2853,18 @@ export interface FileRoutesByFullPath {
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
   '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
+  '/ambulance/dispatch': typeof AuthenticatedProviderAmbulanceDispatchLazyRoute
+  '/ambulance/equipment': typeof AuthenticatedProviderAmbulanceEquipmentLazyRoute
+  '/ambulance/fleet': typeof AuthenticatedProviderAmbulanceFleetLazyRoute
+  '/ambulance/fuel-tracking': typeof AuthenticatedProviderAmbulanceFuelTrackingLazyRoute
+  '/ambulance/gps-tracking': typeof AuthenticatedProviderAmbulanceGpsTrackingLazyRoute
+  '/ambulance/incidents': typeof AuthenticatedProviderAmbulanceIncidentsLazyRoute
+  '/ambulance/maintenance': typeof AuthenticatedProviderAmbulanceMaintenanceLazyRoute
+  '/ambulance/patient-handoff': typeof AuthenticatedProviderAmbulancePatientHandoffLazyRoute
+  '/ambulance/response-analytics': typeof AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute
+  '/ambulance/routes': typeof AuthenticatedProviderAmbulanceRoutesLazyRoute
+  '/ambulance/schedules': typeof AuthenticatedProviderAmbulanceSchedulesLazyRoute
+  '/ambulance/staff': typeof AuthenticatedProviderAmbulanceStaffLazyRoute
   '/analytics/alos': typeof AuthenticatedProviderAnalyticsAlosLazyRoute
   '/analytics/clinical': typeof AuthenticatedProviderAnalyticsClinicalLazyRoute
   '/analytics/custom': typeof AuthenticatedProviderAnalyticsCustomLazyRoute
@@ -2920,6 +3083,18 @@ export interface FileRoutesByTo {
   '/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
   '/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
+  '/ambulance/dispatch': typeof AuthenticatedProviderAmbulanceDispatchLazyRoute
+  '/ambulance/equipment': typeof AuthenticatedProviderAmbulanceEquipmentLazyRoute
+  '/ambulance/fleet': typeof AuthenticatedProviderAmbulanceFleetLazyRoute
+  '/ambulance/fuel-tracking': typeof AuthenticatedProviderAmbulanceFuelTrackingLazyRoute
+  '/ambulance/gps-tracking': typeof AuthenticatedProviderAmbulanceGpsTrackingLazyRoute
+  '/ambulance/incidents': typeof AuthenticatedProviderAmbulanceIncidentsLazyRoute
+  '/ambulance/maintenance': typeof AuthenticatedProviderAmbulanceMaintenanceLazyRoute
+  '/ambulance/patient-handoff': typeof AuthenticatedProviderAmbulancePatientHandoffLazyRoute
+  '/ambulance/response-analytics': typeof AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute
+  '/ambulance/routes': typeof AuthenticatedProviderAmbulanceRoutesLazyRoute
+  '/ambulance/schedules': typeof AuthenticatedProviderAmbulanceSchedulesLazyRoute
+  '/ambulance/staff': typeof AuthenticatedProviderAmbulanceStaffLazyRoute
   '/analytics/alos': typeof AuthenticatedProviderAnalyticsAlosLazyRoute
   '/analytics/clinical': typeof AuthenticatedProviderAnalyticsClinicalLazyRoute
   '/analytics/custom': typeof AuthenticatedProviderAnalyticsCustomLazyRoute
@@ -3148,6 +3323,18 @@ export interface FileRoutesById {
   '/_platform/platform/hospitals/$id': typeof PlatformPlatformHospitalsIdRoute
   '/_authenticated/_admin/engagement/education': typeof AuthenticatedAdminEngagementEducationLazyRoute
   '/_authenticated/_admin/engagement/timeline': typeof AuthenticatedAdminEngagementTimelineLazyRoute
+  '/_authenticated/_provider/ambulance/dispatch': typeof AuthenticatedProviderAmbulanceDispatchLazyRoute
+  '/_authenticated/_provider/ambulance/equipment': typeof AuthenticatedProviderAmbulanceEquipmentLazyRoute
+  '/_authenticated/_provider/ambulance/fleet': typeof AuthenticatedProviderAmbulanceFleetLazyRoute
+  '/_authenticated/_provider/ambulance/fuel-tracking': typeof AuthenticatedProviderAmbulanceFuelTrackingLazyRoute
+  '/_authenticated/_provider/ambulance/gps-tracking': typeof AuthenticatedProviderAmbulanceGpsTrackingLazyRoute
+  '/_authenticated/_provider/ambulance/incidents': typeof AuthenticatedProviderAmbulanceIncidentsLazyRoute
+  '/_authenticated/_provider/ambulance/maintenance': typeof AuthenticatedProviderAmbulanceMaintenanceLazyRoute
+  '/_authenticated/_provider/ambulance/patient-handoff': typeof AuthenticatedProviderAmbulancePatientHandoffLazyRoute
+  '/_authenticated/_provider/ambulance/response-analytics': typeof AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute
+  '/_authenticated/_provider/ambulance/routes': typeof AuthenticatedProviderAmbulanceRoutesLazyRoute
+  '/_authenticated/_provider/ambulance/schedules': typeof AuthenticatedProviderAmbulanceSchedulesLazyRoute
+  '/_authenticated/_provider/ambulance/staff': typeof AuthenticatedProviderAmbulanceStaffLazyRoute
   '/_authenticated/_provider/analytics/alos': typeof AuthenticatedProviderAnalyticsAlosLazyRoute
   '/_authenticated/_provider/analytics/clinical': typeof AuthenticatedProviderAnalyticsClinicalLazyRoute
   '/_authenticated/_provider/analytics/custom': typeof AuthenticatedProviderAnalyticsCustomLazyRoute
@@ -3369,6 +3556,18 @@ export interface FileRouteTypes {
     | '/platform/hospitals/$id'
     | '/engagement/education'
     | '/engagement/timeline'
+    | '/ambulance/dispatch'
+    | '/ambulance/equipment'
+    | '/ambulance/fleet'
+    | '/ambulance/fuel-tracking'
+    | '/ambulance/gps-tracking'
+    | '/ambulance/incidents'
+    | '/ambulance/maintenance'
+    | '/ambulance/patient-handoff'
+    | '/ambulance/response-analytics'
+    | '/ambulance/routes'
+    | '/ambulance/schedules'
+    | '/ambulance/staff'
     | '/analytics/alos'
     | '/analytics/clinical'
     | '/analytics/custom'
@@ -3587,6 +3786,18 @@ export interface FileRouteTypes {
     | '/platform/hospitals/$id'
     | '/engagement/education'
     | '/engagement/timeline'
+    | '/ambulance/dispatch'
+    | '/ambulance/equipment'
+    | '/ambulance/fleet'
+    | '/ambulance/fuel-tracking'
+    | '/ambulance/gps-tracking'
+    | '/ambulance/incidents'
+    | '/ambulance/maintenance'
+    | '/ambulance/patient-handoff'
+    | '/ambulance/response-analytics'
+    | '/ambulance/routes'
+    | '/ambulance/schedules'
+    | '/ambulance/staff'
     | '/analytics/alos'
     | '/analytics/clinical'
     | '/analytics/custom'
@@ -3814,6 +4025,18 @@ export interface FileRouteTypes {
     | '/_platform/platform/hospitals/$id'
     | '/_authenticated/_admin/engagement/education'
     | '/_authenticated/_admin/engagement/timeline'
+    | '/_authenticated/_provider/ambulance/dispatch'
+    | '/_authenticated/_provider/ambulance/equipment'
+    | '/_authenticated/_provider/ambulance/fleet'
+    | '/_authenticated/_provider/ambulance/fuel-tracking'
+    | '/_authenticated/_provider/ambulance/gps-tracking'
+    | '/_authenticated/_provider/ambulance/incidents'
+    | '/_authenticated/_provider/ambulance/maintenance'
+    | '/_authenticated/_provider/ambulance/patient-handoff'
+    | '/_authenticated/_provider/ambulance/response-analytics'
+    | '/_authenticated/_provider/ambulance/routes'
+    | '/_authenticated/_provider/ambulance/schedules'
+    | '/_authenticated/_provider/ambulance/staff'
     | '/_authenticated/_provider/analytics/alos'
     | '/_authenticated/_provider/analytics/clinical'
     | '/_authenticated/_provider/analytics/custom'
@@ -5415,6 +5638,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderAnalyticsAlosLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
+    '/_authenticated/_provider/ambulance/staff': {
+      id: '/_authenticated/_provider/ambulance/staff'
+      path: '/ambulance/staff'
+      fullPath: '/ambulance/staff'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceStaffLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/schedules': {
+      id: '/_authenticated/_provider/ambulance/schedules'
+      path: '/ambulance/schedules'
+      fullPath: '/ambulance/schedules'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceSchedulesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/routes': {
+      id: '/_authenticated/_provider/ambulance/routes'
+      path: '/ambulance/routes'
+      fullPath: '/ambulance/routes'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceRoutesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/response-analytics': {
+      id: '/_authenticated/_provider/ambulance/response-analytics'
+      path: '/ambulance/response-analytics'
+      fullPath: '/ambulance/response-analytics'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceResponseAnalyticsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/patient-handoff': {
+      id: '/_authenticated/_provider/ambulance/patient-handoff'
+      path: '/ambulance/patient-handoff'
+      fullPath: '/ambulance/patient-handoff'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulancePatientHandoffLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/maintenance': {
+      id: '/_authenticated/_provider/ambulance/maintenance'
+      path: '/ambulance/maintenance'
+      fullPath: '/ambulance/maintenance'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceMaintenanceLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/incidents': {
+      id: '/_authenticated/_provider/ambulance/incidents'
+      path: '/ambulance/incidents'
+      fullPath: '/ambulance/incidents'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceIncidentsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/gps-tracking': {
+      id: '/_authenticated/_provider/ambulance/gps-tracking'
+      path: '/ambulance/gps-tracking'
+      fullPath: '/ambulance/gps-tracking'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceGpsTrackingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/fuel-tracking': {
+      id: '/_authenticated/_provider/ambulance/fuel-tracking'
+      path: '/ambulance/fuel-tracking'
+      fullPath: '/ambulance/fuel-tracking'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceFuelTrackingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/fleet': {
+      id: '/_authenticated/_provider/ambulance/fleet'
+      path: '/ambulance/fleet'
+      fullPath: '/ambulance/fleet'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceFleetLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/equipment': {
+      id: '/_authenticated/_provider/ambulance/equipment'
+      path: '/ambulance/equipment'
+      fullPath: '/ambulance/equipment'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceEquipmentLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ambulance/dispatch': {
+      id: '/_authenticated/_provider/ambulance/dispatch'
+      path: '/ambulance/dispatch'
+      fullPath: '/ambulance/dispatch'
+      preLoaderRoute: typeof AuthenticatedProviderAmbulanceDispatchLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
     '/_authenticated/_admin/engagement/timeline': {
       id: '/_authenticated/_admin/engagement/timeline'
       path: '/engagement/timeline'
@@ -5764,6 +6071,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderProviderPatientsRoute: typeof AuthenticatedProviderProviderPatientsRoute
   AuthenticatedProviderProviderScheduleRoute: typeof AuthenticatedProviderProviderScheduleRoute
   AuthenticatedProviderProviderSettingsRoute: typeof AuthenticatedProviderProviderSettingsRoute
+  AuthenticatedProviderAmbulanceDispatchLazyRoute: typeof AuthenticatedProviderAmbulanceDispatchLazyRoute
+  AuthenticatedProviderAmbulanceEquipmentLazyRoute: typeof AuthenticatedProviderAmbulanceEquipmentLazyRoute
+  AuthenticatedProviderAmbulanceFleetLazyRoute: typeof AuthenticatedProviderAmbulanceFleetLazyRoute
+  AuthenticatedProviderAmbulanceFuelTrackingLazyRoute: typeof AuthenticatedProviderAmbulanceFuelTrackingLazyRoute
+  AuthenticatedProviderAmbulanceGpsTrackingLazyRoute: typeof AuthenticatedProviderAmbulanceGpsTrackingLazyRoute
+  AuthenticatedProviderAmbulanceIncidentsLazyRoute: typeof AuthenticatedProviderAmbulanceIncidentsLazyRoute
+  AuthenticatedProviderAmbulanceMaintenanceLazyRoute: typeof AuthenticatedProviderAmbulanceMaintenanceLazyRoute
+  AuthenticatedProviderAmbulancePatientHandoffLazyRoute: typeof AuthenticatedProviderAmbulancePatientHandoffLazyRoute
+  AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute: typeof AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute
+  AuthenticatedProviderAmbulanceRoutesLazyRoute: typeof AuthenticatedProviderAmbulanceRoutesLazyRoute
+  AuthenticatedProviderAmbulanceSchedulesLazyRoute: typeof AuthenticatedProviderAmbulanceSchedulesLazyRoute
+  AuthenticatedProviderAmbulanceStaffLazyRoute: typeof AuthenticatedProviderAmbulanceStaffLazyRoute
   AuthenticatedProviderAnalyticsAlosLazyRoute: typeof AuthenticatedProviderAnalyticsAlosLazyRoute
   AuthenticatedProviderAnalyticsClinicalLazyRoute: typeof AuthenticatedProviderAnalyticsClinicalLazyRoute
   AuthenticatedProviderAnalyticsCustomLazyRoute: typeof AuthenticatedProviderAnalyticsCustomLazyRoute
@@ -5932,6 +6251,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderProviderScheduleRoute,
   AuthenticatedProviderProviderSettingsRoute:
     AuthenticatedProviderProviderSettingsRoute,
+  AuthenticatedProviderAmbulanceDispatchLazyRoute:
+    AuthenticatedProviderAmbulanceDispatchLazyRoute,
+  AuthenticatedProviderAmbulanceEquipmentLazyRoute:
+    AuthenticatedProviderAmbulanceEquipmentLazyRoute,
+  AuthenticatedProviderAmbulanceFleetLazyRoute:
+    AuthenticatedProviderAmbulanceFleetLazyRoute,
+  AuthenticatedProviderAmbulanceFuelTrackingLazyRoute:
+    AuthenticatedProviderAmbulanceFuelTrackingLazyRoute,
+  AuthenticatedProviderAmbulanceGpsTrackingLazyRoute:
+    AuthenticatedProviderAmbulanceGpsTrackingLazyRoute,
+  AuthenticatedProviderAmbulanceIncidentsLazyRoute:
+    AuthenticatedProviderAmbulanceIncidentsLazyRoute,
+  AuthenticatedProviderAmbulanceMaintenanceLazyRoute:
+    AuthenticatedProviderAmbulanceMaintenanceLazyRoute,
+  AuthenticatedProviderAmbulancePatientHandoffLazyRoute:
+    AuthenticatedProviderAmbulancePatientHandoffLazyRoute,
+  AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute:
+    AuthenticatedProviderAmbulanceResponseAnalyticsLazyRoute,
+  AuthenticatedProviderAmbulanceRoutesLazyRoute:
+    AuthenticatedProviderAmbulanceRoutesLazyRoute,
+  AuthenticatedProviderAmbulanceSchedulesLazyRoute:
+    AuthenticatedProviderAmbulanceSchedulesLazyRoute,
+  AuthenticatedProviderAmbulanceStaffLazyRoute:
+    AuthenticatedProviderAmbulanceStaffLazyRoute,
   AuthenticatedProviderAnalyticsAlosLazyRoute:
     AuthenticatedProviderAnalyticsAlosLazyRoute,
   AuthenticatedProviderAnalyticsClinicalLazyRoute:

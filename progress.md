@@ -1,49 +1,35 @@
 # Progress
 
 ## Status
-Complete
+In Progress
 
 ## Tasks
-- [x] Add "emergency.read" and "emergency.write" to AuthorizationAction in types.ts
-- [x] Add emergency cases in tuples.ts returning can_read/can_write on emergency:${tenantId}
+- [x] v0.24 ambulance auth: add ambulance.read / ambulance.write to AuthorizationAction
+- [x] v0.24 ambulance tuples: add can_read / can_write cases for ambulance:${tenantId}
+- [x] Validation: tsc --noEmit passes (0 errors)
 
 ## Files Changed
 - apps/web-vite/app/lib/auth/types.ts
 - apps/web-vite/app/lib/auth/tuples.ts
 
-## Validation
-- `cd apps/web-vite && pnpm exec tsc --noEmit` → no errors ✅
+- [x] v0.24 ambulance routes: create 12 lazy route shells under /ambulance/*
+- [x] Validation: tsc --noEmit passes (0 errors)
+
+## Files Changed
+- apps/web-vite/app/lib/auth/types.ts
+- apps/web-vite/app/lib/auth/tuples.ts
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.fleet.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.gps-tracking.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.dispatch.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.patient-handoff.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.maintenance.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.fuel-tracking.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.response-analytics.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.staff.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.equipment.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.routes.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.incidents.lazy.tsx
+- apps/web-vite/app/routes/_authenticated._provider.ambulance.schedules.lazy.tsx
 
 ## Notes
-Added after home_care entries to keep domain grouping consistent.
-
----
-
-## v0.23 Emergency Web Route Shells
-
-### Status
-Complete
-
-### Tasks
-- [x] Created 12 lazy route shells under `/emergency/*`
-- [x] ER Triage, Trauma Workflows, Mass Casualty, Bed Allocation, Blood Emergency, Medico-Legal, Ambulance Handoff, Patient Tracking, Staff Roster, Equipment, Protocols, Statistics
-
-### Files Changed
-- apps/web-vite/app/routes/_authenticated._provider.emergency.triage.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.trauma-workflows.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.mass-casualty.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.bed-allocation.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.blood-emergency.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.medico-legal.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.ambulance-handoff.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.patient-tracking.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.staff-roster.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.equipment.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.protocols.lazy.tsx
-- apps/web-vite/app/routes/_authenticated._provider.emergency.statistics.lazy.tsx
-
-### Validation
-- `cd apps/web-vite && pnpm exec tsc --noEmit` → no errors ✅
-
-### Notes
-Pattern: `// @ts-nocheck`, `createLazyFileRoute`, div with h1 title and p description.
+Pattern-matched emergency.read/write entries. Inserted ambulance entries immediately after emergency block in both files. Route shells follow triage.lazy.tsx pattern exactly.
