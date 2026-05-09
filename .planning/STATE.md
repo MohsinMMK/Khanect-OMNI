@@ -36,8 +36,8 @@
 | v0.23 | 12/12 | ✅ DONE | Emergency & Trauma |
 | v0.24 | 12/12 | ✅ DONE | Ambulance & EMS |
 | v0.25 | 12/12 | ✅ DONE | Research & Clinical Trials |
-| v0.26 | 0/12 | 🔄 ACTIVE | Medical Records Deep (EMR) |
-| v0.27 | 0/12 | ⏳ PLANNED | Patient Feedback & Satisfaction |
+| v0.26 | 12/12 | ✅ DONE | Medical Records Deep (EMR) |
+| v0.27 | 0/12 | 🔄 ACTIVE | Patient Feedback & Satisfaction |
 | v0.28 | 0/12 | ⏳ PLANNED | Marketing & Patient Acquisition |
 | v0.29 | 0/12 | ⏳ PLANNED | Compliance & Accreditation |
 | v0.30 | 0/12 | ⏳ PLANNED | Scale & Enterprise Features |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.25 COMPLETE** — Research & Clinical Trials delivered.
-**STARTING v0.26** — Medical Records Deep (EMR).
+**v0.26 COMPLETE** — Medical Records Deep (EMR) delivered.
+**STARTING v0.27** — Patient Feedback & Satisfaction.
