@@ -59,8 +59,8 @@
 | v0.46 | 12/12 | ✅ DONE | Medical Tourism |
 | v0.47 | 12/12 | ✅ DONE | Corporate Health & OHC |
 | v0.48 | 12/12 | ✅ DONE | Insurance TPA Deep |
-| v0.49 | 0/12 | 🔄 ACTIVE | Patient Financing & EMI |
-| v0.50 | 0/12 | ⏳ PLANNED | Platform Maturity & v1.0 |
+| v0.49 | 12/12 | ✅ DONE | Patient Financing & EMI |
+| v0.50 | 0/12 | 🔄 ACTIVE | Platform Maturity & v1.0 |
 
 **Total Planned:** 396 phases across 33 milestones  
 **Total Overall:** 504 phases (108 done + 396 planned)
@@ -218,4 +218,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 ---
 
 **v0.48 COMPLETE** — Insurance TPA Deep delivered.
-**STARTING v0.49** — Patient Financing & EMI.
+**v0.49 COMPLETE** — Patient Financing & EMI delivered.
+**STARTING v0.50** — Platform Maturity & v1.0.
