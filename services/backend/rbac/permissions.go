@@ -101,6 +101,10 @@ const (
 	PermReportsView    Permission = "reports:view"
 	PermReportsCreate  Permission = "reports:create"
 
+	// Supply chain permissions
+	PermSupplyChainView  Permission = "supply_chain:view"
+	PermSupplyChainWrite Permission = "supply_chain:write"
+
 	// Audit permissions
 	PermAuditView Permission = "audit:view"
 
@@ -272,6 +276,9 @@ var PermissionMatrix = map[Role][]Permission{
 		PermAnalyticsWrite,
 		PermReportsView,
 		PermReportsCreate,
+		// Supply chain
+		PermSupplyChainView,
+		PermSupplyChainWrite,
 		// Audit
 		PermAuditView,
 		// ABDM
@@ -347,6 +354,9 @@ var PermissionMatrix = map[Role][]Permission{
 		PermAnalyticsWrite,
 		PermReportsView,
 		PermReportsCreate,
+		// Supply chain
+		PermSupplyChainView,
+		PermSupplyChainWrite,
 		PermAuditView,
 		PermAbdmManage,
 		PermIntegrationManage,
@@ -690,6 +700,14 @@ func GetPermissionInfo(perm Permission) PermissionInfo {
 		info.DisplayName = "Create Reports"
 		info.Description = "Create custom reports"
 		info.Category = "Reports"
+	case PermSupplyChainView:
+		info.DisplayName = "View Supply Chain"
+		info.Description = "View supply chain and inventory"
+		info.Category = "Supply Chain"
+	case PermSupplyChainWrite:
+		info.DisplayName = "Manage Supply Chain"
+		info.Description = "Create and update supply chain items"
+		info.Category = "Supply Chain"
 	case PermAuditView:
 		info.DisplayName = "View Audit Logs"
 		info.Description = "View audit logs"
@@ -825,11 +843,19 @@ func GetPermissionGroups() []PermissionGroup {
 			},
 		},
 		{
+			Name:        "Supply Chain",
+			Description: "Supply chain and inventory permissions",
+			Permissions: []Permission{
+				PermSupplyChainView, PermSupplyChainWrite,
+			},
+		},
+		{
 			Name:        "System",
 			Description: "System administration permissions",
 			Permissions: []Permission{
 				PermSettingsView, PermSettingsUpdate,
 				PermAnalyticsView, PermAnalyticsWrite, PermReportsView, PermReportsCreate,
+				PermSupplyChainView, PermSupplyChainWrite,
 				PermAuditView, PermSystemAdmin, PermSystemConfig,
 			},
 		},

@@ -43,6 +43,8 @@ export type AuthorizationAction =
   | "hr.write"
   | "analytics.read"
   | "analytics.write"
+  | "supply_chain.read"
+  | "supply_chain.write"
   // Dashboard & analytics
   | "dashboard.read"
   | "dashboard.write"
