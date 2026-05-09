@@ -1,0 +1,38 @@
+DROP TRIGGER IF EXISTS update_maternity_antenatal_updated_at ON maternity_antenatal_registration;
+DROP TRIGGER IF EXISTS update_maternity_anc_updated_at ON maternity_anc_visits;
+DROP TRIGGER IF EXISTS update_maternity_high_risk_updated_at ON maternity_high_risk;
+DROP TRIGGER IF EXISTS update_maternity_labor_updated_at ON maternity_labor_delivery;
+DROP TRIGGER IF EXISTS update_maternity_nicu_updated_at ON maternity_nicu_admission;
+DROP TRIGGER IF EXISTS update_maternity_neonatal_updated_at ON maternity_neonatal_vitals;
+DROP TRIGGER IF EXISTS update_maternity_lactation_updated_at ON maternity_lactation_support;
+DROP TRIGGER IF EXISTS update_maternity_postpartum_updated_at ON maternity_postpartum_care;
+DROP TRIGGER IF EXISTS update_maternity_screening_updated_at ON maternity_newborn_screening;
+DROP TRIGGER IF EXISTS update_maternity_prenatal_updated_at ON maternity_prenatal_diagnostics;
+DROP TRIGGER IF EXISTS update_maternity_ward_updated_at ON maternity_ward;
+DROP TRIGGER IF EXISTS update_maternity_pharmacy_updated_at ON maternity_pharmacy;
+
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_antenatal_registration;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_anc_visits;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_high_risk;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_labor_delivery;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_nicu_admission;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_neonatal_vitals;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_lactation_support;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_postpartum_care;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_newborn_screening;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_prenatal_diagnostics;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_ward;
+DROP POLICY IF EXISTS tenant_isolation_policy ON maternity_pharmacy;
+
+DROP TABLE IF EXISTS maternity_pharmacy;
+DROP TABLE IF EXISTS maternity_ward;
+DROP TABLE IF EXISTS maternity_prenatal_diagnostics;
+DROP TABLE IF EXISTS maternity_newborn_screening;
+DROP TABLE IF EXISTS maternity_postpartum_care;
+DROP TABLE IF EXISTS maternity_lactation_support;
+DROP TABLE IF EXISTS maternity_neonatal_vitals;
+DROP TABLE IF EXISTS maternity_nicu_admission;
+DROP TABLE IF EXISTS maternity_labor_delivery;
+DROP TABLE IF EXISTS maternity_high_risk;
+DROP TABLE IF EXISTS maternity_anc_visits;
+DROP TABLE IF EXISTS maternity_antenatal_registration;

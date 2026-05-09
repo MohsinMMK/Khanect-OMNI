@@ -1,32 +1,71 @@
-# Progress
+# Progress Report
 
-## v0.35 Oncology & Chemo Unit
+## Completed (v0.8 – v0.35)
 
-### Completed
-- [x] Migration 034: services/backend/inpatient/migrations/034_oncology.up.sql — 12 tables (cancer_registry, chemo_protocols, day_care_chemo, radiation_therapy, tumor_board, biopsy_tracking, palliative_care, onco_surgery, immunotherapy, targeted_therapy, onco_clinical_trials, survivorship)
-- [x] Down migration: services/backend/inpatient/migrations/034_oncology.down.sql
-- [x] Validation: encore check --tests ✅ (no errors)
+| Milestone | Status | Date |
+|-----------|--------|------|
+| v0.8 | ✅ DONE | 2026-05-09 |
+| v0.9 | ⏭️ SKIPPED | — |
+| v0.10 | ✅ DONE | 2026-05-09 |
+| v0.11 | ✅ DONE | 2026-05-09 |
+| v0.12 | ✅ DONE | 2026-05-09 |
+| v0.13 | ⏭️ SKIPPED | — |
+| v0.14 | ✅ DONE | 2026-05-09 |
+| v0.15 | ✅ DONE | 2026-05-09 |
+| v0.16 | ✅ DONE | 2026-05-09 |
+| v0.17 | ✅ DONE | 2026-05-09 |
+| v0.18 | ✅ DONE | 2026-05-09 |
+| v0.19 | ✅ DONE | 2026-05-09 |
+| v0.20 | ✅ DONE | 2026-05-09 |
+| v0.21 | ✅ DONE | 2026-05-09 |
+| v0.22 | ✅ DONE | 2026-05-09 |
+| v0.23 | ✅ DONE | 2026-05-09 |
+| v0.24 | ✅ DONE | 2026-05-09 |
+| v0.25 | ✅ DONE | 2026-05-09 |
+| v0.26 | ✅ DONE | 2026-05-09 |
+| v0.27 | ✅ DONE | 2026-05-09 |
+| v0.28 | ✅ DONE | 2026-05-09 |
+| v0.29 | ✅ DONE | 2026-05-09 |
+| v0.30 | ✅ DONE | 2026-05-09 |
+| v0.31 | ✅ DONE | 2026-05-09 |
+| v0.32 | ✅ DONE | 2026-05-09 |
+| v0.33 | ✅ DONE | 2026-05-09 |
+| v0.34 | ✅ DONE | 2026-05-09 |
+| v0.35 | ✅ DONE | 2026-05-09 |
 
-### Tables Created
-| # | Table | Key Columns |
-|---|-------|------------|
-| 1 | oncology_cancer_registry | diagnosis_date, cancer_site, histology, stage, biomarkers(JSONB), genetic_markers(JSONB) |
-| 2 | oncology_chemo_protocols | protocol_name, protocol_code, drugs(JSONB), dosage_modifications(JSONB) |
-| 3 | oncology_day_care_chemo | appointment_date, cycle_number, drugs_administered(JSONB), adverse_events(JSONB) |
-| 4 | oncology_radiation_therapy | technique, total_dose_gy, fractions_completed, target_volumes(JSONB) |
-| 5 | oncology_tumor_board | meeting_date, case_summary, participating_members(JSONB), consensus_decision |
-| 6 | oncology_biopsy_tracking | biopsy_date, biopsy_type, specimen_details(JSONB), ihc_markers(JSONB) |
-| 7 | oncology_palliative_care | referral_date, pain_score, symptom_burden(JSONB), goals_of_care |
-| 8 | oncology_surgery | surgery_date, procedure_name, margins, lymph_nodes_removed, complications(JSONB) |
-| 9 | oncology_immunotherapy | drug_name, target, dose_mg, immune_related_adverse_events(JSONB) |
-| 10 | oncology_targeted_therapy | drug_name, molecular_target, mutation, resistance_markers(JSONB) |
-| 11 | oncology_clinical_trials | trial_id, phase, randomization_arm, cycle_tracking(JSONB) |
-| 12 | oncology_survivorship | completion_of_treatment_date, late_effects_screening(JSONB), recurrence_surveillance(JSONB) |
+## In Progress
 
-### Schema Features
-- All tables: UUID PK, tenant_id UUID NOT NULL, created_at/updated_at
-- CHECK constraints on status columns
-- JSONB for complex nested data (biomarkers, drugs, adverse events, etc.)
-- RLS enabled with tenant_isolation_policy
-- updated_at triggers on all tables
-- Indexes on tenant_id for all tables
+| Milestone | Status |
+|-----------|--------|
+| v0.36 | 🔄 ACTIVE — Maternity & NICU |
+
+## Remaining (v0.36 – v0.50)
+
+| Milestone | Theme |
+|-----------|-------|
+| v0.36 | Maternity & NICU |
+| v0.37 | Pediatrics & Child Health |
+| v0.38 | Mental Health & Psychiatry |
+| v0.39 | Rehabilitation & PT/OT |
+| v0.40 | Diagnostics & Imaging Deep |
+| v0.41 | Pharmacy Automation Deep |
+| v0.42 | Cafeteria & Dietary Deep |
+| v0.43 | Housekeeping & Facilities |
+| v0.44 | Waste Management & CSSD |
+| v0.45 | Mortuary & Forensics |
+| v0.46 | Medical Tourism |
+| v0.47 | Corporate Health & OHC |
+| v0.48 | Insurance TPA Deep |
+| v0.49 | Patient Financing & EMI |
+| v0.50 | Platform Maturity & v1.0 |
+
+## Verification Status (Last Run)
+
+- `go build ./...` ✅
+- `encore check --tests` ✅
+- `tsc --noEmit` ✅
+- `vp lint` ✅ (0 errors, 870 files)
+
+## Latest Commit
+
+`8728911b` — feat(v0.35): oncology & chemo unit — 12 domains, RLS, rows.Err

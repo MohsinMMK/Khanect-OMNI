@@ -304,6 +304,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "oncology.write":
       return { user, relation: "can_write", object: `oncology:${input.tenantId}` };
 
+    // Maternity
+    case "maternity.read":
+      return { user, relation: "can_read", object: `maternity:${input.tenantId}` };
+    case "maternity.write":
+      return { user, relation: "can_write", object: `maternity:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };
