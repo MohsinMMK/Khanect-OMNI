@@ -45,8 +45,8 @@
 | v0.32 | 12/12 | ✅ DONE | Ophthalmology & Vision Care |
 | v0.33 | 12/12 | ✅ DONE | Cardiology & Cath Lab |
 | v0.34 | 12/12 | ✅ DONE | Orthopedics & Sports Medicine |
-| v0.35 | 0/12 | 🔄 ACTIVE | Oncology & Chemo Unit |
-| v0.36 | 0/12 | ⏳ PLANNED | Maternity & NICU |
+| v0.35 | 12/12 | ✅ DONE | Oncology & Chemo Unit |
+| v0.36 | 0/12 | 🔄 ACTIVE | Maternity & NICU |
 | v0.37 | 0/12 | ⏳ PLANNED | Pediatrics & Child Health |
 | v0.38 | 0/12 | ⏳ PLANNED | Mental Health & Psychiatry |
 | v0.39 | 0/12 | ⏳ PLANNED | Rehabilitation & PT/OT |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.34 COMPLETE** — Orthopedics & Sports Medicine delivered.
-**STARTING v0.35** — Oncology & Chemo Unit.
+**v0.35 COMPLETE** — Oncology & Chemo Unit delivered.
+**STARTING v0.36** — Maternity & NICU.
