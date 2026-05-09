@@ -188,18 +188,22 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 | **Web** | `design.md` (root) | `01-UI-SPEC-web.md` | `colors.canvas` floor, `gap-*`, hairline borders, **no shadows**, phosphor icons, `rounded.lg` cards |
 | **Mobile** | `apps/mobile-patient/DESIGN.md` | `01-UI-SPEC-mobile.md` | `colors.background` off-white, black pills, **soft shadows**, mint accents, glassmorphism for overlays only, 44px touch targets |
 
-### Execution Flow
-1. **UI Phase** (parallel): Web UI-SPEC + Mobile UI-SPEC
-2. **Backend** (Wave 1): Schema, types, APIs with tenant scoping + RBAC
-3. **Frontend** (Wave 2): Web routes + Mobile screens
-4. **Verify**: `go build`, `encore check`, `tsc`, `vp lint`, `test:run`
-5. **Complete**: SUMMARY.md, commit, update STATE.md
+### Execution Flow (Updated — One Version at a Time)
+1. **Plan** (parent): Write `super-phase-plan.md` for THIS version only
+2. **Wave 1** (parallel): Backend — migration + types + API (disjoint files, no conflicts)
+3. **Wave 2** (parallel/serial): Frontend — routes + auth types (disjoint files, auth is serial if shared)
+4. **Wave 3** (serial): Integration + verify — run all gates
+5. **Wave 4** (parallel): Reviewers — fresh context, read-only
+6. **Wave 5** (serial): Fix worker — only if reviewers found blockers
+7. **Complete**: SUMMARY.md, commit, update STATE.md, tag
+8. **Proceed**: Only then start next v0.XX
 
 ### Rules
-- DISCUSS+PLAN merged
-- Max 2 waves
-- 4–6 parallel workers
-- 1 commit per super-phase
+- **ONE version at a time** — never batch multiple versions
+- **NO worktrees** — design waves so tasks within a wave touch disjoint files
+- **Complete contract per worker** — exact file paths, table names, patterns, validation command
+- Max 3–5 waves per version
+- 1 commit per version
 - Self-select path, mock unavailable APIs
 - Escalate only for security/compliance hard stops
 

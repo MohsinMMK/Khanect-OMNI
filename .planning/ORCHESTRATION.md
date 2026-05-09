@@ -13,6 +13,21 @@ If I find myself writing file contents inline (edit/write/bash cat heredocs), I 
 
 ---
 
+## Corrected Execution Model (Per Version)
+
+**ONE VERSION AT A TIME. NEVER BATCH MULTIPLE VERSIONS.**
+
+For each v0.XX:
+1. Research + Plan (parent)
+2. Execute in 3–5 waves (subagents)
+3. Verify (parent + subagents)
+4. Complete (parent)
+5. Only then proceed to next v0.XX
+
+**NO WORKTREES.** All workers share the same checkout. Waves are designed so tasks within a wave touch disjoint files.
+
+---
+
 ## GSD Phase Lifecycle (Per Milestone)
 
 ```
@@ -25,7 +40,7 @@ If I find myself writing file contents inline (edit/write/bash cat heredocs), I 
 - Read `AGENTS.md`, `design.md`, `apps/mobile-patient/DESIGN.md`
 - Read existing backend patterns (`api_*.go`, `types_*.go`, migrations)
 - Read existing route patterns (`app/routes/_authenticated.*.lazy.tsx`)
-- **Spawn `scout`** if codebase is unfamiliar: `subagent({ agent: "scout", task: "Map portal domain patterns" })`
+- **Spawn `scout`** if codebase is unfamiliar: `subagent({ agent: "scout", task: "Map [domain] patterns" })`
 - **Spawn `researcher`** only if external docs needed
 
 ### Phase 2: DISCUSS (parent)
@@ -35,88 +50,88 @@ If I find myself writing file contents inline (edit/write/bash cat heredocs), I 
 
 ### Phase 3: PLAN (parent)
 - Write `super-phase-plan.md` at `.planning/phases/v0.XX/super-phase-plan.md`
-- Define waves:
-  - **Wave 1**: Parallel independent workers (no shared files)
-  - **Wave 2**: Serial integration worker (merges, wires, fixes)
-  - **Wave 3**: Verify gate (build, test, lint, typecheck)
-- Each worker gets a narrow task with:
+- Define 3–5 waves. **Tasks within a wave must touch disjoint files** (no shared files = no conflicts):
+
+**Typical Wave Structure:**
+| Wave | Tasks | Files Touched | Conflict Risk |
+|------|-------|--------------|---------------|
+| Wave 1 | Migration worker | `migrations/XXX_*.{up,down}.sql` | None (new file) |
+| Wave 1 | Types worker | `types_*.go` | None (new file) |
+| Wave 1 | API worker | `api_*.go` | None (new file) |
+| Wave 2 | Routes worker | `routes/_authenticated.*.lazy.tsx` (new namespace) | None (new files) |
+| Wave 2 | Auth types worker | `auth/types.ts`, `auth/tuples.ts` | Shared file — serial |
+| Wave 3 | Integration + verify | Run build/typecheck/lint/test | Read-only |
+| Wave 4 | Reviewers (fresh context) | Read-only review | None |
+| Wave 5 | Fix worker (if needed) | Apply reviewer fixes | Serial |
+
+- Each worker task must be a **complete contract**:
   - Concrete goal
-  - Exact file paths
+  - Exact file paths to write/edit
+  - Reference files to read for patterns
+  - Exact table/endpoint/route names
   - Success criteria
   - Self-validation command
   - Constraints (no subagents, no guessing)
 
-### Phase 4: EXECUTE
+### Phase 4: EXECUTE (wave by wave)
 
-#### Wave 1 — Parallel Workers
+#### Wave 1 — Backend (Parallel, no shared files)
 ```typescript
 subagent({
   tasks: [
-    { agent: "worker", task: "Create migration...", output: "wave1-migration.md" },
-    { agent: "worker", task: "Create types...", output: "wave1-types.md" },
-    { agent: "worker", task: "Create API...", output: "wave1-api.md" },
-    { agent: "worker", task: "Create routes...", output: "wave1-routes.md" },
-    { agent: "worker", task: "Update auth...", output: "wave1-auth.md" },
+    { agent: "worker", task: "Create migration XXX_*.up.sql and .down.sql with 12 tables, RLS, triggers, FKs. Follow 017_analytics pattern. Validate: encore check --tests" },
+    { agent: "worker", task: "Create types_*.go with 12 structs + response wrappers. Follow types_analytics.go pattern. Validate: go build ./..." },
+    { agent: "worker", task: "Create api_*.go with 12 list endpoints. Use PermRecordView + TODO for new perm. Check rows.Err. Propagate scan errors. Follow api_analytics.go pattern. Validate: go build ./..." }
   ],
-  worktree: true,   // REQUIRED for parallel writes
-  concurrency: 5
-})
-```
-**Must have clean git tree before `worktree: true`.**
-
-#### Wave 2 — Serial Integration
-```typescript
-subagent({
-  agent: "worker",
-  task: "Merge worktree changes, wire routes to API, fix conflicts, run go build + tsc + lint"
-})
-```
-
-### Phase 5: VERIFY
-
-#### Subagent self-validation (each Wave 1 worker)
-Every worker must run:
-- `go build ./...` (backend)
-- `encore check --tests` (backend)
-- `tsc --noEmit` (web)
-- `vp lint` (web)
-- `pnpm test:run` (web, quick shard)
-
-#### Parent verification gate (after Wave 2)
-```bash
-cd services/backend && go build ./...
-cd services/backend && encore check --tests
-cd apps/web-vite && tsc --noEmit
-cd apps/web-vite && pnpm exec vp lint
-cd apps/web-vite && pnpm test:run
-```
-
-#### Review loop (parallel reviewers)
-```typescript
-subagent({
-  tasks: [
-    { agent: "reviewer", task: "Review diff for correctness/regressions", output: false },
-    { agent: "reviewer", task: "Review diff for tests/validation", output: false },
-    { agent: "reviewer", task: "Review diff for simplicity/maintainability", output: false }
-  ],
-  context: "fresh",
   concurrency: 3
 })
 ```
 
-#### Fix worker (if reviewers found issues)
+#### Wave 2 — Frontend (Parallel or Serial)
 ```typescript
 subagent({
-  agent: "worker",
-  task: "Apply synthesized reviewer fixes. Only fixes worth doing now. Run validation."
+  tasks: [
+    { agent: "worker", task: "Create 12 lazy route shells in apps/web-vite/app/routes/ under [domain]/* namespace. Follow analytics.*.lazy.tsx pattern. Validate: tsc --noEmit" },
+    { agent: "worker", task: "Add [domain].read and [domain].write to auth/types.ts. Add OpenFGA tuples to auth/tuples.ts. Follow analytics cases. Validate: tsc --noEmit" }
+  ],
+  concurrency: 2
 })
 ```
 
-### Phase 6: COMPLETE (parent)
+#### Wave 3 — Integration + Verify (Serial)
+```typescript
+subagent({
+  agent: "worker",
+  task: "Run full verification gate: go build ./..., encore check --tests, tsc --noEmit, vp lint, pnpm test:run. Fix any failures. Report results."
+})
+```
+
+#### Wave 4 — Review (Parallel, fresh context)
+```typescript
+subagent({
+  tasks: [
+    { agent: "reviewer", task: "Review diff for v0.XX: correctness, tenant isolation, RLS, RBAC, rows.Err, scan errors. Do not edit.", output: false },
+    { agent: "reviewer", task: "Review diff for v0.XX: tests, validation, patterns. Do not edit.", output: false }
+  ],
+  context: "fresh",
+  concurrency: 2
+})
+```
+
+#### Wave 5 — Fix (Serial, only if reviewers found blockers)
+```typescript
+subagent({
+  agent: "worker",
+  task: "Apply synthesized reviewer fixes for v0.XX. Only blockers. Run validation."
+})
+```
+
+### Phase 5: COMPLETE (parent)
 1. Write `SUMMARY.md` at `.planning/phases/v0.XX/SUMMARY.md`
-2. `git add -A && git commit -m "feat(v0.XX): milestone summary"`
-3. Update `.planning/STATE.md` — mark milestone complete
+2. `git add -A && git commit -m "feat(v0.XX): [theme]"`
+3. Update `.planning/STATE.md` — mark milestone complete, set next as active
 4. Tag: `git tag v0.XX`
+5. **Only now proceed to v0.XX+1**
 
 ---
 
@@ -139,7 +154,7 @@ subagent({
 | Mode | Syntax | Use When |
 |------|--------|----------|
 | Single | `subagent({ agent: "worker", task: "..." })` | One focused task |
-| Parallel | `subagent({ tasks: [...], worktree: true })` | Independent tasks concurrently |
+| Parallel | `subagent({ tasks: [...] })` | Independent tasks with disjoint files |
 | Chain | `subagent({ chain: [{agent:"scout"}, {agent:"worker"}] })` | Sequential with pass-through |
 | Async | `subagent({ ..., async: true })` | Background, check status later |
 
@@ -153,41 +168,46 @@ subagent({
 ### Constraints (NEVER FORGET)
 - `maxSubagentDepth = 2` — children cannot spawn subagents
 - Children do NOT receive `pi-subagents` skill
-- `worktree: true` requires **clean git working tree**
+- **NO worktrees** — design waves to avoid file conflicts
 - Forked context requires **persisted parent session**
 - `clarify: false` + `async: true` for programmatic background
 
 ---
 
-## Worker Task Template
+## Worker Task Contract Template
 
-Every worker task must include:
+Every worker task must be a complete contract:
 
 ```
-Goal: [Concrete outcome]
+Goal: [Concrete outcome — one sentence]
 
-Files:
-- Write: [exact path]
-- Read: [pattern files for reference]
+Files to Write:
+- [exact path 1]
+- [exact path 2]
+
+Files to Read for Patterns:
+- [reference file 1]
+- [reference file 2]
 
 Requirements:
-- [Specific requirement 1]
-- [Specific requirement 2]
+- [Exact requirement 1 — e.g. "12 tables: named X, Y, Z"]
+- [Exact requirement 2 — e.g. "RLS policy per table using current_setting pattern"]
+- [Exact requirement 3 — e.g. "rows.Err() checked after every Next() loop"]
 
 Constraints:
-- Follow existing patterns in [reference file]
-- Do not modify any other files
+- Follow existing patterns in [reference file] exactly
+- Do not modify any files outside the "Files to Write" list
 - Do not spawn subagents
 - Escalate unapproved decisions via contact_supervisor
 
 Success Criteria:
-- [ ] File created at exact path
-- [ ] Compiles (go build / tsc / lint)
-- [ ] Matches existing patterns
+- [ ] All files exist at exact paths
+- [ ] Compiles (specify command)
+- [ ] Follows existing patterns
 
-Validation:
-- Run: [specific command]
-- Expected: [specific output]
+Validation Command:
+- Run: [exact command]
+- Expected: [exact expected output]
 ```
 
 ---
@@ -196,12 +216,14 @@ Validation:
 
 | Anti-Pattern | What I Did | Correct Approach |
 |-------------|-----------|-----------------|
-| Orchestrator executing | Wrote migration/types/API inline with edit/write | Spawn `worker` subagents |
-| No worktrees | Edited files directly in shared checkout | `worktree: true` for parallel |
-| No self-validation | Planned to verify after all files done | Each worker validates own output |
+| Batching versions | Spawned workers for v0.20+v0.21+v0.22 together | ONE version at a time |
+| No worker plan | "Implement v0.20" — worker had to discover everything | Give exact table names, file paths, patterns |
+| Orchestrator executing | Wrote migration/types/API inline with edit/write | Spawn `worker` subagents with complete contracts |
+| Worktree merge failures | Used worktrees, changes didn't merge back | NO worktrees — design waves with disjoint files |
+| No self-validation | Planned to verify after all files done | Each worker validates own output before finishing |
 | No reviewer loop | Skipped review phase | Parallel `reviewer` agents after implementation |
 | Missing STATE update | Didn't update STATE.md after milestone | Phase 6: write SUMMARY + update STATE + commit + tag |
-| Vague worker tasks | "Implement portal" — too broad | Narrow task per domain: "Create migration for 12 portal tables" |
+| Vague worker tasks | "Implement portal" — too broad | Narrow task per file: "Create migration for 12 portal tables" |
 | Connection errors | One worker failed, didn't retry | Retry failed worker individually, then continue |
 
 ---
@@ -215,18 +237,19 @@ Before starting:
 - [ ] Ensure git working tree is clean (or stash)
 
 During execution:
-- [ ] Phase 1: Context gathered
-- [ ] Phase 2: No hard-stop blockers
-- [ ] Phase 3: `super-phase-plan.md` written
-- [ ] Phase 4a: Wave 1 parallel workers spawned with `worktree: true`
-- [ ] Phase 4b: Wave 2 serial integration worker spawned
-- [ ] Phase 5a: Parent verification gate run
-- [ ] Phase 5b: Parallel reviewers spawned (fresh context)
-- [ ] Phase 5c: Fix worker spawned (if needed)
-- [ ] Phase 6: `SUMMARY.md` written
-- [ ] Phase 6: Committed with conventional commit
-- [ ] Phase 6: `STATE.md` updated
-- [ ] Phase 6: Tagged `v0.XX`
+- [ ] Phase 1: Context gathered (read patterns, spawn scout if needed)
+- [ ] Phase 2: No hard-stop blockers documented
+- [ ] Phase 3: `super-phase-plan.md` written with 3–5 waves
+- [ ] Phase 4a: Wave 1 backend workers spawned (migration + types + API, parallel)
+- [ ] Phase 4b: Wave 2 frontend workers spawned (routes + auth, parallel/serial)
+- [ ] Phase 4c: Wave 3 integration + verify worker spawned
+- [ ] Phase 4d: Wave 4 parallel reviewers spawned (fresh context)
+- [ ] Phase 4e: Wave 5 fix worker spawned (only if reviewers found blockers)
+- [ ] Phase 5: `SUMMARY.md` written
+- [ ] Phase 5: Committed with conventional commit
+- [ ] Phase 5: `STATE.md` updated (mark complete, next active)
+- [ ] Phase 5: Tagged `v0.XX`
+- [ ] Phase 5: Proceed to v0.XX+1
 
 After completion:
 - [ ] Verification gate passes
