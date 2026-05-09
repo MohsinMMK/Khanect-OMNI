@@ -1,0 +1,38 @@
+DROP TRIGGER IF EXISTS update_mh_assessments_updated_at ON mental_health_assessments;
+DROP TRIGGER IF EXISTS update_mh_mood_updated_at ON mental_health_mood_tracking;
+DROP TRIGGER IF EXISTS update_mh_therapy_notes_updated_at ON mental_health_therapy_notes;
+DROP TRIGGER IF EXISTS update_mh_crisis_updated_at ON mental_health_crisis_intervention;
+DROP TRIGGER IF EXISTS update_mh_ect_updated_at ON mental_health_ect_scheduling;
+DROP TRIGGER IF EXISTS update_mh_group_updated_at ON mental_health_group_therapy;
+DROP TRIGGER IF EXISTS update_mh_rehab_updated_at ON mental_health_rehab_psychiatry;
+DROP TRIGGER IF EXISTS update_mh_medication_updated_at ON mental_health_medication_management;
+DROP TRIGGER IF EXISTS update_mh_suicide_risk_updated_at ON mental_health_suicide_risk_assessment;
+DROP TRIGGER IF EXISTS update_mh_testing_updated_at ON mental_health_psychological_testing;
+DROP TRIGGER IF EXISTS update_mh_case_mgmt_updated_at ON mental_health_case_management;
+DROP TRIGGER IF EXISTS update_mh_family_therapy_updated_at ON mental_health_family_therapy;
+
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_assessments;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_mood_tracking;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_therapy_notes;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_crisis_intervention;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_ect_scheduling;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_group_therapy;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_rehab_psychiatry;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_medication_management;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_suicide_risk_assessment;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_psychological_testing;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_case_management;
+DROP POLICY IF EXISTS tenant_isolation_policy ON mental_health_family_therapy;
+
+DROP TABLE IF EXISTS mental_health_family_therapy;
+DROP TABLE IF EXISTS mental_health_case_management;
+DROP TABLE IF EXISTS mental_health_psychological_testing;
+DROP TABLE IF EXISTS mental_health_suicide_risk_assessment;
+DROP TABLE IF EXISTS mental_health_medication_management;
+DROP TABLE IF EXISTS mental_health_rehab_psychiatry;
+DROP TABLE IF EXISTS mental_health_group_therapy;
+DROP TABLE IF EXISTS mental_health_ect_scheduling;
+DROP TABLE IF EXISTS mental_health_crisis_intervention;
+DROP TABLE IF EXISTS mental_health_therapy_notes;
+DROP TABLE IF EXISTS mental_health_mood_tracking;
+DROP TABLE IF EXISTS mental_health_assessments;

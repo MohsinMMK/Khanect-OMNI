@@ -65,6 +65,8 @@ export type AuthorizationAction =
   | "maternity.write"
   | "pediatrics.read"
   | "pediatrics.write"
+  | "mental_health.read"
+  | "mental_health.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"
