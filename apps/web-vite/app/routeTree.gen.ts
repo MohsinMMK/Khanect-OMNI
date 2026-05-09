@@ -144,6 +144,37 @@ const AuthenticatedProviderSupplyChainAssetsLazyRouteImport = createFileRoute(
 )()
 const AuthenticatedProviderSupplyChainAnalyticsLazyRouteImport =
   createFileRoute('/_authenticated/_provider/supply-chain/analytics')()
+const AuthenticatedProviderResearchStudiesLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/studies',
+)()
+const AuthenticatedProviderResearchRegulatoryLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/regulatory',
+)()
+const AuthenticatedProviderResearchRandomizationLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/research/randomization')()
+const AuthenticatedProviderResearchPublicationsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/research/publications')()
+const AuthenticatedProviderResearchProtocolsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/protocols',
+)()
+const AuthenticatedProviderResearchParticipantsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/research/participants')()
+const AuthenticatedProviderResearchGrantsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/grants',
+)()
+const AuthenticatedProviderResearchEthicsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/ethics',
+)()
+const AuthenticatedProviderResearchDataCollectionLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/research/data-collection')()
+const AuthenticatedProviderResearchConsentLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/consent',
+)()
+const AuthenticatedProviderResearchAnalyticsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/research/analytics',
+)()
+const AuthenticatedProviderResearchAdverseEventsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/research/adverse-events')()
 const AuthenticatedProviderQualitySafetyGoalsLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/quality/safety-goals',
 )()
@@ -1133,6 +1164,126 @@ const AuthenticatedProviderSupplyChainAnalyticsLazyRoute =
     getParentRoute: () => AuthenticatedProviderRoute,
   } as any).lazy(() =>
     import('./routes/_authenticated._provider.supply-chain.analytics.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchStudiesLazyRoute =
+  AuthenticatedProviderResearchStudiesLazyRouteImport.update({
+    id: '/research/studies',
+    path: '/research/studies',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.studies.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchRegulatoryLazyRoute =
+  AuthenticatedProviderResearchRegulatoryLazyRouteImport.update({
+    id: '/research/regulatory',
+    path: '/research/regulatory',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.regulatory.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchRandomizationLazyRoute =
+  AuthenticatedProviderResearchRandomizationLazyRouteImport.update({
+    id: '/research/randomization',
+    path: '/research/randomization',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.randomization.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchPublicationsLazyRoute =
+  AuthenticatedProviderResearchPublicationsLazyRouteImport.update({
+    id: '/research/publications',
+    path: '/research/publications',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.publications.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchProtocolsLazyRoute =
+  AuthenticatedProviderResearchProtocolsLazyRouteImport.update({
+    id: '/research/protocols',
+    path: '/research/protocols',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.protocols.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchParticipantsLazyRoute =
+  AuthenticatedProviderResearchParticipantsLazyRouteImport.update({
+    id: '/research/participants',
+    path: '/research/participants',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.participants.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchGrantsLazyRoute =
+  AuthenticatedProviderResearchGrantsLazyRouteImport.update({
+    id: '/research/grants',
+    path: '/research/grants',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.grants.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchEthicsLazyRoute =
+  AuthenticatedProviderResearchEthicsLazyRouteImport.update({
+    id: '/research/ethics',
+    path: '/research/ethics',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.ethics.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchDataCollectionLazyRoute =
+  AuthenticatedProviderResearchDataCollectionLazyRouteImport.update({
+    id: '/research/data-collection',
+    path: '/research/data-collection',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.data-collection.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchConsentLazyRoute =
+  AuthenticatedProviderResearchConsentLazyRouteImport.update({
+    id: '/research/consent',
+    path: '/research/consent',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.consent.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchAnalyticsLazyRoute =
+  AuthenticatedProviderResearchAnalyticsLazyRouteImport.update({
+    id: '/research/analytics',
+    path: '/research/analytics',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.analytics.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderResearchAdverseEventsLazyRoute =
+  AuthenticatedProviderResearchAdverseEventsLazyRouteImport.update({
+    id: '/research/adverse-events',
+    path: '/research/adverse-events',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.research.adverse-events.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -2998,6 +3149,18 @@ export interface FileRoutesByFullPath {
   '/quality/peer-review': typeof AuthenticatedProviderQualityPeerReviewLazyRoute
   '/quality/rca-capa': typeof AuthenticatedProviderQualityRcaCapaLazyRoute
   '/quality/safety-goals': typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
+  '/research/adverse-events': typeof AuthenticatedProviderResearchAdverseEventsLazyRoute
+  '/research/analytics': typeof AuthenticatedProviderResearchAnalyticsLazyRoute
+  '/research/consent': typeof AuthenticatedProviderResearchConsentLazyRoute
+  '/research/data-collection': typeof AuthenticatedProviderResearchDataCollectionLazyRoute
+  '/research/ethics': typeof AuthenticatedProviderResearchEthicsLazyRoute
+  '/research/grants': typeof AuthenticatedProviderResearchGrantsLazyRoute
+  '/research/participants': typeof AuthenticatedProviderResearchParticipantsLazyRoute
+  '/research/protocols': typeof AuthenticatedProviderResearchProtocolsLazyRoute
+  '/research/publications': typeof AuthenticatedProviderResearchPublicationsLazyRoute
+  '/research/randomization': typeof AuthenticatedProviderResearchRandomizationLazyRoute
+  '/research/regulatory': typeof AuthenticatedProviderResearchRegulatoryLazyRoute
+  '/research/studies': typeof AuthenticatedProviderResearchStudiesLazyRoute
   '/supply-chain/analytics': typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   '/supply-chain/assets': typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   '/supply-chain/audits': typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -3228,6 +3391,18 @@ export interface FileRoutesByTo {
   '/quality/peer-review': typeof AuthenticatedProviderQualityPeerReviewLazyRoute
   '/quality/rca-capa': typeof AuthenticatedProviderQualityRcaCapaLazyRoute
   '/quality/safety-goals': typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
+  '/research/adverse-events': typeof AuthenticatedProviderResearchAdverseEventsLazyRoute
+  '/research/analytics': typeof AuthenticatedProviderResearchAnalyticsLazyRoute
+  '/research/consent': typeof AuthenticatedProviderResearchConsentLazyRoute
+  '/research/data-collection': typeof AuthenticatedProviderResearchDataCollectionLazyRoute
+  '/research/ethics': typeof AuthenticatedProviderResearchEthicsLazyRoute
+  '/research/grants': typeof AuthenticatedProviderResearchGrantsLazyRoute
+  '/research/participants': typeof AuthenticatedProviderResearchParticipantsLazyRoute
+  '/research/protocols': typeof AuthenticatedProviderResearchProtocolsLazyRoute
+  '/research/publications': typeof AuthenticatedProviderResearchPublicationsLazyRoute
+  '/research/randomization': typeof AuthenticatedProviderResearchRandomizationLazyRoute
+  '/research/regulatory': typeof AuthenticatedProviderResearchRegulatoryLazyRoute
+  '/research/studies': typeof AuthenticatedProviderResearchStudiesLazyRoute
   '/supply-chain/analytics': typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   '/supply-chain/assets': typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   '/supply-chain/audits': typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -3468,6 +3643,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/quality/peer-review': typeof AuthenticatedProviderQualityPeerReviewLazyRoute
   '/_authenticated/_provider/quality/rca-capa': typeof AuthenticatedProviderQualityRcaCapaLazyRoute
   '/_authenticated/_provider/quality/safety-goals': typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
+  '/_authenticated/_provider/research/adverse-events': typeof AuthenticatedProviderResearchAdverseEventsLazyRoute
+  '/_authenticated/_provider/research/analytics': typeof AuthenticatedProviderResearchAnalyticsLazyRoute
+  '/_authenticated/_provider/research/consent': typeof AuthenticatedProviderResearchConsentLazyRoute
+  '/_authenticated/_provider/research/data-collection': typeof AuthenticatedProviderResearchDataCollectionLazyRoute
+  '/_authenticated/_provider/research/ethics': typeof AuthenticatedProviderResearchEthicsLazyRoute
+  '/_authenticated/_provider/research/grants': typeof AuthenticatedProviderResearchGrantsLazyRoute
+  '/_authenticated/_provider/research/participants': typeof AuthenticatedProviderResearchParticipantsLazyRoute
+  '/_authenticated/_provider/research/protocols': typeof AuthenticatedProviderResearchProtocolsLazyRoute
+  '/_authenticated/_provider/research/publications': typeof AuthenticatedProviderResearchPublicationsLazyRoute
+  '/_authenticated/_provider/research/randomization': typeof AuthenticatedProviderResearchRandomizationLazyRoute
+  '/_authenticated/_provider/research/regulatory': typeof AuthenticatedProviderResearchRegulatoryLazyRoute
+  '/_authenticated/_provider/research/studies': typeof AuthenticatedProviderResearchStudiesLazyRoute
   '/_authenticated/_provider/supply-chain/analytics': typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   '/_authenticated/_provider/supply-chain/assets': typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   '/_authenticated/_provider/supply-chain/audits': typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -3701,6 +3888,18 @@ export interface FileRouteTypes {
     | '/quality/peer-review'
     | '/quality/rca-capa'
     | '/quality/safety-goals'
+    | '/research/adverse-events'
+    | '/research/analytics'
+    | '/research/consent'
+    | '/research/data-collection'
+    | '/research/ethics'
+    | '/research/grants'
+    | '/research/participants'
+    | '/research/protocols'
+    | '/research/publications'
+    | '/research/randomization'
+    | '/research/regulatory'
+    | '/research/studies'
     | '/supply-chain/analytics'
     | '/supply-chain/assets'
     | '/supply-chain/audits'
@@ -3931,6 +4130,18 @@ export interface FileRouteTypes {
     | '/quality/peer-review'
     | '/quality/rca-capa'
     | '/quality/safety-goals'
+    | '/research/adverse-events'
+    | '/research/analytics'
+    | '/research/consent'
+    | '/research/data-collection'
+    | '/research/ethics'
+    | '/research/grants'
+    | '/research/participants'
+    | '/research/protocols'
+    | '/research/publications'
+    | '/research/randomization'
+    | '/research/regulatory'
+    | '/research/studies'
     | '/supply-chain/analytics'
     | '/supply-chain/assets'
     | '/supply-chain/audits'
@@ -4170,6 +4381,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/quality/peer-review'
     | '/_authenticated/_provider/quality/rca-capa'
     | '/_authenticated/_provider/quality/safety-goals'
+    | '/_authenticated/_provider/research/adverse-events'
+    | '/_authenticated/_provider/research/analytics'
+    | '/_authenticated/_provider/research/consent'
+    | '/_authenticated/_provider/research/data-collection'
+    | '/_authenticated/_provider/research/ethics'
+    | '/_authenticated/_provider/research/grants'
+    | '/_authenticated/_provider/research/participants'
+    | '/_authenticated/_provider/research/protocols'
+    | '/_authenticated/_provider/research/publications'
+    | '/_authenticated/_provider/research/randomization'
+    | '/_authenticated/_provider/research/regulatory'
+    | '/_authenticated/_provider/research/studies'
     | '/_authenticated/_provider/supply-chain/analytics'
     | '/_authenticated/_provider/supply-chain/assets'
     | '/_authenticated/_provider/supply-chain/audits'
@@ -4705,6 +4928,90 @@ declare module '@tanstack/react-router' {
       path: '/supply-chain/analytics'
       fullPath: '/supply-chain/analytics'
       preLoaderRoute: typeof AuthenticatedProviderSupplyChainAnalyticsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/studies': {
+      id: '/_authenticated/_provider/research/studies'
+      path: '/research/studies'
+      fullPath: '/research/studies'
+      preLoaderRoute: typeof AuthenticatedProviderResearchStudiesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/regulatory': {
+      id: '/_authenticated/_provider/research/regulatory'
+      path: '/research/regulatory'
+      fullPath: '/research/regulatory'
+      preLoaderRoute: typeof AuthenticatedProviderResearchRegulatoryLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/randomization': {
+      id: '/_authenticated/_provider/research/randomization'
+      path: '/research/randomization'
+      fullPath: '/research/randomization'
+      preLoaderRoute: typeof AuthenticatedProviderResearchRandomizationLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/publications': {
+      id: '/_authenticated/_provider/research/publications'
+      path: '/research/publications'
+      fullPath: '/research/publications'
+      preLoaderRoute: typeof AuthenticatedProviderResearchPublicationsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/protocols': {
+      id: '/_authenticated/_provider/research/protocols'
+      path: '/research/protocols'
+      fullPath: '/research/protocols'
+      preLoaderRoute: typeof AuthenticatedProviderResearchProtocolsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/participants': {
+      id: '/_authenticated/_provider/research/participants'
+      path: '/research/participants'
+      fullPath: '/research/participants'
+      preLoaderRoute: typeof AuthenticatedProviderResearchParticipantsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/grants': {
+      id: '/_authenticated/_provider/research/grants'
+      path: '/research/grants'
+      fullPath: '/research/grants'
+      preLoaderRoute: typeof AuthenticatedProviderResearchGrantsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/ethics': {
+      id: '/_authenticated/_provider/research/ethics'
+      path: '/research/ethics'
+      fullPath: '/research/ethics'
+      preLoaderRoute: typeof AuthenticatedProviderResearchEthicsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/data-collection': {
+      id: '/_authenticated/_provider/research/data-collection'
+      path: '/research/data-collection'
+      fullPath: '/research/data-collection'
+      preLoaderRoute: typeof AuthenticatedProviderResearchDataCollectionLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/consent': {
+      id: '/_authenticated/_provider/research/consent'
+      path: '/research/consent'
+      fullPath: '/research/consent'
+      preLoaderRoute: typeof AuthenticatedProviderResearchConsentLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/analytics': {
+      id: '/_authenticated/_provider/research/analytics'
+      path: '/research/analytics'
+      fullPath: '/research/analytics'
+      preLoaderRoute: typeof AuthenticatedProviderResearchAnalyticsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/research/adverse-events': {
+      id: '/_authenticated/_provider/research/adverse-events'
+      path: '/research/adverse-events'
+      fullPath: '/research/adverse-events'
+      preLoaderRoute: typeof AuthenticatedProviderResearchAdverseEventsLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
     '/_authenticated/_provider/quality/safety-goals': {
@@ -6216,6 +6523,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderQualityPeerReviewLazyRoute: typeof AuthenticatedProviderQualityPeerReviewLazyRoute
   AuthenticatedProviderQualityRcaCapaLazyRoute: typeof AuthenticatedProviderQualityRcaCapaLazyRoute
   AuthenticatedProviderQualitySafetyGoalsLazyRoute: typeof AuthenticatedProviderQualitySafetyGoalsLazyRoute
+  AuthenticatedProviderResearchAdverseEventsLazyRoute: typeof AuthenticatedProviderResearchAdverseEventsLazyRoute
+  AuthenticatedProviderResearchAnalyticsLazyRoute: typeof AuthenticatedProviderResearchAnalyticsLazyRoute
+  AuthenticatedProviderResearchConsentLazyRoute: typeof AuthenticatedProviderResearchConsentLazyRoute
+  AuthenticatedProviderResearchDataCollectionLazyRoute: typeof AuthenticatedProviderResearchDataCollectionLazyRoute
+  AuthenticatedProviderResearchEthicsLazyRoute: typeof AuthenticatedProviderResearchEthicsLazyRoute
+  AuthenticatedProviderResearchGrantsLazyRoute: typeof AuthenticatedProviderResearchGrantsLazyRoute
+  AuthenticatedProviderResearchParticipantsLazyRoute: typeof AuthenticatedProviderResearchParticipantsLazyRoute
+  AuthenticatedProviderResearchProtocolsLazyRoute: typeof AuthenticatedProviderResearchProtocolsLazyRoute
+  AuthenticatedProviderResearchPublicationsLazyRoute: typeof AuthenticatedProviderResearchPublicationsLazyRoute
+  AuthenticatedProviderResearchRandomizationLazyRoute: typeof AuthenticatedProviderResearchRandomizationLazyRoute
+  AuthenticatedProviderResearchRegulatoryLazyRoute: typeof AuthenticatedProviderResearchRegulatoryLazyRoute
+  AuthenticatedProviderResearchStudiesLazyRoute: typeof AuthenticatedProviderResearchStudiesLazyRoute
   AuthenticatedProviderSupplyChainAnalyticsLazyRoute: typeof AuthenticatedProviderSupplyChainAnalyticsLazyRoute
   AuthenticatedProviderSupplyChainAssetsLazyRoute: typeof AuthenticatedProviderSupplyChainAssetsLazyRoute
   AuthenticatedProviderSupplyChainAuditsLazyRoute: typeof AuthenticatedProviderSupplyChainAuditsLazyRoute
@@ -6537,6 +6856,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderQualityRcaCapaLazyRoute,
   AuthenticatedProviderQualitySafetyGoalsLazyRoute:
     AuthenticatedProviderQualitySafetyGoalsLazyRoute,
+  AuthenticatedProviderResearchAdverseEventsLazyRoute:
+    AuthenticatedProviderResearchAdverseEventsLazyRoute,
+  AuthenticatedProviderResearchAnalyticsLazyRoute:
+    AuthenticatedProviderResearchAnalyticsLazyRoute,
+  AuthenticatedProviderResearchConsentLazyRoute:
+    AuthenticatedProviderResearchConsentLazyRoute,
+  AuthenticatedProviderResearchDataCollectionLazyRoute:
+    AuthenticatedProviderResearchDataCollectionLazyRoute,
+  AuthenticatedProviderResearchEthicsLazyRoute:
+    AuthenticatedProviderResearchEthicsLazyRoute,
+  AuthenticatedProviderResearchGrantsLazyRoute:
+    AuthenticatedProviderResearchGrantsLazyRoute,
+  AuthenticatedProviderResearchParticipantsLazyRoute:
+    AuthenticatedProviderResearchParticipantsLazyRoute,
+  AuthenticatedProviderResearchProtocolsLazyRoute:
+    AuthenticatedProviderResearchProtocolsLazyRoute,
+  AuthenticatedProviderResearchPublicationsLazyRoute:
+    AuthenticatedProviderResearchPublicationsLazyRoute,
+  AuthenticatedProviderResearchRandomizationLazyRoute:
+    AuthenticatedProviderResearchRandomizationLazyRoute,
+  AuthenticatedProviderResearchRegulatoryLazyRoute:
+    AuthenticatedProviderResearchRegulatoryLazyRoute,
+  AuthenticatedProviderResearchStudiesLazyRoute:
+    AuthenticatedProviderResearchStudiesLazyRoute,
   AuthenticatedProviderSupplyChainAnalyticsLazyRoute:
     AuthenticatedProviderSupplyChainAnalyticsLazyRoute,
   AuthenticatedProviderSupplyChainAssetsLazyRoute:

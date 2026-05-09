@@ -41,6 +41,8 @@ export type AuthorizationAction =
   | "emergency.write"
   | "ambulance.read"
   | "ambulance.write"
+  | "research.read"
+  | "research.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"
