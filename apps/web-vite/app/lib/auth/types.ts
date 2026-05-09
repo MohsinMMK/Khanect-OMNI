@@ -49,6 +49,8 @@ export type AuthorizationAction =
   | "feedback.write"
   | "marketing.read"
   | "marketing.write"
+  | "scale.read"
+  | "scale.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"
