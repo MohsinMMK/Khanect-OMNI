@@ -50,8 +50,8 @@
 | v0.37 | 12/12 | ✅ DONE | Pediatrics & Child Health |
 | v0.38 | 12/12 | ✅ DONE | Mental Health & Psychiatry |
 | v0.39 | 12/12 | ✅ DONE | Rehabilitation & PT/OT |
-| v0.40 | 0/12 | 🔄 ACTIVE | Diagnostics & Imaging Deep |
-| v0.41 | 0/12 | ⏳ PLANNED | Pharmacy Automation Deep |
+| v0.40 | 12/12 | ✅ DONE | Diagnostics & Imaging Deep |
+| v0.41 | 0/12 | 🔄 ACTIVE | Pharmacy Automation Deep |
 | v0.42 | 0/12 | ⏳ PLANNED | Cafeteria & Dietary Deep |
 | v0.43 | 0/12 | ⏳ PLANNED | Housekeeping & Facilities |
 | v0.44 | 0/12 | ⏳ PLANNED | Waste Management & CSSD |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.39 COMPLETE** — Rehabilitation & PT/OT delivered.
-**STARTING v0.40** — Diagnostics & Imaging Deep.
+**v0.40 COMPLETE** — Diagnostics & Imaging Deep delivered.
+**STARTING v0.41** — Pharmacy Automation Deep.
