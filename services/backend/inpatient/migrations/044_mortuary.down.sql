@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS mortuary_reports;
+DROP TABLE IF EXISTS mortuary_audit;
+DROP TABLE IF EXISTS mortuary_staff;
+DROP TABLE IF EXISTS mortuary_inventory;
+DROP TABLE IF EXISTS mortuary_body_release;
+DROP TABLE IF EXISTS mortuary_coroner;
+DROP TABLE IF EXISTS mortuary_death_certificate;
+DROP TABLE IF EXISTS mortuary_organ_donation;
+DROP TABLE IF EXISTS mortuary_forensic;
+DROP TABLE IF EXISTS mortuary_post_mortem;
+DROP TABLE IF EXISTS mortuary_identification;
+DROP TABLE IF EXISTS mortuary_registration;

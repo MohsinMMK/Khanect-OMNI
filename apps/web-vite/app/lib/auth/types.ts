@@ -77,6 +77,8 @@ export type AuthorizationAction =
   | "cafeteria.write"
   | "waste_cssd.read"
   | "waste_cssd.write"
+  | "mortuary.read"
+  | "mortuary.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"
