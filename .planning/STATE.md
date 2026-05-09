@@ -39,8 +39,8 @@
 | v0.26 | 12/12 | ✅ DONE | Medical Records Deep (EMR) |
 | v0.27 | 12/12 | ✅ DONE | Patient Feedback & Satisfaction |
 | v0.28 | 12/12 | ✅ DONE | Marketing & Patient Acquisition |
-| v0.29 | 0/12 | 🔄 ACTIVE | Compliance & Accreditation |
-| v0.30 | 0/12 | ⏳ PLANNED | Scale & Enterprise Features |
+| v0.29 | 12/12 | ✅ DONE | Compliance & Accreditation |
+| v0.30 | 0/12 | 🔄 ACTIVE | Scale & Enterprise Features |
 | v0.31 | 0/12 | ⏳ PLANNED | Dental & Specialty Clinics |
 | v0.32 | 0/12 | ⏳ PLANNED | Ophthalmology & Vision Care |
 | v0.33 | 0/12 | ⏳ PLANNED | Cardiology & Cath Lab |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.28 COMPLETE** — Marketing & Patient Acquisition delivered.
-**STARTING v0.29** — Compliance & Accreditation.
+**v0.29 COMPLETE** — Compliance & Accreditation delivered.
+**STARTING v0.30** — Scale & Enterprise Features.
