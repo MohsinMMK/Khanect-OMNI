@@ -25,8 +25,8 @@
 
 | Milestone | Phases | Status | Theme |
 |-----------|--------|--------|-------|
-| v0.16 | 0/12 | ⏳ PLANNED | Patient Engagement & Portal |
-| v0.17 | 0/12 | ⏳ PLANNED | Staff Management & HR |
+| v0.16 | 12/12 | ✅ DONE | Patient Engagement & Portal |
+| v0.17 | 0/12 | 🔄 ACTIVE | Staff Management & HR |
 | v0.18 | 0/12 | ⏳ PLANNED | Advanced Analytics & BI |
 | v0.19 | 0/12 | ⏳ PLANNED | Supply Chain & Inventory Deep |
 | v0.20 | 0/12 | ⏳ PLANNED | Quality Assurance & NABH |
@@ -61,8 +61,8 @@
 | v0.49 | 0/12 | ⏳ PLANNED | Patient Financing & EMI |
 | v0.50 | 0/12 | ⏳ PLANNED | Platform Maturity & v1.0 |
 
-**Total Planned:** 420 phases across 35 milestones  
-**Total Overall:** 504 phases (84 done + 420 planned)
+**Total Planned:** 408 phases across 34 milestones  
+**Total Overall:** 504 phases (96 done + 408 planned)
 
 ---
 
@@ -212,4 +212,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-*Waiting for operator "start" signal to begin v0.16.*
+**v0.16 COMPLETE** — Patient Engagement & Portal delivered.
+**STARTING v0.17** — Staff Management & HR.
