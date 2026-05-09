@@ -28,8 +28,8 @@
 |-----------|--------|--------|-------|
 | v0.16 | 12/12 | ✅ DONE | Patient Engagement & Portal |
 | v0.17 | 12/12 | ✅ DONE | Staff Management & HR |
-| v0.18 | 0/12 | 🔄 ACTIVE | Advanced Analytics & BI |
-| v0.19 | 0/12 | ⏳ PLANNED | Supply Chain & Inventory Deep |
+| v0.18 | 12/12 | ✅ DONE | Advanced Analytics & BI |
+| v0.19 | 0/12 | 🔄 ACTIVE | Supply Chain & Inventory Deep |
 | v0.20 | 0/12 | ⏳ PLANNED | Quality Assurance & NABH |
 | v0.21 | 0/12 | ⏳ PLANNED | Telemedicine & Remote Care |
 | v0.22 | 0/12 | ⏳ PLANNED | Home Care & Post-discharge |
@@ -213,5 +213,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.17 COMPLETE** — Staff Management & HR delivered.
-**STARTING v0.18** — Advanced Analytics & BI.
+**v0.18 COMPLETE** — Advanced Analytics & BI delivered.
+**STARTING v0.19** — Supply Chain & Inventory Deep.
