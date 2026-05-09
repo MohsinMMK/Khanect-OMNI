@@ -3,6 +3,7 @@
 > **Status:** v0.8–v0.15 COMPLETE. v0.16–v0.50 PLANNED.
 > **Date:** 2026-05-09
 > **Skippable:** v0.9 (ABHA/ABDM), v0.13 (AI)
+> **Orchestration:** Read `.planning/ORCHESTRATION.md` at start of every milestone
 
 ---
 
