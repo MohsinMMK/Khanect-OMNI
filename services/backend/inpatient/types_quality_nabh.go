@@ -7,212 +7,177 @@ import (
 	"github.com/google/uuid"
 )
 
-// 01 Quality Indicators
 type QualityIndicator struct {
-	ID             uuid.UUID  `json:"id"`
-	TenantID       uuid.UUID  `json:"tenant_id"`
-	IndicatorName  string     `json:"indicator_name"`
-	IndicatorType  string     `json:"indicator_type"`
-	Department     *string    `json:"department,omitempty"`
-	TargetValue    *float64   `json:"target_value,omitempty"`
-	ActualValue    *float64   `json:"actual_value,omitempty"`
-	Unit           *string    `json:"unit,omitempty"`
-	Period         string     `json:"period"`
-	Status         string     `json:"status"`
-	CreatedBy      *uuid.UUID `json:"created_by,omitempty"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
+	ID           uuid.UUID `json:"id"`
+	TenantID     uuid.UUID `json:"tenant_id"`
+	IndicatorName string    `json:"indicator_name"`
+	Category      string    `json:"category"`
+	TargetValue   float64   `json:"target_value"`
+	ActualValue   *float64  `json:"actual_value,omitempty"`
+	Unit          *string   `json:"unit,omitempty"`
+	Period        string    `json:"period"`
+	Department    *string   `json:"department,omitempty"`
+	Status        string    `json:"status"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
-// 02 Incident Reports
 type IncidentReport struct {
-	ID               uuid.UUID  `json:"id"`
-	TenantID         uuid.UUID  `json:"tenant_id"`
-	IncidentType     string     `json:"incident_type"`
-	Severity         string     `json:"severity"`
-	Department       *string    `json:"department,omitempty"`
-	Description      *string    `json:"description,omitempty"`
-	ReportedBy       *uuid.UUID `json:"reported_by,omitempty"`
-	AssignedTo       *uuid.UUID `json:"assigned_to,omitempty"`
-	Status           string     `json:"status"`
-	ResolutionNotes  *string    `json:"resolution_notes,omitempty"`
-	OccurredAt       *time.Time `json:"occurred_at,omitempty"`
-	ResolvedAt       *time.Time `json:"resolved_at,omitempty"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
+	ID              uuid.UUID  `json:"id"`
+	TenantID        uuid.UUID  `json:"tenant_id"`
+	IncidentType    string     `json:"incident_type"`
+	Severity        string     `json:"severity"`
+	Description     string     `json:"description"`
+	Department      *string    `json:"department,omitempty"`
+	ReportedBy      *uuid.UUID `json:"reported_by,omitempty"`
+	IncidentDate    time.Time  `json:"incident_date"`
+	Status          string     `json:"status"`
+	ResolutionNotes *string    `json:"resolution_notes,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
-// 03 RCA & CAPA
 type RCACAPA struct {
-	ID                  uuid.UUID       `json:"id"`
-	TenantID            uuid.UUID       `json:"tenant_id"`
-	IncidentID          *uuid.UUID      `json:"incident_id,omitempty"`
-	RCAMethod           *string         `json:"rca_method,omitempty"`
-	RootCause           *string         `json:"root_cause,omitempty"`
-	CorrectiveActions   json.RawMessage `json:"corrective_actions,omitempty"`
-	PreventiveActions   json.RawMessage `json:"preventive_actions,omitempty"`
-	AssignedTo          *uuid.UUID      `json:"assigned_to,omitempty"`
-	DueDate             *time.Time      `json:"due_date,omitempty"`
-	CompletionDate      *time.Time      `json:"completion_date,omitempty"`
-	Status              string          `json:"status"`
-	CreatedBy           *uuid.UUID      `json:"created_by,omitempty"`
-	CreatedAt           time.Time       `json:"created_at"`
-	UpdatedAt           time.Time       `json:"updated_at"`
+	ID                 uuid.UUID `json:"id"`
+	TenantID           uuid.UUID `json:"tenant_id"`
+	IncidentID         uuid.UUID `json:"incident_id"`
+	RCAType            string    `json:"rca_type"`
+	RootCauses         []string  `json:"root_causes,omitempty"`
+	CorrectiveActions  []string  `json:"corrective_actions,omitempty"`
+	PreventiveActions  []string  `json:"preventive_actions,omitempty"`
+	AssignedTo         *uuid.UUID `json:"assigned_to,omitempty"`
+	DueDate            *time.Time `json:"due_date,omitempty"`
+	Status             string    `json:"status"`
+	CreatedAt          time.Time `json:"created_at"`
+	UpdatedAt          time.Time `json:"updated_at"`
 }
 
-// 04 Infection Control
 type InfectionControl struct {
-	ID               uuid.UUID       `json:"id"`
-	TenantID         uuid.UUID       `json:"tenant_id"`
-	InfectionType    string          `json:"infection_type"`
-	Department       *string         `json:"department,omitempty"`
-	PatientID        *uuid.UUID      `json:"patient_id,omitempty"`
-	DiagnosisDate    *time.Time      `json:"diagnosis_date,omitempty"`
-	Source           *string         `json:"source,omitempty"`
-	ControlMeasures  json.RawMessage `json:"control_measures,omitempty"`
-	Outcome          *string         `json:"outcome,omitempty"`
-	ReportedBy       *uuid.UUID      `json:"reported_by,omitempty"`
-	CreatedAt        time.Time       `json:"created_at"`
-	UpdatedAt        time.Time       `json:"updated_at"`
+	ID              uuid.UUID `json:"id"`
+	TenantID        uuid.UUID `json:"tenant_id"`
+	InfectionType   string    `json:"infection_type"`
+	Department      string    `json:"department"`
+	PatientID       *uuid.UUID `json:"patient_id,omitempty"`
+	DetectionDate   time.Time `json:"detection_date"`
+	Status          string    `json:"status"`
+	ControlMeasures *string   `json:"control_measures,omitempty"`
+	Outcome         *string   `json:"outcome,omitempty"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 }
 
-// 05 Medication Safety
 type MedicationSafety struct {
-	ID               uuid.UUID  `json:"id"`
-	TenantID         uuid.UUID  `json:"tenant_id"`
-	EventType        string     `json:"event_type"`
-	MedicationName   string     `json:"medication_name"`
-	PatientID        *uuid.UUID `json:"patient_id,omitempty"`
-	PrescribedBy     *uuid.UUID `json:"prescribed_by,omitempty"`
-	AdministeredBy   *uuid.UUID `json:"administered_by,omitempty"`
-	Severity         string     `json:"severity"`
-	Description      *string    `json:"description,omitempty"`
-	ActionTaken      *string    `json:"action_taken,omitempty"`
-	Status           string     `json:"status"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
+	ID              uuid.UUID  `json:"id"`
+	TenantID        uuid.UUID  `json:"tenant_id"`
+	ErrorType       string     `json:"error_type"`
+	Severity        string     `json:"severity"`
+	Description     string     `json:"description"`
+	PatientID       *uuid.UUID `json:"patient_id,omitempty"`
+	MedicationName  *string    `json:"medication_name,omitempty"`
+	ReportedBy      *uuid.UUID `json:"reported_by,omitempty"`
+	IncidentDate    time.Time  `json:"incident_date"`
+	Status          string     `json:"status"`
+	CorrectiveAction *string   `json:"corrective_action,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
-// 06 Patient Safety Goals
 type PatientSafetyGoal struct {
+	ID          uuid.UUID `json:"id"`
+	TenantID    uuid.UUID `json:"tenant_id"`
+	GoalName    string    `json:"goal_name"`
+	GoalCode    string    `json:"goal_code"`
+	Description string    `json:"description"`
+	TargetValue float64   `json:"target_value"`
+	ActualValue *float64  `json:"actual_value,omitempty"`
+	Period      string    `json:"period"`
+	Status      string    `json:"status"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+type ClinicalAudit struct {
+	ID           uuid.UUID       `json:"id"`
+	TenantID     uuid.UUID       `json:"tenant_id"`
+	AuditName    string          `json:"audit_name"`
+	Department   string          `json:"department"`
+	AuditorID    *uuid.UUID      `json:"auditor_id,omitempty"`
+	AuditDate    time.Time       `json:"audit_date"`
+	Findings     json.RawMessage `json:"findings,omitempty"`
+	Score        *float64        `json:"score,omitempty"`
+	Status       string          `json:"status"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
+}
+
+type NABHChecklist struct {
+	ID             uuid.UUID `json:"id"`
+	TenantID       uuid.UUID `json:"tenant_id"`
+	Chapter        string    `json:"chapter"`
+	StandardCode   string    `json:"standard_code"`
+	Objective      string    `json:"objective"`
+	Requirement    string    `json:"requirement"`
+	Compliance     string    `json:"compliance"`
+	EvidenceURL    *string   `json:"evidence_url,omitempty"`
+	ReviewerID     *uuid.UUID `json:"reviewer_id,omitempty"`
+	ReviewDate     *time.Time `json:"review_date,omitempty"`
+	Status         string    `json:"status"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+type AccreditationDoc struct {
+	ID           uuid.UUID  `json:"id"`
+	TenantID     uuid.UUID  `json:"tenant_id"`
+	DocName      string     `json:"doc_name"`
+	DocType      string     `json:"doc_type"`
+	Accreditation string    `json:"accreditation"`
+	FileURL      *string    `json:"file_url,omitempty"`
+	UploadedBy   *uuid.UUID `json:"uploaded_by,omitempty"`
+	Status       string     `json:"status"`
+	ExpiryDate   *time.Time `json:"expiry_date,omitempty"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
+}
+
+type QualityDashboard struct {
 	ID              uuid.UUID       `json:"id"`
 	TenantID        uuid.UUID       `json:"tenant_id"`
-	GoalName        string          `json:"goal_name"`
-	GoalDescription *string         `json:"goal_description,omitempty"`
-	Category        string          `json:"category"`
-	TargetMetrics   json.RawMessage `json:"target_metrics,omitempty"`
-	ComplianceRate  *float64        `json:"compliance_rate,omitempty"`
-	Period          string          `json:"period"`
+	DashboardName   string          `json:"dashboard_name"`
+	DashboardConfig json.RawMessage `json:"dashboard_config,omitempty"`
+	WidgetTypes     []string        `json:"widget_types,omitempty"`
 	Status          string          `json:"status"`
-	CreatedBy       *uuid.UUID      `json:"created_by,omitempty"`
 	CreatedAt       time.Time       `json:"created_at"`
 	UpdatedAt       time.Time       `json:"updated_at"`
 }
 
-// 07 Clinical Audits
-type ClinicalAudit struct {
-	ID                uuid.UUID       `json:"id"`
-	TenantID          uuid.UUID       `json:"tenant_id"`
-	AuditName         string          `json:"audit_name"`
-	AuditType         string          `json:"audit_type"`
-	Department        *string         `json:"department,omitempty"`
-	AuditorName       *string         `json:"auditor_name,omitempty"`
-	Criteria          json.RawMessage `json:"criteria,omitempty"`
-	Findings          json.RawMessage `json:"findings,omitempty"`
-	Score             *float64        `json:"score,omitempty"`
-	Recommendations   *string         `json:"recommendations,omitempty"`
-	Status            string          `json:"status"`
-	AuditDate         *time.Time      `json:"audit_date,omitempty"`
-	CreatedBy         *uuid.UUID      `json:"created_by,omitempty"`
-	CreatedAt         time.Time       `json:"created_at"`
-	UpdatedAt         time.Time       `json:"updated_at"`
-}
-
-// 08 NABH Checklists
-type NABHChecklist struct {
-	ID                uuid.UUID  `json:"id"`
-	TenantID          uuid.UUID  `json:"tenant_id"`
-	Chapter           string     `json:"chapter"`
-	Standard          string     `json:"standard"`
-	ObjectiveElement  string     `json:"objective_element"`
-	Requirement       *string    `json:"requirement,omitempty"`
-	EvidenceRequired  json.RawMessage `json:"evidence_required,omitempty"`
-	ComplianceStatus  string     `json:"compliance_status"`
-	Notes             *string    `json:"notes,omitempty"`
-	ReviewedBy        *uuid.UUID `json:"reviewed_by,omitempty"`
-	ReviewDate        *time.Time `json:"review_date,omitempty"`
-	CreatedAt         time.Time  `json:"created_at"`
-	UpdatedAt         time.Time  `json:"updated_at"`
-}
-
-// 09 Accreditation Documents
-type AccreditationDoc struct {
-	ID                  uuid.UUID  `json:"id"`
-	TenantID            uuid.UUID  `json:"tenant_id"`
-	DocName             string     `json:"doc_name"`
-	DocType             string     `json:"doc_type"`
-	AccreditationBody   string     `json:"accreditation_body"`
-	Version             *string    `json:"version,omitempty"`
-	FileURL             *string    `json:"file_url,omitempty"`
-	Status              string     `json:"status"`
-	ApprovedBy          *uuid.UUID `json:"approved_by,omitempty"`
-	EffectiveDate       *time.Time `json:"effective_date,omitempty"`
-	ExpiryDate          *time.Time `json:"expiry_date,omitempty"`
-	CreatedBy           *uuid.UUID `json:"created_by,omitempty"`
-	CreatedAt           time.Time  `json:"created_at"`
-	UpdatedAt           time.Time  `json:"updated_at"`
-}
-
-// 10 Quality Dashboards
-type QualityDashboard struct {
-	ID               uuid.UUID       `json:"id"`
-	TenantID         uuid.UUID       `json:"tenant_id"`
-	DashboardName    string          `json:"dashboard_name"`
-	DashboardConfig  json.RawMessage `json:"dashboard_config,omitempty"`
-	Widgets          json.RawMessage `json:"widgets,omitempty"`
-	RefreshInterval  *int            `json:"refresh_interval,omitempty"`
-	Status           string          `json:"status"`
-	CreatedBy        *uuid.UUID      `json:"created_by,omitempty"`
-	CreatedAt        time.Time       `json:"created_at"`
-	UpdatedAt        time.Time       `json:"updated_at"`
-}
-
-// 11 Peer Reviews
 type PeerReview struct {
-	ID               uuid.UUID  `json:"id"`
-	TenantID         uuid.UUID  `json:"tenant_id"`
-	ReviewType       string     `json:"review_type"`
-	PatientID        *uuid.UUID `json:"patient_id,omitempty"`
-	ReviewerID       *uuid.UUID `json:"reviewer_id,omitempty"`
-	RevieweeID       *uuid.UUID `json:"reviewee_id,omitempty"`
-	Department       *string    `json:"department,omitempty"`
-	Findings         *string    `json:"findings,omitempty"`
-	Recommendations  *string    `json:"recommendations,omitempty"`
-	Outcome          *string    `json:"outcome,omitempty"`
-	ReviewDate       *time.Time `json:"review_date,omitempty"`
-	Status           string     `json:"status"`
-	CreatedBy        *uuid.UUID `json:"created_by,omitempty"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
+	ID            uuid.UUID  `json:"id"`
+	TenantID      uuid.UUID  `json:"tenant_id"`
+	ReviewType    string     `json:"review_type"`
+	ReviewerID    uuid.UUID  `json:"reviewer_id"`
+	RevieweeID    uuid.UUID  `json:"reviewee_id"`
+	Department    string     `json:"department"`
+	ReviewDate    time.Time  `json:"review_date"`
+	Feedback      *string    `json:"feedback,omitempty"`
+	Score         *float64   `json:"score,omitempty"`
+	Status        string     `json:"status"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
 }
 
-// 12 Benchmarking
 type Benchmarking struct {
-	ID               uuid.UUID       `json:"id"`
-	TenantID         uuid.UUID       `json:"tenant_id"`
-	MetricName       string          `json:"metric_name"`
-	MetricCategory   string          `json:"metric_category"`
-	OurValue         *float64        `json:"our_value,omitempty"`
-	BenchmarkValue   *float64        `json:"benchmark_value,omitempty"`
-	BenchmarkSource  *string         `json:"benchmark_source,omitempty"`
-	Period           string          `json:"period"`
-	Department       *string         `json:"department,omitempty"`
-	GapAnalysis      *string         `json:"gap_analysis,omitempty"`
-	ActionPlan       json.RawMessage `json:"action_plan,omitempty"`
-	Status           string          `json:"status"`
-	CreatedBy        *uuid.UUID      `json:"created_by,omitempty"`
-	CreatedAt        time.Time       `json:"created_at"`
-	UpdatedAt        time.Time       `json:"updated_at"`
+	ID              uuid.UUID `json:"id"`
+	TenantID        uuid.UUID `json:"tenant_id"`
+	MetricName      string    `json:"metric_name"`
+	Department      string    `json:"department"`
+	OurValue        float64   `json:"our_value"`
+	BenchmarkValue  float64   `json:"benchmark_value"`
+	BenchmarkSource *string   `json:"benchmark_source,omitempty"`
+	Period          string    `json:"period"`
+	GapPercent      *float64  `json:"gap_percent,omitempty"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 }
 
 // Response wrappers

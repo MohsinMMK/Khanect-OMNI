@@ -5,14 +5,12 @@ CREATE TABLE IF NOT EXISTS quality_indicators (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     indicator_name TEXT NOT NULL,
-    indicator_type TEXT NOT NULL CHECK (indicator_type IN ('structure', 'process', 'outcome')),
-    department TEXT,
+    indicator_type TEXT,
     target_value NUMERIC(10,2),
     actual_value NUMERIC(10,2),
-    unit TEXT,
-    period TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive', 'under_review')),
-    created_by UUID,
+    period TEXT,
+    department TEXT,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -22,15 +20,13 @@ CREATE TABLE IF NOT EXISTS incident_reports (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     incident_type TEXT NOT NULL,
-    severity TEXT NOT NULL CHECK (severity IN ('low', 'moderate', 'high', 'critical')),
-    department TEXT,
+    severity TEXT CHECK (severity IN ('low', 'medium', 'high', 'critical')),
     description TEXT,
     reported_by UUID,
     assigned_to UUID,
     status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'investigating', 'resolved', 'closed')),
     resolution_notes TEXT,
     occurred_at TIMESTAMPTZ,
-    resolved_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -40,15 +36,13 @@ CREATE TABLE IF NOT EXISTS rca_capa (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     incident_id UUID,
-    rca_method TEXT CHECK (rca_method IN ('5_whys', 'fishbone', 'fault_tree', 'pareto')),
-    root_cause TEXT,
-    corrective_actions JSONB NOT NULL DEFAULT '[]',
-    preventive_actions JSONB NOT NULL DEFAULT '[]',
-    assigned_to UUID,
+    rca_summary TEXT,
+    root_causes TEXT[],
+    corrective_actions TEXT[],
+    preventive_actions TEXT[],
+    capa_owner UUID,
     due_date DATE,
-    completion_date DATE,
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'overdue')),
-    created_by UUID,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'verified')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -57,14 +51,13 @@ CREATE TABLE IF NOT EXISTS rca_capa (
 CREATE TABLE IF NOT EXISTS infection_control (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
-    infection_type TEXT NOT NULL,
-    department TEXT,
-    patient_id UUID,
-    diagnosis_date DATE,
-    source TEXT,
-    control_measures JSONB NOT NULL DEFAULT '[]',
-    outcome TEXT CHECK (outcome IN ('recovered', 'under_treatment', 'deceased', 'transferred')),
-    reported_by UUID,
+    ward_id UUID,
+    infection_type TEXT,
+    pathogen TEXT,
+    affected_patients INT NOT NULL DEFAULT 0,
+    control_measures TEXT,
+    isolation_required BOOLEAN NOT NULL DEFAULT false,
+    reported_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -73,15 +66,14 @@ CREATE TABLE IF NOT EXISTS infection_control (
 CREATE TABLE IF NOT EXISTS medication_safety (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
-    event_type TEXT NOT NULL CHECK (event_type IN ('near_miss', 'error', 'adverse_reaction', 'allergy_alert')),
-    medication_name TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    medication_name TEXT,
     patient_id UUID,
     prescribed_by UUID,
     administered_by UUID,
-    severity TEXT NOT NULL CHECK (severity IN ('low', 'moderate', 'high', 'critical')),
-    description TEXT,
+    error_category TEXT,
+    severity TEXT CHECK (severity IN ('near_miss', 'error', 'harm')),
     action_taken TEXT,
-    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'reviewed', 'resolved')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -92,12 +84,11 @@ CREATE TABLE IF NOT EXISTS patient_safety_goals (
     tenant_id UUID NOT NULL,
     goal_name TEXT NOT NULL,
     goal_description TEXT,
-    category TEXT NOT NULL CHECK (category IN ('identification', 'communication', 'medication_safety', 'infection_prevention', 'surgical_safety')),
-    target_metrics JSONB NOT NULL DEFAULT '{}',
+    target_metric NUMERIC(10,2),
+    current_metric NUMERIC(10,2),
     compliance_rate NUMERIC(5,2),
-    period TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'achieved', 'inactive')),
-    created_by UUID,
+    period TEXT,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'achieved', 'overdue')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -107,16 +98,13 @@ CREATE TABLE IF NOT EXISTS clinical_audits (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     audit_name TEXT NOT NULL,
-    audit_type TEXT NOT NULL CHECK (audit_type IN ('internal', 'external', 'peer', 'regulatory')),
+    audit_type TEXT,
     department TEXT,
-    auditor_name TEXT,
-    criteria JSONB NOT NULL DEFAULT '[]',
-    findings JSONB NOT NULL DEFAULT '[]',
-    score NUMERIC(5,2),
+    auditor_id UUID,
+    findings JSONB,
     recommendations TEXT,
-    status TEXT NOT NULL DEFAULT 'planned' CHECK (status IN ('planned', 'in_progress', 'completed', 'follow_up')),
-    audit_date DATE,
-    created_by UUID,
+    score NUMERIC(5,2),
+    conducted_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -125,33 +113,29 @@ CREATE TABLE IF NOT EXISTS clinical_audits (
 CREATE TABLE IF NOT EXISTS nabh_checklists (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
-    chapter TEXT NOT NULL,
-    standard TEXT NOT NULL,
-    objective_element TEXT NOT NULL,
-    requirement TEXT,
-    evidence_required JSONB NOT NULL DEFAULT '[]',
-    compliance_status TEXT NOT NULL DEFAULT 'non_compliant' CHECK (compliance_status IN ('compliant', 'partially_compliant', 'non_compliant', 'not_applicable')),
-    notes TEXT,
+    checklist_name TEXT NOT NULL,
+    chapter TEXT,
+    standard TEXT,
+    objective_element TEXT,
+    compliance_status TEXT CHECK (compliance_status IN ('compliant', 'partial', 'non_compliant')),
+    evidence TEXT,
     reviewed_by UUID,
-    review_date DATE,
+    reviewed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 09 Accreditation Documents
+-- 09 Accreditation Docs
 CREATE TABLE IF NOT EXISTS accreditation_docs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     doc_name TEXT NOT NULL,
-    doc_type TEXT NOT NULL CHECK (doc_type IN ('policy', 'procedure', 'guideline', 'form', 'evidence')),
-    accreditation_body TEXT NOT NULL CHECK (accreditation_body IN ('nabh', 'jci', 'nabl', 'iso')),
+    doc_type TEXT,
+    accreditation_body TEXT CHECK (accreditation_body IN ('nabh', 'jci', 'iso', 'nabl')),
     version TEXT,
     file_url TEXT,
-    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'under_review', 'approved', 'archived')),
-    approved_by UUID,
-    effective_date DATE,
-    expiry_date DATE,
-    created_by UUID,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'approved', 'expired')),
+    valid_until DATE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -161,10 +145,10 @@ CREATE TABLE IF NOT EXISTS quality_dashboards (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     dashboard_name TEXT NOT NULL,
-    dashboard_config JSONB NOT NULL DEFAULT '{}',
-    widgets JSONB NOT NULL DEFAULT '[]',
+    dashboard_config JSONB,
+    widget_types TEXT[],
     refresh_interval INT,
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    is_public BOOLEAN NOT NULL DEFAULT false,
     created_by UUID,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -174,17 +158,13 @@ CREATE TABLE IF NOT EXISTS quality_dashboards (
 CREATE TABLE IF NOT EXISTS peer_reviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
-    review_type TEXT NOT NULL CHECK (review_type IN ('case_review', 'mortality_review', 'morbidity_review', 'audit')),
-    patient_id UUID,
-    reviewer_id UUID,
-    reviewee_id UUID,
-    department TEXT,
-    findings TEXT,
-    recommendations TEXT,
-    outcome TEXT CHECK (outcome IN ('satisfactory', 'needs_improvement', 'unsatisfactory')),
-    review_date DATE,
-    status TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'completed', 'cancelled')),
-    created_by UUID,
+    reviewee_id UUID NOT NULL,
+    reviewer_id UUID NOT NULL,
+    review_type TEXT,
+    clinical_case_id UUID,
+    feedback TEXT,
+    rating NUMERIC(3,2),
+    reviewed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -193,31 +173,32 @@ CREATE TABLE IF NOT EXISTS peer_reviews (
 CREATE TABLE IF NOT EXISTS benchmarking (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
-    metric_name TEXT NOT NULL,
-    metric_category TEXT NOT NULL CHECK (metric_category IN ('clinical', 'operational', 'financial', 'patient_satisfaction')),
-    our_value NUMERIC(14,2),
-    benchmark_value NUMERIC(14,2),
+    benchmark_name TEXT NOT NULL,
+    metric_name TEXT,
+    internal_value NUMERIC(14,2),
+    external_value NUMERIC(14,2),
     benchmark_source TEXT,
-    period TEXT NOT NULL,
+    period TEXT,
     department TEXT,
-    gap_analysis TEXT,
-    action_plan JSONB NOT NULL DEFAULT '[]',
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'inactive')),
-    created_by UUID,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_quality_indicators ON quality_indicators(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_quality_indicators_status ON quality_indicators(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_incident_reports ON incident_reports(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_incident_reports_status ON incident_reports(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_rca_capa ON rca_capa(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_rca_capa_status ON rca_capa(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_infection_control ON infection_control(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_medication_safety ON medication_safety(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_patient_safety_goals ON patient_safety_goals(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_patient_safety_goals_status ON patient_safety_goals(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_clinical_audits ON clinical_audits(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_nabh_checklists ON nabh_checklists(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_accreditation_docs ON accreditation_docs(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_accreditation_docs_status ON accreditation_docs(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_quality_dashboards ON quality_dashboards(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_peer_reviews ON peer_reviews(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_benchmarking ON benchmarking(tenant_id);
@@ -250,7 +231,7 @@ CREATE POLICY tenant_isolation_policy ON quality_dashboards USING (tenant_id = c
 CREATE POLICY tenant_isolation_policy ON peer_reviews USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON benchmarking USING (tenant_id = current_setting('app.current_tenant')::UUID);
 
--- Updated_at triggers (reuse existing function or create)
+-- Updated_at triggers
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN

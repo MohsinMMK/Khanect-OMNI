@@ -1,4 +1,4 @@
--- Drop triggers
+-- Drop triggers first
 DROP TRIGGER IF EXISTS update_quality_indicators_updated_at ON quality_indicators;
 DROP TRIGGER IF EXISTS update_incident_reports_updated_at ON incident_reports;
 DROP TRIGGER IF EXISTS update_rca_capa_updated_at ON rca_capa;
@@ -12,8 +12,8 @@ DROP TRIGGER IF EXISTS update_quality_dashboards_updated_at ON quality_dashboard
 DROP TRIGGER IF EXISTS update_peer_reviews_updated_at ON peer_reviews;
 DROP TRIGGER IF EXISTS update_benchmarking_updated_at ON benchmarking;
 
--- Drop function (only if no other triggers use it)
--- DROP FUNCTION IF EXISTS update_updated_at_column();
+-- Drop function
+DROP FUNCTION IF EXISTS update_updated_at_column();
 
 -- Drop RLS policies
 DROP POLICY IF EXISTS tenant_isolation_policy ON quality_indicators;
