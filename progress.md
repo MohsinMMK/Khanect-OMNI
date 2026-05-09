@@ -1,10 +1,16 @@
-# v0.16 Patient Engagement & Portal — Progress
+# v0.16 Super-Phase Progress
 
 ## Wave 1 — Parallel Workers
 
-### Worker 1: Backend Schema ✅
-- `services/backend/inpatient/migrations/012_patient_portal.up.sql` — 12 tables created
-- `services/backend/inpatient/migrations/012_patient_portal.down.sql` — DROP statements
-- Tables: portal_registrations, portal_bookings, portal_payments, portal_records, portal_prescription_renewals, portal_lab_notifications, portal_health_timeline, portal_dependents, portal_consents, portal_feedback, portal_health_articles, portal_analytics
-- All tenant-scoped with indexes
-- `go build ./inpatient/...` ✅
+### W4: Web Route Shells ✅ COMPLETE
+- Created 12 lazy route files:
+  - portal/registrations, portal/bookings, portal/payments, portal/records
+  - portal/prescriptions, portal/lab-notifications, portal/timeline
+  - portal/dependents, portal/consents, portal/feedback
+  - portal/articles, portal/analytics
+- Verification: tsc ✅, vp lint ✅
+
+## Next
+- Await other Wave 1 workers (W1 schema, W2 types, W3 API, W5 auth)
+- Wave 2: Integration + server functions
+- Wave 3: Full verification gate

@@ -1,6 +1,5 @@
 -- v0.16 Patient Engagement & Portal
 
--- 01 Patient Self-registration
 CREATE TABLE IF NOT EXISTS portal_registrations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -15,7 +14,6 @@ CREATE TABLE IF NOT EXISTS portal_registrations (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 02 Appointment Booking Portal
 CREATE TABLE IF NOT EXISTS portal_bookings (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -29,7 +27,6 @@ CREATE TABLE IF NOT EXISTS portal_bookings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 03 Online Payments
 CREATE TABLE IF NOT EXISTS portal_payments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -43,7 +40,6 @@ CREATE TABLE IF NOT EXISTS portal_payments (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 04 Medical Records Access
 CREATE TABLE IF NOT EXISTS portal_records (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -55,7 +51,6 @@ CREATE TABLE IF NOT EXISTS portal_records (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 05 Prescription Renewal
 CREATE TABLE IF NOT EXISTS portal_prescription_renewals (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -69,7 +64,6 @@ CREATE TABLE IF NOT EXISTS portal_prescription_renewals (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 06 Lab Result Notifications
 CREATE TABLE IF NOT EXISTS portal_lab_notifications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -81,7 +75,6 @@ CREATE TABLE IF NOT EXISTS portal_lab_notifications (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 07 Health Timeline
 CREATE TABLE IF NOT EXISTS portal_health_timeline (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -94,7 +87,6 @@ CREATE TABLE IF NOT EXISTS portal_health_timeline (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 08 Dependent Management
 CREATE TABLE IF NOT EXISTS portal_dependents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -108,7 +100,6 @@ CREATE TABLE IF NOT EXISTS portal_dependents (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 09 Consent Management
 CREATE TABLE IF NOT EXISTS portal_consents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -122,7 +113,6 @@ CREATE TABLE IF NOT EXISTS portal_consents (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 10 Feedback & Ratings
 CREATE TABLE IF NOT EXISTS portal_feedback (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -135,7 +125,6 @@ CREATE TABLE IF NOT EXISTS portal_feedback (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 11 Health Articles
 CREATE TABLE IF NOT EXISTS portal_health_articles (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -149,7 +138,6 @@ CREATE TABLE IF NOT EXISTS portal_health_articles (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 12 Portal Analytics
 CREATE TABLE IF NOT EXISTS portal_analytics (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
@@ -159,7 +147,6 @@ CREATE TABLE IF NOT EXISTS portal_analytics (
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Indexes
 CREATE INDEX IF NOT EXISTS idx_portal_registrations_tenant ON portal_registrations(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_portal_bookings_patient ON portal_bookings(tenant_id, patient_id);
 CREATE INDEX IF NOT EXISTS idx_portal_payments_patient ON portal_payments(tenant_id, patient_id);
