@@ -426,6 +426,38 @@ const AuthenticatedProviderGroupDrLazyRouteImport = createFileRoute(
 const AuthenticatedProviderGroupBrandingLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/group/branding',
 )()
+const AuthenticatedProviderEmrProblemListsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/problem-lists',
+)()
+const AuthenticatedProviderEmrPatientPortalsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/patient-portals',
+)()
+const AuthenticatedProviderEmrMedicationHistoryLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emr/medication-history')()
+const AuthenticatedProviderEmrImmunizationRecordsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emr/immunization-records')()
+const AuthenticatedProviderEmrEncounterSummariesLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emr/encounter-summaries')()
+const AuthenticatedProviderEmrDocumentVersionsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/document-versions',
+)()
+const AuthenticatedProviderEmrDigitalSignaturesLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/emr/digital-signatures')()
+const AuthenticatedProviderEmrDataExportsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/data-exports',
+)()
+const AuthenticatedProviderEmrClinicalNotesLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/clinical-notes',
+)()
+const AuthenticatedProviderEmrCareTransitionsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/care-transitions',
+)()
+const AuthenticatedProviderEmrAuditTrailsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/audit-trails',
+)()
+const AuthenticatedProviderEmrAllergyAlertsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/emr/allergy-alerts',
+)()
 const AuthenticatedProviderEmergencyTriageLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/emergency/triage',
 )()
@@ -2157,6 +2189,126 @@ const AuthenticatedProviderGroupBrandingLazyRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedProviderEmrProblemListsLazyRoute =
+  AuthenticatedProviderEmrProblemListsLazyRouteImport.update({
+    id: '/emr/problem-lists',
+    path: '/emr/problem-lists',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.problem-lists.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrPatientPortalsLazyRoute =
+  AuthenticatedProviderEmrPatientPortalsLazyRouteImport.update({
+    id: '/emr/patient-portals',
+    path: '/emr/patient-portals',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.patient-portals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrMedicationHistoryLazyRoute =
+  AuthenticatedProviderEmrMedicationHistoryLazyRouteImport.update({
+    id: '/emr/medication-history',
+    path: '/emr/medication-history',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.medication-history.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrImmunizationRecordsLazyRoute =
+  AuthenticatedProviderEmrImmunizationRecordsLazyRouteImport.update({
+    id: '/emr/immunization-records',
+    path: '/emr/immunization-records',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.immunization-records.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrEncounterSummariesLazyRoute =
+  AuthenticatedProviderEmrEncounterSummariesLazyRouteImport.update({
+    id: '/emr/encounter-summaries',
+    path: '/emr/encounter-summaries',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.encounter-summaries.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrDocumentVersionsLazyRoute =
+  AuthenticatedProviderEmrDocumentVersionsLazyRouteImport.update({
+    id: '/emr/document-versions',
+    path: '/emr/document-versions',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.document-versions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrDigitalSignaturesLazyRoute =
+  AuthenticatedProviderEmrDigitalSignaturesLazyRouteImport.update({
+    id: '/emr/digital-signatures',
+    path: '/emr/digital-signatures',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.digital-signatures.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrDataExportsLazyRoute =
+  AuthenticatedProviderEmrDataExportsLazyRouteImport.update({
+    id: '/emr/data-exports',
+    path: '/emr/data-exports',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.data-exports.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrClinicalNotesLazyRoute =
+  AuthenticatedProviderEmrClinicalNotesLazyRouteImport.update({
+    id: '/emr/clinical-notes',
+    path: '/emr/clinical-notes',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.clinical-notes.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrCareTransitionsLazyRoute =
+  AuthenticatedProviderEmrCareTransitionsLazyRouteImport.update({
+    id: '/emr/care-transitions',
+    path: '/emr/care-transitions',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.care-transitions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrAuditTrailsLazyRoute =
+  AuthenticatedProviderEmrAuditTrailsLazyRouteImport.update({
+    id: '/emr/audit-trails',
+    path: '/emr/audit-trails',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.audit-trails.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderEmrAllergyAlertsLazyRoute =
+  AuthenticatedProviderEmrAllergyAlertsLazyRouteImport.update({
+    id: '/emr/allergy-alerts',
+    path: '/emr/allergy-alerts',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.emr.allergy-alerts.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderEmergencyTriageLazyRoute =
   AuthenticatedProviderEmergencyTriageLazyRouteImport.update({
     id: '/emergency/triage',
@@ -3062,6 +3214,18 @@ export interface FileRoutesByFullPath {
   '/emergency/statistics': typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
   '/emergency/trauma-workflows': typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
   '/emergency/triage': typeof AuthenticatedProviderEmergencyTriageLazyRoute
+  '/emr/allergy-alerts': typeof AuthenticatedProviderEmrAllergyAlertsLazyRoute
+  '/emr/audit-trails': typeof AuthenticatedProviderEmrAuditTrailsLazyRoute
+  '/emr/care-transitions': typeof AuthenticatedProviderEmrCareTransitionsLazyRoute
+  '/emr/clinical-notes': typeof AuthenticatedProviderEmrClinicalNotesLazyRoute
+  '/emr/data-exports': typeof AuthenticatedProviderEmrDataExportsLazyRoute
+  '/emr/digital-signatures': typeof AuthenticatedProviderEmrDigitalSignaturesLazyRoute
+  '/emr/document-versions': typeof AuthenticatedProviderEmrDocumentVersionsLazyRoute
+  '/emr/encounter-summaries': typeof AuthenticatedProviderEmrEncounterSummariesLazyRoute
+  '/emr/immunization-records': typeof AuthenticatedProviderEmrImmunizationRecordsLazyRoute
+  '/emr/medication-history': typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
+  '/emr/patient-portals': typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
+  '/emr/problem-lists': typeof AuthenticatedProviderEmrProblemListsLazyRoute
   '/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3304,6 +3468,18 @@ export interface FileRoutesByTo {
   '/emergency/statistics': typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
   '/emergency/trauma-workflows': typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
   '/emergency/triage': typeof AuthenticatedProviderEmergencyTriageLazyRoute
+  '/emr/allergy-alerts': typeof AuthenticatedProviderEmrAllergyAlertsLazyRoute
+  '/emr/audit-trails': typeof AuthenticatedProviderEmrAuditTrailsLazyRoute
+  '/emr/care-transitions': typeof AuthenticatedProviderEmrCareTransitionsLazyRoute
+  '/emr/clinical-notes': typeof AuthenticatedProviderEmrClinicalNotesLazyRoute
+  '/emr/data-exports': typeof AuthenticatedProviderEmrDataExportsLazyRoute
+  '/emr/digital-signatures': typeof AuthenticatedProviderEmrDigitalSignaturesLazyRoute
+  '/emr/document-versions': typeof AuthenticatedProviderEmrDocumentVersionsLazyRoute
+  '/emr/encounter-summaries': typeof AuthenticatedProviderEmrEncounterSummariesLazyRoute
+  '/emr/immunization-records': typeof AuthenticatedProviderEmrImmunizationRecordsLazyRoute
+  '/emr/medication-history': typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
+  '/emr/patient-portals': typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
+  '/emr/problem-lists': typeof AuthenticatedProviderEmrProblemListsLazyRoute
   '/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3556,6 +3732,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/emergency/statistics': typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
   '/_authenticated/_provider/emergency/trauma-workflows': typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
   '/_authenticated/_provider/emergency/triage': typeof AuthenticatedProviderEmergencyTriageLazyRoute
+  '/_authenticated/_provider/emr/allergy-alerts': typeof AuthenticatedProviderEmrAllergyAlertsLazyRoute
+  '/_authenticated/_provider/emr/audit-trails': typeof AuthenticatedProviderEmrAuditTrailsLazyRoute
+  '/_authenticated/_provider/emr/care-transitions': typeof AuthenticatedProviderEmrCareTransitionsLazyRoute
+  '/_authenticated/_provider/emr/clinical-notes': typeof AuthenticatedProviderEmrClinicalNotesLazyRoute
+  '/_authenticated/_provider/emr/data-exports': typeof AuthenticatedProviderEmrDataExportsLazyRoute
+  '/_authenticated/_provider/emr/digital-signatures': typeof AuthenticatedProviderEmrDigitalSignaturesLazyRoute
+  '/_authenticated/_provider/emr/document-versions': typeof AuthenticatedProviderEmrDocumentVersionsLazyRoute
+  '/_authenticated/_provider/emr/encounter-summaries': typeof AuthenticatedProviderEmrEncounterSummariesLazyRoute
+  '/_authenticated/_provider/emr/immunization-records': typeof AuthenticatedProviderEmrImmunizationRecordsLazyRoute
+  '/_authenticated/_provider/emr/medication-history': typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
+  '/_authenticated/_provider/emr/patient-portals': typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
+  '/_authenticated/_provider/emr/problem-lists': typeof AuthenticatedProviderEmrProblemListsLazyRoute
   '/_authenticated/_provider/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/_authenticated/_provider/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/_authenticated/_provider/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3801,6 +3989,18 @@ export interface FileRouteTypes {
     | '/emergency/statistics'
     | '/emergency/trauma-workflows'
     | '/emergency/triage'
+    | '/emr/allergy-alerts'
+    | '/emr/audit-trails'
+    | '/emr/care-transitions'
+    | '/emr/clinical-notes'
+    | '/emr/data-exports'
+    | '/emr/digital-signatures'
+    | '/emr/document-versions'
+    | '/emr/encounter-summaries'
+    | '/emr/immunization-records'
+    | '/emr/medication-history'
+    | '/emr/patient-portals'
+    | '/emr/problem-lists'
     | '/group/branding'
     | '/group/dr'
     | '/group/hospitals'
@@ -4043,6 +4243,18 @@ export interface FileRouteTypes {
     | '/emergency/statistics'
     | '/emergency/trauma-workflows'
     | '/emergency/triage'
+    | '/emr/allergy-alerts'
+    | '/emr/audit-trails'
+    | '/emr/care-transitions'
+    | '/emr/clinical-notes'
+    | '/emr/data-exports'
+    | '/emr/digital-signatures'
+    | '/emr/document-versions'
+    | '/emr/encounter-summaries'
+    | '/emr/immunization-records'
+    | '/emr/medication-history'
+    | '/emr/patient-portals'
+    | '/emr/problem-lists'
     | '/group/branding'
     | '/group/dr'
     | '/group/hospitals'
@@ -4294,6 +4506,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/emergency/statistics'
     | '/_authenticated/_provider/emergency/trauma-workflows'
     | '/_authenticated/_provider/emergency/triage'
+    | '/_authenticated/_provider/emr/allergy-alerts'
+    | '/_authenticated/_provider/emr/audit-trails'
+    | '/_authenticated/_provider/emr/care-transitions'
+    | '/_authenticated/_provider/emr/clinical-notes'
+    | '/_authenticated/_provider/emr/data-exports'
+    | '/_authenticated/_provider/emr/digital-signatures'
+    | '/_authenticated/_provider/emr/document-versions'
+    | '/_authenticated/_provider/emr/encounter-summaries'
+    | '/_authenticated/_provider/emr/immunization-records'
+    | '/_authenticated/_provider/emr/medication-history'
+    | '/_authenticated/_provider/emr/patient-portals'
+    | '/_authenticated/_provider/emr/problem-lists'
     | '/_authenticated/_provider/group/branding'
     | '/_authenticated/_provider/group/dr'
     | '/_authenticated/_provider/group/hospitals'
@@ -5623,6 +5847,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderGroupBrandingLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
+    '/_authenticated/_provider/emr/problem-lists': {
+      id: '/_authenticated/_provider/emr/problem-lists'
+      path: '/emr/problem-lists'
+      fullPath: '/emr/problem-lists'
+      preLoaderRoute: typeof AuthenticatedProviderEmrProblemListsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/patient-portals': {
+      id: '/_authenticated/_provider/emr/patient-portals'
+      path: '/emr/patient-portals'
+      fullPath: '/emr/patient-portals'
+      preLoaderRoute: typeof AuthenticatedProviderEmrPatientPortalsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/medication-history': {
+      id: '/_authenticated/_provider/emr/medication-history'
+      path: '/emr/medication-history'
+      fullPath: '/emr/medication-history'
+      preLoaderRoute: typeof AuthenticatedProviderEmrMedicationHistoryLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/immunization-records': {
+      id: '/_authenticated/_provider/emr/immunization-records'
+      path: '/emr/immunization-records'
+      fullPath: '/emr/immunization-records'
+      preLoaderRoute: typeof AuthenticatedProviderEmrImmunizationRecordsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/encounter-summaries': {
+      id: '/_authenticated/_provider/emr/encounter-summaries'
+      path: '/emr/encounter-summaries'
+      fullPath: '/emr/encounter-summaries'
+      preLoaderRoute: typeof AuthenticatedProviderEmrEncounterSummariesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/document-versions': {
+      id: '/_authenticated/_provider/emr/document-versions'
+      path: '/emr/document-versions'
+      fullPath: '/emr/document-versions'
+      preLoaderRoute: typeof AuthenticatedProviderEmrDocumentVersionsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/digital-signatures': {
+      id: '/_authenticated/_provider/emr/digital-signatures'
+      path: '/emr/digital-signatures'
+      fullPath: '/emr/digital-signatures'
+      preLoaderRoute: typeof AuthenticatedProviderEmrDigitalSignaturesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/data-exports': {
+      id: '/_authenticated/_provider/emr/data-exports'
+      path: '/emr/data-exports'
+      fullPath: '/emr/data-exports'
+      preLoaderRoute: typeof AuthenticatedProviderEmrDataExportsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/clinical-notes': {
+      id: '/_authenticated/_provider/emr/clinical-notes'
+      path: '/emr/clinical-notes'
+      fullPath: '/emr/clinical-notes'
+      preLoaderRoute: typeof AuthenticatedProviderEmrClinicalNotesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/care-transitions': {
+      id: '/_authenticated/_provider/emr/care-transitions'
+      path: '/emr/care-transitions'
+      fullPath: '/emr/care-transitions'
+      preLoaderRoute: typeof AuthenticatedProviderEmrCareTransitionsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/audit-trails': {
+      id: '/_authenticated/_provider/emr/audit-trails'
+      path: '/emr/audit-trails'
+      fullPath: '/emr/audit-trails'
+      preLoaderRoute: typeof AuthenticatedProviderEmrAuditTrailsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/emr/allergy-alerts': {
+      id: '/_authenticated/_provider/emr/allergy-alerts'
+      path: '/emr/allergy-alerts'
+      fullPath: '/emr/allergy-alerts'
+      preLoaderRoute: typeof AuthenticatedProviderEmrAllergyAlertsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
     '/_authenticated/_provider/emergency/triage': {
       id: '/_authenticated/_provider/emergency/triage'
       path: '/emergency/triage'
@@ -6436,6 +6744,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderEmergencyStatisticsLazyRoute: typeof AuthenticatedProviderEmergencyStatisticsLazyRoute
   AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute: typeof AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute
   AuthenticatedProviderEmergencyTriageLazyRoute: typeof AuthenticatedProviderEmergencyTriageLazyRoute
+  AuthenticatedProviderEmrAllergyAlertsLazyRoute: typeof AuthenticatedProviderEmrAllergyAlertsLazyRoute
+  AuthenticatedProviderEmrAuditTrailsLazyRoute: typeof AuthenticatedProviderEmrAuditTrailsLazyRoute
+  AuthenticatedProviderEmrCareTransitionsLazyRoute: typeof AuthenticatedProviderEmrCareTransitionsLazyRoute
+  AuthenticatedProviderEmrClinicalNotesLazyRoute: typeof AuthenticatedProviderEmrClinicalNotesLazyRoute
+  AuthenticatedProviderEmrDataExportsLazyRoute: typeof AuthenticatedProviderEmrDataExportsLazyRoute
+  AuthenticatedProviderEmrDigitalSignaturesLazyRoute: typeof AuthenticatedProviderEmrDigitalSignaturesLazyRoute
+  AuthenticatedProviderEmrDocumentVersionsLazyRoute: typeof AuthenticatedProviderEmrDocumentVersionsLazyRoute
+  AuthenticatedProviderEmrEncounterSummariesLazyRoute: typeof AuthenticatedProviderEmrEncounterSummariesLazyRoute
+  AuthenticatedProviderEmrImmunizationRecordsLazyRoute: typeof AuthenticatedProviderEmrImmunizationRecordsLazyRoute
+  AuthenticatedProviderEmrMedicationHistoryLazyRoute: typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
+  AuthenticatedProviderEmrPatientPortalsLazyRoute: typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
+  AuthenticatedProviderEmrProblemListsLazyRoute: typeof AuthenticatedProviderEmrProblemListsLazyRoute
   AuthenticatedProviderGroupBrandingLazyRoute: typeof AuthenticatedProviderGroupBrandingLazyRoute
   AuthenticatedProviderGroupDrLazyRoute: typeof AuthenticatedProviderGroupDrLazyRoute
   AuthenticatedProviderGroupHospitalsLazyRoute: typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -6686,6 +7006,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderEmergencyTraumaWorkflowsLazyRoute,
   AuthenticatedProviderEmergencyTriageLazyRoute:
     AuthenticatedProviderEmergencyTriageLazyRoute,
+  AuthenticatedProviderEmrAllergyAlertsLazyRoute:
+    AuthenticatedProviderEmrAllergyAlertsLazyRoute,
+  AuthenticatedProviderEmrAuditTrailsLazyRoute:
+    AuthenticatedProviderEmrAuditTrailsLazyRoute,
+  AuthenticatedProviderEmrCareTransitionsLazyRoute:
+    AuthenticatedProviderEmrCareTransitionsLazyRoute,
+  AuthenticatedProviderEmrClinicalNotesLazyRoute:
+    AuthenticatedProviderEmrClinicalNotesLazyRoute,
+  AuthenticatedProviderEmrDataExportsLazyRoute:
+    AuthenticatedProviderEmrDataExportsLazyRoute,
+  AuthenticatedProviderEmrDigitalSignaturesLazyRoute:
+    AuthenticatedProviderEmrDigitalSignaturesLazyRoute,
+  AuthenticatedProviderEmrDocumentVersionsLazyRoute:
+    AuthenticatedProviderEmrDocumentVersionsLazyRoute,
+  AuthenticatedProviderEmrEncounterSummariesLazyRoute:
+    AuthenticatedProviderEmrEncounterSummariesLazyRoute,
+  AuthenticatedProviderEmrImmunizationRecordsLazyRoute:
+    AuthenticatedProviderEmrImmunizationRecordsLazyRoute,
+  AuthenticatedProviderEmrMedicationHistoryLazyRoute:
+    AuthenticatedProviderEmrMedicationHistoryLazyRoute,
+  AuthenticatedProviderEmrPatientPortalsLazyRoute:
+    AuthenticatedProviderEmrPatientPortalsLazyRoute,
+  AuthenticatedProviderEmrProblemListsLazyRoute:
+    AuthenticatedProviderEmrProblemListsLazyRoute,
   AuthenticatedProviderGroupBrandingLazyRoute:
     AuthenticatedProviderGroupBrandingLazyRoute,
   AuthenticatedProviderGroupDrLazyRoute: AuthenticatedProviderGroupDrLazyRoute,
