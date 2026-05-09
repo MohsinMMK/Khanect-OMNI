@@ -33,8 +33,8 @@
 | v0.20 | 12/12 | ✅ DONE | Quality Assurance & NABH |
 | v0.21 | 12/12 | ✅ DONE | Telemedicine & Remote Care |
 | v0.22 | 12/12 | ✅ DONE | Home Care & Post-discharge |
-| v0.23 | 0/12 | 🔄 ACTIVE | Emergency & Trauma |
-| v0.24 | 0/12 | ⏳ PLANNED | Ambulance & EMS |
+| v0.23 | 12/12 | ✅ DONE | Emergency & Trauma |
+| v0.24 | 0/12 | 🔄 ACTIVE | Ambulance & EMS |
 | v0.25 | 0/12 | ⏳ PLANNED | Research & Clinical Trials |
 | v0.26 | 0/12 | ⏳ PLANNED | Medical Records Deep (EMR) |
 | v0.27 | 0/12 | ⏳ PLANNED | Patient Feedback & Satisfaction |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.22 COMPLETE** — Home Care & Post-discharge delivered.
-**STARTING v0.23** — Emergency & Trauma.
+**v0.23 COMPLETE** — Emergency & Trauma delivered.
+**STARTING v0.24** — Ambulance & EMS.
