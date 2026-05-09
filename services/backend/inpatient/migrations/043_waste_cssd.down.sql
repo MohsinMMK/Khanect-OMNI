@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS waste_reports;
+DROP TABLE IF EXISTS waste_cssd_training;
+DROP TABLE IF EXISTS waste_incinerator_log;
+DROP TABLE IF EXISTS waste_disposal_vendor;
+DROP TABLE IF EXISTS waste_cssd_quality;
+DROP TABLE IF EXISTS waste_segregation_audit;
+DROP TABLE IF EXISTS waste_sterility_indicators;
+DROP TABLE IF EXISTS waste_autoclave_monitoring;
+DROP TABLE IF EXISTS waste_instrument_trace;
+DROP TABLE IF EXISTS waste_sterilization;
+DROP TABLE IF EXISTS waste_cssd_workflow;
+DROP TABLE IF EXISTS waste_bio_waste;

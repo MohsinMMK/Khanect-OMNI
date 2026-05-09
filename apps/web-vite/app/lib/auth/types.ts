@@ -75,6 +75,8 @@ export type AuthorizationAction =
   | "pharmacy_auto.write"
   | "cafeteria.read"
   | "cafeteria.write"
+  | "waste_cssd.read"
+  | "waste_cssd.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

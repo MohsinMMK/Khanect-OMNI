@@ -346,6 +346,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "cafeteria.write":
       return { user, relation: "can_write", object: `cafeteria:${input.tenantId}` };
 
+    // Waste & CSSD
+    case "waste_cssd.read":
+      return { user, relation: "can_read", object: `waste_cssd:${input.tenantId}` };
+    case "waste_cssd.write":
+      return { user, relation: "can_write", object: `waste_cssd:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };
