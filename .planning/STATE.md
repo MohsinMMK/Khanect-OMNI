@@ -56,8 +56,8 @@
 | v0.43 | 12/12 | ✅ DONE | Housekeeping & Facilities |
 | v0.44 | 12/12 | ✅ DONE | Waste Management & CSSD |
 | v0.45 | 12/12 | ✅ DONE | Mortuary & Forensics |
-| v0.46 | 0/12 | 🔄 ACTIVE | Medical Tourism |
-| v0.47 | 0/12 | ⏳ PLANNED | Corporate Health & OHC |
+| v0.46 | 12/12 | ✅ DONE | Medical Tourism |
+| v0.47 | 0/12 | 🔄 ACTIVE | Corporate Health & OHC |
 | v0.48 | 0/12 | ⏳ PLANNED | Insurance TPA Deep |
 | v0.49 | 0/12 | ⏳ PLANNED | Patient Financing & EMI |
 | v0.50 | 0/12 | ⏳ PLANNED | Platform Maturity & v1.0 |
@@ -217,5 +217,5 @@ Every milestone runs **two separate UI design contracts** before backend/fronten
 
 ---
 
-**v0.45 COMPLETE** — Mortuary & Forensics delivered.
-**STARTING v0.46** — Medical Tourism.
+**v0.46 COMPLETE** — Medical Tourism delivered.
+**STARTING v0.47** — Corporate Health & OHC.
