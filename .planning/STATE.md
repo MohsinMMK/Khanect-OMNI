@@ -25,7 +25,7 @@
 
 | Milestone | Phases | Status | Theme |
 |-----------|--------|--------|-------|
-| v0.16 | 0/12 | ⏳ PLANNED | Patient Engagement & Portal |
+| v0.16 | 0/12 | 🔄 ACTIVE | Patient Engagement & Portal |
 | v0.17 | 0/12 | ⏳ PLANNED | Staff Management & HR |
 | v0.18 | 0/12 | ⏳ PLANNED | Advanced Analytics & BI |
 | v0.19 | 0/12 | ⏳ PLANNED | Supply Chain & Inventory Deep |
