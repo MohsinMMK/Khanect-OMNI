@@ -256,6 +256,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "emr.write":
       return { user, relation: "can_write", object: `emr:${input.tenantId}` };
 
+    // Feedback
+    case "feedback.read":
+      return { user, relation: "can_read", object: `feedback:${input.tenantId}` };
+    case "feedback.write":
+      return { user, relation: "can_write", object: `feedback:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };

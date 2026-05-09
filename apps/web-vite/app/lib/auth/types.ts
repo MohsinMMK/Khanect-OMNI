@@ -45,6 +45,8 @@ export type AuthorizationAction =
   | "research.write"
   | "emr.read"
   | "emr.write"
+  | "feedback.read"
+  | "feedback.write"
   | "launch.read"
   | "launch.write"
   | "portal.read"

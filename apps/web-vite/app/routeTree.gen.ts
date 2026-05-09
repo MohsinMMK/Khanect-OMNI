@@ -426,6 +426,34 @@ const AuthenticatedProviderGroupDrLazyRouteImport = createFileRoute(
 const AuthenticatedProviderGroupBrandingLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/group/branding',
 )()
+const AuthenticatedProviderFeedbackSurveysLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/feedback/surveys',
+)()
+const AuthenticatedProviderFeedbackSurveyResponsesLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/survey-responses')()
+const AuthenticatedProviderFeedbackSentimentAnalysisLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/sentiment-analysis')()
+const AuthenticatedProviderFeedbackSatisfactionReportsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/satisfaction-reports')()
+const AuthenticatedProviderFeedbackResponseManagementLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/response-management')()
+const AuthenticatedProviderFeedbackNpsScoresLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/feedback/nps-scores',
+)()
+const AuthenticatedProviderFeedbackImprovementTrackingLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/improvement-tracking')()
+const AuthenticatedProviderFeedbackFormsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/feedback/forms',
+)()
+const AuthenticatedProviderFeedbackEscalationWorkflowsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/escalation-workflows')()
+const AuthenticatedProviderFeedbackDoctorRatingsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/doctor-ratings')()
+const AuthenticatedProviderFeedbackDepartmentRatingsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/feedback/department-ratings')()
+const AuthenticatedProviderFeedbackComplaintsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/feedback/complaints',
+)()
 const AuthenticatedProviderEmrProblemListsLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/emr/problem-lists',
 )()
@@ -2189,6 +2217,126 @@ const AuthenticatedProviderGroupBrandingLazyRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedProviderFeedbackSurveysLazyRoute =
+  AuthenticatedProviderFeedbackSurveysLazyRouteImport.update({
+    id: '/feedback/surveys',
+    path: '/feedback/surveys',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.surveys.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackSurveyResponsesLazyRoute =
+  AuthenticatedProviderFeedbackSurveyResponsesLazyRouteImport.update({
+    id: '/feedback/survey-responses',
+    path: '/feedback/survey-responses',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.survey-responses.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute =
+  AuthenticatedProviderFeedbackSentimentAnalysisLazyRouteImport.update({
+    id: '/feedback/sentiment-analysis',
+    path: '/feedback/sentiment-analysis',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.sentiment-analysis.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute =
+  AuthenticatedProviderFeedbackSatisfactionReportsLazyRouteImport.update({
+    id: '/feedback/satisfaction-reports',
+    path: '/feedback/satisfaction-reports',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.satisfaction-reports.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackResponseManagementLazyRoute =
+  AuthenticatedProviderFeedbackResponseManagementLazyRouteImport.update({
+    id: '/feedback/response-management',
+    path: '/feedback/response-management',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.response-management.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackNpsScoresLazyRoute =
+  AuthenticatedProviderFeedbackNpsScoresLazyRouteImport.update({
+    id: '/feedback/nps-scores',
+    path: '/feedback/nps-scores',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.nps-scores.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackImprovementTrackingLazyRoute =
+  AuthenticatedProviderFeedbackImprovementTrackingLazyRouteImport.update({
+    id: '/feedback/improvement-tracking',
+    path: '/feedback/improvement-tracking',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.improvement-tracking.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackFormsLazyRoute =
+  AuthenticatedProviderFeedbackFormsLazyRouteImport.update({
+    id: '/feedback/forms',
+    path: '/feedback/forms',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.forms.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute =
+  AuthenticatedProviderFeedbackEscalationWorkflowsLazyRouteImport.update({
+    id: '/feedback/escalation-workflows',
+    path: '/feedback/escalation-workflows',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.escalation-workflows.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackDoctorRatingsLazyRoute =
+  AuthenticatedProviderFeedbackDoctorRatingsLazyRouteImport.update({
+    id: '/feedback/doctor-ratings',
+    path: '/feedback/doctor-ratings',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.doctor-ratings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute =
+  AuthenticatedProviderFeedbackDepartmentRatingsLazyRouteImport.update({
+    id: '/feedback/department-ratings',
+    path: '/feedback/department-ratings',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.department-ratings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFeedbackComplaintsLazyRoute =
+  AuthenticatedProviderFeedbackComplaintsLazyRouteImport.update({
+    id: '/feedback/complaints',
+    path: '/feedback/complaints',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.feedback.complaints.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderEmrProblemListsLazyRoute =
   AuthenticatedProviderEmrProblemListsLazyRouteImport.update({
     id: '/emr/problem-lists',
@@ -3226,6 +3374,18 @@ export interface FileRoutesByFullPath {
   '/emr/medication-history': typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
   '/emr/patient-portals': typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
   '/emr/problem-lists': typeof AuthenticatedProviderEmrProblemListsLazyRoute
+  '/feedback/complaints': typeof AuthenticatedProviderFeedbackComplaintsLazyRoute
+  '/feedback/department-ratings': typeof AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute
+  '/feedback/doctor-ratings': typeof AuthenticatedProviderFeedbackDoctorRatingsLazyRoute
+  '/feedback/escalation-workflows': typeof AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute
+  '/feedback/forms': typeof AuthenticatedProviderFeedbackFormsLazyRoute
+  '/feedback/improvement-tracking': typeof AuthenticatedProviderFeedbackImprovementTrackingLazyRoute
+  '/feedback/nps-scores': typeof AuthenticatedProviderFeedbackNpsScoresLazyRoute
+  '/feedback/response-management': typeof AuthenticatedProviderFeedbackResponseManagementLazyRoute
+  '/feedback/satisfaction-reports': typeof AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute
+  '/feedback/sentiment-analysis': typeof AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute
+  '/feedback/survey-responses': typeof AuthenticatedProviderFeedbackSurveyResponsesLazyRoute
+  '/feedback/surveys': typeof AuthenticatedProviderFeedbackSurveysLazyRoute
   '/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3480,6 +3640,18 @@ export interface FileRoutesByTo {
   '/emr/medication-history': typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
   '/emr/patient-portals': typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
   '/emr/problem-lists': typeof AuthenticatedProviderEmrProblemListsLazyRoute
+  '/feedback/complaints': typeof AuthenticatedProviderFeedbackComplaintsLazyRoute
+  '/feedback/department-ratings': typeof AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute
+  '/feedback/doctor-ratings': typeof AuthenticatedProviderFeedbackDoctorRatingsLazyRoute
+  '/feedback/escalation-workflows': typeof AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute
+  '/feedback/forms': typeof AuthenticatedProviderFeedbackFormsLazyRoute
+  '/feedback/improvement-tracking': typeof AuthenticatedProviderFeedbackImprovementTrackingLazyRoute
+  '/feedback/nps-scores': typeof AuthenticatedProviderFeedbackNpsScoresLazyRoute
+  '/feedback/response-management': typeof AuthenticatedProviderFeedbackResponseManagementLazyRoute
+  '/feedback/satisfaction-reports': typeof AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute
+  '/feedback/sentiment-analysis': typeof AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute
+  '/feedback/survey-responses': typeof AuthenticatedProviderFeedbackSurveyResponsesLazyRoute
+  '/feedback/surveys': typeof AuthenticatedProviderFeedbackSurveysLazyRoute
   '/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -3744,6 +3916,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/emr/medication-history': typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
   '/_authenticated/_provider/emr/patient-portals': typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
   '/_authenticated/_provider/emr/problem-lists': typeof AuthenticatedProviderEmrProblemListsLazyRoute
+  '/_authenticated/_provider/feedback/complaints': typeof AuthenticatedProviderFeedbackComplaintsLazyRoute
+  '/_authenticated/_provider/feedback/department-ratings': typeof AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute
+  '/_authenticated/_provider/feedback/doctor-ratings': typeof AuthenticatedProviderFeedbackDoctorRatingsLazyRoute
+  '/_authenticated/_provider/feedback/escalation-workflows': typeof AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute
+  '/_authenticated/_provider/feedback/forms': typeof AuthenticatedProviderFeedbackFormsLazyRoute
+  '/_authenticated/_provider/feedback/improvement-tracking': typeof AuthenticatedProviderFeedbackImprovementTrackingLazyRoute
+  '/_authenticated/_provider/feedback/nps-scores': typeof AuthenticatedProviderFeedbackNpsScoresLazyRoute
+  '/_authenticated/_provider/feedback/response-management': typeof AuthenticatedProviderFeedbackResponseManagementLazyRoute
+  '/_authenticated/_provider/feedback/satisfaction-reports': typeof AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute
+  '/_authenticated/_provider/feedback/sentiment-analysis': typeof AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute
+  '/_authenticated/_provider/feedback/survey-responses': typeof AuthenticatedProviderFeedbackSurveyResponsesLazyRoute
+  '/_authenticated/_provider/feedback/surveys': typeof AuthenticatedProviderFeedbackSurveysLazyRoute
   '/_authenticated/_provider/group/branding': typeof AuthenticatedProviderGroupBrandingLazyRoute
   '/_authenticated/_provider/group/dr': typeof AuthenticatedProviderGroupDrLazyRoute
   '/_authenticated/_provider/group/hospitals': typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -4001,6 +4185,18 @@ export interface FileRouteTypes {
     | '/emr/medication-history'
     | '/emr/patient-portals'
     | '/emr/problem-lists'
+    | '/feedback/complaints'
+    | '/feedback/department-ratings'
+    | '/feedback/doctor-ratings'
+    | '/feedback/escalation-workflows'
+    | '/feedback/forms'
+    | '/feedback/improvement-tracking'
+    | '/feedback/nps-scores'
+    | '/feedback/response-management'
+    | '/feedback/satisfaction-reports'
+    | '/feedback/sentiment-analysis'
+    | '/feedback/survey-responses'
+    | '/feedback/surveys'
     | '/group/branding'
     | '/group/dr'
     | '/group/hospitals'
@@ -4255,6 +4451,18 @@ export interface FileRouteTypes {
     | '/emr/medication-history'
     | '/emr/patient-portals'
     | '/emr/problem-lists'
+    | '/feedback/complaints'
+    | '/feedback/department-ratings'
+    | '/feedback/doctor-ratings'
+    | '/feedback/escalation-workflows'
+    | '/feedback/forms'
+    | '/feedback/improvement-tracking'
+    | '/feedback/nps-scores'
+    | '/feedback/response-management'
+    | '/feedback/satisfaction-reports'
+    | '/feedback/sentiment-analysis'
+    | '/feedback/survey-responses'
+    | '/feedback/surveys'
     | '/group/branding'
     | '/group/dr'
     | '/group/hospitals'
@@ -4518,6 +4726,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/emr/medication-history'
     | '/_authenticated/_provider/emr/patient-portals'
     | '/_authenticated/_provider/emr/problem-lists'
+    | '/_authenticated/_provider/feedback/complaints'
+    | '/_authenticated/_provider/feedback/department-ratings'
+    | '/_authenticated/_provider/feedback/doctor-ratings'
+    | '/_authenticated/_provider/feedback/escalation-workflows'
+    | '/_authenticated/_provider/feedback/forms'
+    | '/_authenticated/_provider/feedback/improvement-tracking'
+    | '/_authenticated/_provider/feedback/nps-scores'
+    | '/_authenticated/_provider/feedback/response-management'
+    | '/_authenticated/_provider/feedback/satisfaction-reports'
+    | '/_authenticated/_provider/feedback/sentiment-analysis'
+    | '/_authenticated/_provider/feedback/survey-responses'
+    | '/_authenticated/_provider/feedback/surveys'
     | '/_authenticated/_provider/group/branding'
     | '/_authenticated/_provider/group/dr'
     | '/_authenticated/_provider/group/hospitals'
@@ -5847,6 +6067,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderGroupBrandingLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
+    '/_authenticated/_provider/feedback/surveys': {
+      id: '/_authenticated/_provider/feedback/surveys'
+      path: '/feedback/surveys'
+      fullPath: '/feedback/surveys'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackSurveysLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/survey-responses': {
+      id: '/_authenticated/_provider/feedback/survey-responses'
+      path: '/feedback/survey-responses'
+      fullPath: '/feedback/survey-responses'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackSurveyResponsesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/sentiment-analysis': {
+      id: '/_authenticated/_provider/feedback/sentiment-analysis'
+      path: '/feedback/sentiment-analysis'
+      fullPath: '/feedback/sentiment-analysis'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackSentimentAnalysisLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/satisfaction-reports': {
+      id: '/_authenticated/_provider/feedback/satisfaction-reports'
+      path: '/feedback/satisfaction-reports'
+      fullPath: '/feedback/satisfaction-reports'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackSatisfactionReportsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/response-management': {
+      id: '/_authenticated/_provider/feedback/response-management'
+      path: '/feedback/response-management'
+      fullPath: '/feedback/response-management'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackResponseManagementLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/nps-scores': {
+      id: '/_authenticated/_provider/feedback/nps-scores'
+      path: '/feedback/nps-scores'
+      fullPath: '/feedback/nps-scores'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackNpsScoresLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/improvement-tracking': {
+      id: '/_authenticated/_provider/feedback/improvement-tracking'
+      path: '/feedback/improvement-tracking'
+      fullPath: '/feedback/improvement-tracking'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackImprovementTrackingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/forms': {
+      id: '/_authenticated/_provider/feedback/forms'
+      path: '/feedback/forms'
+      fullPath: '/feedback/forms'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackFormsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/escalation-workflows': {
+      id: '/_authenticated/_provider/feedback/escalation-workflows'
+      path: '/feedback/escalation-workflows'
+      fullPath: '/feedback/escalation-workflows'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackEscalationWorkflowsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/doctor-ratings': {
+      id: '/_authenticated/_provider/feedback/doctor-ratings'
+      path: '/feedback/doctor-ratings'
+      fullPath: '/feedback/doctor-ratings'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackDoctorRatingsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/department-ratings': {
+      id: '/_authenticated/_provider/feedback/department-ratings'
+      path: '/feedback/department-ratings'
+      fullPath: '/feedback/department-ratings'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackDepartmentRatingsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/feedback/complaints': {
+      id: '/_authenticated/_provider/feedback/complaints'
+      path: '/feedback/complaints'
+      fullPath: '/feedback/complaints'
+      preLoaderRoute: typeof AuthenticatedProviderFeedbackComplaintsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
     '/_authenticated/_provider/emr/problem-lists': {
       id: '/_authenticated/_provider/emr/problem-lists'
       path: '/emr/problem-lists'
@@ -6756,6 +7060,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderEmrMedicationHistoryLazyRoute: typeof AuthenticatedProviderEmrMedicationHistoryLazyRoute
   AuthenticatedProviderEmrPatientPortalsLazyRoute: typeof AuthenticatedProviderEmrPatientPortalsLazyRoute
   AuthenticatedProviderEmrProblemListsLazyRoute: typeof AuthenticatedProviderEmrProblemListsLazyRoute
+  AuthenticatedProviderFeedbackComplaintsLazyRoute: typeof AuthenticatedProviderFeedbackComplaintsLazyRoute
+  AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute: typeof AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute
+  AuthenticatedProviderFeedbackDoctorRatingsLazyRoute: typeof AuthenticatedProviderFeedbackDoctorRatingsLazyRoute
+  AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute: typeof AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute
+  AuthenticatedProviderFeedbackFormsLazyRoute: typeof AuthenticatedProviderFeedbackFormsLazyRoute
+  AuthenticatedProviderFeedbackImprovementTrackingLazyRoute: typeof AuthenticatedProviderFeedbackImprovementTrackingLazyRoute
+  AuthenticatedProviderFeedbackNpsScoresLazyRoute: typeof AuthenticatedProviderFeedbackNpsScoresLazyRoute
+  AuthenticatedProviderFeedbackResponseManagementLazyRoute: typeof AuthenticatedProviderFeedbackResponseManagementLazyRoute
+  AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute: typeof AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute
+  AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute: typeof AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute
+  AuthenticatedProviderFeedbackSurveyResponsesLazyRoute: typeof AuthenticatedProviderFeedbackSurveyResponsesLazyRoute
+  AuthenticatedProviderFeedbackSurveysLazyRoute: typeof AuthenticatedProviderFeedbackSurveysLazyRoute
   AuthenticatedProviderGroupBrandingLazyRoute: typeof AuthenticatedProviderGroupBrandingLazyRoute
   AuthenticatedProviderGroupDrLazyRoute: typeof AuthenticatedProviderGroupDrLazyRoute
   AuthenticatedProviderGroupHospitalsLazyRoute: typeof AuthenticatedProviderGroupHospitalsLazyRoute
@@ -7030,6 +7346,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderEmrPatientPortalsLazyRoute,
   AuthenticatedProviderEmrProblemListsLazyRoute:
     AuthenticatedProviderEmrProblemListsLazyRoute,
+  AuthenticatedProviderFeedbackComplaintsLazyRoute:
+    AuthenticatedProviderFeedbackComplaintsLazyRoute,
+  AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute:
+    AuthenticatedProviderFeedbackDepartmentRatingsLazyRoute,
+  AuthenticatedProviderFeedbackDoctorRatingsLazyRoute:
+    AuthenticatedProviderFeedbackDoctorRatingsLazyRoute,
+  AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute:
+    AuthenticatedProviderFeedbackEscalationWorkflowsLazyRoute,
+  AuthenticatedProviderFeedbackFormsLazyRoute:
+    AuthenticatedProviderFeedbackFormsLazyRoute,
+  AuthenticatedProviderFeedbackImprovementTrackingLazyRoute:
+    AuthenticatedProviderFeedbackImprovementTrackingLazyRoute,
+  AuthenticatedProviderFeedbackNpsScoresLazyRoute:
+    AuthenticatedProviderFeedbackNpsScoresLazyRoute,
+  AuthenticatedProviderFeedbackResponseManagementLazyRoute:
+    AuthenticatedProviderFeedbackResponseManagementLazyRoute,
+  AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute:
+    AuthenticatedProviderFeedbackSatisfactionReportsLazyRoute,
+  AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute:
+    AuthenticatedProviderFeedbackSentimentAnalysisLazyRoute,
+  AuthenticatedProviderFeedbackSurveyResponsesLazyRoute:
+    AuthenticatedProviderFeedbackSurveyResponsesLazyRoute,
+  AuthenticatedProviderFeedbackSurveysLazyRoute:
+    AuthenticatedProviderFeedbackSurveysLazyRoute,
   AuthenticatedProviderGroupBrandingLazyRoute:
     AuthenticatedProviderGroupBrandingLazyRoute,
   AuthenticatedProviderGroupDrLazyRoute: AuthenticatedProviderGroupDrLazyRoute,
