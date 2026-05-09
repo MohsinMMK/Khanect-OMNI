@@ -158,3 +158,44 @@ CREATE INDEX IF NOT EXISTS idx_analytics_doctor ON analytics_doctor_performance(
 CREATE INDEX IF NOT EXISTS idx_analytics_pnl ON analytics_department_pnl(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_analytics_custom ON analytics_custom_reports(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_analytics_exports ON analytics_data_exports(tenant_id);
+
+-- Enable Row Level Security
+ALTER TABLE analytics_executive_dashboards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_revenue ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_demographics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_clinical_outcomes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_operational_efficiency ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_predictive_occupancy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_alos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_readmission_rates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_doctor_performance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_department_pnl ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_custom_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE analytics_data_exports ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies
+CREATE POLICY tenant_isolation_policy ON analytics_executive_dashboards USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_revenue USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_demographics USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_clinical_outcomes USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_operational_efficiency USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_predictive_occupancy USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_alos USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_readmission_rates USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_doctor_performance USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_department_pnl USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_custom_reports USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_policy ON analytics_data_exports USING (tenant_id = current_setting('app.current_tenant')::UUID);
+
+-- Updated_at triggers
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER update_analytics_executive_dashboards_updated_at BEFORE UPDATE ON analytics_executive_dashboards FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_analytics_custom_reports_updated_at BEFORE UPDATE ON analytics_custom_reports FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_analytics_data_exports_updated_at BEFORE UPDATE ON analytics_data_exports FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

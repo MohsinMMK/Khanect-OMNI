@@ -1,6 +1,7 @@
 package inpatient
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -10,7 +11,7 @@ type AnalyticsExecutiveDashboard struct {
 	ID               uuid.UUID `json:"id"`
 	TenantID         uuid.UUID `json:"tenant_id"`
 	DashboardName    string    `json:"dashboard_name"`
-	DashboardConfig  []byte    `json:"dashboard_config,omitempty"`
+	DashboardConfig  json.RawMessage `json:"dashboard_config,omitempty"`
 	Status           string    `json:"status"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
@@ -119,7 +120,7 @@ type AnalyticsCustomReport struct {
 	TenantID       uuid.UUID  `json:"tenant_id"`
 	ReportName     string     `json:"report_name"`
 	ReportQuery    string     `json:"report_query"`
-	ReportConfig   []byte     `json:"report_config,omitempty"`
+	ReportConfig   json.RawMessage `json:"report_config,omitempty"`
 	CreatedBy      *uuid.UUID `json:"created_by,omitempty"`
 	Status         string     `json:"status"`
 	CreatedAt      time.Time  `json:"created_at"`

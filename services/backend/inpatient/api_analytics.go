@@ -16,7 +16,7 @@ func (s *Service) ListAnalyticsExecutiveDashboards(ctx context.Context) (*Analyt
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, dashboard_name, dashboard_config, status, created_at, updated_at FROM analytics_executive_dashboards WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -27,9 +27,13 @@ func (s *Service) ListAnalyticsExecutiveDashboards(ctx context.Context) (*Analyt
 	var items []AnalyticsExecutiveDashboard
 	for rows.Next() {
 		var i AnalyticsExecutiveDashboard
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.DashboardName, &i.DashboardConfig, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.DashboardName, &i.DashboardConfig, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan executive dashboard"}
 		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate executive dashboards"}
 	}
 	return &AnalyticsExecutiveDashboardListResponse{Data: items}, nil
 }
@@ -40,7 +44,7 @@ func (s *Service) ListAnalyticsRevenue(ctx context.Context) (*AnalyticsRevenueLi
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, period, total_revenue, inpatient_revenue, outpatient_revenue, pharmacy_revenue, diagnostics_revenue, other_revenue, created_at FROM analytics_revenue WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -51,9 +55,13 @@ func (s *Service) ListAnalyticsRevenue(ctx context.Context) (*AnalyticsRevenueLi
 	var items []AnalyticsRevenue
 	for rows.Next() {
 		var i AnalyticsRevenue
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Period, &i.TotalRevenue, &i.InpatientRevenue, &i.OutpatientRevenue, &i.PharmacyRevenue, &i.DiagnosticsRevenue, &i.OtherRevenue, &i.CreatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Period, &i.TotalRevenue, &i.InpatientRevenue, &i.OutpatientRevenue, &i.PharmacyRevenue, &i.DiagnosticsRevenue, &i.OtherRevenue, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan revenue"}
 		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate revenue analytics"}
 	}
 	return &AnalyticsRevenueListResponse{Data: items}, nil
 }
@@ -64,7 +72,7 @@ func (s *Service) ListAnalyticsDemographics(ctx context.Context) (*AnalyticsDemo
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, age_group, gender, count, period, created_at FROM analytics_demographics WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -76,10 +84,14 @@ func (s *Service) ListAnalyticsDemographics(ctx context.Context) (*AnalyticsDemo
 	for rows.Next() {
 		var i AnalyticsDemographics
 		var gender sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.AgeGroup, &gender, &i.Count, &i.Period, &i.CreatedAt); err == nil {
-			if gender.Valid { i.Gender = &gender.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.AgeGroup, &gender, &i.Count, &i.Period, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan demographics"}
 		}
+		if gender.Valid { i.Gender = &gender.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate demographics"}
 	}
 	return &AnalyticsDemographicsListResponse{Data: items}, nil
 }
@@ -90,7 +102,7 @@ func (s *Service) ListAnalyticsClinicalOutcomes(ctx context.Context) (*Analytics
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, outcome_type, department, success_count, total_count, period, created_at FROM analytics_clinical_outcomes WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -102,10 +114,14 @@ func (s *Service) ListAnalyticsClinicalOutcomes(ctx context.Context) (*Analytics
 	for rows.Next() {
 		var i AnalyticsClinicalOutcome
 		var dept sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.OutcomeType, &dept, &i.SuccessCount, &i.TotalCount, &i.Period, &i.CreatedAt); err == nil {
-			if dept.Valid { i.Department = &dept.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.OutcomeType, &dept, &i.SuccessCount, &i.TotalCount, &i.Period, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan clinical outcome"}
 		}
+		if dept.Valid { i.Department = &dept.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate clinical outcomes"}
 	}
 	return &AnalyticsClinicalOutcomeListResponse{Data: items}, nil
 }
@@ -116,7 +132,7 @@ func (s *Service) ListAnalyticsOperationalEfficiency(ctx context.Context) (*Anal
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, metric_name, metric_value, unit, department, period, created_at FROM analytics_operational_efficiency WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -128,11 +144,15 @@ func (s *Service) ListAnalyticsOperationalEfficiency(ctx context.Context) (*Anal
 	for rows.Next() {
 		var i AnalyticsOperationalEfficiency
 		var unit, dept sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &i.MetricValue, &unit, &dept, &i.Period, &i.CreatedAt); err == nil {
-			if unit.Valid { i.Unit = &unit.V }
-			if dept.Valid { i.Department = &dept.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &i.MetricValue, &unit, &dept, &i.Period, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan operational efficiency"}
 		}
+		if unit.Valid { i.Unit = &unit.V }
+		if dept.Valid { i.Department = &dept.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate operational efficiency"}
 	}
 	return &AnalyticsOperationalEfficiencyListResponse{Data: items}, nil
 }
@@ -143,7 +163,7 @@ func (s *Service) ListAnalyticsPredictiveOccupancy(ctx context.Context) (*Analyt
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, ward_type, predicted_occupancy, prediction_date, confidence_score, created_at FROM analytics_predictive_occupancy WHERE tenant_id = $1 ORDER BY prediction_date DESC`, tenantID)
@@ -155,10 +175,14 @@ func (s *Service) ListAnalyticsPredictiveOccupancy(ctx context.Context) (*Analyt
 	for rows.Next() {
 		var i AnalyticsPredictiveOccupancy
 		var cs sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.WardType, &i.PredictedOccupancy, &i.PredictionDate, &cs, &i.CreatedAt); err == nil {
-			if cs.Valid { i.ConfidenceScore = &cs.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.WardType, &i.PredictedOccupancy, &i.PredictionDate, &cs, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan predictive occupancy"}
 		}
+		if cs.Valid { i.ConfidenceScore = &cs.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate predictive occupancy"}
 	}
 	return &AnalyticsPredictiveOccupancyListResponse{Data: items}, nil
 }
@@ -169,7 +193,7 @@ func (s *Service) ListAnalyticsALOS(ctx context.Context) (*AnalyticsALOSListResp
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, department, avg_length_of_stay, period, benchmark, created_at FROM analytics_alos WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -181,10 +205,14 @@ func (s *Service) ListAnalyticsALOS(ctx context.Context) (*AnalyticsALOSListResp
 	for rows.Next() {
 		var i AnalyticsALOS
 		var bench sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Department, &i.AvgLengthOfStay, &i.Period, &bench, &i.CreatedAt); err == nil {
-			if bench.Valid { i.Benchmark = &bench.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Department, &i.AvgLengthOfStay, &i.Period, &bench, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ALOS"}
 		}
+		if bench.Valid { i.Benchmark = &bench.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate ALOS"}
 	}
 	return &AnalyticsALOSListResponse{Data: items}, nil
 }
@@ -195,7 +223,7 @@ func (s *Service) ListAnalyticsReadmissionRates(ctx context.Context) (*Analytics
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, department, readmission_count, total_discharges, rate_percent, period, created_at FROM analytics_readmission_rates WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -208,11 +236,15 @@ func (s *Service) ListAnalyticsReadmissionRates(ctx context.Context) (*Analytics
 		var i AnalyticsReadmissionRate
 		var dept sql.Null[string]
 		var rp sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &dept, &i.ReadmissionCount, &i.TotalDischarges, &rp, &i.Period, &i.CreatedAt); err == nil {
-			if dept.Valid { i.Department = &dept.V }
-			if rp.Valid { i.RatePercent = &rp.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &dept, &i.ReadmissionCount, &i.TotalDischarges, &rp, &i.Period, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan readmission rate"}
 		}
+		if dept.Valid { i.Department = &dept.V }
+		if rp.Valid { i.RatePercent = &rp.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate readmission rates"}
 	}
 	return &AnalyticsReadmissionRateListResponse{Data: items}, nil
 }
@@ -223,7 +255,7 @@ func (s *Service) ListAnalyticsDoctorPerformance(ctx context.Context) (*Analytic
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, doctor_id, patient_count, avg_consultation_time, satisfaction_score, period, created_at FROM analytics_doctor_performance WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -236,11 +268,15 @@ func (s *Service) ListAnalyticsDoctorPerformance(ctx context.Context) (*Analytic
 		var i AnalyticsDoctorPerformance
 		var act sql.Null[int]
 		var ss sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.DoctorID, &i.PatientCount, &act, &ss, &i.Period, &i.CreatedAt); err == nil {
-			if act.Valid { i.AvgConsultationTime = &act.V }
-			if ss.Valid { i.SatisfactionScore = &ss.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.DoctorID, &i.PatientCount, &act, &ss, &i.Period, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan doctor performance"}
 		}
+		if act.Valid { i.AvgConsultationTime = &act.V }
+		if ss.Valid { i.SatisfactionScore = &ss.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate doctor performance"}
 	}
 	return &AnalyticsDoctorPerformanceListResponse{Data: items}, nil
 }
@@ -251,7 +287,7 @@ func (s *Service) ListAnalyticsDepartmentPnL(ctx context.Context) (*AnalyticsDep
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, department, revenue, expenses, profit, period, created_at FROM analytics_department_pnl WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -262,9 +298,13 @@ func (s *Service) ListAnalyticsDepartmentPnL(ctx context.Context) (*AnalyticsDep
 	var items []AnalyticsDepartmentPnL
 	for rows.Next() {
 		var i AnalyticsDepartmentPnL
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Department, &i.Revenue, &i.Expenses, &i.Profit, &i.Period, &i.CreatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Department, &i.Revenue, &i.Expenses, &i.Profit, &i.Period, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan department P&L"}
 		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate department P&L"}
 	}
 	return &AnalyticsDepartmentPnLListResponse{Data: items}, nil
 }
@@ -275,7 +315,7 @@ func (s *Service) ListAnalyticsCustomReports(ctx context.Context) (*AnalyticsCus
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, report_name, report_query, report_config, created_by, status, created_at, updated_at FROM analytics_custom_reports WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -287,10 +327,14 @@ func (s *Service) ListAnalyticsCustomReports(ctx context.Context) (*AnalyticsCus
 	for rows.Next() {
 		var i AnalyticsCustomReport
 		var cb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &i.ReportQuery, &i.ReportConfig, &cb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if cb.Valid { i.CreatedBy = &cb.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &i.ReportQuery, &i.ReportConfig, &cb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan custom report"}
 		}
+		if cb.Valid { i.CreatedBy = &cb.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate custom reports"}
 	}
 	return &AnalyticsCustomReportListResponse{Data: items}, nil
 }
@@ -301,7 +345,7 @@ func (s *Service) ListAnalyticsDataExports(ctx context.Context) (*AnalyticsDataE
 	if err != nil {
 		return nil, err
 	}
-	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
+	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermAnalyticsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
 	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, export_name, export_format, export_query, status, file_url, created_by, created_at, updated_at FROM analytics_data_exports WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
@@ -314,12 +358,16 @@ func (s *Service) ListAnalyticsDataExports(ctx context.Context) (*AnalyticsDataE
 		var i AnalyticsDataExport
 		var eq, fu sql.Null[string]
 		var cb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ExportName, &i.ExportFormat, &eq, &i.Status, &fu, &cb, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if eq.Valid { i.ExportQuery = &eq.V }
-			if fu.Valid { i.FileURL = &fu.V }
-			if cb.Valid { i.CreatedBy = &cb.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ExportName, &i.ExportFormat, &eq, &i.Status, &fu, &cb, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan data export"}
 		}
+		if eq.Valid { i.ExportQuery = &eq.V }
+		if fu.Valid { i.FileURL = &fu.V }
+		if cb.Valid { i.CreatedBy = &cb.V }
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate data exports"}
 	}
 	return &AnalyticsDataExportListResponse{Data: items}, nil
 }

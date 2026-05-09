@@ -96,9 +96,10 @@ const (
 	PermSettingsUpdate Permission = "settings:update"
 
 	// Analytics/Reporting permissions
-	PermAnalyticsView Permission = "analytics:view"
-	PermReportsView   Permission = "reports:view"
-	PermReportsCreate Permission = "reports:create"
+	PermAnalyticsView  Permission = "analytics:view"
+	PermAnalyticsWrite Permission = "analytics:write"
+	PermReportsView    Permission = "reports:view"
+	PermReportsCreate  Permission = "reports:create"
 
 	// Audit permissions
 	PermAuditView Permission = "audit:view"
@@ -268,6 +269,7 @@ var PermissionMatrix = map[Role][]Permission{
 		PermSettingsUpdate,
 		// Analytics and reports
 		PermAnalyticsView,
+		PermAnalyticsWrite,
 		PermReportsView,
 		PermReportsCreate,
 		// Audit
@@ -342,6 +344,7 @@ var PermissionMatrix = map[Role][]Permission{
 		PermSettingsView,
 		PermSettingsUpdate,
 		PermAnalyticsView,
+		PermAnalyticsWrite,
 		PermReportsView,
 		PermReportsCreate,
 		PermAuditView,
@@ -675,6 +678,10 @@ func GetPermissionInfo(perm Permission) PermissionInfo {
 		info.DisplayName = "View Analytics"
 		info.Description = "View analytics"
 		info.Category = "Analytics"
+	case PermAnalyticsWrite:
+		info.DisplayName = "Write Analytics"
+		info.Description = "Create and update analytics"
+		info.Category = "Analytics"
 	case PermReportsView:
 		info.DisplayName = "View Reports"
 		info.Description = "View reports"
@@ -822,7 +829,7 @@ func GetPermissionGroups() []PermissionGroup {
 			Description: "System administration permissions",
 			Permissions: []Permission{
 				PermSettingsView, PermSettingsUpdate,
-				PermAnalyticsView, PermReportsView, PermReportsCreate,
+				PermAnalyticsView, PermAnalyticsWrite, PermReportsView, PermReportsCreate,
 				PermAuditView, PermSystemAdmin, PermSystemConfig,
 			},
 		},
