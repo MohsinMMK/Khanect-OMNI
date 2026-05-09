@@ -220,6 +220,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "supply_chain.write":
       return { user, relation: "can_write", object: `supply_chain:${input.tenantId}` };
 
+    // Telemedicine
+    case "telemedicine.read":
+      return { user, relation: "can_read", object: `telemedicine:${input.tenantId}` };
+    case "telemedicine.write":
+      return { user, relation: "can_write", object: `telemedicine:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };

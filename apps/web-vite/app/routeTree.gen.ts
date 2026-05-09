@@ -86,6 +86,32 @@ const AuthenticatedAdminReferralsLazyRouteImport = createFileRoute(
 const AuthenticatedAdminAiInsightsLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/ai-insights',
 )()
+const AuthenticatedProviderTelemedicineVitalsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/telemedicine/vitals',
+)()
+const AuthenticatedProviderTelemedicineVirtualWardsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/virtual-wards')()
+const AuthenticatedProviderTelemedicineSoapNotesLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/soap-notes')()
+const AuthenticatedProviderTelemedicineSchedulesLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/schedules')()
+const AuthenticatedProviderTelemedicineReferralsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/referrals')()
+const AuthenticatedProviderTelemedicineRecordingsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/recordings')()
+const AuthenticatedProviderTelemedicinePrescriptionsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/prescriptions')()
+const AuthenticatedProviderTelemedicineMonitoringLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/monitoring')()
+const AuthenticatedProviderTelemedicineIcuSessionsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/icu-sessions')()
+const AuthenticatedProviderTelemedicineConsultationsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/consultations')()
+const AuthenticatedProviderTelemedicineCaregiversLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/telemedicine/caregivers')()
+const AuthenticatedProviderTelemedicineBillingLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/telemedicine/billing',
+)()
 const AuthenticatedProviderSupplyChainVendorsLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/supply-chain/vendors',
 )()
@@ -780,6 +806,126 @@ const AuthConsentIdRoute = AuthConsentIdRouteImport.update({
 } as any).lazy(() =>
   import('./routes/_auth.consent.$id.lazy').then((d) => d.Route),
 )
+const AuthenticatedProviderTelemedicineVitalsLazyRoute =
+  AuthenticatedProviderTelemedicineVitalsLazyRouteImport.update({
+    id: '/telemedicine/vitals',
+    path: '/telemedicine/vitals',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.vitals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineVirtualWardsLazyRoute =
+  AuthenticatedProviderTelemedicineVirtualWardsLazyRouteImport.update({
+    id: '/telemedicine/virtual-wards',
+    path: '/telemedicine/virtual-wards',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.virtual-wards.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineSoapNotesLazyRoute =
+  AuthenticatedProviderTelemedicineSoapNotesLazyRouteImport.update({
+    id: '/telemedicine/soap-notes',
+    path: '/telemedicine/soap-notes',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.soap-notes.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineSchedulesLazyRoute =
+  AuthenticatedProviderTelemedicineSchedulesLazyRouteImport.update({
+    id: '/telemedicine/schedules',
+    path: '/telemedicine/schedules',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.schedules.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineReferralsLazyRoute =
+  AuthenticatedProviderTelemedicineReferralsLazyRouteImport.update({
+    id: '/telemedicine/referrals',
+    path: '/telemedicine/referrals',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.referrals.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineRecordingsLazyRoute =
+  AuthenticatedProviderTelemedicineRecordingsLazyRouteImport.update({
+    id: '/telemedicine/recordings',
+    path: '/telemedicine/recordings',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.recordings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicinePrescriptionsLazyRoute =
+  AuthenticatedProviderTelemedicinePrescriptionsLazyRouteImport.update({
+    id: '/telemedicine/prescriptions',
+    path: '/telemedicine/prescriptions',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.prescriptions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineMonitoringLazyRoute =
+  AuthenticatedProviderTelemedicineMonitoringLazyRouteImport.update({
+    id: '/telemedicine/monitoring',
+    path: '/telemedicine/monitoring',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.monitoring.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineIcuSessionsLazyRoute =
+  AuthenticatedProviderTelemedicineIcuSessionsLazyRouteImport.update({
+    id: '/telemedicine/icu-sessions',
+    path: '/telemedicine/icu-sessions',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.icu-sessions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineConsultationsLazyRoute =
+  AuthenticatedProviderTelemedicineConsultationsLazyRouteImport.update({
+    id: '/telemedicine/consultations',
+    path: '/telemedicine/consultations',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.consultations.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineCaregiversLazyRoute =
+  AuthenticatedProviderTelemedicineCaregiversLazyRouteImport.update({
+    id: '/telemedicine/caregivers',
+    path: '/telemedicine/caregivers',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.caregivers.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderTelemedicineBillingLazyRoute =
+  AuthenticatedProviderTelemedicineBillingLazyRouteImport.update({
+    id: '/telemedicine/billing',
+    path: '/telemedicine/billing',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.telemedicine.billing.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderSupplyChainVendorsLazyRoute =
   AuthenticatedProviderSupplyChainVendorsLazyRouteImport.update({
     id: '/supply-chain/vendors',
@@ -2378,6 +2524,18 @@ export interface FileRoutesByFullPath {
   '/supply-chain/reorder': typeof AuthenticatedProviderSupplyChainReorderLazyRoute
   '/supply-chain/valuation': typeof AuthenticatedProviderSupplyChainValuationLazyRoute
   '/supply-chain/vendors': typeof AuthenticatedProviderSupplyChainVendorsLazyRoute
+  '/telemedicine/billing': typeof AuthenticatedProviderTelemedicineBillingLazyRoute
+  '/telemedicine/caregivers': typeof AuthenticatedProviderTelemedicineCaregiversLazyRoute
+  '/telemedicine/consultations': typeof AuthenticatedProviderTelemedicineConsultationsLazyRoute
+  '/telemedicine/icu-sessions': typeof AuthenticatedProviderTelemedicineIcuSessionsLazyRoute
+  '/telemedicine/monitoring': typeof AuthenticatedProviderTelemedicineMonitoringLazyRoute
+  '/telemedicine/prescriptions': typeof AuthenticatedProviderTelemedicinePrescriptionsLazyRoute
+  '/telemedicine/recordings': typeof AuthenticatedProviderTelemedicineRecordingsLazyRoute
+  '/telemedicine/referrals': typeof AuthenticatedProviderTelemedicineReferralsLazyRoute
+  '/telemedicine/schedules': typeof AuthenticatedProviderTelemedicineSchedulesLazyRoute
+  '/telemedicine/soap-notes': typeof AuthenticatedProviderTelemedicineSoapNotesLazyRoute
+  '/telemedicine/virtual-wards': typeof AuthenticatedProviderTelemedicineVirtualWardsLazyRoute
+  '/telemedicine/vitals': typeof AuthenticatedProviderTelemedicineVitalsLazyRoute
   '/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRoutesByTo {
@@ -2560,6 +2718,18 @@ export interface FileRoutesByTo {
   '/supply-chain/reorder': typeof AuthenticatedProviderSupplyChainReorderLazyRoute
   '/supply-chain/valuation': typeof AuthenticatedProviderSupplyChainValuationLazyRoute
   '/supply-chain/vendors': typeof AuthenticatedProviderSupplyChainVendorsLazyRoute
+  '/telemedicine/billing': typeof AuthenticatedProviderTelemedicineBillingLazyRoute
+  '/telemedicine/caregivers': typeof AuthenticatedProviderTelemedicineCaregiversLazyRoute
+  '/telemedicine/consultations': typeof AuthenticatedProviderTelemedicineConsultationsLazyRoute
+  '/telemedicine/icu-sessions': typeof AuthenticatedProviderTelemedicineIcuSessionsLazyRoute
+  '/telemedicine/monitoring': typeof AuthenticatedProviderTelemedicineMonitoringLazyRoute
+  '/telemedicine/prescriptions': typeof AuthenticatedProviderTelemedicinePrescriptionsLazyRoute
+  '/telemedicine/recordings': typeof AuthenticatedProviderTelemedicineRecordingsLazyRoute
+  '/telemedicine/referrals': typeof AuthenticatedProviderTelemedicineReferralsLazyRoute
+  '/telemedicine/schedules': typeof AuthenticatedProviderTelemedicineSchedulesLazyRoute
+  '/telemedicine/soap-notes': typeof AuthenticatedProviderTelemedicineSoapNotesLazyRoute
+  '/telemedicine/virtual-wards': typeof AuthenticatedProviderTelemedicineVirtualWardsLazyRoute
+  '/telemedicine/vitals': typeof AuthenticatedProviderTelemedicineVitalsLazyRoute
   '/provider/patients/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRoutesById {
@@ -2752,6 +2922,18 @@ export interface FileRoutesById {
   '/_authenticated/_provider/supply-chain/reorder': typeof AuthenticatedProviderSupplyChainReorderLazyRoute
   '/_authenticated/_provider/supply-chain/valuation': typeof AuthenticatedProviderSupplyChainValuationLazyRoute
   '/_authenticated/_provider/supply-chain/vendors': typeof AuthenticatedProviderSupplyChainVendorsLazyRoute
+  '/_authenticated/_provider/telemedicine/billing': typeof AuthenticatedProviderTelemedicineBillingLazyRoute
+  '/_authenticated/_provider/telemedicine/caregivers': typeof AuthenticatedProviderTelemedicineCaregiversLazyRoute
+  '/_authenticated/_provider/telemedicine/consultations': typeof AuthenticatedProviderTelemedicineConsultationsLazyRoute
+  '/_authenticated/_provider/telemedicine/icu-sessions': typeof AuthenticatedProviderTelemedicineIcuSessionsLazyRoute
+  '/_authenticated/_provider/telemedicine/monitoring': typeof AuthenticatedProviderTelemedicineMonitoringLazyRoute
+  '/_authenticated/_provider/telemedicine/prescriptions': typeof AuthenticatedProviderTelemedicinePrescriptionsLazyRoute
+  '/_authenticated/_provider/telemedicine/recordings': typeof AuthenticatedProviderTelemedicineRecordingsLazyRoute
+  '/_authenticated/_provider/telemedicine/referrals': typeof AuthenticatedProviderTelemedicineReferralsLazyRoute
+  '/_authenticated/_provider/telemedicine/schedules': typeof AuthenticatedProviderTelemedicineSchedulesLazyRoute
+  '/_authenticated/_provider/telemedicine/soap-notes': typeof AuthenticatedProviderTelemedicineSoapNotesLazyRoute
+  '/_authenticated/_provider/telemedicine/virtual-wards': typeof AuthenticatedProviderTelemedicineVirtualWardsLazyRoute
+  '/_authenticated/_provider/telemedicine/vitals': typeof AuthenticatedProviderTelemedicineVitalsLazyRoute
   '/_authenticated/_provider/provider_/patients_/$id': typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 export interface FileRouteTypes {
@@ -2937,6 +3119,18 @@ export interface FileRouteTypes {
     | '/supply-chain/reorder'
     | '/supply-chain/valuation'
     | '/supply-chain/vendors'
+    | '/telemedicine/billing'
+    | '/telemedicine/caregivers'
+    | '/telemedicine/consultations'
+    | '/telemedicine/icu-sessions'
+    | '/telemedicine/monitoring'
+    | '/telemedicine/prescriptions'
+    | '/telemedicine/recordings'
+    | '/telemedicine/referrals'
+    | '/telemedicine/schedules'
+    | '/telemedicine/soap-notes'
+    | '/telemedicine/virtual-wards'
+    | '/telemedicine/vitals'
     | '/provider/patients/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -3119,6 +3313,18 @@ export interface FileRouteTypes {
     | '/supply-chain/reorder'
     | '/supply-chain/valuation'
     | '/supply-chain/vendors'
+    | '/telemedicine/billing'
+    | '/telemedicine/caregivers'
+    | '/telemedicine/consultations'
+    | '/telemedicine/icu-sessions'
+    | '/telemedicine/monitoring'
+    | '/telemedicine/prescriptions'
+    | '/telemedicine/recordings'
+    | '/telemedicine/referrals'
+    | '/telemedicine/schedules'
+    | '/telemedicine/soap-notes'
+    | '/telemedicine/virtual-wards'
+    | '/telemedicine/vitals'
     | '/provider/patients/$id'
   id:
     | '__root__'
@@ -3310,6 +3516,18 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/supply-chain/reorder'
     | '/_authenticated/_provider/supply-chain/valuation'
     | '/_authenticated/_provider/supply-chain/vendors'
+    | '/_authenticated/_provider/telemedicine/billing'
+    | '/_authenticated/_provider/telemedicine/caregivers'
+    | '/_authenticated/_provider/telemedicine/consultations'
+    | '/_authenticated/_provider/telemedicine/icu-sessions'
+    | '/_authenticated/_provider/telemedicine/monitoring'
+    | '/_authenticated/_provider/telemedicine/prescriptions'
+    | '/_authenticated/_provider/telemedicine/recordings'
+    | '/_authenticated/_provider/telemedicine/referrals'
+    | '/_authenticated/_provider/telemedicine/schedules'
+    | '/_authenticated/_provider/telemedicine/soap-notes'
+    | '/_authenticated/_provider/telemedicine/virtual-wards'
+    | '/_authenticated/_provider/telemedicine/vitals'
     | '/_authenticated/_provider/provider_/patients_/$id'
   fileRoutesById: FileRoutesById
 }
@@ -3654,6 +3872,90 @@ declare module '@tanstack/react-router' {
       fullPath: '/consent/$id'
       preLoaderRoute: typeof AuthConsentIdRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/_authenticated/_provider/telemedicine/vitals': {
+      id: '/_authenticated/_provider/telemedicine/vitals'
+      path: '/telemedicine/vitals'
+      fullPath: '/telemedicine/vitals'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineVitalsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/virtual-wards': {
+      id: '/_authenticated/_provider/telemedicine/virtual-wards'
+      path: '/telemedicine/virtual-wards'
+      fullPath: '/telemedicine/virtual-wards'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineVirtualWardsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/soap-notes': {
+      id: '/_authenticated/_provider/telemedicine/soap-notes'
+      path: '/telemedicine/soap-notes'
+      fullPath: '/telemedicine/soap-notes'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineSoapNotesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/schedules': {
+      id: '/_authenticated/_provider/telemedicine/schedules'
+      path: '/telemedicine/schedules'
+      fullPath: '/telemedicine/schedules'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineSchedulesLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/referrals': {
+      id: '/_authenticated/_provider/telemedicine/referrals'
+      path: '/telemedicine/referrals'
+      fullPath: '/telemedicine/referrals'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineReferralsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/recordings': {
+      id: '/_authenticated/_provider/telemedicine/recordings'
+      path: '/telemedicine/recordings'
+      fullPath: '/telemedicine/recordings'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineRecordingsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/prescriptions': {
+      id: '/_authenticated/_provider/telemedicine/prescriptions'
+      path: '/telemedicine/prescriptions'
+      fullPath: '/telemedicine/prescriptions'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicinePrescriptionsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/monitoring': {
+      id: '/_authenticated/_provider/telemedicine/monitoring'
+      path: '/telemedicine/monitoring'
+      fullPath: '/telemedicine/monitoring'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineMonitoringLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/icu-sessions': {
+      id: '/_authenticated/_provider/telemedicine/icu-sessions'
+      path: '/telemedicine/icu-sessions'
+      fullPath: '/telemedicine/icu-sessions'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineIcuSessionsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/consultations': {
+      id: '/_authenticated/_provider/telemedicine/consultations'
+      path: '/telemedicine/consultations'
+      fullPath: '/telemedicine/consultations'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineConsultationsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/caregivers': {
+      id: '/_authenticated/_provider/telemedicine/caregivers'
+      path: '/telemedicine/caregivers'
+      fullPath: '/telemedicine/caregivers'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineCaregiversLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/telemedicine/billing': {
+      id: '/_authenticated/_provider/telemedicine/billing'
+      path: '/telemedicine/billing'
+      fullPath: '/telemedicine/billing'
+      preLoaderRoute: typeof AuthenticatedProviderTelemedicineBillingLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
     }
     '/_authenticated/_provider/supply-chain/vendors': {
       id: '/_authenticated/_provider/supply-chain/vendors'
@@ -4972,6 +5274,18 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderSupplyChainReorderLazyRoute: typeof AuthenticatedProviderSupplyChainReorderLazyRoute
   AuthenticatedProviderSupplyChainValuationLazyRoute: typeof AuthenticatedProviderSupplyChainValuationLazyRoute
   AuthenticatedProviderSupplyChainVendorsLazyRoute: typeof AuthenticatedProviderSupplyChainVendorsLazyRoute
+  AuthenticatedProviderTelemedicineBillingLazyRoute: typeof AuthenticatedProviderTelemedicineBillingLazyRoute
+  AuthenticatedProviderTelemedicineCaregiversLazyRoute: typeof AuthenticatedProviderTelemedicineCaregiversLazyRoute
+  AuthenticatedProviderTelemedicineConsultationsLazyRoute: typeof AuthenticatedProviderTelemedicineConsultationsLazyRoute
+  AuthenticatedProviderTelemedicineIcuSessionsLazyRoute: typeof AuthenticatedProviderTelemedicineIcuSessionsLazyRoute
+  AuthenticatedProviderTelemedicineMonitoringLazyRoute: typeof AuthenticatedProviderTelemedicineMonitoringLazyRoute
+  AuthenticatedProviderTelemedicinePrescriptionsLazyRoute: typeof AuthenticatedProviderTelemedicinePrescriptionsLazyRoute
+  AuthenticatedProviderTelemedicineRecordingsLazyRoute: typeof AuthenticatedProviderTelemedicineRecordingsLazyRoute
+  AuthenticatedProviderTelemedicineReferralsLazyRoute: typeof AuthenticatedProviderTelemedicineReferralsLazyRoute
+  AuthenticatedProviderTelemedicineSchedulesLazyRoute: typeof AuthenticatedProviderTelemedicineSchedulesLazyRoute
+  AuthenticatedProviderTelemedicineSoapNotesLazyRoute: typeof AuthenticatedProviderTelemedicineSoapNotesLazyRoute
+  AuthenticatedProviderTelemedicineVirtualWardsLazyRoute: typeof AuthenticatedProviderTelemedicineVirtualWardsLazyRoute
+  AuthenticatedProviderTelemedicineVitalsLazyRoute: typeof AuthenticatedProviderTelemedicineVitalsLazyRoute
   AuthenticatedProviderProviderPatientsIdRoute: typeof AuthenticatedProviderProviderPatientsIdRoute
 }
 
@@ -5221,6 +5535,30 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderSupplyChainValuationLazyRoute,
   AuthenticatedProviderSupplyChainVendorsLazyRoute:
     AuthenticatedProviderSupplyChainVendorsLazyRoute,
+  AuthenticatedProviderTelemedicineBillingLazyRoute:
+    AuthenticatedProviderTelemedicineBillingLazyRoute,
+  AuthenticatedProviderTelemedicineCaregiversLazyRoute:
+    AuthenticatedProviderTelemedicineCaregiversLazyRoute,
+  AuthenticatedProviderTelemedicineConsultationsLazyRoute:
+    AuthenticatedProviderTelemedicineConsultationsLazyRoute,
+  AuthenticatedProviderTelemedicineIcuSessionsLazyRoute:
+    AuthenticatedProviderTelemedicineIcuSessionsLazyRoute,
+  AuthenticatedProviderTelemedicineMonitoringLazyRoute:
+    AuthenticatedProviderTelemedicineMonitoringLazyRoute,
+  AuthenticatedProviderTelemedicinePrescriptionsLazyRoute:
+    AuthenticatedProviderTelemedicinePrescriptionsLazyRoute,
+  AuthenticatedProviderTelemedicineRecordingsLazyRoute:
+    AuthenticatedProviderTelemedicineRecordingsLazyRoute,
+  AuthenticatedProviderTelemedicineReferralsLazyRoute:
+    AuthenticatedProviderTelemedicineReferralsLazyRoute,
+  AuthenticatedProviderTelemedicineSchedulesLazyRoute:
+    AuthenticatedProviderTelemedicineSchedulesLazyRoute,
+  AuthenticatedProviderTelemedicineSoapNotesLazyRoute:
+    AuthenticatedProviderTelemedicineSoapNotesLazyRoute,
+  AuthenticatedProviderTelemedicineVirtualWardsLazyRoute:
+    AuthenticatedProviderTelemedicineVirtualWardsLazyRoute,
+  AuthenticatedProviderTelemedicineVitalsLazyRoute:
+    AuthenticatedProviderTelemedicineVitalsLazyRoute,
   AuthenticatedProviderProviderPatientsIdRoute:
     AuthenticatedProviderProviderPatientsIdRoute,
 }

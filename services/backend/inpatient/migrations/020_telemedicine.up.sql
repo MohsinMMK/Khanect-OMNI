@@ -6,15 +6,13 @@ CREATE TABLE IF NOT EXISTS tele_consultations (
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
     doctor_id UUID NOT NULL,
-    appointment_id UUID,
     consultation_type TEXT NOT NULL CHECK (consultation_type IN ('video', 'audio', 'chat')),
-    status TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'in_progress', 'completed', 'cancelled', 'no_show')),
     scheduled_at TIMESTAMPTZ NOT NULL,
     started_at TIMESTAMPTZ,
     ended_at TIMESTAMPTZ,
-    duration_minutes INT,
+    status TEXT NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'in_progress', 'completed', 'cancelled', 'no_show')),
     notes TEXT,
-    recording_url TEXT,
+    prescription_id UUID,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -25,11 +23,10 @@ CREATE TABLE IF NOT EXISTS tele_prescriptions (
     tenant_id UUID NOT NULL,
     consultation_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    doctor_id UUID NOT NULL,
-    medications JSONB NOT NULL DEFAULT '[]',
-    diagnosis TEXT,
+    prescribed_by UUID NOT NULL,
+    medications JSONB,
     instructions TEXT,
-    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'dispensed', 'cancelled')),
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'dispensed', 'cancelled')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -40,13 +37,13 @@ CREATE TABLE IF NOT EXISTS tele_monitoring (
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
     device_id TEXT,
-    metric_type TEXT NOT NULL CHECK (metric_type IN ('heart_rate', 'bp', 'spo2', 'temperature', 'glucose', 'weight', 'ecg')),
-    metric_value NUMERIC(10,2) NOT NULL,
-    unit TEXT NOT NULL,
-    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    metric_type TEXT NOT NULL,
+    metric_value NUMERIC(10,2),
+    unit TEXT,
+    recorded_at TIMESTAMPTZ,
     alert_threshold_min NUMERIC(10,2),
     alert_threshold_max NUMERIC(10,2),
-    is_alert BOOLEAN NOT NULL DEFAULT FALSE,
+    is_alert BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -55,12 +52,11 @@ CREATE TABLE IF NOT EXISTS tele_soap_notes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     consultation_id UUID NOT NULL,
-    patient_id UUID NOT NULL,
-    doctor_id UUID NOT NULL,
     subjective TEXT,
     objective TEXT,
     assessment TEXT,
     plan TEXT,
+    recorded_by UUID NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -72,9 +68,8 @@ CREATE TABLE IF NOT EXISTS virtual_wards (
     patient_id UUID NOT NULL,
     ward_name TEXT NOT NULL,
     admission_date DATE NOT NULL,
-    discharge_date DATE,
-    care_team JSONB NOT NULL DEFAULT '[]',
-    monitoring_plan TEXT,
+    expected_discharge_date DATE,
+    care_team JSONB,
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'discharged', 'transferred')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -85,14 +80,13 @@ CREATE TABLE IF NOT EXISTS tele_icu_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    bed_id UUID,
-    specialist_id UUID NOT NULL,
-    session_type TEXT NOT NULL CHECK (session_type IN ('routine', 'emergency', 'rounds')),
-    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended', 'escalated')),
-    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    ended_at TIMESTAMPTZ,
+    icu_bed_id UUID,
+    remote_intensivist_id UUID,
+    session_started_at TIMESTAMPTZ NOT NULL,
+    session_ended_at TIMESTAMPTZ,
     vitals_snapshot JSONB,
-    notes TEXT,
+    alerts_triggered INT NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'closed')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -103,11 +97,11 @@ CREATE TABLE IF NOT EXISTS caregiver_connect (
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
     caregiver_name TEXT NOT NULL,
-    caregiver_phone TEXT,
-    caregiver_email TEXT,
     relationship TEXT,
+    phone TEXT,
+    email TEXT,
+    is_primary BOOLEAN NOT NULL DEFAULT false,
     access_level TEXT NOT NULL DEFAULT 'view' CHECK (access_level IN ('view', 'update', 'full')),
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -117,12 +111,14 @@ CREATE TABLE IF NOT EXISTS remote_vitals (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    vital_type TEXT NOT NULL CHECK (vital_type IN ('heart_rate', 'bp_systolic', 'bp_diastolic', 'spo2', 'temperature', 'respiratory_rate', 'weight', 'height', 'bmi')),
-    vital_value NUMERIC(10,2) NOT NULL,
-    unit TEXT NOT NULL,
-    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     device_id TEXT,
-    is_synced BOOLEAN NOT NULL DEFAULT FALSE,
+    heart_rate INT,
+    blood_pressure_systolic INT,
+    blood_pressure_diastolic INT,
+    spo2 NUMERIC(5,2),
+    temperature NUMERIC(4,2),
+    respiratory_rate INT,
+    recorded_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -133,10 +129,10 @@ CREATE TABLE IF NOT EXISTS digital_referrals (
     patient_id UUID NOT NULL,
     from_doctor_id UUID NOT NULL,
     to_doctor_id UUID,
-    to_facility_id UUID,
-    referral_type TEXT NOT NULL CHECK (referral_type IN ('internal', 'external', 'emergency')),
-    reason TEXT NOT NULL,
-    priority TEXT NOT NULL DEFAULT 'routine' CHECK (priority IN ('routine', 'urgent', 'emergency')),
+    to_department TEXT,
+    to_hospital_id UUID,
+    reason TEXT,
+    referral_notes TEXT,
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected', 'completed')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -147,11 +143,12 @@ CREATE TABLE IF NOT EXISTS tele_schedules (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id UUID NOT NULL,
     doctor_id UUID NOT NULL,
-    day_of_week INT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
+    schedule_date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    slot_duration_minutes INT NOT NULL DEFAULT 15,
-    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    slot_duration INT NOT NULL DEFAULT 15,
+    max_patients INT,
+    is_available BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -162,10 +159,9 @@ CREATE TABLE IF NOT EXISTS tele_recordings (
     tenant_id UUID NOT NULL,
     consultation_id UUID NOT NULL,
     recording_url TEXT NOT NULL,
+    recording_type TEXT NOT NULL CHECK (recording_type IN ('video', 'audio', 'screen')),
     duration_seconds INT,
     file_size_bytes BIGINT,
-    format TEXT NOT NULL DEFAULT 'mp4' CHECK (format IN ('mp4', 'webm', 'wav', 'mp3')),
-    storage_provider TEXT DEFAULT 's3',
     retention_until DATE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -176,30 +172,35 @@ CREATE TABLE IF NOT EXISTS tele_billing (
     tenant_id UUID NOT NULL,
     consultation_id UUID NOT NULL,
     patient_id UUID NOT NULL,
-    billing_code TEXT NOT NULL,
-    description TEXT,
-    amount NUMERIC(14,2) NOT NULL DEFAULT 0,
-    tax_amount NUMERIC(14,2) NOT NULL DEFAULT 0,
-    total_amount NUMERIC(14,2) NOT NULL DEFAULT 0,
-    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'failed', 'refunded')),
-    payment_method TEXT,
+    amount NUMERIC(14,2) NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'INR',
+    billing_code TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'refunded', 'failed')),
+    paid_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_tele_consultations ON tele_consultations(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tele_consultations_status ON tele_consultations(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_tele_prescriptions ON tele_prescriptions(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tele_prescriptions_status ON tele_prescriptions(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_tele_monitoring ON tele_monitoring(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tele_soap_notes ON tele_soap_notes(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_virtual_wards ON virtual_wards(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_virtual_wards_status ON virtual_wards(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_tele_icu_sessions ON tele_icu_sessions(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tele_icu_sessions_status ON tele_icu_sessions(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_caregiver_connect ON caregiver_connect(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_remote_vitals ON remote_vitals(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_digital_referrals ON digital_referrals(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_digital_referrals_status ON digital_referrals(tenant_id, status);
 CREATE INDEX IF NOT EXISTS idx_tele_schedules ON tele_schedules(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tele_schedules_date ON tele_schedules(tenant_id, schedule_date);
 CREATE INDEX IF NOT EXISTS idx_tele_recordings ON tele_recordings(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_tele_billing ON tele_billing(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_tele_billing_status ON tele_billing(tenant_id, status);
 
 -- Enable Row Level Security
 ALTER TABLE tele_consultations ENABLE ROW LEVEL SECURITY;

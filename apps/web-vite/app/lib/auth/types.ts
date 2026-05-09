@@ -47,6 +47,8 @@ export type AuthorizationAction =
   | "quality.write"
   | "supply_chain.read"
   | "supply_chain.write"
+  | "telemedicine.read"
+  | "telemedicine.write"
   // Dashboard & analytics
   | "dashboard.read"
   | "dashboard.write"
