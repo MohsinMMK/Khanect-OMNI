@@ -11,4 +11,4 @@
 - `go build ./...` ✅
 - `encore check --tests` ✅
 - `tsc --noEmit` ✅
-- `vp lint` ✅ (0 errors, 966 files)
+- `vp lint` ✅ (0 errors, 990 files)

@@ -183,9 +183,9 @@ func (s *Service) ListFacilitiesHvacMonitoring(ctx context.Context) (*Facilities
 		var t, h, at sql.Null[float64]
 		var aqi sql.Null[int]
 		var fs sql.Null[string]
-		var ls, ns sql.Null[time.Time]
+		var ls, nsd sql.Null[time.Time]
 		var tid sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ZoneName, &t, &h, &aqi, &fs, &ls, &ns, &tid, &at, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ZoneName, &t, &h, &aqi, &fs, &ls, &nsd, &tid, &at, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan HVAC monitoring"}
 		}
 		if t.Valid { i.Temperature = &t.V }
@@ -193,7 +193,7 @@ func (s *Service) ListFacilitiesHvacMonitoring(ctx context.Context) (*Facilities
 		if aqi.Valid { i.AirQualityIndex = &aqi.V }
 		if fs.Valid { i.FilterStatus = &fs.V }
 		if ls.Valid { i.LastServiced = &ls.V }
-		if ns.Valid { i.NextServiceDue = &ns.V }
+		if nsd.Valid { i.NextServiceDue = &nsd.V }
 		if tid.Valid { i.TechnicianID = &tid.V }
 		if at.Valid { i.AlertThreshold = &at.V }
 		items = append(items, i)
@@ -304,16 +304,16 @@ func (s *Service) ListFacilitiesPestControl(ctx context.Context) (*FacilitiesPes
 	for rows.Next() {
 		var i FacilitiesPestControl
 		var pt sql.Null[string]
-		var td, fd sql.Null[time.Time]
+		var td, fud sql.Null[time.Time]
 		var tb, sid sql.Null[uuid.UUID]
 		var er sql.Null[int]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Area, &pt, &td, &tb, &i.ChemicalsUsed, &fd, &er, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Area, &pt, &td, &tb, &i.ChemicalsUsed, &fud, &er, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pest control"}
 		}
 		if pt.Valid { i.PestType = &pt.V }
 		if td.Valid { i.TreatmentDate = &td.V }
 		if tb.Valid { i.TreatedBy = &tb.V }
-		if fd.Valid { i.FollowUpDate = &fd.V }
+		if fud.Valid { i.FollowUpDate = &fud.V }
 		if er.Valid { i.EffectivenessRating = &er.V }
 		if sid.Valid { i.SupervisorID = &sid.V }
 		items = append(items, i)
@@ -379,15 +379,15 @@ func (s *Service) ListFacilitiesEquipmentMaintenance(ctx context.Context) (*Faci
 	var items []FacilitiesEquipmentMaintenance
 	for rows.Next() {
 		var i FacilitiesEquipmentMaintenance
-		var sn, l, mt sql.Null[string]
+		var sn, loc, mt sql.Null[string]
 		var pd, we, lm, nm sql.Null[time.Time]
 		var mb sql.Null[uuid.UUID]
 		var c sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentName, &i.EquipmentType, &sn, &l, &pd, &we, &lm, &nm, &mt, &mb, &c, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentName, &i.EquipmentType, &sn, &loc, &pd, &we, &lm, &nm, &mt, &mb, &c, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan equipment maintenance"}
 		}
 		if sn.Valid { i.SerialNumber = &sn.V }
-		if l.Valid { i.Location = &l.V }
+		if loc.Valid { i.Location = &loc.V }
 		if pd.Valid { i.PurchaseDate = &pd.V }
 		if we.Valid { i.WarrantyExpiry = &we.V }
 		if lm.Valid { i.LastMaintenance = &lm.V }
@@ -426,7 +426,7 @@ func (s *Service) ListFacilitiesSafetyInspections(ctx context.Context) (*Facilit
 		var ib sql.Null[uuid.UUID]
 		var s sql.Null[float64]
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InspectionType, &i.Area, &id, &ib, &i.Findings, &i.Recommendations, &i.CorrectiveActions, &s, &ni, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
-			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan safety inspections"}
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan safety inspection"}
 		}
 		if id.Valid { i.InspectionDate = &id.V }
 		if ib.Valid { i.InspectedBy = &ib.V }
@@ -451,7 +451,7 @@ func (s *Service) ListFacilitiesStaffSchedules(ctx context.Context) (*Facilities
 	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermRecordView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
-	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, staff_id, staff_name, shift_date, shift_start, shift_end, role, assigned_area, supervisor_id, attendance_status, notes, status, created_at, updated_at FROM facilities_staff_schedules WHERE tenant_id = $1 ORDER BY shift_date DESC`, tenantID)
+	rows, err := s.db.Query(ctx, `SELECT id, tenant_id, staff_id, staff_name, shift_date, shift_start, shift_end, role, assigned_area, supervisor_id, attendance_status, notes, status, created_at, updated_at FROM facilities_staff_schedules WHERE tenant_id = $1 ORDER BY created_at DESC`, tenantID)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to list staff schedules"}
 	}
@@ -460,16 +460,16 @@ func (s *Service) ListFacilitiesStaffSchedules(ctx context.Context) (*Facilities
 	for rows.Next() {
 		var i FacilitiesStaffSchedules
 		var ss, se sql.Null[time.Time]
-		var aa, n sql.Null[string]
+		var aa, notes sql.Null[string]
 		var sid sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.StaffID, &i.StaffName, &i.ShiftDate, &ss, &se, &i.Role, &aa, &sid, &i.AttendanceStatus, &n, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
-			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan staff schedules"}
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.StaffID, &i.StaffName, &i.ShiftDate, &ss, &se, &i.Role, &aa, &sid, &i.AttendanceStatus, &notes, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan staff schedule"}
 		}
 		if ss.Valid { i.ShiftStart = &ss.V }
 		if se.Valid { i.ShiftEnd = &se.V }
 		if aa.Valid { i.AssignedArea = &aa.V }
 		if sid.Valid { i.SupervisorID = &sid.V }
-		if n.Valid { i.Notes = &n.V }
+		if notes.Valid { i.Notes = &notes.V }
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
