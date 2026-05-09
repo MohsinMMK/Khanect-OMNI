@@ -118,6 +118,8 @@ export type AuthorizationAction =
   // Facilities & wards
   | "facilities.read"
   | "facilities.write"
+  | "corporate_health.read"
+  | "corporate_health.write"
   | "ward.read"
   | "ward.write"
   // Lab & fulfillment

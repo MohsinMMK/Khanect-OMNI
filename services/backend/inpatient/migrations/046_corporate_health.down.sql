@@ -1,0 +1,25 @@
+DROP POLICY IF EXISTS tenant_isolation_corporate_clients ON corporate_clients;
+DROP POLICY IF EXISTS tenant_isolation_corporate_checkups ON corporate_health_checkups;
+DROP POLICY IF EXISTS tenant_isolation_corporate_pre_employment ON corporate_pre_employment;
+DROP POLICY IF EXISTS tenant_isolation_corporate_occupational ON corporate_occupational_health;
+DROP POLICY IF EXISTS tenant_isolation_corporate_wellness ON corporate_wellness_programs;
+DROP POLICY IF EXISTS tenant_isolation_corporate_billing ON corporate_group_billing;
+DROP POLICY IF EXISTS tenant_isolation_corporate_camps ON corporate_health_camps;
+DROP POLICY IF EXISTS tenant_isolation_corporate_employee_records ON corporate_employee_health_records;
+DROP POLICY IF EXISTS tenant_isolation_corporate_safety ON corporate_safety_audits;
+DROP POLICY IF EXISTS tenant_isolation_corporate_vaccination ON corporate_vaccination_drives;
+DROP POLICY IF EXISTS tenant_isolation_corporate_mental ON corporate_mental_wellness;
+DROP POLICY IF EXISTS tenant_isolation_corporate_reports ON corporate_health_reports;
+
+DROP TABLE IF EXISTS corporate_health_reports;
+DROP TABLE IF EXISTS corporate_mental_wellness;
+DROP TABLE IF EXISTS corporate_vaccination_drives;
+DROP TABLE IF EXISTS corporate_safety_audits;
+DROP TABLE IF EXISTS corporate_employee_health_records;
+DROP TABLE IF EXISTS corporate_health_camps;
+DROP TABLE IF EXISTS corporate_group_billing;
+DROP TABLE IF EXISTS corporate_wellness_programs;
+DROP TABLE IF EXISTS corporate_occupational_health;
+DROP TABLE IF EXISTS corporate_pre_employment;
+DROP TABLE IF EXISTS corporate_health_checkups;
+DROP TABLE IF EXISTS corporate_clients;

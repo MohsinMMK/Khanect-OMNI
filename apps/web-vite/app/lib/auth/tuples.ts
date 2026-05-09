@@ -364,6 +364,12 @@ export function buildCheckTuple(action: AuthorizationAction, input: Authorizatio
     case "medical_tourism.write":
       return { user, relation: "can_write", object: `medical_tourism:${input.tenantId}` };
 
+    // Corporate Health
+    case "corporate_health.read":
+      return { user, relation: "can_read", object: `corporate_health:${input.tenantId}` };
+    case "corporate_health.write":
+      return { user, relation: "can_write", object: `corporate_health:${input.tenantId}` };
+
     // Statistics
     case "statistics.read":
       return { user, relation: "can_read", object: `statistics:${input.tenantId}` };
