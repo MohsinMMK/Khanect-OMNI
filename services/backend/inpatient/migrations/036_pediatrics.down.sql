@@ -1,0 +1,38 @@
+DROP TRIGGER IF EXISTS update_pediatrics_growth_updated_at ON pediatrics_growth_charts;
+DROP TRIGGER IF EXISTS update_pediatrics_dev_updated_at ON pediatrics_developmental_milestones;
+DROP TRIGGER IF EXISTS update_pediatrics_vacc_updated_at ON pediatrics_vaccinations;
+DROP TRIGGER IF EXISTS update_pediatrics_well_child_updated_at ON pediatrics_well_child_visits;
+DROP TRIGGER IF EXISTS update_pediatrics_dosing_updated_at ON pediatrics_dosing;
+DROP TRIGGER IF EXISTS update_pediatrics_school_updated_at ON pediatrics_school_health;
+DROP TRIGGER IF EXISTS update_pediatrics_nutrition_updated_at ON pediatrics_nutrition;
+DROP TRIGGER IF EXISTS update_pediatrics_neuro_updated_at ON pediatrics_neurology;
+DROP TRIGGER IF EXISTS update_pediatrics_cardio_updated_at ON pediatrics_cardiology;
+DROP TRIGGER IF EXISTS update_pediatrics_resp_updated_at ON pediatrics_respiratory;
+DROP TRIGGER IF EXISTS update_pediatrics_gastro_updated_at ON pediatrics_gastroenterology;
+DROP TRIGGER IF EXISTS update_pediatrics_infectious_updated_at ON pediatrics_infectious_disease;
+
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_growth_charts;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_developmental_milestones;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_vaccinations;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_well_child_visits;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_dosing;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_school_health;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_nutrition;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_neurology;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_cardiology;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_respiratory;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_gastroenterology;
+DROP POLICY IF EXISTS tenant_isolation_policy ON pediatrics_infectious_disease;
+
+DROP TABLE IF EXISTS pediatrics_infectious_disease;
+DROP TABLE IF EXISTS pediatrics_gastroenterology;
+DROP TABLE IF EXISTS pediatrics_respiratory;
+DROP TABLE IF EXISTS pediatrics_cardiology;
+DROP TABLE IF EXISTS pediatrics_neurology;
+DROP TABLE IF EXISTS pediatrics_nutrition;
+DROP TABLE IF EXISTS pediatrics_school_health;
+DROP TABLE IF EXISTS pediatrics_dosing;
+DROP TABLE IF EXISTS pediatrics_well_child_visits;
+DROP TABLE IF EXISTS pediatrics_vaccinations;
+DROP TABLE IF EXISTS pediatrics_developmental_milestones;
+DROP TABLE IF EXISTS pediatrics_growth_charts;
