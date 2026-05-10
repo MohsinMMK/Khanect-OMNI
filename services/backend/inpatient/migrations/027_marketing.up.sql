@@ -226,17 +226,29 @@ CREATE INDEX IF NOT EXISTS idx_marketing_performance ON marketing_performance_tr
 
 -- Enable Row Level Security
 ALTER TABLE marketing_campaigns ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_campaigns FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_leads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_leads FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_referral_programs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_referral_programs FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_referrals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_referrals FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_health_packages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_health_packages FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_online_widgets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_online_widgets FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_patient_crm ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_patient_crm FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_analytics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_analytics FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_landing_pages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_landing_pages FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_email_campaigns ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_email_campaigns FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_social_media_posts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_social_media_posts FORCE ROW LEVEL SECURITY;
 ALTER TABLE marketing_performance_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE marketing_performance_tracking FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON marketing_campaigns USING (tenant_id = current_setting('app.current_tenant')::UUID);

@@ -203,17 +203,29 @@ CREATE INDEX IF NOT EXISTS idx_feedback_reports ON feedback_satisfaction_reports
 
 -- Enable Row Level Security
 ALTER TABLE feedback_surveys ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_surveys FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_survey_responses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_survey_responses FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_nps_scores ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_nps_scores FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_department_ratings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_department_ratings FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_doctor_ratings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_doctor_ratings FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_complaints ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_complaints FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_sentiment_analysis ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_sentiment_analysis FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_improvement_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_improvement_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_forms ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_forms FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_response_management ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_response_management FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_escalation_workflows ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_escalation_workflows FORCE ROW LEVEL SECURITY;
 ALTER TABLE feedback_satisfaction_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE feedback_satisfaction_reports FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON feedback_surveys USING (tenant_id = current_setting('app.current_tenant')::UUID);

@@ -200,17 +200,29 @@ CREATE INDEX IF NOT EXISTS idx_ambulance_schedules_ambulance ON ambulance_schedu
 
 -- Enable Row Level Security
 ALTER TABLE ambulance_fleet ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_fleet FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_gps_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_gps_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_dispatch ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_dispatch FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_patient_handoff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_patient_handoff FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_maintenance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_maintenance FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_fuel_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_fuel_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_response_analytics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_response_analytics FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_staff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_staff FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_equipment ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_equipment FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_routes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_routes FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_incidents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_incidents FORCE ROW LEVEL SECURITY;
 ALTER TABLE ambulance_schedules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ambulance_schedules FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON ambulance_fleet USING (tenant_id = current_setting('app.current_tenant')::UUID);

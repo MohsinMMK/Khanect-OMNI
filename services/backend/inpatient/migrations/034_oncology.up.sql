@@ -258,17 +258,29 @@ CREATE INDEX IF NOT EXISTS idx_oncology_pharmacy_tenant ON oncology_pharmacy(ten
 
 -- RLS
 ALTER TABLE oncology_cancer_registry ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_cancer_registry FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_chemo_protocols ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_chemo_protocols FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_day_care_chemo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_day_care_chemo FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_radiation_therapy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_radiation_therapy FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_tumor_board ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_tumor_board FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_biopsy_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_biopsy_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_palliative_care ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_palliative_care FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_immunotherapy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_immunotherapy FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_hormone_therapy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_hormone_therapy FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_stem_cell_transplant ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_stem_cell_transplant FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_supportive_care ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_supportive_care FORCE ROW LEVEL SECURITY;
 ALTER TABLE oncology_pharmacy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE oncology_pharmacy FORCE ROW LEVEL SECURITY;
 
 -- RLS policies
 CREATE POLICY tenant_isolation_policy ON oncology_cancer_registry USING (tenant_id = current_setting('app.current_tenant')::UUID);

@@ -265,17 +265,29 @@ CREATE INDEX IF NOT EXISTS idx_rehab_vocational_tenant ON rehabilitation_vocatio
 CREATE INDEX IF NOT EXISTS idx_rehab_equipment_tenant ON rehabilitation_equipment(tenant_id);
 
 ALTER TABLE rehabilitation_assessments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_assessments FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_pt_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_pt_sessions FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_ot_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_ot_sessions FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_speech_therapy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_speech_therapy FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_neuro_rehab ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_neuro_rehab FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_cardiac_rehab ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_cardiac_rehab FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_functional_outcomes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_functional_outcomes FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_home_exercise ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_home_exercise FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_wheelchair_mobility ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_wheelchair_mobility FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_prosthetics_orthotics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_prosthetics_orthotics FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_vocational ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_vocational FORCE ROW LEVEL SECURITY;
 ALTER TABLE rehabilitation_equipment ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rehabilitation_equipment FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON rehabilitation_assessments USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON rehabilitation_pt_sessions USING (tenant_id = current_setting('app.current_tenant')::UUID);

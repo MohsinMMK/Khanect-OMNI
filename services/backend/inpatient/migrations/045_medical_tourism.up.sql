@@ -266,17 +266,29 @@ CREATE TABLE IF NOT EXISTS medical_tourism_reports (
 
 -- RLS
 ALTER TABLE medical_tourism_patients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_patients FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_packages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_packages FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_visa ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_visa FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_interpreters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_interpreters FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_transfers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_transfers FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_accommodation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_accommodation FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_billing ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_billing FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_insurance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_insurance FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_feedback ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_feedback FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_agents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_agents FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_caregivers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_caregivers FORCE ROW LEVEL SECURITY;
 ALTER TABLE medical_tourism_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medical_tourism_reports FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON medical_tourism_patients USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON medical_tourism_packages USING (tenant_id = current_setting('app.current_tenant')::UUID);

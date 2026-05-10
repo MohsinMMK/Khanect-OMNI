@@ -197,17 +197,29 @@ CREATE INDEX IF NOT EXISTS idx_home_feedback ON home_feedback(tenant_id);
 
 -- Enable Row Level Security
 ALTER TABLE home_care_bookings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_care_bookings FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_nurse_visits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_nurse_visits FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_medicine_delivery ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_medicine_delivery FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_device_rentals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_device_rentals FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_recovery_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_recovery_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_readmission_alerts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_readmission_alerts FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_caregivers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_caregivers FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_care_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_care_plans FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_vitals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_vitals FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_medication_adherence ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_medication_adherence FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_incidents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_incidents FORCE ROW LEVEL SECURITY;
 ALTER TABLE home_feedback ENABLE ROW LEVEL SECURITY;
+ALTER TABLE home_feedback FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON home_care_bookings USING (tenant_id = current_setting('app.current_tenant')::UUID);

@@ -279,17 +279,29 @@ CREATE INDEX IF NOT EXISTS idx_pediatrics_gastro_tenant ON pediatrics_gastroente
 CREATE INDEX IF NOT EXISTS idx_pediatrics_infectious_tenant ON pediatrics_infectious_disease(tenant_id);
 
 ALTER TABLE pediatrics_growth_charts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_growth_charts FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_developmental_milestones ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_developmental_milestones FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_vaccinations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_vaccinations FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_well_child_visits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_well_child_visits FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_dosing ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_dosing FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_school_health ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_school_health FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_nutrition ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_nutrition FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_neurology ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_neurology FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_cardiology ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_cardiology FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_respiratory ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_respiratory FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_gastroenterology ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_gastroenterology FORCE ROW LEVEL SECURITY;
 ALTER TABLE pediatrics_infectious_disease ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pediatrics_infectious_disease FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON pediatrics_growth_charts USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON pediatrics_developmental_milestones USING (tenant_id = current_setting('app.current_tenant')::UUID);

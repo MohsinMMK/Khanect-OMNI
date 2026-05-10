@@ -1,3 +1,31 @@
+-- Drop triggers
+DROP TRIGGER IF EXISTS update_facilities_staff_schedules_updated_at ON facilities_staff_schedules;
+DROP TRIGGER IF EXISTS update_facilities_safety_inspections_updated_at ON facilities_safety_inspections;
+DROP TRIGGER IF EXISTS update_facilities_equipment_maintenance_updated_at ON facilities_equipment_maintenance;
+DROP TRIGGER IF EXISTS update_facilities_landscaping_updated_at ON facilities_landscaping;
+DROP TRIGGER IF EXISTS update_facilities_pest_control_updated_at ON facilities_pest_control;
+DROP TRIGGER IF EXISTS update_facilities_visitor_management_updated_at ON facilities_visitor_management;
+DROP TRIGGER IF EXISTS update_facilities_fire_safety_updated_at ON facilities_fire_safety;
+DROP TRIGGER IF EXISTS update_facilities_hvac_monitoring_updated_at ON facilities_hvac_monitoring;
+DROP TRIGGER IF EXISTS update_facilities_linen_management_updated_at ON facilities_linen_management;
+DROP TRIGGER IF EXISTS update_facilities_infection_control_updated_at ON facilities_infection_control;
+DROP TRIGGER IF EXISTS update_facilities_room_cleaning_updated_at ON facilities_room_cleaning;
+DROP TRIGGER IF EXISTS update_facilities_housekeeping_roster_updated_at ON facilities_housekeeping_roster;
+
+-- Drop policies
+DROP POLICY IF EXISTS tenant_isolation_facilities_staff_schedules ON facilities_staff_schedules;
+DROP POLICY IF EXISTS tenant_isolation_facilities_safety_inspections ON facilities_safety_inspections;
+DROP POLICY IF EXISTS tenant_isolation_facilities_equipment_maintenance ON facilities_equipment_maintenance;
+DROP POLICY IF EXISTS tenant_isolation_facilities_landscaping ON facilities_landscaping;
+DROP POLICY IF EXISTS tenant_isolation_facilities_pest_control ON facilities_pest_control;
+DROP POLICY IF EXISTS tenant_isolation_facilities_visitor_management ON facilities_visitor_management;
+DROP POLICY IF EXISTS tenant_isolation_facilities_fire_safety ON facilities_fire_safety;
+DROP POLICY IF EXISTS tenant_isolation_facilities_hvac_monitoring ON facilities_hvac_monitoring;
+DROP POLICY IF EXISTS tenant_isolation_facilities_linen_management ON facilities_linen_management;
+DROP POLICY IF EXISTS tenant_isolation_facilities_infection_control ON facilities_infection_control;
+DROP POLICY IF EXISTS tenant_isolation_facilities_room_cleaning ON facilities_room_cleaning;
+DROP POLICY IF EXISTS tenant_isolation_facilities_housekeeping_roster ON facilities_housekeeping_roster;
+
 -- Drop tables
 DROP TABLE IF EXISTS facilities_staff_schedules;
 DROP TABLE IF EXISTS facilities_safety_inspections;

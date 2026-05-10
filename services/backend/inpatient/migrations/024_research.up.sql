@@ -209,17 +209,29 @@ CREATE INDEX IF NOT EXISTS idx_research_analytics ON research_analytics(tenant_i
 
 -- Enable Row Level Security
 ALTER TABLE research_studies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_studies FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_participants FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_informed_consent ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_informed_consent FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_adverse_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_adverse_events FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_randomization ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_randomization FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_regulatory_submissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_regulatory_submissions FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_data_collection ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_data_collection FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_protocols ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_protocols FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_ethics_approval ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_ethics_approval FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_publications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_publications FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_grants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_grants FORCE ROW LEVEL SECURITY;
 ALTER TABLE research_analytics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE research_analytics FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON research_studies USING (tenant_id = current_setting('app.current_tenant')::UUID);

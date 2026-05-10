@@ -292,17 +292,29 @@ CREATE INDEX IF NOT EXISTS idx_ortho_imaging ON orthopedics_imaging(tenant_id);
 
 -- RLS
 ALTER TABLE orthopedics_exams ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_exams FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_fractures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_fractures FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_joint_replacement ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_joint_replacement FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_arthroscopy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_arthroscopy FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_sports_injuries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_sports_injuries FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_physio ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_physio FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_orthotics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_orthotics FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_spine ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_spine FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_trauma ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_trauma FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_pediatric ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_pediatric FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_rehab ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_rehab FORCE ROW LEVEL SECURITY;
 ALTER TABLE orthopedics_imaging ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orthopedics_imaging FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON orthopedics_exams USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON orthopedics_fractures USING (tenant_id = current_setting('app.current_tenant')::UUID);

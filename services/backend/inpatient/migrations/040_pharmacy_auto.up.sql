@@ -267,17 +267,29 @@ CREATE INDEX IF NOT EXISTS idx_pharmacy_cold_chain_tenant ON pharmacy_cold_chain
 
 -- RLS
 ALTER TABLE pharmacy_automated_dispensing ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_automated_dispensing FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_robot_integration ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_robot_integration FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_compounding ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_compounding FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_iv_admixture ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_iv_admixture FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_antimicrobial_stewardship ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_antimicrobial_stewardship FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_narcotics_control ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_narcotics_control FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_24_7_operations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_24_7_operations FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_inventory_robots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_inventory_robots FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_prescription_verification ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_prescription_verification FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_drug_interaction_ai ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_drug_interaction_ai FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_batch_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_batch_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE pharmacy_cold_chain_monitoring ENABLE ROW LEVEL SECURITY;
+ALTER TABLE pharmacy_cold_chain_monitoring FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON pharmacy_automated_dispensing USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON pharmacy_robot_integration USING (tenant_id = current_setting('app.current_tenant')::UUID);

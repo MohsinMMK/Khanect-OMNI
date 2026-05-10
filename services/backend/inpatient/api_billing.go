@@ -29,12 +29,13 @@ func (s *Service) ListInsurancePayers(ctx context.Context) (*InsurancePayerListR
 	for rows.Next() {
 		var i InsurancePayer
 		var phone, email, api sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayerName, &i.PayerCode, &phone, &email, &api, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if phone.Valid { i.ContactPhone = &phone.V }
-			if email.Valid { i.ContactEmail = &email.V }
-			if api.Valid { i.APIEndpoint = &api.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayerName, &i.PayerCode, &phone, &email, &api, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance payer"}
 		}
+		if phone.Valid { i.ContactPhone = &phone.V }
+		if email.Valid { i.ContactEmail = &email.V }
+		if api.Valid { i.APIEndpoint = &api.V }
+		items = append(items, i)
 	}
 	return &InsurancePayerListResponse{Data: items}, nil
 }
@@ -56,9 +57,10 @@ func (s *Service) ListInsurancePlans(ctx context.Context) (*InsurancePlanListRes
 	var items []InsurancePlan
 	for rows.Next() {
 		var i InsurancePlan
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayerID, &i.PlanName, &i.PlanCode, &i.CoverageRules, &i.Exclusions, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayerID, &i.PlanName, &i.PlanCode, &i.CoverageRules, &i.Exclusions, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance plan"}
 		}
+		items = append(items, i)
 	}
 	return &InsurancePlanListResponse{Data: items}, nil
 }
@@ -83,12 +85,13 @@ func (s *Service) ListPreAuthorizations(ctx context.Context) (*PreAuthorizationL
 		var vd sql.Null[time.Time]
 		var preAuthNum sql.Null[string]
 		var approved sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PayerID, &i.PlanID, &preAuthNum, &i.RequestedAmount, &approved, &i.Status, &vd, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if preAuthNum.Valid { i.PreAuthNumber = &preAuthNum.V }
-			if approved.Valid { i.ApprovedAmount = &approved.V }
-			if vd.Valid { i.ValidityDate = &vd.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PayerID, &i.PlanID, &preAuthNum, &i.RequestedAmount, &approved, &i.Status, &vd, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pre-authorization"}
 		}
+		if preAuthNum.Valid { i.PreAuthNumber = &preAuthNum.V }
+		if approved.Valid { i.ApprovedAmount = &approved.V }
+		if vd.Valid { i.ValidityDate = &vd.V }
+		items = append(items, i)
 	}
 	return &PreAuthorizationListResponse{Data: items}, nil
 }
@@ -113,13 +116,14 @@ func (s *Service) ListCashlessClaims(ctx context.Context) (*CashlessClaimListRes
 		var paid sql.Null[time.Time]
 		var preAuthID sql.Null[uuid.UUID]
 		var approved, settlement sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &preAuthID, &i.ClaimNumber, &i.ClaimAmount, &approved, &settlement, &i.Status, &i.SubmittedAt, &paid, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if preAuthID.Valid { i.PreAuthID = &preAuthID.V }
-			if approved.Valid { i.ApprovedAmount = &approved.V }
-			if settlement.Valid { i.SettlementAmount = &settlement.V }
-			if paid.Valid { i.SettledAt = &paid.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &preAuthID, &i.ClaimNumber, &i.ClaimAmount, &approved, &settlement, &i.Status, &i.SubmittedAt, &paid, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cashless claim"}
 		}
+		if preAuthID.Valid { i.PreAuthID = &preAuthID.V }
+		if approved.Valid { i.ApprovedAmount = &approved.V }
+		if settlement.Valid { i.SettlementAmount = &settlement.V }
+		if paid.Valid { i.SettledAt = &paid.V }
+		items = append(items, i)
 	}
 	return &CashlessClaimListResponse{Data: items}, nil
 }
@@ -142,10 +146,11 @@ func (s *Service) ListReimbursementClaims(ctx context.Context) (*ReimbursementCl
 	for rows.Next() {
 		var i ReimbursementClaim
 		var paid sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ClaimNumber, &i.ClaimAmount, &i.Documents, &i.Status, &i.SubmittedAt, &paid, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if paid.Valid { i.PaidAt = &paid.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ClaimNumber, &i.ClaimAmount, &i.Documents, &i.Status, &i.SubmittedAt, &paid, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan reimbursement claim"}
 		}
+		if paid.Valid { i.PaidAt = &paid.V }
+		items = append(items, i)
 	}
 	return &ReimbursementClaimListResponse{Data: items}, nil
 }
@@ -169,11 +174,12 @@ func (s *Service) ListBillingRules(ctx context.Context) (*BillingRuleListRespons
 		var i BillingRule
 		var autoCode sql.Null[string]
 		var effTo sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.RuleName, &i.ServiceCode, &i.ChargeAmount, &autoCode, &i.EffectiveFrom, &effTo, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if autoCode.Valid { i.AutoCode = &autoCode.V }
-			if effTo.Valid { i.EffectiveTo = &effTo.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.RuleName, &i.ServiceCode, &i.ChargeAmount, &autoCode, &i.EffectiveFrom, &effTo, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan billing rule"}
 		}
+		if autoCode.Valid { i.AutoCode = &autoCode.V }
+		if effTo.Valid { i.EffectiveTo = &effTo.V }
+		items = append(items, i)
 	}
 	return &BillingRuleListResponse{Data: items}, nil
 }
@@ -195,9 +201,10 @@ func (s *Service) ListTaxRates(ctx context.Context) (*TaxRateListResponse, error
 	var items []TaxRate
 	for rows.Next() {
 		var i TaxRate
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.TaxName, &i.TaxCode, &i.RatePercent, &i.ApplicableOn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.TaxName, &i.TaxCode, &i.RatePercent, &i.ApplicableOn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan tax rate"}
 		}
+		items = append(items, i)
 	}
 	return &TaxRateListResponse{Data: items}, nil
 }
@@ -219,9 +226,10 @@ func (s *Service) ListRecurringInvoices(ctx context.Context) (*RecurringInvoiceL
 	var items []RecurringInvoice
 	for rows.Next() {
 		var i RecurringInvoice
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ScheduleType, &i.Amount, &i.NextInvoiceDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ScheduleType, &i.Amount, &i.NextInvoiceDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan recurring invoice"}
 		}
+		items = append(items, i)
 	}
 	return &RecurringInvoiceListResponse{Data: items}, nil
 }
@@ -246,13 +254,14 @@ func (s *Service) ListPaymentTransactions(ctx context.Context) (*PaymentTransact
 		var invID sql.Null[uuid.UUID]
 		var gtwID, pm sql.Null[string]
 		var paid sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &invID, &i.Gateway, &gtwID, &i.Amount, &i.Currency, &i.Status, &pm, &paid, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if invID.Valid { i.InvoiceID = &invID.V }
-			if gtwID.Valid { i.GatewayTransactionID = &gtwID.V }
-			if pm.Valid { i.PaymentMethod = &pm.V }
-			if paid.Valid { i.PaidAt = &paid.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &invID, &i.Gateway, &gtwID, &i.Amount, &i.Currency, &i.Status, &pm, &paid, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan payment transaction"}
 		}
+		if invID.Valid { i.InvoiceID = &invID.V }
+		if gtwID.Valid { i.GatewayTransactionID = &gtwID.V }
+		if pm.Valid { i.PaymentMethod = &pm.V }
+		if paid.Valid { i.PaidAt = &paid.V }
+		items = append(items, i)
 	}
 	return &PaymentTransactionListResponse{Data: items}, nil
 }
@@ -275,10 +284,11 @@ func (s *Service) ListFinancialReports(ctx context.Context) (*FinancialReportLis
 	for rows.Next() {
 		var i FinancialReport
 		var gb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportType, &i.PeriodStart, &i.PeriodEnd, &i.ReportData, &gb, &i.CreatedAt); err == nil {
-			if gb.Valid { i.GeneratedBy = &gb.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportType, &i.PeriodStart, &i.PeriodEnd, &i.ReportData, &gb, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financial report"}
 		}
+		if gb.Valid { i.GeneratedBy = &gb.V }
+		items = append(items, i)
 	}
 	return &FinancialReportListResponse{Data: items}, nil
 }
@@ -301,10 +311,11 @@ func (s *Service) ListCostCenters(ctx context.Context) (*CostCenterListResponse,
 	for rows.Next() {
 		var i CostCenter
 		var budget sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.CenterName, &i.CenterType, &budget, &i.ActualAmount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if budget.Valid { i.BudgetAmount = &budget.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.CenterName, &i.CenterType, &budget, &i.ActualAmount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cost center"}
 		}
+		if budget.Valid { i.BudgetAmount = &budget.V }
+		items = append(items, i)
 	}
 	return &CostCenterListResponse{Data: items}, nil
 }
@@ -326,9 +337,10 @@ func (s *Service) ListBillingReconciliations(ctx context.Context) (*BillingRecon
 	var items []BillingReconciliation
 	for rows.Next() {
 		var i BillingReconciliation
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayerID, &i.ReconciliationPeriod, &i.InternalTotal, &i.TPATotal, &i.Difference, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayerID, &i.ReconciliationPeriod, &i.InternalTotal, &i.TPATotal, &i.Difference, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan billing reconciliation"}
 		}
+		items = append(items, i)
 	}
 	return &BillingReconciliationListResponse{Data: items}, nil
 }

@@ -304,17 +304,29 @@ CREATE INDEX IF NOT EXISTS idx_ophthal_oculoplasty ON ophthal_oculoplasty(tenant
 
 -- RLS
 ALTER TABLE ophthal_eye_exams ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_eye_exams FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_visual_acuity ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_visual_acuity FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_iop_monitoring ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_iop_monitoring FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_cataract_surgeries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_cataract_surgeries FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_retinal_imaging ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_retinal_imaging FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_optical_dispensing ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_optical_dispensing FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_contact_lens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_contact_lens FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_glaucoma_monitoring ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_glaucoma_monitoring FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_pediatric_eye ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_pediatric_eye FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_cornea_clinic ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_cornea_clinic FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_low_vision ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_low_vision FORCE ROW LEVEL SECURITY;
 ALTER TABLE ophthal_oculoplasty ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ophthal_oculoplasty FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON ophthal_eye_exams USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON ophthal_visual_acuity USING (tenant_id = current_setting('app.current_tenant')::UUID);

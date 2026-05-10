@@ -219,17 +219,29 @@ CREATE INDEX IF NOT EXISTS idx_dental_lab_orders ON dental_lab_orders(tenant_id)
 
 -- Enable Row Level Security
 ALTER TABLE dental_charting ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_charting FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_treatment_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_treatment_plans FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_orthodontic_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_orthodontic_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_oral_surgery ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_oral_surgery FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_endodontics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_endodontics FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_prosthodontics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_prosthodontics FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_imaging ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_imaging FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_periodontics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_periodontics FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_pediatric ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_pediatric FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_implants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_implants FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_oral_pathology ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_oral_pathology FORCE ROW LEVEL SECURITY;
 ALTER TABLE dental_lab_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dental_lab_orders FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON dental_charting USING (tenant_id = current_setting('app.current_tenant')::UUID);

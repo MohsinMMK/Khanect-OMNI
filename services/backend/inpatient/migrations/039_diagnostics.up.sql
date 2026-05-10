@@ -271,17 +271,29 @@ CREATE INDEX IF NOT EXISTS idx_diagnostics_ir_tenant ON diagnostics_intervention
 CREATE INDEX IF NOT EXISTS idx_diagnostics_pacs_tenant ON diagnostics_pacs_integration(tenant_id);
 
 ALTER TABLE diagnostics_radiology_scheduling ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_radiology_scheduling FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_ct_workflow ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_ct_workflow FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_mri_workflow ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_mri_workflow FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_ultrasound_workflow ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_ultrasound_workflow FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_dicom_viewer ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_dicom_viewer FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_radiologist_worklist ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_radiologist_worklist FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_tat_monitoring ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_tat_monitoring FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_imaging_analytics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_imaging_analytics FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_nuclear_medicine ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_nuclear_medicine FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_mammography ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_mammography FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_interventional_radiology ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_interventional_radiology FORCE ROW LEVEL SECURITY;
 ALTER TABLE diagnostics_pacs_integration ENABLE ROW LEVEL SECURITY;
+ALTER TABLE diagnostics_pacs_integration FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON diagnostics_radiology_scheduling USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON diagnostics_ct_workflow USING (tenant_id = current_setting('app.current_tenant')::UUID);

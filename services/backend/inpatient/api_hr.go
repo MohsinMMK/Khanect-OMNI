@@ -30,15 +30,16 @@ func (s *Service) ListHREmployees(ctx context.Context) (*HREmployeeListResponse,
 		var i HREmployee
 		var email, phone, dept, desig, etype sql.Null[string]
 		var doj sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeCode, &i.FullName, &email, &phone, &dept, &desig, &doj, &etype, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if email.Valid { i.Email = &email.V }
-			if phone.Valid { i.Phone = &phone.V }
-			if dept.Valid { i.Department = &dept.V }
-			if desig.Valid { i.Designation = &desig.V }
-			if doj.Valid { i.DateOfJoining = &doj.V }
-			if etype.Valid { i.EmploymentType = &etype.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeCode, &i.FullName, &email, &phone, &dept, &desig, &doj, &etype, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr employee"}
 		}
+		if email.Valid { i.Email = &email.V }
+		if phone.Valid { i.Phone = &phone.V }
+		if dept.Valid { i.Department = &dept.V }
+		if desig.Valid { i.Designation = &desig.V }
+		if doj.Valid { i.DateOfJoining = &doj.V }
+		if etype.Valid { i.EmploymentType = &etype.V }
+		items = append(items, i)
 	}
 	return &HREmployeeListResponse{Data: items}, nil
 }
@@ -61,11 +62,12 @@ func (s *Service) ListHRAttendance(ctx context.Context) (*HRAttendanceListRespon
 	for rows.Next() {
 		var i HRAttendance
 		var ci, co sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.AttendanceDate, &ci, &co, &i.Status, &i.CreatedAt); err == nil {
-			if ci.Valid { i.CheckIn = &ci.V }
-			if co.Valid { i.CheckOut = &co.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.AttendanceDate, &ci, &co, &i.Status, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr attendance"}
 		}
+		if ci.Valid { i.CheckIn = &ci.V }
+		if co.Valid { i.CheckOut = &co.V }
+		items = append(items, i)
 	}
 	return &HRAttendanceListResponse{Data: items}, nil
 }
@@ -89,11 +91,12 @@ func (s *Service) ListHRLeaveRequests(ctx context.Context) (*HRLeaveRequestListR
 		var i HRLeaveRequest
 		var reason sql.Null[string]
 		var ab sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.LeaveType, &i.StartDate, &i.EndDate, &reason, &i.Status, &ab, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if reason.Valid { i.Reason = &reason.V }
-			if ab.Valid { i.ApprovedBy = &ab.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.LeaveType, &i.StartDate, &i.EndDate, &reason, &i.Status, &ab, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr leave request"}
 		}
+		if reason.Valid { i.Reason = &reason.V }
+		if ab.Valid { i.ApprovedBy = &ab.V }
+		items = append(items, i)
 	}
 	return &HRLeaveRequestListResponse{Data: items}, nil
 }
@@ -116,10 +119,11 @@ func (s *Service) ListHRPayrollRuns(ctx context.Context) (*HRPayrollRunListRespo
 	for rows.Next() {
 		var i HRPayrollRun
 		var pa sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayrollPeriod, &i.TotalAmount, &i.Status, &pa, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if pa.Valid { i.ProcessedAt = &pa.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PayrollPeriod, &i.TotalAmount, &i.Status, &pa, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr payroll run"}
 		}
+		if pa.Valid { i.ProcessedAt = &pa.V }
+		items = append(items, i)
 	}
 	return &HRPayrollRunListResponse{Data: items}, nil
 }
@@ -142,12 +146,13 @@ func (s *Service) ListHRShiftRosters(ctx context.Context) (*HRShiftRosterListRes
 	for rows.Next() {
 		var i HRShiftRoster
 		var st, et, dept sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.ShiftDate, &i.ShiftType, &st, &et, &dept, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if st.Valid { i.StartTime = &st.V }
-			if et.Valid { i.EndTime = &et.V }
-			if dept.Valid { i.Department = &dept.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.ShiftDate, &i.ShiftType, &st, &et, &dept, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr shift roster"}
 		}
+		if st.Valid { i.StartTime = &st.V }
+		if et.Valid { i.EndTime = &et.V }
+		if dept.Valid { i.Department = &dept.V }
+		items = append(items, i)
 	}
 	return &HRShiftRosterListResponse{Data: items}, nil
 }
@@ -169,9 +174,10 @@ func (s *Service) ListHRSkillMatrices(ctx context.Context) (*HRSkillMatrixListRe
 	var items []HRSkillMatrix
 	for rows.Next() {
 		var i HRSkillMatrix
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.SkillName, &i.ProficiencyLevel, &i.Certified, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.SkillName, &i.ProficiencyLevel, &i.Certified, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr skill matrix"}
 		}
+		items = append(items, i)
 	}
 	return &HRSkillMatrixListResponse{Data: items}, nil
 }
@@ -195,13 +201,14 @@ func (s *Service) ListHRTrainingRecords(ctx context.Context) (*HRTrainingRecordL
 		var i HRTrainingRecord
 		var tt, cert sql.Null[string]
 		var cd, ed sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.TrainingName, &tt, &cd, &ed, &cert, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if tt.Valid { i.TrainingType = &tt.V }
-			if cd.Valid { i.CompletionDate = &cd.V }
-			if ed.Valid { i.ExpiryDate = &ed.V }
-			if cert.Valid { i.CertificateURL = &cert.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.TrainingName, &tt, &cd, &ed, &cert, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr training record"}
 		}
+		if tt.Valid { i.TrainingType = &tt.V }
+		if cd.Valid { i.CompletionDate = &cd.V }
+		if ed.Valid { i.ExpiryDate = &ed.V }
+		if cert.Valid { i.CertificateURL = &cert.V }
+		items = append(items, i)
 	}
 	return &HRTrainingRecordListResponse{Data: items}, nil
 }
@@ -226,12 +233,13 @@ func (s *Service) ListHRPerformanceReviews(ctx context.Context) (*HRPerformanceR
 		var or sql.Null[int]
 		var rid sql.Null[uuid.UUID]
 		var rd sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.ReviewPeriod, &or, &rid, &rd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if or.Valid { i.OverallRating = &or.V }
-			if rid.Valid { i.ReviewerID = &rid.V }
-			if rd.Valid { i.ReviewDate = &rd.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.ReviewPeriod, &or, &rid, &rd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr performance review"}
 		}
+		if or.Valid { i.OverallRating = &or.V }
+		if rid.Valid { i.ReviewerID = &rid.V }
+		if rd.Valid { i.ReviewDate = &rd.V }
+		items = append(items, i)
 	}
 	return &HRPerformanceReviewListResponse{Data: items}, nil
 }
@@ -255,11 +263,12 @@ func (s *Service) ListHRRecruitmentJobs(ctx context.Context) (*HRRecruitmentJobL
 		var i HRRecruitmentJob
 		var dept sql.Null[string]
 		var pa sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.JobTitle, &dept, &i.Vacancies, &i.Status, &pa, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if dept.Valid { i.Department = &dept.V }
-			if pa.Valid { i.PostedAt = &pa.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.JobTitle, &dept, &i.Vacancies, &i.Status, &pa, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr recruitment job"}
 		}
+		if dept.Valid { i.Department = &dept.V }
+		if pa.Valid { i.PostedAt = &pa.V }
+		items = append(items, i)
 	}
 	return &HRRecruitmentJobListResponse{Data: items}, nil
 }
@@ -283,12 +292,13 @@ func (s *Service) ListHRExitOffboarding(ctx context.Context) (*HRExitOffboarding
 		var i HRExitOffboarding
 		var rd, lwd sql.Null[time.Time]
 		var reason sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &rd, &lwd, &reason, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if rd.Valid { i.ResignationDate = &rd.V }
-			if lwd.Valid { i.LastWorkingDate = &lwd.V }
-			if reason.Valid { i.ExitReason = &reason.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &rd, &lwd, &reason, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr exit offboarding"}
 		}
+		if rd.Valid { i.ResignationDate = &rd.V }
+		if lwd.Valid { i.LastWorkingDate = &lwd.V }
+		if reason.Valid { i.ExitReason = &reason.V }
+		items = append(items, i)
 	}
 	return &HRExitOffboardingListResponse{Data: items}, nil
 }
@@ -311,10 +321,11 @@ func (s *Service) ListHRPayrollDeductions(ctx context.Context) (*HRPayrollDeduct
 	for rows.Next() {
 		var i HRPayrollDeduction
 		var eto sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.DeductionType, &i.Amount, &i.EffectiveFrom, &eto, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if eto.Valid { i.EffectiveTo = &eto.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EmployeeID, &i.DeductionType, &i.Amount, &i.EffectiveFrom, &eto, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr payroll deduction"}
 		}
+		if eto.Valid { i.EffectiveTo = &eto.V }
+		items = append(items, i)
 	}
 	return &HRPayrollDeductionListResponse{Data: items}, nil
 }
@@ -337,10 +348,11 @@ func (s *Service) ListHRAnalytics(ctx context.Context) (*HRAnalyticsListResponse
 	for rows.Next() {
 		var i HRAnalytics
 		var mv sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &mv, &i.MetricPeriod, &i.RecordedAt); err == nil {
-			if mv.Valid { i.MetricValue = &mv.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &mv, &i.MetricPeriod, &i.RecordedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr analytics"}
 		}
+		if mv.Valid { i.MetricValue = &mv.V }
+		items = append(items, i)
 	}
 	return &HRAnalyticsListResponse{Data: items}, nil
 }

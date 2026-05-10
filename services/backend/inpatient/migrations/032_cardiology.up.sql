@@ -293,17 +293,29 @@ CREATE INDEX IF NOT EXISTS idx_cardio_arrhythmia ON cardiology_arrhythmia(tenant
 
 -- RLS
 ALTER TABLE cardiology_ecg ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_ecg FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_echo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_echo FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_stress_tests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_stress_tests FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_cath_lab ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_cath_lab FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_angiography ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_angiography FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_pacemaker ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_pacemaker FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_rehab ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_rehab FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_catheterization ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_catheterization FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_holter ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_holter FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_surgery ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_surgery FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_heart_failure ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_heart_failure FORCE ROW LEVEL SECURITY;
 ALTER TABLE cardiology_arrhythmia ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cardiology_arrhythmia FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON cardiology_ecg USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON cardiology_echo USING (tenant_id = current_setting('app.current_tenant')::UUID);

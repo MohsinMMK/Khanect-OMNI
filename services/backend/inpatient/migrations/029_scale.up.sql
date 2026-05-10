@@ -227,17 +227,29 @@ CREATE INDEX IF NOT EXISTS idx_scale_alerting ON scale_alerting_rules(tenant_id)
 
 -- Enable Row Level Security
 ALTER TABLE scale_tenant_quotas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_tenant_quotas FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_feature_flags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_feature_flags FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_webhooks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_webhooks FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_rate_limits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_rate_limits FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_sso_configs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_sso_configs FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_api_gateway ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_api_gateway FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_load_balancing ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_load_balancing FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_auto_scaling ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_auto_scaling FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_disaster_recovery ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_disaster_recovery FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_backup_jobs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_backup_jobs FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_monitoring_metrics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_monitoring_metrics FORCE ROW LEVEL SECURITY;
 ALTER TABLE scale_alerting_rules ENABLE ROW LEVEL SECURITY;
+ALTER TABLE scale_alerting_rules FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON scale_tenant_quotas USING (tenant_id = current_setting('app.current_tenant')::UUID);

@@ -30,15 +30,16 @@ func (s *Service) ListPharmacyStock(ctx context.Context) (*PharmacyStockListResp
 		var i PharmacyStock
 		var up sql.Null[float64]
 		var loc sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.DrugID, &i.BatchNumber, &i.Quantity, &i.ExpiryDate, &up, &loc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if up.Valid {
-				i.UnitPrice = &up.V
-			}
-			if loc.Valid {
-				i.Location = &loc.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.DrugID, &i.BatchNumber, &i.Quantity, &i.ExpiryDate, &up, &loc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pharmacy stock"}
 		}
+		if up.Valid {
+			i.UnitPrice = &up.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		items = append(items, i)
 	}
 	return &PharmacyStockListResponse{Data: items}, nil
 }
@@ -61,12 +62,13 @@ func (s *Service) ListDrugFormulary(ctx context.Context) (*DrugFormularyListResp
 	for rows.Next() {
 		var i DrugFormulary
 		var cat sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.GenericName, &i.BrandNames, &i.DosageForms, &i.Strengths, &cat, &i.Controlled, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if cat.Valid {
-				i.Category = &cat.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.GenericName, &i.BrandNames, &i.DosageForms, &i.Strengths, &cat, &i.Controlled, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan drug formulary"}
 		}
+		if cat.Valid {
+			i.Category = &cat.V
+		}
+		items = append(items, i)
 	}
 	return &DrugFormularyListResponse{Data: items}, nil
 }
@@ -89,12 +91,13 @@ func (s *Service) ListPrescriptions(ctx context.Context) (*PrescriptionListRespo
 	for rows.Next() {
 		var i Prescription
 		var pb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &pb, &i.Status, &i.PrescribedAt, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if pb.Valid {
-				i.PrescribedBy = &pb.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &pb, &i.Status, &i.PrescribedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan prescription"}
 		}
+		if pb.Valid {
+			i.PrescribedBy = &pb.V
+		}
+		items = append(items, i)
 	}
 	return &PrescriptionListResponse{Data: items}, nil
 }
@@ -117,12 +120,13 @@ func (s *Service) ListExternalLabRequests(ctx context.Context) (*ExternalLabRequ
 	for rows.Next() {
 		var i ExternalLabRequest
 		var eoid sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LabProvider, &i.TestCode, &i.TestName, &eoid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if eoid.Valid {
-				i.ExternalOrderID = &eoid.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LabProvider, &i.TestCode, &i.TestName, &eoid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan external lab request"}
 		}
+		if eoid.Valid {
+			i.ExternalOrderID = &eoid.V
+		}
+		items = append(items, i)
 	}
 	return &ExternalLabRequestListResponse{Data: items}, nil
 }
@@ -145,12 +149,13 @@ func (s *Service) ListPACSStudies(ctx context.Context) (*PACSStudyListResponse, 
 	for rows.Next() {
 		var i PACSStudy
 		var sd sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AccessionNumber, &i.StudyUID, &i.Modality, &sd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if sd.Valid {
-				i.StudyDate = &sd.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AccessionNumber, &i.StudyUID, &i.Modality, &sd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan PACS study"}
 		}
+		if sd.Valid {
+			i.StudyDate = &sd.V
+		}
+		items = append(items, i)
 	}
 	return &PACSStudyListResponse{Data: items}, nil
 }
@@ -174,21 +179,22 @@ func (s *Service) ListEquipmentMaintenance(ctx context.Context) (*EquipmentMaint
 		var i EquipmentMaintenance
 		var sn, tn, notes sql.Null[string]
 		var cd sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentName, &i.EquipmentType, &sn, &i.MaintenanceType, &i.ScheduledDate, &cd, &i.Status, &tn, &notes, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if sn.Valid {
-				i.SerialNumber = &sn.V
-			}
-			if cd.Valid {
-				i.CompletedDate = &cd.V
-			}
-			if tn.Valid {
-				i.TechnicianName = &tn.V
-			}
-			if notes.Valid {
-				i.Notes = &notes.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentName, &i.EquipmentType, &sn, &i.MaintenanceType, &i.ScheduledDate, &cd, &i.Status, &tn, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan equipment maintenance"}
 		}
+		if sn.Valid {
+			i.SerialNumber = &sn.V
+		}
+		if cd.Valid {
+			i.CompletedDate = &cd.V
+		}
+		if tn.Valid {
+			i.TechnicianName = &tn.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		items = append(items, i)
 	}
 	return &EquipmentMaintenanceListResponse{Data: items}, nil
 }
@@ -211,24 +217,25 @@ func (s *Service) ListVendors(ctx context.Context) (*VendorListResponse, error) 
 	for rows.Next() {
 		var i Vendor
 		var cp, phone, email, addr, gst sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Name, &cp, &phone, &email, &addr, &gst, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if cp.Valid {
-				i.ContactPerson = &cp.V
-			}
-			if phone.Valid {
-				i.Phone = &phone.V
-			}
-			if email.Valid {
-				i.Email = &email.V
-			}
-			if addr.Valid {
-				i.Address = &addr.V
-			}
-			if gst.Valid {
-				i.GSTNumber = &gst.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Name, &cp, &phone, &email, &addr, &gst, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan vendor"}
 		}
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if phone.Valid {
+			i.Phone = &phone.V
+		}
+		if email.Valid {
+			i.Email = &email.V
+		}
+		if addr.Valid {
+			i.Address = &addr.V
+		}
+		if gst.Valid {
+			i.GSTNumber = &gst.V
+		}
+		items = append(items, i)
 	}
 	return &VendorListResponse{Data: items}, nil
 }
@@ -251,12 +258,13 @@ func (s *Service) ListPurchaseOrders(ctx context.Context) (*PurchaseOrderListRes
 	for rows.Next() {
 		var i PurchaseOrder
 		var cb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.VendorID, &i.PONumber, &i.TotalAmount, &i.Status, &cb, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if cb.Valid {
-				i.CreatedBy = &cb.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.VendorID, &i.PONumber, &i.TotalAmount, &i.Status, &cb, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan purchase order"}
 		}
+		if cb.Valid {
+			i.CreatedBy = &cb.V
+		}
+		items = append(items, i)
 	}
 	return &PurchaseOrderListResponse{Data: items}, nil
 }
@@ -278,9 +286,10 @@ func (s *Service) ListStockTransfers(ctx context.Context) (*StockTransferListRes
 	var items []StockTransfer
 	for rows.Next() {
 		var i StockTransfer
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.FromHospitalID, &i.ToHospitalID, &i.ItemName, &i.Quantity, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.FromHospitalID, &i.ToHospitalID, &i.ItemName, &i.Quantity, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan stock transfer"}
 		}
+		items = append(items, i)
 	}
 	return &StockTransferListResponse{Data: items}, nil
 }
@@ -303,15 +312,16 @@ func (s *Service) ListBarcodeScans(ctx context.Context) (*BarcodeScanListRespons
 	for rows.Next() {
 		var i BarcodeScan
 		var eid, sb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.BarcodeData, &i.ScanType, &eid, &sb, &i.ScannedAt, &i.CreatedAt); err == nil {
-			if eid.Valid {
-				i.EntityID = &eid.V
-			}
-			if sb.Valid {
-				i.ScannedBy = &sb.V
-			}
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.BarcodeData, &i.ScanType, &eid, &sb, &i.ScannedAt, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan barcode scan"}
 		}
+		if eid.Valid {
+			i.EntityID = &eid.V
+		}
+		if sb.Valid {
+			i.ScannedBy = &sb.V
+		}
+		items = append(items, i)
 	}
 	return &BarcodeScanListResponse{Data: items}, nil
 }

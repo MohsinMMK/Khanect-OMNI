@@ -256,17 +256,29 @@ CREATE INDEX IF NOT EXISTS idx_mh_case_mgmt_tenant ON mental_health_case_managem
 CREATE INDEX IF NOT EXISTS idx_mh_family_therapy_tenant ON mental_health_family_therapy(tenant_id);
 
 ALTER TABLE mental_health_assessments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_assessments FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_mood_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_mood_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_therapy_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_therapy_notes FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_crisis_intervention ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_crisis_intervention FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_ect_scheduling ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_ect_scheduling FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_group_therapy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_group_therapy FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_rehab_psychiatry ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_rehab_psychiatry FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_medication_management ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_medication_management FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_suicide_risk_assessment ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_suicide_risk_assessment FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_psychological_testing ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_psychological_testing FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_case_management ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_case_management FORCE ROW LEVEL SECURITY;
 ALTER TABLE mental_health_family_therapy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mental_health_family_therapy FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON mental_health_assessments USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON mental_health_mood_tracking USING (tenant_id = current_setting('app.current_tenant')::UUID);

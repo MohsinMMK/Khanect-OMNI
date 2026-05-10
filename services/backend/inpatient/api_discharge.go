@@ -98,9 +98,13 @@ func (s *Service) GetDischargeSummary(ctx context.Context, id string) (*Discharg
 
 	// Fetch admission diagnosis
 	var admissionDiagnosis string
-	_ = s.db.QueryRow(ctx,
+	if err := s.db.QueryRow(ctx,
 		`SELECT admission_diagnosis FROM admissions WHERE id = $1 AND tenant_id = $2`,
-		admissionID, tenantID).Scan(&admissionDiagnosis)
+		admissionID, tenantID).Scan(&admissionDiagnosis); err != nil {
+		if err != sql.ErrNoRows {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to get admission diagnosis"}
+		}
+	}
 	summary.AdmissionDiagnosis = admissionDiagnosis
 
 	// Fetch vitals
@@ -111,39 +115,44 @@ func (s *Service) GetDischargeSummary(ctx context.Context, id string) (*Discharg
 		 ORDER BY recorded_at DESC
 		 LIMIT 20`,
 		patientID, tenantID)
-	if err == nil {
-		defer vitalRows.Close()
-		for vitalRows.Next() {
-			var v VitalSnapshot
-			var temp sql.Null[float64]
-			var pulse, sys, dia, rr sql.Null[int64]
-			var spo2 sql.Null[float64]
-			if err := vitalRows.Scan(&v.RecordedAt, &temp, &pulse, &sys, &dia, &spo2, &rr); err == nil {
-				if temp.Valid {
-					v.TemperatureC = &temp.V
-				}
-				if pulse.Valid {
-					p := int(pulse.V)
-					v.PulseBpm = &p
-				}
-				if sys.Valid {
-					p := int(sys.V)
-					v.SystolicBp = &p
-				}
-				if dia.Valid {
-					p := int(dia.V)
-					v.DiastolicBp = &p
-				}
-				if spo2.Valid {
-					v.OxygenSaturationPct = &spo2.V
-				}
-				if rr.Valid {
-					p := int(rr.V)
-					v.RespiratoryRateBpm = &p
-				}
-				summary.Vitals = append(summary.Vitals, v)
-			}
+	if err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to query vitals"}
+	}
+	defer vitalRows.Close()
+	for vitalRows.Next() {
+		var v VitalSnapshot
+		var temp sql.Null[float64]
+		var pulse, sys, dia, rr sql.Null[int64]
+		var spo2 sql.Null[float64]
+		if err := vitalRows.Scan(&v.RecordedAt, &temp, &pulse, &sys, &dia, &spo2, &rr); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan vital"}
 		}
+		if temp.Valid {
+			v.TemperatureC = &temp.V
+		}
+		if pulse.Valid {
+			p := int(pulse.V)
+			v.PulseBpm = &p
+		}
+		if sys.Valid {
+			p := int(sys.V)
+			v.SystolicBp = &p
+		}
+		if dia.Valid {
+			p := int(dia.V)
+			v.DiastolicBp = &p
+		}
+		if spo2.Valid {
+			v.OxygenSaturationPct = &spo2.V
+		}
+		if rr.Valid {
+			p := int(rr.V)
+			v.RespiratoryRateBpm = &p
+		}
+		summary.Vitals = append(summary.Vitals, v)
+	}
+	if err := vitalRows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate vitals"}
 	}
 
 	// Fetch medications
@@ -154,31 +163,36 @@ func (s *Service) GetDischargeSummary(ctx context.Context, id string) (*Discharg
 		 ORDER BY prescribed_at DESC
 		 LIMIT 20`,
 		patientID, tenantID)
-	if err == nil {
-		defer medRows.Close()
-		for medRows.Next() {
-			var m MedicationSnapshot
-			var dosage, freq, route, instructions sql.Null[string]
-			var duration sql.Null[int64]
-			if err := medRows.Scan(&m.Name, &dosage, &freq, &route, &duration, &instructions); err == nil {
-				if dosage.Valid {
-					m.Dosage = dosage.V
-				}
-				if freq.Valid {
-					m.Frequency = freq.V
-				}
-				if route.Valid {
-					m.Route = route.V
-				}
-				if duration.Valid {
-					m.DurationDays = int(duration.V)
-				}
-				if instructions.Valid {
-					m.Instructions = instructions.V
-				}
-				summary.Medications = append(summary.Medications, m)
-			}
+	if err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to query medications"}
+	}
+	defer medRows.Close()
+	for medRows.Next() {
+		var m MedicationSnapshot
+		var dosage, freq, route, instructions sql.Null[string]
+		var duration sql.Null[int64]
+		if err := medRows.Scan(&m.Name, &dosage, &freq, &route, &duration, &instructions); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medication"}
 		}
+		if dosage.Valid {
+			m.Dosage = dosage.V
+		}
+		if freq.Valid {
+			m.Frequency = freq.V
+		}
+		if route.Valid {
+			m.Route = route.V
+		}
+		if duration.Valid {
+			m.DurationDays = int(duration.V)
+		}
+		if instructions.Valid {
+			m.Instructions = instructions.V
+		}
+		summary.Medications = append(summary.Medications, m)
+	}
+	if err := medRows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate medications"}
 	}
 
 	// Fetch diagnoses
@@ -188,21 +202,26 @@ func (s *Service) GetDischargeSummary(ctx context.Context, id string) (*Discharg
 		 WHERE patient_id = $1 AND tenant_id = $2 AND status = 'active'
 		 ORDER BY recorded_at DESC`,
 		patientID, tenantID)
-	if err == nil {
-		defer diagRows.Close()
-		for diagRows.Next() {
-			var d DiagnosisSnapshot
-			var code, notes sql.Null[string]
-			if err := diagRows.Scan(&code, &d.Label, &d.Status, &notes); err == nil {
-				if code.Valid {
-					d.Code = code.V
-				}
-				if notes.Valid {
-					d.Notes = notes.V
-				}
-				summary.Diagnoses = append(summary.Diagnoses, d)
-			}
+	if err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to query diagnoses"}
+	}
+	defer diagRows.Close()
+	for diagRows.Next() {
+		var d DiagnosisSnapshot
+		var code, notes sql.Null[string]
+		if err := diagRows.Scan(&code, &d.Label, &d.Status, &notes); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan diagnosis"}
 		}
+		if code.Valid {
+			d.Code = code.V
+		}
+		if notes.Valid {
+			d.Notes = notes.V
+		}
+		summary.Diagnoses = append(summary.Diagnoses, d)
+	}
+	if err := diagRows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate diagnoses"}
 	}
 
 	return &DischargeSummaryDetailResponse{Data: &summary}, nil

@@ -225,3 +225,69 @@ CREATE INDEX IF NOT EXISTS idx_facilities_landscaping ON facilities_landscaping(
 CREATE INDEX IF NOT EXISTS idx_facilities_equipment ON facilities_equipment_maintenance(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_facilities_safety ON facilities_safety_inspections(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_facilities_schedules ON facilities_staff_schedules(tenant_id);
+
+-- RLS
+ALTER TABLE facilities_housekeeping_roster ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_room_cleaning ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_infection_control ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_linen_management ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_hvac_monitoring ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_fire_safety ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_visitor_management ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_pest_control ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_landscaping ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_equipment_maintenance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_safety_inspections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE facilities_staff_schedules ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE facilities_housekeeping_roster FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_room_cleaning FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_infection_control FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_linen_management FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_hvac_monitoring FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_fire_safety FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_visitor_management FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_pest_control FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_landscaping FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_equipment_maintenance FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_safety_inspections FORCE ROW LEVEL SECURITY;
+ALTER TABLE facilities_staff_schedules FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation_facilities_housekeeping_roster ON facilities_housekeeping_roster USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_room_cleaning ON facilities_room_cleaning USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_infection_control ON facilities_infection_control USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_linen_management ON facilities_linen_management USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_hvac_monitoring ON facilities_hvac_monitoring USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_fire_safety ON facilities_fire_safety USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_visitor_management ON facilities_visitor_management USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_pest_control ON facilities_pest_control USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_landscaping ON facilities_landscaping USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_equipment_maintenance ON facilities_equipment_maintenance USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_safety_inspections ON facilities_safety_inspections USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_facilities_staff_schedules ON facilities_staff_schedules USING (tenant_id = current_setting('app.current_tenant')::UUID);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'update_updated_at_column') THEN
+        CREATE OR REPLACE FUNCTION update_updated_at_column()
+        RETURNS TRIGGER AS $func$
+        BEGIN
+            NEW.updated_at = NOW();
+            RETURN NEW;
+        END;
+        $func$ LANGUAGE plpgsql;
+    END IF;
+END $$;
+
+CREATE TRIGGER update_facilities_housekeeping_roster_updated_at BEFORE UPDATE ON facilities_housekeeping_roster FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_room_cleaning_updated_at BEFORE UPDATE ON facilities_room_cleaning FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_infection_control_updated_at BEFORE UPDATE ON facilities_infection_control FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_linen_management_updated_at BEFORE UPDATE ON facilities_linen_management FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_hvac_monitoring_updated_at BEFORE UPDATE ON facilities_hvac_monitoring FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_fire_safety_updated_at BEFORE UPDATE ON facilities_fire_safety FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_visitor_management_updated_at BEFORE UPDATE ON facilities_visitor_management FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_pest_control_updated_at BEFORE UPDATE ON facilities_pest_control FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_landscaping_updated_at BEFORE UPDATE ON facilities_landscaping FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_equipment_maintenance_updated_at BEFORE UPDATE ON facilities_equipment_maintenance FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_safety_inspections_updated_at BEFORE UPDATE ON facilities_safety_inspections FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_facilities_staff_schedules_updated_at BEFORE UPDATE ON facilities_staff_schedules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

@@ -291,17 +291,29 @@ CREATE INDEX IF NOT EXISTS idx_maternity_pharmacy_tenant ON maternity_pharmacy(t
 
 -- RLS
 ALTER TABLE maternity_antenatal_registration ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_antenatal_registration FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_anc_visits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_anc_visits FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_high_risk ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_high_risk FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_labor_delivery ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_labor_delivery FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_nicu_admission ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_nicu_admission FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_neonatal_vitals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_neonatal_vitals FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_lactation_support ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_lactation_support FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_postpartum_care ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_postpartum_care FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_newborn_screening ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_newborn_screening FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_prenatal_diagnostics ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_prenatal_diagnostics FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_ward ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_ward FORCE ROW LEVEL SECURITY;
 ALTER TABLE maternity_pharmacy ENABLE ROW LEVEL SECURITY;
+ALTER TABLE maternity_pharmacy FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON maternity_antenatal_registration USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON maternity_anc_visits USING (tenant_id = current_setting('app.current_tenant')::UUID);

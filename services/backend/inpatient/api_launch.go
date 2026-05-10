@@ -29,12 +29,13 @@ func (s *Service) ListE2ETestResults(ctx context.Context) (*E2ETestResultListRes
 		var i E2ETestResult
 		var dm sql.Null[int]
 		var em, su sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.TestSuite, &i.TestName, &i.Status, &dm, &em, &su, &i.CreatedAt); err == nil {
-			if dm.Valid { i.DurationMs = &dm.V }
-			if em.Valid { i.ErrorMessage = &em.V }
-			if su.Valid { i.ScreenshotURL = &su.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.TestSuite, &i.TestName, &i.Status, &dm, &em, &su, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan e2e test result"}
 		}
+		if dm.Valid { i.DurationMs = &dm.V }
+		if em.Valid { i.ErrorMessage = &em.V }
+		if su.Valid { i.ScreenshotURL = &su.V }
+		items = append(items, i)
 	}
 	return &E2ETestResultListResponse{Data: items}, nil
 }
@@ -57,10 +58,11 @@ func (s *Service) ListPerformanceBenchmarks(ctx context.Context) (*PerformanceBe
 	for rows.Next() {
 		var i PerformanceBenchmark
 		var th sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.BenchmarkName, &i.Metric, &i.Value, &i.Unit, &th, &i.Status, &i.CreatedAt); err == nil {
-			if th.Valid { i.Threshold = &th.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.BenchmarkName, &i.Metric, &i.Value, &i.Unit, &th, &i.Status, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan performance benchmark"}
 		}
+		if th.Valid { i.Threshold = &th.V }
+		items = append(items, i)
 	}
 	return &PerformanceBenchmarkListResponse{Data: items}, nil
 }
@@ -83,10 +85,11 @@ func (s *Service) ListSecurityAudits(ctx context.Context) (*SecurityAuditListRes
 	for rows.Next() {
 		var i SecurityAudit
 		var rem sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditName, &i.Severity, &i.Finding, &rem, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if rem.Valid { i.Remediation = &rem.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditName, &i.Severity, &i.Finding, &rem, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan security audit"}
 		}
+		if rem.Valid { i.Remediation = &rem.V }
+		items = append(items, i)
 	}
 	return &SecurityAuditListResponse{Data: items}, nil
 }
@@ -110,13 +113,14 @@ func (s *Service) ListLoadTestResults(ctx context.Context) (*LoadTestResultListR
 		var i LoadTestResult
 		var rps, erp sql.Null[float64]
 		var arm, p95 sql.Null[int]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.TestName, &i.ConcurrentUsers, &rps, &arm, &p95, &erp, &i.Status, &i.CreatedAt); err == nil {
-			if rps.Valid { i.RequestsPerSecond = &rps.V }
-			if arm.Valid { i.AvgResponseMs = &arm.V }
-			if p95.Valid { i.P95ResponseMs = &p95.V }
-			if erp.Valid { i.ErrorRatePercent = &erp.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.TestName, &i.ConcurrentUsers, &rps, &arm, &p95, &erp, &i.Status, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan load test result"}
 		}
+		if rps.Valid { i.RequestsPerSecond = &rps.V }
+		if arm.Valid { i.AvgResponseMs = &arm.V }
+		if p95.Valid { i.P95ResponseMs = &p95.V }
+		if erp.Valid { i.ErrorRatePercent = &erp.V }
+		items = append(items, i)
 	}
 	return &LoadTestResultListResponse{Data: items}, nil
 }
@@ -139,10 +143,11 @@ func (s *Service) ListChaosExperiments(ctx context.Context) (*ChaosExperimentLis
 	for rows.Next() {
 		var i ChaosExperiment
 		var rs sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ExperimentName, &i.TargetService, &i.FaultType, &i.DurationSeconds, &i.Status, &rs, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if rs.Valid { i.ResultSummary = &rs.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ExperimentName, &i.TargetService, &i.FaultType, &i.DurationSeconds, &i.Status, &rs, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan chaos experiment"}
 		}
+		if rs.Valid { i.ResultSummary = &rs.V }
+		items = append(items, i)
 	}
 	return &ChaosExperimentListResponse{Data: items}, nil
 }
@@ -165,10 +170,11 @@ func (s *Service) ListProjectDocuments(ctx context.Context) (*ProjectDocumentLis
 	for rows.Next() {
 		var i ProjectDocument
 		var c sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.DocType, &i.Title, &c, &i.Version, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if c.Valid { i.Content = &c.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.DocType, &i.Title, &c, &i.Version, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan project document"}
 		}
+		if c.Valid { i.Content = &c.V }
+		items = append(items, i)
 	}
 	return &ProjectDocumentListResponse{Data: items}, nil
 }
@@ -191,11 +197,12 @@ func (s *Service) ListTrainingMaterials(ctx context.Context) (*TrainingMaterialL
 	for rows.Next() {
 		var i TrainingMaterial
 		var cu, tr sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.MaterialType, &i.Title, &cu, &tr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if cu.Valid { i.ContentURL = &cu.V }
-			if tr.Valid { i.TargetRole = &tr.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.MaterialType, &i.Title, &cu, &tr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan training material"}
 		}
+		if cu.Valid { i.ContentURL = &cu.V }
+		if tr.Valid { i.TargetRole = &tr.V }
+		items = append(items, i)
 	}
 	return &TrainingMaterialListResponse{Data: items}, nil
 }
@@ -217,9 +224,10 @@ func (s *Service) ListPilotChecklists(ctx context.Context) (*PilotChecklistListR
 	var items []PilotChecklist
 	for rows.Next() {
 		var i PilotChecklist
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ChecklistName, &i.Items, &i.CompletedItems, &i.TotalItems, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ChecklistName, &i.Items, &i.CompletedItems, &i.TotalItems, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pilot checklist"}
 		}
+		items = append(items, i)
 	}
 	return &PilotChecklistListResponse{Data: items}, nil
 }
@@ -242,10 +250,11 @@ func (s *Service) ListGoLiveRunbooks(ctx context.Context) (*GoLiveRunbookListRes
 	for rows.Next() {
 		var i GoLiveRunbook
 		var rp sql.Null[[]byte]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.RunbookName, &i.Steps, &rp, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if rp.Valid { i.RollbackPlan = rp.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.RunbookName, &i.Steps, &rp, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan go-live runbook"}
 		}
+		if rp.Valid { i.RollbackPlan = rp.V }
+		items = append(items, i)
 	}
 	return &GoLiveRunbookListResponse{Data: items}, nil
 }
@@ -267,9 +276,10 @@ func (s *Service) ListMonitoringDashboards(ctx context.Context) (*MonitoringDash
 	var items []MonitoringDashboard
 	for rows.Next() {
 		var i MonitoringDashboard
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.DashboardName, &i.DashboardConfig, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.DashboardName, &i.DashboardConfig, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan monitoring dashboard"}
 		}
+		items = append(items, i)
 	}
 	return &MonitoringDashboardListResponse{Data: items}, nil
 }
@@ -292,10 +302,11 @@ func (s *Service) ListAlertingRules(ctx context.Context) (*AlertingRuleListRespo
 	for rows.Next() {
 		var i AlertingRule
 		var tv sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.RuleName, &i.Condition, &tv, &i.NotificationChannels, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if tv.Valid { i.ThresholdValue = &tv.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.RuleName, &i.Condition, &tv, &i.NotificationChannels, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan alerting rule"}
 		}
+		if tv.Valid { i.ThresholdValue = &tv.V }
+		items = append(items, i)
 	}
 	return &AlertingRuleListResponse{Data: items}, nil
 }
@@ -318,10 +329,11 @@ func (s *Service) ListSupportEscalations(ctx context.Context) (*SupportEscalatio
 	for rows.Next() {
 		var i SupportEscalation
 		var at sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.IssueType, &i.Severity, &i.Description, &at, &i.EscalationLevel, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if at.Valid { i.AssignedTo = &at.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.IssueType, &i.Severity, &i.Description, &at, &i.EscalationLevel, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan support escalation"}
 		}
+		if at.Valid { i.AssignedTo = &at.V }
+		items = append(items, i)
 	}
 	return &SupportEscalationListResponse{Data: items}, nil
 }

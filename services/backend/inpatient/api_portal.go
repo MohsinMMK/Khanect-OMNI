@@ -30,13 +30,14 @@ func (s *Service) ListPortalRegistrations(ctx context.Context) (*PortalRegistrat
 		var i PortalRegistration
 		var phone, gender, vc sql.Null[string]
 		var dob sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Email, &phone, &i.Name, &dob, &gender, &i.Status, &vc, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if phone.Valid { i.Phone = &phone.V }
-			if dob.Valid { i.DateOfBirth = &dob.V }
-			if gender.Valid { i.Gender = &gender.V }
-			if vc.Valid { i.VerificationCode = &vc.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Email, &phone, &i.Name, &dob, &gender, &i.Status, &vc, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal registration"}
 		}
+		if phone.Valid { i.Phone = &phone.V }
+		if dob.Valid { i.DateOfBirth = &dob.V }
+		if gender.Valid { i.Gender = &gender.V }
+		if vc.Valid { i.VerificationCode = &vc.V }
+		items = append(items, i)
 	}
 	return &PortalRegistrationListResponse{Data: items}, nil
 }
@@ -59,12 +60,19 @@ func (s *Service) ListPortalBookings(ctx context.Context) (*PortalBookingListRes
 	for rows.Next() {
 		var i PortalBooking
 		var did, dept, bt sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &did, &dept, &i.BookingDate, &bt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if did.Valid { u := uuid.MustParse(did.V); i.DoctorID = &u }
-			if dept.Valid { i.Department = &dept.V }
-			if bt.Valid { i.BookingTime = &bt.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &did, &dept, &i.BookingDate, &bt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal booking"}
 		}
+		if did.Valid {
+			u, err := uuid.Parse(did.V)
+			if err != nil {
+				return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid doctor_id UUID"}
+			}
+			i.DoctorID = &u
+		}
+		if dept.Valid { i.Department = &dept.V }
+		if bt.Valid { i.BookingTime = &bt.V }
+		items = append(items, i)
 	}
 	return &PortalBookingListResponse{Data: items}, nil
 }
@@ -88,11 +96,12 @@ func (s *Service) ListPortalPayments(ctx context.Context) (*PortalPaymentListRes
 		var i PortalPayment
 		var gtwID sql.Null[string]
 		var paid sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Amount, &i.Currency, &i.Gateway, &gtwID, &i.Status, &paid, &i.CreatedAt); err == nil {
-			if gtwID.Valid { i.GatewayTransactionID = &gtwID.V }
-			if paid.Valid { i.PaidAt = &paid.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Amount, &i.Currency, &i.Gateway, &gtwID, &i.Status, &paid, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal payment"}
 		}
+		if gtwID.Valid { i.GatewayTransactionID = &gtwID.V }
+		if paid.Valid { i.PaidAt = &paid.V }
+		items = append(items, i)
 	}
 	return &PortalPaymentListResponse{Data: items}, nil
 }
@@ -115,11 +124,12 @@ func (s *Service) ListPortalRecords(ctx context.Context) (*PortalRecordListRespo
 	for rows.Next() {
 		var i PortalRecord
 		var desc, doc sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RecordType, &i.RecordDate, &desc, &doc, &i.CreatedAt); err == nil {
-			if desc.Valid { i.Description = &desc.V }
-			if doc.Valid { i.DocumentURL = &doc.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RecordType, &i.RecordDate, &desc, &doc, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal record"}
 		}
+		if desc.Valid { i.Description = &desc.V }
+		if doc.Valid { i.DocumentURL = &doc.V }
+		items = append(items, i)
 	}
 	return &PortalRecordListResponse{Data: items}, nil
 }
@@ -143,11 +153,12 @@ func (s *Service) ListPortalPrescriptionRenewals(ctx context.Context) (*PortalPr
 		var i PortalPrescriptionRenewal
 		var ab sql.Null[uuid.UUID]
 		var aa sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PrescriptionID, &i.RequestedAt, &i.Status, &ab, &aa, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if ab.Valid { i.ApprovedBy = &ab.V }
-			if aa.Valid { i.ApprovedAt = &aa.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PrescriptionID, &i.RequestedAt, &i.Status, &ab, &aa, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan prescription renewal"}
 		}
+		if ab.Valid { i.ApprovedBy = &ab.V }
+		if aa.Valid { i.ApprovedAt = &aa.V }
+		items = append(items, i)
 	}
 	return &PortalPrescriptionRenewalListResponse{Data: items}, nil
 }
@@ -170,10 +181,11 @@ func (s *Service) ListPortalLabNotifications(ctx context.Context) (*PortalLabNot
 	for rows.Next() {
 		var i PortalLabNotification
 		var lid sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &lid, &i.TestName, &i.ResultStatus, &i.IsRead, &i.CreatedAt); err == nil {
-			if lid.Valid { i.LabRequestID = &lid.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &lid, &i.TestName, &i.ResultStatus, &i.IsRead, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan lab notification"}
 		}
+		if lid.Valid { i.LabRequestID = &lid.V }
+		items = append(items, i)
 	}
 	return &PortalLabNotificationListResponse{Data: items}, nil
 }
@@ -196,10 +208,11 @@ func (s *Service) ListPortalHealthTimeline(ctx context.Context) (*PortalHealthTi
 	for rows.Next() {
 		var i PortalHealthTimeline
 		var desc sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EventType, &i.EventDate, &i.Title, &desc, &i.Metadata, &i.CreatedAt); err == nil {
-			if desc.Valid { i.Description = &desc.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EventType, &i.EventDate, &i.Title, &desc, &i.Metadata, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan health timeline"}
 		}
+		if desc.Valid { i.Description = &desc.V }
+		items = append(items, i)
 	}
 	return &PortalHealthTimelineListResponse{Data: items}, nil
 }
@@ -223,11 +236,12 @@ func (s *Service) ListPortalDependents(ctx context.Context) (*PortalDependentLis
 		var i PortalDependent
 		var dob sql.Null[time.Time]
 		var gender sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PrimaryPatientID, &i.Name, &i.Relationship, &dob, &gender, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if dob.Valid { i.DateOfBirth = &dob.V }
-			if gender.Valid { i.Gender = &gender.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PrimaryPatientID, &i.Name, &i.Relationship, &dob, &gender, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal dependent"}
 		}
+		if dob.Valid { i.DateOfBirth = &dob.V }
+		if gender.Valid { i.Gender = &gender.V }
+		items = append(items, i)
 	}
 	return &PortalDependentListResponse{Data: items}, nil
 }
@@ -250,11 +264,12 @@ func (s *Service) ListPortalConsents(ctx context.Context) (*PortalConsentListRes
 	for rows.Next() {
 		var i PortalConsent
 		var ga, ra sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsentType, &i.ConsentText, &i.IsGiven, &ga, &ra, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if ga.Valid { i.GivenAt = &ga.V }
-			if ra.Valid { i.RevokedAt = &ra.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsentType, &i.ConsentText, &i.IsGiven, &ga, &ra, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal consent"}
 		}
+		if ga.Valid { i.GivenAt = &ga.V }
+		if ra.Valid { i.RevokedAt = &ra.V }
+		items = append(items, i)
 	}
 	return &PortalConsentListResponse{Data: items}, nil
 }
@@ -278,12 +293,13 @@ func (s *Service) ListPortalFeedback(ctx context.Context) (*PortalFeedbackListRe
 		var i PortalFeedback
 		var ft, dept sql.Null[string]
 		var did sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Rating, &ft, &dept, &did, &i.IsPublic, &i.CreatedAt); err == nil {
-			if ft.Valid { i.FeedbackText = &ft.V }
-			if dept.Valid { i.Department = &dept.V }
-			if did.Valid { i.DoctorID = &did.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Rating, &ft, &dept, &did, &i.IsPublic, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal feedback"}
 		}
+		if ft.Valid { i.FeedbackText = &ft.V }
+		if dept.Valid { i.Department = &dept.V }
+		if did.Valid { i.DoctorID = &did.V }
+		items = append(items, i)
 	}
 	return &PortalFeedbackListResponse{Data: items}, nil
 }
@@ -307,12 +323,13 @@ func (s *Service) ListPortalHealthArticles(ctx context.Context) (*PortalHealthAr
 		var i PortalHealthArticle
 		var cat, auth sql.Null[string]
 		var pa sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.Title, &i.Content, &cat, &auth, &i.IsPublished, &pa, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if cat.Valid { i.Category = &cat.V }
-			if auth.Valid { i.Author = &auth.V }
-			if pa.Valid { i.PublishedAt = &pa.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.Title, &i.Content, &cat, &auth, &i.IsPublished, &pa, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan health article"}
 		}
+		if cat.Valid { i.Category = &cat.V }
+		if auth.Valid { i.Author = &auth.V }
+		if pa.Valid { i.PublishedAt = &pa.V }
+		items = append(items, i)
 	}
 	return &PortalHealthArticleListResponse{Data: items}, nil
 }
@@ -335,10 +352,11 @@ func (s *Service) ListPortalAnalytics(ctx context.Context) (*PortalAnalyticsList
 	for rows.Next() {
 		var i PortalAnalytics
 		var mv sql.Null[float64]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &mv, &i.MetricPeriod, &i.RecordedAt); err == nil {
-			if mv.Valid { i.MetricValue = &mv.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &mv, &i.MetricPeriod, &i.RecordedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan portal analytics"}
 		}
+		if mv.Valid { i.MetricValue = &mv.V }
+		items = append(items, i)
 	}
 	return &PortalAnalyticsListResponse{Data: items}, nil
 }

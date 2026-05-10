@@ -271,17 +271,29 @@ CREATE INDEX idx_financing_settlement_offers ON financing_settlement_offers(tena
 CREATE INDEX idx_financing_reports ON financing_reports(tenant_id);
 
 ALTER TABLE financing_lenders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_lenders FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_eligibility ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_eligibility FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_loans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_loans FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_repayments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_repayments FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_credit_bureau ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_credit_bureau FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_emi_calculations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_emi_calculations FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_applications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_applications FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_guarantors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_guarantors FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_collateral ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_collateral FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_npa_tracking ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_npa_tracking FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_settlement_offers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_settlement_offers FORCE ROW LEVEL SECURITY;
 ALTER TABLE financing_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE financing_reports FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_financing_lenders ON financing_lenders USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_financing_eligibility ON financing_eligibility USING (tenant_id = current_setting('app.current_tenant')::UUID);

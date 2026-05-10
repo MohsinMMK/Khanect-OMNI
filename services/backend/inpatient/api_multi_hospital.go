@@ -30,11 +30,12 @@ func (s *Service) ListCrossHospitalTransfers(ctx context.Context) (*CrossHospita
 		var i CrossHospitalTransfer
 		var reason sql.Null[string]
 		var ta sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.FromHospitalID, &i.ToHospitalID, &reason, &i.Status, &ta, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if reason.Valid { i.TransferReason = &reason.V }
-			if ta.Valid { i.TransferredAt = &ta.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.FromHospitalID, &i.ToHospitalID, &reason, &i.Status, &ta, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cross-hospital transfer"}
 		}
+		if reason.Valid { i.TransferReason = &reason.V }
+		if ta.Valid { i.TransferredAt = &ta.V }
+		items = append(items, i)
 	}
 	return &CrossHospitalTransferListResponse{Data: items}, nil
 }
@@ -56,9 +57,10 @@ func (s *Service) ListSharedResources(ctx context.Context) (*SharedResourceListR
 	var items []SharedResource
 	for rows.Next() {
 		var i SharedResource
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ResourceType, &i.ResourceID, &i.OwningHospitalID, &i.SharedWithHospitalID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ResourceType, &i.ResourceID, &i.OwningHospitalID, &i.SharedWithHospitalID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan shared resource"}
 		}
+		items = append(items, i)
 	}
 	return &SharedResourceListResponse{Data: items}, nil
 }
@@ -81,10 +83,11 @@ func (s *Service) ListGroupReports(ctx context.Context) (*GroupReportListRespons
 	for rows.Next() {
 		var i GroupReport
 		var gb sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportType, &i.HospitalsIncluded, &i.ReportData, &gb, &i.CreatedAt); err == nil {
-			if gb.Valid { i.GeneratedBy = &gb.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportType, &i.HospitalsIncluded, &i.ReportData, &gb, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan group report"}
 		}
+		if gb.Valid { i.GeneratedBy = &gb.V }
+		items = append(items, i)
 	}
 	return &GroupReportListResponse{Data: items}, nil
 }
@@ -107,10 +110,11 @@ func (s *Service) ListHospitalGroups(ctx context.Context) (*HospitalGroupListRes
 	for rows.Next() {
 		var i HospitalGroup
 		var auid sql.Null[uuid.UUID]
-		if err := rows.Scan(&i.ID, &i.GroupName, &auid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if auid.Valid { i.AdminUserID = &auid.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.GroupName, &auid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hospital group"}
 		}
+		if auid.Valid { i.AdminUserID = &auid.V }
+		items = append(items, i)
 	}
 	return &HospitalGroupListResponse{Data: items}, nil
 }
@@ -133,13 +137,14 @@ func (s *Service) ListWhiteLabelConfigs(ctx context.Context) (*WhiteLabelConfigL
 	for rows.Next() {
 		var i WhiteLabelConfig
 		var logo, pc, sc, cd sql.Null[string]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalName, &logo, &pc, &sc, &cd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if logo.Valid { i.LogoURL = &logo.V }
-			if pc.Valid { i.PrimaryColor = &pc.V }
-			if sc.Valid { i.SecondaryColor = &sc.V }
-			if cd.Valid { i.CustomDomain = &cd.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalName, &logo, &pc, &sc, &cd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan white-label config"}
 		}
+		if logo.Valid { i.LogoURL = &logo.V }
+		if pc.Valid { i.PrimaryColor = &pc.V }
+		if sc.Valid { i.SecondaryColor = &sc.V }
+		if cd.Valid { i.CustomDomain = &cd.V }
+		items = append(items, i)
 	}
 	return &WhiteLabelConfigListResponse{Data: items}, nil
 }
@@ -161,9 +166,10 @@ func (s *Service) ListTenantOnboardings(ctx context.Context) (*TenantOnboardingL
 	var items []TenantOnboarding
 	for rows.Next() {
 		var i TenantOnboarding
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalName, &i.AdminEmail, &i.OnboardingStatus, &i.Config, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalName, &i.AdminEmail, &i.OnboardingStatus, &i.Config, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan tenant onboarding"}
 		}
+		items = append(items, i)
 	}
 	return &TenantOnboardingListResponse{Data: items}, nil
 }
@@ -186,10 +192,11 @@ func (s *Service) ListDRConfigs(ctx context.Context) (*DRConfigListResponse, err
 	for rows.Next() {
 		var i DRConfig
 		var ldt sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.PrimaryRegion, &i.DRRegion, &i.RPOMinutes, &i.RTOMinutes, &ldt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			if ldt.Valid { i.LastDRTest = &ldt.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.PrimaryRegion, &i.DRRegion, &i.RPOMinutes, &i.RTOMinutes, &ldt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan DR config"}
 		}
+		if ldt.Valid { i.LastDRTest = &ldt.V }
+		items = append(items, i)
 	}
 	return &DRConfigListResponse{Data: items}, nil
 }
@@ -211,9 +218,10 @@ func (s *Service) ListLBConfigs(ctx context.Context) (*LBConfigListResponse, err
 	var items []LBConfig
 	for rows.Next() {
 		var i LBConfig
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.TrafficRule, &i.Weight, &i.TargetRegion, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.TrafficRule, &i.Weight, &i.TargetRegion, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan LB config"}
 		}
+		items = append(items, i)
 	}
 	return &LBConfigListResponse{Data: items}, nil
 }
@@ -235,9 +243,10 @@ func (s *Service) ListShardMappings(ctx context.Context) (*ShardMappingListRespo
 	var items []ShardMapping
 	for rows.Next() {
 		var i ShardMapping
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.ShardKey, &i.ShardID, &i.DBHost, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.ShardKey, &i.ShardID, &i.DBHost, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan shard mapping"}
 		}
+		items = append(items, i)
 	}
 	return &ShardMappingListResponse{Data: items}, nil
 }
@@ -261,11 +270,12 @@ func (s *Service) ListMonitoringAlerts(ctx context.Context) (*MonitoringAlertLis
 		var i MonitoringAlert
 		var ab sql.Null[uuid.UUID]
 		var aa sql.Null[time.Time]
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.AlertType, &i.Severity, &i.Message, &ab, &aa, &i.CreatedAt); err == nil {
-			if ab.Valid { i.AcknowledgedBy = &ab.V }
-			if aa.Valid { i.AcknowledgedAt = &aa.V }
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.AlertType, &i.Severity, &i.Message, &ab, &aa, &i.CreatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan monitoring alert"}
 		}
+		if ab.Valid { i.AcknowledgedBy = &ab.V }
+		if aa.Valid { i.AcknowledgedAt = &aa.V }
+		items = append(items, i)
 	}
 	return &MonitoringAlertListResponse{Data: items}, nil
 }
@@ -287,9 +297,10 @@ func (s *Service) ListGroupBillingInvoices(ctx context.Context) (*GroupBillingIn
 	var items []GroupBillingInvoice
 	for rows.Next() {
 		var i GroupBillingInvoice
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalID, &i.InvoicePeriod, &i.Amount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalID, &i.InvoicePeriod, &i.Amount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan group billing invoice"}
 		}
+		items = append(items, i)
 	}
 	return &GroupBillingInvoiceListResponse{Data: items}, nil
 }
@@ -311,9 +322,10 @@ func (s *Service) ListGroupSecurityAudits(ctx context.Context) (*GroupSecurityAu
 	var items []GroupSecurityAudit
 	for rows.Next() {
 		var i GroupSecurityAudit
-		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditType, &i.Findings, &i.Status, &i.CreatedAt, &i.UpdatedAt); err == nil {
-			items = append(items, i)
+		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditType, &i.Findings, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
+			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan group security audit"}
 		}
+		items = append(items, i)
 	}
 	return &GroupSecurityAuditListResponse{Data: items}, nil
 }

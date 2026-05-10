@@ -235,17 +235,29 @@ CREATE INDEX IF NOT EXISTS idx_emr_portals_patient ON emr_patient_portals(tenant
 
 -- Enable Row Level Security
 ALTER TABLE emr_problem_lists ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_problem_lists FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_allergy_alerts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_allergy_alerts FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_medication_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_medication_history FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_immunization_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_immunization_records FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_clinical_notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_clinical_notes FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_digital_signatures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_digital_signatures FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_encounter_summaries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_encounter_summaries FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_care_transitions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_care_transitions FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_document_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_document_versions FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_audit_trails ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_audit_trails FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_data_exports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_data_exports FORCE ROW LEVEL SECURITY;
 ALTER TABLE emr_patient_portals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE emr_patient_portals FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON emr_problem_lists USING (tenant_id = current_setting('app.current_tenant')::UUID);

@@ -250,3 +250,69 @@ CREATE INDEX IF NOT EXISTS idx_waste_vendor ON waste_disposal_vendor(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_waste_incinerator ON waste_incinerator_log(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_waste_training ON waste_cssd_training(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_waste_reports ON waste_reports(tenant_id);
+
+-- RLS
+ALTER TABLE waste_bio_waste ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_cssd_workflow ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_sterilization ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_instrument_trace ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_autoclave_monitoring ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_sterility_indicators ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_segregation_audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_cssd_quality ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_disposal_vendor ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_incinerator_log ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_cssd_training ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waste_reports ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE waste_bio_waste FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_cssd_workflow FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_sterilization FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_instrument_trace FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_autoclave_monitoring FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_sterility_indicators FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_segregation_audit FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_cssd_quality FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_disposal_vendor FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_incinerator_log FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_cssd_training FORCE ROW LEVEL SECURITY;
+ALTER TABLE waste_reports FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation_waste_bio_waste ON waste_bio_waste USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_cssd_workflow ON waste_cssd_workflow USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_sterilization ON waste_sterilization USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_instrument_trace ON waste_instrument_trace USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_autoclave_monitoring ON waste_autoclave_monitoring USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_sterility_indicators ON waste_sterility_indicators USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_segregation_audit ON waste_segregation_audit USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_cssd_quality ON waste_cssd_quality USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_disposal_vendor ON waste_disposal_vendor USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_incinerator_log ON waste_incinerator_log USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_cssd_training ON waste_cssd_training USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_waste_reports ON waste_reports USING (tenant_id = current_setting('app.current_tenant')::UUID);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'update_updated_at_column') THEN
+        CREATE OR REPLACE FUNCTION update_updated_at_column()
+        RETURNS TRIGGER AS $func$
+        BEGIN
+            NEW.updated_at = NOW();
+            RETURN NEW;
+        END;
+        $func$ LANGUAGE plpgsql;
+    END IF;
+END $$;
+
+CREATE TRIGGER update_waste_bio_waste_updated_at BEFORE UPDATE ON waste_bio_waste FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_cssd_workflow_updated_at BEFORE UPDATE ON waste_cssd_workflow FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_sterilization_updated_at BEFORE UPDATE ON waste_sterilization FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_instrument_trace_updated_at BEFORE UPDATE ON waste_instrument_trace FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_autoclave_monitoring_updated_at BEFORE UPDATE ON waste_autoclave_monitoring FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_sterility_indicators_updated_at BEFORE UPDATE ON waste_sterility_indicators FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_segregation_audit_updated_at BEFORE UPDATE ON waste_segregation_audit FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_cssd_quality_updated_at BEFORE UPDATE ON waste_cssd_quality FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_disposal_vendor_updated_at BEFORE UPDATE ON waste_disposal_vendor FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_incinerator_log_updated_at BEFORE UPDATE ON waste_incinerator_log FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_cssd_training_updated_at BEFORE UPDATE ON waste_cssd_training FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_waste_reports_updated_at BEFORE UPDATE ON waste_reports FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

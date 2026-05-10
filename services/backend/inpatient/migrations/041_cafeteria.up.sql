@@ -233,17 +233,29 @@ CREATE INDEX IF NOT EXISTS idx_cafeteria_kitchen_staff ON cafeteria_kitchen_staf
 
 -- RLS
 ALTER TABLE cafeteria_meal_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_meal_orders FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_diet_prescriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_diet_prescriptions FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_therapeutic_diets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_therapeutic_diets FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_allergy_alerts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_allergy_alerts FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_kitchen_inventory ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_kitchen_inventory FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_nutrition_counseling ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_nutrition_counseling FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_meal_planning ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_meal_planning FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_food_quality ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_food_quality FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_dietitian_schedule ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_dietitian_schedule FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_special_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_special_events FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_food_waste ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_food_waste FORCE ROW LEVEL SECURITY;
 ALTER TABLE cafeteria_kitchen_staff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cafeteria_kitchen_staff FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation_policy ON cafeteria_meal_orders USING (tenant_id = current_setting('app.current_tenant')::UUID);
 CREATE POLICY tenant_isolation_policy ON cafeteria_diet_prescriptions USING (tenant_id = current_setting('app.current_tenant')::UUID);

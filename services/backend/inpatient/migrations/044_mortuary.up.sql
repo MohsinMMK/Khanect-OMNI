@@ -251,3 +251,69 @@ CREATE INDEX IF NOT EXISTS idx_mortuary_inventory ON mortuary_inventory(tenant_i
 CREATE INDEX IF NOT EXISTS idx_mortuary_staff ON mortuary_staff(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_mortuary_audit ON mortuary_audit(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_mortuary_reports ON mortuary_reports(tenant_id);
+
+-- RLS
+ALTER TABLE mortuary_registration ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_identification ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_post_mortem ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_forensic ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_organ_donation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_death_certificate ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_coroner ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_body_release ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_inventory ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_staff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_reports ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE mortuary_registration FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_identification FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_post_mortem FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_forensic FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_organ_donation FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_death_certificate FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_coroner FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_body_release FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_inventory FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_staff FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_audit FORCE ROW LEVEL SECURITY;
+ALTER TABLE mortuary_reports FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation_mortuary_registration ON mortuary_registration USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_identification ON mortuary_identification USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_post_mortem ON mortuary_post_mortem USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_forensic ON mortuary_forensic USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_organ_donation ON mortuary_organ_donation USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_death_certificate ON mortuary_death_certificate USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_coroner ON mortuary_coroner USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_body_release ON mortuary_body_release USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_inventory ON mortuary_inventory USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_staff ON mortuary_staff USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_audit ON mortuary_audit USING (tenant_id = current_setting('app.current_tenant')::UUID);
+CREATE POLICY tenant_isolation_mortuary_reports ON mortuary_reports USING (tenant_id = current_setting('app.current_tenant')::UUID);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'update_updated_at_column') THEN
+        CREATE OR REPLACE FUNCTION update_updated_at_column()
+        RETURNS TRIGGER AS $func$
+        BEGIN
+            NEW.updated_at = NOW();
+            RETURN NEW;
+        END;
+        $func$ LANGUAGE plpgsql;
+    END IF;
+END $$;
+
+CREATE TRIGGER update_mortuary_registration_updated_at BEFORE UPDATE ON mortuary_registration FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_identification_updated_at BEFORE UPDATE ON mortuary_identification FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_post_mortem_updated_at BEFORE UPDATE ON mortuary_post_mortem FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_forensic_updated_at BEFORE UPDATE ON mortuary_forensic FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_organ_donation_updated_at BEFORE UPDATE ON mortuary_organ_donation FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_death_certificate_updated_at BEFORE UPDATE ON mortuary_death_certificate FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_coroner_updated_at BEFORE UPDATE ON mortuary_coroner FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_body_release_updated_at BEFORE UPDATE ON mortuary_body_release FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_inventory_updated_at BEFORE UPDATE ON mortuary_inventory FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_staff_updated_at BEFORE UPDATE ON mortuary_staff FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_audit_updated_at BEFORE UPDATE ON mortuary_audit FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_mortuary_reports_updated_at BEFORE UPDATE ON mortuary_reports FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

@@ -238,17 +238,29 @@ CREATE INDEX IF NOT EXISTS idx_compliance_corrective ON compliance_corrective_ac
 
 -- Enable Row Level Security
 ALTER TABLE compliance_dpdp ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_dpdp FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_data_retention ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_data_retention FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_consent_audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_consent_audit FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_nabh_docs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_nabh_docs FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_jci_docs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_jci_docs FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_iso_docs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_iso_docs FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_breach_response ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_breach_response FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_risk_register ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_risk_register FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_policies FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_training ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_training FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_audit_schedule ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_audit_schedule FORCE ROW LEVEL SECURITY;
 ALTER TABLE compliance_corrective_actions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE compliance_corrective_actions FORCE ROW LEVEL SECURITY;
 
 -- RLS Policies
 CREATE POLICY tenant_isolation_policy ON compliance_dpdp USING (tenant_id = current_setting('app.current_tenant')::UUID);
