@@ -188,11 +188,14 @@ export function StatisticsPage() {
     <div className="flex flex-col gap-3">
       {/* ── Unified header: title + actions ───────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Statistics & Reports</h1>
-          <Badge variant="secondary" className="h-5 text-xs">
-            Live
-          </Badge>
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">Statistics & Reports</h1>
+            <Badge variant="secondary" className="h-5 text-xs">
+              Live
+            </Badge>
+          </div>
+          <p className="text-muted-foreground mt-1">Operational metrics, financial summaries, and compliance reporting</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => {
@@ -294,7 +297,7 @@ export function StatisticsPage() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground truncate">
+                  <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground truncate">
                     {card.label}
                   </span>
                 </div>
@@ -307,7 +310,7 @@ export function StatisticsPage() {
                   <span className="text-xl font-semibold tracking-tight">{card.value}</span>
                 </div>
               </div>
-              <p className="mt-0.5 text-xs text-muted-foreground pl-5.5">{card.detail}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground pl-6">{card.detail}</p>
             </div>
           );
         })}
