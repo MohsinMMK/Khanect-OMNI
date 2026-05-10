@@ -37,6 +37,9 @@ func (s *Service) ListInsurancePayers(ctx context.Context) (*InsurancePayerListR
 		if api.Valid { i.APIEndpoint = &api.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate insurance payers"}
+	}
 	return &InsurancePayerListResponse{Data: items}, nil
 }
 
@@ -61,6 +64,9 @@ func (s *Service) ListInsurancePlans(ctx context.Context) (*InsurancePlanListRes
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance plan"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate insurance plans"}
 	}
 	return &InsurancePlanListResponse{Data: items}, nil
 }
@@ -92,6 +98,9 @@ func (s *Service) ListPreAuthorizations(ctx context.Context) (*PreAuthorizationL
 		if approved.Valid { i.ApprovedAmount = &approved.V }
 		if vd.Valid { i.ValidityDate = &vd.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate pre-authorizations"}
 	}
 	return &PreAuthorizationListResponse{Data: items}, nil
 }
@@ -125,6 +134,9 @@ func (s *Service) ListCashlessClaims(ctx context.Context) (*CashlessClaimListRes
 		if paid.Valid { i.SettledAt = &paid.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate cashless claims"}
+	}
 	return &CashlessClaimListResponse{Data: items}, nil
 }
 
@@ -151,6 +163,9 @@ func (s *Service) ListReimbursementClaims(ctx context.Context) (*ReimbursementCl
 		}
 		if paid.Valid { i.PaidAt = &paid.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate reimbursement claims"}
 	}
 	return &ReimbursementClaimListResponse{Data: items}, nil
 }
@@ -181,6 +196,9 @@ func (s *Service) ListBillingRules(ctx context.Context) (*BillingRuleListRespons
 		if effTo.Valid { i.EffectiveTo = &effTo.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate billing rules"}
+	}
 	return &BillingRuleListResponse{Data: items}, nil
 }
 
@@ -206,6 +224,9 @@ func (s *Service) ListTaxRates(ctx context.Context) (*TaxRateListResponse, error
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate tax rates"}
+	}
 	return &TaxRateListResponse{Data: items}, nil
 }
 
@@ -230,6 +251,9 @@ func (s *Service) ListRecurringInvoices(ctx context.Context) (*RecurringInvoiceL
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan recurring invoice"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate recurring invoices"}
 	}
 	return &RecurringInvoiceListResponse{Data: items}, nil
 }
@@ -263,6 +287,9 @@ func (s *Service) ListPaymentTransactions(ctx context.Context) (*PaymentTransact
 		if paid.Valid { i.PaidAt = &paid.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate payment transactions"}
+	}
 	return &PaymentTransactionListResponse{Data: items}, nil
 }
 
@@ -289,6 +316,9 @@ func (s *Service) ListFinancialReports(ctx context.Context) (*FinancialReportLis
 		}
 		if gb.Valid { i.GeneratedBy = &gb.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate financial reports"}
 	}
 	return &FinancialReportListResponse{Data: items}, nil
 }
@@ -317,6 +347,9 @@ func (s *Service) ListCostCenters(ctx context.Context) (*CostCenterListResponse,
 		if budget.Valid { i.BudgetAmount = &budget.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate cost centers"}
+	}
 	return &CostCenterListResponse{Data: items}, nil
 }
 
@@ -341,6 +374,9 @@ func (s *Service) ListBillingReconciliations(ctx context.Context) (*BillingRecon
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan billing reconciliation"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate billing reconciliations"}
 	}
 	return &BillingReconciliationListResponse{Data: items}, nil
 }

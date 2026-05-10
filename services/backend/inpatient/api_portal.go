@@ -39,6 +39,9 @@ func (s *Service) ListPortalRegistrations(ctx context.Context) (*PortalRegistrat
 		if vc.Valid { i.VerificationCode = &vc.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal registration"}
+	}
 	return &PortalRegistrationListResponse{Data: items}, nil
 }
 
@@ -74,6 +77,9 @@ func (s *Service) ListPortalBookings(ctx context.Context) (*PortalBookingListRes
 		if bt.Valid { i.BookingTime = &bt.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal booking"}
+	}
 	return &PortalBookingListResponse{Data: items}, nil
 }
 
@@ -103,6 +109,9 @@ func (s *Service) ListPortalPayments(ctx context.Context) (*PortalPaymentListRes
 		if paid.Valid { i.PaidAt = &paid.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal payment"}
+	}
 	return &PortalPaymentListResponse{Data: items}, nil
 }
 
@@ -130,6 +139,9 @@ func (s *Service) ListPortalRecords(ctx context.Context) (*PortalRecordListRespo
 		if desc.Valid { i.Description = &desc.V }
 		if doc.Valid { i.DocumentURL = &doc.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal record"}
 	}
 	return &PortalRecordListResponse{Data: items}, nil
 }
@@ -160,6 +172,9 @@ func (s *Service) ListPortalPrescriptionRenewals(ctx context.Context) (*PortalPr
 		if aa.Valid { i.ApprovedAt = &aa.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal prescription renewal"}
+	}
 	return &PortalPrescriptionRenewalListResponse{Data: items}, nil
 }
 
@@ -187,6 +202,9 @@ func (s *Service) ListPortalLabNotifications(ctx context.Context) (*PortalLabNot
 		if lid.Valid { i.LabRequestID = &lid.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal lab notification"}
+	}
 	return &PortalLabNotificationListResponse{Data: items}, nil
 }
 
@@ -213,6 +231,9 @@ func (s *Service) ListPortalHealthTimeline(ctx context.Context) (*PortalHealthTi
 		}
 		if desc.Valid { i.Description = &desc.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal health timeline"}
 	}
 	return &PortalHealthTimelineListResponse{Data: items}, nil
 }
@@ -243,6 +264,9 @@ func (s *Service) ListPortalDependents(ctx context.Context) (*PortalDependentLis
 		if gender.Valid { i.Gender = &gender.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal dependent"}
+	}
 	return &PortalDependentListResponse{Data: items}, nil
 }
 
@@ -270,6 +294,9 @@ func (s *Service) ListPortalConsents(ctx context.Context) (*PortalConsentListRes
 		if ga.Valid { i.GivenAt = &ga.V }
 		if ra.Valid { i.RevokedAt = &ra.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal consent"}
 	}
 	return &PortalConsentListResponse{Data: items}, nil
 }
@@ -301,6 +328,9 @@ func (s *Service) ListPortalFeedback(ctx context.Context) (*PortalFeedbackListRe
 		if did.Valid { i.DoctorID = &did.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal feedback"}
+	}
 	return &PortalFeedbackListResponse{Data: items}, nil
 }
 
@@ -331,6 +361,9 @@ func (s *Service) ListPortalHealthArticles(ctx context.Context) (*PortalHealthAr
 		if pa.Valid { i.PublishedAt = &pa.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal health article"}
+	}
 	return &PortalHealthArticleListResponse{Data: items}, nil
 }
 
@@ -357,6 +390,9 @@ func (s *Service) ListPortalAnalytics(ctx context.Context) (*PortalAnalyticsList
 		}
 		if mv.Valid { i.MetricValue = &mv.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate portal analytics"}
 	}
 	return &PortalAnalyticsListResponse{Data: items}, nil
 }

@@ -37,6 +37,9 @@ func (s *Service) ListE2ETestResults(ctx context.Context) (*E2ETestResultListRes
 		if su.Valid { i.ScreenshotURL = &su.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate e2e test result"}
+	}
 	return &E2ETestResultListResponse{Data: items}, nil
 }
 
@@ -64,6 +67,9 @@ func (s *Service) ListPerformanceBenchmarks(ctx context.Context) (*PerformanceBe
 		if th.Valid { i.Threshold = &th.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate performance benchmark"}
+	}
 	return &PerformanceBenchmarkListResponse{Data: items}, nil
 }
 
@@ -90,6 +96,9 @@ func (s *Service) ListSecurityAudits(ctx context.Context) (*SecurityAuditListRes
 		}
 		if rem.Valid { i.Remediation = &rem.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate security audit"}
 	}
 	return &SecurityAuditListResponse{Data: items}, nil
 }
@@ -122,6 +131,9 @@ func (s *Service) ListLoadTestResults(ctx context.Context) (*LoadTestResultListR
 		if erp.Valid { i.ErrorRatePercent = &erp.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate load test result"}
+	}
 	return &LoadTestResultListResponse{Data: items}, nil
 }
 
@@ -149,6 +161,9 @@ func (s *Service) ListChaosExperiments(ctx context.Context) (*ChaosExperimentLis
 		if rs.Valid { i.ResultSummary = &rs.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate chaos experiment"}
+	}
 	return &ChaosExperimentListResponse{Data: items}, nil
 }
 
@@ -175,6 +190,9 @@ func (s *Service) ListProjectDocuments(ctx context.Context) (*ProjectDocumentLis
 		}
 		if c.Valid { i.Content = &c.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate project document"}
 	}
 	return &ProjectDocumentListResponse{Data: items}, nil
 }
@@ -204,6 +222,9 @@ func (s *Service) ListTrainingMaterials(ctx context.Context) (*TrainingMaterialL
 		if tr.Valid { i.TargetRole = &tr.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate training material"}
+	}
 	return &TrainingMaterialListResponse{Data: items}, nil
 }
 
@@ -228,6 +249,9 @@ func (s *Service) ListPilotChecklists(ctx context.Context) (*PilotChecklistListR
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pilot checklist"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate pilot checklist"}
 	}
 	return &PilotChecklistListResponse{Data: items}, nil
 }
@@ -256,6 +280,9 @@ func (s *Service) ListGoLiveRunbooks(ctx context.Context) (*GoLiveRunbookListRes
 		if rp.Valid { i.RollbackPlan = rp.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate go live runbook"}
+	}
 	return &GoLiveRunbookListResponse{Data: items}, nil
 }
 
@@ -280,6 +307,9 @@ func (s *Service) ListMonitoringDashboards(ctx context.Context) (*MonitoringDash
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan monitoring dashboard"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate monitoring dashboard"}
 	}
 	return &MonitoringDashboardListResponse{Data: items}, nil
 }
@@ -308,6 +338,9 @@ func (s *Service) ListAlertingRules(ctx context.Context) (*AlertingRuleListRespo
 		if tv.Valid { i.ThresholdValue = &tv.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate alerting rule"}
+	}
 	return &AlertingRuleListResponse{Data: items}, nil
 }
 
@@ -334,6 +367,9 @@ func (s *Service) ListSupportEscalations(ctx context.Context) (*SupportEscalatio
 		}
 		if at.Valid { i.AssignedTo = &at.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate support escalation"}
 	}
 	return &SupportEscalationListResponse{Data: items}, nil
 }

@@ -41,6 +41,9 @@ func (s *Service) ListHREmployees(ctx context.Context) (*HREmployeeListResponse,
 		if etype.Valid { i.EmploymentType = &etype.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr employee"}
+	}
 	return &HREmployeeListResponse{Data: items}, nil
 }
 
@@ -68,6 +71,9 @@ func (s *Service) ListHRAttendance(ctx context.Context) (*HRAttendanceListRespon
 		if ci.Valid { i.CheckIn = &ci.V }
 		if co.Valid { i.CheckOut = &co.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr attendance"}
 	}
 	return &HRAttendanceListResponse{Data: items}, nil
 }
@@ -98,6 +104,9 @@ func (s *Service) ListHRLeaveRequests(ctx context.Context) (*HRLeaveRequestListR
 		if ab.Valid { i.ApprovedBy = &ab.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr leave request"}
+	}
 	return &HRLeaveRequestListResponse{Data: items}, nil
 }
 
@@ -124,6 +133,9 @@ func (s *Service) ListHRPayrollRuns(ctx context.Context) (*HRPayrollRunListRespo
 		}
 		if pa.Valid { i.ProcessedAt = &pa.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr payroll run"}
 	}
 	return &HRPayrollRunListResponse{Data: items}, nil
 }
@@ -154,6 +166,9 @@ func (s *Service) ListHRShiftRosters(ctx context.Context) (*HRShiftRosterListRes
 		if dept.Valid { i.Department = &dept.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr shift roster"}
+	}
 	return &HRShiftRosterListResponse{Data: items}, nil
 }
 
@@ -178,6 +193,9 @@ func (s *Service) ListHRSkillMatrices(ctx context.Context) (*HRSkillMatrixListRe
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hr skill matrix"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr skill matrix"}
 	}
 	return &HRSkillMatrixListResponse{Data: items}, nil
 }
@@ -210,6 +228,9 @@ func (s *Service) ListHRTrainingRecords(ctx context.Context) (*HRTrainingRecordL
 		if cert.Valid { i.CertificateURL = &cert.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr training record"}
+	}
 	return &HRTrainingRecordListResponse{Data: items}, nil
 }
 
@@ -241,6 +262,9 @@ func (s *Service) ListHRPerformanceReviews(ctx context.Context) (*HRPerformanceR
 		if rd.Valid { i.ReviewDate = &rd.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr performance review"}
+	}
 	return &HRPerformanceReviewListResponse{Data: items}, nil
 }
 
@@ -269,6 +293,9 @@ func (s *Service) ListHRRecruitmentJobs(ctx context.Context) (*HRRecruitmentJobL
 		if dept.Valid { i.Department = &dept.V }
 		if pa.Valid { i.PostedAt = &pa.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr recruitment job"}
 	}
 	return &HRRecruitmentJobListResponse{Data: items}, nil
 }
@@ -300,6 +327,9 @@ func (s *Service) ListHRExitOffboarding(ctx context.Context) (*HRExitOffboarding
 		if reason.Valid { i.ExitReason = &reason.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr exit offboarding"}
+	}
 	return &HRExitOffboardingListResponse{Data: items}, nil
 }
 
@@ -327,6 +357,9 @@ func (s *Service) ListHRPayrollDeductions(ctx context.Context) (*HRPayrollDeduct
 		if eto.Valid { i.EffectiveTo = &eto.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr payroll deduction"}
+	}
 	return &HRPayrollDeductionListResponse{Data: items}, nil
 }
 
@@ -353,6 +386,9 @@ func (s *Service) ListHRAnalytics(ctx context.Context) (*HRAnalyticsListResponse
 		}
 		if mv.Valid { i.MetricValue = &mv.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hr analytics"}
 	}
 	return &HRAnalyticsListResponse{Data: items}, nil
 }

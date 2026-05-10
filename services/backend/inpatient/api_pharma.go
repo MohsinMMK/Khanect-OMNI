@@ -41,6 +41,9 @@ func (s *Service) ListPharmacyStock(ctx context.Context) (*PharmacyStockListResp
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate pharmacy stock"}
+	}
 	return &PharmacyStockListResponse{Data: items}, nil
 }
 
@@ -69,6 +72,9 @@ func (s *Service) ListDrugFormulary(ctx context.Context) (*DrugFormularyListResp
 			i.Category = &cat.V
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate drug formulary"}
 	}
 	return &DrugFormularyListResponse{Data: items}, nil
 }
@@ -99,6 +105,9 @@ func (s *Service) ListPrescriptions(ctx context.Context) (*PrescriptionListRespo
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate prescription"}
+	}
 	return &PrescriptionListResponse{Data: items}, nil
 }
 
@@ -128,6 +137,9 @@ func (s *Service) ListExternalLabRequests(ctx context.Context) (*ExternalLabRequ
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate external lab request"}
+	}
 	return &ExternalLabRequestListResponse{Data: items}, nil
 }
 
@@ -156,6 +168,9 @@ func (s *Service) ListPACSStudies(ctx context.Context) (*PACSStudyListResponse, 
 			i.StudyDate = &sd.V
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate pacs study"}
 	}
 	return &PACSStudyListResponse{Data: items}, nil
 }
@@ -195,6 +210,9 @@ func (s *Service) ListEquipmentMaintenance(ctx context.Context) (*EquipmentMaint
 			i.Notes = &notes.V
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate equipment maintenance"}
 	}
 	return &EquipmentMaintenanceListResponse{Data: items}, nil
 }
@@ -237,6 +255,9 @@ func (s *Service) ListVendors(ctx context.Context) (*VendorListResponse, error) 
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate vendor"}
+	}
 	return &VendorListResponse{Data: items}, nil
 }
 
@@ -266,6 +287,9 @@ func (s *Service) ListPurchaseOrders(ctx context.Context) (*PurchaseOrderListRes
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate purchase order"}
+	}
 	return &PurchaseOrderListResponse{Data: items}, nil
 }
 
@@ -290,6 +314,9 @@ func (s *Service) ListStockTransfers(ctx context.Context) (*StockTransferListRes
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan stock transfer"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate stock transfer"}
 	}
 	return &StockTransferListResponse{Data: items}, nil
 }
@@ -322,6 +349,9 @@ func (s *Service) ListBarcodeScans(ctx context.Context) (*BarcodeScanListRespons
 			i.ScannedBy = &sb.V
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate barcode scan"}
 	}
 	return &BarcodeScanListResponse{Data: items}, nil
 }

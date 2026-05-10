@@ -37,6 +37,9 @@ func (s *Service) ListCrossHospitalTransfers(ctx context.Context) (*CrossHospita
 		if ta.Valid { i.TransferredAt = &ta.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate cross hospital transfer"}
+	}
 	return &CrossHospitalTransferListResponse{Data: items}, nil
 }
 
@@ -61,6 +64,9 @@ func (s *Service) ListSharedResources(ctx context.Context) (*SharedResourceListR
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan shared resource"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate shared resource"}
 	}
 	return &SharedResourceListResponse{Data: items}, nil
 }
@@ -89,6 +95,9 @@ func (s *Service) ListGroupReports(ctx context.Context) (*GroupReportListRespons
 		if gb.Valid { i.GeneratedBy = &gb.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate group report"}
+	}
 	return &GroupReportListResponse{Data: items}, nil
 }
 
@@ -115,6 +124,9 @@ func (s *Service) ListHospitalGroups(ctx context.Context) (*HospitalGroupListRes
 		}
 		if auid.Valid { i.AdminUserID = &auid.V }
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate hospital group"}
 	}
 	return &HospitalGroupListResponse{Data: items}, nil
 }
@@ -146,6 +158,9 @@ func (s *Service) ListWhiteLabelConfigs(ctx context.Context) (*WhiteLabelConfigL
 		if cd.Valid { i.CustomDomain = &cd.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate white label config"}
+	}
 	return &WhiteLabelConfigListResponse{Data: items}, nil
 }
 
@@ -170,6 +185,9 @@ func (s *Service) ListTenantOnboardings(ctx context.Context) (*TenantOnboardingL
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan tenant onboarding"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate tenant onboarding"}
 	}
 	return &TenantOnboardingListResponse{Data: items}, nil
 }
@@ -198,6 +216,9 @@ func (s *Service) ListDRConfigs(ctx context.Context) (*DRConfigListResponse, err
 		if ldt.Valid { i.LastDRTest = &ldt.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate dr config"}
+	}
 	return &DRConfigListResponse{Data: items}, nil
 }
 
@@ -223,6 +244,9 @@ func (s *Service) ListLBConfigs(ctx context.Context) (*LBConfigListResponse, err
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate lb config"}
+	}
 	return &LBConfigListResponse{Data: items}, nil
 }
 
@@ -247,6 +271,9 @@ func (s *Service) ListShardMappings(ctx context.Context) (*ShardMappingListRespo
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan shard mapping"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate shard mapping"}
 	}
 	return &ShardMappingListResponse{Data: items}, nil
 }
@@ -277,6 +304,9 @@ func (s *Service) ListMonitoringAlerts(ctx context.Context) (*MonitoringAlertLis
 		if aa.Valid { i.AcknowledgedAt = &aa.V }
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate monitoring alert"}
+	}
 	return &MonitoringAlertListResponse{Data: items}, nil
 }
 
@@ -302,6 +332,9 @@ func (s *Service) ListGroupBillingInvoices(ctx context.Context) (*GroupBillingIn
 		}
 		items = append(items, i)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate group billing invoice"}
+	}
 	return &GroupBillingInvoiceListResponse{Data: items}, nil
 }
 
@@ -326,6 +359,9 @@ func (s *Service) ListGroupSecurityAudits(ctx context.Context) (*GroupSecurityAu
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan group security audit"}
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, &errs.Error{Code: errs.Internal, Message: "failed to iterate group security audit"}
 	}
 	return &GroupSecurityAuditListResponse{Data: items}, nil
 }
