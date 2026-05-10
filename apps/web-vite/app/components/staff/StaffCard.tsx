@@ -2,6 +2,7 @@ import { Card, CardContent } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
+import { cn } from "@khanect/ui/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -118,7 +119,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
             </Avatar>
             {staff.role_override && (
               <div className="absolute -bottom-1 -right-1 rounded-full bg-warning p-1">
-                <Clock className="size-3 text-white" />
+                <Clock className="size-3 text-background" />
               </div>
             )}
           </div>
@@ -129,7 +130,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
           {/* Role Badge */}
           <Badge
             variant="secondary"
-            className={`mt-3 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-xs tracking-wide`}
+            className={cn("mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide", roleConfig.bg, roleConfig.color)}
           >
             <RoleIcon className="size-3" />
             {staff.role.replace(/_/g, " ")}

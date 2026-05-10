@@ -224,8 +224,14 @@ function StaffPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Tabs and Toolbar on same row with top spacing */}
-      <div className="flex items-center justify-between mt-6">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Staff</h1>
+        <p className="text-muted-foreground mt-1">Manage staff members, roles, and assignments</p>
+      </div>
+
+      {/* Tabs and Toolbar on same row */}
+      <div className="flex items-center justify-between">
         <StaffPersonaTabs value={activePersona} onChange={handlePersonaChange} counts={counts} />
         <div className="flex items-center gap-2">
           <Button
