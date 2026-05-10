@@ -52,7 +52,7 @@ export function TaskCard({
       onDragStart={onDragStart}
       onClick={() => setExpanded((prev) => !prev)}
       className={cn(
-        "group cursor-grab rounded-lg border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md",
+        "group cursor-grab rounded-lg border border-border bg-card p-4 shadow-soft transition-all hover:shadow-elevated",
         "active:cursor-grabbing"
       )}
     >

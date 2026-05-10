@@ -1545,7 +1545,9 @@ const AuthenticatedAdminTasksRoute = AuthenticatedAdminTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
   getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
+} as any).lazy(() =>
+  import('./routes/_authenticated._admin.tasks.lazy').then((d) => d.Route),
+)
 const AuthenticatedAdminStatisticsRoute =
   AuthenticatedAdminStatisticsRouteImport.update({
     id: '/statistics',
