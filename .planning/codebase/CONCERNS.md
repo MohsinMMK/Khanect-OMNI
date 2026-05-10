@@ -1,6 +1,6 @@
 # Known Concerns & Technical Debt
 
-**Analysis Date:** 2026-04-30 | **Last Cleanup:** 2026-04-30
+**Analysis Date:** 2026-05-10 | **Last Cleanup:** 2026-05-10
 
 ## Open Concerns Summary
 
@@ -8,6 +8,7 @@
 |----------|-------|------------------------|
 | Critical Risks | 3 | LiveKit privileged container, OpenFGA shadow mode, ABDM sandbox |
 | Security | 0 | — |
+| RLS / Tenant Isolation | 0 | — |
 | Performance | 5 | Reports monolith |
 | Maintainability | 8 | Zero-test backend files, large route files, `any` types, skipLibCheck |
 | Dependencies | 8 | react-grid-layout, watermelondb, genkit, 5 deprecated transitive |
@@ -15,7 +16,7 @@
 | Architecture Smells | 6 | — |
 | Accessibility | 0 | — |
 | Compliance | 2 | OpenFGA shadow, ABDM sandbox |
-| **Total Open** | **36** | **3 critical** |
+| **Total Open** | **31** | **3 critical** |
 
 ---
 
@@ -119,6 +120,16 @@
 ---
 
 ## Recently Resolved (since 2026-04-25)
+
+| Concern | Resolution Date | How Resolved |
+|---------|-----------------|--------------|
+| Missing RLS in migrations 042–044 (36 tables) | 2026-05-10 | Added `ENABLE ROW LEVEL SECURITY` + `CREATE POLICY tenant_isolation_xxx` + `updated_at` triggers to all 36 tables in 042_facilities, 043_waste_cssd, 044_mortuary. Added matching `DROP TRIGGER`/`DROP POLICY` in `.down.sql` files. |
+| Missing `FORCE ROW LEVEL SECURITY` in migrations 019–049 | 2026-05-10 | Added `ALTER TABLE ... FORCE ROW LEVEL SECURITY` after every `ENABLE` in 28 migrations. Table owners can no longer bypass RLS. |
+| rows.Scan errors silently swallowed (pre-v0.20 APIs) | 2026-05-10 | Flipped `err == nil { append }` → `err != nil { return error }` in `api_billing.go`, `api_discharge.go`, `api_hr.go`, `api_launch.go`, `api_multi_hospital.go`, `api_pharma.go`, `api_portal.go`. ~70 endpoints now propagate scan failures instead of silently dropping bad rows. |
+| uuid.MustParse panic risk in api_portal.go | 2026-05-10 | Replaced `uuid.MustParse(did.V)` with `uuid.Parse(did.V)` + `errs.InvalidArgument` error handling. Invalid UUIDs no longer panic the server. |
+| Ignored QueryRow errors in api_discharge.go | 2026-05-10 | Changed `_ = QueryRow.Scan(...)` to proper error handling: `sql.ErrNoRows` handled gracefully, all other errors propagated. |
+
+## Previously Resolved (2026-04-25 – 2026-04-30)
 
 | Concern | Resolution Date | How Resolved |
 |---------|-----------------|--------------|
