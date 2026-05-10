@@ -2,6 +2,7 @@ import { Card, CardContent } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
+import { cn } from "@khanect/ui/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -138,7 +139,7 @@ export function PatientCard({
           {bloodGroupStyle ? (
             <Badge
               variant="secondary"
-              className={`mt-3 gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-xs tracking-wide`}
+              className={cn("mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide", bloodGroupStyle)}
             >
               <Drop className="size-3" />
               {bloodGroup}
@@ -158,11 +159,11 @@ export function PatientCard({
         <div className="mt-4 gap-y-2">
           <div className="flex items-center justify-center gap-2">
             <span
-              className={`size-2 rounded-full ${statusConfig.color === "text-success" ? "bg-data-teal" : statusConfig.color === "text-info" ? "bg-data-sky" : statusConfig.color === "text-warning" ? "bg-warning" : "bg-destructive"}`}
+              className={cn("size-2 rounded-full", statusConfig.color.replace("text-", "bg-"))}
             />
             <Badge
               variant="secondary"
-              className={`${statusConfig.bg} ${statusConfig.color} border-0 font-medium uppercase text-xs tracking-wide`}
+              className={cn("border-0 font-medium uppercase text-xs tracking-wide", statusConfig.bg, statusConfig.color)}
             >
               {statusConfig.label}
             </Badge>

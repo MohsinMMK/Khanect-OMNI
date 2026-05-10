@@ -311,8 +311,14 @@ function PatientsPage() {
 
   return (
     <div className="flex flex-col gap-6" data-testid="patients-list">
-      {/* Tabs and Toolbar on same row with top spacing */}
-      <div className="flex items-center justify-between mt-6">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Patients</h1>
+        <p className="text-muted-foreground mt-1">Manage patient records, admissions, and care status</p>
+      </div>
+
+      {/* Tabs and Toolbar on same row */}
+      <div className="flex items-center justify-between">
         <PatientStatusTabs value={activeStatus} onChange={handleStatusChange} counts={counts} />
         <div className="flex items-center gap-2">
           <Button
