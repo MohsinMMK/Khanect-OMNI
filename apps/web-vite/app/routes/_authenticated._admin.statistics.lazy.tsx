@@ -12,6 +12,7 @@ import {
   SelectValue,
   Skeleton,
 } from "@khanect/ui";
+import { cn } from "@khanect/ui/lib/utils";
 import { ArrowsClockwise, ChartBar, CreditCard, Download, ShieldCheck } from "@/components/icons/phosphor";
 import {
   StatisticsReportsDashboard,
@@ -74,14 +75,16 @@ const insightCardDefs: InsightCardDef[] = [
 /*  Sparkline — tiny decorative area chart                            */
 /* ------------------------------------------------------------------ */
 
-function Sparkline({ data, color }: { data: StatisticsTrendDatum[]; color: string }) {
+function Sparkline({ data, color, id }: { data: StatisticsTrendDatum[]; color: string; id: string }) {
   if (data.length < 2) return null;
+
+  const gradId = `spark-${id}`;
 
   return (
     <ResponsiveContainer width={48} height={24}>
       <AreaChart data={data} margin={{ top: 1, right: 0, bottom: 1, left: 0 }}>
         <defs>
-          <linearGradient id={`spark-${color.replace(/[^a-z]/gi, "")}`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity={0.25} />
             <stop offset="100%" stopColor={color} stopOpacity={0.02} />
           </linearGradient>
@@ -91,7 +94,7 @@ function Sparkline({ data, color }: { data: StatisticsTrendDatum[]; color: strin
           dataKey="value"
           stroke={color}
           strokeWidth={1.5}
-          fill={`url(#spark-${color.replace(/[^a-z]/gi, "")})`}
+          fill={`url(#${gradId})`}
           dot={false}
           isAnimationActive={false}
         />
@@ -149,7 +152,7 @@ export function StatisticsPage() {
   /* ----- loading -------------------------------------------------- */
   if (!data) {
     return (
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-5 w-10" />
@@ -182,11 +185,11 @@ export function StatisticsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-3 p-4">
+    <div className="flex flex-col gap-3">
       {/* ── Unified header: title + actions ───────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold tracking-tight">Statistics & Reports</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Statistics & Reports</h1>
           <Badge variant="secondary" className="h-5 text-xs">
             Live
           </Badge>
@@ -286,7 +289,7 @@ export function StatisticsPage() {
           return (
             <div
               key={card.key}
-              className={`hover-lift rounded-lg border border-border/70 border-l-[3px] ${card.colorClass} px-3 py-2 transition-all duration-200`}
+              className={cn("rounded-lg border border-border/70 border-l-[3px] px-3 py-2 transition-all duration-200", card.colorClass)}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -298,7 +301,7 @@ export function StatisticsPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   {card.sparklineData.length >= 2 && (
                     <div className="opacity-70">
-                      <Sparkline data={card.sparklineData} color={card.sparklineColor} />
+                      <Sparkline data={card.sparklineData} color={card.sparklineColor} id={card.key} />
                     </div>
                   )}
                   <span className="text-xl font-semibold tracking-tight">{card.value}</span>

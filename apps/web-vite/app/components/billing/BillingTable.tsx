@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@khanect/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 
@@ -218,9 +218,9 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
           <TableBody>
             {filteredInvoices.length === 0 ? (
               <TableRow>
-                <td colSpan={7} className="h-32 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
                   No invoices match your search
-                </td>
+                </TableCell>
               </TableRow>
             ) : (
               filteredInvoices.map((invoice) => (
