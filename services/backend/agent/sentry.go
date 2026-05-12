@@ -61,8 +61,8 @@ func CaptureAgentError(
 			"component":  "voice_agent",
 		})
 
-		for k, v := range extras {
-			scope.SetExtra(k, v)
+		if len(extras) > 0 {
+			scope.SetContext("extras", extras)
 		}
 
 		hub.CaptureException(err)
@@ -118,13 +118,6 @@ func sanitizeSentryEvent(event *sentry.Event) *sentry.Event {
 	// Redact sensitive query parameters from request URL
 	if event.Request != nil && event.Request.URL != "" {
 		event.Request.URL = redactPII(event.Request.URL)
-	}
-
-	// Redact string values in Extra
-	for k, v := range event.Extra {
-		if s, ok := v.(string); ok {
-			event.Extra[k] = redactPII(s)
-		}
 	}
 
 	// Redact string values in Contexts

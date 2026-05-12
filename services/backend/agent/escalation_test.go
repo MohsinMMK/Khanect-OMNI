@@ -615,8 +615,10 @@ func TestVoiceSessionManager_EscalateSession(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 	ctx := context.Background()
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
 
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -653,8 +655,10 @@ func TestVoiceSessionManager_EscalateSession_InvalidTransition(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 	ctx := context.Background()
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
 
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}

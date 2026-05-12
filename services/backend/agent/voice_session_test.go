@@ -107,6 +107,14 @@ func TestDefaultSessionConfig(t *testing.T) {
 	}
 }
 
+func setTestTenant(t *testing.T, ctx context.Context, db *sqldb.Database, tenantID uuid.UUID) {
+	t.Helper()
+	_, err := db.Exec(ctx, "SELECT set_config('app.current_tenant', $1, false)", tenantID.String())
+	if err != nil {
+		t.Fatalf("set test tenant: %v", err)
+	}
+}
+
 func TestVoiceSessionManager_CreateSession(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
@@ -116,7 +124,10 @@ func TestVoiceSessionManager_CreateSession(t *testing.T) {
 	correlationID := "test-correlation"
 	clientInfo := json.RawMessage(`{"app_version": "1.0.0"}`)
 
-	session, err := manager.CreateSession(context.Background(), tenantID, userID, correlationID, clientInfo)
+	ctx := context.Background()
+	setTestTenant(t, ctx, testDB, tenantID)
+
+	session, err := manager.CreateSession(ctx, tenantID, userID, correlationID, clientInfo)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -155,9 +166,11 @@ func TestVoiceSessionManager_UpdateSessionState(t *testing.T) {
 	manager := NewVoiceSessionManager(repo)
 
 	ctx := context.Background()
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
 
 	// Create a session
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -203,7 +216,9 @@ func TestVoiceSessionManager_SetEmergencyFlag(t *testing.T) {
 	manager := NewVoiceSessionManager(repo)
 
 	ctx := context.Background()
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -233,8 +248,10 @@ func TestVoiceSessionManager_AddTurn(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 	ctx := context.Background()
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
 
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -270,8 +287,10 @@ func TestVoiceSessionManager_SetLanguage(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 	ctx := context.Background()
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
 
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}
@@ -297,8 +316,10 @@ func TestVoiceSessionManager_CleanupSession(t *testing.T) {
 	repo := NewRepository(testDB)
 	manager := NewVoiceSessionManager(repo)
 	ctx := context.Background()
+	tenantID := uuid.New()
+	setTestTenant(t, ctx, testDB, tenantID)
 
-	session, err := manager.CreateSession(ctx, uuid.New(), uuid.New().String(), "corr", nil)
+	session, err := manager.CreateSession(ctx, tenantID, uuid.New().String(), "corr", nil)
 	if err != nil {
 		t.Fatalf("CreateSession failed: %v", err)
 	}

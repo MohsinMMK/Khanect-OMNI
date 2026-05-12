@@ -71,6 +71,34 @@ func (r *fakeRows) Scan(dest ...any) error {
 				*ptr = val.(int)
 			case **int:
 				*ptr = val.(*int)
+			case *ShiftType:
+				switch v := val.(type) {
+				case string:
+					*ptr = ShiftType(v)
+				case ShiftType:
+					*ptr = v
+				}
+			case *ShiftStatus:
+				switch v := val.(type) {
+				case string:
+					*ptr = ShiftStatus(v)
+				case ShiftStatus:
+					*ptr = v
+				}
+			case *TaskPriority:
+				switch v := val.(type) {
+				case string:
+					*ptr = TaskPriority(v)
+				case TaskPriority:
+					*ptr = v
+				}
+			case *TaskStatus:
+				switch v := val.(type) {
+				case string:
+					*ptr = TaskStatus(v)
+				case TaskStatus:
+					*ptr = v
+				}
 			}
 		}
 	}
@@ -199,7 +227,7 @@ func TestAddClinicalNote_Success(t *testing.T) {
 
 	req := &AddClinicalNoteRequest{
 		PatientID: uuid.MustParse("550e8400-e29b-41d4-a716-446655440002"),
-		NoteType:  "soap",
+		NoteType:  "progress",
 		Title:     "Morning rounds",
 		Body:      "Patient stable.",
 	}
@@ -417,8 +445,8 @@ func TestUpdateTask_SetsClaimedBy(t *testing.T) {
 			*(dest[3].(*uuid.UUID)) = userID
 			*(dest[4].(*string)) = "Check vitals"
 			*(dest[5].(**string)) = &[]string{"Q4h vitals"}[0]
-			*(dest[6].(*string)) = "medium"
-			*(dest[7].(*string)) = "pending"
+			*(dest[6].(*TaskPriority)) = TaskPriorityMedium
+			*(dest[7].(*TaskStatus)) = TaskStatusPending
 			*(dest[8].(**time.Time)) = nil
 			*(dest[9].(**time.Time)) = nil
 			*(dest[10].(**uuid.UUID)) = nil
@@ -431,7 +459,7 @@ func TestUpdateTask_SetsClaimedBy(t *testing.T) {
 		}},
 	}
 	svc := newTestService(fakeDB)
-	ctx := testContext(tenantUUID.String(), userID.String(), "provider")
+	ctx := testContext(tenantUUID.String(), userID.String(), "admin")
 
 	status := TaskStatusInProgress
 	req := &UpdateTaskRequest{Status: &status}
@@ -470,8 +498,8 @@ func TestCompleteTask_SetsCompletedBy(t *testing.T) {
 			*(dest[3].(*uuid.UUID)) = userID
 			*(dest[4].(*string)) = "Administer medication"
 			*(dest[5].(**string)) = &[]string{"Paracetamol 500mg"}[0]
-			*(dest[6].(*string)) = "high"
-			*(dest[7].(*string)) = "in_progress"
+			*(dest[6].(*TaskPriority)) = TaskPriorityHigh
+			*(dest[7].(*TaskStatus)) = TaskStatusInProgress
 			*(dest[8].(**time.Time)) = nil
 			*(dest[9].(**time.Time)) = nil
 			*(dest[10].(**uuid.UUID)) = nil
@@ -524,8 +552,8 @@ func TestUpdateTask_RaceCondition_409(t *testing.T) {
 			*(dest[3].(*uuid.UUID)) = userID
 			*(dest[4].(*string)) = "Check vitals"
 			*(dest[5].(**string)) = &[]string{"Q4h vitals"}[0]
-			*(dest[6].(*string)) = "medium"
-			*(dest[7].(*string)) = "pending"
+			*(dest[6].(*TaskPriority)) = TaskPriorityMedium
+			*(dest[7].(*TaskStatus)) = TaskStatusPending
 			*(dest[8].(**time.Time)) = nil
 			*(dest[9].(**time.Time)) = nil
 			*(dest[10].(**uuid.UUID)) = nil
@@ -539,7 +567,7 @@ func TestUpdateTask_RaceCondition_409(t *testing.T) {
 		execResult: fakeExecResult{rowsAffected: 0},
 	}
 	svc := newTestService(fakeDB)
-	ctx := testContext(tenantUUID.String(), userID.String(), "provider")
+	ctx := testContext(tenantUUID.String(), userID.String(), "admin")
 
 	status := TaskStatusInProgress
 	req := &UpdateTaskRequest{Status: &status}

@@ -42,7 +42,7 @@ describe("useDashboardLayout", () => {
 
   it("returns server layout when present", async () => {
     const serverLayout: DashboardLayoutValue = {
-      version: 1,
+      version: 4,
       layouts: {
         lg: [{ i: "patient-count", x: 0, y: 0, w: 1, h: 1 }],
       },

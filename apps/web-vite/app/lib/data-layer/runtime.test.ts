@@ -262,10 +262,7 @@ describe("createWebRuntime — alerts.list", () => {
 
   it("delegates to listAlertsServerFn with { data: input }", async () => {
     const input = { severity: "urgent" as const, limit: 5, offset: 0 };
-    vi.mocked(listAlertsServerFn).mockResolvedValue({
-      data: [],
-      total: 0,
-    } as any);
+    vi.mocked(listAlertsServerFn).mockResolvedValue([] as any);
 
     const runtime = createWebRuntime();
     const result = await runtime.alerts.list(input);

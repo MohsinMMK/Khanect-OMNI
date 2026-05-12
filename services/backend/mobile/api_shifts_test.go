@@ -33,10 +33,10 @@ func shiftQueryRowResult(shiftID, tenantID, staffID uuid.UUID, status string, st
 		*(dest[1].(*uuid.UUID)) = tenantID
 		*(dest[2].(*uuid.UUID)) = staffID
 		*(dest[3].(**uuid.UUID)) = nil
-		*(dest[4].(*string)) = "day"
+		*(dest[4].(*ShiftType)) = ShiftTypeDay
 		*(dest[5].(*time.Time)) = startsAt
 		*(dest[6].(*time.Time)) = endsAt
-		*(dest[7].(*string)) = status
+		*(dest[7].(*ShiftStatus)) = ShiftStatus(status)
 		*(dest[8].(**uuid.UUID)) = nil
 		*(dest[9].(*time.Time)) = time.Now()
 		*(dest[10].(*time.Time)) = time.Now()

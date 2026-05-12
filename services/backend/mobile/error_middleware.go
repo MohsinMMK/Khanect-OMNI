@@ -67,6 +67,10 @@ func ErrorMiddleware(req middleware.Request, next middleware.Next) middleware.Re
 }
 
 func extractCorrelationID(ctx context.Context) string {
+	if ctx == nil {
+		return ""
+	}
+
 	// Match the context key used in backend/rbac/middleware.go and backend/auth.
 	type authContextKey int
 	const contextKeyCorrelationID authContextKey = 2

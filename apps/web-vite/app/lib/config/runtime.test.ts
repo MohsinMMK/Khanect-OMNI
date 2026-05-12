@@ -57,6 +57,15 @@ describe("getRuntimeConfig", () => {
   });
 
   it("supports the documented NEXT_PUBLIC env names during SSR", async () => {
+    // Clear higher-priority env vars so NEXT_PUBLIC_* are read
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_ANON_KEY;
+    delete process.env.VITE_SUPABASE_URL;
+    delete process.env.VITE_SUPABASE_ANON_KEY;
+    delete process.env.LIVEKIT_URL;
+    delete process.env.VITE_LIVEKIT_URL;
+    delete process.env.VITE_LIVEKIT_WS_URL;
+
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://public-supabase.example.co";
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "public-anon-key";
     process.env.NEXT_PUBLIC_SITE_URL = "https://production.example.co";

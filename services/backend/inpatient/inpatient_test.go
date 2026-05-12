@@ -25,6 +25,14 @@ func testContext(tenantID, userID, role string) context.Context {
 	return ctx
 }
 
+func setTestTenant(t *testing.T, ctx context.Context, db dbQueryExecutor, tenantID string) {
+	t.Helper()
+	_, err := db.Exec(ctx, "SELECT set_config('app.current_tenant', $1, false)", tenantID)
+	if err != nil {
+		t.Fatalf("set test tenant: %v", err)
+	}
+}
+
 func TestCreateWard(t *testing.T) {
 	svc, err := initService()
 	if err != nil {
@@ -116,6 +124,7 @@ func TestAdmitPatient(t *testing.T) {
 	patientID := uuid.New()
 	adminCtx := testContext(tenantID, userID, "admin")
 	ctx := testContext(tenantID, userID, "provider")
+	setTestTenant(t, ctx, svc.db, tenantID)
 
 	// Create ward and bed
 	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Admit Ward"})
@@ -213,6 +222,7 @@ func TestDischargePatient(t *testing.T) {
 	patientID := uuid.New()
 	adminCtx := testContext(tenantID, userID, "admin")
 	ctx := testContext(tenantID, userID, "provider")
+	setTestTenant(t, ctx, svc.db, tenantID)
 
 	wardResp, err := svc.CreateWard(adminCtx, &CreateWardRequest{Name: "Discharge Ward"})
 	if err != nil {
@@ -624,6 +634,7 @@ func TestDischargePatient_AlreadyDischarged(t *testing.T) {
 	tenantID := uuid.New().String()
 	userID := uuid.New().String()
 	ctx := testContext(tenantID, userID, "admin")
+	setTestTenant(t, ctx, svc.db, tenantID)
 
 	// Create ward and bed
 	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Test Ward", Floor: strPtr("2nd")})
@@ -691,6 +702,7 @@ func TestUpdateBedStatus_OccupiedBedBlocked(t *testing.T) {
 	tenantID := uuid.New().String()
 	userID := uuid.New().String()
 	ctx := testContext(tenantID, userID, "admin")
+	setTestTenant(t, ctx, svc.db, tenantID)
 
 	// Create ward and bed
 	wardResp, err := svc.CreateWard(ctx, &CreateWardRequest{Name: "Test Ward", Floor: strPtr("2nd")})

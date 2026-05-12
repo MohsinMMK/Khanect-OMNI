@@ -45,10 +45,10 @@ describe("settings page source contracts", () => {
     expect(source).toContain('"Save Changes"');
   });
 
-  it("AccountSettings uses useAppForm with UpdateProfileInputSchema", () => {
+  it("AccountSettings uses useAppForm with AccountSettingsFormSchema", () => {
     const source = readComponentSource("AccountSettings.tsx");
     expect(source).toContain("useAppForm");
-    expect(source).toContain("UpdateProfileInputSchema");
+    expect(source).toContain("AccountSettingsFormSchema");
     expect(source).toContain("form.AppField");
     expect(source).toContain("updateProfileServerFn");
   });

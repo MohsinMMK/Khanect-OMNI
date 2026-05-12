@@ -45,7 +45,7 @@ func (s *Service) GetMyVitals(ctx context.Context) (*ListVitalsResponse, error) 
 	}
 	defer rows.Close()
 
-	var vitals []Vital
+	vitals := make([]Vital, 0)
 	for rows.Next() {
 		var v Vital
 		if err := rows.Scan(
@@ -96,7 +96,7 @@ func (s *Service) GetMyLabResults(ctx context.Context) (*ListLabResultsResponse,
 	}
 	defer rows.Close()
 
-	var labs []LabResult
+	labs := make([]LabResult, 0)
 	for rows.Next() {
 		var l LabResult
 		if err := rows.Scan(

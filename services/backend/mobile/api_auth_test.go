@@ -64,7 +64,7 @@ func TestExchangeDeviceToken_ValidToken(t *testing.T) {
 		}},
 	}
 	svc := newTestService(fakeDB)
-	ctx := testContext("550e8400-e29b-41d4-a716-446655440000", userID.String(), "provider")
+	ctx := testContext("550e8400-e29b-41d4-a716-446655440000", userID.String(), "admin")
 
 	req := &ExchangeDeviceTokenRequest{TokenHash: "aabbccdd11223344"}
 	resp, err := svc.ExchangeDeviceToken(ctx, req)
@@ -84,7 +84,7 @@ func TestExchangeDeviceToken_ValidToken(t *testing.T) {
 
 func TestExchangeDeviceToken_NotFound(t *testing.T) {
 	svc := newTestService(&fakeQueryExecutor{})
-	ctx := testContext("550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001", "provider")
+	ctx := testContext("550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001", "admin")
 
 	req := &ExchangeDeviceTokenRequest{TokenHash: "aabbccdd11223344"}
 	resp, err := svc.ExchangeDeviceToken(ctx, req)

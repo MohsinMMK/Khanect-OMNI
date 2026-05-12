@@ -14,6 +14,19 @@ import (
 // contextKey is a custom type for context keys to avoid collisions.
 type contextKey int
 
+// authContextKey matches the context key type used in auth package tests.
+// Defined at package level so tests and helpers use the same type.
+type authContextKey int
+
+const (
+	contextKeyUserID          authContextKey = 0
+	contextKeyTenantID        authContextKey = 1
+	contextKeyCorrelationID   authContextKey = 2
+	contextKeyClaims          authContextKey = 3
+	contextKeyTokenID         authContextKey = 4
+	contextKeyAuthenticatedAt authContextKey = 5
+)
+
 const (
 	// contextKeyRole stores the user's role in context.
 	contextKeyRole contextKey = iota
@@ -120,7 +133,7 @@ func (m *Middleware) RBACMiddleware(req middleware.Request, next middleware.Next
 
 	// If no role found, use default or reject
 	if role == RoleUnknown {
-		if m.config.DefaultRole != RoleUnknown {
+		if m.config.DefaultRole != RoleUnknown && m.config.DefaultRole != "" {
 			role = m.config.DefaultRole
 		} else if m.config.StrictMode {
 			return m.handleForbidden(ctx, &RBACError{
@@ -389,11 +402,6 @@ type ClaimsHolder struct {
 func GetClaimsFromContext(ctx context.Context) *ClaimsHolder {
 	// Try to get from auth context keys (matching auth package)
 	// These keys must match the ones in services/backend/auth/context.go
-	type authContextKey int
-	const (
-		contextKeyClaims authContextKey = 3 // Matches auth.contextKeyClaims
-	)
-
 	if v := ctx.Value(contextKeyClaims); v != nil {
 		// Try to extract as a map (raw JWT claims)
 		if claims, ok := v.(map[string]any); ok {
@@ -429,15 +437,6 @@ type UserContextHolder struct {
 // GetUserContextFromContext extracts user context.
 func GetUserContextFromContext(ctx context.Context) *UserContextHolder {
 	// Try to get from auth context keys
-	type authContextKey int
-	const (
-		contextKeyUserID          authContextKey = 0
-		contextKeyTenantID        authContextKey = 1
-		contextKeyCorrelationID   authContextKey = 2
-		contextKeyTokenID         authContextKey = 4
-		contextKeyAuthenticatedAt authContextKey = 5
-	)
-
 	userID := ""
 	if v := ctx.Value(contextKeyUserID); v != nil {
 		if id, ok := v.(string); ok {
@@ -472,9 +471,6 @@ func GetUserContextFromContext(ctx context.Context) *UserContextHolder {
 
 // GetCorrelationIDFromContext extracts correlation ID.
 func GetCorrelationIDFromContext(ctx context.Context) string {
-	type authContextKey int
-	const contextKeyCorrelationID authContextKey = 2
-
 	if v := ctx.Value(contextKeyCorrelationID); v != nil {
 		if id, ok := v.(string); ok {
 			return id
@@ -507,7 +503,7 @@ func NewHTTPMiddleware(config *MiddlewareConfig) func(http.Handler) http.Handler
 			// Extract role from header or context
 			role := extractRoleFromRequest(r)
 
-			if role == RoleUnknown && config.DefaultRole != RoleUnknown {
+			if role == RoleUnknown && config.DefaultRole != RoleUnknown && config.DefaultRole != "" {
 				role = config.DefaultRole
 			}
 

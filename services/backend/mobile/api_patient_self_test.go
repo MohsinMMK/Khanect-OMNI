@@ -36,25 +36,63 @@ func (r *fakePatientRows) Scan(dest ...any) error {
 	row := r.data[r.idx-1]
 	for i, d := range dest {
 		if val, ok := row[i]; ok {
+			if val == nil {
+				continue
+			}
 			switch ptr := d.(type) {
 			case *uuid.UUID:
 				*ptr = val.(uuid.UUID)
 			case *time.Time:
 				*ptr = val.(time.Time)
 			case *string:
-				*ptr = val.(string)
+				switch v := val.(type) {
+				case string:
+					*ptr = v
+				case *string:
+					*ptr = *v
+				}
 			case **string:
-				*ptr = val.(*string)
+				switch v := val.(type) {
+				case string:
+					*ptr = &v
+				case *string:
+					*ptr = v
+				}
 			case **uuid.UUID:
-				*ptr = val.(*uuid.UUID)
+				switch v := val.(type) {
+				case uuid.UUID:
+					*ptr = &v
+				case *uuid.UUID:
+					*ptr = v
+				}
 			case *int:
-				*ptr = val.(int)
+				switch v := val.(type) {
+				case int:
+					*ptr = v
+				case *int:
+					*ptr = *v
+				}
 			case **int:
-				*ptr = val.(*int)
+				switch v := val.(type) {
+				case int:
+					*ptr = &v
+				case *int:
+					*ptr = v
+				}
 			case *float64:
-				*ptr = val.(float64)
+				switch v := val.(type) {
+				case float64:
+					*ptr = v
+				case *float64:
+					*ptr = *v
+				}
 			case **float64:
-				*ptr = val.(*float64)
+				switch v := val.(type) {
+				case float64:
+					*ptr = &v
+				case *float64:
+					*ptr = v
+				}
 			}
 		}
 	}

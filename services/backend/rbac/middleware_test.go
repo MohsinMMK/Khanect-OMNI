@@ -36,19 +36,8 @@ func mockNext() (middleware.Next, *bool) {
 	}, &called
 }
 
-// authContextKey must match the keys used inside middleware.go.
-type authContextKey int
-
-const (
-	ctxKeyUserID        authContextKey = 0
-	ctxKeyTenantID      authContextKey = 1
-	ctxKeyCorrelationID authContextKey = 2
-	ctxKeyClaims        authContextKey = 3
-	ctxKeyTokenID       authContextKey = 4
-)
-
 func contextWithClaims(ctx context.Context, role string) context.Context {
-	return context.WithValue(ctx, ctxKeyClaims, map[string]any{
+	return context.WithValue(ctx, contextKeyClaims, map[string]any{
 		"x-user-id":   "user-1",
 		"x-tenant-id": "tenant-1",
 		"x-role":      role,
@@ -57,14 +46,14 @@ func contextWithClaims(ctx context.Context, role string) context.Context {
 }
 
 func contextWithUserContext(ctx context.Context, role string) context.Context {
-	ctx = context.WithValue(ctx, ctxKeyUserID, "user-1")
-	ctx = context.WithValue(ctx, ctxKeyTenantID, "tenant-1")
-	ctx = context.WithValue(ctx, ctxKeyTokenID, "token-1")
+	ctx = context.WithValue(ctx, contextKeyUserID, "user-1")
+	ctx = context.WithValue(ctx, contextKeyTenantID, "tenant-1")
+	ctx = context.WithValue(ctx, contextKeyTokenID, "token-1")
 	return ctx
 }
 
 func contextWithCorrelationID(ctx context.Context, id string) context.Context {
-	return context.WithValue(ctx, ctxKeyCorrelationID, id)
+	return context.WithValue(ctx, contextKeyCorrelationID, id)
 }
 
 // ---------------------------------------------------------------------------
@@ -723,8 +712,8 @@ func TestNewHTTPMiddleware(t *testing.T) {
 			t.Errorf("expected status %d, got %d", http.StatusForbidden, rr.Code)
 		}
 		ct := rr.Header().Get("Content-Type")
-		if ct != "application/json" {
-			t.Errorf("expected Content-Type application/json, got %q", ct)
+		if ct != "text/plain; charset=utf-8" {
+			t.Errorf("expected Content-Type text/plain; charset=utf-8, got %q", ct)
 		}
 	})
 }

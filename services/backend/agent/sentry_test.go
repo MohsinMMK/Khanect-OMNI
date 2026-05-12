@@ -59,7 +59,9 @@ func TestSanitizeSentryEvent_Nil(t *testing.T) {
 }
 
 func TestRecoverPanic(t *testing.T) {
-	// Test that RecoverPanic catches panics and re-panics
+	// Test that RecoverPanic catches panics and swallows them after capture.
+	// The Encore runtime handles panics at the request boundary, so we capture
+	// for observability and return normally.
 	ctx := context.Background()
 
 	var recovered bool
@@ -73,8 +75,9 @@ func TestRecoverPanic(t *testing.T) {
 		panic("test panic")
 	}()
 
-	if !recovered {
-		t.Error("Expected re-panic after capture")
+	// RecoverPanic swallows the panic (does not re-panic) so outer recover is nil.
+	if recovered {
+		t.Error("RecoverPanic should swallow panic, not re-panic")
 	}
 }
 

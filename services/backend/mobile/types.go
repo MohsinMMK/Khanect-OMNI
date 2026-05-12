@@ -297,7 +297,7 @@ type CreateShiftRequest struct {
 	DepartmentID *uuid.UUID `json:"department_id,omitempty"`
 	ShiftType    ShiftType  `json:"shift_type" validate:"required,oneof=day night on_call"`
 	StartsAt     time.Time  `json:"starts_at" validate:"required"`
-	EndsAt       time.Time  `json:"ends_at" validate:"required"`
+	EndsAt       time.Time  `json:"ends_at" validate:"required,gtfield=StartsAt"`
 }
 
 // ShiftListResponse wraps a list of shifts for API responses.

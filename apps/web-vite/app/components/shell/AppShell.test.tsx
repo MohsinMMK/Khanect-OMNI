@@ -4,16 +4,18 @@ import type React from "react";
 import { renderWithProviders } from "@/test/utils";
 import { AppShell } from "./AppShell";
 
-// Mock the router
+// Mock the router hooks/components that AppShell and TopNav depend on
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual("@tanstack/react-router");
+  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useRouterState: () => ({
-      location: {
-        pathname: "/dashboard",
-      },
+      location: { pathname: "/dashboard" },
+      matches: [{ routeId: "/_authenticated/_admin/dashboard" }],
     }),
+    Link: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { children: React.ReactNode }) => (
+      <a {...props}>{children}</a>
+    ),
     Outlet: () => <div data-testid="outlet">Outlet Content</div>,
   };
 });
@@ -21,6 +23,9 @@ vi.mock("@tanstack/react-router", async () => {
 // Mock the UI utils
 vi.mock("@khanect/ui", () => ({
   cn: (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(" "),
+}));
+
+vi.mock("@khanect/ui/components/sidebar", () => ({
   SidebarProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-provider">{children}</div>
   ),
@@ -47,6 +52,10 @@ vi.mock("./FulfillmentSidebar", () => ({
   FulfillmentSidebar: () => <aside data-testid="fulfillment-sidebar">Fulfillment Sidebar</aside>,
 }));
 
+vi.mock("./PlatformSidebar", () => ({
+  PlatformSidebar: () => <aside data-testid="platform-sidebar">Platform Sidebar</aside>,
+}));
+
 vi.mock("./RightSidebarDrawer", () => ({
   RightSidebarDrawer: () => (
     <aside data-testid="right-drawer">
@@ -64,6 +73,23 @@ vi.mock("./RightSidebarDrawer", () => ({
     openAssistant: vi.fn(),
     closeDrawer: vi.fn(),
   }),
+}));
+
+vi.mock("@/components/command-palette", () => ({
+  CommandPaletteProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  CommandPalette: () => null,
+}));
+
+vi.mock("@/components/shortcuts", () => ({
+  ShortcutsHelp: () => null,
+}));
+
+vi.mock("sonner", () => ({
+  Toaster: () => null,
+}));
+
+vi.mock("@/components/notifications", () => ({
+  NotificationCenter: () => <button data-testid="notification-center">Notifications</button>,
 }));
 
 describe("AppShell", () => {
@@ -86,7 +112,6 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="facilities" />);
 
     expect(screen.getByTestId("facilities-sidebar")).toBeInTheDocument();
-    // Facilities don't have right drawer
     expect(screen.queryByTestId("right-drawer")).not.toBeInTheDocument();
   });
 
@@ -94,7 +119,6 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="fulfillment" />);
 
     expect(screen.getByTestId("fulfillment-sidebar")).toBeInTheDocument();
-    // Fulfillment don't have right drawer
     expect(screen.queryByTestId("right-drawer")).not.toBeInTheDocument();
   });
 
