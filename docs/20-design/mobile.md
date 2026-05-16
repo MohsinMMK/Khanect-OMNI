@@ -43,12 +43,12 @@ This folder is not the primary source of truth for the web frontend. It exists s
 ## Open First
 
 - [`quick-reference.md`](./quick-reference.md)
-- [`research.md`](./research.md)
+- [Mobile Research Notes](#source-researchmd)
 
 ## Related Docs
 
-- [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md)
 - [`../README.md`](../README.md)
+- [`../coverage/README.md`](../coverage/README.md)
 
 
 ---
@@ -105,8 +105,7 @@ Create fuller mobile reference docs only if one of these becomes true:
 
 ## Related Docs
 
-- [`./research.md`](./research.md)
-- [`../screen-specs/README.md`](../screen-specs/README.md)
+- [Mobile Research Notes](#source-researchmd)
 
 
 ---
@@ -163,7 +162,8 @@ This file replaces the old generic mobile healthcare research dump with repo-gro
 ## Related Docs
 
 - [`./quick-reference.md`](./quick-reference.md)
-- [`../reference-map/source-of-truth.md`](../reference-map/source-of-truth.md)
+- [`../README.md`](../README.md)
+- [`../coverage/README.md`](../coverage/README.md)
 
 
 ---

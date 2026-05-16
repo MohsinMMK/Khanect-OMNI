@@ -12,3 +12,8 @@ Implementation plans and scoped follow-up work.
 | [`enterprise-test-upgrade.md`](./enterprise-test-upgrade.md) | Upgrade test suite to enterprise standards | Active |
 
 > Historical / completed plans are in [`../_archive/`](../_archive/).
+
+## Historical Documentation
+
+- [`reviews/`](./reviews/) — archived phase review reports
+- [`retrospectives/`](./retrospectives/) — milestone status summaries
