@@ -10,8 +10,17 @@ overrides:
   vite: npm:@voidzero-dev/vite-plus-core@0.1.18
   vitest: npm:@voidzero-dev/vite-plus-test@0.1.18
   "@babel/runtime": ">=7.26.10"
+  "@xmldom/xmldom": ">=0.9.0"
+  axios: ">=1.16.0"
+  brace-expansion: ">=5.0.6"
   diff: ">=8.0.3"
-  hono: ">=4.12.14"
+  fast-uri: ">=3.1.2"
+  hono: ">=4.12.18"
+  ip-address: ">=10.1.1"
+  postcss: ">=8.5.11"
+  qs: ">=6.15.2"
+  uuid: ">=11.1.1"
+  ws: ">=8.20.1"
 packageExtensions:
   '@khanect/data-layer@0.1.0':
     dependencies:
