@@ -9,14 +9,16 @@ import { oklchAlpha } from "../lib/color";
 const FEATURES = [
   {
     title: "Unified Command Center",
-    description: "Eliminate data silos across every department. One dashboard for administration, staff, and operations.",
+    description:
+      "Eliminate data silos across every department. One dashboard for administration, staff, and operations.",
     icon: Gear,
     accent: "var(--land-warm)",
     size: "large",
   },
   {
     title: "Clinical Workflows",
-    description: "Patient management, treatment planning, and care coordination built for physicians and nurses.",
+    description:
+      "Patient management, treatment planning, and care coordination built for physicians and nurses.",
     icon: Stethoscope,
     accent: "var(--land-primary)",
     size: "medium",
@@ -37,7 +39,8 @@ const FEATURES = [
   },
   {
     title: "DPDP Compliant",
-    description: "Patient data protection aligned with Indian law. Consent management and right to erasure.",
+    description:
+      "Patient data protection aligned with Indian law. Consent management and right to erasure.",
     icon: Scroll,
     accent: "var(--land-warm)",
     size: "small",
@@ -71,10 +74,7 @@ export function BentoFeatures() {
             Everything you need,{" "}
             <span style={{ color: "var(--land-primary)" }}>nothing you don&apos;t.</span>
           </h2>
-          <p
-            className="mx-auto max-w-xl text-base"
-            style={{ color: "var(--land-text-faint)" }}
-          >
+          <p className="mx-auto max-w-xl text-base" style={{ color: "var(--land-text-faint)" }}>
             A complete healthcare operating system designed for the Indian ecosystem.
           </p>
         </ScrollReveal>
@@ -90,7 +90,11 @@ export function BentoFeatures() {
                 key={feature.title}
                 delay={i * 0.1}
                 className={
-                  isLarge ? "md:col-span-2 md:row-span-2" : isMedium ? "md:col-span-1 md:row-span-2" : ""
+                  isLarge
+                    ? "md:col-span-2 md:row-span-2"
+                    : isMedium
+                      ? "md:col-span-1 md:row-span-2"
+                      : ""
                 }
               >
                 <GlowCard

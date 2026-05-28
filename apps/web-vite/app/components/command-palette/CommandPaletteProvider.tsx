@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useEffect,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
 
 interface CommandPaletteContextValue {
   open: boolean;
@@ -15,16 +8,12 @@ interface CommandPaletteContextValue {
   toggle: () => void;
 }
 
-const CommandPaletteContext = createContext<CommandPaletteContextValue | null>(
-  null,
-);
+const CommandPaletteContext = createContext<CommandPaletteContextValue | null>(null);
 
 export function useCommandPalette() {
   const ctx = useContext(CommandPaletteContext);
   if (!ctx) {
-    throw new Error(
-      "useCommandPalette must be used within CommandPaletteProvider",
-    );
+    throw new Error("useCommandPalette must be used within CommandPaletteProvider");
   }
   return ctx;
 }
@@ -33,9 +22,7 @@ interface CommandPaletteProviderProps {
   children: ReactNode;
 }
 
-export function CommandPaletteProvider({
-  children,
-}: CommandPaletteProviderProps) {
+export function CommandPaletteProvider({ children }: CommandPaletteProviderProps) {
   const [open, setOpen] = useState(false);
 
   const toggle = useCallback(() => setOpen((prev) => !prev), []);

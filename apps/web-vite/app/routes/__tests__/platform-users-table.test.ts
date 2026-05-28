@@ -35,7 +35,9 @@ describe("platform users table tenant name source contract", () => {
     const source = readServerFnSource("platform.ts");
     expect(source).toContain('.from("tenants").select("id, name")');
     expect(source).toContain("tenantMap");
-    expect(source).toContain("tenantName: u.tenant_id ? (tenantMap.get(u.tenant_id) ?? null) : null");
+    expect(source).toContain(
+      "tenantName: u.tenant_id ? (tenantMap.get(u.tenant_id) ?? null) : null",
+    );
   });
 
   it("PlatformUser interface includes tenantName", () => {
@@ -45,6 +47,8 @@ describe("platform users table tenant name source contract", () => {
 
   it("sort by tenantId falls back to tenantName", () => {
     const source = readServerFnSource("platform.ts");
-    expect(source).toContain('case "tenantId":\n            return u.tenantName ?? u.tenantId ?? ""');
+    expect(source).toContain(
+      'case "tenantId":\n            return u.tenantName ?? u.tenantId ?? ""',
+    );
   });
 });

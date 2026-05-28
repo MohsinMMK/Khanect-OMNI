@@ -60,7 +60,10 @@ export function DashboardGridItem({
                 <DotsThree className="size-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-36 border-border bg-secondary text-foreground shadow-none">
+            <DropdownMenuContent
+              align="end"
+              className="w-36 border-border bg-secondary text-foreground shadow-none"
+            >
               <DropdownMenuItem onClick={() => window.location.reload()}>
                 Refresh data
               </DropdownMenuItem>

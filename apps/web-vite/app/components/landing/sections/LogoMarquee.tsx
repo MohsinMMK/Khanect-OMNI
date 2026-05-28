@@ -83,16 +83,14 @@ export function LogoMarquee() {
   }, [isPaused]);
 
   return (
-    <section
-      className="relative overflow-hidden py-6"
-      style={{ background: "var(--land-bg)" }}
-    >
+    <section className="relative overflow-hidden py-6" style={{ background: "var(--land-bg)" }}>
       {/* Traveling light border */}
       <div className="absolute top-0 left-0 right-0 h-px overflow-hidden">
         <div
           className="h-full w-full"
           style={{
-            background: "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
+            background:
+              "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
             backgroundSize: "200% 100%",
             animation: "meridian-travel 4s linear infinite",
             opacity: 0.3,
@@ -103,7 +101,8 @@ export function LogoMarquee() {
         <div
           className="h-full w-full"
           style={{
-            background: "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
+            background:
+              "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
             backgroundSize: "200% 100%",
             animation: "meridian-travel 4s linear infinite reverse",
             opacity: 0.3,

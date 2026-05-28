@@ -278,7 +278,12 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                     {formatCurrency(entry.amount)}
                   </TableCell>
                   <TableCell>
-                    <span className={cn("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium", methodTones[entry.method] || "bg-muted text-muted-foreground")}>
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
+                        methodTones[entry.method] || "bg-muted text-muted-foreground",
+                      )}
+                    >
                       {methodLabels[entry.method] || entry.method}
                     </span>
                   </TableCell>

@@ -1,5 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializePatientDatabase } from './database';
+import {
+  getEncryptedOfflineItem,
+  purgeLegacyPlaintextKey,
+  setEncryptedOfflineItem,
+} from './encryptedOfflineStore';
 
 const APPOINTMENTS_STORAGE_KEY = '@mobile-patient/db/appointments/v1';
 
@@ -24,6 +28,7 @@ export interface CachedAppointment extends AppointmentCachePayload {
 }
 
 let hasBootstrappedDatabase = false;
+let memoryAppointments: CachedAppointment[] = [];
 
 function bootstrapDatabase(): void {
   if (hasBootstrappedDatabase) return;
@@ -81,23 +86,26 @@ function normalizeCachedAppointment(raw: unknown): CachedAppointment | null {
 
 async function readCachedAppointments(): Promise<CachedAppointment[]> {
   bootstrapDatabase();
-  const serialized = await AsyncStorage.getItem(APPOINTMENTS_STORAGE_KEY);
-  if (!serialized) return [];
+  await purgeLegacyPlaintextKey(APPOINTMENTS_STORAGE_KEY);
+
+  const encrypted = await getEncryptedOfflineItem(APPOINTMENTS_STORAGE_KEY);
+  if (!encrypted) return [...memoryAppointments];
 
   try {
-    const parsed = JSON.parse(serialized) as unknown;
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed
-      .map((entry) => normalizeCachedAppointment(entry))
-      .filter((entry): entry is CachedAppointment => entry !== null);
+    const parsed = JSON.parse(encrypted);
+    if (!Array.isArray(parsed)) return [...memoryAppointments];
+    const normalized = parsed.map(normalizeCachedAppointment).filter((entry): entry is CachedAppointment => !!entry);
+    memoryAppointments = normalized;
+    return normalized;
   } catch {
-    return [];
+    return [...memoryAppointments];
   }
 }
 
 async function writeCachedAppointments(appointments: CachedAppointment[]): Promise<void> {
-  await AsyncStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(appointments));
+  memoryAppointments = [...appointments];
+  await purgeLegacyPlaintextKey(APPOINTMENTS_STORAGE_KEY);
+  await setEncryptedOfflineItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(appointments));
 }
 
 function sortByScheduledAt(appointments: CachedAppointment[]): CachedAppointment[] {

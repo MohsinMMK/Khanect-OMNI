@@ -69,9 +69,7 @@ function ThresholdsPage() {
   const [saved, setSaved] = useState<Record<string, boolean>>({});
 
   const updateRow = (id: string, patch: Partial<ThresholdRow>) => {
-    setRows((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, ...patch } : r))
-    );
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
     setSaved((prev) => ({ ...prev, [id]: false }));
   };
 
@@ -136,9 +134,7 @@ function ThresholdsPage() {
                       <Input
                         type="number"
                         value={row.min}
-                        onChange={(e) =>
-                          updateRow(row.id, { min: e.target.value })
-                        }
+                        onChange={(e) => updateRow(row.id, { min: e.target.value })}
                         className="w-24"
                         placeholder="-"
                       />
@@ -147,9 +143,7 @@ function ThresholdsPage() {
                       <Input
                         type="number"
                         value={row.max}
-                        onChange={(e) =>
-                          updateRow(row.id, { max: e.target.value })
-                        }
+                        onChange={(e) => updateRow(row.id, { max: e.target.value })}
                         className="w-24"
                         placeholder="-"
                       />
@@ -157,9 +151,7 @@ function ThresholdsPage() {
                     <TableCell>
                       <Select
                         value={row.severity}
-                        onValueChange={(v) =>
-                          updateRow(row.id, { severity: v as Severity })
-                        }
+                        onValueChange={(v) => updateRow(row.id, { severity: v as Severity })}
                       >
                         <SelectTrigger className="w-28">
                           <SelectValue />
@@ -183,9 +175,7 @@ function ThresholdsPage() {
                     <TableCell>
                       <Switch
                         checked={row.enabled}
-                        onCheckedChange={(v) =>
-                          updateRow(row.id, { enabled: v })
-                        }
+                        onCheckedChange={(v) => updateRow(row.id, { enabled: v })}
                       />
                     </TableCell>
                     <TableCell className="text-right">
@@ -193,10 +183,7 @@ function ThresholdsPage() {
                         size="sm"
                         variant="outline"
                         onClick={() => handleSaveRow(row.id)}
-                        className={cn(
-                          "gap-1.5",
-                          saved[row.id] && "border-success text-success"
-                        )}
+                        className={cn("gap-1.5", saved[row.id] && "border-success text-success")}
                       >
                         {saved[row.id] ? (
                           <>

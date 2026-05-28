@@ -10,7 +10,12 @@ interface Props {
   autoComplete?: string;
 }
 
-export const TextField = memo(function TextField({ label, placeholder, type = "text", autoComplete }: Props) {
+export const TextField = memo(function TextField({
+  label,
+  placeholder,
+  type = "text",
+  autoComplete,
+}: Props) {
   const field = useFieldContext<string>();
   const isInvalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
 

@@ -15,7 +15,7 @@ import { requireEnv } from "@/lib/env";
 const ENCORE_API_URL = requireEnv(
   "VITE_ENCORE_API_URL",
   import.meta.env.VITE_ENCORE_API_URL,
-  "http://localhost:4000"
+  "http://localhost:4000",
 );
 
 // ---------------------------------------------------------------------------
@@ -376,16 +376,12 @@ export async function fetchPatientConsents(
   );
 }
 
-export async function fetchAllConsents(
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<PatientConsentListResponse> {
-  return encoreFetch(
-    "/compliance/consents",
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function fetchAllConsents(ctx: {
+  tenantId: string;
+  userId: string;
+  role: string;
+}): Promise<PatientConsentListResponse> {
+  return encoreFetch("/compliance/consents", { method: "GET" }, ctx.tenantId, ctx.userId, ctx.role);
 }
 
 export async function fetchAuditLogs(
@@ -412,16 +408,12 @@ export async function fetchAuditLogs(
   );
 }
 
-export async function fetchComplianceReports(
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<ComplianceReportListResponse> {
-  return encoreFetch(
-    "/compliance/reports",
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function fetchComplianceReports(ctx: {
+  tenantId: string;
+  userId: string;
+  role: string;
+}): Promise<ComplianceReportListResponse> {
+  return encoreFetch("/compliance/reports", { method: "GET" }, ctx.tenantId, ctx.userId, ctx.role);
 }
 
 export async function createComplianceReport(
@@ -437,9 +429,11 @@ export async function createComplianceReport(
   );
 }
 
-export async function fetchAnonymizationJobs(
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<AnonymizationJobListResponse> {
+export async function fetchAnonymizationJobs(ctx: {
+  tenantId: string;
+  userId: string;
+  role: string;
+}): Promise<AnonymizationJobListResponse> {
   return encoreFetch(
     "/compliance/anonymization",
     { method: "GET" },

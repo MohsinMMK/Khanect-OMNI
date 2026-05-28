@@ -13,13 +13,7 @@ import {
   SheetTitle,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import {
-  CalendarCheck,
-  Flask,
-  Heartbeat,
-  Note,
-  Pill,
-} from "@/components/icons/phosphor";
+import { CalendarCheck, Flask, Heartbeat, Note, Pill } from "@/components/icons/phosphor";
 
 type EventType = "visit" | "lab" | "medication" | "note" | "vital";
 type ZoomLevel = "day" | "week" | "month" | "year";
@@ -218,7 +212,8 @@ const MOCK_EVENTS: TimelineEvent[] = [
     description: "New prescription initiated.",
     date: "2026-04-25T16:00:00Z",
     provider: "Dr. Vikram Mehta",
-    detail: "Once daily at bedtime. Recheck lipid panel in 8 weeks. Watch for muscle pain or weakness.",
+    detail:
+      "Once daily at bedtime. Recheck lipid panel in 8 weeks. Watch for muscle pain or weakness.",
   },
   {
     id: "ev-9",
@@ -265,7 +260,8 @@ const MOCK_EVENTS: TimelineEvent[] = [
     description: "Dosage adjusted based on glucose logs.",
     date: "2026-04-08T15:30:00Z",
     provider: "Dr. Priya Sharma",
-    detail: "Increased to 18 units at bedtime. Continue monitoring fasting glucose. Target 80-130 mg/dL.",
+    detail:
+      "Increased to 18 units at bedtime. Continue monitoring fasting glucose. Target 80-130 mg/dL.",
   },
   {
     id: "ev-14",
@@ -359,7 +355,8 @@ const MOCK_EVENTS: TimelineEvent[] = [
     description: "Annual influenza vaccination.",
     date: "2026-01-10T09:30:00Z",
     provider: "Nurse Ananya Desai",
-    detail: "Quadrivalent influenza vaccine administered IM in deltoid. Observed for 15 minutes, no adverse reactions.",
+    detail:
+      "Quadrivalent influenza vaccine administered IM in deltoid. Observed for 15 minutes, no adverse reactions.",
   },
   {
     id: "ev-24",
@@ -368,7 +365,8 @@ const MOCK_EVENTS: TimelineEvent[] = [
     description: "Weekly supplement for deficiency.",
     date: "2025-12-15T10:00:00Z",
     provider: "Dr. Priya Sharma",
-    detail: "Once weekly for 8 weeks, then recheck Vitamin D levels. Take after meals for better absorption.",
+    detail:
+      "Once weekly for 8 weeks, then recheck Vitamin D levels. Take after meals for better absorption.",
   },
   {
     id: "ev-25",
@@ -396,7 +394,8 @@ const MOCK_EVENTS: TimelineEvent[] = [
     description: "Vitals during ER visit.",
     date: "2025-11-22T19:15:00Z",
     provider: "Nurse Kavita Rao",
-    detail: "Temp 100.2F, HR 96 bpm, RR 20, SpO2 97%, BP 138/88 mmHg. Mild tachycardia and low-grade fever.",
+    detail:
+      "Temp 100.2F, HR 96 bpm, RR 20, SpO2 97%, BP 138/88 mmHg. Mild tachycardia and low-grade fever.",
   },
   {
     id: "ev-28",
@@ -424,7 +423,8 @@ const MOCK_EVENTS: TimelineEvent[] = [
     description: "Routine dental examination.",
     date: "2025-09-12T10:00:00Z",
     provider: "Dr. Ramesh Nair",
-    detail: "No cavities detected. Mild gingivitis noted. Recommended improved flossing technique. Next visit in 6 months.",
+    detail:
+      "No cavities detected. Mild gingivitis noted. Recommended improved flossing technique. Next visit in 6 months.",
   },
 ];
 
@@ -511,10 +511,7 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                   key={type}
                   variant={active ? "default" : "outline"}
                   size="sm"
-                  className={cn(
-                    "h-7 text-xs gap-1.5",
-                    active && meta.colorClass,
-                  )}
+                  className={cn("h-7 text-xs gap-1.5", active && meta.colorClass)}
                   onClick={() => toggleType(type)}
                 >
                   <meta.Icon className="size-3.5" />
@@ -581,9 +578,7 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                               {meta.label}
                             </Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {ev.description}
-                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{ev.description}</p>
                           <p className="text-[11px] text-muted-foreground mt-1">
                             {formatDateTime(ev.date)}
                             {ev.provider ? ` · ${ev.provider}` : ""}

@@ -9,7 +9,10 @@ interface ClaimStatusBadgeProps {
 
 const statusConfig: Record<
   ClaimStatus,
-  { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "warning" | "success" }
+  {
+    label: string;
+    variant: "default" | "secondary" | "destructive" | "outline" | "warning" | "success";
+  }
 > = {
   draft: { label: "Draft", variant: "secondary" },
   submitted: { label: "Submitted", variant: "default" },

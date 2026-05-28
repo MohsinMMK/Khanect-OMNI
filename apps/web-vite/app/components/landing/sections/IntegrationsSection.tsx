@@ -2,14 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
-import {
-  Flask,
-  Pill,
-  CurrencyInr,
-  ChatCircleText,
-  Buildings,
-  Cpu,
-} from "@phosphor-icons/react";
+import { Flask, Pill, CurrencyInr, ChatCircleText, Buildings, Cpu } from "@phosphor-icons/react";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
@@ -87,8 +80,7 @@ export function IntegrationsSection() {
               letterSpacing: "-0.02em",
             }}
           >
-            Connects with your{" "}
-            <span style={{ color: "var(--land-primary)" }}>existing stack.</span>
+            Connects with your <span style={{ color: "var(--land-primary)" }}>existing stack.</span>
           </h2>
           <p className="mx-auto max-w-xl text-base" style={{ color: "var(--land-text-faint)" }}>
             No rip-and-replace needed. OMNI integrates with the tools you already use.
@@ -112,7 +104,9 @@ export function IntegrationsSection() {
                 boxShadow: "0 0 40px oklch(0.70 0.20 155 / 15%)",
               }}
             >
-              <span className="text-sm font-bold" style={{ color: "var(--land-primary)" }}>OMNI</span>
+              <span className="text-sm font-bold" style={{ color: "var(--land-primary)" }}>
+                OMNI
+              </span>
             </div>
           </div>
 
@@ -194,10 +188,18 @@ export function IntegrationsSection() {
                   borderColor: "var(--land-border)",
                 }}
               >
-                <Icon className="size-6" style={{ color: "var(--land-text-dim)" }} weight="duotone" />
+                <Icon
+                  className="size-6"
+                  style={{ color: "var(--land-text-dim)" }}
+                  weight="duotone"
+                />
                 <div className="text-center">
-                  <div className="text-sm font-medium" style={{ color: "var(--land-text)" }}>{item.label}</div>
-                  <div className="text-[10px]" style={{ color: "var(--land-text-faint)" }}>{item.category}</div>
+                  <div className="text-sm font-medium" style={{ color: "var(--land-text)" }}>
+                    {item.label}
+                  </div>
+                  <div className="text-[10px]" style={{ color: "var(--land-text-faint)" }}>
+                    {item.category}
+                  </div>
                 </div>
               </div>
             );

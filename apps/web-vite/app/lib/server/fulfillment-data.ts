@@ -14,7 +14,11 @@ import type {
 
 import { requireEnv } from "@/lib/env";
 
-const ENCORE_API_URL = requireEnv("VITE_ENCORE_API_URL", import.meta.env.VITE_ENCORE_API_URL, "http://localhost:4000");
+const ENCORE_API_URL = requireEnv(
+  "VITE_ENCORE_API_URL",
+  import.meta.env.VITE_ENCORE_API_URL,
+  "http://localhost:4000",
+);
 
 // ---------------------------------------------------------------------------
 // Public result types

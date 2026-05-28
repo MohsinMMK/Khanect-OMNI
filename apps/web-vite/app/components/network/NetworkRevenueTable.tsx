@@ -74,20 +74,40 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
           </div>
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-1">
-              <Button variant={sortBy === "name" ? "secondary" : "ghost"} size="sm" className="h-6 text-xs px-2" onClick={() => handleSort("name")}>
+              <Button
+                variant={sortBy === "name" ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 text-xs px-2"
+                onClick={() => handleSort("name")}
+              >
                 Name
                 {sortBy === "name" && <CaretUpDown className="size-3" />}
               </Button>
-              <Button variant={sortBy === "revenue" ? "secondary" : "ghost"} size="sm" className="h-6 text-xs px-2" onClick={() => handleSort("revenue")}>
+              <Button
+                variant={sortBy === "revenue" ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 text-xs px-2"
+                onClick={() => handleSort("revenue")}
+              >
                 Revenue
                 {sortBy === "revenue" && <CaretUpDown className="size-3" />}
               </Button>
-              <Button variant={sortBy === "invoices" ? "secondary" : "ghost"} size="sm" className="h-6 text-xs px-2" onClick={() => handleSort("invoices")}>
+              <Button
+                variant={sortBy === "invoices" ? "secondary" : "ghost"}
+                size="sm"
+                className="h-6 text-xs px-2"
+                onClick={() => handleSort("invoices")}
+              >
                 Invoices
                 {sortBy === "invoices" && <CaretUpDown className="size-3" />}
               </Button>
             </div>
-            <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 h-7 text-xs"
+              onClick={handleExport}
+            >
               <Download className="size-3" />
               Export
             </Button>

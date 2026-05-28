@@ -40,21 +40,35 @@ export function Scrollytelling() {
       phases.forEach((_, i) => {
         if (i === 0) {
           tl.fromTo(texts[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5 }, 0);
-          tl.fromTo(mockups[i], { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5 }, 0);
+          tl.fromTo(
+            mockups[i],
+            { opacity: 0, scale: 0.9 },
+            { opacity: 1, scale: 1, duration: 0.5 },
+            0,
+          );
         } else {
           tl.to(texts[i - 1], { opacity: 0, y: -30, duration: 0.3 }, i - 0.3);
           tl.to(mockups[i - 1], { opacity: 0, scale: 0.95, duration: 0.3 }, i - 0.3);
           tl.fromTo(texts[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4 }, i);
-          tl.fromTo(mockups[i], { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4 }, i);
+          tl.fromTo(
+            mockups[i],
+            { opacity: 0, scale: 0.95 },
+            { opacity: 1, scale: 1, duration: 0.4 },
+            i,
+          );
         }
 
         // Animate progress dots
         if (dots[i]) {
-          tl.to(dots[i], {
-            backgroundColor: "var(--land-primary)",
-            scale: 1.2,
-            duration: 0.1,
-          }, i);
+          tl.to(
+            dots[i],
+            {
+              backgroundColor: "var(--land-primary)",
+              scale: 1.2,
+              duration: 0.1,
+            },
+            i,
+          );
         }
       });
 
@@ -158,15 +172,24 @@ export function Scrollytelling() {
             <div className="grid grid-cols-3 gap-3 flex-1">
               <div className="rounded-xl p-3 skeleton-bg">
                 <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
-                <div className="h-6 w-16 rounded" style={{ background: "var(--land-primary)", opacity: 0.2 }} />
+                <div
+                  className="h-6 w-16 rounded"
+                  style={{ background: "var(--land-primary)", opacity: 0.2 }}
+                />
               </div>
               <div className="rounded-xl p-3 skeleton-bg">
                 <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
-                <div className="h-6 w-16 rounded" style={{ background: "var(--land-secondary)", opacity: 0.2 }} />
+                <div
+                  className="h-6 w-16 rounded"
+                  style={{ background: "var(--land-secondary)", opacity: 0.2 }}
+                />
               </div>
               <div className="rounded-xl p-3 skeleton-bg">
                 <div className="h-2 w-12 rounded mb-2 skeleton-bg-light" />
-                <div className="h-6 w-16 rounded" style={{ background: "var(--land-warm)", opacity: 0.2 }} />
+                <div
+                  className="h-6 w-16 rounded"
+                  style={{ background: "var(--land-warm)", opacity: 0.2 }}
+                />
               </div>
             </div>
             <div className="h-24 rounded-xl skeleton-bg" />
@@ -186,7 +209,12 @@ export function Scrollytelling() {
               <div key={role} className="rounded-xl p-3 flex flex-col justify-between skeleton-bg">
                 <div className="h-2 w-16 rounded skeleton-bg-light" />
                 <div className="h-2 w-full rounded skeleton-bg-faint" />
-                <div className="text-[10px] font-medium" style={{ color: "var(--land-text-faint)" }}>{role}</div>
+                <div
+                  className="text-[10px] font-medium"
+                  style={{ color: "var(--land-text-faint)" }}
+                >
+                  {role}
+                </div>
               </div>
             ))}
           </div>
@@ -201,21 +229,23 @@ export function Scrollytelling() {
               opacity: 0,
             }}
           >
-            {["Registration", "Consultation", "Lab Tests", "Treatment", "Discharge"].map((step, i) => (
-              <div key={step} className="flex items-center gap-3">
-                <div
-                  className="size-6 rounded-full flex items-center justify-center text-[10px] font-bold"
-                  style={{
-                    background: i < 3 ? "var(--land-primary)" : "var(--land-border)",
-                    color: i < 3 ? "var(--land-primary)" : "var(--land-text-faint)",
-                  }}
-                >
-                  {i + 1}
+            {["Registration", "Consultation", "Lab Tests", "Treatment", "Discharge"].map(
+              (step, i) => (
+                <div key={step} className="flex items-center gap-3">
+                  <div
+                    className="size-6 rounded-full flex items-center justify-center text-[10px] font-bold"
+                    style={{
+                      background: i < 3 ? "var(--land-primary)" : "var(--land-border)",
+                      color: i < 3 ? "var(--land-primary)" : "var(--land-text-faint)",
+                    }}
+                  >
+                    {i + 1}
+                  </div>
+                  <div className="h-2 flex-1 rounded skeleton-bg" />
+                  <div className="h-2 w-12 rounded skeleton-bg-light" />
                 </div>
-                <div className="h-2 flex-1 rounded skeleton-bg" />
-                <div className="h-2 w-12 rounded skeleton-bg-light" />
-              </div>
-            ))}
+              ),
+            )}
           </div>
 
           {/* Mockup 4: AI insights */}
@@ -229,7 +259,10 @@ export function Scrollytelling() {
             }}
           >
             <div className="flex items-center gap-2">
-              <div className="size-6 rounded" style={{ background: "var(--land-primary)", opacity: 0.2 }} />
+              <div
+                className="size-6 rounded"
+                style={{ background: "var(--land-primary)", opacity: 0.2 }}
+              />
               <div className="h-3 w-24 rounded skeleton-bg-light" />
             </div>
             <div className="flex-1 rounded-xl p-4 skeleton-bg">
@@ -238,8 +271,14 @@ export function Scrollytelling() {
               <div className="h-2 w-1/2 rounded skeleton-bg-faint" />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="h-12 rounded-lg" style={{ background: "var(--land-primary)", opacity: 0.1 }} />
-              <div className="h-12 rounded-lg" style={{ background: "var(--land-secondary)", opacity: 0.1 }} />
+              <div
+                className="h-12 rounded-lg"
+                style={{ background: "var(--land-primary)", opacity: 0.1 }}
+              />
+              <div
+                className="h-12 rounded-lg"
+                style={{ background: "var(--land-secondary)", opacity: 0.1 }}
+              />
             </div>
           </div>
         </div>

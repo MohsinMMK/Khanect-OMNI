@@ -55,11 +55,35 @@ export function HeroSection() {
     if (!content) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".hero-badge", { y: 20, opacity: 0, duration: 0.7, ease: "power3.out", delay: 0.2 });
-      gsap.from(".hero-title", { y: 30, opacity: 0, duration: 0.8, ease: "power3.out", delay: 0.4 });
-      gsap.from(".hero-subtitle", { y: 20, opacity: 0, duration: 0.7, ease: "power3.out", delay: 0.6 });
+      gsap.from(".hero-badge", {
+        y: 20,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        delay: 0.2,
+      });
+      gsap.from(".hero-title", {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        delay: 0.4,
+      });
+      gsap.from(".hero-subtitle", {
+        y: 20,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        delay: 0.6,
+      });
       gsap.from(".hero-ctas", { y: 20, opacity: 0, duration: 0.7, ease: "power3.out", delay: 0.8 });
-      gsap.from(".hero-chips", { y: 20, opacity: 0, duration: 0.7, ease: "power3.out", delay: 1.0 });
+      gsap.from(".hero-chips", {
+        y: 20,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        delay: 1.0,
+      });
       gsap.from(".hero-scroll", { opacity: 0, duration: 1, delay: 1.4 });
       gsap.from(".hero-mockup", {
         y: 60,
@@ -148,10 +172,7 @@ export function HeroSection() {
       />
 
       {/* Meridian grid lines */}
-      <svg
-        className="pointer-events-none absolute inset-0 w-full h-full"
-        style={{ opacity: 0.04 }}
-      >
+      <svg className="pointer-events-none absolute inset-0 w-full h-full" style={{ opacity: 0.04 }}>
         <defs>
           <pattern id="meridian-grid" width="100" height="100" patternUnits="userSpaceOnUse">
             <path
@@ -165,7 +186,10 @@ export function HeroSection() {
         <rect width="100%" height="100%" fill="url(#meridian-grid)" />
       </svg>
 
-      <div ref={contentRef} className="relative z-10 mx-auto max-w-5xl text-center px-[clamp(1rem,4vw,3rem)] pt-20">
+      <div
+        ref={contentRef}
+        className="relative z-10 mx-auto max-w-5xl text-center px-[clamp(1rem,4vw,3rem)] pt-20"
+      >
         {/* Pill badge with live pulse */}
         <div
           className="hero-badge mb-8 inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 text-xs font-medium"
@@ -202,7 +226,8 @@ export function HeroSection() {
           <span
             className="bg-clip-text text-transparent"
             style={{
-              backgroundImage: "linear-gradient(135deg, var(--land-primary) 0%, oklch(0.78 0.16 160) 50%, var(--land-secondary) 100%)",
+              backgroundImage:
+                "linear-gradient(135deg, var(--land-primary) 0%, oklch(0.78 0.16 160) 50%, var(--land-secondary) 100%)",
               backgroundSize: "200% 200%",
               animation: reducedMotion ? "none" : "meridian-travel 8s ease infinite",
             }}
@@ -219,8 +244,8 @@ export function HeroSection() {
             color: "var(--land-text-dim)",
           }}
         >
-          One platform for every role — administration, clinical care, facilities, and
-          fulfillment. ABDM-ready and DPDP-compliant.
+          One platform for every role — administration, clinical care, facilities, and fulfillment.
+          ABDM-ready and DPDP-compliant.
         </p>
 
         {/* CTAs */}
@@ -303,7 +328,9 @@ export function HeroSection() {
         >
           <div className="flex items-center justify-between mb-2">
             <div className="h-2 w-16 rounded skeleton-bg-light" />
-            <div className="text-[10px] font-medium" style={{ color: "var(--land-primary)" }}>+24%</div>
+            <div className="text-[10px] font-medium" style={{ color: "var(--land-primary)" }}>
+              +24%
+            </div>
           </div>
           <div className="flex items-end gap-1 h-16">
             {[40, 65, 45, 80, 55, 90, 70].map((h, i) => (
@@ -350,10 +377,14 @@ export function HeroSection() {
           animation="float-ambient 9s ease-in-out infinite 0.5s"
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="size-6 rounded-full flex items-center justify-center"
+            <div
+              className="size-6 rounded-full flex items-center justify-center"
               style={{ background: "oklch(0.72 0.14 15 / 20%)" }}
             >
-              <div className="size-2 rounded-full" style={{ background: "var(--land-accent-rose)" }} />
+              <div
+                className="size-2 rounded-full"
+                style={{ background: "var(--land-accent-rose)" }}
+              />
             </div>
             <div className="h-2 w-14 rounded skeleton-bg-light" />
           </div>
@@ -368,7 +399,8 @@ export function HeroSection() {
           animation="float-ambient 7s ease-in-out infinite 3s"
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="size-6 rounded-full flex items-center justify-center"
+            <div
+              className="size-6 rounded-full flex items-center justify-center"
               style={{ background: "oklch(0.70 0.20 155 / 15%)" }}
             >
               <div className="size-2 rounded-full" style={{ background: "var(--land-primary)" }} />
@@ -376,11 +408,18 @@ export function HeroSection() {
             <div className="h-2 w-12 rounded skeleton-bg-light" />
           </div>
           <div className="flex items-end gap-2">
-            <div className="text-lg font-bold" style={{ color: "var(--land-text)" }}>98.6</div>
-            <div className="text-[10px] mb-1" style={{ color: "var(--land-text-faint)" }}>°F</div>
+            <div className="text-lg font-bold" style={{ color: "var(--land-text)" }}>
+              98.6
+            </div>
+            <div className="text-[10px] mb-1" style={{ color: "var(--land-text-faint)" }}>
+              °F
+            </div>
           </div>
           <div className="h-1.5 w-full rounded-full mt-1 skeleton-bg">
-            <div className="h-full w-4/5 rounded-full" style={{ background: "var(--land-primary)" }} />
+            <div
+              className="h-full w-4/5 rounded-full"
+              style={{ background: "var(--land-primary)" }}
+            />
           </div>
         </MockupCard>
       </div>
@@ -391,8 +430,7 @@ export function HeroSection() {
         style={{ color: "var(--land-text-faint)" }}
       >
         <span className="text-[10px] uppercase tracking-[0.2em] font-medium">Explore</span>
-        <div className="relative w-px h-8 overflow-hidden skeleton-bg-strong"
-        >
+        <div className="relative w-px h-8 overflow-hidden skeleton-bg-strong">
           <div
             className="absolute top-0 left-0 w-full animate-bounce"
             style={{

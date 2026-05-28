@@ -122,7 +122,13 @@ export const updateReminderSettingsServerFn = createServerFn({ method: "POST" })
   ])
   .inputValidator((input: unknown) => v.parse(UpdateReminderSettingsInputSchema, input))
   .handler(
-    async ({ context, data }: { context: TenantFunctionContext; data: UpdateReminderSettingsInput }) => {
+    async ({
+      context,
+      data,
+    }: {
+      context: TenantFunctionContext;
+      data: UpdateReminderSettingsInput;
+    }) => {
       const ctx = context as TenantFunctionContext;
       return updateUserReminderSettings({ userId: ctx.userId, data });
     },
@@ -159,7 +165,13 @@ export const updateIntegrationSettingsServerFn = createServerFn({ method: "POST"
   ])
   .inputValidator((input: unknown) => v.parse(UpdateIntegrationSettingsInputSchema, input))
   .handler(
-    async ({ context, data }: { context: TenantFunctionContext; data: UpdateIntegrationSettingsInput }) => {
+    async ({
+      context,
+      data,
+    }: {
+      context: TenantFunctionContext;
+      data: UpdateIntegrationSettingsInput;
+    }) => {
       const ctx = context as TenantFunctionContext;
       return updateIntegrationSettings({ userId: ctx.userId, data });
     },

@@ -27,8 +27,7 @@ export const Route = createFileRoute("/_platform")({
         });
 
       if (!session) {
-        if (import.meta.env.DEV)
-          console.log("[auth] _platform No session, redirecting to login");
+        if (import.meta.env.DEV) console.log("[auth] _platform No session, redirecting to login");
         throw redirect({ to: "/login" });
       }
 

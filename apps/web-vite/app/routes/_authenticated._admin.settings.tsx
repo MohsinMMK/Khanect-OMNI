@@ -103,77 +103,75 @@ function SettingsPage() {
 
       {/* Right content */}
       <main className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
-        {activeTab === "account" && (isLoading ? (
-          <div className="h-96 rounded-lg bg-muted animate-pulse" />
-        ) : !profile ? (
-          <div className="flex h-96 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
-            Unable to load profile
-          </div>
-        ) : (
-          <AccountSettings profile={profile} />
-        ))}
+        {activeTab === "account" &&
+          (isLoading ? (
+            <div className="h-96 rounded-lg bg-muted animate-pulse" />
+          ) : !profile ? (
+            <div className="flex h-96 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+              Unable to load profile
+            </div>
+          ) : (
+            <AccountSettings profile={profile} />
+          ))}
         {activeTab === "appearance" && <AppearanceSettings />}
-        {activeTab === "general" && (
-          <GeneralSettings />
-        )}
-        {activeTab === "notifications" && (
-          <NotificationSettings />
-        )}
-        {activeTab === "reminders" && (
-          <ReminderSettingsPanel />
-        )}
-        {activeTab === "integrations" && (
-          <IntegrationSettings />
-        )}
-        {activeTab === "upgrade" && (
-          <UpgradeSettings />
-        )}
+        {activeTab === "general" && <GeneralSettings />}
+        {activeTab === "notifications" && <NotificationSettings />}
+        {activeTab === "reminders" && <ReminderSettingsPanel />}
+        {activeTab === "integrations" && <IntegrationSettings />}
+        {activeTab === "upgrade" && <UpgradeSettings />}
       </main>
     </div>
   );
 }
 
-
-
 // Radio group hook for mutually exclusive button groups (WAI-ARIA APG pattern)
 function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: T) => void) {
   const refs = useRef<Map<T, HTMLButtonElement | null>>(new Map());
 
-  const setRef = useCallback((value: T) => (el: HTMLButtonElement | null) => {
-    refs.current.set(value, el);
-  }, []);
+  const setRef = useCallback(
+    (value: T) => (el: HTMLButtonElement | null) => {
+      refs.current.set(value, el);
+    },
+    [],
+  );
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    const idx = items.indexOf(selected);
-    let nextIdx = idx;
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const idx = items.indexOf(selected);
+      let nextIdx = idx;
 
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      nextIdx = (idx + 1) % items.length;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      nextIdx = (idx - 1 + items.length) % items.length;
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      e.preventDefault();
-      nextIdx = items.length - 1;
-    }
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        nextIdx = (idx + 1) % items.length;
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        nextIdx = (idx - 1 + items.length) % items.length;
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        nextIdx = 0;
+      } else if (e.key === "End") {
+        e.preventDefault();
+        nextIdx = items.length - 1;
+      }
 
-    if (nextIdx !== idx) {
-      const nextValue = items[nextIdx];
-      onSelect(nextValue);
-      requestAnimationFrame(() => refs.current.get(nextValue)?.focus());
-    }
-  }, [items, selected, onSelect]);
+      if (nextIdx !== idx) {
+        const nextValue = items[nextIdx];
+        onSelect(nextValue);
+        requestAnimationFrame(() => refs.current.get(nextValue)?.focus());
+      }
+    },
+    [items, selected, onSelect],
+  );
 
-  const getRadioProps = useCallback((value: T) => ({
-    role: "radio" as const,
-    "aria-checked": selected === value,
-    tabIndex: selected === value ? (0 as const) : (-1 as const),
-    ref: setRef(value),
-  }), [selected, setRef]);
+  const getRadioProps = useCallback(
+    (value: T) => ({
+      role: "radio" as const,
+      "aria-checked": selected === value,
+      tabIndex: selected === value ? (0 as const) : (-1 as const),
+      ref: setRef(value),
+    }),
+    [selected, setRef],
+  );
 
   return { handleKeyDown, getRadioProps };
 }
@@ -182,8 +180,6 @@ function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: 
 function AppearanceSettings() {
   const { accent, setAccent, isDark, setIsDark } = useTheme();
   const [selectedFont, setSelectedFont] = useState("sans");
-
-
 
   return (
     <div className="gap-y-6">
@@ -275,12 +271,7 @@ function FontRadioGroup({
   const { handleKeyDown, getRadioProps } = useRadioGroup(items, selectedFont, setSelectedFont);
 
   return (
-    <div
-      className="flex gap-4"
-      role="radiogroup"
-      aria-label="Font style"
-      onKeyDown={handleKeyDown}
-    >
+    <div className="flex gap-4" role="radiogroup" aria-label="Font style" onKeyDown={handleKeyDown}>
       {FONT_STYLES.map((font) => (
         <button
           key={font.id}
@@ -512,8 +503,6 @@ function GeneralSettings() {
 function ReminderSettingsPanel() {
   return <ReminderSettings />;
 }
-
-
 
 function UpgradeSettings() {
   return (

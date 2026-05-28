@@ -140,7 +140,9 @@ export function IntegrationSettings() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <Label htmlFor="webhook-enabled" className="text-sm font-medium">Enable webhook</Label>
+            <Label htmlFor="webhook-enabled" className="text-sm font-medium">
+              Enable webhook
+            </Label>
             <Switch
               id="webhook-enabled"
               checked={webhookEnabled}
@@ -163,7 +165,9 @@ export function IntegrationSettings() {
               data-testid="webhook-url-input"
             />
             {urlError && (
-              <p className="text-xs text-destructive" data-testid="webhook-url-error">{urlError}</p>
+              <p className="text-xs text-destructive" data-testid="webhook-url-error">
+                {urlError}
+              </p>
             )}
             <p className="text-xs text-muted-foreground">Only HTTPS URLs are allowed.</p>
           </div>
@@ -201,7 +205,9 @@ export function IntegrationSettings() {
               type="password"
               data-testid="api-key-input"
             />
-            <p className="text-xs text-muted-foreground">Stored securely. Rotate regularly for security.</p>
+            <p className="text-xs text-muted-foreground">
+              Stored securely. Rotate regularly for security.
+            </p>
           </div>
         </CardContent>
       </Card>

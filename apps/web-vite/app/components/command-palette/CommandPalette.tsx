@@ -267,28 +267,16 @@ export function CommandPalette() {
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <Command className="bg-card">
-        <CommandInput
-          placeholder="Type a command or search..."
-          className="text-sm"
-        />
+        <CommandInput placeholder="Type a command or search..." className="text-sm" />
         <CommandList>
-          <CommandEmpty className="text-sm text-muted-foreground">
-            No results found.
-          </CommandEmpty>
+          <CommandEmpty className="text-sm text-muted-foreground">No results found.</CommandEmpty>
           {groups.map((group, groupIndex) => (
             <div key={group.heading}>
-              <CommandGroup
-                heading={group.heading}
-                className="text-sm"
-              >
+              <CommandGroup heading={group.heading} className="text-sm">
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <CommandItem
-                      key={item.id}
-                      onSelect={item.action}
-                      className="cursor-pointer"
-                    >
+                    <CommandItem key={item.id} onSelect={item.action} className="cursor-pointer">
                       <Icon className="size-4 shrink-0 text-muted-foreground" />
                       <span className="flex-1">{item.label}</span>
                       {item.shortcut && (

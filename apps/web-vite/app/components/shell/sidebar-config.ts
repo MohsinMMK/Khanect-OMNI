@@ -7,11 +7,7 @@ export type SidebarIconComponent = ComponentType<IconProps>;
 
 export type SidebarMatchMode = "prefix" | "exact" | "root-or-exact";
 
-export function isRouteActive(
-  to: string,
-  currentPath: string,
-  match: SidebarMatchMode
-): boolean {
+export function isRouteActive(to: string, currentPath: string, match: SidebarMatchMode): boolean {
   if (match === "exact") return currentPath === to;
   if (match === "root-or-exact") return currentPath === to || currentPath === "/";
   return currentPath === to || currentPath.startsWith(to + "/");

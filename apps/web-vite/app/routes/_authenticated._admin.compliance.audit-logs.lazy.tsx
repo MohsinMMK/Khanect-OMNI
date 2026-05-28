@@ -1,24 +1,11 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@khanect/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@/lib/utils";
 import {
   ClipboardText,
@@ -28,9 +15,7 @@ import {
   ArrowClockwise,
 } from "@/components/icons/phosphor";
 
-export const Route = createLazyFileRoute(
-  "/_authenticated/_admin/compliance/audit-logs"
-)({
+export const Route = createLazyFileRoute("/_authenticated/_admin/compliance/audit-logs")({
   component: AuditLogsPage,
   pendingComponent: ContentSkeleton,
 });
@@ -142,8 +127,7 @@ function AuditLogsPage() {
 
   const filteredEntries = useMemo(() => {
     return MOCK_ENTRIES.filter((entry) => {
-      const matchesAction =
-        actionFilter === "all" || entry.action === actionFilter;
+      const matchesAction = actionFilter === "all" || entry.action === actionFilter;
 
       const matchesSearch =
         search.trim() === "" ||
@@ -263,8 +247,7 @@ function AuditLogsPage() {
       <div className="rounded-lg border bg-card">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <span className="text-sm font-medium">
-            {filteredEntries.length}{" "}
-            {filteredEntries.length === 1 ? "entry" : "entries"}
+            {filteredEntries.length} {filteredEntries.length === 1 ? "entry" : "entries"}
           </span>
         </div>
 
@@ -275,12 +258,7 @@ function AuditLogsPage() {
               No audit entries match the current filters.
             </p>
             {hasActiveFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="mt-2 h-7 text-xs"
-                onClick={handleReset}
-              >
+              <Button variant="ghost" size="sm" className="mt-2 h-7 text-xs" onClick={handleReset}>
                 Clear filters
               </Button>
             )}
@@ -316,23 +294,16 @@ function AuditLogsPage() {
                   <TableCell>
                     <Badge
                       variant="outline"
-                      className={cn(
-                        "text-xs capitalize border-0",
-                        ACTION_COLORS[entry.action]
-                      )}
+                      className={cn("text-xs capitalize border-0", ACTION_COLORS[entry.action])}
                     >
                       {entry.action}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span className="text-sm text-muted-foreground">
-                      {entry.resource}
-                    </span>
+                    <span className="text-sm text-muted-foreground">{entry.resource}</span>
                   </TableCell>
                   <TableCell>
-                    <span className="text-sm text-muted-foreground">
-                      {entry.details}
-                    </span>
+                    <span className="text-sm text-muted-foreground">{entry.details}</span>
                   </TableCell>
                 </TableRow>
               ))}

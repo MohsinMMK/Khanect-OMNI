@@ -1,13 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@khanect/ui";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { useAppForm } from "../forms/form-hook";
 import { toast } from "sonner";
 import * as v from "valibot";
@@ -74,9 +68,7 @@ export function GeneralSettings() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-semibold">General</h1>
-          <p className="text-sm text-muted-foreground">
-            General application settings
-          </p>
+          <p className="text-sm text-muted-foreground">General application settings</p>
         </div>
         <div className="h-48 rounded-lg bg-muted animate-pulse" />
       </div>
@@ -88,9 +80,7 @@ export function GeneralSettings() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-semibold">General</h1>
-          <p className="text-sm text-muted-foreground">
-            General application settings
-          </p>
+          <p className="text-sm text-muted-foreground">General application settings</p>
         </div>
         <div className="rounded-lg border border-destructive bg-destructive/5 p-4 text-sm text-destructive">
           Failed to load settings: {queryError.message}
@@ -103,9 +93,7 @@ export function GeneralSettings() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">General</h1>
-        <p className="text-sm text-muted-foreground">
-          General application settings
-        </p>
+        <p className="text-sm text-muted-foreground">General application settings</p>
       </div>
 
       <Card>
@@ -144,10 +132,7 @@ export function GeneralSettings() {
             />
 
             <form.AppForm>
-              <form.SubmitButton
-                label="Save Changes"
-                loadingLabel="Saving..."
-              />
+              <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
             </form.AppForm>
           </form>
         </CardContent>

@@ -32,13 +32,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import {
-  Bell,
-  Gear,
-  Plus,
-  Trash,
-  Warning,
-} from "@/components/icons/phosphor";
+import { Bell, Gear, Plus, Trash, Warning } from "@/components/icons/phosphor";
 
 type MetricKey =
   | "bp_systolic"
@@ -127,12 +121,48 @@ const DEFAULT_RULES: AlertRule[] = [
 ];
 
 const MOCK_READINGS: MockReading[] = [
-  { patientId: "P-101", patientName: "Aarav Sharma", metric: "bp_systolic", value: 175, timestamp: "2026-05-05T08:30:00" },
-  { patientId: "P-102", patientName: "Priya Patel", metric: "heart_rate", value: 135, timestamp: "2026-05-05T08:25:00" },
-  { patientId: "P-103", patientName: "Rohan Gupta", metric: "spo2", value: 86, timestamp: "2026-05-05T08:20:00" },
-  { patientId: "P-104", patientName: "Sneha Iyer", metric: "temperature", value: 39.2, timestamp: "2026-05-05T08:15:00" },
-  { patientId: "P-105", patientName: "Vikram Rao", metric: "bp_diastolic", value: 95, timestamp: "2026-05-05T08:10:00" },
-  { patientId: "P-106", patientName: "Ananya Reddy", metric: "heart_rate", value: 55, timestamp: "2026-05-05T08:05:00" },
+  {
+    patientId: "P-101",
+    patientName: "Aarav Sharma",
+    metric: "bp_systolic",
+    value: 175,
+    timestamp: "2026-05-05T08:30:00",
+  },
+  {
+    patientId: "P-102",
+    patientName: "Priya Patel",
+    metric: "heart_rate",
+    value: 135,
+    timestamp: "2026-05-05T08:25:00",
+  },
+  {
+    patientId: "P-103",
+    patientName: "Rohan Gupta",
+    metric: "spo2",
+    value: 86,
+    timestamp: "2026-05-05T08:20:00",
+  },
+  {
+    patientId: "P-104",
+    patientName: "Sneha Iyer",
+    metric: "temperature",
+    value: 39.2,
+    timestamp: "2026-05-05T08:15:00",
+  },
+  {
+    patientId: "P-105",
+    patientName: "Vikram Rao",
+    metric: "bp_diastolic",
+    value: 95,
+    timestamp: "2026-05-05T08:10:00",
+  },
+  {
+    patientId: "P-106",
+    patientName: "Ananya Reddy",
+    metric: "heart_rate",
+    value: 55,
+    timestamp: "2026-05-05T08:05:00",
+  },
 ];
 
 function evaluateCondition(value: number, condition: Condition, threshold: number): boolean {
@@ -346,9 +376,7 @@ export function SmartAlertRules() {
   };
 
   const handleToggle = (id: string) => {
-    setRules((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r))
-    );
+    setRules((prev) => prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)));
   };
 
   const openAdd = () => {
@@ -397,13 +425,17 @@ export function SmartAlertRules() {
               {triggeredAlerts.length}
             </Badge>
           </CardTitle>
-          <CardDescription>Live alerts triggered by mock patient readings against active rules</CardDescription>
+          <CardDescription>
+            Live alerts triggered by mock patient readings against active rules
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {triggeredAlerts.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <Bell className="size-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">No active alerts. All metrics within normal ranges.</p>
+              <p className="text-sm text-muted-foreground">
+                No active alerts. All metrics within normal ranges.
+              </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -416,7 +448,7 @@ export function SmartAlertRules() {
                       ? "border-destructive/20 bg-destructive/5"
                       : rule.action === "auto-escalate"
                         ? "border-warning/20 bg-warning/5"
-                        : "border-border bg-card"
+                        : "border-border bg-card",
                   )}
                 >
                   <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -428,8 +460,9 @@ export function SmartAlertRules() {
                       <span className="text-xs text-muted-foreground">({reading.patientId})</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {METRIC_LABELS[reading.metric]}: {reading.value} {METRIC_UNITS[reading.metric]}{" "}
-                      {rule.condition} threshold {rule.threshold} {METRIC_UNITS[reading.metric]}
+                      {METRIC_LABELS[reading.metric]}: {reading.value}{" "}
+                      {METRIC_UNITS[reading.metric]} {rule.condition} threshold {rule.threshold}{" "}
+                      {METRIC_UNITS[reading.metric]}
                     </p>
                   </div>
                   <TriggeredAlertBadge action={rule.action} />

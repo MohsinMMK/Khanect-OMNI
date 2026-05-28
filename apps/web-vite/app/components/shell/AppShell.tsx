@@ -10,10 +10,7 @@ import { PlatformSidebar } from "./PlatformSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 import { TopNav } from "./TopNav";
-import {
-  CommandPaletteProvider,
-  CommandPalette,
-} from "@/components/command-palette";
+import { CommandPaletteProvider, CommandPalette } from "@/components/command-palette";
 import { ShortcutsHelp } from "@/components/shortcuts";
 
 import type { PersonaType } from "./sidebar-config";
@@ -53,7 +50,8 @@ export function AppShell({ persona }: AppShellProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const target = e.target as HTMLElement;
-        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable) return;
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+          return;
         e.preventDefault();
         setShortcutsOpen((open) => !open);
       }
@@ -71,32 +69,30 @@ export function AppShell({ persona }: AppShellProps) {
     <CommandPaletteProvider>
       <SidebarProvider defaultOpen={true}>
         <RightSidebarDrawerProvider>
-        <SidebarComponent />
-        <SidebarInset>
-          <div className="flex flex-1 flex-col min-w-0">
-            <TopNav showRightDrawer={showRightDrawer} />
-            <div className="flex flex-1 min-w-0 overflow-hidden">
-              <section
-                className={cn(
-                  "flex-1 min-w-0 h-full min-h-0",
-                  isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
-                )}
-              >
-                <div className="h-full min-h-0 p-4">
-                  <Outlet />
-                </div>
-              </section>
-              {showRightDrawer && <RightSidebarDrawer />}
+          <SidebarComponent />
+          <SidebarInset>
+            <div className="flex flex-1 flex-col min-w-0">
+              <TopNav showRightDrawer={showRightDrawer} />
+              <div className="flex flex-1 min-w-0 overflow-hidden">
+                <section
+                  className={cn(
+                    "flex-1 min-w-0 h-full min-h-0",
+                    isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
+                  )}
+                >
+                  <div className="h-full min-h-0 p-4">
+                    <Outlet />
+                  </div>
+                </section>
+                {showRightDrawer && <RightSidebarDrawer />}
+              </div>
             </div>
-          </div>
-        </SidebarInset>
-        <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-        <CommandPalette />
-        <Toaster position="bottom-right" richColors closeButton />
-      </RightSidebarDrawerProvider>
+          </SidebarInset>
+          <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+          <CommandPalette />
+          <Toaster position="bottom-right" richColors closeButton />
+        </RightSidebarDrawerProvider>
       </SidebarProvider>
     </CommandPaletteProvider>
   );
 }
-
-

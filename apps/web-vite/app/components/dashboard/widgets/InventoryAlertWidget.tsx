@@ -12,26 +12,24 @@ interface InventoryAlert {
   unit: string;
 }
 
-const severityConfig: Record<
-  Severity,
-  { label: string; className: string; icon: typeof Package }
-> = {
-  "reorder-required": {
-    label: "Reorder Required",
-    className: "text-destructive bg-destructive/10",
-    icon: Warning,
-  },
-  "expiring-soon": {
-    label: "Expiring Soon",
-    className: "text-orange-600 bg-orange-500/10 dark:text-orange-400 dark:bg-orange-500/10",
-    icon: Clock,
-  },
-  "low-stock": {
-    label: "Low Stock",
-    className: "text-amber-600 bg-amber-500/10 dark:text-amber-400 dark:bg-amber-500/10",
-    icon: Warning,
-  },
-};
+const severityConfig: Record<Severity, { label: string; className: string; icon: typeof Package }> =
+  {
+    "reorder-required": {
+      label: "Reorder Required",
+      className: "text-destructive bg-destructive/10",
+      icon: Warning,
+    },
+    "expiring-soon": {
+      label: "Expiring Soon",
+      className: "text-orange-600 bg-orange-500/10 dark:text-orange-400 dark:bg-orange-500/10",
+      icon: Clock,
+    },
+    "low-stock": {
+      label: "Low Stock",
+      className: "text-amber-600 bg-amber-500/10 dark:text-amber-400 dark:bg-amber-500/10",
+      icon: Warning,
+    },
+  };
 
 const mockAlerts: InventoryAlert[] = [
   {
@@ -149,11 +147,7 @@ export function InventoryAlertWidget() {
                     <p className="text-xs text-muted-foreground">
                       {alert.currentQty} / {alert.threshold} {alert.unit}
                     </p>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-6 gap-1 text-xs px-2"
-                    >
+                    <Button variant="ghost" size="sm" className="h-6 gap-1 text-xs px-2">
                       <ShoppingCart className="size-3" />
                       Reorder
                     </Button>

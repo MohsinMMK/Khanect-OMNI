@@ -1,5 +1,12 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
-export const Route = createLazyFileRoute("/_authenticated/_provider/waste-cssd/sterility-indicators")({
-  component: () => <div className="p-6"><h1 className="text-2xl font-semibold">Sterility Indicators</h1><p className="text-muted-foreground mt-2">Biological and chemical indicator tracking.</p></div>,
+export const Route = createLazyFileRoute(
+  "/_authenticated/_provider/waste-cssd/sterility-indicators",
+)({
+  component: () => (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold">Sterility Indicators</h1>
+      <p className="text-muted-foreground mt-2">Biological and chemical indicator tracking.</p>
+    </div>
+  ),
 });

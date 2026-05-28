@@ -41,7 +41,10 @@ describe("settings server function input validators", () => {
     });
 
     it("rejects avatarUrl over 2048 chars", () => {
-      const input = { fullName: "Dr. Asha Rao", avatarUrl: "https://example.com/" + "a".repeat(2048) };
+      const input = {
+        fullName: "Dr. Asha Rao",
+        avatarUrl: "https://example.com/" + "a".repeat(2048),
+      };
       expect(() => v.parse(UpdateProfileInputSchema, input)).toThrow();
     });
   });

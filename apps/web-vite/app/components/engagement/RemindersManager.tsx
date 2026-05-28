@@ -9,14 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@khanect/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import {
   Bell,
   Calendar,
@@ -54,13 +47,7 @@ function inferChannel(type: string): Channel {
   return "sms";
 }
 
-function ChannelIcon({
-  channel,
-  className,
-}: {
-  channel: Channel;
-  className?: string;
-}) {
+function ChannelIcon({ channel, className }: { channel: Channel; className?: string }) {
   switch (channel) {
     case "sms":
       return <MessageSquare className={cn("size-3", className)} />;
@@ -76,17 +63,11 @@ function ChannelIcon({
 function ChannelBadge({ channel }: { channel: Channel }) {
   switch (channel) {
     case "sms":
-      return (
-        <Badge className="bg-primary/10 text-primary text-xs">SMS</Badge>
-      );
+      return <Badge className="bg-primary/10 text-primary text-xs">SMS</Badge>;
     case "email":
-      return (
-        <Badge className="bg-info/10 text-info text-xs">Email</Badge>
-      );
+      return <Badge className="bg-info/10 text-info text-xs">Email</Badge>;
     case "push":
-      return (
-        <Badge className="bg-warning/10 text-warning text-xs">Push</Badge>
-      );
+      return <Badge className="bg-warning/10 text-warning text-xs">Push</Badge>;
     default:
       return (
         <Badge variant="outline" className="text-xs">
@@ -112,21 +93,17 @@ function StatusIcon({ status }: { status: string }) {
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return (
-        <Badge className="bg-success/10 text-success text-xs">Delivered</Badge>
-      );
+      return <Badge className="bg-success/10 text-success text-xs">Delivered</Badge>;
     case "failed":
+      return <Badge className="bg-destructive/10 text-destructive text-xs">Failed</Badge>;
+    case "scheduled":
+      return <Badge className="bg-primary/10 text-primary text-xs">Pending</Badge>;
+    default:
       return (
-        <Badge className="bg-destructive/10 text-destructive text-xs">
-          Failed
+        <Badge variant="outline" className="text-xs">
+          {status}
         </Badge>
       );
-    case "scheduled":
-      return (
-        <Badge className="bg-primary/10 text-primary text-xs">Pending</Badge>
-      );
-    default:
-      return <Badge variant="outline" className="text-xs">{status}</Badge>;
   }
 }
 
@@ -257,9 +234,7 @@ export function RemindersManager() {
 
   if (error) {
     return (
-      <div className="p-6 text-sm text-destructive">
-        Failed to load reminders: {error.message}
-      </div>
+      <div className="p-6 text-sm text-destructive">Failed to load reminders: {error.message}</div>
     );
   }
 
@@ -270,20 +245,14 @@ export function RemindersManager() {
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Bell className="size-4" />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Appointment Reminders
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Appointment Reminders</h1>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
           Manage reminder schedules and delivery logs
         </p>
       </div>
 
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="flex flex-col gap-4"
-      >
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col gap-4">
         <TabsList variant="line" className="w-full justify-start">
           <TabsTrigger value="schedule" className="flex items-center gap-2">
             <Calendar className="size-4" />
@@ -333,9 +302,7 @@ export function RemindersManager() {
                 <div key={date} className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <span className="text-xs font-semibold">
-                        {new Date(date).getDate()}
-                      </span>
+                      <span className="text-xs font-semibold">{new Date(date).getDate()}</span>
                     </div>
                     <span className="text-sm font-medium">
                       {new Date(date).toLocaleDateString("en-IN", {
@@ -347,18 +314,11 @@ export function RemindersManager() {
                   </div>
                   <div className="flex flex-col gap-2 pl-10">
                     {items.map((reminder) => (
-                      <Card
-                        key={reminder.id}
-                        className="flex items-center justify-between p-3"
-                      >
+                      <Card key={reminder.id} className="flex items-center justify-between p-3">
                         <div className="flex flex-col gap-1">
-                          <span className="text-sm font-medium">
-                            {reminder.patient}
-                          </span>
+                          <span className="text-sm font-medium">{reminder.patient}</span>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">
-                              {reminder.type}
-                            </span>
+                            <span className="text-xs text-muted-foreground">{reminder.type}</span>
                             <ChannelBadge channel={reminder.channel} />
                           </div>
                         </div>
@@ -403,16 +363,12 @@ export function RemindersManager() {
               <TableBody>
                 {deliveryLog.map((entry) => (
                   <TableRow key={entry.id}>
-                    <TableCell className="font-medium">
-                      {entry.patient}
-                    </TableCell>
+                    <TableCell className="font-medium">{entry.patient}</TableCell>
                     <TableCell>{entry.type}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <ChannelIcon channel={entry.channel} />
-                        <span className="text-xs capitalize">
-                          {entry.channel}
-                        </span>
+                        <span className="text-xs capitalize">{entry.channel}</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -445,9 +401,7 @@ export function RemindersManager() {
                 <Card key={template.id} className="flex flex-col">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm font-semibold">
-                        {template.name}
-                      </CardTitle>
+                      <CardTitle className="text-sm font-semibold">{template.name}</CardTitle>
                       <Button variant="ghost" size="icon" className="size-7">
                         <Pencil className="size-3" />
                       </Button>
@@ -455,9 +409,7 @@ export function RemindersManager() {
                     <ChannelBadge channel={template.channel} />
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <p className="text-xs text-muted-foreground line-clamp-3">
-                      {template.content}
-                    </p>
+                    <p className="text-xs text-muted-foreground line-clamp-3">{template.content}</p>
                   </CardContent>
                 </Card>
               ))}

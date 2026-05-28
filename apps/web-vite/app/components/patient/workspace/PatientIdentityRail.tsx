@@ -2,7 +2,13 @@
 
 import { Avatar, AvatarFallback, Badge, Button, Card, CardContent, Separator } from "@khanect/ui";
 import type { PatientDetail, PatientDiagnosis } from "@khanect/data-layer";
-import { Envelope, IdentificationCard, Phone, PencilSimple, Warning } from "@/components/icons/phosphor";
+import {
+  Envelope,
+  IdentificationCard,
+  Phone,
+  PencilSimple,
+  Warning,
+} from "@/components/icons/phosphor";
 
 interface PatientIdentityRailProps {
   patient: PatientDetail;

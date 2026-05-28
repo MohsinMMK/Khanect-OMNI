@@ -51,7 +51,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     ],
     links: [
       { rel: "dns-prefetch", href: import.meta.env.VITE_SUPABASE_URL || "https://db.khanect.com" },
-      { rel: "preconnect", href: import.meta.env.VITE_SUPABASE_URL || "https://db.khanect.com", crossOrigin: "anonymous" },
+      {
+        rel: "preconnect",
+        href: import.meta.env.VITE_SUPABASE_URL || "https://db.khanect.com",
+        crossOrigin: "anonymous",
+      },
     ],
     scripts: [
       {

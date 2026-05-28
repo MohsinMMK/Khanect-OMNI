@@ -17,10 +17,10 @@ interface Particle {
 }
 
 const COLORS = [
-  "oklch(0.70 0.20 155)",   // vibrant teal primary
-  "oklch(0.62 0.14 250)",   // clinical blue secondary
-  "oklch(0.78 0.16 75)",    // warm amber
-  "oklch(0.72 0.14 15)",    // rose accent
+  "oklch(0.70 0.20 155)", // vibrant teal primary
+  "oklch(0.62 0.14 250)", // clinical blue secondary
+  "oklch(0.78 0.16 75)", // warm amber
+  "oklch(0.72 0.14 15)", // rose accent
 ];
 
 const DATA_PACKET_COLOR = "oklch(0.85 0.10 155)";
@@ -44,8 +44,10 @@ export function ParticleCanvas() {
     let canvasH = 0;
 
     const observer = new IntersectionObserver(
-      ([entry]) => { isVisible = entry.isIntersecting; },
-      { threshold: 0 }
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0 },
     );
     observer.observe(canvas);
 
@@ -136,7 +138,8 @@ export function ParticleCanvas() {
             const cdy = p.y - p2.y;
             const cdistSq = cdx * cdx + cdy * cdy;
 
-            if (cdistSq < 19600) { // 140^2
+            if (cdistSq < 19600) {
+              // 140^2
               const cdist = Math.sqrt(cdistSq);
               const alpha = (1 - cdist / 140) * 0.12;
               ctx.beginPath();
@@ -180,12 +183,18 @@ export function ParticleCanvas() {
               0,
               p.x,
               p.y,
-              trailLength
+              trailLength,
             );
             trailGrad.addColorStop(0, "transparent");
             trailGrad.addColorStop(1, oklchAlpha(p.color, "0.1"));
             ctx.beginPath();
-            ctx.arc(p.x - p.vx * trailLength / 2, p.y - p.vy * trailLength / 2, trailLength, 0, Math.PI * 2);
+            ctx.arc(
+              p.x - (p.vx * trailLength) / 2,
+              p.y - (p.vy * trailLength) / 2,
+              trailLength,
+              0,
+              Math.PI * 2,
+            );
             ctx.fillStyle = trailGrad;
             ctx.fill();
           }
@@ -200,7 +209,10 @@ export function ParticleCanvas() {
       if (mouseRaf) return;
       mouseRaf = requestAnimationFrame(() => {
         const c = canvas;
-        if (!c) { mouseRaf = 0; return; }
+        if (!c) {
+          mouseRaf = 0;
+          return;
+        }
         const rect = c.getBoundingClientRect();
         mouse.x = e.clientX - rect.left;
         mouse.y = e.clientY - rect.top;

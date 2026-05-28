@@ -1,5 +1,9 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializePatientDatabase } from './database';
+import {
+  getEncryptedOfflineItem,
+  purgeLegacyPlaintextKey,
+  setEncryptedOfflineItem,
+} from './encryptedOfflineStore';
 
 const SYNC_QUEUE_STORAGE_KEY = '@mobile-patient/db/sync-queue/v1';
 
@@ -23,6 +27,7 @@ export interface SyncQueueItem {
 }
 
 let hasBootstrappedDatabase = false;
+let memorySyncQueue: SyncQueueItem[] = [];
 
 function bootstrapDatabase(): void {
   if (hasBootstrappedDatabase) return;
@@ -91,23 +96,26 @@ function normalizeSyncQueueItem(raw: unknown): SyncQueueItem | null {
 
 async function readSyncQueue(): Promise<SyncQueueItem[]> {
   bootstrapDatabase();
-  const serialized = await AsyncStorage.getItem(SYNC_QUEUE_STORAGE_KEY);
-  if (!serialized) return [];
+  await purgeLegacyPlaintextKey(SYNC_QUEUE_STORAGE_KEY);
+
+  const encrypted = await getEncryptedOfflineItem(SYNC_QUEUE_STORAGE_KEY);
+  if (!encrypted) return [...memorySyncQueue];
 
   try {
-    const parsed = JSON.parse(serialized) as unknown;
-    if (!Array.isArray(parsed)) return [];
-
-    return parsed
-      .map((entry) => normalizeSyncQueueItem(entry))
-      .filter((entry): entry is SyncQueueItem => entry !== null);
+    const parsed = JSON.parse(encrypted);
+    if (!Array.isArray(parsed)) return [...memorySyncQueue];
+    const normalized = parsed.map(normalizeSyncQueueItem).filter((entry): entry is SyncQueueItem => !!entry);
+    memorySyncQueue = normalized;
+    return normalized;
   } catch {
-    return [];
+    return [...memorySyncQueue];
   }
 }
 
 async function writeSyncQueue(queue: SyncQueueItem[]): Promise<void> {
-  await AsyncStorage.setItem(SYNC_QUEUE_STORAGE_KEY, JSON.stringify(queue));
+  memorySyncQueue = [...queue];
+  await purgeLegacyPlaintextKey(SYNC_QUEUE_STORAGE_KEY);
+  await setEncryptedOfflineItem(SYNC_QUEUE_STORAGE_KEY, JSON.stringify(queue));
 }
 
 function makeQueueId(): string {

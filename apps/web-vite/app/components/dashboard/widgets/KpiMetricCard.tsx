@@ -96,9 +96,7 @@ function BarsChart({ series }: { series: number[] }) {
 
 function AreaChart({ series }: { series: number[] }) {
   const values = normalize(series.slice(0, 10));
-  const points = values
-    .map((h, i) => `${i * 10.5},${64 - h}`)
-    .join(" ");
+  const points = values.map((h, i) => `${i * 10.5},${64 - h}`).join(" ");
   const area = `0,64 ${points} 94.5,64`;
 
   return (
@@ -120,7 +118,12 @@ function AreaChart({ series }: { series: number[] }) {
 function GroupedBarsChart({ series }: { series: number[] }) {
   const bars = normalize(series.slice(0, 12));
   return (
-    <svg viewBox="0 0 96 64" className="h-full w-full" role="img" aria-label="Mini grouped bar trend">
+    <svg
+      viewBox="0 0 96 64"
+      className="h-full w-full"
+      role="img"
+      aria-label="Mini grouped bar trend"
+    >
       {bars.map((h, i) => (
         <rect
           key={i}

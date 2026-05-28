@@ -1,13 +1,7 @@
 "use client";
 
 import { Button } from "@khanect/ui";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { X, Download, Users } from "@/components/icons/phosphor";
 import type { PatientStatus } from "./PatientStatusTabs";

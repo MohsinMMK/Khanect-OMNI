@@ -167,7 +167,10 @@ function PatientsPage() {
 
     sorted.sort((a, b) => {
       if (sortBy === "name") {
-        return `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`) * direction;
+        return (
+          `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`) *
+          direction
+        );
       }
       if (sortBy === "createdAt") {
         return (new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) * direction;
@@ -306,7 +309,9 @@ function PatientsPage() {
     filters.missingPhone ? { key: "missingPhone", label: "Missing phone" } : null,
     filters.hasAbha ? { key: "hasAbha", label: "Has ABHA" } : null,
     filters.createdAfter ? { key: "createdAfter", label: `From ${filters.createdAfter}` } : null,
-    filters.createdBefore ? { key: "createdBefore", label: `Until ${filters.createdBefore}` } : null,
+    filters.createdBefore
+      ? { key: "createdBefore", label: `Until ${filters.createdBefore}` }
+      : null,
   ].filter(Boolean) as { key: keyof PatientFilters; label: string }[];
 
   return (
@@ -314,7 +319,9 @@ function PatientsPage() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Patients</h1>
-        <p className="text-muted-foreground mt-1">Manage patient records, admissions, and care status</p>
+        <p className="text-muted-foreground mt-1">
+          Manage patient records, admissions, and care status
+        </p>
       </div>
 
       {/* Tabs and Toolbar on same row */}

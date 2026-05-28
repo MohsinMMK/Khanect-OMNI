@@ -69,7 +69,12 @@ const ROLE_CONFIG: Record<
     color: "text-info",
     bg: "bg-info-subtle",
   },
-  super_admin: { icon: Shield, label: "Super Admin", color: "text-destructive", bg: "bg-destructive-subtle" },
+  super_admin: {
+    icon: Shield,
+    label: "Super Admin",
+    color: "text-destructive",
+    bg: "bg-destructive-subtle",
+  },
 };
 
 const EMPTY_STAFF: StaffMemberWithUI = {

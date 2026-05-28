@@ -2,23 +2,11 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@khanect/ui";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { AlertCircle, Buildings } from "@/components/icons/phosphor";
 import { createPlatformHospitalServerFn } from "@/lib/server-fns/platform";
 
@@ -124,7 +112,10 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
             <Input
               id="hospital-slug"
               value={slug}
-              onChange={(e) => { setSlugManuallyEdited(true); setSlug(e.target.value); }}
+              onChange={(e) => {
+                setSlugManuallyEdited(true);
+                setSlug(e.target.value);
+              }}
               placeholder="e.g., apollo-hospitals"
               aria-describedby="slug-hint"
             />
@@ -169,11 +160,7 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
             >
               Cancel
             </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={createMutation.isPending}
-              className="flex-1"
-            >
+            <Button onClick={handleSubmit} disabled={createMutation.isPending} className="flex-1">
               {createMutation.isPending ? "Creating..." : "Create Hospital"}
             </Button>
           </div>

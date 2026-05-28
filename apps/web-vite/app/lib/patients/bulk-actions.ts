@@ -30,10 +30,7 @@ function buildPatientCsvRows(patients: PatientWithUI[]): Record<string, unknown>
   }));
 }
 
-export function exportPatientsToCsv(
-  patients: PatientWithUI[],
-  filename?: string,
-): void {
+export function exportPatientsToCsv(patients: PatientWithUI[], filename?: string): void {
   const rows = buildPatientCsvRows(patients);
   const defaultFilename = `patients-${new Date().toISOString().split("T")[0]}.csv`;
   exportToCsv(filename ?? defaultFilename, rows, PATIENT_CSV_COLUMNS);

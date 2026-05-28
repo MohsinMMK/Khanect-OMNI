@@ -1,5 +1,10 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
 export const Route = createLazyFileRoute("/_authenticated/_provider/home-care/readmission-alerts")({
-  component: () => <div className="p-6"><h1 className="text-2xl font-semibold">Readmission Alerts</h1><p className="text-muted-foreground mt-2">Alerts for potential readmission risks.</p></div>,
+  component: () => (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold">Readmission Alerts</h1>
+      <p className="text-muted-foreground mt-2">Alerts for potential readmission risks.</p>
+    </div>
+  ),
 });

@@ -54,7 +54,8 @@ describe('Token Storage', () => {
       expect(SecureStore.setItemAsync).toHaveBeenCalledTimes(1);
       expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
         'auth.session_bundle',
-        JSON.stringify(mockTokens)
+        JSON.stringify(mockTokens),
+        expect.objectContaining({ requireAuthentication: false })
       );
     });
 
@@ -149,6 +150,12 @@ describe('Token Storage', () => {
       expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('auth.token_expiry');
       expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('auth.token_issued_at');
       expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('auth.session_data');
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('khanect.access_token');
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('khanect.refresh_token');
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('khanect.session_data');
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('khanect.staff.access_token');
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('khanect.staff.refresh_token');
+      expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('khanect.staff.session_data');
     });
 
     it('should resolve even if legacy key deletion fails', async () => {
@@ -251,7 +258,8 @@ describe('Token Storage', () => {
 
       expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
         'auth.session_bundle',
-        expect.stringContaining('new-tenant')
+        expect.stringContaining('new-tenant'),
+        expect.objectContaining({ requireAuthentication: false })
       );
     });
 

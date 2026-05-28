@@ -24,6 +24,9 @@ func testContext(tenantID, userID string) context.Context {
 	ctx = tenant.WithTenantContext(ctx, &tenant.TenantContext{
 		TenantID: tenantID,
 	})
+	if _, err := dbInventory.Exec(ctx, "SELECT set_config('app.current_tenant', $1, false)", tenantID); err != nil {
+		panic(err)
+	}
 	return ctx
 }
 

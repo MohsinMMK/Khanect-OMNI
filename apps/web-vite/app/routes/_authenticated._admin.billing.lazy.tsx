@@ -160,12 +160,7 @@ function PaymentLedgerTab() {
     );
   }
 
-  return (
-    <PaymentLedgerTable
-      entries={data?.entries || []}
-      isLoading={isLoading}
-    />
-  );
+  return <PaymentLedgerTable entries={data?.entries || []} isLoading={isLoading} />;
 }
 
 function ClaimsTab() {

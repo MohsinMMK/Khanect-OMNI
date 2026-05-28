@@ -46,7 +46,7 @@ export async function fetchUserSettings({
   const { data, error } = await supabase
     .from("user_settings")
     .select(
-      "id, user_id, tenant_id, language, timezone, notification_email_appointments, notification_email_billing, notification_email_alerts, notification_push_appointments, notification_push_alerts, updated_at"
+      "id, user_id, tenant_id, language, timezone, notification_email_appointments, notification_email_billing, notification_email_alerts, notification_push_appointments, notification_push_alerts, updated_at",
     )
     .eq("user_id", userId)
     .eq("tenant_id", tenantId)
@@ -64,7 +64,7 @@ export async function fetchUserSettings({
           timezone: "Asia/Kolkata",
         })
         .select(
-          "id, user_id, tenant_id, language, timezone, notification_email_appointments, notification_email_billing, notification_email_alerts, notification_push_appointments, notification_push_alerts, updated_at"
+          "id, user_id, tenant_id, language, timezone, notification_email_appointments, notification_email_billing, notification_email_alerts, notification_push_appointments, notification_push_alerts, updated_at",
         )
         .single();
 

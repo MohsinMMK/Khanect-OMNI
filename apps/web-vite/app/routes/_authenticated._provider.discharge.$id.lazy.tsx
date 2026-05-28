@@ -59,14 +59,26 @@ function DischargeSummaryPage() {
       admitted_at: "2026-05-01T08:00:00Z",
       discharged_at: "2026-05-05T10:00:00Z",
       vitals: [
-        { recorded_at: "2026-05-05T06:00:00Z", temperature_c: 37.0, pulse_bpm: 72, systolic_bp: 120, diastolic_bp: 80, oxygen_saturation_pct: 98, respiratory_rate_bpm: 16 },
+        {
+          recorded_at: "2026-05-05T06:00:00Z",
+          temperature_c: 37.0,
+          pulse_bpm: 72,
+          systolic_bp: 120,
+          diastolic_bp: 80,
+          oxygen_saturation_pct: 98,
+          respiratory_rate_bpm: 16,
+        },
       ],
       medications: [
-        { name: "Paracetamol", dosage: "500mg", frequency: "TDS", route: "Oral", instructions: "Take after food" },
+        {
+          name: "Paracetamol",
+          dosage: "500mg",
+          frequency: "TDS",
+          route: "Oral",
+          instructions: "Take after food",
+        },
       ],
-      diagnoses: [
-        { label: "Acute Appendicitis", code: "K35", status: "resolved" },
-      ],
+      diagnoses: [{ label: "Acute Appendicitis", code: "K35", status: "resolved" }],
     });
   }, [id]);
 
@@ -139,7 +151,12 @@ function DischargeSummaryPage() {
               {summary.diagnoses.map((d, i) => (
                 <div key={i} className="flex items-center justify-between text-sm">
                   <span>{d.label}</span>
-                  <Badge variant={d.status === "active" ? "warning" : "normal"} className="capitalize">{d.status}</Badge>
+                  <Badge
+                    variant={d.status === "active" ? "warning" : "normal"}
+                    className="capitalize"
+                  >
+                    {d.status}
+                  </Badge>
                 </div>
               ))}
             </div>
@@ -156,10 +173,28 @@ function DischargeSummaryPage() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {summary.vitals.slice(0, 1).map((v, i) => (
                 <div key={i} className="space-y-1 text-sm">
-                  {v.temperature_c && <div><span className="text-muted-foreground">Temp:</span> {v.temperature_c}°C</div>}
-                  {v.pulse_bpm && <div><span className="text-muted-foreground">Pulse:</span> {v.pulse_bpm} bpm</div>}
-                  {v.systolic_bp && v.diastolic_bp && <div><span className="text-muted-foreground">BP:</span> {v.systolic_bp}/{v.diastolic_bp}</div>}
-                  {v.oxygen_saturation_pct && <div><span className="text-muted-foreground">SpO2:</span> {v.oxygen_saturation_pct}%</div>}
+                  {v.temperature_c && (
+                    <div>
+                      <span className="text-muted-foreground">Temp:</span> {v.temperature_c}°C
+                    </div>
+                  )}
+                  {v.pulse_bpm && (
+                    <div>
+                      <span className="text-muted-foreground">Pulse:</span> {v.pulse_bpm} bpm
+                    </div>
+                  )}
+                  {v.systolic_bp && v.diastolic_bp && (
+                    <div>
+                      <span className="text-muted-foreground">BP:</span> {v.systolic_bp}/
+                      {v.diastolic_bp}
+                    </div>
+                  )}
+                  {v.oxygen_saturation_pct && (
+                    <div>
+                      <span className="text-muted-foreground">SpO2:</span> {v.oxygen_saturation_pct}
+                      %
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -177,8 +212,12 @@ function DischargeSummaryPage() {
               {summary.medications.map((m, i) => (
                 <div key={i} className="text-sm">
                   <div className="font-medium">{m.name}</div>
-                  <div className="text-muted-foreground">{m.dosage} · {m.frequency} · {m.route}</div>
-                  {m.instructions && <div className="text-muted-foreground text-xs mt-0.5">{m.instructions}</div>}
+                  <div className="text-muted-foreground">
+                    {m.dosage} · {m.frequency} · {m.route}
+                  </div>
+                  {m.instructions && (
+                    <div className="text-muted-foreground text-xs mt-0.5">{m.instructions}</div>
+                  )}
                 </div>
               ))}
             </div>

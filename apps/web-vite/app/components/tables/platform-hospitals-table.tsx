@@ -422,10 +422,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
       ) : null}
 
       <div className="hidden md:block">
-        <div
-          ref={scrollRef}
-          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card"
-        >
+        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-2xl border bg-card">
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (

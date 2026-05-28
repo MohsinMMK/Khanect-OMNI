@@ -8,7 +8,11 @@ interface CallControlsProps {
   onEndCall: () => void;
 }
 
-export const CallControls = memo(function CallControls({ muted, onMuteToggle, onEndCall }: CallControlsProps) {
+export const CallControls = memo(function CallControls({
+  muted,
+  onMuteToggle,
+  onEndCall,
+}: CallControlsProps) {
   const [isEnding, setIsEnding] = useState(false);
 
   const handleEndCall = useCallback(async () => {

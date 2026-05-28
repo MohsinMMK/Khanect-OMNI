@@ -1,12 +1,7 @@
 "use client";
 
 import { ScrollReveal } from "../effects/ScrollReveal";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@khanect/ui";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@khanect/ui";
 
 const FAQS = [
   {
@@ -52,8 +47,7 @@ export function FAQSection() {
               className="font-bold tracking-tight mb-4"
               style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)", color: "var(--land-text)" }}
             >
-              Frequently asked{" "}
-              <span style={{ color: "var(--land-primary)" }}>questions.</span>
+              Frequently asked <span style={{ color: "var(--land-primary)" }}>questions.</span>
             </h2>
             <p className="text-base" style={{ color: "var(--land-text-faint)" }}>
               Everything you need to know. Can&apos;t find what you&apos;re looking for?{" "}
@@ -72,11 +66,7 @@ export function FAQSection() {
           <ScrollReveal className="lg:col-span-3" delay={0.2}>
             <Accordion defaultValue={["item-0"]} className="w-full">
               {FAQS.map((faq, i) => (
-                <AccordionItem
-                  key={i}
-                  value={`item-${i}`}
-                  className="border-b land-border"
-                >
+                <AccordionItem key={i} value={`item-${i}`} className="border-b land-border">
                   <AccordionTrigger
                     className="py-5 text-left text-sm font-semibold hover:no-underline transition-colors"
                     style={{ color: "var(--land-text)" }}

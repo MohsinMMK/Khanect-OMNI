@@ -84,7 +84,8 @@ export function exportInvoiceToPdf(invoice: Invoice): void {
   });
 
   // Totals
-  const finalY = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 100;
+  const finalY =
+    (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 100;
   const totalsX = pageWidth - margin - 60;
 
   doc.setFontSize(10);
@@ -103,7 +104,9 @@ export function exportInvoiceToPdf(invoice: Invoice): void {
   if (invoice.discount_amount > 0) {
     currentY += 6;
     doc.text("Discount:", totalsX, currentY);
-    doc.text(`-${formatCurrency(invoice.discount_amount)}`, pageWidth - margin, currentY, { align: "right" });
+    doc.text(`-${formatCurrency(invoice.discount_amount)}`, pageWidth - margin, currentY, {
+      align: "right",
+    });
   }
 
   currentY += 8;

@@ -10,7 +10,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { Calendar, CaretDown, Download, FileText, MagnifyingGlass, X } from "@/components/icons/phosphor";
+import {
+  Calendar,
+  CaretDown,
+  Download,
+  FileText,
+  MagnifyingGlass,
+  X,
+} from "@/components/icons/phosphor";
 import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";

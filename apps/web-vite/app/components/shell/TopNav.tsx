@@ -10,18 +10,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@khanect/ui/components/breadcrumb";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@khanect/ui/components/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
 import { cn } from "@khanect/ui/lib/utils";
-import {
-  House,
-  List,
-  Robot,
-  Calendar as CalendarIcon,
-} from "@/components/icons/phosphor";
+import { House, List, Robot, Calendar as CalendarIcon } from "@/components/icons/phosphor";
 import { NotificationCenter } from "@/components/notifications";
 import { useRightSidebarDrawer } from "./RightSidebarDrawer";
 import { getPageLabel, PERSONA_CONFIG, PERSONA_ROOTS } from "./route-labels";

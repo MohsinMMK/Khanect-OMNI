@@ -38,17 +38,12 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
 
   return (
     <Card
-      className={cn(
-        "w-[140px] h-[120px] cursor-pointer transition-all  border-t-4",
-        config.border,
-      )}
+      className={cn("w-[140px] h-[120px] cursor-pointer transition-all  border-t-4", config.border)}
       onClick={onClick}
     >
       <CardContent className="flex flex-col h-full p-3 justify-between">
         <div className="flex items-start justify-between">
-          <Badge className={cn("text-xs px-1.5 py-0", config.badgeClass)}>
-            {config.badgeText}
-          </Badge>
+          <Badge className={cn("text-xs px-1.5 py-0", config.badgeClass)}>{config.badgeText}</Badge>
         </div>
 
         <div className="flex flex-col gap-1">

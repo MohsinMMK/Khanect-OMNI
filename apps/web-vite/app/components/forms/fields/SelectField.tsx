@@ -1,13 +1,7 @@
 import { memo } from "react";
 import { useFieldContext } from "../form-hook";
 import { Field, FieldLabel, FieldError } from "../field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 
 interface Props {
   label: string;
@@ -22,10 +16,7 @@ export const SelectField = memo(function SelectField({ label, options, placehold
   return (
     <Field data-invalid={isInvalid ? true : undefined}>
       <FieldLabel>{label}</FieldLabel>
-      <Select
-        value={field.state.value}
-        onValueChange={(value) => field.handleChange(value ?? "")}
-      >
+      <Select value={field.state.value} onValueChange={(value) => field.handleChange(value ?? "")}>
         <SelectTrigger aria-invalid={isInvalid} onBlur={field.handleBlur} className="w-full">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

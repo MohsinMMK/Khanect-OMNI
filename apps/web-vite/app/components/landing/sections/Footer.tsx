@@ -11,7 +11,10 @@ const FOOTER_LINKS = {
 
 export function Footer() {
   return (
-    <footer className="border-t land-border-subtle px-[clamp(1rem,4vw,3rem)] pt-16 pb-8" style={{ background: "var(--land-bg)" }}>
+    <footer
+      className="border-t land-border-subtle px-[clamp(1rem,4vw,3rem)] pt-16 pb-8"
+      style={{ background: "var(--land-bg)" }}
+    >
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
           {/* Brand column */}
@@ -24,8 +27,12 @@ export function Footer() {
                 Khanect Health
               </span>
             </Link>
-            <p className="text-sm leading-relaxed max-w-xs mb-6" style={{ color: "var(--land-text-faint)" }}>
-              The unified healthcare operating system for Indian hospitals. Built with care in Hyderabad.
+            <p
+              className="text-sm leading-relaxed max-w-xs mb-6"
+              style={{ color: "var(--land-text-faint)" }}
+            >
+              The unified healthcare operating system for Indian hospitals. Built with care in
+              Hyderabad.
             </p>
 
             {/* Newsletter */}
@@ -70,9 +77,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div
-          className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-8 border-t land-border-subtle"
-        >
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-8 border-t land-border-subtle">
           <p className="text-xs" style={{ color: "var(--land-text-faint)" }}>
             © 2025 Khanect Health. All rights reserved.
           </p>

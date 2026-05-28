@@ -126,16 +126,13 @@ export function ClinicalNotesTab() {
   function handleDelete(id: string) {
     setNotes((prev) =>
       prev.map((n) =>
-        n.id === id
-          ? { ...n, deleted: true, deletedAt: new Date().toISOString() }
-          : n,
+        n.id === id ? { ...n, deleted: true, deletedAt: new Date().toISOString() } : n,
       ),
     );
   }
 
   const sortedNotes = [...notes].sort(
-    (a, b) =>
-      new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
   );
 
   return (
@@ -150,11 +147,7 @@ export function ClinicalNotesTab() {
             className="min-h-[100px]"
           />
           <div className="flex justify-end">
-            <Button
-              onClick={handleAddNote}
-              disabled={!newNoteContent.trim()}
-              className="gap-1.5"
-            >
+            <Button onClick={handleAddNote} disabled={!newNoteContent.trim()} className="gap-1.5">
               <PaperPlaneRight className="size-4" />
               Add Note
             </Button>
@@ -165,22 +158,13 @@ export function ClinicalNotesTab() {
       {/* Notes List */}
       <div className="flex flex-col gap-3">
         {sortedNotes.map((note) => (
-          <Card
-            key={note.id}
-            className={cn(
-              "border",
-              note.deleted && "opacity-60 bg-muted/30",
-            )}
-          >
+          <Card key={note.id} className={cn("border", note.deleted && "opacity-60 bg-muted/30")}>
             <CardContent className="p-4 flex flex-col gap-2">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Avatar size="sm">
                     {note.avatarUrl ? (
-                      <AvatarImage
-                        src={note.avatarUrl}
-                        alt={note.authorName}
-                      />
+                      <AvatarImage src={note.avatarUrl} alt={note.authorName} />
                     ) : null}
                     <AvatarFallback>{note.authorInitials}</AvatarFallback>
                   </Avatar>

@@ -117,25 +117,17 @@ export function LabResultsWidget() {
                 key={order.id}
                 className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/50 px-3 py-2 transition-colors hover:bg-muted/50"
               >
-                <span className="flex-1 text-sm font-semibold truncate">
-                  {order.type}
-                </span>
+                <span className="flex-1 text-sm font-semibold truncate">{order.type}</span>
                 <span className="w-28 shrink-0 text-sm text-muted-foreground hidden sm:inline truncate">
                   {order.patient}
                 </span>
                 <span className="w-20 shrink-0 text-center">
-                  <Badge
-                    variant={status.variant}
-                    className={cn("text-[10px] px-1.5 py-0")}
-                  >
+                  <Badge variant={status.variant} className={cn("text-[10px] px-1.5 py-0")}>
                     {status.label}
                   </Badge>
                 </span>
                 <span className="w-16 shrink-0 text-right">
-                  <Badge
-                    variant={priority.variant}
-                    className={cn("text-[10px] px-1.5 py-0")}
-                  >
+                  <Badge variant={priority.variant} className={cn("text-[10px] px-1.5 py-0")}>
                     {priority.label}
                   </Badge>
                 </span>

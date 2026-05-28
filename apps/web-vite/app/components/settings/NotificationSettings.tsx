@@ -10,12 +10,7 @@ import {
   Label,
   Switch,
 } from "@khanect/ui";
-import {
-  Bell,
-  CalendarCheck,
-  Envelope,
-  ShieldCheck,
-} from "@/components/icons/phosphor";
+import { Bell, CalendarCheck, Envelope, ShieldCheck } from "@/components/icons/phosphor";
 import { toast } from "sonner";
 import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import {
@@ -53,12 +48,7 @@ function ToggleItem({
           <span className="text-xs text-muted-foreground">{description}</span>
         </div>
       </div>
-      <Switch
-        id={id}
-        checked={checked}
-        onCheckedChange={onChange}
-        disabled={disabled}
-      />
+      <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </div>
   );
 }
@@ -77,8 +67,7 @@ export function NotificationSettings() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: UpdateUserSettingsInput) =>
-      updateUserSettingsServerFn({ data }),
+    mutationFn: (data: UpdateUserSettingsInput) => updateUserSettingsServerFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-settings"] });
       toast.success("Preference saved");
@@ -93,9 +82,7 @@ export function NotificationSettings() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-semibold">Notifications</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your notification preferences
-          </p>
+          <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
         </div>
         <Card>
           <CardContent className="py-8">
@@ -111,9 +98,7 @@ export function NotificationSettings() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-semibold">Notifications</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your notification preferences
-          </p>
+          <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
         </div>
         <Card>
           <CardContent className="py-8">
@@ -138,9 +123,7 @@ export function NotificationSettings() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Notifications</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your notification preferences
-        </p>
+        <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
       </div>
 
       <Card>
@@ -165,9 +148,7 @@ export function NotificationSettings() {
             label="Billing"
             description="Payment receipts and invoice updates"
             checked={s.notificationEmailBilling ?? true}
-            onChange={(checked) =>
-              updateMutation.mutate({ notificationEmailBilling: checked })
-            }
+            onChange={(checked) => updateMutation.mutate({ notificationEmailBilling: checked })}
             icon={Envelope}
             disabled={updateMutation.isPending}
           />
@@ -176,9 +157,7 @@ export function NotificationSettings() {
             label="System Alerts"
             description="Security and compliance alerts"
             checked={s.notificationEmailAlerts ?? false}
-            onChange={(checked) =>
-              updateMutation.mutate({ notificationEmailAlerts: checked })
-            }
+            onChange={(checked) => updateMutation.mutate({ notificationEmailAlerts: checked })}
             icon={ShieldCheck}
             disabled={updateMutation.isPending}
           />
@@ -196,9 +175,7 @@ export function NotificationSettings() {
             label="Appointments"
             description="Upcoming appointment reminders"
             checked={s.notificationPushAppointments ?? true}
-            onChange={(checked) =>
-              updateMutation.mutate({ notificationPushAppointments: checked })
-            }
+            onChange={(checked) => updateMutation.mutate({ notificationPushAppointments: checked })}
             icon={CalendarCheck}
             disabled={updateMutation.isPending}
           />
@@ -207,9 +184,7 @@ export function NotificationSettings() {
             label="System Alerts"
             description="Real-time operational alerts"
             checked={s.notificationPushAlerts ?? true}
-            onChange={(checked) =>
-              updateMutation.mutate({ notificationPushAlerts: checked })
-            }
+            onChange={(checked) => updateMutation.mutate({ notificationPushAlerts: checked })}
             icon={Bell}
             disabled={updateMutation.isPending}
           />

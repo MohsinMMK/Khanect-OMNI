@@ -14,7 +14,6 @@ export const providerSidebarConfig: SharedSidebarConfig = {
           to: "/provider/schedule",
           label: "Schedule",
           icon: CalendarCheck,
-
         },
         { to: "/provider/settings", label: "Settings", icon: Gear },
       ],

@@ -1,14 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Card, CardContent, Badge, Button } from "@khanect/ui";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@khanect/ui";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@khanect/ui";
 import { Warning, CheckCircle, Funnel } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui/lib/utils";
 import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
@@ -157,9 +150,7 @@ function AlarmsPage() {
                     <span
                       className={cn(
                         "inline-flex items-center gap-1.5 text-sm",
-                        alarm.status === "active"
-                          ? "text-foreground"
-                          : "text-muted-foreground",
+                        alarm.status === "active" ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
                       {alarm.status === "active" ? (
@@ -181,10 +172,7 @@ function AlarmsPage() {
               ))}
               {filteredAlarms.length === 0 && !loading && (
                 <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    className="text-center text-muted-foreground py-8"
-                  >
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                     No active alarms.
                   </TableCell>
                 </TableRow>

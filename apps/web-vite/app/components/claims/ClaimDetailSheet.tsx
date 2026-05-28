@@ -42,8 +42,6 @@ function formatDate(dateStr: string): string {
   });
 }
 
-
-
 export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDetailSheetProps) {
   const { data: freshClaim } = useClaimDetail(runtime, claim?.id ?? "");
   const updateStatusMutation = useUpdateClaimStatusMutation(runtime);

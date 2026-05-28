@@ -8,20 +8,14 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
-import {
-  UpdateUserSettingsInputSchema,
-  type UpdateUserSettingsInput,
-} from "@khanect/data-layer";
+import { UpdateUserSettingsInputSchema, type UpdateUserSettingsInput } from "@khanect/data-layer";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
-import {
-  fetchUserSettings,
-  updateUserSettings,
-} from "../server/user-settings-data";
+import { fetchUserSettings, updateUserSettings } from "../server/user-settings-data";
 
 /**
  * Server function to update the current user's general settings.

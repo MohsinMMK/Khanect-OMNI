@@ -95,9 +95,7 @@ export function MedicationHistoryWidget() {
   return (
     <Card className={cardClassName}>
       <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">
-          Medication History
-        </CardTitle>
+        <CardTitle className="text-base font-semibold">Medication History</CardTitle>
         <Pill className="size-4 text-muted-foreground" />
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
@@ -116,12 +114,8 @@ export function MedicationHistoryWidget() {
                 key={med.id}
                 className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/50 px-3 py-2 transition-colors hover:bg-muted/50"
               >
-                <span className="flex-1 text-sm font-semibold truncate">
-                  {med.name}
-                </span>
-                <span className="w-16 text-center text-sm text-muted-foreground">
-                  {med.dosage}
-                </span>
+                <span className="flex-1 text-sm font-semibold truncate">{med.name}</span>
+                <span className="w-16 text-center text-sm text-muted-foreground">{med.dosage}</span>
                 <span className="w-24 text-center text-sm text-muted-foreground hidden sm:inline truncate">
                   {med.frequency}
                 </span>
@@ -129,10 +123,7 @@ export function MedicationHistoryWidget() {
                   {med.doctor}
                 </span>
                 <span className="w-20 text-right">
-                  <Badge
-                    variant={config.variant}
-                    className={cn("text-[10px] px-1.5 py-0")}
-                  >
+                  <Badge variant={config.variant} className={cn("text-[10px] px-1.5 py-0")}>
                     {config.label}
                   </Badge>
                 </span>

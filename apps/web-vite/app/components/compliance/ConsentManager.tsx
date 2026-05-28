@@ -8,29 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import {
-  Handshake,
-  MagnifyingGlass,
-  Faders,
-  X,
-  Spinner,
-} from "@/components/icons/phosphor";
+import { Handshake, MagnifyingGlass, Faders, X, Spinner } from "@/components/icons/phosphor";
 import {
   allConsentsQueryOptions,
   updateConsentServerFn,
@@ -107,18 +88,14 @@ export function ConsentManager() {
 
   const filtered = useMemo(() => {
     return consents.filter((c) => {
-      const matchesSearch = c.patientName
-        .toLowerCase()
-        .includes(search.trim().toLowerCase());
-      const matchesStatus =
-        statusFilter === "all" || c.status === statusFilter;
+      const matchesSearch = c.patientName.toLowerCase().includes(search.trim().toLowerCase());
+      const matchesStatus = statusFilter === "all" || c.status === statusFilter;
       const matchesType = typeFilter === "All" || c.consentType === typeFilter;
       return matchesSearch && matchesStatus && matchesType;
     });
   }, [consents, search, statusFilter, typeFilter]);
 
-  const hasFilters =
-    search.trim() !== "" || statusFilter !== "all" || typeFilter !== "All";
+  const hasFilters = search.trim() !== "" || statusFilter !== "all" || typeFilter !== "All";
 
   const clearFilters = () => {
     setSearch("");
@@ -151,9 +128,7 @@ export function ConsentManager() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Handshake className="size-4 text-primary" />
-            <CardTitle className="text-sm font-semibold">
-              Patient Consents
-            </CardTitle>
+            <CardTitle className="text-sm font-semibold">Patient Consents</CardTitle>
           </div>
           <span className="text-xs text-muted-foreground">
             {filtered.length} of {consents.length} records
@@ -216,16 +191,9 @@ export function ConsentManager() {
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed py-10">
               <MagnifyingGlass className="size-6 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                No consents match your filters.
-              </p>
+              <p className="text-sm text-muted-foreground">No consents match your filters.</p>
               {hasFilters && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs"
-                  onClick={clearFilters}
-                >
+                <Button variant="outline" size="sm" className="h-7 text-xs" onClick={clearFilters}>
                   Clear filters
                 </Button>
               )}
@@ -245,9 +213,7 @@ export function ConsentManager() {
                 <TableBody>
                   {filtered.map((c) => (
                     <TableRow key={c.id}>
-                      <TableCell className="text-sm font-medium">
-                        {c.patientName}
-                      </TableCell>
+                      <TableCell className="text-sm font-medium">{c.patientName}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {c.consentType}
                       </TableCell>
@@ -263,9 +229,7 @@ export function ConsentManager() {
                             variant="outline"
                             size="sm"
                             className="h-7 text-xs"
-                            onClick={() =>
-                              updateConsent.mutate({ id: c.id, status: "revoked" })
-                            }
+                            onClick={() => updateConsent.mutate({ id: c.id, status: "revoked" })}
                             disabled={updateConsent.isPending}
                           >
                             Revoke

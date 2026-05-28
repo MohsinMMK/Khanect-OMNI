@@ -15,7 +15,6 @@ export const platformSidebarConfig: SharedSidebarConfig = {
         { to: "/platform/users", label: "Users", icon: Users },
 
         { to: "/platform/settings", label: "Settings", icon: Gear },
-
       ],
     },
   ],

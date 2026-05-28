@@ -10,7 +10,15 @@ import {
   type DataLayerRuntime,
   type ReferralDetail,
 } from "@khanect/data-layer";
-import { CheckCircle, XCircle, Clock, Building, User, Eye, Download } from "@/components/icons/phosphor";
+import {
+  CheckCircle,
+  XCircle,
+  Clock,
+  Building,
+  User,
+  Eye,
+  Download,
+} from "@/components/icons/phosphor";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
@@ -127,7 +135,9 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
             {s}
           </Button>
         ))}
-        <span className="text-xs text-muted-foreground uppercase tracking-wider ml-2">Priority:</span>
+        <span className="text-xs text-muted-foreground uppercase tracking-wider ml-2">
+          Priority:
+        </span>
         {priorityOptions.map((p) => (
           <Button
             key={p}
@@ -140,14 +150,27 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
           </Button>
         ))}
         {(statusFilter !== "all" || priorityFilter !== "all") && (
-          <Button variant="ghost" size="sm" className="h-6 text-xs px-2" onClick={() => { setStatusFilter("all"); setPriorityFilter("all"); }}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 text-xs px-2"
+            onClick={() => {
+              setStatusFilter("all");
+              setPriorityFilter("all");
+            }}
+          >
             Clear
           </Button>
         )}
       </div>
       {referrals.length > 0 && (
         <div className="flex justify-end">
-          <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 h-7 text-xs"
+            onClick={handleExport}
+          >
             <Download className="size-3" />
             Export
           </Button>

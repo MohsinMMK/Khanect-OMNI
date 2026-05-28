@@ -20,6 +20,7 @@ import { VoiceProvider } from '../contexts/VoiceContext';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
 import { voiceAnalytics } from '../lib/analytics/voice';
 import { parseDeepLink, getPatientRoute } from '@khanect/shared/navigation';
+import { setupSupabaseAutoRefresh } from '../lib/supabase';
 
 // Initialize LiveKit globals exactly once at app startup.
 // @livekit/react-native is native-only (uses requireNativeComponent) so we
@@ -82,6 +83,8 @@ export default function RootLayout() {
   const [errorBoundaryKey, setErrorBoundaryKey] = useState(0);
 
   useEffect(() => { initializeAuth(); }, []);
+
+  useEffect(() => setupSupabaseAutoRefresh(), []);
 
   // Initialize LiveKit on app startup
   useEffect(() => {

@@ -33,7 +33,12 @@ const patients: PatientVitals[] = [
     tempNormal: true,
     spo2: 98,
     spo2Normal: true,
-    sparklines: { bp: [60, 65, 70, 75, 80], hr: [68, 70, 72, 71, 72], temp: [98.4, 98.5, 98.6, 98.6, 98.6], spo2: [97, 97, 98, 98, 98] },
+    sparklines: {
+      bp: [60, 65, 70, 75, 80],
+      hr: [68, 70, 72, 71, 72],
+      temp: [98.4, 98.5, 98.6, 98.6, 98.6],
+      spo2: [97, 97, 98, 98, 98],
+    },
   },
   {
     id: "2",
@@ -46,7 +51,12 @@ const patients: PatientVitals[] = [
     tempNormal: false,
     spo2: 96,
     spo2Normal: false,
-    sparklines: { bp: [70, 75, 80, 82, 88], hr: [74, 76, 78, 77, 78], temp: [98.8, 98.9, 99.0, 99.1, 99.1], spo2: [97, 97, 96, 96, 96] },
+    sparklines: {
+      bp: [70, 75, 80, 82, 88],
+      hr: [74, 76, 78, 77, 78],
+      temp: [98.8, 98.9, 99.0, 99.1, 99.1],
+      spo2: [97, 97, 96, 96, 96],
+    },
   },
   {
     id: "3",
@@ -59,7 +69,12 @@ const patients: PatientVitals[] = [
     tempNormal: true,
     spo2: 99,
     spo2Normal: true,
-    sparklines: { bp: [72, 74, 76, 75, 76], hr: [66, 67, 68, 68, 68], temp: [98.2, 98.3, 98.4, 98.4, 98.4], spo2: [98, 98, 99, 99, 99] },
+    sparklines: {
+      bp: [72, 74, 76, 75, 76],
+      hr: [66, 67, 68, 68, 68],
+      temp: [98.2, 98.3, 98.4, 98.4, 98.4],
+      spo2: [98, 98, 99, 99, 99],
+    },
   },
   {
     id: "4",
@@ -72,7 +87,12 @@ const patients: PatientVitals[] = [
     tempNormal: true,
     spo2: 97,
     spo2Normal: true,
-    sparklines: { bp: [80, 85, 88, 90, 92], hr: [78, 80, 82, 84, 85], temp: [98.5, 98.6, 98.6, 98.7, 98.7], spo2: [98, 98, 97, 97, 97] },
+    sparklines: {
+      bp: [80, 85, 88, 90, 92],
+      hr: [78, 80, 82, 84, 85],
+      temp: [98.5, 98.6, 98.6, 98.7, 98.7],
+      spo2: [98, 98, 97, 97, 97],
+    },
   },
   {
     id: "5",
@@ -85,7 +105,12 @@ const patients: PatientVitals[] = [
     tempNormal: true,
     spo2: 99,
     spo2Normal: true,
-    sparklines: { bp: [68, 69, 70, 70, 70], hr: [64, 65, 65, 66, 65], temp: [98.1, 98.1, 98.2, 98.2, 98.2], spo2: [99, 99, 99, 99, 99] },
+    sparklines: {
+      bp: [68, 69, 70, 70, 70],
+      hr: [64, 65, 65, 66, 65],
+      temp: [98.1, 98.1, 98.2, 98.2, 98.2],
+      spo2: [99, 99, 99, 99, 99],
+    },
   },
 ];
 
@@ -102,7 +127,7 @@ function Sparkline({ data, normal }: { data: number[]; normal: boolean }) {
             key={i}
             className={cn(
               "w-1.5 rounded-sm",
-              normal ? "bg-muted-foreground/40" : "bg-destructive/50"
+              normal ? "bg-muted-foreground/40" : "bg-destructive/50",
             )}
             style={{ height: `max(${height}, 15%)` }}
           />
@@ -126,9 +151,7 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
     <div
       className={cn(
         "flex flex-col gap-1.5 rounded-lg border p-2.5",
-        normal
-          ? "border-border bg-muted/40"
-          : "border-destructive/20 bg-destructive/10"
+        normal ? "border-border bg-muted/40" : "border-destructive/20 bg-destructive/10",
       )}
     >
       <div className="flex items-center justify-between">
@@ -136,7 +159,12 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
           <span className={cn("size-4", normal ? "text-muted-foreground" : "text-destructive")}>
             {icon}
           </span>
-          <span className={cn("text-xs font-medium", normal ? "text-muted-foreground" : "text-destructive")}>
+          <span
+            className={cn(
+              "text-xs font-medium",
+              normal ? "text-muted-foreground" : "text-destructive",
+            )}
+          >
             {label}
           </span>
         </div>
@@ -154,7 +182,8 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
   );
 }
 
-const cardClassName = "h-full gap-0 border border-border bg-secondary p-1.5 text-card-foreground shadow-none";
+const cardClassName =
+  "h-full gap-0 border border-border bg-secondary p-1.5 text-card-foreground shadow-none";
 
 export function PatientVitalsWidget() {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -191,7 +220,7 @@ export function PatientVitalsWidget() {
                     }}
                     className={cn(
                       "flex w-full items-center px-2.5 py-1.5 text-left text-xs hover:bg-accent",
-                      i === selectedIndex && "bg-accent font-medium"
+                      i === selectedIndex && "bg-accent font-medium",
                     )}
                   >
                     {p.name}

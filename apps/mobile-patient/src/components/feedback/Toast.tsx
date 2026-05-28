@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(-20);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hide = useCallback(() => {
     opacity.value = withTiming(0, { duration: 200 });

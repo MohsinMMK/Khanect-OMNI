@@ -40,10 +40,22 @@ interface Message {
 }
 
 const PROMPT_TEMPLATES = [
-  { label: "Bed occupancy", icon: CalendarCheck, prompt: "What is the current bed occupancy rate across all wards?" },
+  {
+    label: "Bed occupancy",
+    icon: CalendarCheck,
+    prompt: "What is the current bed occupancy rate across all wards?",
+  },
   { label: "Staff on duty", icon: Users, prompt: "How many staff members are currently on duty?" },
-  { label: "Revenue today", icon: TrendUp, prompt: "What is today's total revenue and payment collection status?" },
-  { label: "Compliance check", icon: Shield, prompt: "Are there any pending compliance or audit issues?" },
+  {
+    label: "Revenue today",
+    icon: TrendUp,
+    prompt: "What is today's total revenue and payment collection status?",
+  },
+  {
+    label: "Compliance check",
+    icon: Shield,
+    prompt: "Are there any pending compliance or audit issues?",
+  },
   { label: "General help", icon: Brain, prompt: "How can I optimize patient discharge workflows?" },
 ];
 
@@ -72,43 +84,43 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
     }
   }, [messages, isLoading, error]);
 
-  const handleSend = useCallback(async (messageToSend?: string) => {
-    const trimmed = (messageToSend ?? input).trim();
-    if (!trimmed || isLoading) return;
+  const handleSend = useCallback(
+    async (messageToSend?: string) => {
+      const trimmed = (messageToSend ?? input).trim();
+      if (!trimmed || isLoading) return;
 
-    const isRetry = !!messageToSend;
-    if (!isRetry) {
-      setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
-      setInput("");
-    }
+      const isRetry = !!messageToSend;
+      if (!isRetry) {
+        setMessages((prev) => [...prev, { role: "user", content: trimmed }]);
+        setInput("");
+      }
 
-    setError(null);
-    setFailedMessage(null);
-    setIsLoading(true);
+      setError(null);
+      setFailedMessage(null);
+      setIsLoading(true);
 
-    try {
-      const response = await queryAiServerFn({
-        data: {
-          query: trimmed,
-          context: { source: compact ? "sidebar_assistant" : "admin_ai_assistant" },
-          session_id: sessionId,
-        },
-      });
+      try {
+        const response = await queryAiServerFn({
+          data: {
+            query: trimmed,
+            context: { source: compact ? "sidebar_assistant" : "admin_ai_assistant" },
+            session_id: sessionId,
+          },
+        });
 
-      setSessionId(response.session_id);
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: response.content },
-      ]);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to get AI response";
-      setError(message);
-      setFailedMessage(trimmed);
-      toast.error(message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [input, isLoading, sessionId, compact]);
+        setSessionId(response.session_id);
+        setMessages((prev) => [...prev, { role: "assistant", content: response.content }]);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Failed to get AI response";
+        setError(message);
+        setFailedMessage(trimmed);
+        toast.error(message);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [input, isLoading, sessionId, compact],
+  );
 
   const handleRetry = useCallback(() => {
     if (failedMessage) {
@@ -161,7 +173,9 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
                   key={t.label}
                   variant="outline"
                   className="cursor-pointer gap-1.5 py-1.5 hover:bg-muted transition-colors"
-                  onClick={() => { setInput(t.prompt); }}
+                  onClick={() => {
+                    setInput(t.prompt);
+                  }}
                 >
                   <Icon className="size-3.5" />
                   {t.label}
@@ -172,10 +186,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
         </div>
       )}
 
-      <Card className={cn(
-        "flex flex-1 flex-col overflow-hidden",
-        !compact && "mx-6 mb-6"
-      )}>
+      <Card className={cn("flex flex-1 flex-col overflow-hidden", !compact && "mx-6 mb-6")}>
         <CardHeader className="pb-2 flex flex-row items-center justify-between border-b shrink-0">
           <div className="flex items-center gap-2">
             {compact && (
@@ -187,7 +198,9 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
               {compact ? (
                 <span className="font-semibold">AI Assistant</span>
               ) : (
-                <span className="text-xs text-muted-foreground">{messages.length - 1} messages</span>
+                <span className="text-xs text-muted-foreground">
+                  {messages.length - 1} messages
+                </span>
               )}
             </CardTitle>
           </div>
@@ -226,7 +239,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
               key={index}
               className={cn(
                 "flex gap-2",
-                message.role === "user" ? "justify-end" : "justify-start"
+                message.role === "user" ? "justify-end" : "justify-start",
               )}
             >
               {message.role === "assistant" && (
@@ -240,7 +253,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
                   "max-w-[80%] rounded-lg px-4 py-2 text-sm whitespace-pre-wrap",
                   message.role === "user"
                     ? "bg-primary/10 text-foreground"
-                    : "bg-muted text-foreground"
+                    : "bg-muted text-foreground",
                 )}
               >
                 {message.content}
@@ -253,7 +266,11 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
                     className="mt-1 h-auto px-0 py-0 text-xs text-muted-foreground hover:text-foreground gap-1"
                     aria-label="Copy response"
                   >
-                    {copiedId === index ? <Check className="size-3" /> : <ClipboardText className="size-3" />}
+                    {copiedId === index ? (
+                      <Check className="size-3" />
+                    ) : (
+                      <ClipboardText className="size-3" />
+                    )}
                     {copiedId === index ? "Copied" : "Copy"}
                   </Button>
                 )}
@@ -329,8 +346,12 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setClearDialogOpen(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleClear}>Clear conversation</Button>
+            <Button variant="outline" onClick={() => setClearDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleClear}>
+              Clear conversation
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

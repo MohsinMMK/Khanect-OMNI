@@ -8,7 +8,18 @@ import { Label } from "@khanect/ui";
 import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Gear, Bell, Shield, Palette, Check, X, Moon, Sun, ArrowLeft, Warning } from "@/components/icons/phosphor";
+import {
+  Gear,
+  Bell,
+  Shield,
+  Palette,
+  Check,
+  X,
+  Moon,
+  Sun,
+  ArrowLeft,
+  Warning,
+} from "@/components/icons/phosphor";
 import { useTheme, type AccentColor } from "@/lib/theme";
 import {
   Dialog,
@@ -325,10 +336,7 @@ function PlatformSettingsPage() {
                   aria-pressed={accent === opt.value}
                   data-testid={`accent-${opt.value}`}
                 >
-                  <span
-                    className={cn("size-6 rounded-full", opt.bgClass)}
-                    aria-hidden="true"
-                  />
+                  <span className={cn("size-6 rounded-full", opt.bgClass)} aria-hidden="true" />
                   <span className="text-xs font-medium">{opt.label}</span>
                 </button>
               ))}
@@ -339,7 +347,10 @@ function PlatformSettingsPage() {
 
       {/* Unsaved changes banner */}
       {hasChanges && (
-        <div className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm" data-testid="unsaved-changes-banner">
+        <div
+          className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm"
+          data-testid="unsaved-changes-banner"
+        >
           <Warning className="size-4 text-warning shrink-0" />
           <span className="flex-1">You have unsaved changes. Save or cancel before leaving.</span>
           <Button variant="outline" size="sm" onClick={handleCancel}>
@@ -357,7 +368,11 @@ function PlatformSettingsPage() {
       <div className="flex items-center justify-between">
         <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
           <DialogTrigger>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive"
+            >
               <ArrowLeft className="size-3.5" />
               Reset to defaults
             </Button>
@@ -366,12 +381,17 @@ function PlatformSettingsPage() {
             <DialogHeader>
               <DialogTitle>Reset to defaults?</DialogTitle>
               <DialogDescription>
-                This will reset all platform settings to their default values. This action cannot be undone.
+                This will reset all platform settings to their default values. This action cannot be
+                undone.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setResetDialogOpen(false)}>Cancel</Button>
-              <Button variant="destructive" onClick={handleResetToDefaults}>Reset</Button>
+              <Button variant="outline" onClick={() => setResetDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleResetToDefaults}>
+                Reset
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

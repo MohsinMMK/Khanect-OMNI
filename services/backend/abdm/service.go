@@ -63,7 +63,7 @@ func initService() (*Service, error) {
 	}
 
 	security := NewSecurityManager(secrets.ABDMClientSecret, config.EnableCallbackVerify)
-	if secrets.ABDMCallbackKey != "" {
+	if config.EnableCallbackVerify && secrets.ABDMCallbackKey != "" {
 		if err := security.SetCallbackPublicKey(secrets.ABDMCallbackKey); err != nil {
 			safeWarn("failed to set callback public key", "error", err)
 		}

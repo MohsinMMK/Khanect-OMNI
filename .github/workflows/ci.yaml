@@ -190,8 +190,8 @@ jobs:
             echo "::notice::Skipping Encore auth because ENCORE_AUTH_KEY is not configured."
           fi
 
-      - name: Run Encore schema and test compile checks
-        run: encore check --tests
+      - name: Run Encore schema checks
+        run: encore check
 
       - name: Verify Docker (required for Encore tests)
         run: |
@@ -208,9 +208,4 @@ jobs:
           echo "Docker available: $(docker --version)"
 
       - name: Run Encore tests
-        run: |
-          if [ -n "$ENCORE_AUTH_KEY" ]; then
-            encore test ./...
-          else
-            echo "::notice::Skipping encore test because ENCORE_AUTH_KEY is not configured."
-          fi
+        run: encore test ./...

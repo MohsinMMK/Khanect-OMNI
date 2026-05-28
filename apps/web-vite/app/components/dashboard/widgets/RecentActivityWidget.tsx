@@ -13,33 +13,34 @@ interface ActivityItem {
   timestamp: string;
 }
 
-const typeConfig: Record<ActivityType, { icon: typeof Users; badgeClass: string; label: string }> = {
-  patient: {
-    icon: Users,
-    badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-    label: "Patient",
-  },
-  staff: {
-    icon: UsersThree,
-    badgeClass: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
-    label: "Staff",
-  },
-  appointment: {
-    icon: CalendarCheck,
-    badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
-    label: "Appointment",
-  },
-  billing: {
-    icon: Coins,
-    badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-    label: "Billing",
-  },
-  alert: {
-    icon: Bell,
-    badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
-    label: "Alert",
-  },
-};
+const typeConfig: Record<ActivityType, { icon: typeof Users; badgeClass: string; label: string }> =
+  {
+    patient: {
+      icon: Users,
+      badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
+      label: "Patient",
+    },
+    staff: {
+      icon: UsersThree,
+      badgeClass: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
+      label: "Staff",
+    },
+    appointment: {
+      icon: CalendarCheck,
+      badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
+      label: "Appointment",
+    },
+    billing: {
+      icon: Coins,
+      badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+      label: "Billing",
+    },
+    alert: {
+      icon: Bell,
+      badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
+      label: "Alert",
+    },
+  };
 
 const mockActivities: ActivityItem[] = [
   {
@@ -146,11 +147,8 @@ export function RecentActivityWidget() {
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium truncate">
-                      <span className="font-semibold">{activity.actor}</span>{" "}
-                      {activity.action}
-                      {activity.target && (
-                        <span className="font-semibold"> {activity.target}</span>
-                      )}
+                      <span className="font-semibold">{activity.actor}</span> {activity.action}
+                      {activity.target && <span className="font-semibold"> {activity.target}</span>}
                     </p>
                     <span className="text-[11px] text-muted-foreground shrink-0">
                       {timeAgo(activity.timestamp)}

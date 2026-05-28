@@ -11,6 +11,16 @@ import * as SecureStore from 'expo-secure-store';
 // Atomic storage key
 const SESSION_BUNDLE_KEY = 'auth.session_bundle';
 
+const whenUnlockedThisDeviceOnly = 'WHEN_UNLOCKED_THIS_DEVICE_ONLY' in SecureStore
+  ? SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+  : undefined;
+
+const secureStoreOptions: SecureStore.SecureStoreOptions = {
+  // Keep false so token refresh can run without biometric prompts.
+  requireAuthentication: false,
+  ...(whenUnlockedThisDeviceOnly ? { keychainAccessible: whenUnlockedThisDeviceOnly } : {}),
+};
+
 // Legacy keys (for migration)
 const LEGACY_KEYS = {
   ACCESS_TOKEN: 'auth.access_token',
@@ -20,7 +30,57 @@ const LEGACY_KEYS = {
   SESSION_DATA: 'auth.session_data',
 } as const;
 
+const KHANECT_LEGACY_KEYS = {
+  ACCESS_TOKEN: 'khanect.access_token',
+  REFRESH_TOKEN: 'khanect.refresh_token',
+  SESSION_DATA: 'khanect.session_data',
+} as const;
+
+const LEGACY_KEY_SETS = [LEGACY_KEYS, KHANECT_LEGACY_KEYS] as const;
+
+function getAllLegacyKeys(): string[] {
+  return LEGACY_KEY_SETS.flatMap((keys) => Object.values(keys));
+}
+
 const MAX_BUNDLE_SIZE = 1536; // 1.5KB
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim().length > 0 ? value : undefined;
+}
+
+function asUnixSeconds(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim().length > 0) {
+    const parsed = parseInt(value, 10);
+    return Number.isNaN(parsed) ? undefined : parsed;
+  }
+  return undefined;
+}
+
+function extractSessionMetadata(sessionDataStr: string | null): Pick<StoredTokens, 'expiresAt' | 'tenantId' | 'patientId'> {
+  if (!sessionDataStr) return { expiresAt: 0, tenantId: '', patientId: '' };
+
+  try {
+    const parsed = JSON.parse(sessionDataStr) as unknown;
+    if (!isRecord(parsed)) return { expiresAt: 0, tenantId: '', patientId: '' };
+
+    const user = isRecord(parsed.user) ? parsed.user : undefined;
+    const appMetadata = isRecord(user?.app_metadata) ? user.app_metadata : undefined;
+    const userMetadata = isRecord(user?.user_metadata) ? user.user_metadata : undefined;
+
+    return {
+      expiresAt: asUnixSeconds(parsed.expires_at) ?? 0,
+      tenantId: asString(parsed.tenantId) ?? asString(appMetadata?.tenant_id) ?? asString(userMetadata?.tenant_id) ?? '',
+      patientId: asString(parsed.patientId) ?? asString(appMetadata?.patient_id) ?? asString(userMetadata?.patient_id) ?? asString(user?.id) ?? '',
+    };
+  } catch {
+    return { expiresAt: 0, tenantId: '', patientId: '' };
+  }
+}
 
 // Token data structure
 export interface StoredTokens {
@@ -46,42 +106,47 @@ export class TokenStorageError extends Error {
  */
 async function migrateLegacyTokens(): Promise<StoredTokens | null> {
   try {
-    const [accessToken, refreshToken, expiresAtStr, issuedAtStr] = await Promise.all([
-      SecureStore.getItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
-      SecureStore.getItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
-      SecureStore.getItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
-      SecureStore.getItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
-    ]);
+    let legacyKeySet: (typeof LEGACY_KEY_SETS)[number] | null = null;
+    let accessToken: string | null = null;
+    let refreshToken: string | null = null;
+    let expiresAtStr: string | null = null;
+    let issuedAtStr: string | null = null;
 
-    const hasAnyLegacy = accessToken || refreshToken || expiresAtStr || issuedAtStr;
-    if (!hasAnyLegacy) {
+    for (const candidate of LEGACY_KEY_SETS) {
+      const values = await Promise.all([
+        SecureStore.getItemAsync(candidate.ACCESS_TOKEN),
+        SecureStore.getItemAsync(candidate.REFRESH_TOKEN),
+        'TOKEN_EXPIRY' in candidate ? SecureStore.getItemAsync(candidate.TOKEN_EXPIRY) : Promise.resolve(null),
+        'TOKEN_ISSUED_AT' in candidate ? SecureStore.getItemAsync(candidate.TOKEN_ISSUED_AT) : Promise.resolve(null),
+      ]);
+
+      if (values.some(Boolean)) {
+        legacyKeySet = candidate;
+        [accessToken, refreshToken, expiresAtStr, issuedAtStr] = values;
+        break;
+      }
+    }
+
+    if (!legacyKeySet) {
       return null;
     }
 
-    const expiresAt = expiresAtStr ? parseInt(expiresAtStr, 10) : 0;
-    const issuedAt = issuedAtStr ? parseInt(issuedAtStr, 10) : 0;
-
-    // Attempt to extract tenantId from legacy session data if present
-    let tenantId = '';
-    try {
-      const sessionDataStr = await SecureStore.getItemAsync(LEGACY_KEYS.SESSION_DATA);
-      if (sessionDataStr) {
-        const parsed = JSON.parse(sessionDataStr) as Record<string, unknown>;
-        if (typeof parsed.tenantId === 'string') {
-          tenantId = parsed.tenantId;
-        }
-      }
-    } catch {
-      // ignore malformed session data
+    if (!accessToken || !refreshToken) {
+      await Promise.allSettled(getAllLegacyKeys().map((key) => SecureStore.deleteItemAsync(key)));
+      return null;
     }
 
+    const sessionData = extractSessionMetadata(await SecureStore.getItemAsync(legacyKeySet.SESSION_DATA));
+    const expiresAt = asUnixSeconds(expiresAtStr) ?? sessionData.expiresAt;
+    const issuedAt = asUnixSeconds(issuedAtStr) ?? 0;
+
     const bundle: StoredTokens = {
-      accessToken: accessToken || '',
-      refreshToken: refreshToken || '',
-      expiresAt: isNaN(expiresAt) ? 0 : expiresAt,
-      issuedAt: isNaN(issuedAt) ? 0 : issuedAt,
-      tenantId,
-      patientId: '',
+      accessToken,
+      refreshToken,
+      expiresAt,
+      issuedAt,
+      tenantId: sessionData.tenantId,
+      patientId: sessionData.patientId,
     };
 
     // Write atomic bundle
@@ -89,16 +154,10 @@ async function migrateLegacyTokens(): Promise<StoredTokens | null> {
     if (serialized.length > MAX_BUNDLE_SIZE) {
       throw new TokenStorageError('Legacy token bundle exceeds max size after migration');
     }
-    await SecureStore.setItemAsync(SESSION_BUNDLE_KEY, serialized);
+    await SecureStore.setItemAsync(SESSION_BUNDLE_KEY, serialized, secureStoreOptions);
 
     // Clear all legacy keys
-    await Promise.all([
-      SecureStore.deleteItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.SESSION_DATA),
-    ]);
+    await Promise.allSettled(getAllLegacyKeys().map((key) => SecureStore.deleteItemAsync(key)));
 
     return bundle;
   } catch (error) {
@@ -118,7 +177,7 @@ export async function storeTokens(tokens: StoredTokens): Promise<void> {
         `Token bundle size (${serialized.length} bytes) exceeds maximum (${MAX_BUNDLE_SIZE} bytes)`
       );
     }
-    await SecureStore.setItemAsync(SESSION_BUNDLE_KEY, serialized);
+    await SecureStore.setItemAsync(SESSION_BUNDLE_KEY, serialized, secureStoreOptions);
   } catch (error) {
     if (error instanceof TokenStorageError) throw error;
     throw new TokenStorageError('Failed to store tokens securely', error);
@@ -176,17 +235,11 @@ export async function getRefreshToken(): Promise<string | null> {
 export async function clearTokens(): Promise<void> {
   try {
     await SecureStore.deleteItemAsync(SESSION_BUNDLE_KEY);
-    // Also clear legacy keys in case migration never ran
-    await Promise.all([
-      SecureStore.deleteItemAsync(LEGACY_KEYS.ACCESS_TOKEN),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.REFRESH_TOKEN),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_EXPIRY),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.TOKEN_ISSUED_AT),
-      SecureStore.deleteItemAsync(LEGACY_KEYS.SESSION_DATA),
-    ]);
-  } catch (error) {
-    throw new TokenStorageError('Failed to clear tokens', error);
+  } catch {
+    // Best-effort: atomic key deletion failure should not block legacy cleanup.
   }
+  // Also clear legacy keys in case migration never ran (best-effort).
+  await Promise.allSettled(getAllLegacyKeys().map((key) => SecureStore.deleteItemAsync(key)));
 }
 
 /**

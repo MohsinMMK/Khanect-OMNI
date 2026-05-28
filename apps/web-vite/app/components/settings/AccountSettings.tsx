@@ -23,7 +23,11 @@ import { updateProfileServerFn, uploadAvatarServerFn } from "../../lib/server-fn
 import { toast } from "sonner";
 
 const AccountSettingsFormSchema = v.object({
-  fullName: v.pipe(v.string(), v.minLength(1, 'Name is required'), v.maxLength(200, 'Name too long')),
+  fullName: v.pipe(
+    v.string(),
+    v.minLength(1, "Name is required"),
+    v.maxLength(200, "Name too long"),
+  ),
   avatarUrl: v.pipe(v.string(), v.maxLength(2048)),
 });
 
@@ -52,8 +56,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const updateMutation = useMutation({
-    mutationFn: (data: { fullName: string; avatarUrl?: string }) =>
-      updateProfileServerFn({ data }),
+    mutationFn: (data: { fullName: string; avatarUrl?: string }) => updateProfileServerFn({ data }),
     onSuccess: () => {
       setSaved(true);
       toast.success("Profile saved successfully");
@@ -128,9 +131,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
     <div className="gap-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Account</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your account settings and profile
-        </p>
+        <p className="text-sm text-muted-foreground">Manage your account settings and profile</p>
       </div>
 
       <Card>
@@ -165,10 +166,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
               aria-label="Change avatar"
             >
               <Avatar className="size-24 ring-4 ring-background">
-                <AvatarImage
-                  src={avatarUrl || undefined}
-                  alt={profile.fullName || "User avatar"}
-                />
+                <AvatarImage src={avatarUrl || undefined} alt={profile.fullName || "User avatar"} />
                 <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
                   {getInitials(profile.fullName)}
                 </AvatarFallback>
@@ -187,12 +185,8 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             />
             <div className="flex flex-col gap-1 text-center sm:text-left">
               <p className="text-sm font-medium">Profile photo</p>
-              <p className="text-xs text-muted-foreground">
-                JPG, PNG, WebP or GIF. Max 2MB.
-              </p>
-              {isUploading && (
-                <p className="text-xs text-muted-foreground">Uploading...</p>
-              )}
+              <p className="text-xs text-muted-foreground">JPG, PNG, WebP or GIF. Max 2MB.</p>
+              {isUploading && <p className="text-xs text-muted-foreground">Uploading...</p>}
             </div>
           </div>
 
@@ -205,9 +199,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
           >
             <FieldGroup>
               <form.AppField name="fullName">
-                {(field) => (
-                  <field.TextField label="Name" placeholder="Enter your name" />
-                )}
+                {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
               </form.AppField>
             </FieldGroup>
 
@@ -229,10 +221,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             </div>
 
             <form.AppForm>
-              <form.SubmitButton
-                label="Save Changes"
-                loadingLabel="Saving..."
-              />
+              <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
             </form.AppForm>
           </form>
         </CardContent>

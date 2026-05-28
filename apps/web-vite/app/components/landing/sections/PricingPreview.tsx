@@ -58,15 +58,18 @@ const TIERS = [
 
 export function PricingPreview() {
   return (
-    <section id="pricing" className="py-24 px-[clamp(1rem,4vw,3rem)]" style={{ background: "var(--land-bg)" }}>
+    <section
+      id="pricing"
+      className="py-24 px-[clamp(1rem,4vw,3rem)]"
+      style={{ background: "var(--land-bg)" }}
+    >
       <div className="mx-auto max-w-6xl">
         <ScrollReveal className="text-center mb-16">
           <h2
             className="font-bold tracking-tight mb-4"
             style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "var(--land-text)" }}
           >
-            Simple, transparent{" "}
-            <span style={{ color: "var(--land-primary)" }}>pricing.</span>
+            Simple, transparent <span style={{ color: "var(--land-primary)" }}>pricing.</span>
           </h2>
           <p className="mx-auto max-w-xl text-base" style={{ color: "var(--land-text-faint)" }}>
             No hidden fees. No long-term contracts. Scale as you grow.
@@ -82,9 +85,7 @@ export function PricingPreview() {
                   background: tier.highlighted
                     ? "var(--land-surface-elevated)"
                     : "var(--land-surface)",
-                  borderColor: tier.highlighted
-                    ? "var(--land-border-glow)"
-                    : "var(--land-border)",
+                  borderColor: tier.highlighted ? "var(--land-border-glow)" : "var(--land-border)",
                 }}
               >
                 {tier.highlighted && (

@@ -126,7 +126,7 @@ function BedCard({ bed }: { bed: BedItem }) {
         "w-full aspect-square",
         config.bg,
         config.text,
-        "border-transparent"
+        "border-transparent",
       )}
     >
       <span className="text-[10px] font-medium opacity-70 uppercase tracking-wide">

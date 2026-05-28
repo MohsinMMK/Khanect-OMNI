@@ -22,7 +22,6 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
           to: "/requisitions",
           label: "Ward Requisitions",
           icon: ClipboardText,
-
         },
         { to: "/inventory", label: "Inventory", icon: FolderOpen },
 
@@ -32,7 +31,6 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
           to: "/fulfillment/schedule",
           label: "Schedule",
           icon: CalendarCheck,
-
         },
         { to: "/fulfillment/settings", label: "Settings", icon: Gear },
       ],

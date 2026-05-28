@@ -9,7 +9,8 @@ const COMPLIANCE_ITEMS = [
   {
     icon: ShieldCheck,
     title: "DPDP 2023 Compliant",
-    description: "Consent management, data minimization, and right to erasure built into every workflow.",
+    description:
+      "Consent management, data minimization, and right to erasure built into every workflow.",
     accent: "var(--land-primary)",
   },
   {
@@ -21,13 +22,15 @@ const COMPLIANCE_ITEMS = [
   {
     icon: HardDrives,
     title: "Data Residency",
-    description: "All patient data stays in India. Hosted on DigitalOcean's Bangalore region with encrypted storage.",
+    description:
+      "All patient data stays in India. Hosted on DigitalOcean's Bangalore region with encrypted storage.",
     accent: "var(--land-warm)",
   },
   {
     icon: LockKey,
     title: "Row-Level Security",
-    description: "Complete tenant isolation. No cross-hospital data leakage. Every query is scoped to your organization.",
+    description:
+      "Complete tenant isolation. No cross-hospital data leakage. Every query is scoped to your organization.",
     accent: "var(--land-accent-rose)",
   },
 ];
@@ -69,10 +72,16 @@ export function ComplianceSection() {
                     >
                       <Icon className="size-5" weight="bold" />
                     </div>
-                    <h3 className="font-semibold mb-2 text-lg" style={{ color: "var(--land-text)" }}>
+                    <h3
+                      className="font-semibold mb-2 text-lg"
+                      style={{ color: "var(--land-text)" }}
+                    >
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-relaxed" style={{ color: "var(--land-text-faint)" }}>
+                    <p
+                      className="text-sm leading-relaxed"
+                      style={{ color: "var(--land-text-faint)" }}
+                    >
                       {item.description}
                     </p>
                   </div>

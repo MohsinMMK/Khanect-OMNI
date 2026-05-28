@@ -318,10 +318,7 @@ export function PlatformUsersTable() {
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
             {filteredRows.length} visible
           </div>
-          <Button
-            type="button"
-            className="h-10"
-          >
+          <Button type="button" className="h-10">
             Add User
           </Button>
           <Button

@@ -6,14 +6,18 @@ import { AppShell } from "./AppShell";
 
 // Mock the router hooks/components that AppShell and TopNav depend on
 vi.mock("@tanstack/react-router", async () => {
-  const actual = await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
+  const actual =
+    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
   return {
     ...actual,
     useRouterState: () => ({
       location: { pathname: "/dashboard" },
       matches: [{ routeId: "/_authenticated/_admin/dashboard" }],
     }),
-    Link: ({ children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { children: React.ReactNode }) => (
+    Link: ({
+      children,
+      ...props
+    }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { children: React.ReactNode }) => (
       <a {...props}>{children}</a>
     ),
     Outlet: () => <div data-testid="outlet">Outlet Content</div>,
@@ -57,11 +61,7 @@ vi.mock("./PlatformSidebar", () => ({
 }));
 
 vi.mock("./RightSidebarDrawer", () => ({
-  RightSidebarDrawer: () => (
-    <aside data-testid="right-drawer">
-      Right Sidebar Drawer
-    </aside>
-  ),
+  RightSidebarDrawer: () => <aside data-testid="right-drawer">Right Sidebar Drawer</aside>,
   RightSidebarDrawerProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="drawer-provider">{children}</div>
   ),

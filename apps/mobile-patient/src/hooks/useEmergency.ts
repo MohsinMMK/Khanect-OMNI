@@ -36,8 +36,8 @@ export function useEmergency(): UseEmergencyReturn {
   const [progress, setProgress] = useState(0);
   
   const pressStartTime = useRef<number>(0);
-  const progressInterval = useRef<NodeJS.Timeout | null>(null);
-  const hapticTimeouts = useRef<NodeJS.Timeout[]>([]);
+  const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const hapticTimeouts = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const clearTimers = useCallback(() => {
     if (progressInterval.current) {

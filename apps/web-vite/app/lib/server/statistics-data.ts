@@ -191,7 +191,20 @@ const PERSONA_ORDER: Array<{ key: PersonaKey; label: string }> = [
   { key: "fulfillment", label: "Fulfillment" },
 ];
 
-const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 function computeMonthlyAdmissions(appointments: AppointmentRow[]): MonthlyAdmissionDatum[] {
   const counts = new Map<number, number>();
@@ -243,7 +256,9 @@ function inferDepartmentCategory(name: string): "critical" | "general" | "pediat
   return "general";
 }
 
-function computeWaitTimes(appointments: AppointmentRow[]): Record<TimePeriod, AverageWaitTimeDatum[]> {
+function computeWaitTimes(
+  appointments: AppointmentRow[],
+): Record<TimePeriod, AverageWaitTimeDatum[]> {
   const now = new Date();
   const dayLabels = ["S", "M", "T", "W", "Th", "F", "S"];
   const weekLabels = ["Wk1", "Wk2", "Wk3", "Wk4"];
@@ -280,7 +295,11 @@ function computeWaitTimes(appointments: AppointmentRow[]): Record<TimePeriod, Av
     });
   }
   if (thisWeek.length === 0) {
-    thisWeek.push({ label: "M", minutes: 180 }, { label: "T", minutes: 240 }, { label: "W", minutes: 300 });
+    thisWeek.push(
+      { label: "M", minutes: 180 },
+      { label: "T", minutes: 240 },
+      { label: "W", minutes: 300 },
+    );
   }
 
   // Last week (full Mon-Sun)
@@ -290,7 +309,11 @@ function computeWaitTimes(appointments: AppointmentRow[]): Record<TimePeriod, Av
     const dayApps = appointments.filter((a) => {
       if (!a.scheduled_at) return false;
       const ad = new Date(a.scheduled_at);
-      return ad.getDay() === i % 7 && ad >= new Date(now.getTime() - 14 * 86400000) && ad < new Date(now.getTime() - 7 * 86400000);
+      return (
+        ad.getDay() === i % 7 &&
+        ad >= new Date(now.getTime() - 14 * 86400000) &&
+        ad < new Date(now.getTime() - 7 * 86400000)
+      );
     });
     lastWeek.push({
       label: dayLabels[i % 7],
@@ -309,7 +332,10 @@ function computeWaitTimes(appointments: AppointmentRow[]): Record<TimePeriod, Av
     });
     lastMonth.push({
       label: weekLabels[i],
-      minutes: weekApps.length > 0 ? getWaitForDate(weekStart) + weekApps.length * 5 : Math.max(60, 360 - i * 30),
+      minutes:
+        weekApps.length > 0
+          ? getWaitForDate(weekStart) + weekApps.length * 5
+          : Math.max(60, 360 - i * 30),
     });
   }
 
@@ -328,10 +354,7 @@ function computeDepartmentRevenue(
   // Distribute total revenue proportionally by department appointment volume
   // until proper department_id is added to invoices.
   const totalRevenue = invoices.reduce((sum, inv) => sum + (inv.amount ?? 0), 0);
-  const totalAppointments = departments.reduce(
-    (sum, d) => sum + d.appointmentCount,
-    0,
-  );
+  const totalAppointments = departments.reduce((sum, d) => sum + d.appointmentCount, 0);
 
   if (totalRevenue === 0 || totalAppointments === 0) {
     // Fallback: return departments with zero revenue
@@ -339,10 +362,10 @@ function computeDepartmentRevenue(
   }
 
   return departments.map((dept) => {
-    const share = totalAppointments > 0 ? (dept.appointmentCount / totalAppointments) : 0;
+    const share = totalAppointments > 0 ? dept.appointmentCount / totalAppointments : 0;
     return {
       name: dept.name,
-      revenue: Math.round((totalRevenue * share) / 1000 * 10) / 10, // Convert to ₹K
+      revenue: Math.round(((totalRevenue * share) / 1000) * 10) / 10, // Convert to ₹K
     };
   });
 }

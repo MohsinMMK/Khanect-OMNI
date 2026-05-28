@@ -86,12 +86,7 @@ function PatientDetailPage() {
           <ArrowLeft className="size-4" />
           Back to patients
         </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
-          onClick={() => window.print()}
-        >
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.print()}>
           <Printer className="size-4" />
           Print
         </Button>

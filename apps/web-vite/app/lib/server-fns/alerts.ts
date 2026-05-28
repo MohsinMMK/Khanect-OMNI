@@ -13,11 +13,13 @@ import {
 } from "./middleware";
 import { fetchTenantAlerts, type AlertItem } from "../server/alerts-data";
 
-const AlertsListInputSchema = v.optional(v.object({
-  severity: v.optional(v.string()),
-  limit: v.optional(v.number()),
-  offset: v.optional(v.number()),
-}));
+const AlertsListInputSchema = v.optional(
+  v.object({
+    severity: v.optional(v.string()),
+    limit: v.optional(v.number()),
+    offset: v.optional(v.number()),
+  }),
+);
 
 export const alertsKeys = {
   all: ["alerts"] as const,

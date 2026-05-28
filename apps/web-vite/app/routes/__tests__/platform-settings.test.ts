@@ -51,7 +51,7 @@ describe("platform settings source contract", () => {
   });
 
   it("persists non-theme settings to localStorage", () => {
-    expect(source).toContain('localStorage.setItem(STORAGE_KEY');
+    expect(source).toContain("localStorage.setItem(STORAGE_KEY");
     expect(source).toContain("PersistedPlatformSettings");
   });
 

@@ -189,11 +189,7 @@ function ProviderDashboardPage() {
               <CardTitle>Clinical worklist</CardTitle>
               <CardDescription>Appointments and patient-facing work for today.</CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              render={<Link to="/provider/schedule" />}
-            >
+            <Button variant="outline" size="sm" render={<Link to="/provider/schedule" />}>
               View schedule
               <ArrowRight data-icon="inline-end" />
             </Button>

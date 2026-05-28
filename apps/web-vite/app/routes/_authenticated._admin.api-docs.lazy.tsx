@@ -162,7 +162,13 @@ function Endpoint({
       <Badge variant={methodVariants[method] ?? "outline"}>{method}</Badge>
       <code className="text-sm font-mono">{path}</code>
       <span className="ml-auto text-sm text-muted-foreground">{description}</span>
-      <Button variant="ghost" size="icon-xs" className="size-7" onClick={onCopy} aria-label="Copy path">
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        className="size-7"
+        onClick={onCopy}
+        aria-label="Copy path"
+      >
         {copied ? <Check className="size-3 text-success" /> : <ClipboardText className="size-3" />}
       </Button>
     </div>

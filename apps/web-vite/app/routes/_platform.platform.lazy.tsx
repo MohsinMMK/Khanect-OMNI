@@ -38,7 +38,11 @@ export const Route = createLazyFileRoute("/_platform/platform")({
 
 type OutcomeFilter = "all" | "success" | "denied" | "failure";
 
-function PlatformHealthBadge({ stats }: { stats: { inactiveHospitals: number; recentAuditFailures: number; recentAuditDenials: number } }) {
+function PlatformHealthBadge({
+  stats,
+}: {
+  stats: { inactiveHospitals: number; recentAuditFailures: number; recentAuditDenials: number };
+}) {
   if (stats.recentAuditFailures > 0) {
     return <Badge variant="destructive">Critical</Badge>;
   }
@@ -218,8 +222,12 @@ function PlatformOverviewPage() {
           {filteredActivity.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <Funnel className="size-5 text-muted-foreground mb-2" />
-              <p className="text-sm text-muted-foreground">No activity matches the selected filter.</p>
-              <Button variant="link" size="sm" onClick={() => setOutcomeFilter("all")}>Clear filter</Button>
+              <p className="text-sm text-muted-foreground">
+                No activity matches the selected filter.
+              </p>
+              <Button variant="link" size="sm" onClick={() => setOutcomeFilter("all")}>
+                Clear filter
+              </Button>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -238,15 +246,9 @@ function PlatformOverviewPage() {
                       <ActivityOutcomeDot outcome={item.outcome} />
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {item.hospitalName && (
-                        <span className="truncate">{item.hospitalName}</span>
-                      )}
-                      {item.actorName && (
-                        <span className="truncate">by {item.actorName}</span>
-                      )}
-                      {item.actorRole && (
-                        <span className="truncate">({item.actorRole})</span>
-                      )}
+                      {item.hospitalName && <span className="truncate">{item.hospitalName}</span>}
+                      {item.actorName && <span className="truncate">by {item.actorName}</span>}
+                      {item.actorRole && <span className="truncate">({item.actorRole})</span>}
                     </div>
                   </div>
                   <span className="shrink-0 text-xs text-muted-foreground">

@@ -11,14 +11,15 @@ function escapeCsvCell(value: unknown): string {
   return str;
 }
 
-export function buildCsv(rows: Record<string, unknown>[], columns: { key: string; label: string }[]): string {
+export function buildCsv(
+  rows: Record<string, unknown>[],
+  columns: { key: string; label: string }[],
+): string {
   if (rows.length === 0) {
     return columns.map((c) => escapeCsvCell(c.label)).join(",");
   }
   const header = columns.map((c) => escapeCsvCell(c.label)).join(",");
-  const lines = rows.map((row) =>
-    columns.map((c) => escapeCsvCell(row[c.key])).join(","),
-  );
+  const lines = rows.map((row) => columns.map((c) => escapeCsvCell(row[c.key])).join(","));
   return [header, ...lines].join("\n");
 }
 
@@ -34,7 +35,11 @@ export function downloadCsv(filename: string, csvContent: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function exportToCsv(filename: string, rows: Record<string, unknown>[], columns: { key: string; label: string }[]): void {
+export function exportToCsv(
+  filename: string,
+  rows: Record<string, unknown>[],
+  columns: { key: string; label: string }[],
+): void {
   const csv = buildCsv(rows, columns);
   downloadCsv(filename, csv);
 }

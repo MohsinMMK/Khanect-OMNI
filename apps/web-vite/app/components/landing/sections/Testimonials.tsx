@@ -6,25 +6,29 @@ import { ScrollReveal } from "../effects/ScrollReveal";
 
 const TESTIMONIALS = [
   {
-    quote: "Khanect OMNI transformed how we manage our hospital operations. The unified platform eliminated data silos we didn't even know existed.",
+    quote:
+      "Khanect OMNI transformed how we manage our hospital operations. The unified platform eliminated data silos we didn't even know existed.",
     name: "Dr. Priya Sharma",
     role: "Medical Director",
     hospital: "Apollo Hyderabad",
   },
   {
-    quote: "The ABDM integration saved us months of development time. Patient records flow seamlessly across departments now.",
+    quote:
+      "The ABDM integration saved us months of development time. Patient records flow seamlessly across departments now.",
     name: "Rajesh Kumar",
     role: "Head of IT",
     hospital: "Fortis Healthcare",
   },
   {
-    quote: "Our facility management team finally has real-time visibility into asset status. Maintenance delays dropped by 60%.",
+    quote:
+      "Our facility management team finally has real-time visibility into asset status. Maintenance delays dropped by 60%.",
     name: "Anita Reddy",
     role: "Facilities Manager",
     hospital: "Max Healthcare",
   },
   {
-    quote: "The AI insights panel caught a pattern in patient readmissions that our manual reviews had missed for years.",
+    quote:
+      "The AI insights panel caught a pattern in patient readmissions that our manual reviews had missed for years.",
     name: "Dr. Vikram Mehta",
     role: "Chief of Medicine",
     hospital: "Narayana Health",
@@ -39,15 +43,17 @@ export function Testimonials() {
   const prev = () => setActive((a) => (a - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
 
   return (
-    <section className="py-24 px-[clamp(1rem,4vw,3rem)] overflow-hidden" style={{ background: "var(--land-bg)" }}>
+    <section
+      className="py-24 px-[clamp(1rem,4vw,3rem)] overflow-hidden"
+      style={{ background: "var(--land-bg)" }}
+    >
       <div className="mx-auto max-w-6xl">
         <ScrollReveal className="text-center mb-16">
           <h2
             className="font-bold tracking-tight mb-4"
             style={{ fontSize: "clamp(1.75rem, 4vw, 3rem)", color: "var(--land-text)" }}
           >
-            Trusted by healthcare{" "}
-            <span style={{ color: "var(--land-primary)" }}>leaders.</span>
+            Trusted by healthcare <span style={{ color: "var(--land-primary)" }}>leaders.</span>
           </h2>
         </ScrollReveal>
 
@@ -79,27 +85,31 @@ export function Testimonials() {
                     <div
                       className="rounded-2xl border p-8"
                       style={{
-                        background: isActive ? "var(--land-surface-elevated)" : "var(--land-surface)",
+                        background: isActive
+                          ? "var(--land-surface-elevated)"
+                          : "var(--land-surface)",
                         borderColor: isActive ? "var(--land-border-glow)" : "var(--land-border)",
                         borderLeftWidth: "3px",
                         borderLeftColor: "var(--land-primary)",
                       }}
                     >
                       <Quotes className="size-8 mb-4 land-primary-40" weight="fill" />
-                      <p
-                        className="text-base leading-relaxed mb-6 land-text-soft"
-                      >
-                        {t.quote}
-                      </p>
+                      <p className="text-base leading-relaxed mb-6 land-text-soft">{t.quote}</p>
                       <div className="flex items-center gap-3">
                         <div
                           className="size-10 rounded-full flex items-center justify-center text-sm font-bold land-primary-15"
                           style={{ color: "var(--land-primary)" }}
                         >
-                          {t.name.split(" ").map((n) => n[0]).join("")}
+                          {t.name
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
                         </div>
                         <div>
-                          <div className="text-sm font-semibold" style={{ color: "var(--land-text)" }}>
+                          <div
+                            className="text-sm font-semibold"
+                            style={{ color: "var(--land-text)" }}
+                          >
                             {t.name}
                           </div>
                           <div className="text-xs" style={{ color: "var(--land-text-faint)" }}>

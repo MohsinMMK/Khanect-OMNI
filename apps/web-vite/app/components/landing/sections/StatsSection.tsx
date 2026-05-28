@@ -40,9 +40,7 @@ function AnimatedCounter({ target, suffix }: { target: number; suffix: string })
         },
         onUpdate: () => {
           el.textContent =
-            (target % 1 === 0
-              ? Math.round(obj.val).toLocaleString()
-              : obj.val.toFixed(1)) + suffix;
+            (target % 1 === 0 ? Math.round(obj.val).toLocaleString() : obj.val.toFixed(1)) + suffix;
         },
       });
     }, el);
@@ -74,10 +72,7 @@ export function StatsSection() {
         <ScrollReveal>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
             {STATS.map((stat) => (
-              <div
-                key={stat.label}
-                className="relative text-center group"
-              >
+              <div key={stat.label} className="relative text-center group">
                 {/* Watermark number */}
                 <div
                   className="absolute inset-0 flex items-center justify-center text-6xl md:text-7xl font-bold pointer-events-none select-none transition-opacity duration-300 group-hover:opacity-[0.06]"
@@ -108,10 +103,7 @@ export function StatsSection() {
                 </div>
 
                 {/* Label */}
-                <div
-                  className="text-sm font-medium"
-                  style={{ color: "var(--land-text-faint)" }}
-                >
+                <div className="text-sm font-medium" style={{ color: "var(--land-text-faint)" }}>
                   {stat.label}
                 </div>
               </div>

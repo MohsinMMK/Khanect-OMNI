@@ -35,10 +35,7 @@ import {
   Warning,
 } from "@/components/icons/phosphor";
 import { cn } from "@khanect/ui";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@khanect/ui";
+import { ToggleGroup, ToggleGroupItem } from "@khanect/ui";
 import type { PatientFilters } from "../../lib/patients/patient-filters";
 export type { PatientFilters } from "../../lib/patients/patient-filters";
 
@@ -141,7 +138,9 @@ export function PatientFilterSheet({
   onFiltersChange,
 }: PatientFilterSheetProps) {
   const [local, setLocal] = useState<PatientFilters>(() => ({ ...filters }));
-  const [savedPresets, setSavedPresets] = useState<{ label: string; filters: PatientFilters }[]>(() => loadSavedPresets());
+  const [savedPresets, setSavedPresets] = useState<{ label: string; filters: PatientFilters }[]>(
+    () => loadSavedPresets(),
+  );
   const [presetName, setPresetName] = useState("");
 
   const update = useCallback(<K extends keyof PatientFilters>(key: K, value: PatientFilters[K]) => {
@@ -198,7 +197,9 @@ export function PatientFilterSheet({
         <div className="flex-1 overflow-y-auto flex flex-col gap-6 py-2">
           {/* Presets */}
           <div className="flex flex-col gap-2">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Quick filters</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+              Quick filters
+            </Label>
             <div className="flex flex-wrap gap-2">
               {BUILT_IN_PRESETS.map((preset) => (
                 <Badge
@@ -218,7 +219,9 @@ export function PatientFilterSheet({
           {/* Saved presets */}
           {savedPresets.length > 0 && (
             <div className="flex flex-col gap-2">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Saved presets</Label>
+              <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+                Saved presets
+              </Label>
               <div className="flex flex-wrap gap-2">
                 {savedPresets.map((preset, idx) => (
                   <Badge
@@ -230,7 +233,10 @@ export function PatientFilterSheet({
                     {preset.label}
                     <span
                       className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4"
-                      onClick={(e) => { e.stopPropagation(); handleDeletePreset(idx); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeletePreset(idx);
+                      }}
                       role="button"
                       aria-label={`Delete preset ${preset.label}`}
                     >
@@ -244,7 +250,9 @@ export function PatientFilterSheet({
 
           {/* Save preset input */}
           <div className="flex flex-col gap-2">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Save current as preset</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+              Save current as preset
+            </Label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -253,7 +261,13 @@ export function PatientFilterSheet({
                 placeholder="Preset name..."
                 className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
               />
-              <Button type="button" size="sm" variant="outline" onClick={handleSavePreset} disabled={!presetName.trim()}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleSavePreset}
+                disabled={!presetName.trim()}
+              >
                 <FloppyDisk className="size-4" />
                 Save
               </Button>
@@ -287,7 +301,9 @@ export function PatientFilterSheet({
             <div className="flex gap-2">
               <Button
                 type="button"
-                variant={local.sortDirection === "asc" || !local.sortDirection ? "secondary" : "outline"}
+                variant={
+                  local.sortDirection === "asc" || !local.sortDirection ? "secondary" : "outline"
+                }
                 size="sm"
                 className="flex-1"
                 onClick={() => update("sortDirection", "asc")}
@@ -316,7 +332,12 @@ export function PatientFilterSheet({
             <Select
               value={local.gender ?? "any"}
               onValueChange={(value) =>
-                update("gender", value === "any" || value == null ? undefined : (value as PatientFilters["gender"]))
+                update(
+                  "gender",
+                  value === "any" || value == null
+                    ? undefined
+                    : (value as PatientFilters["gender"]),
+                )
               }
             >
               <SelectTrigger id="filter-gender">
@@ -399,9 +420,7 @@ export function PatientFilterSheet({
               id="filter-department"
               multiple
               value={local.department ?? []}
-              onValueChange={(value) =>
-                update("department", value.length > 0 ? value : undefined)
-              }
+              onValueChange={(value) => update("department", value.length > 0 ? value : undefined)}
               variant="outline"
               size="sm"
               spacing={1}
@@ -424,7 +443,12 @@ export function PatientFilterSheet({
             <Select
               value={local.status ?? "any"}
               onValueChange={(value) =>
-                update("status", value === "any" || value == null ? undefined : (value as PatientFilters["status"]))
+                update(
+                  "status",
+                  value === "any" || value == null
+                    ? undefined
+                    : (value as PatientFilters["status"]),
+                )
               }
             >
               <SelectTrigger id="filter-status">
@@ -449,7 +473,12 @@ export function PatientFilterSheet({
             <Select
               value={local.priority ?? "any"}
               onValueChange={(value) =>
-                update("priority", value === "any" || value == null ? undefined : (value as PatientFilters["priority"]))
+                update(
+                  "priority",
+                  value === "any" || value == null
+                    ? undefined
+                    : (value as PatientFilters["priority"]),
+                )
               }
             >
               <SelectTrigger id="filter-priority">
@@ -475,49 +504,55 @@ export function PatientFilterSheet({
             </Label>
             <div className="flex items-center gap-3">
               <Popover>
-                <PopoverTrigger render={
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "flex-1 justify-start text-left font-normal h-10",
-                      !local.createdAfter && "text-muted-foreground"
-                    )}
-                    data-testid="created-after-trigger"
-                  >
-                    <CalendarIcon className="size-4 mr-2" />
-                    {local.createdAfter ? formatDisplayDate(parseDate(local.createdAfter)) : "Start date"}
-                  </Button>
-                } />
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "flex-1 justify-start text-left font-normal h-10",
+                        !local.createdAfter && "text-muted-foreground",
+                      )}
+                      data-testid="created-after-trigger"
+                    >
+                      <CalendarIcon className="size-4 mr-2" />
+                      {local.createdAfter
+                        ? formatDisplayDate(parseDate(local.createdAfter))
+                        : "Start date"}
+                    </Button>
+                  }
+                />
                 <PopoverContent className="w-auto p-0">
                   <Calendar
                     mode="single"
                     selected={parseDate(local.createdAfter)}
                     onSelect={(date) => update("createdAfter", formatDateISO(date))}
-                    initialFocus
                   />
                 </PopoverContent>
               </Popover>
               <span className="text-muted-foreground">–</span>
               <Popover>
-                <PopoverTrigger render={
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "flex-1 justify-start text-left font-normal h-10",
-                      !local.createdBefore && "text-muted-foreground"
-                    )}
-                    data-testid="created-before-trigger"
-                  >
-                    <CalendarIcon className="size-4 mr-2" />
-                    {local.createdBefore ? formatDisplayDate(parseDate(local.createdBefore)) : "End date"}
-                  </Button>
-                } />
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "flex-1 justify-start text-left font-normal h-10",
+                        !local.createdBefore && "text-muted-foreground",
+                      )}
+                      data-testid="created-before-trigger"
+                    >
+                      <CalendarIcon className="size-4 mr-2" />
+                      {local.createdBefore
+                        ? formatDisplayDate(parseDate(local.createdBefore))
+                        : "End date"}
+                    </Button>
+                  }
+                />
                 <PopoverContent className="w-auto p-0">
                   <Calendar
                     mode="single"
                     selected={parseDate(local.createdBefore)}
                     onSelect={(date) => update("createdBefore", formatDateISO(date))}
-                    initialFocus
                   />
                 </PopoverContent>
               </Popover>
@@ -628,7 +663,12 @@ export function PatientFilterSheet({
 
         {/* Footer */}
         <div className="flex-shrink-0 pt-4 border-t flex gap-3">
-          <Button variant="outline" className="flex-1" onClick={handleReset} data-testid="filter-reset">
+          <Button
+            variant="outline"
+            className="flex-1"
+            onClick={handleReset}
+            data-testid="filter-reset"
+          >
             <X />
             Reset
           </Button>

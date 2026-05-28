@@ -9,11 +9,7 @@ import {
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-layer";
-import {
-  Stethoscope,
-  CheckCircle,
-  Users,
-} from "@/components/icons/phosphor";
+import { Stethoscope, CheckCircle, Users } from "@/components/icons/phosphor";
 import { Badge, CalendarDayButton, cn, Skeleton } from "@khanect/ui";
 import { Calendar } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
@@ -108,9 +104,7 @@ export function RightSidebarDrawer() {
   return (
     <>
       {/* Layout gap for the open drawer panel — mirrors left sidebar gap+fixed pattern */}
-      {state.isOpen && (
-        <div className="w-[480px] mr-2 shrink-0" aria-hidden="true" />
-      )}
+      {state.isOpen && <div className="w-[480px] mr-2 shrink-0" aria-hidden="true" />}
 
       {/* Drawer panel — slides in from right, starts below the top nav (h-14) */}
       <div
@@ -125,9 +119,7 @@ export function RightSidebarDrawer() {
       >
         <div className="h-full w-full p-0">
           {state.panel === "calendar" && <CalendarPanel />}
-          {state.panel === "assistant" && (
-            <AIChatPanel compact onClose={closeDrawer} />
-          )}
+          {state.panel === "assistant" && <AIChatPanel compact onClose={closeDrawer} />}
         </div>
       </div>
     </>
@@ -468,5 +460,3 @@ function DailyTimeline({
     </ScrollArea>
   );
 }
-
-

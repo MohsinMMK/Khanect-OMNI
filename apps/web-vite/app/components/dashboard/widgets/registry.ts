@@ -1,5 +1,20 @@
 import type { ComponentType } from "react";
-import { ChartBar, Clock, Coins, Buildings, Users, UsersThree, CalendarCheck, Bed, Bell, Heartbeat, Pill, Flask, Package, BookOpen } from "@/components/icons/phosphor";
+import {
+  ChartBar,
+  Clock,
+  Coins,
+  Buildings,
+  Users,
+  UsersThree,
+  CalendarCheck,
+  Bed,
+  Bell,
+  Heartbeat,
+  Pill,
+  Flask,
+  Package,
+  BookOpen,
+} from "@/components/icons/phosphor";
 import type { Icon } from "@/components/icons/phosphor";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";

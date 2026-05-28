@@ -73,10 +73,12 @@ export function BedBoardPage() {
 
   const filteredWards = useMemo(() => {
     if (statusFilter === "all") return data.data;
-    return data.data.map((ward) => ({
-      ...ward,
-      beds: ward.beds.filter((b) => b.status === statusFilter),
-    })).filter((w) => w.beds.length > 0);
+    return data.data
+      .map((ward) => ({
+        ...ward,
+        beds: ward.beds.filter((b) => b.status === statusFilter),
+      }))
+      .filter((w) => w.beds.length > 0);
   }, [data.data, statusFilter]);
 
   return (
@@ -151,7 +153,9 @@ export function BedBoardPage() {
           <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-muted-foreground">
             <Funnel className="size-5 mb-2" />
             <p>No beds match the selected filter.</p>
-            <Button variant="link" size="sm" onClick={() => setStatusFilter("all")}>Show all beds</Button>
+            <Button variant="link" size="sm" onClick={() => setStatusFilter("all")}>
+              Show all beds
+            </Button>
           </div>
         )}
       </div>

@@ -93,7 +93,12 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
           <CardTitle className="text-sm font-semibold">Audit Log</CardTitle>
         </div>
         {entries.length > 0 && (
-          <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs" onClick={handleExport}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 h-7 text-xs"
+            onClick={handleExport}
+          >
             <Download className="size-3" />
             Export
           </Button>
@@ -115,14 +120,23 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
               </Button>
             ))}
             {eventFilter !== "all" && (
-              <Button variant="ghost" size="sm" className="h-6 text-xs px-2" onClick={() => setEventFilter("all")}>Clear</Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 text-xs px-2"
+                onClick={() => setEventFilter("all")}
+              >
+                Clear
+              </Button>
             )}
           </div>
         )}
         {entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">No audit entries found.</p>
         ) : filteredEntries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No audit entries match the selected filter.</p>
+          <p className="text-sm text-muted-foreground">
+            No audit entries match the selected filter.
+          </p>
         ) : (
           <div className="flex flex-col gap-2">
             {filteredEntries.map((entry) => (

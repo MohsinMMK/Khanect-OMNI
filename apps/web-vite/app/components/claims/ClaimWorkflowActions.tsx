@@ -45,9 +45,7 @@ export const validTransitions: Record<ClaimStatus, ClaimStatus[]> = {
 };
 
 function StepIndicator({ currentStatus }: { currentStatus: ClaimStatus }) {
-  const currentIndex = statusOrder.indexOf(
-    currentStatus as (typeof statusOrder)[number],
-  );
+  const currentIndex = statusOrder.indexOf(currentStatus as (typeof statusOrder)[number]);
   const isRejected = currentStatus === "rejected";
   const resolvedIndex = currentIndex >= 0 ? currentIndex : -1;
 
@@ -65,15 +63,10 @@ function StepIndicator({ currentStatus }: { currentStatus: ClaimStatus }) {
               <div
                 className={cn(
                   "flex items-center justify-center rounded-full border-2 size-8 transition-colors",
-                  isCompleted &&
-                    "bg-primary border-primary text-primary-foreground",
-                  isCurrent &&
-                    !isRejectedAtStep &&
-                    "border-primary text-primary bg-primary/10",
-                  isUpcoming &&
-                    "border-muted-foreground/25 text-muted-foreground",
-                  isRejectedAtStep &&
-                    "border-destructive text-destructive bg-destructive/10",
+                  isCompleted && "bg-primary border-primary text-primary-foreground",
+                  isCurrent && !isRejectedAtStep && "border-primary text-primary bg-primary/10",
+                  isUpcoming && "border-muted-foreground/25 text-muted-foreground",
+                  isRejectedAtStep && "border-destructive text-destructive bg-destructive/10",
                 )}
               >
                 <step.icon className="size-4" />
@@ -159,9 +152,7 @@ export function ClaimWorkflowActions({
       )}
 
       {status === "rejected" && (
-        <p className="text-sm text-destructive font-medium">
-          This claim has been rejected.
-        </p>
+        <p className="text-sm text-destructive font-medium">This claim has been rejected.</p>
       )}
 
       {status === "paid" && (

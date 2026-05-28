@@ -1,5 +1,2 @@
-export {
-  CommandPaletteProvider,
-  useCommandPalette,
-} from "./CommandPaletteProvider";
+export { CommandPaletteProvider, useCommandPalette } from "./CommandPaletteProvider";
 export { CommandPalette } from "./CommandPalette";

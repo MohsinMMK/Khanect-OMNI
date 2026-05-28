@@ -228,11 +228,15 @@ export const updateAnonymizationJobServerFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
-    await updateAnonymizationJob(data.id, { status: data.status }, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+    await updateAnonymizationJob(
+      data.id,
+      { status: data.status },
+      {
+        tenantId: ctx.tenantId,
+        userId: ctx.userId,
+        role: ctx.role,
+      },
+    );
     return { success: true };
   });
 

@@ -10,7 +10,11 @@ import { requireEnv } from "@/lib/env";
 import { createRequestSupabaseServerClient } from "@/lib/supabase/request.server";
 import { logAuditEvent } from "./middleware/audit";
 
-const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
+const ENCORE_API_BASE = requireEnv(
+  "VITE_ENCORE_API_BASE",
+  import.meta.env.VITE_ENCORE_API_BASE,
+  "http://localhost:4000",
+);
 
 export interface IcuBedData {
   id: string;
@@ -80,19 +84,24 @@ export const listIcuBedsServerFn = createServerFn({ method: "GET" })
 
     const { data: vitals } = await supabase
       .from("patient_vitals")
-      .select("patient_id, pulse_bpm, systolic_bp, diastolic_bp, oxygen_saturation_pct, respiratory_rate_bpm, temperature_c")
+      .select(
+        "patient_id, pulse_bpm, systolic_bp, diastolic_bp, oxygen_saturation_pct, respiratory_rate_bpm, temperature_c",
+      )
       .in("patient_id", patientIds)
       .eq("tenant_id", ctx.tenantId)
       .order("recorded_at", { ascending: false });
 
-    const latestVitals = new Map<string, {
-      pulse_bpm: number | null;
-      systolic_bp: number | null;
-      diastolic_bp: number | null;
-      oxygen_saturation_pct: number | null;
-      respiratory_rate_bpm: number | null;
-      temperature_c: number | null;
-    }>();
+    const latestVitals = new Map<
+      string,
+      {
+        pulse_bpm: number | null;
+        systolic_bp: number | null;
+        diastolic_bp: number | null;
+        oxygen_saturation_pct: number | null;
+        respiratory_rate_bpm: number | null;
+        temperature_c: number | null;
+      }
+    >();
     for (const v of vitals ?? []) {
       if (!latestVitals.has(v.patient_id)) {
         latestVitals.set(v.patient_id, v);
@@ -113,14 +122,12 @@ export const listIcuBedsServerFn = createServerFn({ method: "GET" })
       }
     }
 
-    return beds.map((bed: {
-      id: string;
-      bed_number: string;
-      patient_id: string | null;
-    }) => {
-      const patientName = bed.patient_id ? patientMap.get(bed.patient_id) ?? null : null;
+    return beds.map((bed: { id: string; bed_number: string; patient_id: string | null }) => {
+      const patientName = bed.patient_id ? (patientMap.get(bed.patient_id) ?? null) : null;
       const vital = bed.patient_id ? latestVitals.get(bed.patient_id) : null;
-      const alarm = bed.patient_id ? (alarmSeverity.get(bed.patient_id) as IcuBedData["alarm"] ?? "none") : "none";
+      const alarm = bed.patient_id
+        ? ((alarmSeverity.get(bed.patient_id) as IcuBedData["alarm"]) ?? "none")
+        : "none";
 
       return {
         id: bed.id,
@@ -128,7 +135,10 @@ export const listIcuBedsServerFn = createServerFn({ method: "GET" })
         patientName,
         vitals: {
           hr: vital?.pulse_bpm ?? null,
-          bp: vital?.systolic_bp && vital?.diastolic_bp ? `${vital.systolic_bp}/${vital.diastolic_bp}` : null,
+          bp:
+            vital?.systolic_bp && vital?.diastolic_bp
+              ? `${vital.systolic_bp}/${vital.diastolic_bp}`
+              : null,
           spo2: vital?.oxygen_saturation_pct ?? null,
           rr: vital?.respiratory_rate_bpm ?? null,
           temp: vital?.temperature_c ?? null,
@@ -149,20 +159,19 @@ export const listIcuAlarmsServerFn = createServerFn({ method: "GET" })
   ])
   .handler(async () => {
     try {
-      const result = await encoreFetch<{ data: Array<{
-        id: string;
-        patient_id: string;
-        vital_type: string;
-        vital_value: number;
-        threshold_value?: number;
-        threshold_type: string;
-        severity: string;
-        status: string;
-        created_at: string;
-      }> }>(
-        ENCORE_API_BASE,
-        `/inpatient/icu/alarms`,
-      );
+      const result = await encoreFetch<{
+        data: Array<{
+          id: string;
+          patient_id: string;
+          vital_type: string;
+          vital_value: number;
+          threshold_value?: number;
+          threshold_type: string;
+          severity: string;
+          status: string;
+          created_at: string;
+        }>;
+      }>(ENCORE_API_BASE, `/inpatient/icu/alarms`);
       return result.data.map((alarm) => ({
         id: alarm.id,
         patientId: alarm.patient_id,

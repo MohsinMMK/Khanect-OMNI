@@ -7,8 +7,11 @@ allowBuilds:
   nx: true
 
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@0.1.18
-  vitest: npm:@voidzero-dev/vite-plus-test@0.1.18
+  vite: npm:@voidzero-dev/vite-plus-core@0.1.22
+  vitest: npm:@voidzero-dev/vite-plus-test@0.1.22
+  tmp: ">=0.2.6"
+  "@expo/dom-webview": "55.0.6"
+  "@expo/metro-runtime": "55.0.11"
   "@babel/runtime": ">=7.26.10"
   "@xmldom/xmldom": ">=0.9.0"
   axios: ">=1.16.0"
@@ -24,7 +27,7 @@ overrides:
 packageExtensions:
   '@khanect/data-layer@0.1.0':
     dependencies:
-      vitest: 'npm:@voidzero-dev/vite-plus-test@0.1.18'
-  '@voidzero-dev/vite-plus-test@0.1.18':
+      vitest: 'npm:@voidzero-dev/vite-plus-test@0.1.22'
+  '@voidzero-dev/vite-plus-test@0.1.22':
     peerDependencies:
-      vite: 'npm:@voidzero-dev/vite-plus-core@0.1.18'
+      vite: 'npm:@voidzero-dev/vite-plus-core@0.1.22'

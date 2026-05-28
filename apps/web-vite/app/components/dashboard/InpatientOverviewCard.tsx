@@ -501,7 +501,6 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
               </BarChart>
             </ResponsiveContainer>
           </div>
-
         </CardContent>
       </Card>
 

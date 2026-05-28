@@ -30,7 +30,7 @@ describe("ai-assistant page source contracts", () => {
 
   it("uses @khanect/ui Input instead of native input", () => {
     const source = readComponentSource("AIChatPanel.tsx");
-    expect(source).toContain("from \"@khanect/ui\"");
+    expect(source).toContain('from "@khanect/ui"');
     expect(source).toContain("Input,");
     expect(source).toContain("<Input");
     expect(source).not.toContain("<input ");

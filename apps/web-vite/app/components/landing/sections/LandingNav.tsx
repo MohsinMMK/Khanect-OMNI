@@ -30,7 +30,9 @@ export function LandingNav() {
 
   // Active section tracking — single observer
   useEffect(() => {
-    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+      Boolean,
+    ) as HTMLElement[];
     if (elements.length === 0) return;
 
     const observer = new IntersectionObserver(
@@ -41,7 +43,7 @@ export function LandingNav() {
           }
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0.3 },
     );
 
     elements.forEach((el) => observer.observe(el));
@@ -55,9 +57,11 @@ export function LandingNav() {
     gsap.fromTo(
       ".mobile-nav-link",
       { y: 30, opacity: 0 },
-      { y: 0, opacity: 1, stagger: 0.08, duration: 0.5, ease: "power3.out", delay: 0.1 }
+      { y: 0, opacity: 1, stagger: 0.08, duration: 0.5, ease: "power3.out", delay: 0.1 },
     );
-    return () => { document.body.style.overflow = prev; };
+    return () => {
+      document.body.style.overflow = prev;
+    };
   }, [mobileOpen]);
 
   const scrollTo = (href: string) => {
@@ -72,9 +76,7 @@ export function LandingNav() {
         ref={navRef}
         className={cn(
           "fixed top-0 left-0 right-0 z-50 h-[72px] flex items-center transition-all duration-500",
-          scrolled
-            ? "border-b"
-            : "bg-transparent"
+          scrolled ? "border-b" : "bg-transparent",
         )}
         style={{
           background: scrolled ? "oklch(0.04 0.008 240 / 0.7)" : "transparent",
@@ -89,7 +91,8 @@ export function LandingNav() {
             <div
               className="h-full w-full"
               style={{
-                background: "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
+                background:
+                  "linear-gradient(90deg, transparent 0%, var(--land-primary) 50%, transparent 100%)",
                 opacity: 0.3,
               }}
             />
@@ -129,7 +132,7 @@ export function LandingNav() {
                     "relative text-sm font-medium transition-colors duration-200 group",
                     isActive
                       ? "text-[var(--land-text)]"
-                      : "text-[var(--land-text-dim)] hover:text-[var(--land-text)]"
+                      : "text-[var(--land-text-dim)] hover:text-[var(--land-text)]",
                   )}
                 >
                   {link.label}
@@ -186,7 +189,8 @@ export function LandingNav() {
           <div
             className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2"
             style={{
-              background: "linear-gradient(180deg, transparent 0%, var(--land-primary) 20%, var(--land-primary) 80%, transparent 100%)",
+              background:
+                "linear-gradient(180deg, transparent 0%, var(--land-primary) 20%, var(--land-primary) 80%, transparent 100%)",
               opacity: 0.2,
             }}
           />

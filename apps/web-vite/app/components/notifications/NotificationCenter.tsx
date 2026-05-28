@@ -3,17 +3,9 @@
 import { useState, useMemo } from "react";
 import { isToday, formatDistanceToNow } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@khanect/ui";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@khanect/ui";
 import { Badge, Button, ScrollArea, Separator, Skeleton } from "@khanect/ui";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@khanect/ui/components/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
 import { Bell, Check, ArrowRight } from "@/components/icons/phosphor";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
@@ -31,7 +23,8 @@ function mapAlertToNotification(alert: AlertItem): Notification {
     title: alert.title,
     message: alert.message ?? "",
     timestamp: new Date(alert.created_at),
-    type: alert.severity === "critical" ? "alert" : alert.severity === "warning" ? "billing" : "system",
+    type:
+      alert.severity === "critical" ? "alert" : alert.severity === "warning" ? "billing" : "system",
     read: false, // TODO(v0.8): Add read status to alerts schema
   };
 }
@@ -47,17 +40,17 @@ export function NotificationCenter() {
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !readIds.has(n.id)).length,
-    [notifications, readIds]
+    [notifications, readIds],
   );
 
   const todayNotifications = useMemo(
     () => notifications.filter((n) => isToday(n.timestamp)),
-    [notifications]
+    [notifications],
   );
 
   const earlierNotifications = useMemo(
     () => notifications.filter((n) => !isToday(n.timestamp)),
-    [notifications]
+    [notifications],
   );
 
   const markAllAsRead = () => {
@@ -99,9 +92,7 @@ export function NotificationCenter() {
       <DropdownMenuContent align="end" className="w-80 p-0">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-sm font-semibold text-foreground">
-            Notifications
-          </span>
+          <span className="text-sm font-semibold text-foreground">Notifications</span>
           {unreadCount > 0 && (
             <Button
               variant="ghost"
@@ -125,9 +116,7 @@ export function NotificationCenter() {
           )}
 
           {error && (
-            <div className="px-4 py-3 text-sm text-destructive">
-              Failed to load notifications.
-            </div>
+            <div className="px-4 py-3 text-sm text-destructive">Failed to load notifications.</div>
           )}
 
           {!isLoading && !error && notifications.length === 0 && (
@@ -139,9 +128,7 @@ export function NotificationCenter() {
           {/* Today */}
           {todayNotifications.length > 0 && (
             <div className="flex flex-col">
-              <span className="px-4 py-1.5 text-xs font-medium text-muted-foreground">
-                Today
-              </span>
+              <span className="px-4 py-1.5 text-xs font-medium text-muted-foreground">Today</span>
               {todayNotifications.map((n) => (
                 <NotificationItem
                   key={n.id}
@@ -157,16 +144,12 @@ export function NotificationCenter() {
             </div>
           )}
 
-          {todayNotifications.length > 0 && earlierNotifications.length > 0 && (
-            <Separator />
-          )}
+          {todayNotifications.length > 0 && earlierNotifications.length > 0 && <Separator />}
 
           {/* Earlier */}
           {earlierNotifications.length > 0 && (
             <div className="flex flex-col">
-              <span className="px-4 py-1.5 text-xs font-medium text-muted-foreground">
-                Earlier
-              </span>
+              <span className="px-4 py-1.5 text-xs font-medium text-muted-foreground">Earlier</span>
               {earlierNotifications.map((n) => (
                 <NotificationItem
                   key={n.id}
@@ -189,7 +172,7 @@ export function NotificationCenter() {
             variant="ghost"
             size="sm"
             className="w-full justify-between text-xs"
-            onClick={() => window.location.href = "/dashboard"}
+            onClick={() => (window.location.href = "/dashboard")}
           >
             View all notifications
             <ArrowRight className="size-3" />

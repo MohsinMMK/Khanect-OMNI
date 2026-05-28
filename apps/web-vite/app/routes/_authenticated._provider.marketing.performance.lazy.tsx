@@ -1,5 +1,10 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
 export const Route = createLazyFileRoute("/_authenticated/_provider/marketing/performance")({
-  component: () => <div className="p-6"><h1 className="text-2xl font-semibold">Performance Tracking</h1><p className="text-muted-foreground mt-2">Track marketing performance and ROI.</p></div>,
+  component: () => (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold">Performance Tracking</h1>
+      <p className="text-muted-foreground mt-2">Track marketing performance and ROI.</p>
+    </div>
+  ),
 });

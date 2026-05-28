@@ -124,7 +124,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
 
   const handleCommandSelect = (to: string) => {
     setCommandOpen(false);
-    router.navigate({ to: to as FileRouteTypes['to'] });
+    router.navigate({ to: to as FileRouteTypes["to"] });
   };
 
   return (
@@ -179,11 +179,13 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   tooltip="Search"
                   className={cn(
                     "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-                    isCollapsed && "justify-center"
+                    isCollapsed && "justify-center",
                   )}
                 >
                   <MagnifyingGlass />
-                  <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">Search</span>
+                  <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">
+                    Search
+                  </span>
                   {!isCollapsed && (
                     <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-xs text-sidebar-foreground/40">
                       ⌘K
@@ -199,7 +201,9 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
               {index > 0 && <SidebarSeparator className="my-1" />}
               <SidebarGroup className="group-data-[collapsible=icon]:px-1">
                 {group.label && (
-                  <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">{group.label}</SidebarGroupLabel>
+                  <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
+                    {group.label}
+                  </SidebarGroupLabel>
                 )}
                 <SidebarGroupContent>
                   <SidebarMenu>
@@ -207,7 +211,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       // ── Dropdown group ──
                       if (isDropdownItem(item)) {
                         const isAnyActive = item.items.some((sub) =>
-                          isRouteActive(sub.to, currentPath, sub.match ?? "prefix")
+                          isRouteActive(sub.to, currentPath, sub.match ?? "prefix"),
                         );
                         const Icon = item.icon;
 
@@ -226,11 +230,13 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                     className={cn(
                                       "transition-colors",
                                       !isAnyActive && "text-muted-foreground hover:text-foreground",
-                                      isCollapsed && "justify-center"
+                                      isCollapsed && "justify-center",
                                     )}
                                   >
                                     <Icon weight={isAnyActive ? "fill" : "regular"} />
-                                    <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                                    <span className="group-data-[collapsible=icon]:hidden">
+                                      {item.label}
+                                    </span>
                                     <CaretDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden" />
                                   </SidebarMenuButton>
                                 }
@@ -242,7 +248,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                     const isSubActive = isRouteActive(
                                       sub.to,
                                       currentPath,
-                                      sub.match ?? "prefix"
+                                      sub.match ?? "prefix",
                                     );
                                     const SubIcon = sub.icon;
 
@@ -272,11 +278,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       }
 
                       // ── Flat one-click item ──
-                      const isActive = isRouteActive(
-                        item.to,
-                        currentPath,
-                        item.match ?? "prefix"
-                      );
+                      const isActive = isRouteActive(item.to, currentPath, item.match ?? "prefix");
                       const Icon = item.icon;
 
                       return (
@@ -289,15 +291,15 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                             className={cn(
                               "transition-colors",
                               !isActive && "text-muted-foreground hover:text-foreground",
-                              isCollapsed && "justify-center"
+                              isCollapsed && "justify-center",
                             )}
                           >
                             <Icon weight={isActive ? "fill" : "regular"} />
-                            <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
+                            <span className="group-data-[collapsible=icon]:hidden">
+                              {item.label}
+                            </span>
                           </SidebarMenuButton>
-                          {item.badge != null && (
-                            <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-                          )}
+                          {item.badge != null && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
                         </SidebarMenuItem>
                       );
                     })}
@@ -319,7 +321,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       size="default"
                       className={cn(
                         "w-full px-2 data-[state=open]:bg-sidebar-accent",
-                        isCollapsed ? "justify-center" : "justify-start"
+                        isCollapsed ? "justify-center" : "justify-start",
                       )}
                     >
                       <Avatar className="size-8 shrink-0">
@@ -360,11 +362,15 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
-                    <DropdownMenuItem onClick={() => router.navigate({ to: config.account.profilePath })}>
+                    <DropdownMenuItem
+                      onClick={() => router.navigate({ to: config.account.profilePath })}
+                    >
                       <User data-icon="inline-start" />
                       Account
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => router.navigate({ to: config.account.settingsPath })}>
+                    <DropdownMenuItem
+                      onClick={() => router.navigate({ to: config.account.settingsPath })}
+                    >
                       <Gear data-icon="inline-start" />
                       Settings
                     </DropdownMenuItem>

@@ -206,7 +206,15 @@ function DocumentsPage() {
                   : "No documents match your search or filter."}
               </p>
               {(searchQuery || typeFilter !== "all") && (
-                <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchQuery(""); setTypeFilter("all"); }}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setTypeFilter("all");
+                  }}
+                >
                   Clear filters
                 </Button>
               )}
@@ -225,8 +233,7 @@ function DocumentsPage() {
                   <div className="min-w-0">
                     <p className="font-medium truncate">{doc.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      Uploaded by {doc.uploadedBy} on{" "}
-                      {new Date(doc.createdAt).toLocaleDateString()}
+                      Uploaded by {doc.uploadedBy} on {new Date(doc.createdAt).toLocaleDateString()}
                     </p>
                   </div>
                 </div>

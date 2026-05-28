@@ -54,9 +54,7 @@ describe("CommandPalette", () => {
 
     expect(screen.getByText("Billing")).toBeInTheDocument();
     // Command items that don't match should be hidden (aria-hidden)
-    const staffItems = screen.getAllByText("Staff").filter((el) =>
-      el.closest("[cmdk-item]"),
-    );
+    const staffItems = screen.getAllByText("Staff").filter((el) => el.closest("[cmdk-item]"));
     expect(staffItems.length).toBe(0);
   });
 

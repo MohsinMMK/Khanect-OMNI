@@ -4,16 +4,22 @@ import { buildCsv, downloadCsv, exportToCsv } from "./csv-export";
 describe("csv-export", () => {
   describe("buildCsv", () => {
     it("builds header-only CSV when rows are empty", () => {
-      const csv = buildCsv([], [
-        { key: "name", label: "Name" },
-        { key: "age", label: "Age" },
-      ]);
+      const csv = buildCsv(
+        [],
+        [
+          { key: "name", label: "Name" },
+          { key: "age", label: "Age" },
+        ],
+      );
       expect(csv).toBe("Name,Age");
     });
 
     it("builds CSV with rows", () => {
       const csv = buildCsv(
-        [{ name: "Alice", age: 30 }, { name: "Bob", age: 25 }],
+        [
+          { name: "Alice", age: 30 },
+          { name: "Bob", age: 25 },
+        ],
         [
           { key: "name", label: "Name" },
           { key: "age", label: "Age" },
@@ -32,7 +38,10 @@ describe("csv-export", () => {
 
     it("handles null and undefined values", () => {
       const csv = buildCsv(
-        [{ name: "Alice", email: null }, { name: "Bob", email: undefined }],
+        [
+          { name: "Alice", email: null },
+          { name: "Bob", email: undefined },
+        ],
         [
           { key: "name", label: "Name" },
           { key: "email", label: "Email" },

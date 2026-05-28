@@ -93,9 +93,17 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
   }
 
   const errorContent = isConfigError
-    ? { title: "Configuration Error", message: "The application is not properly configured. Please check your environment variables." }
+    ? {
+        title: "Configuration Error",
+        message:
+          "The application is not properly configured. Please check your environment variables.",
+      }
     : isTransportError
-      ? { title: "Page data could not be loaded", message: "The app reached the page, but a server-function request failed. Reload after the dev server is healthy." }
+      ? {
+          title: "Page data could not be loaded",
+          message:
+            "The app reached the page, but a server-function request failed. Reload after the dev server is healthy.",
+        }
       : { title: "Session could not be loaded", message: "Check your connection and try again." };
 
   return (
@@ -109,11 +117,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
             {errorMessage}
           </p>
         )}
-        <button
-          type="button"
-          onClick={() => router.invalidate()}
-          className={primaryButtonClass}
-        >
+        <button type="button" onClick={() => router.invalidate()} className={primaryButtonClass}>
           Try again
         </button>
         {isConfigError && (

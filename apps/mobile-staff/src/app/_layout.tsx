@@ -14,6 +14,7 @@ import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
 import { resolveStaffAuthRedirect } from '../lib/auth/route-guard';
 import { QueryProvider } from '../components/providers/QueryProvider';
 import { parseDeepLink, getStaffRoute } from '@khanect/shared/navigation';
+import { setupSupabaseAutoRefresh } from '../lib/supabase';
 
 export default function RootLayout() {
   const router = useRouter();
@@ -23,6 +24,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     initializeAuth();
+  }, []);
+
+  useEffect(() => setupSupabaseAutoRefresh(), []);
+
+  useEffect(() => {
+    setupGlobalErrorHandler();
   }, []);
 
   // Register push token when authenticated (mirrors patient app pattern)
@@ -162,10 +169,6 @@ export default function RootLayout() {
   if (redirectPath) {
     return <Redirect href={redirectPath} />;
   }
-
-  useEffect(() => {
-    setupGlobalErrorHandler();
-  }, []);
 
   return (
     <QueryProvider>

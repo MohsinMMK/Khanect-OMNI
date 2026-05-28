@@ -7,7 +7,11 @@
  * This file is server-only. Do not import it in client components.
  */
 
-import type { UpdateProfileInput, UpdateReminderSettingsInput, UpdateIntegrationSettingsInput } from "@khanect/data-layer";
+import type {
+  UpdateProfileInput,
+  UpdateReminderSettingsInput,
+  UpdateIntegrationSettingsInput,
+} from "@khanect/data-layer";
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
 import { createSupabaseServiceClient } from "../supabase/server";
 
@@ -34,7 +38,9 @@ export async function fetchUserProfile({ userId }: { userId: string }) {
   const supabase = await createRequestSupabaseServerClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, avatar_url, role, is_super_admin, reminder_appointment_hours, reminder_medication_hours, reminder_task_hours")
+    .select(
+      "id, full_name, avatar_url, role, is_super_admin, reminder_appointment_hours, reminder_medication_hours, reminder_task_hours",
+    )
     .eq("id", userId)
     .single();
 
@@ -82,10 +88,7 @@ export async function updateUserProfile({
   const update: Record<string, unknown> = { full_name: data.fullName };
   if (data.avatarUrl !== undefined) update.avatar_url = data.avatarUrl || null;
 
-  const { error } = await supabase
-    .from("profiles")
-    .update(update)
-    .eq("id", userId);
+  const { error } = await supabase.from("profiles").update(update).eq("id", userId);
 
   if (error) throw new Error(`Failed to update profile: ${error.message}`);
   return { success: true };
@@ -128,9 +131,7 @@ export async function uploadAvatarToStorage({
   }
 
   if (!ALLOWED_AVATAR_TYPES.includes(contentType)) {
-    throw new Error(
-      `Invalid file type. Allowed: ${ALLOWED_AVATAR_TYPES.join(", ")}`
-    );
+    throw new Error(`Invalid file type. Allowed: ${ALLOWED_AVATAR_TYPES.join(", ")}`);
   }
 
   const buffer = Buffer.from(fileBase64, "base64");
@@ -150,9 +151,7 @@ export async function uploadAvatarToStorage({
     throw new Error(`Failed to upload avatar: ${error.message}`);
   }
 
-  const { data: publicUrlData } = supabase.storage
-    .from(AVATAR_BUCKET)
-    .getPublicUrl(path);
+  const { data: publicUrlData } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
 
   if (!publicUrlData?.publicUrl) {
     throw new Error("Failed to get public URL for uploaded avatar");

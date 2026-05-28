@@ -15,10 +15,7 @@ import {
   SelectValue,
 } from "@khanect/ui";
 import { toast } from "sonner";
-import {
-  getProfileServerFn,
-  updateReminderSettingsServerFn,
-} from "../../lib/server-fns/settings";
+import { getProfileServerFn, updateReminderSettingsServerFn } from "../../lib/server-fns/settings";
 
 const APPOINTMENT_OPTIONS = [1, 2, 6, 12, 24, 48] as const;
 const MEDICATION_OPTIONS = [1, 2, 6, 12, 24] as const;
@@ -41,11 +38,7 @@ function ReminderSelect({ id, label, value, options, onChange, disabled }: Remin
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Select
-        value={String(value)}
-        onValueChange={(v) => onChange(Number(v))}
-        disabled={disabled}
-      >
+      <Select value={String(value)} onValueChange={(v) => onChange(Number(v))} disabled={disabled}>
         <SelectTrigger id={id} className="h-10 w-full">
           <SelectValue />
         </SelectTrigger>

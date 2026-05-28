@@ -107,154 +107,156 @@ export function PatientDataTable({
         />
       )}
       <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="w-12">
-              <Checkbox
-                checked={selectedIds.length === patients.length && patients.length > 0}
-                onCheckedChange={() => toggleAll()}
-              />
-            </TableHead>
-            <TableHead>Patient Name</TableHead>
-            <TableHead>Phone</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Address</TableHead>
-            <TableHead>Registered</TableHead>
-            <TableHead>Last Visit</TableHead>
-            <TableHead>Last Treatment</TableHead>
-            <TableHead className="w-20 text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {patients.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={9} className="h-32 text-center">
-                No patients found.
-              </TableCell>
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-12">
+                <Checkbox
+                  checked={selectedIds.length === patients.length && patients.length > 0}
+                  onCheckedChange={() => toggleAll()}
+                />
+              </TableHead>
+              <TableHead>Patient Name</TableHead>
+              <TableHead>Phone</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Address</TableHead>
+              <TableHead>Registered</TableHead>
+              <TableHead>Last Visit</TableHead>
+              <TableHead>Last Treatment</TableHead>
+              <TableHead className="w-20 text-right">Actions</TableHead>
             </TableRow>
-          ) : (
-            patients.map((patient) => {
-              const isSelected = selectedIds.includes(patient.id);
-              const isFavorite = favorites.has(patient.id);
+          </TableHeader>
+          <TableBody>
+            {patients.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={9} className="h-32 text-center">
+                  No patients found.
+                </TableCell>
+              </TableRow>
+            ) : (
+              patients.map((patient) => {
+                const isSelected = selectedIds.includes(patient.id);
+                const isFavorite = favorites.has(patient.id);
 
-              return (
-                <TableRow
-                  key={patient.id}
-                  className="cursor-pointer hover:bg-muted/50"
-                  onClick={() => handleRowClick(patient)}
-                >
-                  <TableCell>
-                    <Checkbox
-                      checked={isSelected}
-                      onClick={(e) => e.stopPropagation()}
-                      onCheckedChange={() => toggleSelection(patient.id)}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="size-8">
-                        <AvatarFallback className="text-xs bg-primary/10">
-                          {getInitials(patient.first_name, patient.last_name)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="font-medium">{getFullName(patient)}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <Phone className="size-3.5" />
-                      {patient.phone || "—"}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {patient.email || "—"}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground max-w-[150px] truncate">
-                    {patient.address || "—"}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {formatDateShort(patient.created_at)}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {formatDateShort(patient.last_visit)}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground max-w-[150px] truncate">
-                    {patient.last_treatment || "—"}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavorite(patient.id);
-                        }}
-                      >
-                        <Heart
-                          data-icon="inline-start"
-                          className={
-                            isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"
-                          }
-                        />
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="size-8"
-                              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                return (
+                  <TableRow
+                    key={patient.id}
+                    className="cursor-pointer hover:bg-muted/50"
+                    onClick={() => handleRowClick(patient)}
+                  >
+                    <TableCell>
+                      <Checkbox
+                        checked={isSelected}
+                        onClick={(e) => e.stopPropagation()}
+                        onCheckedChange={() => toggleSelection(patient.id)}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="size-8">
+                          <AvatarFallback className="text-xs bg-primary/10">
+                            {getInitials(patient.first_name, patient.last_name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium">{getFullName(patient)}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <Phone className="size-3.5" />
+                        {patient.phone || "—"}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {patient.email || "—"}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground max-w-[150px] truncate">
+                      {patient.address || "—"}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {formatDateShort(patient.created_at)}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {formatDateShort(patient.last_visit)}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground max-w-[150px] truncate">
+                      {patient.last_treatment || "—"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleFavorite(patient.id);
+                          }}
+                        >
+                          <Heart
+                            data-icon="inline-start"
+                            className={
+                              isFavorite
+                                ? "fill-destructive text-destructive"
+                                : "text-muted-foreground"
+                            }
+                          />
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-8"
+                                onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                              >
+                                <DotsThree />
+                              </Button>
+                            }
+                          />
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onEmail?.(patient);
+                              }}
                             >
-                              <DotsThree />
-                            </Button>
-                          }
-                        />
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onEmail?.(patient);
-                            }}
-                          >
-                            <Envelope data-icon="inline-start" />
-                            Send Email
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onView?.(patient);
-                              onEdit?.();
-                            }}
-                          >
-                            <Pencil data-icon="inline-start" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDelete?.(patient);
-                            }}
-                          >
-                            <Trash data-icon="inline-start" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            })
-          )}
-        </TableBody>
-      </Table>
-    </div>
+                              <Envelope data-icon="inline-start" />
+                              Send Email
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onView?.(patient);
+                                onEdit?.();
+                              }}
+                            >
+                              <Pencil data-icon="inline-start" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete?.(patient);
+                              }}
+                            >
+                              <Trash data-icon="inline-start" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

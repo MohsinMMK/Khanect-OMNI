@@ -98,7 +98,10 @@ function StaffPage() {
     return filteredByPersona.filter((s) => {
       if (filters.status && s.status !== filters.status) return false;
       if (filters.hasPhone && !s.phone) return false;
-      if (filters.nationality && !s.nationality?.toLowerCase().includes(filters.nationality.toLowerCase()))
+      if (
+        filters.nationality &&
+        !s.nationality?.toLowerCase().includes(filters.nationality.toLowerCase())
+      )
         return false;
       if (filters.location && !s.location?.toLowerCase().includes(filters.location.toLowerCase()))
         return false;
@@ -160,8 +163,9 @@ function StaffPage() {
     setFilterOpen(true);
   };
 
-  const activeFilterCount = Object.entries(filters).filter(([, v]) => v !== undefined && v !== "")
-    .length;
+  const activeFilterCount = Object.entries(filters).filter(
+    ([, v]) => v !== undefined && v !== "",
+  ).length;
 
   const handleViewStaff = (staff: StaffMemberWithUI) => {
     setSelectedStaff(staff);
@@ -284,7 +288,10 @@ function StaffPage() {
 
       {/* Bulk selection toolbar */}
       {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between rounded-lg border bg-card p-3" data-testid="staff-bulk-toolbar">
+        <div
+          className="flex items-center justify-between rounded-lg border bg-card p-3"
+          data-testid="staff-bulk-toolbar"
+        >
           <div className="flex items-center gap-2 text-sm">
             <Users className="size-4 text-muted-foreground" />
             <span className="font-medium">{selectedIds.length} selected</span>
@@ -294,35 +301,41 @@ function StaffPage() {
               <X className="size-3.5" />
               Clear
             </Button>
-            <Button variant="outline" size="sm" onClick={() => {
-              const selectedStaffMembers = filteredStaff.filter((s) => selectedIds.includes(s.id));
-              exportToCsv(
-                `staff-selected-${new Date().toISOString().split("T")[0]}.csv`,
-                selectedStaffMembers.map((s) => ({
-                  id: s.id,
-                  name: `${s.first_name} ${s.last_name}`,
-                  email: s.email,
-                  role: s.role,
-                  job_title: s.job_title ?? "",
-                  phone: s.phone ?? "",
-                  status: s.status ?? "",
-                  nationality: s.nationality ?? "",
-                  location: s.location ?? "",
-                })),
-                [
-                  { key: "id", label: "ID" },
-                  { key: "name", label: "Name" },
-                  { key: "email", label: "Email" },
-                  { key: "role", label: "Role" },
-                  { key: "job_title", label: "Job Title" },
-                  { key: "phone", label: "Phone" },
-                  { key: "status", label: "Status" },
-                  { key: "nationality", label: "Nationality" },
-                  { key: "location", label: "Location" },
-                ],
-              );
-              toast.success(`Exported ${selectedStaffMembers.length} staff`);
-            }}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const selectedStaffMembers = filteredStaff.filter((s) =>
+                  selectedIds.includes(s.id),
+                );
+                exportToCsv(
+                  `staff-selected-${new Date().toISOString().split("T")[0]}.csv`,
+                  selectedStaffMembers.map((s) => ({
+                    id: s.id,
+                    name: `${s.first_name} ${s.last_name}`,
+                    email: s.email,
+                    role: s.role,
+                    job_title: s.job_title ?? "",
+                    phone: s.phone ?? "",
+                    status: s.status ?? "",
+                    nationality: s.nationality ?? "",
+                    location: s.location ?? "",
+                  })),
+                  [
+                    { key: "id", label: "ID" },
+                    { key: "name", label: "Name" },
+                    { key: "email", label: "Email" },
+                    { key: "role", label: "Role" },
+                    { key: "job_title", label: "Job Title" },
+                    { key: "phone", label: "Phone" },
+                    { key: "status", label: "Status" },
+                    { key: "nationality", label: "Nationality" },
+                    { key: "location", label: "Location" },
+                  ],
+                );
+                toast.success(`Exported ${selectedStaffMembers.length} staff`);
+              }}
+            >
               <Download className="size-3.5" />
               Export
             </Button>

@@ -293,7 +293,8 @@ pnpm nx run-many -t lint,typecheck,test,build --all
 pnpm --filter @khanect/web-vite run test:run
 pnpm run preflight:release
 ./scripts/test-backend.sh
-encore check --tests
+cd services/backend && encore check
+cd services/backend && encore test ./...
 
 # E2E (Playwright — 12 specs)
 pnpm --filter @khanect/web-vite exec playwright test --project=chromium

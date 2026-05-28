@@ -6,7 +6,11 @@ import { getTenantSession } from "./session.server";
 
 import { requireEnv } from "@/lib/env";
 
-const VITE_ENCORE_BASE_URL = requireEnv("VITE_ENCORE_BASE_URL", import.meta.env.VITE_ENCORE_BASE_URL, "http://localhost:9400");
+const VITE_ENCORE_BASE_URL = requireEnv(
+  "VITE_ENCORE_BASE_URL",
+  import.meta.env.VITE_ENCORE_BASE_URL,
+  "http://localhost:9400",
+);
 
 async function apiHeaders() {
   const session = await getTenantSession();

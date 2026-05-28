@@ -23,7 +23,15 @@ import {
   createPlatformHospitalUserServerFn,
 } from "../lib/server-fns/platform";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { ArrowLeft, Buildings, Users, Pencil, Power, UserPlus, Info } from "@/components/icons/phosphor";
+import {
+  ArrowLeft,
+  Buildings,
+  Users,
+  Pencil,
+  Power,
+  UserPlus,
+  Info,
+} from "@/components/icons/phosphor";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({
@@ -288,14 +296,14 @@ function PlatformHospitalDetailPage() {
               <Input
                 id="user-full-name"
                 value={addUserForm.fullName}
-                onChange={(e) =>
-                  setAddUserForm((prev) => ({ ...prev, fullName: e.target.value }))
-                }
+                onChange={(e) => setAddUserForm((prev) => ({ ...prev, fullName: e.target.value }))}
                 placeholder="Dr. Asha Rao"
                 aria-invalid={!addUserForm.fullName.trim() && addUserError ? "true" : undefined}
               />
               {!addUserForm.fullName.trim() && (
-                <span className="text-xs text-muted-foreground">Full name is required to send the invite.</span>
+                <span className="text-xs text-muted-foreground">
+                  Full name is required to send the invite.
+                </span>
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -309,7 +317,9 @@ function PlatformHospitalDetailPage() {
                 aria-invalid={!addUserForm.email.trim() && addUserError ? "true" : undefined}
               />
               {!addUserForm.email.trim() ? (
-                <span className="text-xs text-muted-foreground">A valid email address is required for the invitation.</span>
+                <span className="text-xs text-muted-foreground">
+                  A valid email address is required for the invitation.
+                </span>
               ) : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addUserForm.email.trim()) ? (
                 <span className="text-xs text-warning">Please enter a valid email address.</span>
               ) : null}
@@ -336,9 +346,13 @@ function PlatformHospitalDetailPage() {
               <div className="flex items-start gap-1.5 rounded-lg border bg-muted/40 p-2.5 text-xs text-muted-foreground">
                 <Info className="size-3.5 shrink-0 mt-0.5" />
                 <span>
-                  <strong className="text-foreground">Admin</strong> can manage all hospital settings and users.
-                  <strong className="text-foreground"> Doctor</strong> and <strong className="text-foreground">Nurse</strong> roles are scoped to clinical workflows.
-                  <strong className="text-foreground"> Billing</strong> only accesses invoices and payments.
+                  <strong className="text-foreground">Admin</strong> can manage all hospital
+                  settings and users.
+                  <strong className="text-foreground"> Doctor</strong> and{" "}
+                  <strong className="text-foreground">Nurse</strong> roles are scoped to clinical
+                  workflows.
+                  <strong className="text-foreground"> Billing</strong> only accesses invoices and
+                  payments.
                 </span>
               </div>
             </div>
@@ -352,9 +366,7 @@ function PlatformHospitalDetailPage() {
               </Button>
               <Button
                 onClick={handleAddUser}
-                disabled={
-                  isAddingUser || !addUserForm.fullName.trim() || !addUserForm.email.trim()
-                }
+                disabled={isAddingUser || !addUserForm.fullName.trim() || !addUserForm.email.trim()}
                 className="flex-1"
               >
                 {isAddingUser ? "Inviting..." : "Send Invite"}

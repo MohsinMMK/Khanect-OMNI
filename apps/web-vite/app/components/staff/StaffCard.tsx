@@ -130,7 +130,11 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
           {/* Role Badge */}
           <Badge
             variant="secondary"
-            className={cn("mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide", roleConfig.bg, roleConfig.color)}
+            className={cn(
+              "mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide",
+              roleConfig.bg,
+              roleConfig.color,
+            )}
           >
             <RoleIcon className="size-3" />
             {staff.role.replace(/_/g, " ")}

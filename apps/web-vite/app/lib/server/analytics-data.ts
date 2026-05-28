@@ -96,8 +96,16 @@ export async function fetchRevenueLeakage(tenantId: string): Promise<RevenueLeak
     throw new Error(`Failed to fetch invoices: ${error.message}`);
   }
 
-  const totalBilled = invoices?.reduce((sum: number, inv: { total_amount: number }) => sum + (inv.total_amount ?? 0), 0) ?? 0;
-  const totalCollected = invoices?.reduce((sum: number, inv: { amount_paid: number }) => sum + (inv.amount_paid ?? 0), 0) ?? 0;
+  const totalBilled =
+    invoices?.reduce(
+      (sum: number, inv: { total_amount: number }) => sum + (inv.total_amount ?? 0),
+      0,
+    ) ?? 0;
+  const totalCollected =
+    invoices?.reduce(
+      (sum: number, inv: { amount_paid: number }) => sum + (inv.amount_paid ?? 0),
+      0,
+    ) ?? 0;
   const leakage = totalBilled - totalCollected;
   const leakagePct = totalBilled > 0 ? (leakage / totalBilled) * 100 : 0;
 
@@ -116,7 +124,9 @@ export async function fetchRevenueLeakage(tenantId: string): Promise<RevenueLeak
   };
 }
 
-export async function fetchVoiceEscalationMetrics(tenantId: string): Promise<VoiceEscalationMetrics> {
+export async function fetchVoiceEscalationMetrics(
+  tenantId: string,
+): Promise<VoiceEscalationMetrics> {
   const supabase = await createRequestSupabaseServerClient();
 
   const { data: sessions, error } = await supabase

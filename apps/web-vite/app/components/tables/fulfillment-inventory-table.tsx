@@ -311,9 +311,7 @@ export function FulfillmentInventoryTable() {
       </div>
 
       <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-        <div className="rounded-xl border bg-card px-4 py-3">
-          {data.pageInfo.total} total items
-        </div>
+        <div className="rounded-xl border bg-card px-4 py-3">{data.pageInfo.total} total items</div>
         <div className="rounded-xl border bg-card px-4 py-3">
           {rows.filter(isLowStock).length} low-stock on this page
         </div>
@@ -355,10 +353,7 @@ export function FulfillmentInventoryTable() {
       </div>
 
       <div className="hidden md:block">
-        <div
-          ref={scrollRef}
-          className="max-h-[72vh] overflow-auto rounded-2xl border bg-card"
-        >
+        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-2xl border bg-card">
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (

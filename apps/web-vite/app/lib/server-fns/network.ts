@@ -4,10 +4,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import {
-  jwtInterceptorMiddleware,
-  tenantFunctionMiddleware,
-} from "./middleware";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware } from "./middleware";
 import {
   getNetworkOccupancy,
   getNetworkRevenue,

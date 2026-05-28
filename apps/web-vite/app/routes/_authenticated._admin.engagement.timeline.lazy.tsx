@@ -12,7 +12,9 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/engagement/time
 
 function EngagementTimelinePage() {
   const runtime = createWebRuntime();
-  const search = useSearch({ from: "/_authenticated/_admin/engagement/timeline" }) as { patientId?: string };
+  const search = useSearch({ from: "/_authenticated/_admin/engagement/timeline" }) as {
+    patientId?: string;
+  };
   const patientId = search.patientId;
 
   return (
@@ -33,7 +35,8 @@ function EngagementTimelinePage() {
         <Alert variant="destructive">
           <AlertTitle>No patient selected</AlertTitle>
           <AlertDescription>
-            Please select a patient to view their health timeline. Navigate to Patients and choose a patient record.
+            Please select a patient to view their health timeline. Navigate to Patients and choose a
+            patient record.
           </AlertDescription>
         </Alert>
       ) : (

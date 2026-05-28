@@ -70,7 +70,10 @@ export function MeridianLine({
   return (
     <svg
       className={`overflow-visible ${className}`}
-      style={{ width: variant === "horizontal" ? "100%" : "2px", height: variant === "vertical" ? "100%" : "2px" }}
+      style={{
+        width: variant === "horizontal" ? "100%" : "2px",
+        height: variant === "vertical" ? "100%" : "2px",
+      }}
       preserveAspectRatio="none"
     >
       <line

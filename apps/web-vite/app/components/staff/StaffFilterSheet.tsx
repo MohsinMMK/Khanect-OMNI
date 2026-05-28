@@ -48,7 +48,9 @@ export function StaffFilterSheet({
   onFiltersChange,
 }: StaffFilterSheetProps) {
   const [local, setLocal] = useState<StaffFilters>(() => ({ ...filters }));
-  const [savedPresets, setSavedPresets] = useState<{ label: string; filters: StaffFilters }[]>(() => loadSavedPresets());
+  const [savedPresets, setSavedPresets] = useState<{ label: string; filters: StaffFilters }[]>(() =>
+    loadSavedPresets(),
+  );
   const [presetName, setPresetName] = useState("");
 
   const update = useCallback(<K extends keyof StaffFilters>(key: K, value: StaffFilters[K]) => {
@@ -87,8 +89,7 @@ export function StaffFilterSheet({
     savePresets(next);
   };
 
-  const activeCount = Object.entries(filters).filter(([, v]) => v !== undefined && v !== "")
-    .length;
+  const activeCount = Object.entries(filters).filter(([, v]) => v !== undefined && v !== "").length;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -105,7 +106,9 @@ export function StaffFilterSheet({
           {/* Saved presets */}
           {savedPresets.length > 0 && (
             <div className="flex flex-col gap-2">
-              <Label className="text-xs text-muted-foreground uppercase tracking-wider">Saved presets</Label>
+              <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+                Saved presets
+              </Label>
               <div className="flex flex-wrap gap-2">
                 {savedPresets.map((preset, idx) => (
                   <Badge
@@ -117,7 +120,10 @@ export function StaffFilterSheet({
                     {preset.label}
                     <span
                       className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4"
-                      onClick={(e) => { e.stopPropagation(); handleDeletePreset(idx); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeletePreset(idx);
+                      }}
                       role="button"
                       aria-label={`Delete preset ${preset.label}`}
                     >
@@ -131,7 +137,9 @@ export function StaffFilterSheet({
 
           {/* Save preset input */}
           <div className="flex flex-col gap-2">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Save current as preset</Label>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">
+              Save current as preset
+            </Label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -140,7 +148,13 @@ export function StaffFilterSheet({
                 placeholder="Preset name..."
                 className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
               />
-              <Button type="button" size="sm" variant="outline" onClick={handleSavePreset} disabled={!presetName.trim()}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleSavePreset}
+                disabled={!presetName.trim()}
+              >
                 <FloppyDisk className="size-4" />
                 Save
               </Button>

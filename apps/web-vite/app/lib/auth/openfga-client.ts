@@ -22,7 +22,11 @@ interface OpenFgaConfig {
 }
 
 const DEFAULT_TIMEOUT_MS = 2500;
-const OPENFGA_API_URL = requireEnv("OPENFGA_API_URL", process.env.OPENFGA_API_URL, "http://localhost:8080");
+const OPENFGA_API_URL = requireEnv(
+  "OPENFGA_API_URL",
+  process.env.OPENFGA_API_URL,
+  "http://localhost:8080",
+);
 
 function trimToUndefined(value: string | null | undefined): string | undefined {
   const normalized = value?.trim();

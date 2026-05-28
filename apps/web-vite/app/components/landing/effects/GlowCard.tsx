@@ -39,16 +39,14 @@ export function GlowCard({
 
   const handleMouseLeave = () => {
     if (!cardRef.current) return;
-    cardRef.current.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)";
+    cardRef.current.style.transform =
+      "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)";
   };
 
   return (
     <div
       ref={cardRef}
-      className={cn(
-        "group relative rounded-2xl border overflow-hidden",
-        className
-      )}
+      className={cn("group relative rounded-2xl border overflow-hidden", className)}
       style={{
         background: "var(--land-surface)",
         borderColor: "var(--land-border)",

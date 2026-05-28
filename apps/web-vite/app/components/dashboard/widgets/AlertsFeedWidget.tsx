@@ -74,9 +74,7 @@ export function AlertsFeedWidget() {
                       </span>
                     </div>
                     {alert.message && (
-                      <p className="text-xs text-muted-foreground line-clamp-2">
-                        {alert.message}
-                      </p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">{alert.message}</p>
                     )}
                   </div>
                 </div>

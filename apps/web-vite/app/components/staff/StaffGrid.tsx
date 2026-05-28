@@ -12,7 +12,13 @@ interface StaffGridProps {
   onView?: (staff: StaffMember) => void;
 }
 
-export const StaffGrid = memo(function StaffGrid({ staff, onEdit, onDelete, onEmail, onView }: StaffGridProps) {
+export const StaffGrid = memo(function StaffGrid({
+  staff,
+  onEdit,
+  onDelete,
+  onEmail,
+  onView,
+}: StaffGridProps) {
   if (staff.length === 0) {
     return (
       <Empty className="min-h-[300px]">
@@ -21,9 +27,7 @@ export const StaffGrid = memo(function StaffGrid({ staff, onEdit, onDelete, onEm
             <UsersThree />
           </EmptyMedia>
           <EmptyTitle>No staff members found</EmptyTitle>
-          <EmptyDescription>
-            Try adjusting your filters or add new staff
-          </EmptyDescription>
+          <EmptyDescription>Try adjusting your filters or add new staff</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );

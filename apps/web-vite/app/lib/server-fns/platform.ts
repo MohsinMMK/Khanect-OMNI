@@ -450,9 +450,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
 
     const tenantIds = [
       ...new Set(
-        (profileRows as ProfileRow[])
-          .map((u) => u.tenant_id)
-          .filter((id): id is string => !!id),
+        (profileRows as ProfileRow[]).map((u) => u.tenant_id).filter((id): id is string => !!id),
       ),
     ];
 
@@ -667,8 +665,12 @@ export const getRecentPlatformActivityServerFn = createServerFn({ method: "GET" 
       return { items: [] };
     }
 
-    const actorIds = [...new Set((rows as { actor_id: string | null }[]).map((r) => r.actor_id).filter(Boolean))];
-    const tenantIds = [...new Set((rows as { tenant_id: string | null }[]).map((r) => r.tenant_id).filter(Boolean))];
+    const actorIds = [
+      ...new Set((rows as { actor_id: string | null }[]).map((r) => r.actor_id).filter(Boolean)),
+    ];
+    const tenantIds = [
+      ...new Set((rows as { tenant_id: string | null }[]).map((r) => r.tenant_id).filter(Boolean)),
+    ];
 
     const [{ data: actors }, { data: hospitals }] = await Promise.all([
       actorIds.length > 0
@@ -690,17 +692,19 @@ export const getRecentPlatformActivityServerFn = createServerFn({ method: "GET" 
       (hospitals ?? []).map((h: { id: string; name: string }) => [h.id, h.name]),
     );
 
-    const items = (rows as {
-      id: string;
-      action: string;
-      resource: string;
-      resource_id: string | null;
-      outcome: "success" | "denied" | "failure";
-      actor_id: string | null;
-      actor_role: string | null;
-      tenant_id: string | null;
-      created_at: string;
-    }[]).map((r) => ({
+    const items = (
+      rows as {
+        id: string;
+        action: string;
+        resource: string;
+        resource_id: string | null;
+        outcome: "success" | "denied" | "failure";
+        actor_id: string | null;
+        actor_role: string | null;
+        tenant_id: string | null;
+        created_at: string;
+      }[]
+    ).map((r) => ({
       id: r.id,
       action: r.action,
       resource: r.resource,

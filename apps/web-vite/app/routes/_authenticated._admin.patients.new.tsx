@@ -11,11 +11,26 @@ import { createPatientServerFn } from "../lib/server-fns/patients";
 // Empty strings are stripped before the API call, so the server receives
 // the shape expected by CreatePatientInputSchema.
 const NewPatientFormSchema = v.object({
-  first_name: v.pipe(v.string(), v.minLength(1, "First name is required"), v.maxLength(100, "First name too long")),
-  last_name: v.pipe(v.string(), v.minLength(1, "Last name is required"), v.maxLength(100, "Last name too long")),
+  first_name: v.pipe(
+    v.string(),
+    v.minLength(1, "First name is required"),
+    v.maxLength(100, "First name too long"),
+  ),
+  last_name: v.pipe(
+    v.string(),
+    v.minLength(1, "Last name is required"),
+    v.maxLength(100, "Last name too long"),
+  ),
   date_of_birth: v.union([v.literal(""), v.pipe(v.string(), v.isoDate("Use YYYY-MM-DD format"))]),
   gender: v.union([v.literal(""), v.picklist(["male", "female", "other", "prefer_not_to_say"])]),
-  phone: v.union([v.literal(""), v.pipe(v.string(), v.minLength(10, "Phone number too short"), v.maxLength(15, "Phone number too long"))]),
+  phone: v.union([
+    v.literal(""),
+    v.pipe(
+      v.string(),
+      v.minLength(10, "Phone number too short"),
+      v.maxLength(15, "Phone number too long"),
+    ),
+  ]),
   email: v.union([v.literal(""), v.pipe(v.string(), v.email("Enter a valid email"))]),
   abha_id: v.union([v.literal(""), v.pipe(v.string(), v.minLength(1))]),
   address: v.union([v.literal(""), v.pipe(v.string(), v.minLength(1))]),

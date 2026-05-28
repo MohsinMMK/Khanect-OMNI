@@ -24,7 +24,11 @@ import {
 
 import { requireEnv } from "@/lib/env";
 
-const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
+const ENCORE_API_BASE = requireEnv(
+  "VITE_ENCORE_API_BASE",
+  import.meta.env.VITE_ENCORE_API_BASE,
+  "http://localhost:4000",
+);
 
 // ============================================================================
 // Server Functions
@@ -59,7 +63,10 @@ export const getReferralServerFn = createServerFn({ method: "GET" })
   ])
   .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
   .handler(async ({ data }): Promise<ReferralDetail> => {
-    return encoreFetch<ReferralDetail>(ENCORE_API_BASE, `/referrals/by-id/${encodeURIComponent(data.id)}`);
+    return encoreFetch<ReferralDetail>(
+      ENCORE_API_BASE,
+      `/referrals/by-id/${encodeURIComponent(data.id)}`,
+    );
   });
 
 export const createReferralServerFn = createServerFn({ method: "POST" })
@@ -98,10 +105,14 @@ export const updateReferralStatusServerFn = createServerFn({ method: "POST" })
     ),
   )
   .handler(async ({ data }): Promise<Referral> => {
-    return encoreFetch<Referral>(ENCORE_API_BASE, `/referrals/by-id/${encodeURIComponent(data.id)}/status`, {
-      method: "POST",
-      body: JSON.stringify(data.input),
-    });
+    return encoreFetch<Referral>(
+      ENCORE_API_BASE,
+      `/referrals/by-id/${encodeURIComponent(data.id)}/status`,
+      {
+        method: "POST",
+        body: JSON.stringify(data.input),
+      },
+    );
   });
 
 export const listNetworkHospitalsServerFn = createServerFn({ method: "GET" })

@@ -23,7 +23,11 @@ export function CTABand() {
           />
           <div
             className="pointer-events-none absolute -right-40 top-1/2 -translate-y-1/2 size-[400px] rounded-full blur-[100px] animate-pulse"
-            style={{ background: "oklch(0.38 0.14 230 / 25%)", animationDuration: "5s", animationDelay: "1s" }}
+            style={{
+              background: "oklch(0.38 0.14 230 / 25%)",
+              animationDuration: "5s",
+              animationDelay: "1s",
+            }}
           />
 
           {/* Dot grid */}
@@ -46,8 +50,8 @@ export function CTABand() {
               className="mx-auto mb-10 max-w-lg text-base"
               style={{ color: "var(--land-text-dim)" }}
             >
-              Join hospitals across Hyderabad already running on Khanect OMNI.
-              Start your free trial today — no credit card required.
+              Join hospitals across Hyderabad already running on Khanect OMNI. Start your free trial
+              today — no credit card required.
             </p>
             <MagneticButton
               className="inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold bg-[var(--land-text)] text-[var(--land-bg)] hover:opacity-90 transition-opacity duration-200"

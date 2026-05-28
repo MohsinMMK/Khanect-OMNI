@@ -13,7 +13,13 @@ import {
   Skeleton,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { ArrowsClockwise, ChartBar, CreditCard, Download, ShieldCheck } from "@/components/icons/phosphor";
+import {
+  ArrowsClockwise,
+  ChartBar,
+  CreditCard,
+  Download,
+  ShieldCheck,
+} from "@/components/icons/phosphor";
 import {
   StatisticsReportsDashboard,
   type StatisticsReportFilters,
@@ -75,7 +81,15 @@ const insightCardDefs: InsightCardDef[] = [
 /*  Sparkline — tiny decorative area chart                            */
 /* ------------------------------------------------------------------ */
 
-function Sparkline({ data, color, id }: { data: StatisticsTrendDatum[]; color: string; id: string }) {
+function Sparkline({
+  data,
+  color,
+  id,
+}: {
+  data: StatisticsTrendDatum[];
+  color: string;
+  id: string;
+}) {
   if (data.length < 2) return null;
 
   const gradId = `spark-${id}`;
@@ -195,13 +209,20 @@ export function StatisticsPage() {
               Live
             </Badge>
           </div>
-          <p className="text-muted-foreground mt-1">Operational metrics, financial summaries, and compliance reporting</p>
+          <p className="text-muted-foreground mt-1">
+            Operational metrics, financial summaries, and compliance reporting
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => {
-            queryClient.invalidateQueries({ queryKey: statisticsKeys.overview() });
-            queryClient.invalidateQueries({ queryKey: statisticsKeys.history() });
-          }}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1.5 text-xs"
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: statisticsKeys.overview() });
+              queryClient.invalidateQueries({ queryKey: statisticsKeys.history() });
+            }}
+          >
             <ArrowsClockwise className="size-3" />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
@@ -292,7 +313,10 @@ export function StatisticsPage() {
           return (
             <div
               key={card.key}
-              className={cn("rounded-lg border border-border/70 border-l-[3px] px-3 py-2 transition-all duration-200", card.colorClass)}
+              className={cn(
+                "rounded-lg border border-border/70 border-l-[3px] px-3 py-2 transition-all duration-200",
+                card.colorClass,
+              )}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -304,7 +328,11 @@ export function StatisticsPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   {card.sparklineData.length >= 2 && (
                     <div className="opacity-70">
-                      <Sparkline data={card.sparklineData} color={card.sparklineColor} id={card.key} />
+                      <Sparkline
+                        data={card.sparklineData}
+                        color={card.sparklineColor}
+                        id={card.key}
+                      />
                     </div>
                   )}
                   <span className="text-xl font-semibold tracking-tight">{card.value}</span>

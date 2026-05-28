@@ -13,14 +13,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
-import {
-  Calendar,
-  CaretLeft,
-  CaretRight,
-  Clock,
-  User,
-  WarningCircle,
-} from "../icons/phosphor";
+import { Calendar, CaretLeft, CaretRight, Clock, User, WarningCircle } from "../icons/phosphor";
 
 type StaffRole = "doctor" | "nurse" | "admin";
 
@@ -329,20 +322,10 @@ export function ShiftCalendar() {
                 Today
               </Button>
               <ButtonGroup>
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Previous"
-                  onClick={handlePrev}
-                >
+                <Button variant="outline" size="icon-sm" aria-label="Previous" onClick={handlePrev}>
                   <CaretLeft />
                 </Button>
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Next"
-                  onClick={handleNext}
-                >
+                <Button variant="outline" size="icon-sm" aria-label="Next" onClick={handleNext}>
                   <CaretRight />
                 </Button>
               </ButtonGroup>
@@ -350,19 +333,14 @@ export function ShiftCalendar() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Tabs
-              value={view}
-              onValueChange={(v) => setView(v as CalendarView)}
-            >
+            <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
               <TabsList>
                 <TabsTrigger value="week">Week</TabsTrigger>
                 <TabsTrigger value="month">Month</TabsTrigger>
               </TabsList>
             </Tabs>
 
-            <span className="text-sm font-medium text-foreground">
-              {formatRangeLabel()}
-            </span>
+            <span className="text-sm font-medium text-foreground">{formatRangeLabel()}</span>
 
             <div className="ml-auto flex items-center gap-3">
               <div className="flex items-center gap-1.5">
@@ -392,9 +370,7 @@ export function ShiftCalendar() {
           getShiftsForDay={getShiftsForDay}
           onShiftClick={(shift) => {
             setSelectedShift(shift);
-            setSelectedStaff(
-              STAFF.find((s) => s.id === shift.staffId) ?? null,
-            );
+            setSelectedStaff(STAFF.find((s) => s.id === shift.staffId) ?? null);
           }}
         />
       )}
@@ -408,9 +384,7 @@ export function ShiftCalendar() {
           getShiftsForDay={getShiftsForDay}
           onShiftClick={(shift) => {
             setSelectedShift(shift);
-            setSelectedStaff(
-              STAFF.find((s) => s.id === shift.staffId) ?? null,
-            );
+            setSelectedStaff(STAFF.find((s) => s.id === shift.staffId) ?? null);
           }}
         />
       )}
@@ -434,10 +408,7 @@ export function ShiftCalendar() {
                     <SheetDescription>
                       <Badge
                         variant="outline"
-                        className={cn(
-                          "mt-1 text-xs",
-                          ROLE_META[selectedStaff.role].badge,
-                        )}
+                        className={cn("mt-1 text-xs", ROLE_META[selectedStaff.role].badge)}
                       >
                         {ROLE_META[selectedStaff.role].label}
                       </Badge>
@@ -464,15 +435,8 @@ export function ShiftCalendar() {
                   <div>
                     <p className="text-xs text-muted-foreground">Time</p>
                     <p className="text-sm font-medium text-foreground">
-                      {formatTime(
-                        selectedShift.startHour,
-                        selectedShift.startMinute,
-                      )}{" "}
-                      –{" "}
-                      {formatTime(
-                        selectedShift.endHour,
-                        selectedShift.endMinute,
-                      )}
+                      {formatTime(selectedShift.startHour, selectedShift.startMinute)} –{" "}
+                      {formatTime(selectedShift.endHour, selectedShift.endMinute)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {formatDuration(
@@ -487,9 +451,7 @@ export function ShiftCalendar() {
                 <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
                   <User className="size-5 text-muted-foreground" />
                   <div>
-                    <p className="text-xs text-muted-foreground">
-                      Department
-                    </p>
+                    <p className="text-xs text-muted-foreground">Department</p>
                     <p className="text-sm font-medium text-foreground">
                       {selectedShift.department}
                     </p>
@@ -554,9 +516,7 @@ function WeekView({
               <span
                 className={cn(
                   "inline-flex size-8 items-center justify-center rounded-full font-heading text-sm font-semibold tabular-nums",
-                  isToday
-                    ? "bg-primary text-primary-foreground"
-                    : "text-foreground",
+                  isToday ? "bg-primary text-primary-foreground" : "text-foreground",
                 )}
               >
                 {day.getDate()}
@@ -590,15 +550,10 @@ function WeekView({
                 {member.initials}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-foreground">
-                  {member.name}
-                </p>
+                <p className="truncate text-xs font-semibold text-foreground">{member.name}</p>
                 <Badge
                   variant="outline"
-                  className={cn(
-                    "mt-0.5 text-[0.625rem]",
-                    ROLE_META[member.role].badge,
-                  )}
+                  className={cn("mt-0.5 text-[0.625rem]", ROLE_META[member.role].badge)}
                 >
                   {ROLE_META[member.role].label}
                 </Badge>
@@ -637,8 +592,7 @@ function WeekView({
                       <div className="ml-2 flex items-center gap-1">
                         <Clock className="size-3 text-muted-foreground" />
                         <span className="text-[0.625rem] font-semibold tabular-nums text-foreground/80">
-                          {formatTime(shift.startHour, shift.startMinute)}{" "}
-                          –{" "}
+                          {formatTime(shift.startHour, shift.startMinute)} –{" "}
                           {formatTime(shift.endHour, shift.endMinute)}
                         </span>
                       </div>
@@ -649,9 +603,7 @@ function WeekView({
                   ))}
                   {dayShifts.length === 0 && (
                     <div className="flex h-full min-h-[3rem] items-center justify-center">
-                      <span className="text-[0.625rem] text-muted-foreground/50">
-                        —
-                      </span>
+                      <span className="text-[0.625rem] text-muted-foreground/50">—</span>
                     </div>
                   )}
                 </div>
@@ -662,9 +614,7 @@ function WeekView({
       </div>
 
       <div className="flex items-center justify-between border-t border-border/60 bg-card/90 px-4 py-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground">
-        <span>
-          Mon – Sun • {shifts.length} shifts
-        </span>
+        <span>Mon – Sun • {shifts.length} shifts</span>
         <span className="tabular-nums">
           {gapDays.filter(Boolean).length} coverage gap
           {gapDays.filter(Boolean).length === 1 ? "" : "s"}
@@ -712,10 +662,7 @@ function MonthView({
         ))}
       </div>
 
-      <div
-        className="grid grid-cols-7"
-        style={{ gridAutoRows: "minmax(8rem, 1fr)" }}
-      >
+      <div className="grid grid-cols-7" style={{ gridAutoRows: "minmax(8rem, 1fr)" }}>
         {days.map((day, idx) => {
           const inMonth = isSameMonth(day, anchor);
           const isToday = isSameDay(day, today);
@@ -745,9 +692,7 @@ function MonthView({
                 >
                   {day.getDate()}
                 </span>
-                {hasGap && inMonth && (
-                  <WarningCircle className="size-3.5 text-destructive" />
-                )}
+                {hasGap && inMonth && <WarningCircle className="size-3.5 text-destructive" />}
                 {!hasGap && dayShifts.length > 0 && (
                   <span className="text-[0.55rem] font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
                     {dayShifts.length}
@@ -771,10 +716,7 @@ function MonthView({
                       )}
                     >
                       <span
-                        className={cn(
-                          "size-1.5 shrink-0 rounded-full",
-                          ROLE_META[member.role].dot,
-                        )}
+                        className={cn("size-1.5 shrink-0 rounded-full", ROLE_META[member.role].dot)}
                       />
                       <span className="shrink-0 text-[0.55rem] font-semibold tabular-nums text-foreground/70">
                         {formatTime(shift.startHour, shift.startMinute)}
@@ -792,9 +734,7 @@ function MonthView({
                 )}
                 {dayShifts.length === 0 && inMonth && (
                   <div className="flex flex-1 items-center justify-center">
-                    <span className="text-[0.625rem] text-muted-foreground/40">
-                      No shifts
-                    </span>
+                    <span className="text-[0.625rem] text-muted-foreground/40">No shifts</span>
                   </div>
                 )}
               </div>
@@ -804,16 +744,10 @@ function MonthView({
       </div>
 
       <div className="flex items-center justify-between border-t border-border/60 bg-card/90 px-4 py-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground">
-        <span>
-          {anchor.toLocaleDateString([], { month: "long", year: "numeric" })}
-        </span>
+        <span>{anchor.toLocaleDateString([], { month: "long", year: "numeric" })}</span>
         <span className="tabular-nums">
           {shifts.length} shifts •{" "}
-          {
-            days.filter(
-              (d) => isSameMonth(d, anchor) && hasCoverageGap(getShiftsForDay(d)),
-            ).length
-          }{" "}
+          {days.filter((d) => isSameMonth(d, anchor) && hasCoverageGap(getShiftsForDay(d))).length}{" "}
           gaps
         </span>
       </div>

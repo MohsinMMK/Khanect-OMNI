@@ -23,7 +23,17 @@ func testContext(tenantID, userID string) context.Context {
 	ctx = tenant.WithTenantContext(ctx, &tenant.TenantContext{
 		TenantID: tenantID,
 	})
+	if _, err := dbPatients.Exec(ctx, "SELECT set_config('app.current_tenant', $1, false)", tenantID); err != nil {
+		panic(err)
+	}
 	return ctx
+}
+
+func setTestTenant(t *testing.T, ctx context.Context, tenantID string) {
+	t.Helper()
+	if _, err := dbPatients.Exec(ctx, "SELECT set_config('app.current_tenant', $1, false)", tenantID); err != nil {
+		t.Fatalf("set test tenant: %v", err)
+	}
 }
 
 func mustCreatePatient(t *testing.T, svc *Service, ctx context.Context, firstName, lastName, phone, gender string) *Patient {
@@ -261,11 +271,11 @@ func TestGetPatient_WrongTenant(t *testing.T) {
 	tenant1 := uuid.New().String()
 	tenant2 := uuid.New().String()
 	ctx1 := testContext(tenant1, uuid.New().String())
-	ctx2 := testContext(tenant2, uuid.New().String())
 
 	created := mustCreatePatient(t, svc, ctx1, "Alice", "Wonder", "+911111111111", "female")
 
 	// Try to fetch from wrong tenant
+	ctx2 := testContext(tenant2, uuid.New().String())
 	_, err = svc.GetPatient(ctx2, created.ID.String())
 	if err == nil {
 		t.Fatal("expected error for wrong tenant")
@@ -481,11 +491,12 @@ func TestListPatients_TenantIsolation(t *testing.T) {
 	tenant1 := uuid.New().String()
 	tenant2 := uuid.New().String()
 	ctx1 := testContext(tenant1, uuid.New().String())
-	ctx2 := testContext(tenant2, uuid.New().String())
-
 	mustCreatePatient(t, svc, ctx1, "Tenant1", "Patient", "+911111111111", "male")
+
+	ctx2 := testContext(tenant2, uuid.New().String())
 	mustCreatePatient(t, svc, ctx2, "Tenant2", "Patient", "+912222222222", "female")
 
+	setTestTenant(t, ctx1, tenant1)
 	resp, err := svc.ListPatients(ctx1, &PatientSearchCriteria{})
 	if err != nil {
 		t.Fatalf("ListPatients() error = %v", err)

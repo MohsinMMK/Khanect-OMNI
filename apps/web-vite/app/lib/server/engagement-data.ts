@@ -7,7 +7,7 @@ import { requireEnv } from "@/lib/env";
 const ENCORE_API_URL = requireEnv(
   "VITE_ENCORE_API_URL",
   import.meta.env.VITE_ENCORE_API_URL,
-  "http://localhost:4000"
+  "http://localhost:4000",
 );
 
 export interface HealthTimelineEvent {
@@ -70,7 +70,7 @@ async function encoreFetch(
   options: RequestInit,
   tenantId: string,
   userId: string,
-  role: string
+  role: string,
 ) {
   const response = await fetch(`${ENCORE_API_URL}/api${path}`, {
     ...options,
@@ -93,14 +93,14 @@ async function encoreFetch(
 
 export async function fetchHealthTimeline(
   patientId: string,
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<HealthTimelineResponse> {
   return encoreFetch(
     `/engagement/timeline/${encodeURIComponent(patientId)}`,
     { method: "GET" },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
@@ -114,27 +114,27 @@ export async function createTimelineEvent(
     provider?: string;
     department?: string;
   },
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<HealthTimelineEvent> {
   return encoreFetch(
     "/engagement/timeline",
     { method: "POST", body: JSON.stringify(data) },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
 export async function fetchReminders(
   patientId: string,
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<ReminderListResponse> {
   return encoreFetch(
     `/engagement/reminders/${encodeURIComponent(patientId)}`,
     { method: "GET" },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
@@ -146,59 +146,61 @@ export async function createReminder(
     scheduled_at: string;
     content?: string;
   },
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<Reminder> {
   return encoreFetch(
     "/engagement/reminders",
     { method: "POST", body: JSON.stringify(data) },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
 export async function updateReminder(
   id: string,
   data: { status: string },
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<Reminder> {
   return encoreFetch(
     `/engagement/reminders/${encodeURIComponent(id)}`,
     { method: "PATCH", body: JSON.stringify(data) },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
 export async function deleteReminder(
   id: string,
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<void> {
   await encoreFetch(
     `/engagement/reminders/${encodeURIComponent(id)}`,
     { method: "DELETE" },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
-export async function fetchAllReminders(
-  ctx: { tenantId: string; userId: string; role: string }
-): Promise<ReminderListResponse> {
+export async function fetchAllReminders(ctx: {
+  tenantId: string;
+  userId: string;
+  role: string;
+}): Promise<ReminderListResponse> {
   return encoreFetch(
     "/engagement/reminders",
     { method: "GET" },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }
 
 export async function fetchHealthEducation(
   input: { language?: string; category?: string },
-  ctx: { tenantId: string; userId: string; role: string }
+  ctx: { tenantId: string; userId: string; role: string },
 ): Promise<HealthEducationListResponse> {
   const params = new URLSearchParams();
   if (input.language) params.set("language", input.language);
@@ -209,6 +211,6 @@ export async function fetchHealthEducation(
     { method: "GET" },
     ctx.tenantId,
     ctx.userId,
-    ctx.role
+    ctx.role,
   );
 }

@@ -22,7 +22,6 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
           to: "/facilities/schedule",
           label: "Schedule",
           icon: CalendarCheck,
-
         },
         { to: "/facilities/map", label: "Location Map", icon: FolderOpen },
 

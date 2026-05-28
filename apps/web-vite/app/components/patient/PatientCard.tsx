@@ -139,7 +139,10 @@ export function PatientCard({
           {bloodGroupStyle ? (
             <Badge
               variant="secondary"
-              className={cn("mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide", bloodGroupStyle)}
+              className={cn(
+                "mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide",
+                bloodGroupStyle,
+              )}
             >
               <Drop className="size-3" />
               {bloodGroup}
@@ -163,7 +166,11 @@ export function PatientCard({
             />
             <Badge
               variant="secondary"
-              className={cn("border-0 font-medium uppercase text-xs tracking-wide", statusConfig.bg, statusConfig.color)}
+              className={cn(
+                "border-0 font-medium uppercase text-xs tracking-wide",
+                statusConfig.bg,
+                statusConfig.color,
+              )}
             >
               {statusConfig.label}
             </Badge>

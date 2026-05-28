@@ -58,7 +58,9 @@ export function WidgetPicker({
             <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-muted-foreground">
               <MagnifyingGlass className="size-5 mb-2" />
               <p>No widgets match "{search}".</p>
-              <button className="text-primary hover:underline" onClick={() => setSearch("")}>Clear search</button>
+              <button className="text-primary hover:underline" onClick={() => setSearch("")}>
+                Clear search
+              </button>
             </div>
           ) : (
             filteredWidgets.map((widget) => {

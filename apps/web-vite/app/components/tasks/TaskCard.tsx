@@ -18,10 +18,7 @@ interface TaskCardProps extends TaskItem {
   onDragStart?: (e: React.DragEvent) => void;
 }
 
-const PRIORITY_CONFIG: Record<
-  Priority,
-  { label: string; color: string; bg: string }
-> = {
+const PRIORITY_CONFIG: Record<Priority, { label: string; color: string; bg: string }> = {
   low: { label: "Low", color: "text-success", bg: "bg-success-subtle" },
   medium: { label: "Medium", color: "text-warning", bg: "bg-warning-subtle" },
   high: { label: "High", color: "text-destructive", bg: "bg-destructive-subtle" },
@@ -53,23 +50,17 @@ export function TaskCard({
       onClick={() => setExpanded((prev) => !prev)}
       className={cn(
         "group cursor-grab rounded-lg border border-border bg-card p-4 shadow-soft transition-all hover:shadow-elevated",
-        "active:cursor-grabbing"
+        "active:cursor-grabbing",
       )}
     >
       {/* Title */}
-      <h4 className="text-sm font-medium leading-snug text-foreground">
-        {title}
-      </h4>
+      <h4 className="text-sm font-medium leading-snug text-foreground">{title}</h4>
 
       {/* Priority + Due date */}
       <div className="mt-3 flex items-center gap-2">
         <Badge
           variant="secondary"
-          className={cn(
-            "border-0 text-xs font-medium",
-            priorityConfig.bg,
-            priorityConfig.color
-          )}
+          className={cn("border-0 text-xs font-medium", priorityConfig.bg, priorityConfig.color)}
         >
           {priorityConfig.label}
         </Badge>
@@ -92,9 +83,7 @@ export function TaskCard({
       {/* Expanded details */}
       {expanded && description && (
         <div className="mt-3 border-t border-border pt-3">
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            {description}
-          </p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
         </div>
       )}
     </div>

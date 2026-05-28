@@ -9,7 +9,11 @@ import { encoreFetch } from "@/lib/server/encore-fetch";
 import { requireEnv } from "@/lib/env";
 import { logAuditEvent } from "./middleware/audit";
 
-const ENCORE_API_BASE = requireEnv("VITE_ENCORE_API_BASE", import.meta.env.VITE_ENCORE_API_BASE, "http://localhost:4000");
+const ENCORE_API_BASE = requireEnv(
+  "VITE_ENCORE_API_BASE",
+  import.meta.env.VITE_ENCORE_API_BASE,
+  "http://localhost:4000",
+);
 
 export const listOTSchedulesServerFn = createServerFn({ method: "GET" })
   .middleware([
@@ -22,18 +26,17 @@ export const listOTSchedulesServerFn = createServerFn({ method: "GET" })
   ])
   .handler(async () => {
     try {
-      const result = await encoreFetch<{ data: Array<{
-        id: string;
-        room_name: string;
-        schedule_date: string;
-        start_time: string;
-        end_time: string;
-        status: string;
-        notes?: string;
-      }> }>(
-        ENCORE_API_BASE,
-        `/inpatient/ot/schedules`,
-      );
+      const result = await encoreFetch<{
+        data: Array<{
+          id: string;
+          room_name: string;
+          schedule_date: string;
+          start_time: string;
+          end_time: string;
+          status: string;
+          notes?: string;
+        }>;
+      }>(ENCORE_API_BASE, `/inpatient/ot/schedules`);
       return result.data;
     } catch {
       return [];
@@ -55,7 +58,13 @@ export const createOTScheduleServerFn = createServerFn({ method: "POST" })
     if (!data.room_name || !data.schedule_date || !data.start_time || !data.end_time) {
       throw new Error("Missing required fields");
     }
-    return data as { room_name: string; schedule_date: string; start_time: string; end_time: string; notes?: string };
+    return data as {
+      room_name: string;
+      schedule_date: string;
+      start_time: string;
+      end_time: string;
+      notes?: string;
+    };
   })
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
@@ -95,16 +104,15 @@ export const listOTEquipmentServerFn = createServerFn({ method: "GET" })
   ])
   .handler(async () => {
     try {
-      const result = await encoreFetch<{ data: Array<{
-        id: string;
-        name: string;
-        equipment_type: string;
-        status: string;
-        maintenance_due?: string;
-      }> }>(
-        ENCORE_API_BASE,
-        `/inpatient/ot/equipment`,
-      );
+      const result = await encoreFetch<{
+        data: Array<{
+          id: string;
+          name: string;
+          equipment_type: string;
+          status: string;
+          maintenance_due?: string;
+        }>;
+      }>(ENCORE_API_BASE, `/inpatient/ot/equipment`);
       return result.data;
     } catch {
       return [];

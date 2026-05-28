@@ -1,4 +1,6 @@
 // Token management for mobile staff app
+import 'react-native-url-polyfill/auto';
+
 import * as SecureStore from 'expo-secure-store';
 import { createClient, Session } from '@supabase/supabase-js';
 
@@ -9,6 +11,13 @@ const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
 const ACCESS_TOKEN_KEY = 'khanect.staff.access_token';
 const REFRESH_TOKEN_KEY = 'khanect.staff.refresh_token';
 const SESSION_DATA_KEY = 'khanect.staff.session_data';
+const whenUnlockedThisDeviceOnly = 'WHEN_UNLOCKED_THIS_DEVICE_ONLY' in SecureStore
+  ? SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY
+  : undefined;
+const secureStoreOptions: SecureStore.SecureStoreOptions = {
+  ...(whenUnlockedThisDeviceOnly ? { keychainAccessible: whenUnlockedThisDeviceOnly } : {}),
+  requireAuthentication: false,
+};
 
 // Create Supabase client
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -23,12 +32,12 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
  * Save session to secure storage
  */
 export async function saveSession(session: Session): Promise<void> {
-  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, session.access_token);
-  await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, session.refresh_token);
+  await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, session.access_token, secureStoreOptions);
+  await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, session.refresh_token, secureStoreOptions);
   await SecureStore.setItemAsync(SESSION_DATA_KEY, JSON.stringify({
     expires_at: session.expires_at,
     user: session.user,
-  }));
+  }), secureStoreOptions);
 }
 
 /**

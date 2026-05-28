@@ -1,4 +1,4 @@
-//go:build livekit_audio
+//go:build livekit_audio && cgo
 
 package agent
 

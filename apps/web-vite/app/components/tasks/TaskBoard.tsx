@@ -140,7 +140,7 @@ export function TaskBoard() {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", taskId);
     },
-    []
+    [],
   );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -154,17 +154,14 @@ export function TaskBoard() {
       const taskId = e.dataTransfer.getData("text/plain") || draggedTaskId;
       if (!taskId) return;
 
-      setTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, column: columnId } : t))
-      );
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, column: columnId } : t)));
       setDraggedTaskId(null);
     },
-    [draggedTaskId]
+    [draggedTaskId],
   );
 
   const handleAddTask = useCallback((columnId: ColumnId) => {
-    const randomTitle =
-      ADD_TASK_TITLES[Math.floor(Math.random() * ADD_TASK_TITLES.length)];
+    const randomTitle = ADD_TASK_TITLES[Math.floor(Math.random() * ADD_TASK_TITLES.length)];
     const randomAssignee =
       ADD_TASK_ASSIGNEES[Math.floor(Math.random() * ADD_TASK_ASSIGNEES.length)];
     const priorities: Priority[] = ["low", "medium", "high"];
@@ -187,9 +184,7 @@ export function TaskBoard() {
     <div className="flex h-full flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Task Board</h1>
-        <p className="mt-1 text-muted-foreground">
-          Manage and track tasks across your team
-        </p>
+        <p className="mt-1 text-muted-foreground">Manage and track tasks across your team</p>
       </div>
 
       <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
@@ -204,16 +199,14 @@ export function TaskBoard() {
               onDrop={handleDrop(column.id)}
               className={cn(
                 "flex flex-col rounded-xl border border-border bg-muted/30 transition-colors",
-                draggedTaskId && "ring-1 ring-primary/20"
+                draggedTaskId && "ring-1 ring-primary/20",
               )}
             >
               {/* Column header */}
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-2">
                   <Icon className="size-4 text-muted-foreground" />
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {column.label}
-                  </h3>
+                  <h3 className="text-sm font-semibold text-foreground">{column.label}</h3>
                   <Badge
                     variant="secondary"
                     className="border-0 bg-muted text-xs font-medium text-muted-foreground"
@@ -226,11 +219,7 @@ export function TaskBoard() {
               {/* Tasks */}
               <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3">
                 {columnTasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    {...task}
-                    onDragStart={handleDragStart(task.id)}
-                  />
+                  <TaskCard key={task.id} {...task} onDragStart={handleDragStart(task.id)} />
                 ))}
               </div>
 

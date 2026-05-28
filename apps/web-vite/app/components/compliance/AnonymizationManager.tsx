@@ -54,7 +54,7 @@ function StatusBadge({ status }: { status: AnonymizationStatus }) {
         status === "pending" && "border-warning/20 bg-warning/10 text-warning",
         status === "processing" && "border-primary/20 bg-primary/10 text-primary",
         status === "completed" && "border-success/20 bg-success/10 text-success",
-        status === "failed" && "border-destructive/20 bg-destructive/10 text-destructive"
+        status === "failed" && "border-destructive/20 bg-destructive/10 text-destructive",
       )}
     >
       {status}
@@ -247,9 +247,7 @@ export function AnonymizationManager() {
                         <Button
                           size="sm"
                           className="h-7 gap-1 text-xs"
-                          onClick={() =>
-                            setConfirmDialog({ open: true, type: "approve", request })
-                          }
+                          onClick={() => setConfirmDialog({ open: true, type: "approve", request })}
                           disabled={updateJob.isPending}
                         >
                           <CheckCircle className="size-3" />
@@ -259,9 +257,7 @@ export function AnonymizationManager() {
                           variant="destructive"
                           size="sm"
                           className="h-7 gap-1 text-xs"
-                          onClick={() =>
-                            setConfirmDialog({ open: true, type: "reject", request })
-                          }
+                          onClick={() => setConfirmDialog({ open: true, type: "reject", request })}
                           disabled={updateJob.isPending}
                         >
                           <XCircle className="size-3" />

@@ -213,7 +213,9 @@ export function StaffDataTable({
                         <Heart
                           data-icon="inline-start"
                           className={
-                            isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground"
+                            isFavorite
+                              ? "fill-destructive text-destructive"
+                              : "text-muted-foreground"
                           }
                         />
                       </Button>

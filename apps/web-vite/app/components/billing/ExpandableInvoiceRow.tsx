@@ -244,9 +244,7 @@ export function ExpandableInvoiceRow({
                   {invoice.discount_amount > 0 && (
                     <div className="flex justify-between text-sm mt-1">
                       <span className="text-muted-foreground">Discount</span>
-                      <span className="text-success">
-                        -{formatAmount(invoice.discount_amount)}
-                      </span>
+                      <span className="text-success">-{formatAmount(invoice.discount_amount)}</span>
                     </div>
                   )}
                   <Separator className="my-2" />
@@ -258,9 +256,7 @@ export function ExpandableInvoiceRow({
                     <>
                       <div className="flex justify-between text-sm mt-1">
                         <span className="text-muted-foreground">Amount Paid</span>
-                        <span className="text-success">
-                          {formatAmount(invoice.amount_paid)}
-                        </span>
+                        <span className="text-success">{formatAmount(invoice.amount_paid)}</span>
                       </div>
                       <div className="flex justify-between text-sm mt-1">
                         <span className="text-muted-foreground">Balance Due</span>

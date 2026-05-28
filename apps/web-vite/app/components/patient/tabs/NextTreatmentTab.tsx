@@ -21,8 +21,16 @@ const PRIORITY_CONFIG: Record<
   string,
   { label: string; color: string; icon: typeof WarningCircle }
 > = {
-  high: { label: "High Priority", color: "bg-destructive-subtle text-destructive", icon: WarningCircle },
-  medium: { label: "Medium Priority", color: "bg-warning-subtle text-warning", icon: WarningCircle },
+  high: {
+    label: "High Priority",
+    color: "bg-destructive-subtle text-destructive",
+    icon: WarningCircle,
+  },
+  medium: {
+    label: "Medium Priority",
+    color: "bg-warning-subtle text-warning",
+    icon: WarningCircle,
+  },
   low: { label: "Low Priority", color: "bg-info-subtle text-info", icon: CheckCircle },
 };
 

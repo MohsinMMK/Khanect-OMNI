@@ -12,7 +12,14 @@ interface Article {
   readTime: string;
 }
 
-const CATEGORIES: Category[] = ["All", "Diabetes", "Heart", "Nutrition", "Mental Health", "Pregnancy"];
+const CATEGORIES: Category[] = [
+  "All",
+  "Diabetes",
+  "Heart",
+  "Nutrition",
+  "Mental Health",
+  "Pregnancy",
+];
 
 const CATEGORY_STYLES: Record<Exclude<Category, "All">, string> = {
   Diabetes: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
@@ -27,56 +34,64 @@ const MOCK_ARTICLES: Article[] = [
     id: "1",
     title: "Understanding Type 2 Diabetes: A Patient Guide",
     category: "Diabetes",
-    description: "Learn about the causes, symptoms, and daily management strategies for living well with type 2 diabetes.",
+    description:
+      "Learn about the causes, symptoms, and daily management strategies for living well with type 2 diabetes.",
     readTime: "5 min",
   },
   {
     id: "2",
     title: "Heart-Healthy Diet: Foods That Protect Your Cardiovascular System",
     category: "Heart",
-    description: "Discover the best foods to support heart health and reduce the risk of cardiovascular disease.",
+    description:
+      "Discover the best foods to support heart health and reduce the risk of cardiovascular disease.",
     readTime: "4 min",
   },
   {
     id: "3",
     title: "Balanced Nutrition for Busy Professionals",
     category: "Nutrition",
-    description: "Practical meal planning tips and quick recipes to maintain a balanced diet during hectic workdays.",
+    description:
+      "Practical meal planning tips and quick recipes to maintain a balanced diet during hectic workdays.",
     readTime: "6 min",
   },
   {
     id: "4",
     title: "Managing Anxiety: Techniques That Actually Work",
     category: "Mental Health",
-    description: "Evidence-based coping strategies including breathing exercises, mindfulness, and when to seek help.",
+    description:
+      "Evidence-based coping strategies including breathing exercises, mindfulness, and when to seek help.",
     readTime: "7 min",
   },
   {
     id: "5",
     title: "Prenatal Care: Your First Trimester Checklist",
     category: "Pregnancy",
-    description: "Essential health screenings, dietary adjustments, and lifestyle changes for a healthy pregnancy journey.",
+    description:
+      "Essential health screenings, dietary adjustments, and lifestyle changes for a healthy pregnancy journey.",
     readTime: "5 min",
   },
   {
     id: "6",
     title: "Blood Sugar Monitoring: Best Practices at Home",
     category: "Diabetes",
-    description: "Step-by-step guidance on accurate glucose monitoring, logging results, and interpreting readings.",
+    description:
+      "Step-by-step guidance on accurate glucose monitoring, logging results, and interpreting readings.",
     readTime: "4 min",
   },
   {
     id: "7",
     title: "Recognizing Early Signs of Heart Disease",
     category: "Heart",
-    description: "Know the warning signs and risk factors that could indicate developing cardiovascular conditions.",
+    description:
+      "Know the warning signs and risk factors that could indicate developing cardiovascular conditions.",
     readTime: "5 min",
   },
   {
     id: "8",
     title: "Mindfulness for Healthcare Workers",
     category: "Mental Health",
-    description: "Simple mindfulness practices designed specifically for medical staff to manage stress and prevent burnout.",
+    description:
+      "Simple mindfulness practices designed specifically for medical staff to manage stress and prevent burnout.",
     readTime: "6 min",
   },
 ];
@@ -127,7 +142,7 @@ export function HealthEducationWidget() {
                   "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
                   isActive
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
+                    : "bg-muted text-muted-foreground hover:bg-muted/80",
                 )}
               >
                 {category}
@@ -150,7 +165,7 @@ export function HealthEducationWidget() {
                     variant="secondary"
                     className={cn(
                       "shrink-0 text-[10px] px-1.5 py-0 font-medium",
-                      CATEGORY_STYLES[article.category]
+                      CATEGORY_STYLES[article.category],
                     )}
                   >
                     {article.category}

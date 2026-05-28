@@ -29,9 +29,7 @@ export const PatientGrid = memo(function PatientGrid({
             <Users />
           </EmptyMedia>
           <EmptyTitle>No patients found</EmptyTitle>
-          <EmptyDescription>
-            Try adjusting your filters or add a new patient
-          </EmptyDescription>
+          <EmptyDescription>Try adjusting your filters or add a new patient</EmptyDescription>
         </EmptyHeader>
       </Empty>
     );

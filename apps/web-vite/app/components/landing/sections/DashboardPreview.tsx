@@ -16,8 +16,7 @@ export function DashboardPreview() {
               letterSpacing: "-0.02em",
             }}
           >
-            See your hospital,{" "}
-            <span style={{ color: "var(--land-primary)" }}>in real time.</span>
+            See your hospital, <span style={{ color: "var(--land-primary)" }}>in real time.</span>
           </h2>
           <p className="mx-auto max-w-xl text-base" style={{ color: "var(--land-text-faint)" }}>
             A unified view of every department, every patient, every decision.
@@ -39,9 +38,18 @@ export function DashboardPreview() {
               style={{ borderColor: "var(--land-border)" }}
             >
               <div className="flex gap-1.5">
-                <div className="size-3 rounded-full" style={{ background: "oklch(0.70 0.15 30)" }} />
-                <div className="size-3 rounded-full" style={{ background: "oklch(0.75 0.15 90)" }} />
-                <div className="size-3 rounded-full" style={{ background: "oklch(0.65 0.15 145)" }} />
+                <div
+                  className="size-3 rounded-full"
+                  style={{ background: "oklch(0.70 0.15 30)" }}
+                />
+                <div
+                  className="size-3 rounded-full"
+                  style={{ background: "oklch(0.75 0.15 90)" }}
+                />
+                <div
+                  className="size-3 rounded-full"
+                  style={{ background: "oklch(0.65 0.15 145)" }}
+                />
               </div>
               <div
                 className="flex-1 mx-4 rounded-md px-3 py-1 text-xs text-center skeleton-bg"
@@ -51,7 +59,9 @@ export function DashboardPreview() {
               </div>
               <div className="flex items-center gap-1.5">
                 <Pulse className="size-3" style={{ color: "var(--land-primary)" }} weight="fill" />
-                <span className="text-[10px] font-medium" style={{ color: "var(--land-primary)" }}>Live</span>
+                <span className="text-[10px] font-medium" style={{ color: "var(--land-primary)" }}>
+                  Live
+                </span>
               </div>
             </div>
 
@@ -90,7 +100,11 @@ export function DashboardPreview() {
                       <div
                         className="h-6 w-16 rounded"
                         style={{
-                          background: ["var(--land-primary)", "var(--land-secondary)", "var(--land-warm)"][i],
+                          background: [
+                            "var(--land-primary)",
+                            "var(--land-secondary)",
+                            "var(--land-warm)",
+                          ][i],
                           opacity: 0.2,
                         }}
                       />
@@ -132,7 +146,8 @@ export function DashboardPreview() {
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
-                background: "linear-gradient(180deg, transparent 50%, oklch(0.70 0.20 155 / 3%) 50%)",
+                background:
+                  "linear-gradient(180deg, transparent 50%, oklch(0.70 0.20 155 / 3%) 50%)",
                 backgroundSize: "100% 8px",
                 opacity: 0.3,
               }}
@@ -146,7 +161,10 @@ export function DashboardPreview() {
             {[
               { label: "Real-time sync", desc: "Data updates instantly across all departments" },
               { label: "Role-based views", desc: "Each staff member sees what matters to them" },
-              { label: "Offline capable", desc: "Critical features work even without connectivity" },
+              {
+                label: "Offline capable",
+                desc: "Critical features work even without connectivity",
+              },
             ].map((item) => (
               <div key={item.label} className="text-center">
                 <div className="text-sm font-semibold mb-1" style={{ color: "var(--land-text)" }}>
