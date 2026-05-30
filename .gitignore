@@ -141,6 +141,7 @@ web-dev.pid
 
 # encore generated files
 services/backend/.encore/
+services/backend/.secrets.local.cue
 services/backend/**/encore.gen.go
 
 # bun (project uses pnpm)

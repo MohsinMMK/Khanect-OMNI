@@ -74,7 +74,8 @@ ABDM_GATEWAY_URL=https://dev.abdm.gov.in/api
 ABDM_CLIENT_ID=your-client-id
 ABDM_CLIENT_SECRET=your-client-secret
 ABDM_CM_SUFFIX=@sbx  # @abdm for production, @sbx for sandbox
-ABDM_ENABLE_CALLBACK_VERIFY=true
+# Local/sandbox: keep false unless ABDMCallbackKey is valid PEM.
+ABDM_ENABLE_CALLBACK_VERIFY=false
 ABDM_HIP_ID=your-hip-id
 ABDM_HIU_ID=your-hiu-id
 ABDM_CALLBACK_BASE_URL=https://your-domain.com
@@ -85,7 +86,7 @@ ABDM_CALLBACK_BASE_URL=https://your-domain.com
 ```go
 ABDMClientID     string
 ABDMClientSecret string
-ABDMCallbackKey  string  // Public key for callback verification
+ABDMCallbackKey  string  // PEM-encoded ECDSA PKIX public key for callback verification
 ```
 
 ## Security Features
@@ -100,6 +101,8 @@ req.Header.Set("X-Signature", signature)
 ```
 
 ### Callback Verification (Incoming)
+
+`ABDMCallbackKey` must be a PEM-encoded PKIX ECDSA public key, with a `-----BEGIN PUBLIC KEY-----` block. Do not use placeholder text, private keys, RSA keys, or escaped one-line PEM values without real newlines. If sandbox credentials are not available locally, keep `ABDM_ENABLE_CALLBACK_VERIFY=false` so startup does not try to decode the key.
 
 Incoming callbacks are verified using:
 1. ECDSA signature verification (production)

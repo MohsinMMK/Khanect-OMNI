@@ -179,11 +179,11 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 //encore:authhandler
 func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContext, error) {
 	config := DefaultConfig()
-	// Load from Encore secrets or environment variables
+	// Load from environment overrides first for tests/local dev, then Encore secrets.
 	config.SupabaseURL = os.Getenv("SUPABASE_URL")
-	config.JWTSecret = secrets.SupabaseJWTSecret
+	config.JWTSecret = os.Getenv("SUPABASE_JWT_SECRET")
 	if config.JWTSecret == "" {
-		config.JWTSecret = os.Getenv("SUPABASE_JWT_SECRET")
+		config.JWTSecret = secrets.SupabaseJWTSecret
 	}
 
 	claims, err := ValidateToken(ctx, token, config)
