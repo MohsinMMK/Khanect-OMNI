@@ -7,11 +7,14 @@ on:
     branches: [master]
     paths:
       - 'services/backend/mobile/**'
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - name: Install Encore CLI
         run: curl -L 'https://encore.dev/install.sh' | bash
       - name: Generate OpenAPI spec

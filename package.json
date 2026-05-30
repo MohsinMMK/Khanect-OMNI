@@ -39,7 +39,7 @@
     "nx": "^22.7.5",
     "playwright": "^1.60.0",
     "typescript": "^6.0.3",
-    "vite-plus": "^0.1.22"
+    "vite-plus": "^0.1.23"
   },
   "packageManager": "pnpm@10.33.0"
 }

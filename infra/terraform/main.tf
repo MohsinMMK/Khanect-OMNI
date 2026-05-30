@@ -1,10 +1,10 @@
 ﻿terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.15.5, < 1.16.0"
 
   required_providers {
     digitalocean = {
       source  = "digitalocean/digitalocean"
-      version = ">= 2.34.0"
+      version = ">= 2.87.0, < 3.0.0"
     }
   }
 }

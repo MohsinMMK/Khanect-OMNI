@@ -40,6 +40,9 @@ on:
           - preview
           - production
 
+permissions:
+  contents: read
+
 concurrency:
   group: eas-build-${{ github.ref }}-${{ github.event.inputs.app || 'pr' }}
   cancel-in-progress: true
@@ -52,7 +55,7 @@ jobs:
       patient: ${{ steps.filter.outputs.patient }}
       staff: ${{ steps.filter.outputs.staff }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
           fetch-depth: 2
 
@@ -87,7 +90,7 @@ jobs:
       run:
         working-directory: apps/mobile-patient
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
       - name: Check EAS token
         id: token
@@ -99,14 +102,14 @@ jobs:
             echo "::notice::Skipping EAS build — EXPO_TOKEN not configured."
           fi
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: ${{ steps.token.outputs.has_token == 'true' }}
         with:
           node-version: 22
 
       - name: Setup pnpm
         if: ${{ steps.token.outputs.has_token == 'true' }}
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
 
       - name: Install dependencies
         if: ${{ steps.token.outputs.has_token == 'true' }}
@@ -114,7 +117,7 @@ jobs:
 
       - name: Setup EAS
         if: ${{ steps.token.outputs.has_token == 'true' }}
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
@@ -145,7 +148,7 @@ jobs:
       run:
         working-directory: apps/mobile-staff
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
       - name: Check EAS token
         id: token
@@ -157,14 +160,14 @@ jobs:
             echo "::notice::Skipping EAS build — EXPO_TOKEN not configured."
           fi
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         if: ${{ steps.token.outputs.has_token == 'true' }}
         with:
           node-version: 22
 
       - name: Setup pnpm
         if: ${{ steps.token.outputs.has_token == 'true' }}
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
 
       - name: Install dependencies
         if: ${{ steps.token.outputs.has_token == 'true' }}
@@ -172,7 +175,7 @@ jobs:
 
       - name: Setup EAS
         if: ${{ steps.token.outputs.has_token == 'true' }}
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@c7b66a9c327a43a8fa7c0158e7f30d6040d2481e # v8
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}

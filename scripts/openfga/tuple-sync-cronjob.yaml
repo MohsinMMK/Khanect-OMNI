@@ -35,7 +35,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: sync
-              image: node:22-alpine
+              image: node:24.16.0-alpine
               workingDir: /tmp
               command:
                 - sh
@@ -43,7 +43,7 @@ spec:
                 - |
                   set -e
                   npm init -y >/dev/null 2>&1
-                  npm install @supabase/supabase-js@2 --silent
+                  npm install @supabase/supabase-js@2.106.2 --ignore-scripts --silent
                   node /scripts/sync-tuples.mjs --apply
               env:
                 - name: OPENFGA_API_URL

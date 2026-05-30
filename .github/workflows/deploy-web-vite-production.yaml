@@ -8,6 +8,9 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-web-vite-production
   cancel-in-progress: false
@@ -15,6 +18,8 @@ concurrency:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   DOCTL_VERSION: v1.153.0
+  KUBECTL_VERSION: v1.33.12
+  KUSTOMIZE_VERSION: v5.8.1
   DOCR_REGISTRY: registry.digitalocean.com/khanect-omni
 
 jobs:
@@ -25,7 +30,7 @@ jobs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
       image_exists: ${{ steps.verify.outputs.exists }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
       - id: check
         env:
@@ -68,7 +73,7 @@ jobs:
     environment: production
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
       # --- Install tools ---
       - name: Install doctl
@@ -80,18 +85,7 @@ jobs:
           doctl auth init -t ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
       - name: Install kubectl + kustomize
-        run: |
-          if ! command -v kubectl &> /dev/null; then
-            curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-            chmod +x kubectl
-            sudo mv kubectl /usr/local/bin/
-          fi
-          if ! command -v kustomize &> /dev/null; then
-            curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
-            sudo mv kustomize /usr/local/bin/
-          fi
-          kubectl version --client
-          kustomize version
+        run: scripts/ci/install-k8s-tools.sh
 
       - name: Configure kubectl
         run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}

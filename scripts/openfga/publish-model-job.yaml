@@ -9,13 +9,13 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: publisher
-          image: golang:1.23-alpine
+          image: golang:1.26.3-alpine
           command:
             - sh
             - -c
             - |
               set -e
-              export GOTOOLCHAIN=auto
+              export GOTOOLCHAIN=local
               apk add --no-cache curl sed
               go install github.com/openfga/cli/cmd/fga@v0.7.12
               OPENFGA_URL="http://openfga.auth.svc.cluster.local:8080"
