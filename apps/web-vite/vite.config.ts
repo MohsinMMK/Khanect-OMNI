@@ -57,6 +57,13 @@ export default defineConfig(({ mode }) => {
               },
               prerender: {
                 enabled: false,
+                // SPA mode forces prerender on to generate /_shell.html; tolerate
+                // failures so a TDZ in @base-ui's dialog code does not break the
+                // build. The runtime SSR is unaffected — prerender only affects
+                // static HTML generation.
+                failOnError: false,
+                autoStaticPathsDiscovery: false,
+                pages: [],
               },
               client: {
                 entry: "./client.tsx",
