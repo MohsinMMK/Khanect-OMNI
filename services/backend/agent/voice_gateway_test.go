@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"sync"
 	"testing"
@@ -321,12 +322,24 @@ func TestGenerateClientToken(t *testing.T) {
 		APISecret: "testSecretThatIsLongEnough1234",
 	}
 
+	issuedAt := time.Now().Unix()
 	token, err := generateClientToken(config, "voice-test-room", "patient-123")
 	require.NoError(t, err)
 	assert.NotEmpty(t, token)
 	// JWT tokens have 3 parts separated by dots
 	parts := splitByDot(token)
 	assert.Equal(t, 3, len(parts), "should be a valid JWT with 3 parts")
+
+	claims := decodeJWTClaims(t, token)
+	assert.Equal(t, "APItestKey", claims["iss"])
+	assert.Equal(t, "patient-123", claims["sub"])
+	assertJWTExpiryWithin(t, claims, issuedAt+9*60, issuedAt+11*60)
+
+	video, ok := claims["video"].(map[string]any)
+	require.True(t, ok, "video grant missing")
+	assert.Equal(t, "voice-test-room", video["room"])
+	assert.Equal(t, true, video["roomJoin"])
+	assert.Nil(t, video["roomAdmin"], "client token must not grant room admin")
 }
 
 func TestGenerateAgentToken(t *testing.T) {
@@ -336,9 +349,40 @@ func TestGenerateAgentToken(t *testing.T) {
 		APISecret: "testSecretThatIsLongEnough1234",
 	}
 
+	issuedAt := time.Now().Unix()
 	token, err := generateAgentToken(config, "voice-test-room")
 	require.NoError(t, err)
 	assert.NotEmpty(t, token)
+
+	claims := decodeJWTClaims(t, token)
+	assert.Equal(t, "APItestKey", claims["iss"])
+	assert.Equal(t, "voice-agent", claims["sub"])
+	assertJWTExpiryWithin(t, claims, issuedAt+14*60, issuedAt+16*60)
+
+	video, ok := claims["video"].(map[string]any)
+	require.True(t, ok, "video grant missing")
+	assert.Equal(t, "voice-test-room", video["room"])
+	assert.Equal(t, true, video["roomJoin"])
+	assert.Equal(t, true, video["roomAdmin"])
+}
+
+func decodeJWTClaims(t *testing.T, token string) map[string]any {
+	t.Helper()
+	parts := splitByDot(token)
+	require.Equal(t, 3, len(parts), "should be a valid JWT with 3 parts")
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	require.NoError(t, err)
+	var claims map[string]any
+	require.NoError(t, json.Unmarshal(payload, &claims))
+	return claims
+}
+
+func assertJWTExpiryWithin(t *testing.T, claims map[string]any, minUnix, maxUnix int64) {
+	t.Helper()
+	exp, ok := claims["exp"].(float64)
+	require.True(t, ok, "exp claim missing")
+	assert.GreaterOrEqual(t, int64(exp), minUnix)
+	assert.LessOrEqual(t, int64(exp), maxUnix)
 }
 
 func splitByDot(s string) []string {
