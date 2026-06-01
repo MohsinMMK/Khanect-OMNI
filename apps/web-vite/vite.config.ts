@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import { defineConfig, loadEnv } from "vite-plus";
+import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { compression } from "vite-plugin-compression2";
@@ -41,14 +41,6 @@ function isLiveKitRuntimeModule(id: string) {
 }
 
 export default defineConfig(({ mode }) => {
-  const sharedEnvDir = resolve(__dirname, "../..");
-  const sharedEnv = loadEnv(mode, sharedEnvDir, "");
-  const supabaseUrl = sharedEnv.VITE_SUPABASE_URL ?? sharedEnv.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey =
-    sharedEnv.VITE_SUPABASE_ANON_KEY ?? sharedEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  const supabaseUrlSSR = supabaseUrl;
-
   // Conditionally skip tanstackStart in test mode so tests run without
   // needing a generated route tree or SSR context.
   const isTest = process.env.VITEST === "true";
@@ -62,6 +54,9 @@ export default defineConfig(({ mode }) => {
               srcDirectory: "./app",
               spa: {
                 enabled: true,
+              },
+              prerender: {
+                enabled: false,
               },
               client: {
                 entry: "./client.tsx",
@@ -151,12 +146,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
     },
-    envDir: sharedEnvDir,
-    define: {
-      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(supabaseUrl ?? ""),
-      "import.meta.env.VITE_SUPABASE_URL_SSR": JSON.stringify(supabaseUrlSSR ?? ""),
-      "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(supabaseAnonKey ?? ""),
-    },
+    envDir: resolve(__dirname, "../.."),
     test: {
       globals: true,
       environment: "happy-dom",
