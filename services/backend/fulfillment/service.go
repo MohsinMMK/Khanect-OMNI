@@ -13,7 +13,7 @@ import (
 	"github.com/google/uuid"
 
 	"backend/auditlog"
-	"backend/tenant"
+	"backend/internal/requestctx"
 )
 
 // Service provides fulfillment queue operations.
@@ -295,11 +295,7 @@ func (s *Service) UpdateQueueItemStatus(ctx context.Context, id string, req *Upd
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "tenant context required"}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }
 
 func getUserID(ctx context.Context) uuid.UUID {
@@ -430,11 +426,11 @@ func (s *Service) CreateLabOrder(ctx context.Context, req *CreateLabOrderRequest
 		}
 
 		type panelTest struct {
-			id          uuid.UUID
-			name        string
-			code        *string
-			unit        *string
-			refRange    *string
+			id       uuid.UUID
+			name     string
+			code     *string
+			unit     *string
+			refRange *string
 		}
 		var tests []panelTest
 		for rows.Next() {

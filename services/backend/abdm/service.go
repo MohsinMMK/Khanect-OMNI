@@ -16,7 +16,7 @@ import (
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
-	"backend/tenant"
+	"backend/internal/requestctx"
 )
 
 // Service provides ABDM operations.
@@ -172,14 +172,7 @@ func (s *Service) extractTenantFromConsent(ctx context.Context, patientID string
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{
-			Code:    errs.PermissionDenied,
-			Message: "tenant context required",
-		}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }
 
 func getUserID(ctx context.Context) uuid.UUID {

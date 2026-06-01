@@ -7,14 +7,13 @@ import (
 	"time"
 
 	"encore.dev/beta/auth"
-	"encore.dev/beta/errs"
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
 	"backend/auditlog"
 	bauth "backend/auth"
+	"backend/internal/requestctx"
 	"backend/rbac"
-	"backend/tenant"
 )
 
 type rowScanner interface {
@@ -116,11 +115,7 @@ func GetService() *Service {
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "tenant context required"}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }
 
 func getUserID(ctx context.Context) uuid.UUID {
@@ -137,13 +132,7 @@ func getUserID(ctx context.Context) uuid.UUID {
 }
 
 func getRole(ctx context.Context) rbac.Role {
-	if uc, ok := bauth.UserContextFrom(ctx); ok && uc.Role != "" {
-		return rbac.ParseRole(uc.Role)
-	}
-	if claims := bauth.GetClaims(ctx); claims != nil && claims.Role != "" {
-		return rbac.ParseRole(claims.Role)
-	}
-	return rbac.RoleUnknown
+	return requestctx.RoleFromContext(ctx)
 }
 
 func (s *Service) auditLog(ctx context.Context, action string, resourceType string, entityID uuid.UUID, oldVal, newVal any) {

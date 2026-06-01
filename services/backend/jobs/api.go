@@ -7,7 +7,7 @@ import (
 	"encore.dev/beta/errs"
 	"github.com/google/uuid"
 
-	"backend/tenant"
+	"backend/internal/requestctx"
 )
 
 // Enqueue adds a new job to the queue.
@@ -115,9 +115,5 @@ func (s *Service) CancelJob(ctx context.Context, id string) (*CancelJobResponse,
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "tenant context required"}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }

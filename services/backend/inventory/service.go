@@ -14,7 +14,7 @@ import (
 
 	"backend/auditlog"
 	"backend/idempotency"
-	"backend/tenant"
+	"backend/internal/requestctx"
 )
 
 // Service provides inventory operations.
@@ -949,11 +949,7 @@ func (s *Service) auditLogRead(ctx context.Context, action string, resourceType 
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "tenant context required"}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }
 
 func getUserID(ctx context.Context) uuid.UUID {

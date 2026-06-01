@@ -7,10 +7,11 @@ import (
 	"fmt"
 	"time"
 
-	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
+
+	"backend/internal/requestctx"
 )
 
 // Service provides engagement operations.
@@ -30,17 +31,17 @@ func initService() (*Service, error) {
 
 // HealthTimelineEvent represents a single event in a patient's health timeline.
 type HealthTimelineEvent struct {
-	ID          uuid.UUID `json:"id"`
-	TenantID    uuid.UUID `json:"tenant_id"`
-	PatientID   uuid.UUID `json:"patient_id"`
-	EventType   string    `json:"type"`
-	EventDate   time.Time `json:"date"`
-	Title       string    `json:"title"`
-	Description string    `json:"description,omitempty"`
-	Provider    string    `json:"provider,omitempty"`
-	Department  string    `json:"department,omitempty"`
+	ID          uuid.UUID         `json:"id"`
+	TenantID    uuid.UUID         `json:"tenant_id"`
+	PatientID   uuid.UUID         `json:"patient_id"`
+	EventType   string            `json:"type"`
+	EventDate   time.Time         `json:"date"`
+	Title       string            `json:"title"`
+	Description string            `json:"description,omitempty"`
+	Provider    string            `json:"provider,omitempty"`
+	Department  string            `json:"department,omitempty"`
 	Metadata    map[string]string `json:"metadata,omitempty"`
-	CreatedAt   time.Time `json:"created_at"`
+	CreatedAt   time.Time         `json:"created_at"`
 }
 
 // Reminder represents an appointment reminder.
@@ -59,18 +60,18 @@ type Reminder struct {
 
 // HealthEducationArticle represents a health education article.
 type HealthEducationArticle struct {
-	ID               uuid.UUID `json:"id"`
-	TenantID         uuid.UUID `json:"tenant_id"`
-	Title            string    `json:"title"`
-	Content          string    `json:"content"`
-	Language         string    `json:"language"`
-	Category         string    `json:"category"`
-	Tags             []string  `json:"tags,omitempty"`
-	Author           string    `json:"author,omitempty"`
-	PublishedAt      time.Time `json:"published_at"`
-	ReadTimeMinutes  int       `json:"read_time_minutes,omitempty"`
-	IsActive         bool      `json:"is_active"`
-	CreatedAt        time.Time `json:"created_at"`
+	ID              uuid.UUID `json:"id"`
+	TenantID        uuid.UUID `json:"tenant_id"`
+	Title           string    `json:"title"`
+	Content         string    `json:"content"`
+	Language        string    `json:"language"`
+	Category        string    `json:"category"`
+	Tags            []string  `json:"tags,omitempty"`
+	Author          string    `json:"author,omitempty"`
+	PublishedAt     time.Time `json:"published_at"`
+	ReadTimeMinutes int       `json:"read_time_minutes,omitempty"`
+	IsActive        bool      `json:"is_active"`
+	CreatedAt       time.Time `json:"created_at"`
 }
 
 // GetHealthTimelineRequest is the request for GetHealthTimeline.
@@ -80,8 +81,8 @@ type GetHealthTimelineRequest struct {
 
 // GetHealthTimelineResponse is the response for GetHealthTimeline.
 type GetHealthTimelineResponse struct {
-	PatientID string                  `json:"patient_id"`
-	Events    []HealthTimelineEvent   `json:"events"`
+	PatientID string                `json:"patient_id"`
+	Events    []HealthTimelineEvent `json:"events"`
 }
 
 // GetHealthTimeline returns the health timeline for a patient.
@@ -132,13 +133,13 @@ func (s *Service) GetHealthTimeline(ctx context.Context, patientID string) (*Get
 
 // CreateTimelineEventRequest is the request for CreateTimelineEvent.
 type CreateTimelineEventRequest struct {
-	PatientID   string    `json:"patient_id"`
-	EventType   string    `json:"type"`
-	EventDate   time.Time `json:"date"`
-	Title       string    `json:"title"`
-	Description string    `json:"description,omitempty"`
-	Provider    string    `json:"provider,omitempty"`
-	Department  string    `json:"department,omitempty"`
+	PatientID   string            `json:"patient_id"`
+	EventType   string            `json:"type"`
+	EventDate   time.Time         `json:"date"`
+	Title       string            `json:"title"`
+	Description string            `json:"description,omitempty"`
+	Provider    string            `json:"provider,omitempty"`
+	Department  string            `json:"department,omitempty"`
 	Metadata    map[string]string `json:"metadata,omitempty"`
 }
 
@@ -262,14 +263,14 @@ func (s *Service) CreateReminder(ctx context.Context, req *CreateReminderRequest
 	}
 
 	r := &Reminder{
-		ID:        uuid.New(),
-		TenantID:  tenantID,
-		PatientID: pid,
-		Type:      req.Type,
-		Status:    "scheduled",
+		ID:          uuid.New(),
+		TenantID:    tenantID,
+		PatientID:   pid,
+		Type:        req.Type,
+		Status:      "scheduled",
 		ScheduledAt: req.ScheduledAt,
-		Content:   req.Content,
-		CreatedAt: time.Now(),
+		Content:     req.Content,
+		CreatedAt:   time.Now(),
 	}
 
 	var aptID interface{}
@@ -480,13 +481,5 @@ func (s *Service) ListHealthEducation(ctx context.Context, req *ListHealthEducat
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	data, ok := auth.Data().(map[string]interface{})
-	if !ok {
-		return uuid.Nil, &errs.Error{Code: errs.Unauthenticated, Message: "missing auth data"}
-	}
-	tid, ok := data["tenant_id"].(string)
-	if !ok || tid == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "missing tenant_id"}
-	}
-	return uuid.Parse(tid)
+	return requestctx.RequireTenantUUIDFromAuthData(ctx)
 }

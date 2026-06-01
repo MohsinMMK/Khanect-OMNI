@@ -13,8 +13,8 @@ import (
 	"github.com/google/uuid"
 
 	bauth "backend/auth"
+	"backend/internal/requestctx"
 	"backend/rbac"
-	"backend/tenant"
 )
 
 // UpdateTask updates a task's status and/or priority with RBAC and tenant validation.
@@ -710,11 +710,7 @@ func canModifyTask(userID uuid.UUID, role rbac.Role, task *Task) bool {
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "tenant context required"}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }
 
 func getUserID(ctx context.Context) uuid.UUID {
@@ -731,13 +727,7 @@ func getUserID(ctx context.Context) uuid.UUID {
 }
 
 func getRole(ctx context.Context) rbac.Role {
-	if uc, ok := bauth.UserContextFrom(ctx); ok && uc.Role != "" {
-		return rbac.ParseRole(uc.Role)
-	}
-	if claims := bauth.GetClaims(ctx); claims != nil && claims.Role != "" {
-		return rbac.ParseRole(claims.Role)
-	}
-	return rbac.RoleUnknown
+	return requestctx.RoleFromContext(ctx)
 }
 
 func getUserDisplayName(ctx context.Context) string {

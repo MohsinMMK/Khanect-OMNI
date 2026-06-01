@@ -14,7 +14,7 @@ import (
 	"github.com/google/uuid"
 
 	"backend/auditlog"
-	"backend/tenant"
+	"backend/internal/requestctx"
 )
 
 // Service provides report generation operations.
@@ -1184,20 +1184,20 @@ func (s *Service) GetVoiceEscalationMetrics(ctx context.Context) (*VoiceEscalati
 
 // NetworkOccupancyData represents bed occupancy for a single hospital.
 type NetworkOccupancyData struct {
-	HospitalID       uuid.UUID `json:"hospital_id"`
-	HospitalName     string    `json:"hospital_name"`
-	TotalBeds        int       `json:"total_beds"`
-	OccupiedBeds     int       `json:"occupied_beds"`
-	OccupancyRate    float64   `json:"occupancy_rate"`
-	AvailableBeds    int       `json:"available_beds"`
+	HospitalID    uuid.UUID `json:"hospital_id"`
+	HospitalName  string    `json:"hospital_name"`
+	TotalBeds     int       `json:"total_beds"`
+	OccupiedBeds  int       `json:"occupied_beds"`
+	OccupancyRate float64   `json:"occupancy_rate"`
+	AvailableBeds int       `json:"available_beds"`
 }
 
 // NetworkOccupancyResponse aggregates occupancy across the network.
 type NetworkOccupancyResponse struct {
-	Hospitals      []NetworkOccupancyData `json:"hospitals"`
-	NetworkTotal   int                    `json:"network_total_beds"`
-	NetworkOccupied int                   `json:"network_occupied_beds"`
-	NetworkRate    float64                `json:"network_occupancy_rate"`
+	Hospitals       []NetworkOccupancyData `json:"hospitals"`
+	NetworkTotal    int                    `json:"network_total_beds"`
+	NetworkOccupied int                    `json:"network_occupied_beds"`
+	NetworkRate     float64                `json:"network_occupancy_rate"`
 }
 
 // GetNetworkOccupancy returns bed occupancy for all hospitals in the network.
@@ -1338,9 +1338,9 @@ type NetworkSatisfactionData struct {
 
 // NetworkSatisfactionResponse aggregates satisfaction across the network.
 type NetworkSatisfactionResponse struct {
-	Hospitals     []NetworkSatisfactionData `json:"hospitals"`
-	NetworkRating float64                   `json:"network_avg_rating"`
-	NetworkReviews int                      `json:"network_total_reviews"`
+	Hospitals      []NetworkSatisfactionData `json:"hospitals"`
+	NetworkRating  float64                   `json:"network_avg_rating"`
+	NetworkReviews int                       `json:"network_total_reviews"`
 }
 
 // GetNetworkSatisfaction returns patient satisfaction scores for all hospitals.
@@ -1408,11 +1408,7 @@ func (s *Service) auditLogRead(ctx context.Context, action string, resourceType 
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	tenantID := tenant.GetTenantID(ctx)
-	if tenantID == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "tenant context required"}
-	}
-	return uuid.Parse(tenantID)
+	return requestctx.RequireTenantUUID(ctx)
 }
 
 func getUserID(ctx context.Context) uuid.UUID {

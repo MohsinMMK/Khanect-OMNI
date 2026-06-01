@@ -7,10 +7,11 @@ import (
 	"fmt"
 	"time"
 
-	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
+
+	"backend/internal/requestctx"
 )
 
 // Service provides compliance operations.
@@ -193,10 +194,10 @@ func (s *Service) ListAllConsents(ctx context.Context) (*ListAllConsentsResponse
 
 // GetAuditLogsRequest is the request for GetAuditLogs.
 type GetAuditLogsRequest struct {
-	StartDate  string `json:"start_date,omitempty"`
-	EndDate    string `json:"end_date,omitempty"`
-	EventType  string `json:"event_type,omitempty"`
-	UserID     string `json:"user_id,omitempty"`
+	StartDate string `json:"start_date,omitempty"`
+	EndDate   string `json:"end_date,omitempty"`
+	EventType string `json:"event_type,omitempty"`
+	UserID    string `json:"user_id,omitempty"`
 }
 
 // GetAuditLogsResponse is the response for GetAuditLogs.
@@ -437,12 +438,12 @@ func (s *Service) CreateAnonymizationJob(ctx context.Context, req *CreateAnonymi
 	}
 
 	j := &AnonymizationJob{
-		ID:        uuid.New(),
-		TenantID:  tenantID,
+		ID:         uuid.New(),
+		TenantID:   tenantID,
 		PatientIDs: req.PatientIDs,
-		Purpose:   req.Purpose,
-		Status:    "pending",
-		CreatedAt: time.Now(),
+		Purpose:    req.Purpose,
+		Status:     "pending",
+		CreatedAt:  time.Now(),
 	}
 
 	_, err = s.db.Exec(ctx, `
@@ -579,13 +580,5 @@ func (s *Service) getConsentByID(ctx context.Context, id uuid.UUID) (*PatientCon
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	data, ok := auth.Data().(map[string]interface{})
-	if !ok {
-		return uuid.Nil, &errs.Error{Code: errs.Unauthenticated, Message: "missing auth data"}
-	}
-	tid, ok := data["tenant_id"].(string)
-	if !ok || tid == "" {
-		return uuid.Nil, &errs.Error{Code: errs.PermissionDenied, Message: "missing tenant_id"}
-	}
-	return uuid.Parse(tid)
+	return requestctx.RequireTenantUUIDFromAuthData(ctx)
 }
