@@ -5,7 +5,7 @@ import { Button } from "@khanect/ui";
 import { Skeleton } from "@khanect/ui";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
-import { Eye, FileText, Download } from "@/components/icons/phosphor";
+import { Eye, FileText, Download } from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 
@@ -114,7 +114,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
     <div className="flex flex-col gap-3">
       <div className="flex justify-end">
         <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
-          <Download className="size-3.5" />
+          <Download data-icon="inline-start" />
           Export
         </Button>
       </div>
@@ -162,7 +162,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
                     aria-label="View claim"
                     onClick={() => onViewClaim?.(claim)}
                   >
-                    <Eye className="size-4" />
+                    <Eye data-icon="inline-end" />
                   </Button>
                 </TableCell>
               </TableRow>

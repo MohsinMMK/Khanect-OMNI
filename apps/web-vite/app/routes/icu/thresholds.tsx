@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Sliders } from "@phosphor-icons/react";
-import { Warning, CheckCircle } from "@/components/icons/phosphor";
+import { CheckCircle, Sliders, Warning } from "@/components/icons/hugeicons";
 import {
   Card,
   CardContent,
@@ -187,7 +186,7 @@ function ThresholdsPage() {
                       >
                         {saved[row.id] ? (
                           <>
-                            <CheckCircle className="size-3.5" />
+                            <CheckCircle data-icon="inline-end" />
                             Saved
                           </>
                         ) : (

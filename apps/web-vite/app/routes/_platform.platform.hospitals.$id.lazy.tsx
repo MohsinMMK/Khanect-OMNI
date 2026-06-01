@@ -31,7 +31,7 @@ import {
   Power,
   UserPlus,
   Info,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({
@@ -169,11 +169,11 @@ function PlatformHospitalDetailPage() {
             disabled={isToggling}
             className="gap-2"
           >
-            <Power className="size-4" />
+            <Power data-icon="inline-start" />
             {hospital.isActive ? "Deactivate" : "Activate"}
           </Button>
           <Button size="sm" onClick={handleOpenEdit} className="gap-2">
-            <Pencil className="size-4" />
+            <Pencil data-icon="inline-start" />
             Edit
           </Button>
         </div>
@@ -217,7 +217,7 @@ function PlatformHospitalDetailPage() {
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={handleOpenAddUser} className="gap-2">
-            <UserPlus className="size-4" />
+            <UserPlus data-icon="inline-start" />
             Add User
           </Button>
         </div>

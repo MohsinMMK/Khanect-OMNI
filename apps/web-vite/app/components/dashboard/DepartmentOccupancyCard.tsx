@@ -7,6 +7,7 @@ import {
   CardTitle,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -99,18 +100,20 @@ export function DepartmentOccupancyCard({
       <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
         <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
+          <SelectTrigger aria-label="Department view" className="h-8 text-xs">
             <SelectValue placeholder="View" />
           </SelectTrigger>
-          <SelectContent className="border-border bg-secondary text-foreground shadow-none">
-            <SelectItem value="all">All Departments</SelectItem>
-            <SelectItem value="critical">Critical (ICU/ER)</SelectItem>
-            <SelectItem value="general">General Wards</SelectItem>
-            <SelectItem value="pediatrics">Pediatrics</SelectItem>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="all" className="text-xs">All Departments</SelectItem>
+              <SelectItem value="critical" className="text-xs">Critical (ICU/ER)</SelectItem>
+              <SelectItem value="general" className="text-xs">General Wards</SelectItem>
+              <SelectItem value="pediatrics" className="text-xs">Pediatrics</SelectItem>
+            </SelectGroup>
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="flex h-full min-h-0 flex-col gap-2 rounded-xl border border-border bg-card px-4 pb-3 pt-4">
+      <CardContent className="flex h-full min-h-0 flex-col gap-2 rounded-3xl border border-border bg-card px-4 pb-3 pt-4">
         <div className="flex min-h-0 flex-[0.6] items-center px-3">
           <div className="mx-auto h-full w-full max-w-[290px]">
             <svg

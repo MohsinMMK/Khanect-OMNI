@@ -1,6 +1,6 @@
 import { Input, Button } from "@khanect/ui";
 import { ViewToggle, type ViewMode } from "../staff/ViewToggle";
-import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/phosphor";
+import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/hugeicons";
 
 interface PatientToolbarProps {
   viewMode: ViewMode;
@@ -42,7 +42,7 @@ export function PatientToolbar({
             onClick={() => onSearchChange("")}
             aria-label="Clear search"
           >
-            <X className="size-3" />
+            <X data-icon="inline-end" />
           </Button>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
-import { Users, CheckCircle, Bed, SignOut, WarningCircle } from "@/components/icons/phosphor";
+import { Users, CheckCircle, Bed, SignOut, WarningCircle } from "@/components/icons/hugeicons";
 
 export type PatientStatus = "all" | "active" | "admitted" | "discharged" | "critical";
 

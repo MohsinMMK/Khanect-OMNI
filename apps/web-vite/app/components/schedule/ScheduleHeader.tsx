@@ -32,7 +32,7 @@ import {
   CalendarCheck,
   Calendar,
   ArrowRight,
-} from "../icons/phosphor";
+} from "../icons/hugeicons";
 import {
   STATUS_META,
   STATUS_ORDER,
@@ -125,7 +125,7 @@ export function ScheduleHeader({
   ];
 
   return (
-    <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-card/60 p-5">
+    <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-soft-light"
@@ -202,7 +202,7 @@ export function ScheduleHeader({
               aria-label="Previous"
               onClick={() => handleStep(-1)}
             >
-              <CaretLeft />
+              <CaretLeft data-icon="inline-end" />
             </Button>
             <Button
               variant="outline"
@@ -210,7 +210,7 @@ export function ScheduleHeader({
               aria-label="Next"
               onClick={() => handleStep(1)}
             >
-              <CaretRight />
+              <CaretRight data-icon="inline-end" />
             </Button>
           </ButtonGroup>
 
@@ -243,7 +243,7 @@ export function ScheduleHeader({
                     aria-label="Clear search"
                     onClick={() => onSearchChange("")}
                   >
-                    <X />
+                    <X data-icon="inline-end" />
                   </Button>
                 </InputGroupAddon>
               ) : null}
@@ -258,10 +258,7 @@ export function ScheduleHeader({
                   size="sm"
                   className={cn(activeFilterCount && "border-primary/50 text-primary")}
                 >
-                  <Funnel
-                    data-icon="inline-start"
-                    weight={activeFilterCount ? "fill" : "regular"}
-                  />
+                  <Funnel data-icon="inline-start" weight={activeFilterCount ? "fill" : "regular"} />
                   Filters
                   {activeFilterCount ? (
                     <Badge

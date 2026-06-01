@@ -11,7 +11,7 @@ import {
   CardContent,
   Textarea,
 } from "@khanect/ui";
-import { PaperPlaneRight, Trash } from "@/components/icons/phosphor";
+import { PaperPlaneRight, Trash } from "@/components/icons/hugeicons";
 import { cn } from "@/lib/utils";
 
 interface ClinicalNote {
@@ -148,7 +148,7 @@ export function ClinicalNotesTab() {
           />
           <div className="flex justify-end">
             <Button onClick={handleAddNote} disabled={!newNoteContent.trim()} className="gap-1.5">
-              <PaperPlaneRight className="size-4" />
+              <PaperPlaneRight data-icon="inline-start" />
               Add Note
             </Button>
           </div>
@@ -187,7 +187,7 @@ export function ClinicalNotesTab() {
                       onClick={() => handleDelete(note.id)}
                       className="gap-1 text-muted-foreground hover:text-destructive"
                     >
-                      <Trash className="size-3.5" />
+                      <Trash data-icon="inline-end" />
                       Delete
                     </Button>
                   )}

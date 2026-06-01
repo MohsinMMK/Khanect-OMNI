@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { useFieldContext } from "../form-hook";
 import { Field, FieldLabel, FieldError } from "../field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
@@ -9,7 +8,7 @@ interface Props {
   placeholder?: string;
 }
 
-export const SelectField = memo(function SelectField({ label, options, placeholder }: Props) {
+export function SelectField({ label, options, placeholder }: Props) {
   const field = useFieldContext<string>();
   const isInvalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
 
@@ -33,4 +32,4 @@ export const SelectField = memo(function SelectField({ label, options, placehold
       )}
     </Field>
   );
-});
+}

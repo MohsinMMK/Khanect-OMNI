@@ -19,7 +19,7 @@ import {
   ClockCounterClockwise,
   DotsThree,
   ShieldCheck,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
 interface PaymentSheetProps {
@@ -122,10 +122,10 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 </div>
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="size-8">
-                    <ClockCounterClockwise className="size-4" />
+                    <ClockCounterClockwise data-icon="inline-start" />
                   </Button>
                   <Button variant="ghost" size="icon" className="size-8">
-                    <DotsThree className="size-4" />
+                    <DotsThree data-icon="inline-start" />
                   </Button>
                 </div>
               </div>
@@ -237,10 +237,10 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                       onClick={() => handleMethodSelect(method.id)}
                     >
                       <span className="flex items-center gap-3">
-                        <Icon className="size-5" />
+                        <Icon data-icon="inline-start" />
                         {method.name}
                       </span>
-                      <CaretLeft className="size-4 rotate-180" />
+                      <CaretLeft className="rotate-180" data-icon="inline-end" />
                     </Button>
                   );
                 })}
@@ -264,7 +264,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
             <SheetHeader>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={handleBack}>
-                  <CaretLeft className="size-4" />
+                  <CaretLeft data-icon="inline-start" />
                 </Button>
                 <SheetTitle>Select Payment Method</SheetTitle>
               </div>
@@ -280,10 +280,10 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                     onClick={() => handleMethodSelect(method.id)}
                   >
                     <span className="flex items-center gap-3">
-                      <Icon className="size-5" />
+                      <Icon data-icon="inline-start" />
                       {method.name}
                     </span>
-                    {selectedMethod === method.id && <Check className="size-4" />}
+                    {selectedMethod === method.id && <Check data-icon="inline-end" />}
                   </Button>
                 );
               })}
@@ -296,7 +296,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
             <SheetHeader>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={handleBack}>
-                  <CaretLeft className="size-4" />
+                  <CaretLeft data-icon="inline-start" />
                 </Button>
                 <SheetTitle>Cash Payment</SheetTitle>
               </div>
@@ -378,7 +378,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               • Bill ID: #{invoice.invoice_number}
             </div>
 
-            <div className="w-full rounded-lg border bg-card p-4 mb-6">
+            <div className="w-full rounded-3xl border bg-card p-4 mb-6">
               <h4 className="text-sm font-semibold mb-4">Payment Details</h4>
               <div className="gap-y-2 text-sm">
                 {invoice.items.slice(0, 2).map((item) => (
@@ -419,7 +419,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 Back to Billing
               </Button>
               <Button variant="outline" className="flex-1">
-                <Receipt className="size-4 mr-2" />
+                <Receipt className="mr-2" data-icon="inline-start" />
                 Print Receipt
               </Button>
             </div>

@@ -22,7 +22,7 @@ import {
   DeviceMobile,
   MessageSquare,
   Spinner,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import {
   allRemindersQueryOptions,
   createReminderServerFn,
@@ -242,7 +242,7 @@ export function RemindersManager() {
     <div className="flex flex-col gap-6 p-6">
       <div>
         <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-8 items-center justify-center rounded-3xl bg-primary/10 text-primary">
             <Bell className="size-4" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Appointment Reminders</h1>
@@ -285,9 +285,9 @@ export function RemindersManager() {
               disabled={createReminder.isPending}
             >
               {createReminder.isPending ? (
-                <Spinner className="size-3 animate-spin" />
+                <Spinner className="animate-spin" data-icon="inline-end" />
               ) : (
-                <Plus className="size-3" />
+                <Plus data-icon="inline-end" />
               )}
               Add Reminder
             </Button>
@@ -301,7 +301,7 @@ export function RemindersManager() {
               {groupByDate(scheduleReminders).map(([date, items]) => (
                 <div key={date} className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <div className="flex size-8 items-center justify-center rounded-3xl bg-primary/10 text-primary">
                       <span className="text-xs font-semibold">{new Date(date).getDate()}</span>
                     </div>
                     <span className="text-sm font-medium">
@@ -333,7 +333,7 @@ export function RemindersManager() {
                             onClick={() => deleteReminder.mutate(reminder.id)}
                             disabled={deleteReminder.isPending}
                           >
-                            <XCircle className="size-3 text-destructive" />
+                            <XCircle className="text-destructive" data-icon="inline-end" />
                           </Button>
                         </div>
                       </Card>
@@ -403,7 +403,7 @@ export function RemindersManager() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-sm font-semibold">{template.name}</CardTitle>
                       <Button variant="ghost" size="icon" className="size-7">
-                        <Pencil className="size-3" />
+                        <Pencil data-icon="inline-start" />
                       </Button>
                     </div>
                     <ChannelBadge channel={template.channel} />

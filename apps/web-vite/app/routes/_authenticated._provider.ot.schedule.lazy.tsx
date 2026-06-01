@@ -61,7 +61,7 @@ function OTSchedulePage() {
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+          className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
         />
       </div>
 

@@ -20,7 +20,7 @@ import {
   Calendar,
   User,
   Spinner,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import {
   anonymizationJobsQueryOptions,
   createAnonymizationJobServerFn,
@@ -191,9 +191,9 @@ export function AnonymizationManager() {
               disabled={createJob.isPending}
             >
               {createJob.isPending ? (
-                <Spinner className="mr-1 size-3 animate-spin" />
+                <Spinner className="mr-1 animate-spin" data-icon="inline-end" />
               ) : (
-                <CheckCircle className="mr-1 size-3" />
+                <CheckCircle className="mr-1" data-icon="inline-end" />
               )}
               New Request
             </Button>
@@ -209,7 +209,7 @@ export function AnonymizationManager() {
               {requests.map((request) => (
                 <div
                   key={request.id}
-                  className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-3xl border p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
@@ -239,7 +239,7 @@ export function AnonymizationManager() {
                       className="h-7 gap-1 text-xs"
                       onClick={() => setSelectedRequest(request)}
                     >
-                      <Eye className="size-3" />
+                      <Eye data-icon="inline-end" />
                       View Details
                     </Button>
                     {request.status === "pending" && (
@@ -250,7 +250,7 @@ export function AnonymizationManager() {
                           onClick={() => setConfirmDialog({ open: true, type: "approve", request })}
                           disabled={updateJob.isPending}
                         >
-                          <CheckCircle className="size-3" />
+                          <CheckCircle data-icon="inline-end" />
                           Approve
                         </Button>
                         <Button
@@ -260,7 +260,7 @@ export function AnonymizationManager() {
                           onClick={() => setConfirmDialog({ open: true, type: "reject", request })}
                           disabled={updateJob.isPending}
                         >
-                          <XCircle className="size-3" />
+                          <XCircle data-icon="inline-end" />
                           Reject
                         </Button>
                       </>

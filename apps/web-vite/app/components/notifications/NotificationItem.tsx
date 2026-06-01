@@ -2,7 +2,7 @@
 
 import { Badge, Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { CalendarCheck, WarningCircle, Receipt, Gear } from "@/components/icons/phosphor";
+import { CalendarCheck, WarningCircle, Receipt, Gear } from "@/components/icons/hugeicons";
 
 type NotificationType = "appointment" | "alert" | "billing" | "system";
 

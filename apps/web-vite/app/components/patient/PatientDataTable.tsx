@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { DotsThree, Heart, Pencil, Trash, Envelope, Phone } from "@/components/icons/phosphor";
+import { DotsThree, Heart, Pencil, Trash, Envelope, Phone } from "@/components/icons/hugeicons";
 import { BulkActionBar, type BulkPatientStatus } from "./BulkActionBar";
 import type { PatientWithUI } from "./types";
 
@@ -106,7 +106,7 @@ export function PatientDataTable({
           onUpdateStatus={(status) => onBulkUpdateStatus?.(selectedIds, status)}
         />
       )}
-      <div className="rounded-md border">
+      <div className="rounded-2xl border">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -193,14 +193,7 @@ export function PatientDataTable({
                             toggleFavorite(patient.id);
                           }}
                         >
-                          <Heart
-                            data-icon="inline-start"
-                            className={
-                              isFavorite
-                                ? "fill-destructive text-destructive"
-                                : "text-muted-foreground"
-                            }
-                          />
+                          <Heart data-icon="inline-start" className={ isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground" } />
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger
@@ -211,7 +204,7 @@ export function PatientDataTable({
                                 className="size-8"
                                 onClick={(e: React.MouseEvent) => e.stopPropagation()}
                               >
-                                <DotsThree />
+                                <DotsThree data-icon="inline-end" />
                               </Button>
                             }
                           />

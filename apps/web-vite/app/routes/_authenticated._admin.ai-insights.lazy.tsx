@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowsClockwise, Brain } from "@/components/icons/phosphor";
+import { ArrowsClockwise, Brain } from "@/components/icons/hugeicons";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   bedOccupancyForecastQueryOptions,
@@ -36,7 +36,7 @@ function AIInsightsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Brain className="size-4" />
             </div>
             <h1 className="text-2xl font-semibold tracking-tight">AI Insights</h1>
@@ -46,7 +46,7 @@ function AIInsightsPage() {
           </p>
         </div>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={handleRefresh}>
-          <ArrowsClockwise className="size-3.5" />
+          <ArrowsClockwise data-icon="inline-start" />
           Refresh
         </Button>
       </div>

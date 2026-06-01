@@ -28,7 +28,7 @@ import {
   Briefcase,
   CaretLeft,
   CaretRight,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffMemberWithUI extends StaffMember {
@@ -174,7 +174,7 @@ export function StaffDetailSheet({
           onClick={() => setIsExpanded(!isExpanded)}
           aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
         >
-          {isExpanded ? <CaretLeft /> : <CaretRight />}
+          {isExpanded ? <CaretLeft data-icon="inline-end" /> : <CaretRight data-icon="inline-end" />}
         </Button>
 
         <div className={cn("h-full overflow-y-auto", isExpanded ? "opacity-100" : "opacity-100")}>
@@ -193,7 +193,7 @@ export function StaffDetailSheet({
                 isExpanded ? "size-24" : "size-16",
               )}
             >
-              <AvatarFallback className="text-xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+              <AvatarFallback className="text-xl font-medium bg-muted">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -417,7 +417,7 @@ export function StaffDetailSheet({
                 <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-3">
                   Staff ID
                 </h3>
-                <div className="flex items-center justify-between p-3 rounded-lg bg-muted">
+                <div className="flex items-center justify-between p-3 rounded-3xl bg-muted">
                   <span className="text-sm font-mono">#{staff.id.toUpperCase()}</span>
                   <Badge variant="outline" className="text-xs">
                     {staff.role_override ? "Role Override Active" : "Standard Access"}
@@ -431,7 +431,7 @@ export function StaffDetailSheet({
               {/* Quick Info */}
               <div className="gap-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-8 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-8 rounded-3xl bg-muted">
                     <Envelope className="size-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -441,7 +441,7 @@ export function StaffDetailSheet({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-8 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-8 rounded-3xl bg-muted">
                     <Phone className="size-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1">
@@ -451,7 +451,7 @@ export function StaffDetailSheet({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-8 rounded-lg bg-muted text-base">
+                  <div className="flex items-center justify-center size-8 rounded-3xl bg-muted text-base">
                     {flag}
                   </div>
                   <div className="flex-1">
@@ -464,7 +464,7 @@ export function StaffDetailSheet({
               <Separator />
 
               {/* Staff ID Summary */}
-              <div className="flex items-center justify-between p-2 rounded-lg bg-muted">
+              <div className="flex items-center justify-between p-2 rounded-3xl bg-muted">
                 <span className="text-xs font-mono text-muted-foreground">
                   #{staff.id.slice(-6).toUpperCase()}
                 </span>
@@ -499,7 +499,7 @@ export function StaffDetailSheet({
                 className="flex-1"
                 onClick={() => onEmail?.(staff)}
               >
-                <Envelope className="size-4" />
+                <Envelope data-icon="inline-end" />
               </Button>
               <Button
                 variant="outline"
@@ -507,7 +507,7 @@ export function StaffDetailSheet({
                 className="flex-1"
                 onClick={() => setIsExpanded(true)}
               >
-                <Pencil className="size-4" />
+                <Pencil data-icon="inline-end" />
               </Button>
               <Button
                 variant="outline"
@@ -518,7 +518,7 @@ export function StaffDetailSheet({
                   onDelete?.(staff);
                 }}
               >
-                <Trash className="size-4" />
+                <Trash data-icon="inline-start" />
               </Button>
             </div>
           )}

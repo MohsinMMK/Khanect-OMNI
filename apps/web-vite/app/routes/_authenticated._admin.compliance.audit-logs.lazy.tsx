@@ -13,7 +13,7 @@ import {
   Funnel,
   Calendar,
   ArrowClockwise,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/compliance/audit-logs")({
   component: AuditLogsPage,
@@ -113,10 +113,10 @@ const MOCK_ENTRIES: AuditEntry[] = [
 ];
 
 const ACTION_COLORS: Record<string, string> = {
-  create: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
+  create: "bg-success/10 text-success border-success/20",
   update: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
-  delete: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  view: "bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400",
+  delete: "bg-destructive/10 text-destructive border-destructive/20",
+  view: "bg-info/10 text-info border-info/20",
 };
 
 function AuditLogsPage() {
@@ -161,7 +161,7 @@ function AuditLogsPage() {
       {/* Header */}
       <div>
         <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <ClipboardText className="size-4" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Audit Logs</h1>
@@ -172,7 +172,7 @@ function AuditLogsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex items-center gap-2">
           <Funnel className="size-4 text-muted-foreground" />
           <span className="text-sm font-medium">Filters</span>
@@ -183,7 +183,7 @@ function AuditLogsPage() {
               className="ml-auto h-7 gap-1.5 text-xs"
               onClick={handleReset}
             >
-              <ArrowClockwise className="size-3" />
+              <ArrowClockwise data-icon="inline-start" />
               Reset
             </Button>
           )}
@@ -244,7 +244,7 @@ function AuditLogsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-2xl border bg-card">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <span className="text-sm font-medium">
             {filteredEntries.length} {filteredEntries.length === 1 ? "entry" : "entries"}

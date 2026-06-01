@@ -23,7 +23,7 @@ import {
   FileText,
   Heartbeat,
   Stethoscope,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { WorkspaceTab } from "../workspace/PatientWorkspace";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 
@@ -203,7 +203,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                 {clinicalNotes.slice(0, 3).map((note) => (
                   <li
                     key={note.id}
-                    className="cursor-pointer rounded-lg border px-3 py-2 text-sm hover:bg-muted/50 transition-colors"
+                    className="cursor-pointer rounded-3xl border px-3 py-2 text-sm hover:bg-muted/50 transition-colors"
                     onClick={() => onTabChange("notes")}
                   >
                     <p className="font-medium truncate">{note.title}</p>
@@ -234,7 +234,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
               {documents.slice(0, 5).map((doc) => (
                 <li
                   key={doc.id}
-                  className="flex items-center justify-between gap-2 text-sm rounded-lg border px-3 py-2"
+                  className="flex items-center justify-between gap-2 text-sm rounded-3xl border px-3 py-2"
                 >
                   <div className="min-w-0">
                     <p className="font-medium truncate">{doc.name}</p>

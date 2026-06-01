@@ -45,7 +45,7 @@ import {
   ShieldCheck,
   Stethoscope,
   WarningCircle,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 interface PatientRecordPageContentProps {
   record: PatientRecordDetail;
@@ -182,8 +182,8 @@ function TimelineItem({
   icon: typeof Clock;
 }) {
   return (
-    <div className="flex gap-3 rounded-lg border bg-card p-3 transition-colors duration-200 hover:bg-muted/30 motion-reduce:transition-none">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+    <div className="flex gap-3 rounded-3xl border bg-card p-3 transition-colors duration-200 hover:bg-muted/30 motion-reduce:transition-none">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
         <Icon />
       </div>
       <div className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-col gap-4 rounded-lg border bg-card p-4 transition-shadow duration-200  motion-reduce:transition-none">
+      <div className="flex flex-col gap-4 rounded-3xl border bg-card p-4 transition-shadow duration-200  motion-reduce:transition-none">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
             <Avatar size="lg" className="bg-muted">
@@ -223,7 +223,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 onClick={onBack}
               >
                 <span data-icon="inline-start">
-                  <ArrowLeft />
+                  <ArrowLeft data-icon="inline-start" />
                 </span>
                 Back to patients
               </Button>
@@ -254,11 +254,11 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
           </div>
 
           <div className="grid gap-2 text-sm sm:grid-cols-2 lg:min-w-80">
-            <div className="rounded-lg border bg-background p-3">
+            <div className="rounded-2xl border bg-background p-3">
               <div className="text-xs uppercase text-muted-foreground">Date of birth</div>
               <div className="mt-1 font-medium">{formatDate(patient.date_of_birth)}</div>
             </div>
-            <div className="rounded-lg border bg-background p-3">
+            <div className="rounded-2xl border bg-background p-3">
               <div className="text-xs uppercase text-muted-foreground">ABDM</div>
               <div className="mt-1 flex items-center gap-2 font-medium">
                 <ShieldCheck />
@@ -350,7 +350,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                   </AreaChart>
                 </ChartContainer>
                 {latest?.oxygenSaturationPct ? (
-                  <div className="rounded-lg border p-3">
+                  <div className="rounded-2xl border p-3">
                     <div className="mb-2 flex items-center justify-between text-sm">
                       <span className="font-medium">SpO2</span>
                       <span className="text-muted-foreground">{latest.oxygenSaturationPct}%</span>
@@ -378,19 +378,19 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
           </CardHeader>
           <CardContent>
             <dl className="grid gap-3 text-sm">
-              <div className="rounded-lg border p-3">
+              <div className="rounded-2xl border p-3">
                 <dt className="text-xs uppercase text-muted-foreground">Allergies</dt>
                 <dd className="mt-1 font-medium">{patient.allergies ?? "None recorded"}</dd>
               </div>
-              <div className="rounded-lg border p-3">
+              <div className="rounded-2xl border p-3">
                 <dt className="text-xs uppercase text-muted-foreground">Address</dt>
                 <dd className="mt-1 font-medium">{patient.address ?? "Not recorded"}</dd>
               </div>
-              <div className="rounded-lg border p-3">
+              <div className="rounded-2xl border p-3">
                 <dt className="text-xs uppercase text-muted-foreground">Emergency contact</dt>
                 <dd className="mt-1 font-medium">{patient.emergency_contact ?? "Not recorded"}</dd>
               </div>
-              <div className="rounded-lg border p-3">
+              <div className="rounded-2xl border p-3">
                 <dt className="text-xs uppercase text-muted-foreground">Consent</dt>
                 <dd className="mt-1 font-medium">{record.abdm.consentStatus ?? "Not recorded"}</dd>
               </div>
@@ -523,7 +523,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
               {record.clinicalNotes.length > 0 ? (
                 <div className="flex flex-col gap-3">
                   {record.clinicalNotes.map((note) => (
-                    <article key={note.id} className="rounded-lg border bg-background p-4">
+                    <article key={note.id} className="rounded-2xl border bg-background p-4">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                           <h2 className="font-medium text-foreground">{note.title}</h2>

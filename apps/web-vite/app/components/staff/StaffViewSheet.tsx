@@ -17,7 +17,7 @@ import {
   Users,
   Pencil,
   Trash,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { StaffMember } from "@khanect/data-layer";
 import { cn } from "@khanect/ui";
 
@@ -115,7 +115,7 @@ export function StaffViewSheet({
       <SheetContent
         side="right"
         className={cn(
-          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-xl",
+          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
           editOpen && "z-[55]",
         )}
         style={{
@@ -137,7 +137,7 @@ export function StaffViewSheet({
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mb-6">
             <Avatar className="size-24 ring-4 ring-background">
-              <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+              <AvatarFallback className="text-2xl font-medium bg-muted">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -171,7 +171,7 @@ export function StaffViewSheet({
             </CardHeader>
             <CardContent className="grid gap-4">
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <Envelope />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -181,7 +181,7 @@ export function StaffViewSheet({
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <Phone />
                 </div>
                 <div className="flex-1">
@@ -191,7 +191,7 @@ export function StaffViewSheet({
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <MapPin />
                 </div>
                 <div className="flex-1">
@@ -212,7 +212,7 @@ export function StaffViewSheet({
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted text-lg">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted text-lg">
                     {flag}
                   </div>
                   <div>
@@ -222,7 +222,7 @@ export function StaffViewSheet({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                     <Calendar />
                   </div>
                   <div>
@@ -232,7 +232,7 @@ export function StaffViewSheet({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                     <Shield />
                   </div>
                   <div>
@@ -242,7 +242,7 @@ export function StaffViewSheet({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted font-mono text-sm">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted font-mono text-sm">
                     ID
                   </div>
                   <div>
@@ -282,11 +282,11 @@ export function StaffViewSheet({
         <div className="flex-shrink-0 p-4 border-t bg-muted/50">
           <div className="flex gap-3">
             <Button variant="outline" className="flex-1" onClick={() => onEmail?.(staff)}>
-              <Envelope />
+              <Envelope data-icon="inline-end" />
               <span className="ml-2">Email</span>
             </Button>
             <Button className="flex-1" onClick={onEdit}>
-              <Pencil />
+              <Pencil data-icon="inline-start" />
               <span className="ml-2">Edit</span>
             </Button>
             <Button
@@ -297,7 +297,7 @@ export function StaffViewSheet({
                 onDelete?.(staff);
               }}
             >
-              <Trash />
+              <Trash data-icon="inline-start" />
               <span className="ml-2">Delete</span>
             </Button>
           </div>

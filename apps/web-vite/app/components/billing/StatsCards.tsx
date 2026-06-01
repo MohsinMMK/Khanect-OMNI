@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { TrendUp, TrendDown, Wallet, Coins } from "@/components/icons/phosphor";
+import { TrendUp, TrendDown, Wallet, Coins } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
 
 interface StatsCardsProps {

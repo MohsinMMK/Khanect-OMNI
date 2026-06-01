@@ -9,7 +9,7 @@ import {
   Input,
 } from "@khanect/ui";
 import { WIDGET_REGISTRY } from "./widgets/registry";
-import { MagnifyingGlass } from "@/components/icons/phosphor";
+import { MagnifyingGlass } from "@/components/icons/hugeicons";
 
 interface WidgetPickerProps {
   open: boolean;

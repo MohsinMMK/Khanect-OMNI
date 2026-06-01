@@ -6,11 +6,12 @@ import { cn } from "@khanect/ui/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { DotsThree, Envelope, Phone, Pencil, Trash, Drop } from "@/components/icons/phosphor";
+import { DotsThree, Envelope, Phone, Pencil, Trash, Drop } from "@/components/icons/hugeicons";
 import type { PatientWithUI } from "./types";
 
 interface PatientCardProps {
@@ -69,55 +70,63 @@ export function PatientCard({
         {/* Header with menu */}
         <div className="absolute right-3 top-3">
           <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <DotsThree className="size-4" />
-              </Button>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-label={`${fullName} actions`}
+                />
+              }
+            >
+              <DotsThree data-icon="inline-start" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEmail?.(patient);
-                }}
-              >
-                <Envelope className="mr-2 size-4" />
-                Send Email
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (patient.phone) window.location.href = `tel:${patient.phone}`;
-                }}
-              >
-                <Phone className="mr-2 size-4" />
-                Call
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEmail?.(patient);
+                  }}
+                >
+                  <Envelope className="mr-2" />
+                  Send Email
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (patient.phone) window.location.href = `tel:${patient.phone}`;
+                  }}
+                >
+                  <Phone className="mr-2" />
+                  Call
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onView?.(patient);
-                  onEdit?.();
-                }}
-              >
-                <Pencil className="mr-2 size-4" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete?.(patient);
-                }}
-              >
-                <Trash className="mr-2 size-4" />
-                Delete
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onView?.(patient);
+                    onEdit?.();
+                  }}
+                >
+                  <Pencil className="mr-2" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete?.(patient);
+                  }}
+                >
+                  <Trash className="mr-2" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -125,7 +134,7 @@ export function PatientCard({
         {/* Avatar and Name */}
         <div className="flex flex-col items-center text-center">
           <Avatar className="size-20 ring-4 ring-background">
-            <AvatarFallback className="text-lg font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+            <AvatarFallback className="text-lg font-medium bg-muted">
               {initials}
             </AvatarFallback>
           </Avatar>

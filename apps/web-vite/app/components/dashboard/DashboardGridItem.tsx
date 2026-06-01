@@ -1,9 +1,10 @@
-import { CornersOut, DotsThree, X } from "@/components/icons/phosphor";
+import { CornersOut, DotsThree, X } from "@/components/icons/hugeicons";
 import {
   Button,
   cn,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@khanect/ui";
@@ -40,7 +41,7 @@ export function DashboardGridItem({
   return (
     <div
       className={cn(
-        "relative h-full min-h-0 overflow-hidden rounded-xl",
+        "relative h-full min-h-0 overflow-hidden rounded-4xl",
         // In normal mode the widget's own Card supplies surface, border, and padding.
         // In edit mode add a lightweight outline without introducing nested card chrome.
         isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
@@ -49,31 +50,35 @@ export function DashboardGridItem({
       {!isEditing && (
         <div className="absolute right-2 top-2.5 z-20">
           <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-7 rounded-md bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
-                aria-label={`${title} options`}
-              >
-                <DotsThree className="size-4" aria-hidden="true" />
-              </Button>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  className="rounded-2xl bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label={`${title} options`}
+                />
+              }
+            >
+              <DotsThree aria-hidden="true" data-icon="inline-start" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
               className="w-36 border-border bg-secondary text-foreground shadow-none"
             >
-              <DropdownMenuItem onClick={() => window.location.reload()}>
-                Refresh data
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => window.location.reload()}>
+                  Refresh data
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       )}
 
       {isEditing && (
-        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-2 py-1 shadow-none">
+        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-3xl border border-border bg-card px-2 py-1 shadow-none">
           <div className="flex min-w-0 items-center gap-2">
             <WidgetDragHandle title={title} disabled={false} />
             {lastUpdated && (
@@ -108,7 +113,7 @@ export function DashboardGridItem({
               onClick={onRemove}
               aria-label={`Remove ${title}`}
             >
-              <X className="size-4" />
+              <X data-icon="inline-start" />
             </Button>
           </div>
         </div>
@@ -118,7 +123,7 @@ export function DashboardGridItem({
 
       {isEditing && (
         <>
-          <div className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-transparent" />
+          <div className="pointer-events-none absolute inset-0 z-10 rounded-4xl bg-transparent" />
           <div className="react-resizable-handle absolute bottom-1 right-1 z-20 flex size-5 cursor-se-resize items-center justify-center rounded-sm bg-primary/10 text-primary opacity-80 hover:opacity-100">
             <CornersOut className="size-3" />
           </div>

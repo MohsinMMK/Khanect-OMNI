@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Gear, Bell, Shield, Users } from "@/components/icons/phosphor";
+import { Gear, Bell, Shield, Users } from "@/components/icons/hugeicons";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/settings")({
   component: FulfillmentSettingsPage,
@@ -56,7 +56,7 @@ function FulfillmentSettingsPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {settingsGroups.map((group) => (
-          <div key={group.title} className="rounded-xl border bg-card p-6">
+          <div key={group.title} className="rounded-4xl border bg-card p-6">
             <div className="flex items-center gap-2 mb-4">
               <group.icon className="h-5 w-5 text-muted-foreground" />
               <h2 className="text-lg font-semibold">{group.title}</h2>

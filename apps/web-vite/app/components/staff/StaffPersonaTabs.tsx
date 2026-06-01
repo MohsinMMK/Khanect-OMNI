@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
-import { Users, Shield, Stethoscope, Package, Building } from "@/components/icons/phosphor";
+import { Users, Shield, Stethoscope, Package, Building } from "@/components/icons/hugeicons";
 
 export type StaffPersona = "all" | "admin" | "provider" | "fulfillment" | "facilities";
 

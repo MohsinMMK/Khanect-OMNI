@@ -8,7 +8,7 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { useAppointmentReminders, useDeleteReminder } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
-import { Bell, Trash, MessageSquare, Smartphone, Mail } from "@/components/icons/phosphor";
+import { Bell, Trash, MessageSquare, Smartphone, Mail } from "@/components/icons/hugeicons";
 
 function ReminderTypeIcon({ type }: { type: string }) {
   switch (type) {
@@ -83,7 +83,7 @@ export function AppointmentReminders({ runtime, patientId }: AppointmentReminder
             {reminders.map((reminder) => (
               <div
                 key={reminder.id}
-                className="flex items-center justify-between rounded-lg border p-3"
+                className="flex items-center justify-between rounded-3xl border p-3"
               >
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-2">
@@ -105,7 +105,7 @@ export function AppointmentReminders({ runtime, patientId }: AppointmentReminder
                   onClick={() => handleDelete(reminder.id)}
                   disabled={deletingId === reminder.id}
                 >
-                  <Trash className="size-3 text-destructive" />
+                  <Trash className="text-destructive" data-icon="inline-end" />
                 </Button>
               </div>
             ))}

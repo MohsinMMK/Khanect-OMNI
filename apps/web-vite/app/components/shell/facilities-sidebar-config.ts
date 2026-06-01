@@ -6,7 +6,7 @@ import {
   House,
   Bed,
   Gear,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const facilitiesSidebarConfig: SharedSidebarConfig = {

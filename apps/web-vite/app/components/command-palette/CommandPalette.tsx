@@ -35,7 +35,7 @@ import {
   MagnifyingGlass,
   Gear,
   type IconProps,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { ComponentType } from "react";
 import { useCommandPalette } from "./CommandPaletteProvider";
 

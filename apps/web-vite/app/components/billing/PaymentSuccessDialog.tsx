@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { Check, Receipt, Money } from "@/components/icons/phosphor";
+import { Check, Receipt, Money } from "@/components/icons/hugeicons";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
 interface PaymentSuccessDialogProps {
@@ -74,7 +74,7 @@ export function PaymentSuccessDialog({
             • Bill ID: #{invoice.invoice_number}
           </p>
 
-          <div className="w-full rounded-lg border bg-card p-4 mb-6 text-left">
+          <div className="w-full rounded-3xl border bg-card p-4 mb-6 text-left">
             <h4 className="text-sm font-semibold mb-3">Payment Details</h4>
             <div className="gap-y-2 text-sm">
               {invoice.items.slice(0, 3).map((item) => (
@@ -116,7 +116,7 @@ export function PaymentSuccessDialog({
               Back to Billing
             </Button>
             <Button variant="outline" className="flex-1" onClick={onPrint}>
-              <Receipt className="size-4 mr-2" />
+              <Receipt className="mr-2" data-icon="inline-start" />
               Print Receipt
             </Button>
           </div>

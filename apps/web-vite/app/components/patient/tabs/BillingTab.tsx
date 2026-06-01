@@ -23,7 +23,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Receipt, Wallet, TrendUp, TrendDown, FileText } from "@/components/icons/phosphor";
+import { Receipt, Wallet, TrendUp, TrendDown, FileText } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
 import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
 
@@ -185,7 +185,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
                 {totalInvoiced > 0 ? `${((totalGst / totalInvoiced) * 100).toFixed(1)}%` : "0%"}
               </span>
             </div>
-            <div className="mt-auto rounded-lg bg-muted/50 p-3">
+            <div className="mt-auto rounded-3xl bg-muted/50 p-3">
               <p className="text-xs text-muted-foreground">
                 GST is calculated per invoice line item and aggregated here for reference.
               </p>
@@ -204,7 +204,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
         </CardHeader>
         <CardContent>
           {invoices.length > 0 ? (
-            <div className="rounded-lg border overflow-x-auto">
+            <div className="rounded-3xl border overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">

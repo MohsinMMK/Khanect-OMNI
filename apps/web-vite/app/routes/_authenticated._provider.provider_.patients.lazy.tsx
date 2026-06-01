@@ -4,7 +4,7 @@ import { patientsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { PatientsTable } from "../components/tables/patients-table";
 import { Input } from "@khanect/ui";
-import { MagnifyingGlass } from "@/components/icons/phosphor";
+import { MagnifyingGlass } from "@/components/icons/hugeicons";
 import { useState, useMemo } from "react";
 
 const webRuntime = createWebRuntime();
@@ -72,7 +72,7 @@ function ProviderPatientsPage() {
               data-testid="patient-search"
             />
           </div>
-          <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
+          <div className="inline-flex h-10 items-center rounded-3xl border border-dashed border-input px-4 text-sm text-muted-foreground">
             Provider View
           </div>
         </div>

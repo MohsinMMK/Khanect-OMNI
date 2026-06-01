@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
-import { Flask } from "@/components/icons/phosphor";
+import { Flask } from "@/components/icons/hugeicons";
 
 type LabOrderType = "Blood Test" | "Urine Analysis" | "X-Ray" | "MRI" | "CT Scan";
 type LabStatus = "pending" | "in-progress" | "completed" | "critical";
@@ -101,8 +101,8 @@ export function LabResultsWidget() {
         <CardTitle className="text-base font-semibold">Lab Results</CardTitle>
         <Flask className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
-        <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
+        <div className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <span className="flex-1">Order</span>
           <span className="w-28 shrink-0 hidden sm:inline">Patient</span>
           <span className="w-20 text-center shrink-0">Status</span>

@@ -1,4 +1,4 @@
-import { Package, Warning, Clock, ShoppingCart } from "@/components/icons/phosphor";
+import { Package, Warning, Clock, ShoppingCart } from "@/components/icons/hugeicons";
 import { Card, CardContent, CardHeader, CardTitle, Button, cn } from "@khanect/ui";
 
 type Severity = "low-stock" | "expiring-soon" | "reorder-required";
@@ -113,7 +113,7 @@ export function InventoryAlertWidget() {
         <CardTitle className="text-base font-semibold">Inventory Alerts</CardTitle>
         <Package className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         <div className="flex-1 gap-y-2 overflow-y-auto py-1">
           {sortedAlerts.map((alert) => {
             const config = severityConfig[alert.severity];
@@ -148,7 +148,7 @@ export function InventoryAlertWidget() {
                       {alert.currentQty} / {alert.threshold} {alert.unit}
                     </p>
                     <Button variant="ghost" size="sm" className="h-6 gap-1 text-xs px-2">
-                      <ShoppingCart className="size-3" />
+                      <ShoppingCart data-icon="inline-start" />
                       Reorder
                     </Button>
                   </div>

@@ -1,5 +1,5 @@
 import { Card, CardContent, Badge, Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
-import { User } from "@/components/icons/phosphor";
+import { User } from "@/components/icons/hugeicons";
 import type { WardBed } from "@khanect/data-layer";
 import { cn } from "@khanect/ui/lib/utils";
 

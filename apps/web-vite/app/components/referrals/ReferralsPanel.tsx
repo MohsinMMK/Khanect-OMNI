@@ -18,7 +18,7 @@ import {
   User,
   Eye,
   Download,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
@@ -171,7 +171,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
             className="gap-1.5 h-7 text-xs"
             onClick={handleExport}
           >
-            <Download className="size-3" />
+            <Download data-icon="inline-start" />
             Export
           </Button>
         </div>
@@ -207,7 +207,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
                 className="h-7 text-xs"
                 onClick={() => onViewDetail(r)}
               >
-                <Eye className="mr-1 size-3" />
+                <Eye className="mr-1" data-icon="inline-end" />
                 View
               </Button>
               {direction === "received" && r.status === "pending" && (
@@ -219,7 +219,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
                     onClick={() => handleStatus(r.id, "accepted")}
                     disabled={actingId === r.id}
                   >
-                    <CheckCircle className="mr-1 size-3" />
+                    <CheckCircle className="mr-1" data-icon="inline-end" />
                     Accept
                   </Button>
                   <Button
@@ -229,7 +229,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
                     onClick={() => handleStatus(r.id, "rejected")}
                     disabled={actingId === r.id}
                   >
-                    <XCircle className="mr-1 size-3" />
+                    <XCircle className="mr-1" data-icon="inline-end" />
                     Reject
                   </Button>
                 </>

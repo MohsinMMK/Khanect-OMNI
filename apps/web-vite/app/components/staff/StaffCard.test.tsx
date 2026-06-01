@@ -28,6 +28,7 @@ vi.mock("@khanect/ui", () => ({
       {children}
     </button>
   ),
+  buttonVariants: () => "mock-button",
   DropdownMenu: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown">{children}</div>
   ),
@@ -36,6 +37,9 @@ vi.mock("@khanect/ui", () => ({
   ),
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-content">{children}</div>
+  ),
+  DropdownMenuGroup: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="dropdown-group">{children}</div>
   ),
   DropdownMenuItem: ({
     children,
@@ -52,7 +56,7 @@ vi.mock("@khanect/ui", () => ({
 }));
 
 // Mock icons
-vi.mock("@/components/icons/phosphor", () => ({
+vi.mock("@/components/icons/hugeicons", () => ({
   DotsThree: () => <span data-testid="icon-dots">⋯</span>,
   Envelope: () => <span data-testid="icon-envelope">✉</span>,
   Phone: () => <span data-testid="icon-phone">📞</span>,

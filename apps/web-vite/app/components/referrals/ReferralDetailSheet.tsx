@@ -16,7 +16,7 @@ import {
   type DataLayerRuntime,
   type ReferralDetail,
 } from "@khanect/data-layer";
-import { Building, User, CheckCircle, XCircle, Calendar } from "@/components/icons/phosphor";
+import { Building, User, CheckCircle, XCircle, Calendar } from "@/components/icons/hugeicons";
 
 interface ReferralDetailSheetProps {
   referral: ReferralDetail;
@@ -180,7 +180,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("accepted")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <CheckCircle className="mr-1 size-3.5" />
+                  <CheckCircle className="mr-1" data-icon="inline-end" />
                   Accept
                 </Button>
               )}
@@ -192,7 +192,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("rejected")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <XCircle className="mr-1 size-3.5" />
+                  <XCircle className="mr-1" data-icon="inline-end" />
                   Reject
                 </Button>
               )}

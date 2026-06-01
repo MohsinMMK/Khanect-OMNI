@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { Button, Badge, cn } from "@khanect/ui";
-import { Plus, CheckCircle, Circle, ArrowRight } from "@/components/icons/phosphor";
+import { Plus, CheckCircle, Circle, ArrowRight } from "@/components/icons/hugeicons";
 import { TaskCard } from "./TaskCard";
 import type { TaskItem, Priority } from "./TaskCard";
 import { addDays, subDays } from "date-fns";
@@ -198,7 +198,7 @@ export function TaskBoard() {
               onDragOver={handleDragOver}
               onDrop={handleDrop(column.id)}
               className={cn(
-                "flex flex-col rounded-xl border border-border bg-muted/30 transition-colors",
+                "flex flex-col rounded-4xl border border-border bg-muted/30 transition-colors",
                 draggedTaskId && "ring-1 ring-primary/20",
               )}
             >
@@ -231,7 +231,7 @@ export function TaskBoard() {
                   className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
                   onClick={() => handleAddTask(column.id)}
                 >
-                  <Plus className="size-4" />
+                  <Plus data-icon="inline-end" />
                   Add Task
                 </Button>
               </div>

@@ -16,8 +16,6 @@ import {
   SidebarMenuSubItem,
   SidebarMenuBadge,
   SidebarRail,
-  SidebarSeparator,
-  SidebarTrigger,
   useSidebar,
   Collapsible,
   CollapsibleTrigger,
@@ -32,14 +30,8 @@ import {
   SignOut,
   CaretUpDown,
   CaretDown,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Command,
   CommandDialog,
   CommandEmpty,
@@ -60,7 +52,7 @@ import {
 } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { FileRouteTypes } from "../../routeTree.gen";
-import type { SharedSidebarConfig, PersonaType } from "./sidebar-config";
+import type { SharedSidebarConfig, PersonaType, SidebarNavGroup } from "./sidebar-config";
 import { isRouteActive, isDropdownItem } from "./sidebar-config";
 
 interface AppSidebarProps {
@@ -127,78 +119,75 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
     router.navigate({ to: to as FileRouteTypes["to"] });
   };
 
+  const sidebarGroups = mergeUnlabeledGroups(config.groups);
+
   return (
     <>
       <Sidebar collapsible="icon" variant="sidebar" data-testid="sidebar">
-        <SidebarHeader className="group-data-[collapsible=icon]:p-1">
-          <div
-            className={cn(
-              "flex items-center gap-2",
-              isCollapsed ? "flex-col justify-center px-1 py-2" : "px-2 justify-between",
-            )}
-          >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold">
-              K
-            </div>
-
-            {!isCollapsed && (
-              <Select value={persona} onValueChange={handlePersonaChange}>
-                <SelectTrigger className="h-8 flex-1 bg-sidebar-accent/50 border-sidebar-border text-sidebar-foreground text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="start" className="min-w-[140px]">
-                  <SelectGroup>
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <SidebarMenuButton
+                      size="lg"
+                      className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                      aria-label="Select persona"
+                    />
+                  }
+                >
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-2xl bg-sidebar-primary text-sidebar-primary-foreground font-semibold">
+                    K
+                  </span>
+                  <span className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                    <span className="truncate font-semibold">Khanect OMNI</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {personas.find((p) => p.value === persona)?.label ?? "Persona"}
+                    </span>
+                  </span>
+                  <CaretDown className="ml-auto text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" side="bottom" className="w-(--anchor-width) min-w-56">
+                  <DropdownMenuGroup>
                     {personas.map((p) => (
-                      <SelectItem key={p.value} value={p.value} className="text-xs">
-                        {p.label}
-                      </SelectItem>
+                      <DropdownMenuItem key={p.value} onClick={() => handlePersonaChange(p.value)}>
+                        <span>{p.label}</span>
+                      </DropdownMenuItem>
                     ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            )}
-
-            <div className={cn("flex items-center", isCollapsed && "mt-1")}>
-              <SidebarTrigger
-                className={cn(
-                  isCollapsed &&
-                    "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90 hover:text-sidebar-primary-foreground",
-                )}
-              />
-            </div>
-          </div>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarHeader>
 
         <SidebarContent>
           {/* Search trigger - opens command palette */}
-          <div className={cn("px-2 pb-2", isCollapsed && "px-1")}>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setCommandOpen(true)}
-                  tooltip="Search"
-                  className={cn(
-                    "text-sidebar-foreground/60 hover:text-sidebar-foreground",
-                    isCollapsed && "justify-center",
-                  )}
-                >
-                  <MagnifyingGlass />
-                  <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">
-                    Search
-                  </span>
-                  {!isCollapsed && (
-                    <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-xs text-sidebar-foreground/40">
+          <SidebarGroup className="group-data-[collapsible=icon]:px-1">
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    onClick={() => setCommandOpen(true)}
+                    tooltip="Search"
+                    className="text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                  >
+                    <MagnifyingGlass />
+                    <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">
+                      Search
+                    </span>
+                    <kbd className="hidden items-center gap-0.5 rounded-2xl border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-xs text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden sm:inline-flex">
                       ⌘K
                     </kbd>
-                  )}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-          {config.groups.map((group, index) => (
+          {sidebarGroups.map((group, index) => (
             <Fragment key={group.label || `group-${index}`}>
-              {index > 0 && <SidebarSeparator className="my-1" />}
               <SidebarGroup className="group-data-[collapsible=icon]:px-1">
                 {group.label && (
                   <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
@@ -250,8 +239,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                       currentPath,
                                       sub.match ?? "prefix",
                                     );
-                                    const SubIcon = sub.icon;
-
                                     return (
                                       <SidebarMenuSubItem key={sub.to}>
                                         <SidebarMenuSubButton
@@ -259,9 +246,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                           isActive={isSubActive}
                                           size="md"
                                         >
-                                          {SubIcon && (
-                                            <SubIcon weight={isSubActive ? "fill" : "regular"} />
-                                          )}
                                           <span>{sub.label}</span>
                                         </SidebarMenuSubButton>
                                         {sub.badge != null && (
@@ -395,7 +379,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
           <CommandInput placeholder="Type a command or search..." />
           <CommandList>
             <CommandEmpty>No results found.</CommandEmpty>
-            {config.groups.map((group, index) => (
+            {sidebarGroups.map((group, index) => (
               <CommandGroup key={group.label || `cmd-${index}`} heading={group.label || undefined}>
                 {group.items.map((item) => {
                   // Flatten dropdown sub-items into command palette
@@ -441,4 +425,20 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
       </CommandDialog>
     </>
   );
+}
+
+function mergeUnlabeledGroups(groups: SidebarNavGroup[]): SidebarNavGroup[] {
+  return groups.reduce<SidebarNavGroup[]>((merged, group) => {
+    if (!group.label && merged.length > 0) {
+      const previous = merged[merged.length - 1];
+      merged[merged.length - 1] = {
+        ...previous,
+        items: [...previous.items, ...group.items],
+      };
+      return merged;
+    }
+
+    merged.push(group);
+    return merged;
+  }, []);
 }

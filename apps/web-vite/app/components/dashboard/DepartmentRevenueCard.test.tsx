@@ -27,21 +27,21 @@ describe("DepartmentRevenueCard", () => {
   it("renders revenue labels", () => {
     render(<DepartmentRevenueCard data={MOCK_DATA} />);
 
-    expect(screen.getByText("$14K")).toBeInTheDocument();
-    expect(screen.getByText("$9.3K")).toBeInTheDocument();
-    expect(screen.getByText("$6.8K")).toBeInTheDocument();
-    expect(screen.getByText("$4K")).toBeInTheDocument();
+    expect(screen.getByText("₹14K")).toBeInTheDocument();
+    expect(screen.getByText("₹9.3K")).toBeInTheDocument();
+    expect(screen.getByText("₹6.8K")).toBeInTheDocument();
+    expect(screen.getByText("₹4K")).toBeInTheDocument();
   });
 });
 
 describe("formatRevenue", () => {
   it("formats whole numbers", () => {
-    expect(formatRevenue(14)).toBe("$14K");
-    expect(formatRevenue(4)).toBe("$4K");
+    expect(formatRevenue(14)).toBe("₹14K");
+    expect(formatRevenue(4)).toBe("₹4K");
   });
 
   it("formats decimal numbers", () => {
-    expect(formatRevenue(9.3)).toBe("$9.3K");
-    expect(formatRevenue(6.8)).toBe("$6.8K");
+    expect(formatRevenue(9.3)).toBe("₹9.3K");
+    expect(formatRevenue(6.8)).toBe("₹6.8K");
   });
 });

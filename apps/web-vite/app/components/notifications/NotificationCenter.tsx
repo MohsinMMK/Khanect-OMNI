@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@khanect/ui";
 import { Badge, Button, ScrollArea, Separator, Skeleton } from "@khanect/ui";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
-import { Bell, Check, ArrowRight } from "@/components/icons/phosphor";
+import { Bell, Check, ArrowRight } from "@/components/icons/hugeicons";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
 import { alertsListQueryOptions } from "@/lib/server-fns/alerts";
@@ -66,23 +66,26 @@ export function NotificationCenter() {
       <Tooltip>
         <TooltipTrigger
           render={
-            <DropdownMenuTrigger>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="relative"
-                aria-label="Notifications"
-              >
-                <Bell data-icon="inline-start" className="size-5" />
-                {unreadCount > 0 && (
-                  <Badge
-                    variant="destructive"
-                    className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[10px]"
-                  >
-                    {unreadCount}
-                  </Badge>
-                )}
-              </Button>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="relative"
+                  aria-label="Notifications"
+                />
+              }
+            >
+              <Bell data-icon="inline-start" />
+              {unreadCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[10px]"
+                >
+                  {unreadCount}
+                </Badge>
+              )}
             </DropdownMenuTrigger>
           }
         />
@@ -100,7 +103,7 @@ export function NotificationCenter() {
               className="h-auto gap-1.5 px-2 py-1 text-xs"
               onClick={markAllAsRead}
             >
-              <Check className="size-3" />
+              <Check data-icon="inline-start" />
               Mark all read
             </Button>
           )}
@@ -175,7 +178,7 @@ export function NotificationCenter() {
             onClick={() => (window.location.href = "/dashboard")}
           >
             View all notifications
-            <ArrowRight className="size-3" />
+            <ArrowRight data-icon="inline-end" />
           </Button>
         </div>
       </DropdownMenuContent>

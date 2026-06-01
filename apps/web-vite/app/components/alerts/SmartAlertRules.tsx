@@ -32,7 +32,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Bell, Gear, Plus, Trash, Warning } from "@/components/icons/phosphor";
+import { Bell, Gear, Plus, Trash, Warning } from "@/components/icons/hugeicons";
 
 type MetricKey =
   | "bp_systolic"
@@ -410,7 +410,7 @@ export function SmartAlertRules() {
           </p>
         </div>
         <Button onClick={openAdd} className="gap-1.5">
-          <Plus className="size-4" />
+          <Plus data-icon="inline-start" />
           Add Rule
         </Button>
       </div>
@@ -522,7 +522,7 @@ export function SmartAlertRules() {
                         onClick={() => openEdit(rule)}
                         aria-label="Edit rule"
                       >
-                        <Gear className="size-3.5" />
+                        <Gear data-icon="inline-end" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -530,7 +530,7 @@ export function SmartAlertRules() {
                         onClick={() => handleDelete(rule.id)}
                         aria-label="Delete rule"
                       >
-                        <Trash className="size-3.5 text-destructive" />
+                        <Trash className="text-destructive" data-icon="inline-end" />
                       </Button>
                     </div>
                   </TableCell>

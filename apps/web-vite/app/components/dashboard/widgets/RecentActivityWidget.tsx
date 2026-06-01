@@ -1,4 +1,4 @@
-import { Users, UsersThree, CalendarCheck, Coins, Bell, Clock } from "@/components/icons/phosphor";
+import { Users, UsersThree, CalendarCheck, Coins, Bell, Clock } from "@/components/icons/hugeicons";
 
 import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
 
@@ -126,7 +126,7 @@ export function RecentActivityWidget() {
         <CardTitle className="text-base font-semibold">Recent Activity</CardTitle>
         <Clock className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         <div className="flex-1 gap-y-2 overflow-y-auto py-1">
           {mockActivities.map((activity) => {
             const config = typeConfig[activity.type];

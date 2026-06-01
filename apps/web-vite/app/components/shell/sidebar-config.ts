@@ -1,4 +1,4 @@
-import type { IconProps } from "../icons/phosphor";
+import type { IconProps } from "../icons/hugeicons";
 import type { ComponentType } from "react";
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment" | "platform";

@@ -5,11 +5,13 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } fro
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   cn,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -347,19 +349,19 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
             {/* Quick Stats */}
             <div className="grid grid-cols-3 gap-4">
-              <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+              <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
                 <p className="text-2xl font-bold text-primary tabular-nums">
                   {Math.round(totalValue / 30)}
                 </p>
                 <p className="text-xs text-muted-foreground">Daily Avg</p>
               </div>
-              <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+              <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
                 <p className="text-2xl font-bold text-success tabular-nums">
                   {Math.round((totalValue / 150) * 100)}%
                 </p>
                 <p className="text-xs text-muted-foreground">Capacity</p>
               </div>
-              <div className="rounded-xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+              <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
                 <p className="text-2xl font-bold tabular-nums">{totalValue > 100 ? "↑" : "→"}</p>
                 <p className="text-xs text-muted-foreground">Trend</p>
               </div>
@@ -406,35 +408,41 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
     <>
       <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
         <CardHeader className="flex shrink-0 flex-col gap-2 pl-3 pr-10 pb-2 pt-1 sm:flex-row sm:items-start sm:justify-between">
-          <div className="gap-y-1.5">
+          <div className="flex flex-col gap-1.5">
             <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
+            <CardDescription>Peak occupancy is holding above the monthly baseline.</CardDescription>
+            <CardDescription>Updated for all admissions only.</CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
+              <SelectTrigger aria-label="Sort trend" className="h-8 text-xs">
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>
-              <SelectContent className="border-border bg-secondary text-foreground shadow-none">
-                <SelectItem value="month-asc">Month (Jan-Dec)</SelectItem>
-                <SelectItem value="month-desc">Month (Dec-Jan)</SelectItem>
-                <SelectItem value="value-high">Value (High-Low)</SelectItem>
-                <SelectItem value="value-low">Value (Low-High)</SelectItem>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="month-asc" className="text-xs">Month (Jan-Dec)</SelectItem>
+                  <SelectItem value="month-desc" className="text-xs">Month (Dec-Jan)</SelectItem>
+                  <SelectItem value="value-high" className="text-xs">Value (High-Low)</SelectItem>
+                  <SelectItem value="value-low" className="text-xs">Value (Low-High)</SelectItem>
+                </SelectGroup>
               </SelectContent>
             </Select>
             <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
-              <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
+              <SelectTrigger aria-label="Trend source" className="h-8 text-xs">
                 <SelectValue placeholder="Source" />
               </SelectTrigger>
-              <SelectContent className="border-border bg-secondary text-foreground shadow-none">
-                <SelectItem value="all">All Sources</SelectItem>
-                <SelectItem value="inpatient">Inpatient</SelectItem>
-                <SelectItem value="outpatient">Outpatient</SelectItem>
-                <SelectItem value="emergency">Emergency</SelectItem>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all" className="text-xs">All Sources</SelectItem>
+                  <SelectItem value="inpatient" className="text-xs">Inpatient</SelectItem>
+                  <SelectItem value="outpatient" className="text-xs">Outpatient</SelectItem>
+                  <SelectItem value="emergency" className="text-xs">Emergency</SelectItem>
+                </SelectGroup>
               </SelectContent>
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+        <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
           <div className="min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart

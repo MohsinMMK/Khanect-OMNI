@@ -2,7 +2,7 @@ import { createLazyFileRoute, useSearch } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { HealthTimeline } from "@/components/engagement/HealthTimeline";
 import { createWebRuntime } from "@/lib/data-layer/runtime";
-import { CalendarDays } from "@/components/icons/phosphor";
+import { CalendarDays } from "@/components/icons/hugeicons";
 import { Alert, AlertTitle, AlertDescription } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/engagement/timeline")({
@@ -21,7 +21,7 @@ function EngagementTimelinePage() {
     <div className="flex flex-col gap-6 p-6">
       <div>
         <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <CalendarDays className="size-4" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Health Timeline</h1>

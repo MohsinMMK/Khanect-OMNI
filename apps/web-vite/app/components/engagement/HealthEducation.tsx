@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { useHealthEducation } from "@khanect/data-layer";
 import type { DataLayerRuntime, EducationLanguage, EducationCategory } from "@khanect/data-layer";
-import { BookOpen, Clock, Globe } from "@/components/icons/phosphor";
+import { BookOpen, Clock, Globe } from "@/components/icons/hugeicons";
 
 const LANGUAGE_LABELS: Record<string, string> = {
   en: "English",
@@ -42,7 +42,7 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
         <select
-          className="rounded-md border bg-background px-3 py-1.5 text-xs"
+          className="rounded-2xl border bg-background px-3 py-1.5 text-xs"
           value={language ?? ""}
           onChange={(e) => setLanguage((e.target.value as EducationLanguage) || undefined)}
         >
@@ -52,7 +52,7 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
           <option value="hi">Hindi</option>
         </select>
         <select
-          className="rounded-md border bg-background px-3 py-1.5 text-xs"
+          className="rounded-2xl border bg-background px-3 py-1.5 text-xs"
           value={category ?? ""}
           onChange={(e) => setCategory((e.target.value as EducationCategory) || undefined)}
         >

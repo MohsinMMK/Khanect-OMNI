@@ -2,7 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Card, CardContent, Badge, Button } from "@khanect/ui";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@khanect/ui";
-import { Warning, CheckCircle, Funnel } from "@/components/icons/phosphor";
+import { Warning, CheckCircle, Funnel } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui/lib/utils";
 import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
 
@@ -98,7 +98,7 @@ function AlarmsPage() {
           <div className="flex items-center gap-2">
             <Funnel className="size-4 text-muted-foreground" />
             <select
-              className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+              className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
               value={filter}
               onChange={(e) => setFilter(e.target.value as typeof filter)}
             >

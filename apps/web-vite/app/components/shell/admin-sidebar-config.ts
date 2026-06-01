@@ -15,7 +15,7 @@ import {
   ClipboardText,
   Handshake,
   EyeSlash,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const adminSidebarConfig: SharedSidebarConfig = {
@@ -32,7 +32,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
         { to: "/patients", label: "Patients", icon: Users },
         { to: "/schedule", label: "Schedule", icon: CalendarCheck },
         { to: "/tasks", label: "Tasks", icon: ClipboardText },
-        { to: "/facilities/beds", label: "Bed Board", icon: Bed },
+        { to: "/bed-board", label: "Bed Board", icon: Bed },
         { to: "/staff", label: "Staff", icon: UsersThree },
         { to: "/billing", label: "Billing", icon: CreditCard },
         { to: "/statistics", label: "Statistics", icon: ChartBar },

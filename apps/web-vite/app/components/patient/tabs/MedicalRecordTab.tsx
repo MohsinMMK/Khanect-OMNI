@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Check, Hourglass, FileText } from "@/components/icons/phosphor";
+import { Check, Hourglass, FileText } from "@/components/icons/hugeicons";
 import { DentalChart } from "../odontogram/DentalChart";
 import type { PatientWithUI } from "../types";
 
@@ -50,13 +50,13 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
       {/* Service Type Toggle */}
       <div className="flex items-center gap-4">
         <span className="text-sm font-medium">Service</span>
-        <div className="bg-muted rounded-lg p-1 flex">
+        <div className="bg-muted rounded-3xl p-1 flex">
           <Button
             variant={serviceType === "medical" ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setServiceType("medical")}
             className={cn(
-              "px-4 py-1.5 text-sm rounded-md",
+              "px-4 py-1.5 text-sm rounded-2xl",
               serviceType === "medical" && "bg-background",
             )}
           >
@@ -67,7 +67,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
             size="sm"
             onClick={() => setServiceType("cosmetic")}
             className={cn(
-              "px-4 py-1.5 text-sm rounded-md",
+              "px-4 py-1.5 text-sm rounded-2xl",
               serviceType === "cosmetic" && "bg-background",
             )}
           >
@@ -157,7 +157,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
 
                   {/* Notes */}
                   {treatment.notes && (
-                    <div className="flex items-start gap-2 bg-muted/50 rounded-lg p-3">
+                    <div className="flex items-start gap-2 bg-muted/50 rounded-3xl p-3">
                       <FileText className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="text-xs text-muted-foreground">Reason: Not enough time</p>

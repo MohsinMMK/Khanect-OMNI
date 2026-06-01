@@ -2,7 +2,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent, Button, Badge } from "@khanect/ui";
-import { Printer } from "@/components/icons/phosphor";
+import { Printer } from "@/components/icons/hugeicons";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/discharge/$id")({
   component: DischargeSummaryPage,
@@ -110,7 +110,7 @@ function DischargeSummaryPage() {
           <p className="text-sm text-muted-foreground">Admission {summary.admission_id}</p>
         </div>
         <Button variant="outline" size="sm" onClick={printSummary}>
-          <Printer className="size-4 mr-2" />
+          <Printer className="mr-2" data-icon="inline-start" />
           Print
         </Button>
       </div>

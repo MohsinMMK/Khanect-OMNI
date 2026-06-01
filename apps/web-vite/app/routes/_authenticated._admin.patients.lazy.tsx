@@ -23,7 +23,7 @@ import {
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
 import { Badge, Button } from "@khanect/ui";
-import { X, Download } from "@/components/icons/phosphor";
+import { X, Download } from "@/components/icons/hugeicons";
 import { exportPatientsToCsv } from "../lib/patients/bulk-actions";
 import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
@@ -337,7 +337,7 @@ function PatientsPage() {
             }}
             data-testid="export-patients-csv"
           >
-            <Download className="size-3.5" />
+            <Download data-icon="inline-end" />
             Export
           </Button>
           <PatientToolbar
@@ -363,7 +363,7 @@ function PatientsPage() {
               onClick={() => handleFiltersChange({})}
               data-testid="clear-all-filters"
             >
-              <X className="size-3" />
+              <X data-icon="inline-end" />
               Clear all
             </Button>
             {activeFilterLabels.map(({ key, label }) => (

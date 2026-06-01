@@ -45,7 +45,7 @@ describe("platform settings source contract", () => {
     expect(source).toContain('data-testid="email-error"');
   });
 
-  it("imports Sun and Moon Phosphor icons", () => {
+  it("imports Sun and Moon Hugeicons icons", () => {
     expect(source).toContain("Sun");
     expect(source).toContain("Moon");
   });

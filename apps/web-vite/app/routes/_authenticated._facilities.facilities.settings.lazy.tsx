@@ -8,7 +8,7 @@ import {
   User,
   Globe,
   FloppyDisk,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { useState } from "react";
 import { Button } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
@@ -109,15 +109,15 @@ function FacilitiesSettingsPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Button variant="outline" className="w-full justify-start gap-3">
-              <Shield className="h-4 w-4 text-muted-foreground" />
+              <Shield className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Change password</span>
             </Button>
             <Button variant="outline" className="w-full justify-start gap-3">
-              <DeviceMobile className="h-4 w-4 text-muted-foreground" />
+              <DeviceMobile className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Update phone number</span>
             </Button>
             <Button variant="outline" className="w-full justify-start gap-3">
-              <Globe className="h-4 w-4 text-muted-foreground" />
+              <Globe className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Language preferences</span>
             </Button>
           </CardContent>
@@ -125,7 +125,7 @@ function FacilitiesSettingsPage() {
 
         <div className="flex justify-end">
           <Button className="gap-2 px-6 py-3">
-            <FloppyDisk className="h-4 w-4" />
+            <FloppyDisk data-icon="inline-start" />
             Save Changes
           </Button>
         </div>

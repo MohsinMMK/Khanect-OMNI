@@ -71,6 +71,9 @@ vi.mock("@khanect/ui", () => ({
       </button>
     );
   },
+  SidebarMenuAction: ({ render }: { render?: React.ReactElement }) => (
+    <div data-testid="sidebar-menu-action">{render}</div>
+  ),
   SidebarRail: () => <div data-testid="sidebar-rail" />,
   SidebarSeparator: () => <div data-testid="sidebar-separator" />,
   SidebarTrigger: () => <button data-testid="sidebar-trigger" />,
@@ -151,9 +154,13 @@ vi.mock("@khanect/ui", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-menu">{children}</div>
   ),
-  DropdownMenuTrigger: ({ render }: { render: React.ReactElement }) => (
-    <div data-testid="dropdown-trigger">{render}</div>
-  ),
+  DropdownMenuTrigger: ({
+    render,
+    children,
+  }: {
+    render: React.ReactElement;
+    children?: React.ReactNode;
+  }) => <div data-testid="dropdown-trigger">{React.cloneElement(render, {}, children)}</div>,
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-content">{children}</div>
   ),

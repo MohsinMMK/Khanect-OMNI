@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@khanect/ui";
 import { Kbd, KbdGroup } from "@khanect/ui/components/kbd";
 import { Input } from "@khanect/ui";
-import { Keyboard, MagnifyingGlass } from "@/components/icons/phosphor";
+import { Keyboard, MagnifyingGlass } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui/lib/utils";
 
 export interface ShortcutItem {

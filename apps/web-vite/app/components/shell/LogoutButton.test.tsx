@@ -9,7 +9,7 @@ vi.mock("@tanstack/react-router", () => ({
   useRouter: () => ({ navigate: mockNavigate }),
 }));
 
-vi.mock("@/components/icons/phosphor", () => ({
+vi.mock("@/components/icons/hugeicons", () => ({
   SignOut: (props: any) => <span data-testid="signout-icon" {...props} />,
 }));
 

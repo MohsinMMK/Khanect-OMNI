@@ -11,7 +11,7 @@ import { Input } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Handshake, MagnifyingGlass, Faders, X, Spinner } from "@/components/icons/phosphor";
+import { Handshake, MagnifyingGlass, Faders, X, Spinner } from "@/components/icons/hugeicons";
 import {
   allConsentsQueryOptions,
   updateConsentServerFn,
@@ -180,7 +180,7 @@ export function ConsentManager() {
                   className="h-9 gap-1 px-2 text-xs"
                   onClick={clearFilters}
                 >
-                  <X className="size-3" />
+                  <X data-icon="inline-start" />
                   Clear
                 </Button>
               )}
@@ -189,7 +189,7 @@ export function ConsentManager() {
 
           {/* Table */}
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed py-10">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed py-10">
               <MagnifyingGlass className="size-6 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">No consents match your filters.</p>
               {hasFilters && (
@@ -199,7 +199,7 @@ export function ConsentManager() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-3xl border">
               <Table>
                 <TableHeader>
                   <TableRow>

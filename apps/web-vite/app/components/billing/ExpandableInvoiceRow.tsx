@@ -6,6 +6,7 @@ import { Button } from "@khanect/ui";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@khanect/ui";
@@ -19,7 +20,7 @@ import {
   Money,
   FileText,
   FilePdf,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
 import { cn } from "@khanect/ui";
 
@@ -169,33 +170,42 @@ export function ExpandableInvoiceRow({
             <div className="flex items-center justify-end gap-2">
               {pdfButton}
               <DropdownMenu>
-                <DropdownMenuTrigger>
-                  <Button variant="ghost" size="icon" className="size-8">
-                    <DotsThree className="size-4" />
-                  </Button>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Invoice ${invoice.id} actions`}
+                    />
+                  }
+                >
+                  <DotsThree data-icon="inline-start" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      exportInvoiceToPdf(invoice);
-                    }}
-                  >
-                    <FilePdf className="size-4 mr-2" />
-                    Export PDF
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                    <DownloadSimple className="size-4 mr-2" />
-                    Download
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                    <Printer className="size-4 mr-2" />
-                    Print
-                  </DropdownMenuItem>
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        exportInvoiceToPdf(invoice);
+                      }}
+                    >
+                      <FilePdf className="mr-2" />
+                      Export PDF
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                      <DownloadSimple className="mr-2" />
+                      Download
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                      <Printer className="mr-2" />
+                      Print
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button variant="ghost" size="icon" className="size-8">
-                {isExpanded ? <CaretUp className="size-4" /> : <CaretDown className="size-4" />}
+                {isExpanded ? <CaretUp data-icon="inline-end" /> : <CaretDown data-icon="inline-end" />}
               </Button>
             </div>
           </TableCell>
@@ -207,7 +217,7 @@ export function ExpandableInvoiceRow({
           <TableCell colSpan={7} className="p-0">
             <div className="px-4 py-4">
               {/* Line Items */}
-              <div className="rounded-lg border bg-card">
+              <div className="rounded-3xl border bg-card">
                 <div className="px-4 py-3 border-b bg-muted/50">
                   <h4 className="text-sm font-semibold flex items-center gap-2">
                     <FileText className="size-4 text-muted-foreground" />
@@ -273,7 +283,7 @@ export function ExpandableInvoiceRow({
               {invoice.balance_due > 0 && (
                 <div className="flex gap-2 mt-4">
                   <Button onClick={() => onPaymentClick(invoice)} className="flex-1">
-                    <Money className="size-4 mr-2" />
+                    <Money className="mr-2" data-icon="inline-end" />
                     Set Payment
                   </Button>
                   <Button
@@ -285,13 +295,13 @@ export function ExpandableInvoiceRow({
                     }}
                     aria-label="Export invoice to PDF"
                   >
-                    <FilePdf className="size-4" />
+                    <FilePdf data-icon="inline-end" />
                   </Button>
                   <Button variant="outline" size="icon">
-                    <DownloadSimple className="size-4" />
+                    <DownloadSimple data-icon="inline-start" />
                   </Button>
                   <Button variant="outline" size="icon">
-                    <Printer className="size-4" />
+                    <Printer data-icon="inline-start" />
                   </Button>
                 </div>
               )}

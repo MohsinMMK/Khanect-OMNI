@@ -7,6 +7,7 @@ import {
   CardTitle,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -83,17 +84,19 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
       <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Revenue by Dept.</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
+          <SelectTrigger aria-label="Revenue period" className="h-8 text-xs">
             <SelectValue placeholder="Period" />
           </SelectTrigger>
-          <SelectContent className="border-border bg-secondary text-foreground shadow-none">
-            <SelectItem value="month">This Month</SelectItem>
-            <SelectItem value="quarter">This Quarter</SelectItem>
-            <SelectItem value="year">This Year</SelectItem>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="month" className="text-xs">This Month</SelectItem>
+              <SelectItem value="quarter" className="text-xs">This Quarter</SelectItem>
+              <SelectItem value="year" className="text-xs">This Year</SelectItem>
+            </SelectGroup>
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 items-center justify-center rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 items-center justify-center rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         {sorted.length === 0 ? (
           <div className="text-sm text-muted-foreground">No department data</div>
         ) : !hasRevenue ? (

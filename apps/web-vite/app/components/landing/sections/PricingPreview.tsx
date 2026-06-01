@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "@phosphor-icons/react";
+import { Check } from "@/components/icons/hugeicons";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { MagneticButton } from "../effects/MagneticButton";
 

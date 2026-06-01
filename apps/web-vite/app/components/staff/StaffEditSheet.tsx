@@ -24,7 +24,7 @@ import {
   Check,
   Briefcase,
   User,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffMemberWithUI extends StaffMember {
@@ -152,7 +152,7 @@ export function StaffEditSheet({
       <SheetContent
         side="right"
         className={cn(
-          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-xl",
+          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl",
           viewSheetOpen && "z-[60]",
         )}
         style={{
@@ -171,7 +171,7 @@ export function StaffEditSheet({
           {/* Profile Header - Compact in Edit Mode */}
           <div className="flex items-center gap-4 mb-6">
             <Avatar className="size-16 ring-2 ring-background">
-              <AvatarFallback className="text-xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+              <AvatarFallback className="text-xl font-medium bg-muted">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -363,11 +363,11 @@ export function StaffEditSheet({
         <div className="flex-shrink-0 p-4 border-t bg-muted/50">
           <div className="flex gap-3">
             <Button variant="outline" className="flex-1" onClick={handleCancel}>
-              <X />
+              <X data-icon="inline-start" />
               <span className="ml-2">Cancel</span>
             </Button>
             <Button className="flex-1" onClick={handleSave}>
-              <Check />
+              <Check data-icon="inline-start" />
               <span className="ml-2">{isAddMode ? "Create" : "Save"}</span>
             </Button>
           </div>

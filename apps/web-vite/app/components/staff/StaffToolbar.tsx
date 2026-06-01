@@ -1,7 +1,7 @@
 import { Input } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { ViewToggle, type ViewMode } from "./ViewToggle";
-import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/phosphor";
+import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/hugeicons";
 
 interface StaffToolbarProps {
   viewMode: ViewMode;
@@ -42,7 +42,7 @@ export function StaffToolbar({
             onClick={() => onSearchChange("")}
             aria-label="Clear search"
           >
-            <X className="size-3" />
+            <X data-icon="inline-end" />
           </Button>
         )}
       </div>

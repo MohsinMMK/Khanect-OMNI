@@ -35,7 +35,7 @@ import {
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Download } from "@/components/icons/phosphor";
+import { Download } from "@/components/icons/hugeicons";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
 import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
@@ -304,18 +304,18 @@ export function FulfillmentInventoryTable() {
             }}
             data-testid="export-inventory-csv"
           >
-            <Download className="size-4" />
+            <Download data-icon="inline-end" />
             Export
           </Button>
         </div>
       </div>
 
       <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-        <div className="rounded-xl border bg-card px-4 py-3">{data.pageInfo.total} total items</div>
-        <div className="rounded-xl border bg-card px-4 py-3">
+        <div className="rounded-3xl border bg-card px-4 py-3">{data.pageInfo.total} total items</div>
+        <div className="rounded-3xl border bg-card px-4 py-3">
           {rows.filter(isLowStock).length} low-stock on this page
         </div>
-        <div className="rounded-xl border bg-card px-4 py-3">
+        <div className="rounded-3xl border bg-card px-4 py-3">
           Page {pagination.pageIndex + 1} of{" "}
           {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
         </div>

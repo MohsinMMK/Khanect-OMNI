@@ -20,19 +20,13 @@ import {
   CaretRight,
   Faders,
   X,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@khanect/ui";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
@@ -196,16 +190,16 @@ function priorityAccentClass(
   priority: FacilitiesJob["priority"],
   status: FacilitiesJob["status"],
 ): string {
-  if (status === "overdue") return "border-l-4 border-l-destructive";
+  if (status === "overdue") return "ring-destructive/20";
   switch (priority) {
     case "urgent":
-      return "border-l-4 border-l-destructive";
+      return "ring-destructive/20";
     case "high":
-      return "border-l-4 border-l-warning";
+      return "ring-warning/20";
     case "medium":
-      return "border-l-4 border-l-primary";
+      return "ring-primary/20";
     default:
-      return "border-l-4 border-l-border";
+      return "ring-foreground/5 dark:ring-foreground/10";
   }
 }
 
@@ -324,7 +318,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
   return (
     <Card
       className={cn(
-        "cursor-pointer transition-all duration-200 hover:-translate-y-0.5  rounded-xl overflow-hidden",
+        "cursor-pointer overflow-hidden rounded-4xl transition-all duration-200 hover:-translate-y-0.5",
         priorityAccentClass(job.priority, job.status),
       )}
       onClick={() => onOpen(job)}
@@ -334,7 +328,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
         <div className="flex items-start gap-3 p-4 pb-2">
           <div
             className={cn(
-              "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg",
+              "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
               categoryPillClass(job.title),
             )}
           >
@@ -479,7 +473,7 @@ function JobDetailSheet({
           <div className="flex items-start gap-3 pr-8">
             <div
               className={cn(
-                "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg",
+                "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl",
                 categoryPillClass(job.title),
               )}
             >
@@ -650,9 +644,9 @@ function StatTile({
   valueClass?: string;
 }) {
   return (
-    <Card className="rounded-xl">
+    <Card>
       <CardContent className="flex items-center gap-3 p-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted">
           {icon}
         </div>
         <div className="min-w-0">
@@ -773,27 +767,21 @@ function FacilitiesJobsPage() {
               </button>
             )}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button variant="outline" size="sm" className="h-9 gap-1.5">
-                <Faders className="size-3.5" />
-                {SORT_LABELS[sortKey]}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuGroup>
+          <Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
+            <SelectTrigger aria-label="Sort jobs" className="h-9 min-w-40 text-sm">
+              <Faders data-icon="inline-start" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end" className="w-40">
+              <SelectGroup>
                 {(Object.entries(SORT_LABELS) as [SortKey, string][]).map(([key, label]) => (
-                  <DropdownMenuItem
-                    key={key}
-                    onClick={() => setSortKey(key)}
-                    className={cn(sortKey === key && "text-primary font-medium")}
-                  >
+                  <SelectItem key={key} value={key}>
                     {label}
-                  </DropdownMenuItem>
+                  </SelectItem>
                 ))}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 

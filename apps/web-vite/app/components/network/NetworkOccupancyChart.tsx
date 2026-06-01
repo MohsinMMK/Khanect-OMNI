@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Bed } from "@/components/icons/phosphor";
+import { Bed } from "@/components/icons/hugeicons";
 import type { NetworkOccupancyResponse } from "@khanect/data-layer";
 
 interface NetworkOccupancyChartProps {

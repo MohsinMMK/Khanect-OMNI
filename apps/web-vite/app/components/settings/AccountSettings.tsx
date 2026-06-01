@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Camera } from "@/components/icons/phosphor";
+import { Camera } from "@/components/icons/hugeicons";
 import {
   Alert,
   AlertDescription,

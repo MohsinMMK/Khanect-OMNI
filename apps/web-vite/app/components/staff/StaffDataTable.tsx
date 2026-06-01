@@ -20,7 +20,7 @@ import {
   Pencil,
   Trash,
   Envelope,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { StaffMember } from "@khanect/data-layer";
 
 // Extended staff type with UI-specific fields
@@ -114,7 +114,7 @@ export function StaffDataTable({
   };
 
   return (
-    <div className="rounded-md border">
+    <div className="rounded-2xl border">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -210,14 +210,7 @@ export function StaffDataTable({
                           toggleFavorite(member.id);
                         }}
                       >
-                        <Heart
-                          data-icon="inline-start"
-                          className={
-                            isFavorite
-                              ? "fill-destructive text-destructive"
-                              : "text-muted-foreground"
-                          }
-                        />
+                        <Heart data-icon="inline-start" className={ isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground" } />
                       </Button>
                       <DropdownMenu>
                         <DropdownMenuTrigger
@@ -228,7 +221,7 @@ export function StaffDataTable({
                               className="size-8"
                               onClick={(e: React.MouseEvent) => e.stopPropagation()}
                             >
-                              <DotsThree />
+                              <DotsThree data-icon="inline-end" />
                             </Button>
                           }
                         />

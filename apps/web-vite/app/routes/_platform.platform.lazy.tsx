@@ -27,7 +27,7 @@ import {
   Download,
   Funnel,
   X,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { buttonVariants, Badge, Button } from "@khanect/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 
@@ -214,7 +214,7 @@ function PlatformOverviewPage() {
                 className="h-7 text-xs text-muted-foreground"
                 onClick={() => setOutcomeFilter("all")}
               >
-                <X className="size-3" />
+                <X data-icon="inline-end" />
                 Clear
               </Button>
             )}

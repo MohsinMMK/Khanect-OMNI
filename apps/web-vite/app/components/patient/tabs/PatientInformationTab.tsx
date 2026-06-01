@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Image, Plus, FileText } from "@/components/icons/phosphor";
+import { Image, Plus, FileText } from "@/components/icons/hugeicons";
 import type { PatientWithUI } from "../types";
 
 interface PatientInformationTabProps {
@@ -118,7 +118,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
             <div className="grid grid-cols-3 gap-4">
               {attachments.map((attachment) => (
                 <div key={attachment.id} className="group">
-                  <div className="aspect-video rounded-lg border bg-muted overflow-hidden mb-2">
+                  <div className="aspect-video rounded-3xl border bg-muted overflow-hidden mb-2">
                     {attachment.type === "image" ? (
                       <img
                         src={attachment.url}
@@ -136,7 +136,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                     <span className="text-sm font-medium truncate">{attachment.filename}</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
-                    <Plus className="size-3 mr-1" />
+                    <Plus className="mr-1" data-icon="inline-start" />
                     Add notes
                   </Button>
                 </div>
@@ -147,8 +147,8 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               {/* Mock attachments for demo */}
               {[1, 2, 3].map((i) => (
                 <div key={i} className="group">
-                  <div className="aspect-video rounded-lg border bg-muted overflow-hidden mb-2">
-                    <div className="w-full h-full bg-gradient-to-br from-muted to-muted/80 flex items-center justify-center">
+                  <div className="aspect-video rounded-3xl border bg-muted overflow-hidden mb-2">
+                    <div className="w-full h-full bg-muted flex items-center justify-center">
                       <Image className="size-12 text-muted-foreground" />
                     </div>
                   </div>
@@ -157,7 +157,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                     <span className="text-sm font-medium">Med_Pic_2134.jpg</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
-                    <Plus className="size-3 mr-1" />
+                    <Plus className="mr-1" data-icon="inline-start" />
                     Add notes
                   </Button>
                 </div>

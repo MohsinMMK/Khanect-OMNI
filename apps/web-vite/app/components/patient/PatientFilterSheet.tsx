@@ -33,7 +33,7 @@ import {
   Building,
   CheckCircle,
   Warning,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
 import { ToggleGroup, ToggleGroupItem } from "@khanect/ui";
 import type { PatientFilters } from "../../lib/patients/patient-filters";
@@ -259,7 +259,7 @@ export function PatientFilterSheet({
                 value={presetName}
                 onChange={(e) => setPresetName(e.target.value)}
                 placeholder="Preset name..."
-                className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className="h-9 flex-1 rounded-2xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
               />
               <Button
                 type="button"
@@ -268,7 +268,7 @@ export function PatientFilterSheet({
                 onClick={handleSavePreset}
                 disabled={!presetName.trim()}
               >
-                <FloppyDisk className="size-4" />
+                <FloppyDisk data-icon="inline-start" />
                 Save
               </Button>
             </div>
@@ -514,7 +514,7 @@ export function PatientFilterSheet({
                       )}
                       data-testid="created-after-trigger"
                     >
-                      <CalendarIcon className="size-4 mr-2" />
+                      <CalendarIcon data-icon="inline-start" />
                       {local.createdAfter
                         ? formatDisplayDate(parseDate(local.createdAfter))
                         : "Start date"}
@@ -541,7 +541,7 @@ export function PatientFilterSheet({
                       )}
                       data-testid="created-before-trigger"
                     >
-                      <CalendarIcon className="size-4 mr-2" />
+                      <CalendarIcon data-icon="inline-start" />
                       {local.createdBefore
                         ? formatDisplayDate(parseDate(local.createdBefore))
                         : "End date"}
@@ -669,7 +669,7 @@ export function PatientFilterSheet({
             onClick={handleReset}
             data-testid="filter-reset"
           >
-            <X />
+            <X data-icon="inline-start" />
             Reset
           </Button>
           <Button className="flex-1" onClick={handleApply} data-testid="filter-apply">

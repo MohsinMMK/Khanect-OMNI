@@ -1,7 +1,7 @@
 "use client";
 
 import { ScrollReveal } from "../effects/ScrollReveal";
-import { Pulse } from "@phosphor-icons/react";
+import { Pulse } from "@/components/icons/hugeicons";
 
 export function DashboardPreview() {
   return (

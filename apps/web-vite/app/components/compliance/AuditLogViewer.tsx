@@ -15,7 +15,7 @@ import {
   LogOut,
   Download,
   Shield,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
@@ -99,7 +99,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
             className="gap-1.5 h-7 text-xs"
             onClick={handleExport}
           >
-            <Download className="size-3" />
+            <Download data-icon="inline-start" />
             Export
           </Button>
         )}
@@ -140,7 +140,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
         ) : (
           <div className="flex flex-col gap-2">
             {filteredEntries.map((entry) => (
-              <div key={entry.id} className="flex items-start gap-3 rounded-lg border p-3">
+              <div key={entry.id} className="flex items-start gap-3 rounded-3xl border p-3">
                 <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                   {EVENT_ICONS[entry.event_type] ?? <Eye className="size-3" />}
                 </div>

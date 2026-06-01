@@ -7,8 +7,8 @@ import {
   Clock,
   WarningCircle,
   XCircle,
-  type PhosphorCompatibilityIcon,
-} from "../icons/phosphor";
+  type HugeiconsCompatibilityIcon,
+} from "../icons/hugeicons";
 
 interface ScheduleStatsProps {
   events: ReadonlyArray<ScheduleEvent>;
@@ -22,7 +22,7 @@ interface StatTile {
   value: number;
   helper: string;
   iconClass: string;
-  Icon: PhosphorCompatibilityIcon;
+  Icon: HugeiconsCompatibilityIcon;
   trend?: number[];
 }
 
@@ -133,7 +133,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
               </div>
               <span
                 className={cn(
-                  "inline-flex size-9 shrink-0 items-center justify-center rounded-xl",
+                  "inline-flex size-9 shrink-0 items-center justify-center rounded-4xl",
                   tile.iconClass,
                 )}
               >

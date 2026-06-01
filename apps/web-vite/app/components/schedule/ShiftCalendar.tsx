@@ -13,7 +13,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
-import { Calendar, CaretLeft, CaretRight, Clock, User, WarningCircle } from "../icons/phosphor";
+import { Calendar, CaretLeft, CaretRight, Clock, User, WarningCircle } from "../icons/hugeicons";
 
 type StaffRole = "doctor" | "nurse" | "admin";
 
@@ -289,7 +289,7 @@ export function ShiftCalendar() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-card via-card to-card/60 p-5">
+      <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-soft-light"
@@ -323,10 +323,10 @@ export function ShiftCalendar() {
               </Button>
               <ButtonGroup>
                 <Button variant="outline" size="icon-sm" aria-label="Previous" onClick={handlePrev}>
-                  <CaretLeft />
+                  <CaretLeft data-icon="inline-start" />
                 </Button>
                 <Button variant="outline" size="icon-sm" aria-label="Next" onClick={handleNext}>
-                  <CaretRight />
+                  <CaretRight data-icon="inline-start" />
                 </Button>
               </ButtonGroup>
             </div>
@@ -417,7 +417,7 @@ export function ShiftCalendar() {
                 </div>
               </SheetHeader>
               <div className="flex flex-col gap-4 p-6">
-                <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
+                <div className="flex items-center gap-3 rounded-4xl border border-border/60 bg-muted/30 p-3">
                   <Calendar className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Date</p>
@@ -430,7 +430,7 @@ export function ShiftCalendar() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
+                <div className="flex items-center gap-3 rounded-4xl border border-border/60 bg-muted/30 p-3">
                   <Clock className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Time</p>
@@ -448,7 +448,7 @@ export function ShiftCalendar() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/30 p-3">
+                <div className="flex items-center gap-3 rounded-4xl border border-border/60 bg-muted/30 p-3">
                   <User className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Department</p>
@@ -578,7 +578,7 @@ function WeekView({
                       type="button"
                       onClick={() => onShiftClick(shift)}
                       className={cn(
-                        "group relative flex flex-col gap-0.5 overflow-hidden rounded-md px-2 py-1.5 text-left ring-1 transition-all",
+                        "group relative flex flex-col gap-0.5 overflow-hidden rounded-2xl px-2 py-1.5 text-left ring-1 transition-all",
                         ROLE_META[member.role].block,
                         "hover:ring-2",
                       )}
@@ -674,7 +674,7 @@ function MonthView({
               key={day.toISOString()}
               className={cn(
                 "group relative flex flex-col gap-1 border-l border-t border-border/50 p-2 transition-colors",
-                idx % 7 === 0 && "border-l-0",
+                idx % 7 === 0 && "border-s-0",
                 idx < 7 && "border-t-0",
                 inMonth ? "bg-card" : "bg-muted/15",
                 hasGap && inMonth && "bg-destructive/[0.04]",
@@ -710,7 +710,7 @@ function MonthView({
                       type="button"
                       onClick={() => onShiftClick(shift)}
                       className={cn(
-                        "group/event flex items-center gap-1.5 overflow-hidden rounded-md px-1.5 py-1 text-left ring-1 transition-all",
+                        "group/event flex items-center gap-1.5 overflow-hidden rounded-2xl px-1.5 py-1 text-left ring-1 transition-all",
                         ROLE_META[member.role].block,
                         "hover:ring-2",
                       )}

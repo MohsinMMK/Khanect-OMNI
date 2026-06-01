@@ -22,7 +22,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
-import { Plus } from "@/components/icons/phosphor";
+import { Plus } from "@/components/icons/hugeicons";
 
 interface VitalsTabProps {
   record: PatientRecordDetail;
@@ -69,7 +69,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
     <div className="gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       <div className="flex justify-end">
         <Button onClick={onRecordVitals} className="gap-2">
-          <Plus className="size-4" />
+          <Plus data-icon="inline-start" />
           Record vitals
         </Button>
       </div>

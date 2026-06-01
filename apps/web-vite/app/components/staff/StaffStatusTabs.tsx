@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
-import { Users, CheckCircle, Clock, XCircle } from "@/components/icons/phosphor";
+import { Users, CheckCircle, Clock, XCircle } from "@/components/icons/hugeicons";
 
 export type StaffStatus = "current" | "active" | "onboarding" | "terminated" | "all";
 

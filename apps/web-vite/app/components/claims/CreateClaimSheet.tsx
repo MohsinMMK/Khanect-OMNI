@@ -14,7 +14,7 @@ import {
   Separator,
 } from "@khanect/ui";
 import { useCreateClaimMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { AlertCircle, Plus, X } from "@/components/icons/phosphor";
+import { AlertCircle, Plus, X } from "@/components/icons/hugeicons";
 
 interface CreateClaimSheetProps {
   open: boolean;
@@ -153,13 +153,13 @@ export function CreateClaimSheet({
                     className="shrink-0"
                     onClick={() => removeInvoiceField(index)}
                   >
-                    <X className="size-4" />
+                    <X data-icon="inline-end" />
                   </Button>
                 )}
               </div>
             ))}
             <Button variant="outline" size="sm" className="w-fit" onClick={addInvoiceField}>
-              <Plus className="mr-1 size-3.5" />
+              <Plus className="mr-1" data-icon="inline-start" />
               Add Invoice
             </Button>
           </div>

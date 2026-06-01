@@ -1,4 +1,4 @@
-import { CalendarCheck, Users, House, Gear } from "@/components/icons/phosphor";
+import { CalendarCheck, Users, House, Gear } from "@/components/icons/hugeicons";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const providerSidebarConfig: SharedSidebarConfig = {

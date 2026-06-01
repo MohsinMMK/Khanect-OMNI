@@ -64,7 +64,7 @@ export function MonthTimelineView({
               key={day.toISOString()}
               className={cn(
                 "group relative flex flex-col gap-1 border-l border-t border-border/50 p-2 transition-colors",
-                idx % 7 === 0 && "border-l-0",
+                idx % 7 === 0 && "border-s-0",
                 idx < 7 && "border-t-0",
                 inMonth ? "bg-card" : "bg-muted/15",
                 isWeekend && inMonth && "bg-muted/[0.08]",
@@ -101,7 +101,7 @@ export function MonthTimelineView({
                       type="button"
                       onClick={() => onSelectEvent(event)}
                       className={cn(
-                        "group/event flex items-center gap-1.5 overflow-hidden rounded-md px-1.5 py-1 text-left ring-1 transition-all",
+                        "group/event flex items-center gap-1.5 overflow-hidden rounded-2xl px-1.5 py-1 text-left ring-1 transition-all",
                         meta.card,
                         isSelected && "ring-2",
                       )}
@@ -120,7 +120,7 @@ export function MonthTimelineView({
                   <button
                     type="button"
                     onClick={() => onSelectDay?.(day)}
-                    className="self-start rounded-md px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className="self-start rounded-2xl px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-wider text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     +{remaining} more
                   </button>

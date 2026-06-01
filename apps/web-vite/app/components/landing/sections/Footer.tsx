@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons/hugeicons";
 
 const FOOTER_LINKS = {
   Product: ["Features", "Pricing", "Integrations", "Changelog", "Roadmap"],

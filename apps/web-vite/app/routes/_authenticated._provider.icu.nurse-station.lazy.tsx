@@ -2,7 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { Heart, Pulse, Activity, CheckCircle, ArrowsClockwise } from "@/components/icons/phosphor";
+import { Heart, Pulse, Activity, CheckCircle, ArrowsClockwise } from "@/components/icons/hugeicons";
 import { listIcuBedsServerFn } from "@/lib/server-fns/icu";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/nurse-station")({
@@ -105,17 +105,17 @@ function BedCard({ bed }: { bed: BedData }) {
         <CardContent className="pt-0">
           <div className="grid grid-cols-2 gap-2">
             <VitalItem
-              icon={<Heart className="size-4 text-rose-500" />}
+              icon={<Heart className="size-4 text-destructive" />}
               label="HR"
               value={bed.vitals.hr !== null ? `${bed.vitals.hr}` : "--"}
             />
             <VitalItem
-              icon={<Pulse className="size-4 text-blue-500" />}
+              icon={<Pulse className="size-4 text-info" />}
               label="BP"
               value={bed.vitals.bp ?? "--"}
             />
             <VitalItem
-              icon={<Activity className="size-4 text-emerald-500" />}
+              icon={<Activity className="size-4 text-success" />}
               label="SpO2"
               value={bed.vitals.spo2 !== null ? `${bed.vitals.spo2}%` : "--"}
             />
@@ -141,7 +141,7 @@ function VitalItem({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-2 rounded-md bg-muted p-2">
+    <div className="flex items-center gap-2 rounded-3xl bg-muted p-2">
       {icon}
       <div className="flex flex-col">
         <span className="text-xs text-muted-foreground">{label}</span>

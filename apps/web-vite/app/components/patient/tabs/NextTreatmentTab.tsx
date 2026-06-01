@@ -10,7 +10,7 @@ import {
   WarningCircle,
   CheckCircle,
   ArrowRight,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { PatientWithUI } from "../types";
 
 interface NextTreatmentTabProps {
@@ -156,10 +156,10 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
               return (
                 <div
                   key={treatment.id}
-                  className="flex gap-4 p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                  className="flex gap-4 p-4 border rounded-3xl hover:bg-muted/50 transition-colors"
                 >
                   {/* Date Block */}
-                  <div className="flex-shrink-0 w-20 text-center bg-primary/5 rounded-lg p-2">
+                  <div className="flex-shrink-0 w-20 text-center bg-primary/5 rounded-3xl p-2">
                     <div className="text-xs text-primary font-medium uppercase">
                       {new Date(treatment.date).toLocaleDateString([], { month: "short" })}
                     </div>
@@ -225,7 +225,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 return (
                   <div
                     key={treatment.id}
-                    className="flex items-center gap-4 p-3 border rounded-lg hover:bg-muted/50 transition-colors"
+                    className="flex items-center gap-4 p-3 border rounded-3xl hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex-1">
                       <div className="flex items-center gap-3">
@@ -243,7 +243,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                     </div>
                     <Button size="sm" variant="outline">
                       Schedule
-                      <ArrowRight className="size-4 ml-1" />
+                      <ArrowRight className="ml-1" data-icon="inline-end" />
                     </Button>
                   </div>
                 );

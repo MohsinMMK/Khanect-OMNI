@@ -32,7 +32,7 @@ import {
   X,
   ArrowClockwise,
   WarningCircle,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 interface Message {
   role: "user" | "assistant";
@@ -212,7 +212,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
                 className="h-7 text-xs text-muted-foreground hover:text-destructive gap-1"
                 onClick={() => setClearDialogOpen(true)}
               >
-                <Trash className="size-3" />
+                <Trash data-icon="inline-end" />
                 Clear
               </Button>
             )}
@@ -224,7 +224,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
                 onClick={onClose}
                 aria-label="Close assistant"
               >
-                <X className="size-4" />
+                <X data-icon="inline-start" />
               </Button>
             )}
           </div>
@@ -267,9 +267,9 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
                     aria-label="Copy response"
                   >
                     {copiedId === index ? (
-                      <Check className="size-3" />
+                      <Check data-icon="inline-end" />
                     ) : (
-                      <ClipboardText className="size-3" />
+                      <ClipboardText data-icon="inline-end" />
                     )}
                     {copiedId === index ? "Copied" : "Copy"}
                   </Button>
@@ -310,7 +310,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
               onClick={handleRetry}
               disabled={isLoading}
             >
-              <ArrowClockwise className={cn("size-3", isLoading && "animate-spin")} />
+              <ArrowClockwise className={cn("size-3", isLoading && "animate-spin")} data-icon="inline-start" />
               Retry
             </Button>
           </div>

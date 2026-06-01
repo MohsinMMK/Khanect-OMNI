@@ -4,20 +4,14 @@ import { Input } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 
 import { Skeleton } from "@khanect/ui";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@khanect/ui";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import {
   Calendar,
-  CaretDown,
   Download,
   FileText,
   MagnifyingGlass,
   X,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
@@ -101,7 +95,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
           <Skeleton className="h-10 w-40" />
           <Skeleton className="h-10 w-32" />
         </div>
-        <div className="rounded-lg border">
+        <div className="rounded-3xl border">
           <div className="h-12 border-b bg-muted/50" />
           {[...Array(5)].map((_, i) => (
             <div key={i} className="h-16 border-b last:border-0">
@@ -147,27 +141,26 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
-              <X className="size-3" />
+              <X data-icon="inline-end" />
             </Button>
           )}
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" className="gap-2">
-              <Calendar className="size-4" />
-              {dateFilterLabel[dateFilter]}
-              <CaretDown className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {(Object.keys(dateFilterLabel) as DateFilter[]).map((key) => (
-              <DropdownMenuItem key={key} onClick={() => setDateFilter(key)}>
-                {dateFilterLabel[key]}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
+          <SelectTrigger aria-label="Date range" className="min-w-40">
+            <Calendar data-icon="inline-start" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="end">
+            <SelectGroup>
+              {(Object.keys(dateFilterLabel) as DateFilter[]).map((key) => (
+                <SelectItem key={key} value={key}>
+                  {dateFilterLabel[key]}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
 
         <Button
           variant="outline"
@@ -196,7 +189,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
           }}
           data-testid="export-invoices-csv"
         >
-          <Download className="size-4" />
+          <Download data-icon="inline-end" />
           Export
         </Button>
       </div>
@@ -209,7 +202,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
       </div>
 
       {/* Data Table */}
-      <div className="rounded-lg border">
+      <div className="rounded-3xl border">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">

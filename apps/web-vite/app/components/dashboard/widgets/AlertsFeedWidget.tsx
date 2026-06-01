@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Warning, Info, XCircle, Bell } from "@/components/icons/phosphor";
+import { Warning, Info, XCircle, Bell } from "@/components/icons/hugeicons";
 
 import { Card, CardContent, CardHeader, CardTitle, cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
@@ -41,7 +41,7 @@ export function AlertsFeedWidget() {
         <CardTitle className="text-base font-semibold">Active Alerts</CardTitle>
         <Bell className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         {isLoading ? (
           <div className="flex-1 gap-y-3 py-2">
             {Array.from({ length: 4 }).map((_, i) => (

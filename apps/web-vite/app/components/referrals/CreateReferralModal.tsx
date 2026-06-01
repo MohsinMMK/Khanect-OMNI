@@ -18,7 +18,7 @@ import {
   Input,
 } from "@khanect/ui";
 import { useCreateReferral, useNetworkHospitals, type DataLayerRuntime } from "@khanect/data-layer";
-import { Building, User, AlertCircle } from "@/components/icons/phosphor";
+import { Building, User, AlertCircle } from "@/components/icons/hugeicons";
 
 interface CreateReferralModalProps {
   patientId: string;

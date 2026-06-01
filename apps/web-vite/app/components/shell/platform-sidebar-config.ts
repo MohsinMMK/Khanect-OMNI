@@ -1,4 +1,4 @@
-import { Buildings, Users, House, Gear, Network } from "@/components/icons/phosphor";
+import { Buildings, Users, House, Gear, Network } from "@/components/icons/hugeicons";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const platformSidebarConfig: SharedSidebarConfig = {

@@ -10,7 +10,7 @@ import {
   CheckCircle,
   XCircle,
   Coins,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 interface ClaimWorkflowActionsProps {
   status: ClaimStatus;

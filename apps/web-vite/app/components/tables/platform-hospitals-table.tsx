@@ -34,7 +34,7 @@ import {
 } from "@khanect/ui";
 import { CreateHospitalSheet } from "../platform/CreateHospitalSheet";
 import { exportToCsv } from "../../lib/csv-export";
-import { Download } from "@/components/icons/phosphor";
+import { Download } from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 
 const DEFAULT_PAGE_SIZE = 25;

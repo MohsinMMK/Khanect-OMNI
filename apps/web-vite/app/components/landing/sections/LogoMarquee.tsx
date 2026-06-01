@@ -3,7 +3,7 @@
 import { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Hospital } from "@phosphor-icons/react";
+import { Hospital } from "@/components/icons/hugeicons";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 
 const PARTNERS = [

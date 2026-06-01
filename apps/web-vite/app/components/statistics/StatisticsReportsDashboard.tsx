@@ -34,7 +34,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
-import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@/components/icons/phosphor";
+import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@/components/icons/hugeicons";
 import {
   Area,
   AreaChart,
@@ -255,10 +255,10 @@ export function StatisticsReportsDashboard({
   const [exportsOpen, setExportsOpen] = useState(false);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
       {!headless && (
-        <Card className="overflow-hidden border-border/70 bg-gradient-to-br from-background via-card to-muted/30">
-          <CardHeader className="flex flex-col gap-3 p-4 border-b border-border/60 bg-background/80">
+        <Card>
+          <CardHeader className="flex flex-col gap-4 border-b">
             {/* Compact Title Row */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1 min-w-0">
@@ -272,11 +272,11 @@ export function StatisticsReportsDashboard({
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={onRefresh} className="h-8 gap-1.5">
-                  <ArrowsClockwise className="size-3.5" />
+                  <ArrowsClockwise data-icon="inline-start" />
                   <span className="hidden sm:inline">Refresh</span>
                 </Button>
                 <Button size="sm" onClick={onExport} disabled={isExporting} className="h-8 gap-1.5">
-                  <Download className="size-3.5" />
+                  <Download data-icon="inline-start" />
                   {isExporting ? "Exporting..." : "Export"}
                 </Button>
               </div>
@@ -406,9 +406,9 @@ export function StatisticsReportsDashboard({
       <Collapsible
         open={exportsOpen}
         onOpenChange={setExportsOpen}
-        className="border-border/70 bg-card/80 rounded-lg border"
+        className="rounded-4xl border bg-card text-card-foreground shadow-md ring-1 ring-foreground/5 dark:ring-foreground/10"
       >
-        <CollapsibleTrigger className="flex w-full items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors rounded-lg cursor-pointer">
+        <CollapsibleTrigger className="flex w-full items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors rounded-2xl cursor-pointer">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Recent exports</span>
             <Badge variant="outline" className="text-xs h-5">
@@ -429,7 +429,7 @@ export function StatisticsReportsDashboard({
                 {exportHistory.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-lg border border-border/60 bg-background/80 p-3"
+                    className="rounded-2xl border bg-background p-3"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium capitalize">{item.format}</p>
@@ -458,7 +458,7 @@ export function StatisticsReportsDashboard({
       </Collapsible>
 
       <Tabs defaultValue="overview" className="flex flex-col gap-4">
-        <TabsList className="grid w-full grid-cols-4 lg:w-[32rem]">
+        <TabsList className="w-fit max-w-full overflow-x-auto">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="personas">Personas</TabsTrigger>
           <TabsTrigger value="departments">Departments</TabsTrigger>
@@ -474,7 +474,7 @@ export function StatisticsReportsDashboard({
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {data.overview.kpis.map((kpi) => (
-              <Card key={kpi.label} className="border-border/70 bg-card/90">
+              <Card key={kpi.label}>
                 <CardHeader className="flex flex-col gap-2">
                   <CardDescription>{kpi.label}</CardDescription>
                   <div className="flex items-center justify-between gap-3">
@@ -490,7 +490,7 @@ export function StatisticsReportsDashboard({
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[1.5fr_0.95fr]">
-            <Card className="border-border/70 min-h-[400px]">
+            <Card className="min-h-[400px]">
               <CardHeader>
                 <CardTitle className="text-lg">Operational momentum</CardTitle>
                 <CardDescription>
@@ -531,7 +531,7 @@ export function StatisticsReportsDashboard({
               </CardContent>
             </Card>
 
-            <Card className="border-border/70">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Attention queue</CardTitle>
                 <CardDescription>
@@ -543,7 +543,7 @@ export function StatisticsReportsDashboard({
                   data.overview.alerts.map((item) => (
                     <div
                       key={item.label}
-                      className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/30 px-4 py-3"
+                      className="flex items-center justify-between rounded-3xl border bg-muted/30 px-4 py-3"
                     >
                       <div className="flex flex-col gap-1">
                         <p className="text-sm font-medium">{item.label}</p>
@@ -555,7 +555,7 @@ export function StatisticsReportsDashboard({
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-10 text-center text-sm text-muted-foreground">
+                  <div className="rounded-3xl border border-dashed bg-muted/20 px-4 py-10 text-center text-sm text-muted-foreground">
                     No alerting signals for this slice.
                   </div>
                 )}
@@ -596,7 +596,7 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
       {personas.length > 0 ? (
         <div className="grid gap-4 xl:grid-cols-2">
           {personas.map((persona) => (
-            <Card key={persona.key} className="border-border/70 bg-card/95">
+            <Card key={persona.key}>
               <CardHeader className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1">
@@ -613,14 +613,14 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
-                <div className="rounded-xl border border-border/60 bg-muted/25 px-4 py-3">
+                <div className="rounded-3xl border bg-muted/25 px-4 py-3">
                   <p className="text-sm font-medium">{persona.highlight}</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {persona.metrics.map((metric) => (
                     <div
                       key={metric.label}
-                      className="rounded-xl border border-border/60 bg-background px-4 py-3"
+                      className="rounded-3xl border bg-background px-4 py-3"
                     >
                       <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                         {metric.label}
@@ -634,7 +634,7 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
           ))}
         </div>
       ) : (
-        <Card className="border-dashed border-border/80">
+        <Card className="border-dashed">
           <CardContent className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
             No persona data available
           </CardContent>
@@ -670,7 +670,7 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
 
       {departments.length > 0 ? (
         <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
-          <Card className="border-border/70 min-h-[380px]">
+          <Card className="min-h-[380px]">
             <CardHeader>
               <CardTitle className="text-lg">Department comparison</CardTitle>
               <CardDescription>Occupancy and patient load side by side.</CardDescription>
@@ -697,7 +697,7 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
             </CardContent>
           </Card>
 
-          <Card className="border-border/70">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Department ledger</CardTitle>
               <CardDescription>
@@ -746,7 +746,7 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
           </Card>
         </div>
       ) : (
-        <Card className="border-dashed border-border/80">
+        <Card className="border-dashed">
           <CardContent className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
             No department data available
           </CardContent>
@@ -774,7 +774,7 @@ function FinancialComplianceSection({
       />
 
       <div className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-        <Card className="border-border/70 min-h-[340px]">
+        <Card className="min-h-[340px]">
           <CardHeader>
             <CardTitle className="text-lg">Revenue progression</CardTitle>
             <CardDescription>
@@ -806,7 +806,7 @@ function FinancialComplianceSection({
         </Card>
 
         <div className="grid gap-4">
-          <Card className="border-border/70">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Finance snapshot</CardTitle>
             </CardHeader>
@@ -818,7 +818,7 @@ function FinancialComplianceSection({
             </CardContent>
           </Card>
 
-          <Card className="border-border/70">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Compliance pulse</CardTitle>
             </CardHeader>
@@ -833,7 +833,7 @@ function FinancialComplianceSection({
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="border-border/70">
+        <Card>
           <CardHeader>
             <CardTitle className="text-lg">Top outstanding balances</CardTitle>
           </CardHeader>
@@ -841,7 +841,7 @@ function FinancialComplianceSection({
             {financial.topOutstanding.map((item) => (
               <div
                 key={item.label}
-                className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/25 px-4 py-3"
+                className="flex items-center justify-between rounded-3xl border bg-muted/25 px-4 py-3"
               >
                 <div className="flex flex-col gap-1">
                   <p className="text-sm font-medium">{item.label}</p>
@@ -855,7 +855,7 @@ function FinancialComplianceSection({
           </CardContent>
         </Card>
 
-        <Card className="border-border/70">
+        <Card>
           <CardHeader>
             <CardTitle className="text-lg">Top compliance issues</CardTitle>
           </CardHeader>
@@ -863,7 +863,7 @@ function FinancialComplianceSection({
             {compliance.topIssues.map((item) => (
               <div
                 key={item.label}
-                className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/25 px-4 py-3"
+                className="flex items-center justify-between rounded-3xl border bg-muted/25 px-4 py-3"
               >
                 <div className="flex flex-col gap-1">
                   <p className="text-sm font-medium">{item.label}</p>
@@ -883,7 +883,7 @@ function FinancialComplianceSection({
 
 function MetricPill({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
+    <div className="rounded-3xl border bg-muted/20 px-4 py-3">
       <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
       <p className="mt-2 text-lg font-semibold">{value}</p>
     </div>

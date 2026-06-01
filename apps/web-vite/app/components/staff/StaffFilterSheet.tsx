@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@khanect/ui";
 import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { X, Faders, FloppyDisk } from "@/components/icons/phosphor";
+import { X, Faders, FloppyDisk } from "@/components/icons/hugeicons";
 import { Badge } from "@khanect/ui";
 
 export interface StaffFilters {
@@ -146,7 +146,7 @@ export function StaffFilterSheet({
                 value={presetName}
                 onChange={(e) => setPresetName(e.target.value)}
                 placeholder="Preset name..."
-                className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                className="h-9 flex-1 rounded-2xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
               />
               <Button
                 type="button"
@@ -155,7 +155,7 @@ export function StaffFilterSheet({
                 onClick={handleSavePreset}
                 disabled={!presetName.trim()}
               >
-                <FloppyDisk className="size-4" />
+                <FloppyDisk data-icon="inline-start" />
                 Save
               </Button>
             </div>
@@ -231,7 +231,7 @@ export function StaffFilterSheet({
         {/* Footer */}
         <div className="flex-shrink-0 pt-4 border-t flex gap-3">
           <Button variant="outline" className="flex-1" onClick={handleReset}>
-            <X />
+            <X data-icon="inline-start" />
             Reset
           </Button>
           <Button className="flex-1" onClick={handleApply}>

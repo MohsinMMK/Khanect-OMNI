@@ -11,6 +11,7 @@ import {
   cn,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -76,19 +77,21 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
       <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
         <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
-          <SelectTrigger className="h-8 w-auto gap-1 rounded-md border-border bg-secondary px-3 text-xs font-medium text-foreground">
+          <SelectTrigger aria-label="Time period" className="h-8 text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="border-border bg-secondary text-foreground shadow-none">
-            {(Object.keys(PERIOD_LABELS) as TimePeriod[]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {PERIOD_LABELS[key]}
-              </SelectItem>
-            ))}
+          <SelectContent>
+            <SelectGroup>
+              {(Object.keys(PERIOD_LABELS) as TimePeriod[]).map((key) => (
+                <SelectItem key={key} value={key} className="text-xs">
+                  {PERIOD_LABELS[key]}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         <ChartContainer config={chartConfig} className={cn("min-h-0 w-full flex-1")}>
           <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
             <defs>

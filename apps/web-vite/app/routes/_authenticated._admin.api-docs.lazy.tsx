@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { Badge, Button, Input } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
 import { useState, useMemo } from "react";
-import { ClipboardText, Check, MagnifyingGlass, X } from "@/components/icons/phosphor";
+import { ClipboardText, Check, MagnifyingGlass, X } from "@/components/icons/hugeicons";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/api-docs")({
   component: APIDocsPage,
@@ -64,14 +64,14 @@ function APIDocsPage() {
               All API requests require authentication via JWT bearer token in the Authorization
               header.
             </p>
-            <div className="flex items-center gap-2 rounded-lg bg-muted p-3">
+            <div className="flex items-center gap-2 rounded-2xl bg-muted p-3">
               <code className="text-sm flex-1">Authorization: Bearer {"<your-jwt-token>"}</code>
             </div>
           </section>
 
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Base URL</h2>
-            <div className="flex items-center gap-2 rounded-lg bg-muted p-3">
+            <div className="flex items-center gap-2 rounded-2xl bg-muted p-3">
               <code className="text-sm flex-1">https://api.khanect.com/v1</code>
               <Button
                 variant="ghost"
@@ -80,9 +80,9 @@ function APIDocsPage() {
                 onClick={() => handleCopy("https://api.khanect.com/v1")}
               >
                 {copiedPath === "https://api.khanect.com/v1" ? (
-                  <Check className="size-3" />
+                  <Check data-icon="inline-end" />
                 ) : (
-                  <ClipboardText className="size-3" />
+                  <ClipboardText data-icon="inline-end" />
                 )}
                 Copy
               </Button>
@@ -107,7 +107,7 @@ function APIDocsPage() {
                     className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
                     onClick={() => setSearch("")}
                   >
-                    <X className="size-3" />
+                    <X data-icon="inline-end" />
                   </Button>
                 )}
               </div>
@@ -158,7 +158,7 @@ function Endpoint({
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-muted p-3">
+    <div className="flex items-center gap-3 rounded-2xl bg-muted p-3">
       <Badge variant={methodVariants[method] ?? "outline"}>{method}</Badge>
       <code className="text-sm font-mono">{path}</code>
       <span className="ml-auto text-sm text-muted-foreground">{description}</span>
@@ -169,7 +169,7 @@ function Endpoint({
         onClick={onCopy}
         aria-label="Copy path"
       >
-        {copied ? <Check className="size-3 text-success" /> : <ClipboardText className="size-3" />}
+        {copied ? <Check className="text-success" data-icon="inline-end" /> : <ClipboardText data-icon="inline-end" />}
       </Button>
     </div>
   );

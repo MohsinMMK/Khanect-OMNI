@@ -19,7 +19,7 @@ import {
   Sun,
   ArrowLeft,
   Warning,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { useTheme, type AccentColor } from "@/lib/theme";
 import {
   Dialog,
@@ -354,11 +354,11 @@ function PlatformSettingsPage() {
           <Warning className="size-4 text-warning shrink-0" />
           <span className="flex-1">You have unsaved changes. Save or cancel before leaving.</span>
           <Button variant="outline" size="sm" onClick={handleCancel}>
-            <X className="size-3" />
+            <X data-icon="inline-start" />
             Discard
           </Button>
           <Button size="sm" onClick={handleSave}>
-            <Check className="size-3" />
+            <Check data-icon="inline-start" />
             Save
           </Button>
         </div>
@@ -373,7 +373,7 @@ function PlatformSettingsPage() {
               size="sm"
               className="text-muted-foreground hover:text-destructive"
             >
-              <ArrowLeft className="size-3.5" />
+              <ArrowLeft data-icon="inline-start" />
               Reset to defaults
             </Button>
           </DialogTrigger>
@@ -397,11 +397,11 @@ function PlatformSettingsPage() {
         </Dialog>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={!hasChanges}>
-            <X />
+            <X data-icon="inline-start" />
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={!hasChanges} data-testid="save-platform-settings">
-            {saved ? <Check /> : null}
+            {saved ? <Check data-icon="inline-end" /> : null}
             {saved ? "Saved" : "Save Changes"}
           </Button>
         </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Avatar, AvatarFallback, Badge, cn } from "@khanect/ui";
-import { Clock } from "@/components/icons/phosphor";
+import { Clock } from "@/components/icons/hugeicons";
 import { isToday, isTomorrow, differenceInDays } from "date-fns";
 
 export type Priority = "low" | "medium" | "high";
@@ -49,7 +49,7 @@ export function TaskCard({
       onDragStart={onDragStart}
       onClick={() => setExpanded((prev) => !prev)}
       className={cn(
-        "group cursor-grab rounded-lg border border-border bg-card p-4 shadow-soft transition-all hover:shadow-elevated",
+        "group cursor-grab rounded-3xl border border-border bg-card p-4 shadow-soft transition-all hover:shadow-elevated",
         "active:cursor-grabbing",
       )}
     >

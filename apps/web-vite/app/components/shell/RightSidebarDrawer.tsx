@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-layer";
-import { Stethoscope, CheckCircle, Users } from "@/components/icons/phosphor";
+import { Stethoscope, CheckCircle, Users } from "@/components/icons/hugeicons";
 import { Badge, CalendarDayButton, cn, Skeleton } from "@khanect/ui";
 import { Calendar } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";

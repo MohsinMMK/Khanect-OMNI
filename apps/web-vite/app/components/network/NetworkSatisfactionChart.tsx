@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Star } from "@/components/icons/phosphor";
+import { Star } from "@/components/icons/hugeicons";
 import type { NetworkSatisfactionResponse } from "@khanect/data-layer";
 
 interface NetworkSatisfactionChartProps {

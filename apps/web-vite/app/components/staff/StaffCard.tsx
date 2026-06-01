@@ -6,6 +6,7 @@ import { cn } from "@khanect/ui/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -23,7 +24,7 @@ import {
   Users,
   Clock,
   CheckCircle,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffCardProps {
@@ -67,44 +68,52 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         {/* Header with menu */}
         <div className="absolute right-3 top-3">
           <DropdownMenu>
-            <DropdownMenuTrigger>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <DotsThree className="size-4" />
-              </Button>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-label={`${fullName} actions`}
+                />
+              }
+            >
+              <DotsThree data-icon="inline-start" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => onEmail?.(staff)}>
-                <Envelope className="mr-2 size-4" />
-                Send Email
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                <Phone className="mr-2 size-4" />
-                Call
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => onEmail?.(staff)}>
+                  <Envelope className="mr-2" />
+                  Send Email
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                  <Phone className="mr-2" />
+                  Call
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit?.(staff);
-                }}
-              >
-                <Pencil className="mr-2 size-4" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete?.(staff);
-                }}
-              >
-                <Trash className="mr-2 size-4" />
-                Delete
-              </DropdownMenuItem>
+              <DropdownMenuGroup>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit?.(staff);
+                  }}
+                >
+                  <Pencil className="mr-2" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-destructive focus:text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete?.(staff);
+                  }}
+                >
+                  <Trash className="mr-2" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -113,7 +122,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         <div className="flex flex-col items-center text-center">
           <div className="relative">
             <Avatar className="size-20 ring-4 ring-background">
-              <AvatarFallback className="text-lg font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+              <AvatarFallback className="text-lg font-medium bg-muted">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -152,7 +161,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-500"
+              className="h-full rounded-full bg-primary transition-all duration-500"
               style={{ width: `${activityLevel}%` }}
             />
           </div>

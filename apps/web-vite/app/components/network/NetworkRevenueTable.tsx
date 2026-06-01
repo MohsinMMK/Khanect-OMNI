@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Download, CaretUpDown } from "@/components/icons/phosphor";
+import { Download, CaretUpDown } from "@/components/icons/hugeicons";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
 import type { NetworkRevenueResponse } from "@khanect/data-layer";
@@ -81,7 +81,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
                 onClick={() => handleSort("name")}
               >
                 Name
-                {sortBy === "name" && <CaretUpDown className="size-3" />}
+                {sortBy === "name" && <CaretUpDown data-icon="inline-end" />}
               </Button>
               <Button
                 variant={sortBy === "revenue" ? "secondary" : "ghost"}
@@ -90,7 +90,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
                 onClick={() => handleSort("revenue")}
               >
                 Revenue
-                {sortBy === "revenue" && <CaretUpDown className="size-3" />}
+                {sortBy === "revenue" && <CaretUpDown data-icon="inline-end" />}
               </Button>
               <Button
                 variant={sortBy === "invoices" ? "secondary" : "ghost"}
@@ -99,7 +99,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
                 onClick={() => handleSort("invoices")}
               >
                 Invoices
-                {sortBy === "invoices" && <CaretUpDown className="size-3" />}
+                {sortBy === "invoices" && <CaretUpDown data-icon="inline-end" />}
               </Button>
             </div>
             <Button
@@ -108,7 +108,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
               className="gap-1.5 h-7 text-xs"
               onClick={handleExport}
             >
-              <Download className="size-3" />
+              <Download data-icon="inline-start" />
               Export
             </Button>
             <Badge variant="secondary" className="text-xs">

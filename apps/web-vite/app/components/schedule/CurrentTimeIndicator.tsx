@@ -45,14 +45,14 @@ export function CurrentTimeIndicator({
       style={{ top: `${top}px`, transform: "translateY(-50%)" }}
     >
       {showLabel ? (
-        <span className="-ml-[3.25rem] mr-2 inline-flex items-center rounded-md bg-destructive px-1.5 py-0.5 text-xs font-semibold tabular-nums text-destructive-foreground">
+        <span className="-ml-[3.25rem] mr-2 inline-flex items-center rounded-2xl bg-destructive px-1.5 py-0.5 text-xs font-semibold tabular-nums text-destructive-foreground">
           {formatTime(now)}
         </span>
       ) : null}
       <span className="relative size-2.5 shrink-0 rounded-full bg-destructive ring-[3px] ring-destructive/20">
         <span className="absolute inset-0 animate-ping rounded-full bg-destructive/60" />
       </span>
-      <span className="h-[1.5px] flex-1 rounded-full bg-gradient-to-r from-destructive via-destructive/60 to-destructive/0" />
+      <span className="h-[1.5px] flex-1 rounded-full bg-destructive/60" />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import {
 import type { StaffMember } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
 import { Button } from "@khanect/ui";
-import { X, Download, Users } from "@/components/icons/phosphor";
+import { X, Download, Users } from "@/components/icons/hugeicons";
 import { exportToCsv } from "../lib/csv-export";
 import { toast } from "sonner";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
@@ -271,7 +271,7 @@ function StaffPage() {
             }}
             data-testid="export-staff-csv"
           >
-            <Download className="size-3.5" />
+            <Download data-icon="inline-end" />
             Export
           </Button>
           <StaffToolbar
@@ -289,7 +289,7 @@ function StaffPage() {
       {/* Bulk selection toolbar */}
       {selectedIds.length > 0 && (
         <div
-          className="flex items-center justify-between rounded-lg border bg-card p-3"
+          className="flex items-center justify-between rounded-2xl border bg-card p-3"
           data-testid="staff-bulk-toolbar"
         >
           <div className="flex items-center gap-2 text-sm">
@@ -298,7 +298,7 @@ function StaffPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setSelectedIds([])}>
-              <X className="size-3.5" />
+              <X data-icon="inline-end" />
               Clear
             </Button>
             <Button
@@ -336,7 +336,7 @@ function StaffPage() {
                 toast.success(`Exported ${selectedStaffMembers.length} staff`);
               }}
             >
-              <Download className="size-3.5" />
+              <Download data-icon="inline-end" />
               Export
             </Button>
           </div>

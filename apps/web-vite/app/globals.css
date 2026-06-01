@@ -10,7 +10,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   --color-sidebar-ring: var(--sidebar-ring);
@@ -77,49 +77,38 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-heading: var(--font-sans);
+  --font-heading: "Raleway Variable", var(--font-sans);
 }
 
 :root {
-  --radius: 0.45rem;
+  --radius: 0.875rem;
   --topnav-height: 48px;
   --subnav-height: 40px;
   --layout-content-gap: 16px;
 
-  --card: #ffffff;
-  --card-foreground: #26251e;
-  --popover: #ffffff;
-  --popover-foreground: #26251e;
-  --secondary: #fafaf7;
-  --secondary-foreground: #26251e;
-  --muted: #f7f7f4;
-  --muted-foreground: #6f6b62;
-  --accent: #fafaf7;
-  --accent-foreground: #26251e;
-  --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
-  --border: #e6e5e0;
-  --input: #cfcdc4;
-  --ring: #0f766e;
-  --sidebar: #fafaf7;
-  --sidebar-foreground: #26251e;
-  --sidebar-accent: #f7f7f4;
-  --sidebar-accent-foreground: #26251e;
-  --sidebar-border: #e6e5e0;
-  --sidebar-ring: #0f766e;
-
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.147 0.004 49.3);
+  --body: #5a5852;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.147 0.004 49.3);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.147 0.004 49.3);
+  --primary: oklch(0.214 0.009 43.1);
+  --primary-foreground: oklch(0.986 0.002 67.8);
   --primary-active: #115e59;
   --primary-subtle: #ccfbf1;
   --primary-muted: #f0fdfa;
-  --chart-1: #2a9d8f;
-  --chart-2: #2563eb;
-  --chart-3: #7c3aed;
-  --chart-4: #e11d48;
-  --chart-5: #b45309;
-  --sidebar-primary: #0f766e;
-  --sidebar-primary-foreground: #ffffff;
+  --secondary: oklch(0.96 0.002 17.2);
+  --secondary-foreground: oklch(0.214 0.009 43.1);
+  --muted: oklch(0.96 0.002 17.2);
+  --muted-foreground: oklch(0.547 0.021 43.1);
+  --accent: oklch(0.96 0.002 17.2);
+  --accent-foreground: oklch(0.214 0.009 43.1);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: #ffffff;
+  --border: oklch(0.922 0.005 34.3);
+  --input: oklch(0.922 0.005 34.3);
+  --ring: oklch(0.714 0.014 41.2);
 
   --success: #166534;
   --success-foreground: #ffffff;
@@ -131,7 +120,6 @@
   --info: #1d4ed8;
   --info-foreground: #ffffff;
   --info-subtle: #dbeafe;
-
   --critical: #991b1b;
   --critical-subtle: #fee2e2;
   --urgent: #c2410c;
@@ -145,55 +133,50 @@
   --isolation: #6d28d9;
   --isolation-subtle: #ede9fe;
 
+  --chart-1: oklch(0.868 0.007 39.5);
+  --chart-2: oklch(0.547 0.021 43.1);
+  --chart-3: oklch(0.438 0.017 39.3);
+  --chart-4: oklch(0.367 0.016 35.7);
+  --chart-5: oklch(0.268 0.011 36.5);
   --data-teal: #2a9d8f;
   --data-sky: #2563eb;
   --data-lavender: #7c3aed;
   --data-rose: #e11d48;
   --data-amber: #b45309;
-
-  --body: #5a5852;
-  --background: #f7f7f4;
-  --foreground: #26251e;
+  --sidebar: oklch(0.986 0.002 67.8);
+  --sidebar-foreground: oklch(0.147 0.004 49.3);
+  --sidebar-primary: oklch(0.214 0.009 43.1);
+  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
+  --sidebar-accent: oklch(0.96 0.002 17.2);
+  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
+  --sidebar-border: oklch(0.922 0.005 34.3);
+  --sidebar-ring: oklch(0.714 0.014 41.2);
 }
 
 .dark {
-  --background: #1a1915;
-  --foreground: #f7f7f4;
+  --background: oklch(0.147 0.004 49.3);
+  --foreground: oklch(0.986 0.002 67.8);
   --body: #a09c92;
-  --card: #26251e;
-  --card-foreground: #f7f7f4;
-  --popover: #26251e;
-  --popover-foreground: #f7f7f4;
-  --secondary: #2a2924;
-  --secondary-foreground: #f7f7f4;
-  --muted: #2a2924;
-  --muted-foreground: #a09c92;
-  --accent: #2a2924;
-  --accent-foreground: #f7f7f4;
-  --destructive: #e84d70;
-  --destructive-foreground: #ffffff;
-  --border: rgba(230, 229, 224, 0.1);
-  --input: rgba(230, 229, 224, 0.15);
-  --ring: #0f766e;
-  --sidebar: #1a1915;
-  --sidebar-foreground: #f7f7f4;
-  --sidebar-accent: #2a2924;
-  --sidebar-accent-foreground: #f7f7f4;
-  --sidebar-border: rgba(230, 229, 224, 0.1);
-  --sidebar-ring: #0f766e;
-
-  --primary: #0f766e;
-  --primary-foreground: #ffffff;
+  --card: oklch(0.214 0.009 43.1);
+  --card-foreground: oklch(0.986 0.002 67.8);
+  --popover: oklch(0.214 0.009 43.1);
+  --popover-foreground: oklch(0.986 0.002 67.8);
+  --primary: oklch(0.922 0.005 34.3);
+  --primary-foreground: oklch(0.214 0.009 43.1);
   --primary-active: #14b8a6;
   --primary-subtle: rgba(15, 118, 110, 0.2);
   --primary-muted: rgba(15, 118, 110, 0.1);
-  --chart-1: #2a9d8f;
-  --chart-2: #2563eb;
-  --chart-3: #7c3aed;
-  --chart-4: #e11d48;
-  --chart-5: #b45309;
-  --sidebar-primary: #0f766e;
-  --sidebar-primary-foreground: #ffffff;
+  --secondary: oklch(0.268 0.011 36.5);
+  --secondary-foreground: oklch(0.986 0.002 67.8);
+  --muted: oklch(0.268 0.011 36.5);
+  --muted-foreground: oklch(0.714 0.014 41.2);
+  --accent: oklch(0.268 0.011 36.5);
+  --accent-foreground: oklch(0.986 0.002 67.8);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: #ffffff;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.547 0.021 43.1);
 
   --success: #2aab7f;
   --success-foreground: #ffffff;
@@ -207,7 +190,6 @@
   --info: #4f8fd4;
   --info-foreground: #ffffff;
   --info-subtle: rgba(79, 143, 212, 0.15);
-
   --critical: #f87171;
   --critical-subtle: rgba(248, 113, 113, 0.15);
   --urgent: #fb923c;
@@ -221,11 +203,24 @@
   --isolation: #a78bfa;
   --isolation-subtle: rgba(167, 139, 250, 0.15);
 
+  --chart-1: oklch(0.868 0.007 39.5);
+  --chart-2: oklch(0.547 0.021 43.1);
+  --chart-3: oklch(0.438 0.017 39.3);
+  --chart-4: oklch(0.367 0.016 35.7);
+  --chart-5: oklch(0.268 0.011 36.5);
   --data-teal: #2a9d8f;
   --data-sky: #2563eb;
   --data-lavender: #7c3aed;
   --data-rose: #e11d48;
   --data-amber: #b45309;
+  --sidebar: oklch(0.214 0.009 43.1);
+  --sidebar-foreground: oklch(0.986 0.002 67.8);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
+  --sidebar-accent: oklch(0.268 0.011 36.5);
+  --sidebar-accent-foreground: oklch(0.986 0.002 67.8);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.547 0.021 43.1);
 
   --chart-accent: var(--primary);
   --chart-info: var(--info);
@@ -301,7 +296,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-sans), system-ui, sans-serif;
+    font-family: var(--font-sans);
   }
 
   * {
@@ -388,12 +383,6 @@
 /* Collapsed rail — subtle background tint so it's never invisible */
 [data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-container"] {
   background: color-mix(in oklab, var(--sidebar) 96%, var(--sidebar-foreground) 4%);
-}
-
-/* Force sidebar menu icons to 20px — Phosphor icons have inline width/height attrs that override CSS classes */
-[data-slot="sidebar-menu-button"] svg {
-  width: 20px !important;
-  height: 20px !important;
 }
 
 /* Fallback: force sidebar visible on desktop (≥768px) regardless of Tailwind class issues.

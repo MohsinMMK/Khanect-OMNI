@@ -30,7 +30,7 @@ describe("platform overview health card source contract", () => {
     expect(source).toContain("stats.recentAuditEvents");
   });
 
-  it("imports health-related Phosphor icons", () => {
+  it("imports health-related Hugeicons icons", () => {
     expect(source).toContain("Heartbeat");
     expect(source).toContain("CheckCircle");
     expect(source).toContain("WarningCircle");

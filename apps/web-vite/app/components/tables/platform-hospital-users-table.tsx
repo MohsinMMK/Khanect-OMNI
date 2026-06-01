@@ -26,7 +26,7 @@ import {
   cn,
   Button,
 } from "@khanect/ui";
-import { Download } from "@/components/icons/phosphor";
+import { Download } from "@/components/icons/hugeicons";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
 
@@ -195,7 +195,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
             }}
             data-testid="export-hospital-users-csv"
           >
-            <Download className="size-4" />
+            <Download data-icon="inline-end" />
             Export
           </Button>
         </div>

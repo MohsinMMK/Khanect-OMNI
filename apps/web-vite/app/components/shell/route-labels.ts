@@ -38,7 +38,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   "/_authenticated/_admin/staff": "Staff",
   "/_authenticated/_admin/schedule": "Schedule",
   "/_authenticated/_admin/tasks": "Tasks",
-  "/_authenticated/_admin/facilities": "Bed Board",
+  "/_authenticated/_admin/bed-board": "Bed Board",
   "/_authenticated/_admin/patients": "Patients",
   "/_authenticated/_admin/patients/$id": "Patient Details",
   "/_authenticated/_admin/patients/new": "New Patient",
@@ -68,6 +68,7 @@ export const ROUTE_LABELS: Record<string, string> = {
 
   // Facilities routes
   "/_authenticated/_facilities/facilities": "Jobs",
+  "/_authenticated/_facilities/facilities_/beds": "Bed Board",
   "/_authenticated/_facilities/facilities/schedule": "Schedule",
   "/_authenticated/_facilities/facilities/map": "Location Map",
   "/_authenticated/_facilities/facilities/history": "History",

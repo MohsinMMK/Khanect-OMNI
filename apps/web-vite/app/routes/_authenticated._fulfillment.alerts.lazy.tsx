@@ -7,7 +7,7 @@ import {
   useTenantSessionQuery,
   useAcknowledgeAlertMutation,
 } from "@khanect/data-layer";
-import { Warning, CheckCircle, WarningOctagon, TrendUp } from "@/components/icons/phosphor";
+import { Warning, CheckCircle, WarningOctagon, TrendUp } from "@/components/icons/hugeicons";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
@@ -61,7 +61,7 @@ function FulfillmentAlertsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-l-4 border-l-warning">
+        <Card className="ring-warning/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -74,7 +74,7 @@ function FulfillmentAlertsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-info">
+        <Card className="ring-info/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -87,7 +87,7 @@ function FulfillmentAlertsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-destructive">
+        <Card className="ring-destructive/20">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -125,7 +125,7 @@ function FulfillmentAlertsPage() {
                 return (
                   <div
                     key={alert.id}
-                    className="flex items-center justify-between py-3 px-4 rounded-lg border hover:bg-muted/50 transition-colors"
+                    className="flex items-center justify-between rounded-3xl border px-4 py-3 transition-colors hover:bg-muted/50"
                   >
                     <div className="flex items-center gap-3">
                       {alert.type === "low_stock" && (

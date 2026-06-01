@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Clock, User, FileText, Stethoscope } from "@/components/icons/phosphor";
+import { Clock, User, FileText, Stethoscope } from "@/components/icons/hugeicons";
 import type { PatientWithUI } from "../types";
 
 interface AppointmentHistoryTabProps {
@@ -118,7 +118,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
                     </div>
 
                     {appointment.notes && (
-                      <div className="bg-muted/50 rounded-lg p-3">
+                      <div className="bg-muted/50 rounded-3xl p-3">
                         <div className="flex items-start gap-2">
                           <FileText className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                           <p className="text-sm">{appointment.notes}</p>

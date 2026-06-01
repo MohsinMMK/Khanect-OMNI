@@ -63,7 +63,7 @@ function OTEquipmentPage() {
             <CardContent className="pt-0">
               <p className="text-sm text-muted-foreground">{eq.equipment_type}</p>
               {eq.maintenance_due && (
-                <p className="text-sm text-red-600 mt-1">Maintenance due: {eq.maintenance_due}</p>
+                <p className="text-sm text-destructive mt-1">Maintenance due: {eq.maintenance_due}</p>
               )}
             </CardContent>
           </Card>

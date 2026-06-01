@@ -11,7 +11,7 @@ import {
   Info,
   IndianRupee,
   ArrowRight,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { RevenueLeakageReport } from "@khanect/data-layer";
 
 interface RevenueLeakagePanelProps {
@@ -58,7 +58,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {data.total_at_risk > 0 && (
-          <div className="rounded-lg bg-destructive/5 border border-destructive/10 p-3">
+          <div className="rounded-3xl bg-destructive/5 border border-destructive/10 p-3">
             <p className="text-xs text-muted-foreground">Total at Risk</p>
             <p className="text-xl font-semibold text-destructive">
               {formatCurrency(data.total_at_risk)}
@@ -67,14 +67,14 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
         )}
 
         {data.patterns.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-4 text-center">
+          <div className="rounded-3xl border border-dashed p-4 text-center">
             <Info className="mx-auto size-5 text-muted-foreground" />
             <p className="mt-2 text-sm text-muted-foreground">No revenue leakage detected</p>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
             {data.patterns.slice(0, 5).map((pattern) => (
-              <div key={pattern.id} className="flex items-start gap-2 rounded-lg border p-2.5">
+              <div key={pattern.id} className="flex items-start gap-2 rounded-3xl border p-2.5">
                 <div className="mt-0.5">
                   <SeverityIcon severity={pattern.severity} />
                 </div>
@@ -99,7 +99,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
             {data.patterns.length > 5 && (
               <Button variant="ghost" size="sm" className="text-xs">
                 View all {data.patterns.length} patterns
-                <ArrowRight className="ml-1 size-3" />
+                <ArrowRight className="ml-1" data-icon="inline-end" />
               </Button>
             )}
           </div>

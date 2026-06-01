@@ -16,7 +16,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@khanect/ui";
-import { Database, Flask, ArrowClockwise } from "@/components/icons/phosphor";
+import { Database, Flask, ArrowClockwise } from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 import {
   getIntegrationSettingsServerFn,
@@ -179,7 +179,7 @@ export function IntegrationSettings() {
               type="button"
               data-testid="test-webhook-button"
             >
-              {testing ? <ArrowClockwise className="size-4 animate-spin mr-2" /> : null}
+              {testing ? <ArrowClockwise className="animate-spin mr-2" data-icon="inline-end" /> : null}
               Test Webhook
             </Button>
           </div>

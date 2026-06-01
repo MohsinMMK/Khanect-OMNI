@@ -7,7 +7,7 @@ import { Button } from "@khanect/ui";
 
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
-import { Flask, CaretDown } from "@/components/icons/phosphor";
+import { Flask, CaretDown } from "@/components/icons/hugeicons";
 import type { LabResult, LabResultsByOrder } from "@khanect/data-layer";
 
 interface LabResultsTabProps {
@@ -74,7 +74,7 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
             className="h-7 w-7"
             onClick={() => setExpanded(!expanded)}
           >
-            <CaretDown className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
+            <CaretDown className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} data-icon="inline-end" />
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{formatDate(order.created_at)}</p>
@@ -82,7 +82,7 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
       {expanded && (
         <CardContent className="pt-0">
           {hasResults ? (
-            <div className="rounded-md border">
+            <div className="rounded-2xl border">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b bg-muted/50">
@@ -137,7 +137,7 @@ export function LabResultsTab({ patientId, runtime, onCreateOrder }: LabResultsT
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button size="sm" onClick={onCreateOrder}>
-          <Flask className="mr-1.5 size-4" />
+          <Flask className="mr-1.5" data-icon="inline-start" />
           New Lab Order
         </Button>
       </div>

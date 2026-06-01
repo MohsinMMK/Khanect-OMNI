@@ -16,7 +16,7 @@ import {
   Heart,
   Pencil,
   Trash,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import type { Patient, PatientDetail } from "@khanect/data-layer";
 import { cn } from "@khanect/ui";
 
@@ -93,7 +93,7 @@ export function PatientViewSheet({
       <SheetContent
         side="right"
         className={cn(
-          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-xl",
+          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
           editOpen && "z-[55]",
         )}
         style={{
@@ -115,7 +115,7 @@ export function PatientViewSheet({
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mb-6">
             <Avatar className="size-24 ring-4 ring-background">
-              <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+              <AvatarFallback className="text-2xl font-medium bg-muted">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -151,7 +151,7 @@ export function PatientViewSheet({
             </CardHeader>
             <CardContent className="grid gap-4">
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <Envelope />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -161,7 +161,7 @@ export function PatientViewSheet({
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <Phone />
                 </div>
                 <div className="flex-1">
@@ -171,7 +171,7 @@ export function PatientViewSheet({
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <MapPin />
                 </div>
                 <div className="flex-1">
@@ -192,7 +192,7 @@ export function PatientViewSheet({
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                     <Calendar />
                   </div>
                   <div>
@@ -204,7 +204,7 @@ export function PatientViewSheet({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                     <Drop />
                   </div>
                   <div>
@@ -214,7 +214,7 @@ export function PatientViewSheet({
                 </div>
 
                 <div className="flex items-center gap-3 col-span-2">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                     <WarningCircle />
                   </div>
                   <div className="flex-1">
@@ -238,7 +238,7 @@ export function PatientViewSheet({
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-success-subtle text-success">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-success-subtle text-success">
                     <Heart weight="fill" />
                   </div>
                   <div>
@@ -260,7 +260,7 @@ export function PatientViewSheet({
             <CardContent>
               <div className="grid gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                     <User />
                   </div>
                   <div>
@@ -275,7 +275,7 @@ export function PatientViewSheet({
 
                 {patient.emergency_contact_phone && (
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center size-10 rounded-lg bg-muted">
+                    <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                       <Phone />
                     </div>
                     <div>
@@ -298,11 +298,11 @@ export function PatientViewSheet({
               onClick={() => onEmail?.(patient)}
               disabled={!patient.email}
             >
-              <Envelope />
+              <Envelope data-icon="inline-end" />
               <span className="ml-2">Email</span>
             </Button>
             <Button className="flex-1" onClick={onEdit}>
-              <Pencil />
+              <Pencil data-icon="inline-start" />
               <span className="ml-2">Edit</span>
             </Button>
             <Button
@@ -313,7 +313,7 @@ export function PatientViewSheet({
                 onDelete?.(patient);
               }}
             >
-              <Trash />
+              <Trash data-icon="inline-start" />
               <span className="ml-2">Delete</span>
             </Button>
           </div>

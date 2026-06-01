@@ -1,4 +1,4 @@
-import { DotsSixVertical } from "@/components/icons/phosphor";
+import { DotsSixVertical } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
 
 interface WidgetDragHandleProps {

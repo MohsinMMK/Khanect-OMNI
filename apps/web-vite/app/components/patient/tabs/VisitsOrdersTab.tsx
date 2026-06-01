@@ -62,7 +62,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
               {upcoming.map((a) => (
                 <li
                   key={a.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-3xl border px-3 py-2.5"
                 >
                   <div>
                     <p className="text-sm font-medium">{a.reason ?? "Appointment"}</p>
@@ -165,7 +165,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
           </CardHeader>
           <CardContent className="gap-y-2">
             {imagingStudies.map((img) => (
-              <div key={img.id} className="rounded-lg border px-3 py-2.5 gap-y-1">
+              <div key={img.id} className="rounded-3xl border px-3 py-2.5 gap-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">{img.title}</p>
                   <div className="flex items-center gap-2 shrink-0">

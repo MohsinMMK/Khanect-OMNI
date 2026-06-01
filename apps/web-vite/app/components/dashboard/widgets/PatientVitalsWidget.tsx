@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, cn } from "@khanect/ui";
-import { Heartbeat, CaretDown, Thermometer, Drop, Heart } from "@/components/icons/phosphor";
+import { Heartbeat, CaretDown, Thermometer, Drop, Heart } from "@/components/icons/hugeicons";
 
 interface PatientVitals {
   id: string;
@@ -150,7 +150,7 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 rounded-lg border p-2.5",
+        "flex flex-col gap-1.5 rounded-2xl border p-2.5",
         normal ? "border-border bg-muted/40" : "border-destructive/20 bg-destructive/10",
       )}
     >
@@ -209,7 +209,7 @@ export function PatientVitalsWidget() {
           {open && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-              <div className="absolute right-0 z-20 mt-1 w-40 rounded-md border bg-popover shadow-md">
+              <div className="absolute right-0 z-20 mt-1 w-40 rounded-3xl border bg-popover shadow-md">
                 {patients.map((p, i) => (
                   <button
                     key={p.id}
@@ -231,7 +231,7 @@ export function PatientVitalsWidget() {
           )}
         </div>
       </CardHeader>
-      <CardContent className="rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         <div className="grid grid-cols-2 gap-2">
           <MetricCard
             label="Blood Pressure"

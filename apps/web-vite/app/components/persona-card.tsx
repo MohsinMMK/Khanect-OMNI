@@ -1,4 +1,4 @@
-import { ArrowRight } from "@/components/icons/phosphor";
+import { ArrowRight } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
 
 interface PersonaCardProps {

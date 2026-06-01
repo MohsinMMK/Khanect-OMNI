@@ -1,4 +1,4 @@
-import { PencilSimple, Check, ArrowCounterClockwise, Plus } from "@/components/icons/phosphor";
+import { PencilSimple, Check, ArrowCounterClockwise, Plus } from "@/components/icons/hugeicons";
 import { Button } from "@khanect/ui";
 
 interface EditModeToolbarProps {
@@ -25,12 +25,12 @@ export function EditModeToolbar({
       >
         {isEditing ? (
           <>
-            <Check className="size-4" />
+            <Check data-icon="inline-end" />
             Done
           </>
         ) : (
           <>
-            <PencilSimple className="size-4" />
+            <PencilSimple data-icon="inline-end" />
             Edit layout
           </>
         )}
@@ -44,7 +44,7 @@ export function EditModeToolbar({
           onClick={onOpenPicker}
           className="gap-1.5"
         >
-          <Plus className="size-4" />
+          <Plus data-icon="inline-start" />
           Add widget
         </Button>
       )}
@@ -55,7 +55,7 @@ export function EditModeToolbar({
         onClick={onReset}
         className="gap-1.5 text-muted-foreground hover:text-foreground"
       >
-        <ArrowCounterClockwise className="size-4" />
+        <ArrowCounterClockwise data-icon="inline-start" />
         Reset layout
       </Button>
     </div>

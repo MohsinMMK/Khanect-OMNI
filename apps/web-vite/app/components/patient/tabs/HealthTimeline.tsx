@@ -13,7 +13,7 @@ import {
   SheetTitle,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { CalendarCheck, Flask, Heartbeat, Note, Pill } from "@/components/icons/phosphor";
+import { CalendarCheck, Flask, Heartbeat, Note, Pill } from "@/components/icons/hugeicons";
 
 type EventType = "visit" | "lab" | "medication" | "note" | "vital";
 type ZoomLevel = "day" | "week" | "month" | "year";
@@ -558,7 +558,7 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                         key={ev.id}
                         onClick={() => setSelectedEvent(ev)}
                         className={cn(
-                          "relative flex items-start gap-3 text-left w-full rounded-lg border p-3 transition-colors hover:bg-muted/40",
+                          "relative flex items-start gap-3 text-left w-full rounded-3xl border p-3 transition-colors hover:bg-muted/40",
                           meta.borderClass,
                         )}
                       >

@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { TrendingUp, TrendingDown, Brain } from "@/components/icons/phosphor";
+import { TrendingUp, TrendingDown, Brain } from "@/components/icons/hugeicons";
 import type { BedOccupancyForecast } from "@khanect/data-layer";
 
 interface BedOccupancyForecastProps {
@@ -25,7 +25,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex size-8 items-center justify-center rounded-3xl bg-primary/10 text-primary">
               <Brain className="size-4" />
             </div>
             <div>
@@ -86,7 +86,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
           </div>
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-3 rounded-lg bg-muted/50 p-3">
+          <div className="grid grid-cols-3 gap-3 rounded-3xl bg-muted/50 p-3">
             <div className="text-center">
               <p className="text-xs text-muted-foreground">Current</p>
               <p className="text-lg font-semibold">

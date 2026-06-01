@@ -6,7 +6,7 @@ import {
   UserPlus,
   Gear,
   BuildingOffice,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 interface StaffActionsProps {
   role: string;

@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { useFieldContext } from "../form-hook";
 import { Field, FieldLabel, FieldError } from "../field";
 import { Input } from "@khanect/ui";
@@ -10,7 +9,7 @@ interface Props {
   autoComplete?: string;
 }
 
-export const TextField = memo(function TextField({
+export function TextField({
   label,
   placeholder,
   type = "text",
@@ -36,4 +35,4 @@ export const TextField = memo(function TextField({
       )}
     </Field>
   );
-});
+}

@@ -38,8 +38,8 @@ import {
   User,
   WarningCircle,
   XCircle,
-  type PhosphorCompatibilityIcon,
-} from "../icons/phosphor";
+  type HugeiconsCompatibilityIcon,
+} from "../icons/hugeicons";
 import { STATUS_META, STATUS_ORDER, formatTime } from "./schedule-utils";
 
 interface AppointmentDetailSheetProps {
@@ -111,7 +111,7 @@ export function AppointmentDetailSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
         {/* Hero with status accent */}
-        <div className="relative overflow-hidden border-b border-border/60 bg-gradient-to-br from-card to-card/40 p-6">
+        <div className="relative overflow-hidden border-b border-border/60 bg-card p-6">
           <div
             aria-hidden
             className={cn(
@@ -155,10 +155,10 @@ export function AppointmentDetailSheet({
               </div>
               <ButtonGroup>
                 <Button variant="outline" size="icon-sm" aria-label="Message">
-                  <ChatCircle />
+                  <ChatCircle data-icon="inline-start" />
                 </Button>
                 <Button variant="outline" size="icon-sm" aria-label="Call">
-                  <Phone />
+                  <Phone data-icon="inline-start" />
                 </Button>
               </ButtonGroup>
             </div>
@@ -200,7 +200,7 @@ export function AppointmentDetailSheet({
             <ItemGroup>
               <Item>
                 <ItemMedia>
-                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20">
+                  <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
                     <Stethoscope size={16} weight="duotone" />
                   </span>
                 </ItemMedia>
@@ -211,7 +211,7 @@ export function AppointmentDetailSheet({
               </Item>
               <Item>
                 <ItemMedia>
-                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-info/10 text-info ring-1 ring-info/20">
+                  <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-info/10 text-info ring-1 ring-info/20">
                     <IdentificationCard size={16} weight="duotone" />
                   </span>
                 </ItemMedia>
@@ -223,7 +223,7 @@ export function AppointmentDetailSheet({
               {event.notes ? (
                 <Item>
                   <ItemMedia>
-                    <span className="inline-flex size-9 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+                    <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
                       <ChatCircle size={16} weight="duotone" />
                     </span>
                   </ItemMedia>
@@ -255,7 +255,7 @@ export function AppointmentDetailSheet({
                         disabled={isPending || active}
                         onClick={() => onStatusChange?.(event, status)}
                         className={cn(
-                          "flex items-center gap-2 rounded-xl border border-border/60 px-3 py-2 text-left transition-all",
+                          "flex items-center gap-2 rounded-3xl border border-border/60 px-3 py-2 text-left transition-all",
                           "disabled:cursor-not-allowed",
                           active
                             ? cn("ring-2", sm.ring, sm.card)
@@ -266,7 +266,7 @@ export function AppointmentDetailSheet({
                       >
                         <span
                           className={cn(
-                            "inline-flex size-7 items-center justify-center rounded-lg",
+                            "inline-flex size-7 items-center justify-center rounded-2xl",
                             active ? sm.card : "bg-muted/40",
                           )}
                         >
@@ -317,7 +317,7 @@ export function AppointmentDetailSheet({
   );
 }
 
-const STATUS_ICONS: Record<ScheduleEventStatus, PhosphorCompatibilityIcon> = {
+const STATUS_ICONS: Record<ScheduleEventStatus, HugeiconsCompatibilityIcon> = {
   scheduled: CalendarCheck,
   confirmed: CheckCircle,
   completed: User,

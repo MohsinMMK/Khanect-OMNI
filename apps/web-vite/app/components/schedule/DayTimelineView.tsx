@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { ScheduleEvent, ScheduleOption } from "@khanect/data-layer";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, cn } from "@khanect/ui";
-import { CalendarDots } from "../icons/phosphor";
+import { CalendarDots } from "../icons/hugeicons";
 import {
   DAY_END_HOUR,
   DAY_HOURS,
@@ -130,7 +130,7 @@ export function DayTimelineView({
                   type="button"
                   onClick={() => onSelectEvent(item.event)}
                   className={cn(
-                    "group absolute z-10 overflow-hidden rounded-xl ring-1 px-3 py-2 text-left transition-all duration-200",
+                    "group absolute z-10 overflow-hidden rounded-4xl ring-1 px-3 py-2 text-left transition-all duration-200",
                     "hover:z-20  hover:-translate-y-px focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
                     meta.card,
                     isSelected && "ring-2 ring-offset-2 ring-offset-background",
@@ -159,7 +159,7 @@ export function DayTimelineView({
                           </p>
                         ) : null}
                       </div>
-                      <span className="shrink-0 rounded-md bg-background/60 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-foreground/80 ring-1 ring-border/40">
+                      <span className="shrink-0 rounded-2xl bg-background/60 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-foreground/80 ring-1 ring-border/40">
                         {formatTime(item.event.scheduledAt)}
                       </span>
                     </div>
@@ -184,11 +184,11 @@ export function DayTimelineView({
       {/* Off-window indicator at top */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-card to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-card/80"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-card to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-card/80"
       />
       {/* End-of-day footer */}
       <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-border/60 bg-card/90 px-4 py-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground backdrop-blur">

@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import { CalendarPlus, PencilSimple, Check, X } from "@/components/icons/phosphor";
+import { CalendarPlus, PencilSimple, Check, X } from "@/components/icons/hugeicons";
 import { Link } from "@tanstack/react-router";
 import type { PatientWithUI } from "./types";
 
@@ -37,7 +37,7 @@ export function PatientDetailHeader({
   };
 
   return (
-    <div className="bg-card rounded-lg border p-6">
+    <div className="bg-card rounded-3xl border p-6">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
         <Link to="/patients" className="hover:text-foreground transition-colors">
@@ -51,7 +51,7 @@ export function PatientDetailHeader({
         <div className="flex items-center gap-4">
           {/* Avatar */}
           <Avatar className="size-20 ring-4 ring-background">
-            <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
+            <AvatarFallback className="text-2xl font-medium bg-muted">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -77,10 +77,10 @@ export function PatientDetailHeader({
                     className="size-8"
                     onClick={handleSaveCondition}
                   >
-                    <Check className="size-4 text-success" />
+                    <Check className="text-success" data-icon="inline-start" />
                   </Button>
                   <Button size="icon" variant="ghost" className="size-8" onClick={handleCancelEdit}>
-                    <X className="size-4 text-muted-foreground" />
+                    <X className="text-muted-foreground" data-icon="inline-start" />
                   </Button>
                 </div>
               ) : (
@@ -98,7 +98,7 @@ export function PatientDetailHeader({
                     className="size-6"
                     onClick={() => setIsEditingCondition(true)}
                   >
-                    <PencilSimple className="size-3.5 text-muted-foreground" />
+                    <PencilSimple className="text-muted-foreground" data-icon="inline-end" />
                   </Button>
                 </div>
               )}
@@ -109,7 +109,7 @@ export function PatientDetailHeader({
         {/* Actions */}
         <div className="flex items-center gap-2">
           <Button onClick={onCreateAppointment}>
-            <CalendarPlus className="size-4 mr-2" />
+            <CalendarPlus className="mr-2" data-icon="inline-start" />
             Create Appointment
           </Button>
         </div>

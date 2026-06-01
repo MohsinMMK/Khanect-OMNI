@@ -1,5 +1,5 @@
 import { Input } from "@khanect/ui";
-import { MagnifyingGlass } from "@/components/icons/phosphor";
+import { MagnifyingGlass } from "@/components/icons/hugeicons";
 
 interface StaffSearchBarProps {
   value: string;

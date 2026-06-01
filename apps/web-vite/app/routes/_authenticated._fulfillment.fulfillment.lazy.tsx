@@ -21,7 +21,7 @@ import {
   Wrench,
   Clock,
   ArrowRight,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -165,11 +165,11 @@ function typeIconBg(type: FulfillmentQueueItem["type"]): string {
 function queuePriorityAccent(priority: FulfillmentQueueItem["priority"]): string {
   switch (priority) {
     case "stat":
-      return "border-l-4 border-l-destructive";
+      return "ring-destructive/20";
     case "urgent":
-      return "border-l-4 border-l-warning";
+      return "ring-warning/20";
     default:
-      return "border-l-4 border-l-border";
+      return "ring-foreground/5 dark:ring-foreground/10";
   }
 }
 
@@ -315,7 +315,7 @@ function StatTile({
         <CardContent className="flex items-center gap-3 p-4">
           <div
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-lg",
+              "flex size-9 shrink-0 items-center justify-center rounded-2xl",
               iconBg ?? "bg-muted",
             )}
           >
@@ -351,14 +351,14 @@ function QueueItemRow({
       onClick={() => onOpen(item)}
       onKeyDown={(e) => e.key === "Enter" && onOpen(item)}
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-lg p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex cursor-pointer items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         queuePriorityAccent(item.priority),
       )}
     >
       {/* Type icon */}
       <div
         className={cn(
-          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg",
+          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
           typeIconBg(item.type),
         )}
       >
@@ -387,10 +387,10 @@ function QueueItemRow({
 
 function AlertRow({ alert }: { alert: FulfillmentAlert }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg p-3">
+    <div className="flex items-start gap-3 rounded-2xl p-3">
       <div
         className={cn(
-          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg",
+          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
           alertIconBg(alert.type),
         )}
       >
@@ -435,7 +435,7 @@ function QueueItemSheet({
         <div className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
           {/* Details grid */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
+            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
               <span className="text-xs text-muted-foreground">Type</span>
               <div className="flex items-center gap-2">
                 <div
@@ -450,21 +450,21 @@ function QueueItemSheet({
               </div>
             </div>
 
-            <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
+            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
               <span className="text-xs text-muted-foreground">Status</span>
               <div className="mt-0.5">
                 <StatusBadge status={item.status} />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
+            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
               <span className="text-xs text-muted-foreground">Priority</span>
               <div className="mt-0.5">
                 <PriorityBadge priority={item.priority} />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
+            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
               <span className="text-xs text-muted-foreground">Received</span>
               <time dateTime={item.created_at} className="text-sm font-medium">
                 {timeAgo(item.created_at)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons/hugeicons";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { MagneticButton } from "../effects/MagneticButton";
 

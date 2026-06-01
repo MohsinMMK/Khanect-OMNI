@@ -14,7 +14,7 @@ import {
   Calendar,
   Bed,
   SignOut,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 function EventIcon({ type }: { type: string }) {
   switch (type) {
@@ -82,7 +82,7 @@ export function HealthTimeline({ runtime, patientId }: HealthTimelineProps) {
         <CardTitle className="text-sm font-semibold">Health Timeline</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="relative ml-2 border-l-2 border-border pl-6">
+        <div className="relative ml-2 border-s-2 border-border ps-6">
           {events.map((event) => (
             <div key={event.id} className="relative mb-6 last:mb-0">
               <div className="absolute -left-[31px] flex size-6 items-center justify-center rounded-full bg-primary/10 text-primary">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { Eye, EyeSlash, CircleNotch } from "@/components/icons/phosphor";
+import { Eye, EyeSlash, CircleNotch } from "@/components/icons/hugeicons";
 import * as v from "valibot";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -190,7 +190,7 @@ function SignupPage() {
               className="absolute right-1 top-1/2 -translate-y-1/2"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeSlash /> : <Eye />}
+              {showPassword ? <EyeSlash data-icon="inline-end" /> : <Eye data-icon="inline-end" />}
             </Button>
           </div>
         </div>

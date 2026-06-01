@@ -12,7 +12,7 @@ import {
   Code,
   Sparkle,
   Check,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 import {
   Card,
   CardContent,
@@ -82,7 +82,7 @@ function SettingsPage() {
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                  "w-full flex items-center gap-3 px-3 py-2 rounded-3xl text-sm font-medium transition-colors",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
                     ? "bg-muted text-foreground"
@@ -105,9 +105,9 @@ function SettingsPage() {
       <main className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
         {activeTab === "account" &&
           (isLoading ? (
-            <div className="h-96 rounded-lg bg-muted animate-pulse" />
+            <div className="h-96 rounded-2xl bg-muted animate-pulse" />
           ) : !profile ? (
-            <div className="flex h-96 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+            <div className="flex h-96 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground">
               Unable to load profile
             </div>
           ) : (
@@ -277,7 +277,7 @@ function FontRadioGroup({
           key={font.id}
           onClick={() => setSelectedFont(font.id)}
           className={cn(
-            "flex flex-col items-center gap-2 px-6 py-4 rounded-lg border-2 transition-all",
+            "flex flex-col items-center gap-2 px-6 py-4 rounded-2xl border-2 transition-all",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             selectedFont === font.id
               ? "border-primary bg-primary/5"
@@ -373,7 +373,7 @@ function ThemeCard({
     <button
       onClick={onClick}
       className={cn(
-        "relative rounded-lg border-2 p-3 text-left transition-all",
+        "relative rounded-2xl border-2 p-3 text-left transition-all",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isSelected
           ? "border-primary bg-primary/5"
@@ -384,10 +384,10 @@ function ThemeCard({
       {/* Theme preview */}
       <div
         className={cn(
-          "aspect-video rounded-md mb-3 border",
+          "aspect-video rounded-3xl mb-3 border",
           theme === "light" && "bg-background border-border",
           theme === "dark" && "bg-foreground border-border",
-          theme === "system" && "bg-gradient-to-r from-background to-foreground border-border",
+          theme === "system" && "bg-muted border-border",
         )}
       >
         {/* Mock content lines */}
@@ -474,7 +474,7 @@ function GeneralSettings() {
               id="lang"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
             >
               <option value="en">English</option>
               <option value="hi">Hindi</option>
@@ -487,7 +487,7 @@ function GeneralSettings() {
               id="tz"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
             >
               <option value="Asia/Kolkata">India Standard Time (IST)</option>
               <option value="Asia/Dubai">Gulf Standard Time (GST)</option>

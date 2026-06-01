@@ -26,7 +26,7 @@ import {
   Stethoscope,
   UploadSimple,
   User,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 interface PatientCommandPaletteProps {
   open: boolean;

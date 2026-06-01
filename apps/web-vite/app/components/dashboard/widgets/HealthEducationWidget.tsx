@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { BookOpen, MagnifyingGlass, Clock, ArrowRight } from "@/components/icons/phosphor";
+import { BookOpen, MagnifyingGlass, Clock, ArrowRight } from "@/components/icons/hugeicons";
 import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
 
 type Category = "All" | "Diabetes" | "Heart" | "Nutrition" | "Mental Health" | "Pregnancy";
@@ -117,7 +117,7 @@ export function HealthEducationWidget() {
         <CardTitle className="text-base font-semibold">Health Education</CardTitle>
         <BookOpen className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 rounded-xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
         {/* Search */}
         <div className="relative">
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
@@ -126,7 +126,7 @@ export function HealthEducationWidget() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search articles..."
-            className="w-full rounded-lg border border-border/50 bg-card/50 py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            className="w-full rounded-2xl border border-border/50 bg-card/50 py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           />
         </div>
 

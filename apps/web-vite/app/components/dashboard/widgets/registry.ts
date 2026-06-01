@@ -14,8 +14,8 @@ import {
   Flask,
   Package,
   BookOpen,
-} from "@/components/icons/phosphor";
-import type { Icon } from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
+import type { Icon } from "@/components/icons/hugeicons";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
 import { DepartmentRevenueCard } from "../../dashboard/DepartmentRevenueCard";

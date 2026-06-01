@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, Fingerprint, HardDrives, LockKey } from "@phosphor-icons/react";
+import { ShieldCheck, Fingerprint, HardDrives, LockKey } from "@/components/icons/hugeicons";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { GlowCard } from "../effects/GlowCard";
 import { oklchAlpha } from "../lib/color";

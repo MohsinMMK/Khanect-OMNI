@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { CaretLeft, CaretRight, Quotes } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Quotes } from "@/components/icons/hugeicons";
 import { ScrollReveal } from "../effects/ScrollReveal";
 
 const TESTIMONIALS = [

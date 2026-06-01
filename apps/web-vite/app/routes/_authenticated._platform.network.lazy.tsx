@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Network } from "@/components/icons/phosphor";
+import { Network } from "@/components/icons/hugeicons";
 import {
   networkOccupancyQueryOptions,
   networkRevenueQueryOptions,
@@ -27,7 +27,7 @@ function NetworkDashboardPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Network className="size-4" />
             </div>
             <h1 className="text-2xl font-semibold tracking-tight">Network Dashboard</h1>

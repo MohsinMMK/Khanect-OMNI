@@ -18,7 +18,7 @@ import { Input } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { Drop, WarningCircle } from "@/components/icons/phosphor";
+import { Drop, WarningCircle } from "@/components/icons/hugeicons";
 import { useLabPanelsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { createLabOrderServerFn } from "@/lib/server-fns/lab";
 import type { CreateLabOrderInput } from "@khanect/data-layer";

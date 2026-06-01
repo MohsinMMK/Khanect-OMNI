@@ -12,8 +12,8 @@ import {
   UploadSimple,
   Flask,
   PaperPlaneRight,
-} from "@/components/icons/phosphor";
-import type { Icon } from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
+import type { Icon } from "@/components/icons/hugeicons";
 
 interface PatientQuickActionsProps {
   onRecordVitals: () => void;
@@ -152,7 +152,7 @@ export function PatientQuickActions({
             disabled={disabled}
             title={title}
           >
-            <Icon className="size-4 shrink-0" />
+            <Icon data-icon="inline-start" />
             <span className="flex-1">{label}</span>
             {shortcut && (
               <kbd className="pointer-events-none ml-auto inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-xs font-medium opacity-60">

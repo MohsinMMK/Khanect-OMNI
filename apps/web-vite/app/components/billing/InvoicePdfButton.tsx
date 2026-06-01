@@ -1,6 +1,6 @@
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { FilePdf } from "@/components/icons/phosphor";
+import { FilePdf } from "@/components/icons/hugeicons";
 import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
@@ -29,7 +29,7 @@ export function InvoicePdfButton({
       aria-label="Export invoice to PDF"
       title="Export PDF"
     >
-      <FilePdf className="size-4" />
+      <FilePdf data-icon="inline-end" />
     </Button>
   );
 }

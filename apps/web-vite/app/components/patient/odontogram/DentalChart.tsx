@@ -162,7 +162,7 @@ export function DentalChart({
     <div className="flex gap-8">
       {/* Odontogram SVG */}
       <div className="flex-shrink-0">
-        <svg width="280" height="280" viewBox="0 0 280 280" className="bg-white rounded-lg">
+        <svg width="280" height="280" viewBox="0 0 280 280" className="bg-white rounded-3xl">
           {/* Center divider lines */}
           <line
             x1="150"

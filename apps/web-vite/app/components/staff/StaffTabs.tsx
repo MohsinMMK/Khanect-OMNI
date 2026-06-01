@@ -1,6 +1,6 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Users, Shield, Stethoscope, Package, Building } from "@/components/icons/phosphor";
+import { Users, Shield, Stethoscope, Package, Building } from "@/components/icons/hugeicons";
 
 const ROLE_TABS = [
   { value: "all", label: "All Staff", icon: Users },

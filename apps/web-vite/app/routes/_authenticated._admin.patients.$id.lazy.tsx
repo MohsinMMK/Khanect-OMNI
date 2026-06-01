@@ -5,7 +5,7 @@ import { patientDetailQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Button } from "@khanect/ui";
 import { useState } from "react";
-import { ArrowLeft, Printer } from "@/components/icons/phosphor";
+import { ArrowLeft, Printer } from "@/components/icons/hugeicons";
 import {
   PatientDetailHeader,
   PatientInformationTab,
@@ -83,11 +83,11 @@ function PatientDetailPage() {
           className="w-fit gap-1 text-muted-foreground hover:text-foreground"
           onClick={() => navigate({ to: "/patients" })}
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft data-icon="inline-end" />
           Back to patients
         </Button>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.print()}>
-          <Printer className="size-4" />
+          <Printer data-icon="inline-end" />
           Print
         </Button>
       </div>

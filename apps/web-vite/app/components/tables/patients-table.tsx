@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Eye } from "@/components/icons/phosphor";
+import { Eye } from "@/components/icons/hugeicons";
 
 export interface PatientsTableProps {
   patients: Patient[];
@@ -149,7 +149,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
             }}
           >
             <span data-icon="inline-start">
-              <Eye />
+              <Eye data-icon="inline-start" />
             </span>
             View
           </Button>
@@ -349,7 +349,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
                         }}
                       >
                         <span data-icon="inline-start">
-                          <Eye />
+                          <Eye data-icon="inline-start" />
                         </span>
                         Open patient
                       </Button>

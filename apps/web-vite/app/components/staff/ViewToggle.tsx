@@ -1,5 +1,5 @@
 import { Button } from "@khanect/ui";
-import { GridFour, List } from "@/components/icons/phosphor";
+import { GridFour, List } from "@/components/icons/hugeicons";
 
 export type ViewMode = "table" | "grid";
 
@@ -10,7 +10,7 @@ interface ViewToggleProps {
 
 export function ViewToggle({ value, onChange }: ViewToggleProps) {
   return (
-    <div className="flex items-center gap-1 rounded-lg border bg-muted/50 p-1">
+    <div className="flex items-center gap-1 rounded-3xl border bg-muted/50 p-1">
       <Button
         variant={value === "table" ? "secondary" : "ghost"}
         size="icon"
@@ -18,7 +18,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps) {
         onClick={() => onChange("table")}
         aria-label="Table view"
       >
-        <List />
+        <List data-icon="inline-end" />
       </Button>
       <Button
         variant={value === "grid" ? "secondary" : "ghost"}
@@ -27,7 +27,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps) {
         onClick={() => onChange("grid")}
         aria-label="Grid view"
       >
-        <GridFour />
+        <GridFour data-icon="inline-end" />
       </Button>
     </div>
   );

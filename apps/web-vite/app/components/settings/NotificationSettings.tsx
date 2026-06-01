@@ -10,7 +10,7 @@ import {
   Label,
   Switch,
 } from "@khanect/ui";
-import { Bell, CalendarCheck, Envelope, ShieldCheck } from "@/components/icons/phosphor";
+import { Bell, CalendarCheck, Envelope, ShieldCheck } from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import {

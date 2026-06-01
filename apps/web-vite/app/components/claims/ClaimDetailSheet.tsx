@@ -21,7 +21,7 @@ import {
 } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { ClaimWorkflowActions, validTransitions } from "./ClaimWorkflowActions";
-import { AlertCircle } from "@/components/icons/phosphor";
+import { AlertCircle } from "@/components/icons/hugeicons";
 
 interface ClaimDetailSheetProps {
   claim: InsuranceClaim | null;

@@ -5,7 +5,7 @@ import { documentsListQueryOptions } from "../lib/server-fns/documents";
 import { Alert, AlertDescription, Badge, Button, Card, CardContent } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { exportToCsv } from "../lib/csv-export";
-import { FileText, MagnifyingGlass, Download, FolderOpen, X } from "@/components/icons/phosphor";
+import { FileText, MagnifyingGlass, Download, FolderOpen, X } from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
 
@@ -143,7 +143,7 @@ function DocumentsPage() {
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
-              <X className="size-3" />
+              <X data-icon="inline-end" />
             </Button>
           )}
         </div>
@@ -153,7 +153,7 @@ function DocumentsPage() {
             aria-label="Filter by type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
           >
             {typeOptions.map((t) => (
               <option key={t} value={t}>
@@ -170,7 +170,7 @@ function DocumentsPage() {
               setSortKey(key);
               setSortDir(dir);
             }}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
           >
             <option value="date-desc">Newest first</option>
             <option value="date-asc">Oldest first</option>
@@ -181,7 +181,7 @@ function DocumentsPage() {
           </select>
 
           <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
-            <Download className="size-3.5" />
+            <Download data-icon="inline-start" />
             Export
           </Button>
         </div>
@@ -227,7 +227,7 @@ function DocumentsPage() {
             {filteredDocs.map((doc) => (
               <div key={doc.id} className="p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="flex size-9 items-center justify-center rounded-lg bg-muted shrink-0">
+                  <div className="flex size-9 items-center justify-center rounded-2xl bg-muted shrink-0">
                     <FileText className="size-4 text-muted-foreground" />
                   </div>
                   <div className="min-w-0">

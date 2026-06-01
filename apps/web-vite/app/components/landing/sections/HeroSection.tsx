@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Play, CaretDown } from "@phosphor-icons/react";
+import { ArrowRight, Play, CaretDown } from "@/components/icons/hugeicons";
 import gsap from "gsap";
 import { ParticleCanvas } from "../effects/ParticleCanvas";
 import { MagneticButton } from "../effects/MagneticButton";

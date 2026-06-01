@@ -167,7 +167,7 @@ export function WeekTimelineView({
                     type="button"
                     onClick={() => onSelectEvent(item.event)}
                     className={cn(
-                      "group absolute z-10 overflow-hidden rounded-md ring-1 px-1.5 py-1 text-left transition-all duration-150",
+                      "group absolute z-10 overflow-hidden rounded-2xl ring-1 px-1.5 py-1 text-left transition-all duration-150",
                       "hover:z-20  focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
                       meta.card,
                       isSelected && "ring-2",

@@ -3,7 +3,7 @@
 import { Button } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { X, Download, Users } from "@/components/icons/phosphor";
+import { X, Download, Users } from "@/components/icons/hugeicons";
 import type { PatientStatus } from "./PatientStatusTabs";
 
 export type BulkPatientStatus = Exclude<PatientStatus, "all" | "admitted">;
@@ -26,7 +26,7 @@ export function BulkActionBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-card p-3 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-3 rounded-3xl border bg-card p-3 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
       data-testid="patient-bulk-toolbar"
@@ -39,11 +39,11 @@ export function BulkActionBar({
       </div>
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={onClear} className="gap-1.5">
-          <X className="size-3.5" />
+          <X data-icon="inline-start" />
           Clear
         </Button>
         <Button variant="outline" size="sm" onClick={onExport} className="gap-1.5">
-          <Download className="size-3.5" />
+          <Download data-icon="inline-start" />
           Export CSV
         </Button>
         <Select onValueChange={(v) => onUpdateStatus(v as BulkPatientStatus)}>

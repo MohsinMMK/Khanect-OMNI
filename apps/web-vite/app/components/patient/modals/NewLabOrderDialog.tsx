@@ -21,7 +21,7 @@ import {
   useCreateLabOrderMutation,
   type DataLayerRuntime,
 } from "@khanect/data-layer";
-import { AlertCircle, Flask } from "@/components/icons/phosphor";
+import { AlertCircle, Flask } from "@/components/icons/hugeicons";
 
 interface NewLabOrderDialogProps {
   open: boolean;
@@ -88,7 +88,7 @@ export function NewLabOrderDialog({
 
         <div className="mt-4 flex flex-col gap-5">
           {/* Patient info */}
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
+          <div className="flex items-center gap-2 rounded-3xl bg-muted/50 p-3">
             <span className="text-sm font-medium">{patientName}</span>
             <span className="text-xs text-muted-foreground">({patientId.slice(0, 8)}...)</span>
           </div>
@@ -130,7 +130,7 @@ export function NewLabOrderDialog({
                 {selectedPanel.tests.map((test: { id: string; test_name: string }) => (
                   <span
                     key={test.id}
-                    className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium"
+                    className="inline-flex items-center rounded-2xl bg-muted px-2 py-0.5 text-xs font-medium"
                   >
                     {test.test_name}
                   </span>
@@ -147,7 +147,7 @@ export function NewLabOrderDialog({
                 <button
                   key={p}
                   onClick={() => setPriority(p)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-2xl px-3 py-1.5 text-xs font-medium transition-colors ${
                     priority === p
                       ? p === "stat"
                         ? "bg-destructive/10 text-destructive"
@@ -176,7 +176,7 @@ export function NewLabOrderDialog({
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            <div className="flex items-center gap-2 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
               <AlertCircle className="size-4 shrink-0" />
               {error}
             </div>

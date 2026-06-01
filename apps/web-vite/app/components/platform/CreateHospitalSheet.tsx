@@ -7,7 +7,7 @@ import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
-import { AlertCircle, Buildings } from "@/components/icons/phosphor";
+import { AlertCircle, Buildings } from "@/components/icons/hugeicons";
 import { createPlatformHospitalServerFn } from "@/lib/server-fns/platform";
 
 interface CreateHospitalSheetProps {

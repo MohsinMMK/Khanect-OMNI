@@ -19,7 +19,7 @@ import { Textarea } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { Drop, CheckCircle, WarningCircle, Flask } from "@/components/icons/phosphor";
+import { Drop, CheckCircle, WarningCircle, Flask } from "@/components/icons/hugeicons";
 import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-fns/lab";
 import type { LabResult } from "@khanect/data-layer";

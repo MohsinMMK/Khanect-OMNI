@@ -8,7 +8,7 @@ import {
   Phone,
   PencilSimple,
   Warning,
-} from "@/components/icons/phosphor";
+} from "@/components/icons/hugeicons";
 
 interface PatientIdentityRailProps {
   patient: PatientDetail;
@@ -56,7 +56,7 @@ export function PatientIdentityRail({
     <Card
       className={
         compact
-          ? "rounded-xl"
+          ? "rounded-4xl"
           : "rounded-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"
       }
     >
@@ -84,7 +84,7 @@ export function PatientIdentityRail({
           </div>
           {compact && (
             <Button variant="ghost" size="icon" onClick={onEditPatient} className="size-8 shrink-0">
-              <PencilSimple className="size-4" />
+              <PencilSimple data-icon="inline-start" />
             </Button>
           )}
         </div>
@@ -155,7 +155,7 @@ export function PatientIdentityRail({
 
         {!compact && (
           <Button variant="outline" size="sm" className="w-full gap-2 mt-1" onClick={onEditPatient}>
-            <PencilSimple className="size-3.5" />
+            <PencilSimple data-icon="inline-start" />
             Edit demographics
           </Button>
         )}

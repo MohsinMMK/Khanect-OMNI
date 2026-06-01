@@ -9,7 +9,7 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { Drop, Flask, ArrowRight, Plus } from "@/components/icons/phosphor";
+import { Drop, Flask, ArrowRight, Plus } from "@/components/icons/hugeicons";
 import { fulfillmentQueueQueryOptions } from "@/lib/server-fns/fulfillment";
 import { OrderLabModal } from "./OrderLabModal";
 import { LabResultsModal } from "./LabResultsModal";
@@ -140,7 +140,7 @@ export function LabOrdersPanel({ patientId, patientName, runtime }: LabOrdersPan
               className="text-xs"
               onClick={() => setOrderModalOpen(true)}
             >
-              <Plus className="mr-1 size-3.5" />
+              <Plus className="mr-1" data-icon="inline-end" />
               New Order
             </Button>
             <a

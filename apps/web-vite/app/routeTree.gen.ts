@@ -45,11 +45,11 @@ import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated._admin.settings'
 import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated._admin.schedule'
 import { Route as AuthenticatedAdminPatientsRouteImport } from './routes/_authenticated._admin.patients'
-import { Route as AuthenticatedAdminFacilitiesRouteImport } from './routes/_authenticated._admin.facilities'
 import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated._admin.documents'
 import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated._admin.dashboard'
 import { Route as AuthenticatedAdminComplianceRouteImport } from './routes/_authenticated._admin.compliance'
 import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated._admin.billing'
+import { Route as AuthenticatedAdminBedBoardRouteImport } from './routes/_authenticated._admin.bed-board'
 import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authenticated._admin.api-docs'
 import { Route as AuthenticatedAdminAlertRulesRouteImport } from './routes/_authenticated._admin.alert-rules'
 import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
@@ -1587,12 +1587,6 @@ const AuthenticatedAdminPatientsRoute =
   } as any).lazy(() =>
     import('./routes/_authenticated._admin.patients.lazy').then((d) => d.Route),
   )
-const AuthenticatedAdminFacilitiesRoute =
-  AuthenticatedAdminFacilitiesRouteImport.update({
-    id: '/facilities',
-    path: '/facilities',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminDocumentsRoute =
   AuthenticatedAdminDocumentsRouteImport.update({
     id: '/documents',
@@ -1631,6 +1625,12 @@ const AuthenticatedAdminBillingRoute =
   } as any).lazy(() =>
     import('./routes/_authenticated._admin.billing.lazy').then((d) => d.Route),
   )
+const AuthenticatedAdminBedBoardRoute =
+  AuthenticatedAdminBedBoardRouteImport.update({
+    id: '/bed-board',
+    path: '/bed-board',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminApiDocsRoute =
   AuthenticatedAdminApiDocsRouteImport.update({
     id: '/api-docs',
@@ -6713,17 +6713,18 @@ export interface FileRoutesByFullPath {
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
+  '/bed-board': typeof AuthenticatedAdminBedBoardRoute
   '/billing': typeof AuthenticatedAdminBillingRoute
   '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/documents': typeof AuthenticatedAdminDocumentsRoute
-  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
   '/schedule': typeof AuthenticatedAdminScheduleRoute
   '/settings': typeof AuthenticatedAdminSettingsRoute
   '/staff': typeof AuthenticatedAdminStaffRoute
   '/statistics': typeof AuthenticatedAdminStatisticsRoute
   '/tasks': typeof AuthenticatedAdminTasksRoute
+  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/alerts': typeof AuthenticatedFulfillmentAlertsRoute
   '/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
@@ -7256,17 +7257,18 @@ export interface FileRoutesByTo {
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
+  '/bed-board': typeof AuthenticatedAdminBedBoardRoute
   '/billing': typeof AuthenticatedAdminBillingRoute
   '/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/documents': typeof AuthenticatedAdminDocumentsRoute
-  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
   '/schedule': typeof AuthenticatedAdminScheduleRoute
   '/settings': typeof AuthenticatedAdminSettingsRoute
   '/staff': typeof AuthenticatedAdminStaffRoute
   '/statistics': typeof AuthenticatedAdminStatisticsRoute
   '/tasks': typeof AuthenticatedAdminTasksRoute
+  '/facilities': typeof AuthenticatedFacilitiesFacilitiesRouteWithChildren
   '/alerts': typeof AuthenticatedFulfillmentAlertsRoute
   '/fulfillment': typeof AuthenticatedFulfillmentFulfillmentRouteWithChildren
   '/inventory': typeof AuthenticatedFulfillmentInventoryRoute
@@ -7808,11 +7810,11 @@ export interface FileRoutesById {
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/_authenticated/_admin/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/_authenticated/_admin/api-docs': typeof AuthenticatedAdminApiDocsRoute
+  '/_authenticated/_admin/bed-board': typeof AuthenticatedAdminBedBoardRoute
   '/_authenticated/_admin/billing': typeof AuthenticatedAdminBillingRoute
   '/_authenticated/_admin/compliance': typeof AuthenticatedAdminComplianceRouteWithChildren
   '/_authenticated/_admin/dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/_admin/documents': typeof AuthenticatedAdminDocumentsRoute
-  '/_authenticated/_admin/facilities': typeof AuthenticatedAdminFacilitiesRoute
   '/_authenticated/_admin/patients': typeof AuthenticatedAdminPatientsRouteWithChildren
   '/_authenticated/_admin/schedule': typeof AuthenticatedAdminScheduleRoute
   '/_authenticated/_admin/settings': typeof AuthenticatedAdminSettingsRoute
@@ -8355,17 +8357,18 @@ export interface FileRouteTypes {
     | '/ai-assistant'
     | '/alert-rules'
     | '/api-docs'
+    | '/bed-board'
     | '/billing'
     | '/compliance'
     | '/dashboard'
     | '/documents'
-    | '/facilities'
     | '/patients'
     | '/schedule'
     | '/settings'
     | '/staff'
     | '/statistics'
     | '/tasks'
+    | '/facilities'
     | '/alerts'
     | '/fulfillment'
     | '/inventory'
@@ -8898,17 +8901,18 @@ export interface FileRouteTypes {
     | '/ai-assistant'
     | '/alert-rules'
     | '/api-docs'
+    | '/bed-board'
     | '/billing'
     | '/compliance'
     | '/dashboard'
     | '/documents'
-    | '/facilities'
     | '/patients'
     | '/schedule'
     | '/settings'
     | '/staff'
     | '/statistics'
     | '/tasks'
+    | '/facilities'
     | '/alerts'
     | '/fulfillment'
     | '/inventory'
@@ -9449,11 +9453,11 @@ export interface FileRouteTypes {
     | '/_authenticated/_admin/ai-assistant'
     | '/_authenticated/_admin/alert-rules'
     | '/_authenticated/_admin/api-docs'
+    | '/_authenticated/_admin/bed-board'
     | '/_authenticated/_admin/billing'
     | '/_authenticated/_admin/compliance'
     | '/_authenticated/_admin/dashboard'
     | '/_authenticated/_admin/documents'
-    | '/_authenticated/_admin/facilities'
     | '/_authenticated/_admin/patients'
     | '/_authenticated/_admin/schedule'
     | '/_authenticated/_admin/settings'
@@ -10258,13 +10262,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPatientsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_admin/facilities': {
-      id: '/_authenticated/_admin/facilities'
-      path: '/facilities'
-      fullPath: '/facilities'
-      preLoaderRoute: typeof AuthenticatedAdminFacilitiesRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/_admin/documents': {
       id: '/_authenticated/_admin/documents'
       path: '/documents'
@@ -10291,6 +10288,13 @@ declare module '@tanstack/react-router' {
       path: '/billing'
       fullPath: '/billing'
       preLoaderRoute: typeof AuthenticatedAdminBillingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/bed-board': {
+      id: '/_authenticated/_admin/bed-board'
+      path: '/bed-board'
+      fullPath: '/bed-board'
+      preLoaderRoute: typeof AuthenticatedAdminBedBoardRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/_admin/api-docs': {
@@ -13904,11 +13908,11 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiAssistantRoute: typeof AuthenticatedAdminAiAssistantRoute
   AuthenticatedAdminAlertRulesRoute: typeof AuthenticatedAdminAlertRulesRoute
   AuthenticatedAdminApiDocsRoute: typeof AuthenticatedAdminApiDocsRoute
+  AuthenticatedAdminBedBoardRoute: typeof AuthenticatedAdminBedBoardRoute
   AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
   AuthenticatedAdminComplianceRoute: typeof AuthenticatedAdminComplianceRouteWithChildren
   AuthenticatedAdminDashboardRoute: typeof AuthenticatedAdminDashboardRoute
   AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
-  AuthenticatedAdminFacilitiesRoute: typeof AuthenticatedAdminFacilitiesRoute
   AuthenticatedAdminPatientsRoute: typeof AuthenticatedAdminPatientsRouteWithChildren
   AuthenticatedAdminScheduleRoute: typeof AuthenticatedAdminScheduleRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
@@ -13926,12 +13930,12 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiAssistantRoute: AuthenticatedAdminAiAssistantRoute,
   AuthenticatedAdminAlertRulesRoute: AuthenticatedAdminAlertRulesRoute,
   AuthenticatedAdminApiDocsRoute: AuthenticatedAdminApiDocsRoute,
+  AuthenticatedAdminBedBoardRoute: AuthenticatedAdminBedBoardRoute,
   AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
   AuthenticatedAdminComplianceRoute:
     AuthenticatedAdminComplianceRouteWithChildren,
   AuthenticatedAdminDashboardRoute: AuthenticatedAdminDashboardRoute,
   AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
-  AuthenticatedAdminFacilitiesRoute: AuthenticatedAdminFacilitiesRoute,
   AuthenticatedAdminPatientsRoute: AuthenticatedAdminPatientsRouteWithChildren,
   AuthenticatedAdminScheduleRoute: AuthenticatedAdminScheduleRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,

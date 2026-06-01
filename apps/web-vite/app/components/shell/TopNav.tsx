@@ -12,7 +12,7 @@ import {
 } from "@khanect/ui/components/breadcrumb";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
 import { cn } from "@khanect/ui/lib/utils";
-import { House, List, Robot, Calendar as CalendarIcon } from "@/components/icons/phosphor";
+import { House, SidebarLeft, Robot, Calendar as CalendarIcon } from "@/components/icons/hugeicons";
 import { NotificationCenter } from "@/components/notifications";
 import { useRightSidebarDrawer } from "./RightSidebarDrawer";
 import { getPageLabel, PERSONA_CONFIG, PERSONA_ROOTS } from "./route-labels";
@@ -44,16 +44,15 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
         "border-b bg-background/80 px-4 backdrop-blur-sm",
       )}
     >
-      {/* Left: hamburger + shadcn breadcrumb */}
+      {/* Left: sidebar toggle + shadcn breadcrumb */}
       <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="ghost"
           size="icon-sm"
-          className="md:hidden"
           onClick={toggleSidebar}
-          aria-label="Open menu"
+          aria-label="Toggle sidebar"
         >
-          <List data-icon="inline-start" className="size-5" />
+          <SidebarLeft data-icon="inline-start" />
         </Button>
 
         <Breadcrumb className="min-w-0">
@@ -101,7 +100,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   onClick={toggleAssistant}
                   aria-label={isAssistantActive ? "Close assistant" : "Open assistant"}
                 >
-                  <Robot data-icon="inline-start" className="size-5" />
+                  <Robot data-icon="inline-start" />
                 </Button>
               }
             />
@@ -120,7 +119,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   onClick={toggleCalendar}
                   aria-label={isCalendarActive ? "Close calendar" : "Open calendar"}
                 >
-                  <CalendarIcon data-icon="inline-start" className="size-5" />
+                  <CalendarIcon data-icon="inline-start" />
                 </Button>
               }
             />

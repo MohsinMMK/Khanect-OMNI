@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { MapPin, Compass, Building, WarningCircle } from "@/components/icons/phosphor";
+import { MapPin, Compass, Building, WarningCircle } from "@/components/icons/hugeicons";
 import { Card, CardContent } from "@khanect/ui";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/map")({
@@ -25,7 +25,7 @@ function FacilitiesMapPage() {
               {Array.from({ length: 16 }).map((_, i) => (
                 <div
                   key={i}
-                  className={`aspect-square rounded-lg border-2 flex items-center justify-center ${
+                  className={`aspect-square rounded-2xl border-2 flex items-center justify-center ${
                     i === 5
                       ? "border-destructive/40 bg-destructive/5"
                       : i === 10
