@@ -1,7 +1,6 @@
 # AGENTS.md - Khanect Omni Health
 
 > **Agent Instructions — Single Source of Truth**  
-> This file auto-loads at conversation start. Covers architecture, ops, design system, skills, GSD workflow, and current state.  
 > **Deep Dive:** `.planning/codebase/` (STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS) | **UI:** `docs/20-design/`
 
 ---
@@ -61,14 +60,9 @@ Pi has a small core. Capabilities such as subagents, MCP integration, permission
 | Extension | Purpose |
 |-----------|---------|
 | `taskplane` | Batch task orchestration with parallel agent lanes, wave-based execution, and merge agents |
-| `pi-gsd` | GSD (Get Shit Done) workflow engine — plan, execute, verify, ship |
-| `pi-messenger-swarm` | Multi-agent messaging swarm |
 | `pi-mcp-adapter` | MCP server integration gateway |
 | `pi-web-access` | Web browsing, search, and content extraction |
 | `pi-subagents` | Delegate tasks to subagents with chains, parallel execution, and TUI clarification. Commands: `/run`, `/chain`, `/parallel`, `/agents` |
-| `@tintinweb/pi-subagents` | Additional patterns and orchestration |
-| `git:github.com/tmustier/pi-extensions` | Additional Pi extension patterns and orchestration |
-| `pi-superpowers` | Skills library: TDD, debugging, parallel agents, code review, verification, git worktrees |
 
 - **Session branching:** `/tree`, `/fork`, `/clone` — navigate or branch the session tree
 - **Compaction:** `/compact` — summarize context at token limits
@@ -166,7 +160,9 @@ Skills are discovered dynamically by Pi from global and project skill locations.
 ### Tokens
 - **Colors:** Semantic OKLCH (`bg-card`, `text-foreground`, `border-input`)
 - **Themes:** emerald (default), sky, teal — runtime switchable
-- **Icons:** Phosphor only (`@phosphor-icons/react`). `lucide-react` and `@radix-ui/react-icons` removed. Use `createIcon()` factory in `app/components/icons/phosphor.tsx`
+- **Icons:** Hugeicons only (`@hugeicons/react`, `@hugeicons/core-free-icons`). `lucide-react`, `@phosphor-icons/react`, and `@radix-ui/react-icons` are not allowed. Use `createIcon()` factory in `app/components/icons/hugeicons.tsx`
+- **Fonts:** IBM Plex Sans body, Raleway headings, JetBrains Mono code
+- **Radius:** Luma large radius (`--radius: 0.875rem`); outer panels `rounded-4xl`, inner panels `rounded-3xl`, compact nested controls `rounded-2xl`/pill
 - **No hardcoded values:** Use Tailwind tokens or semantic CSS variables
 
 ### Component Pattern
@@ -223,6 +219,13 @@ The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/inde
 **`apps/web-vite/components.json`:** aliases `ui` → `@khanect/ui`, `utils` → `@khanect/ui/lib/utils`, `hooks` → `@khanect/ui/hooks`  
 **`packages/ui/components.json`:** aliases `components` → `@khanect/ui/components`, `utils` → `@khanect/ui/lib/utils`, `hooks` → `@khanect/ui/hooks`
 
+### shadcn/Base UI Rules
+- This project uses `base: "base"`; use Base UI composition (`render={...}`), not Radix `asChild`.
+- Dropdown triggers wrapping shadcn buttons/links must use `DropdownMenuTrigger render={<Button ... />}` or `render={<SidebarMenuButton ... />}`. Never nest `<Button>` inside a trigger button.
+- `Button` icons must use `data-icon="inline-start|inline-end"` and must not set direct `size-*`, `w-*`, or `h-*` classes inside shadcn buttons.
+- Sidebar parent tabs keep icons; internal submenu tabs are text-only.
+- Filter controls use `Select`; reserve `DropdownMenu` for action menus.
+
 ---
 
 ## Critical Rules & Conventions
@@ -252,8 +255,8 @@ The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/inde
 - **API:** App traffic via server functions; AI endpoints on Go under `/api/ai/*`
 - **Auth flow:** `jwtInterceptorMiddleware` → `tenantFunctionMiddleware` → JWT validation → tenant context → authorization
 - **OpenFGA modes:** `disabled` | `shadow` | `enforce`
-- **Icons:** Phosphor only — no Lucide or Radix
-- **UI system:** shadcn/Base UI, semantic OKLCH tokens (`emerald`, `sky`, `teal`)
+- **Icons:** Hugeicons only — no Lucide, Phosphor, or Radix icons
+- **UI system:** shadcn/Base UI Luma preset, semantic OKLCH taupe tokens
 - **Build:** Vendor chunk splitting, brotli+gzip, lazy devtools, intent preloading
 - **Error handling:** SafeMessage pattern, error boundaries, correlation IDs
 
