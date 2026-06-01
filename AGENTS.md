@@ -182,6 +182,19 @@ export function Button({ className, ...props }: ButtonProps) {
 
 ## shadcn/ui Components (Monorepo Pattern)
 
+**Active preset:** Luma / Base UI
+
+| Setting | Value |
+|---------|-------|
+| `config.style` | `base-luma` |
+| `base` | `base` |
+| `baseColor` / theme | `taupe` |
+| `iconLibrary` | `hugeicons` |
+| `menuAccent` | `subtle` |
+| `menuColor` | `default-translucent` |
+
+> **Note:** The `font`, `fontHeading`, and `radius` keys listed in earlier revisions are **not in the shadcn 4.8.2 schema** and break `shadcn info` if added. Font and radius tokens live in code: fonts via `app/fonts.ts` (fontsource variables), radius via `--radius` CSS variable in `packages/ui/src/styles/globals.css`. No preset apply-command ID is known to round-trip the documented values; verify with `pnpm dlx shadcn@latest info --json` instead of re-applying.
+
 All UI components live in `packages/ui/` and export through `@khanect/ui`.
 
 ```tsx
@@ -193,13 +206,19 @@ import { Button } from "@khanect/ui/components/button";
 ```
 
 ```bash
+# Always run shadcn CLI from web app package root
 cd apps/web-vite
+
+# Verify active preset/config
+pnpm dlx shadcn@latest info --json
+
+# Add components (do not pass --preset; the documented preset ID is unreliable)
 pnpm dlx shadcn@latest add button card dialog
 ```
 
-The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/index.ts`, and handles dependencies.
+The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/index.ts`, and handles dependencies. Use the project `shadcn` skill before adding, fixing, styling, or debugging shadcn components.
 
-**Available:** `alert`, `avatar`, `badge`, `bento-grid`, `button`, `card`, `chart`, `checkbox`, `collapsible`, `command`, `dialog`, `dropdown-menu`, `input`, `label`, `progress`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `table`, `tabs`, `textarea`, `tooltip`
+**Available** (in `packages/ui/src/components/`): `accordion`, `alert-dialog`, `alert`, `aspect-ratio`, `avatar`, `badge`, `bento-grid`, `breadcrumb`, `button-group`, `button`, `calendar`, `card`, `carousel`, `chart`, `checkbox`, `collapsible`, `combobox`, `command`, `context-menu`, `dialog`, `direction`, `drawer`, `dropdown-menu`, `empty`, `field`, `hover-card`, `input-group`, `input-otp`, `input`, `item`, `kbd`, `label`, `menubar`, `native-select`, `navigation-menu`, `pagination`, `popover`, `progress`, `radio-group`, `resizable`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `sonner`, `spinner`, `switch`, `table`, `tabs`, `textarea`, `toggle-group`, `toggle`, `tooltip`
 
 **`apps/web-vite/components.json`:** aliases `ui` → `@khanect/ui`, `utils` → `@khanect/ui/lib/utils`, `hooks` → `@khanect/ui/hooks`  
 **`packages/ui/components.json`:** aliases `components` → `@khanect/ui/components`, `utils` → `@khanect/ui/lib/utils`, `hooks` → `@khanect/ui/hooks`
