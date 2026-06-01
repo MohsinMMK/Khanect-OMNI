@@ -193,7 +193,14 @@ export function PatientDataTable({
                             toggleFavorite(patient.id);
                           }}
                         >
-                          <Heart data-icon="inline-start" className={ isFavorite ? "fill-destructive text-destructive" : "text-muted-foreground" } />
+                          <Heart
+                            data-icon="inline-start"
+                            className={
+                              isFavorite
+                                ? "fill-destructive text-destructive"
+                                : "text-muted-foreground"
+                            }
+                          />
                         </Button>
                         <DropdownMenu>
                           <DropdownMenuTrigger

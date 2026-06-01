@@ -15,10 +15,7 @@ const webRuntime = createWebRuntime();
 
 type BedStatus = "occupied" | "available" | "cleaning" | "maintenance";
 
-const statusConfig: Record<
-  BedStatus,
-  { accent: string; label: string; icon: React.ReactNode }
-> = {
+const statusConfig: Record<BedStatus, { accent: string; label: string; icon: React.ReactNode }> = {
   occupied: {
     accent: "text-primary",
     label: "Occupied",

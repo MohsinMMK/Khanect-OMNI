@@ -169,7 +169,11 @@ function Endpoint({
         onClick={onCopy}
         aria-label="Copy path"
       >
-        {copied ? <Check className="text-success" data-icon="inline-end" /> : <ClipboardText data-icon="inline-end" />}
+        {copied ? (
+          <Check className="text-success" data-icon="inline-end" />
+        ) : (
+          <ClipboardText data-icon="inline-end" />
+        )}
       </Button>
     </div>
   );

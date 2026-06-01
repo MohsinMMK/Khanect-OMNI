@@ -427,10 +427,7 @@ export function StatisticsReportsDashboard({
             {exportHistory.length > 0 ? (
               <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                 {exportHistory.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-2xl border bg-background p-3"
-                  >
+                  <div key={item.id} className="rounded-2xl border bg-background p-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium capitalize">{item.format}</p>
                       <Badge variant="secondary" className="text-xs h-5">
@@ -618,10 +615,7 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {persona.metrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      className="rounded-3xl border bg-background px-4 py-3"
-                    >
+                    <div key={metric.label} className="rounded-3xl border bg-background px-4 py-3">
                       <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                         {metric.label}
                       </p>

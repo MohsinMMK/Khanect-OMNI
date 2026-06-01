@@ -310,7 +310,10 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
               onClick={handleRetry}
               disabled={isLoading}
             >
-              <ArrowClockwise className={cn("size-3", isLoading && "animate-spin")} data-icon="inline-start" />
+              <ArrowClockwise
+                className={cn("size-3", isLoading && "animate-spin")}
+                data-icon="inline-start"
+              />
               Retry
             </Button>
           </div>

@@ -148,7 +148,11 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   </span>
                   <CaretDown className="ml-auto text-muted-foreground group-data-[collapsible=icon]:hidden" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" side="bottom" className="w-(--anchor-width) min-w-56">
+                <DropdownMenuContent
+                  align="start"
+                  side="bottom"
+                  className="w-(--anchor-width) min-w-56"
+                >
                   <DropdownMenuGroup>
                     {personas.map((p) => (
                       <DropdownMenuItem key={p.value} onClick={() => handlePersonaChange(p.value)}>

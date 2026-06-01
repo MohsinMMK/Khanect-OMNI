@@ -1,6 +1,13 @@
 "use client";
 
-import { Gear, Stethoscope, Buildings, Brain, ShieldCheck, ScrollText as Scroll } from "@/components/icons/hugeicons";
+import {
+  Gear,
+  Stethoscope,
+  Buildings,
+  Brain,
+  ShieldCheck,
+  ScrollText as Scroll,
+} from "@/components/icons/hugeicons";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { GlowCard } from "../effects/GlowCard";
 import { cn } from "@khanect/ui/lib/utils";

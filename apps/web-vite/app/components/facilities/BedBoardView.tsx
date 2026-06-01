@@ -21,10 +21,7 @@ interface Ward {
   beds: BedItem[];
 }
 
-const statusConfig: Record<
-  BedStatus,
-  { accent: string; label: string; icon: React.ReactNode }
-> = {
+const statusConfig: Record<BedStatus, { accent: string; label: string; icon: React.ReactNode }> = {
   occupied: {
     accent: "text-primary",
     label: "Occupied",
@@ -121,7 +118,12 @@ function BedCard({ bed }: { bed: BedItem }) {
     >
       <div className="flex items-center justify-between gap-2">
         <span className={cn("size-2 rounded-full bg-muted-foreground", config.accent)} />
-        <span className={cn("flex size-7 items-center justify-center rounded-2xl bg-background text-muted-foreground transition-colors group-hover:text-foreground", config.accent)}>
+        <span
+          className={cn(
+            "flex size-7 items-center justify-center rounded-2xl bg-background text-muted-foreground transition-colors group-hover:text-foreground",
+            config.accent,
+          )}
+        >
           {config.icon}
         </span>
       </div>

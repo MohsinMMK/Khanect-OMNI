@@ -77,7 +77,7 @@ function NewPatientPage() {
   });
 
   return (
-    <div className="p-4 max-w-2xl">
+    <div className="p-4 max-w-[800px]">
       <h1 className="text-2xl font-semibold mb-1">New Patient</h1>
       <p className="text-sm text-muted-foreground mb-6">
         Enter patient details to create a new record.

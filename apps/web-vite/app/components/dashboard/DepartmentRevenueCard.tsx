@@ -89,9 +89,15 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="month" className="text-xs">This Month</SelectItem>
-              <SelectItem value="quarter" className="text-xs">This Quarter</SelectItem>
-              <SelectItem value="year" className="text-xs">This Year</SelectItem>
+              <SelectItem value="month" className="text-xs">
+                This Month
+              </SelectItem>
+              <SelectItem value="quarter" className="text-xs">
+                This Quarter
+              </SelectItem>
+              <SelectItem value="year" className="text-xs">
+                This Year
+              </SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

@@ -174,7 +174,11 @@ export function StaffDetailSheet({
           onClick={() => setIsExpanded(!isExpanded)}
           aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
         >
-          {isExpanded ? <CaretLeft data-icon="inline-end" /> : <CaretRight data-icon="inline-end" />}
+          {isExpanded ? (
+            <CaretLeft data-icon="inline-end" />
+          ) : (
+            <CaretRight data-icon="inline-end" />
+          )}
         </Button>
 
         <div className={cn("h-full overflow-y-auto", isExpanded ? "opacity-100" : "opacity-100")}>
@@ -193,9 +197,7 @@ export function StaffDetailSheet({
                 isExpanded ? "size-24" : "size-16",
               )}
             >
-              <AvatarFallback className="text-xl font-medium bg-muted">
-                {initials}
-              </AvatarFallback>
+              <AvatarFallback className="text-xl font-medium bg-muted">{initials}</AvatarFallback>
             </Avatar>
 
             <h2

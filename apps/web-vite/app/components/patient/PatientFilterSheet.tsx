@@ -524,8 +524,10 @@ export function PatientFilterSheet({
                 <PopoverContent className="w-auto p-0">
                   <Calendar
                     mode="single"
+                    captionLayout="dropdown"
                     selected={parseDate(local.createdAfter)}
                     onSelect={(date) => update("createdAfter", formatDateISO(date))}
+                    className="rounded-lg border"
                   />
                 </PopoverContent>
               </Popover>
@@ -551,8 +553,10 @@ export function PatientFilterSheet({
                 <PopoverContent className="w-auto p-0">
                   <Calendar
                     mode="single"
+                    captionLayout="dropdown"
                     selected={parseDate(local.createdBefore)}
                     onSelect={(date) => update("createdBefore", formatDateISO(date))}
+                    className="rounded-lg border"
                   />
                 </PopoverContent>
               </Popover>

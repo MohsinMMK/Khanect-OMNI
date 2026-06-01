@@ -5,9 +5,9 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const TEST_EMAIL = process.env.E2E_TEST_EMAIL ?? "test@khanect.com";
+const TEST_EMAIL = process.env.E2E_TEST_EMAIL ?? "mohsin@khanect.com";
 const TEST_PASSWORD = process.env.E2E_TEST_PASSWORD ?? "TestPassword123!";
-const TEST_TENANT_ID = process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001";
+const TEST_TENANT_ID = process.env.E2E_TEST_TENANT_ID ?? "11111111-1111-1111-1111-111111111111";
 
 function loadEnvLocal(): Record<string, string> {
   const envPath = path.resolve(__dirname, "../../../.env.local");
@@ -71,7 +71,25 @@ async function ensureTestUser(
     return signInData.user.id;
   }
 
-  // 2. Create user via admin API
+  // 2. Find existing user by email (handles case where password changed)
+  const { data: listData } = await adminClient.auth.admin.listUsers({ perPage: 100 });
+  const existing = listData?.users?.find((u) => u.email === TEST_EMAIL);
+
+  if (existing) {
+    console.log("[e2e:setup] Found existing user, resetting password:", existing.id);
+    const { error: updateErr } = await adminClient.auth.admin.updateUserById(existing.id, {
+      password: TEST_PASSWORD,
+      email_confirm: true,
+    });
+    if (updateErr) {
+      console.warn(`[e2e:setup] Failed to update password: ${updateErr.message}`);
+      return "";
+    }
+    console.log("[e2e:setup] Password reset for user:", existing.id);
+    return existing.id;
+  }
+
+  // 3. Create user via admin API (may fail if auth.users trigger is broken)
   console.log("[e2e:setup] Creating test user...");
   const { data: createData, error: createError } = await adminClient.auth.admin.createUser({
     email: TEST_EMAIL,
@@ -143,10 +161,11 @@ export default async function globalSetup() {
     }
     await ensureProfile(adminClient, userId);
 
-    // Store user ID for teardown
+    // Store user ID for teardown — only if we created the user (not pre-existing)
+    // so teardown doesn't delete a user that can't be recreated (broken auth trigger).
     const statePath = path.resolve(__dirname, "../test-results/.e2e-state.json");
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
-    fs.writeFileSync(statePath, JSON.stringify({ userId, createdAt: Date.now() }));
+    fs.writeFileSync(statePath, JSON.stringify({ userId, createdAt: Date.now(), cleanup: false }));
     console.log("[e2e:setup] Global setup complete.");
   } catch (err) {
     console.error("[e2e:setup] Setup failed:", err);

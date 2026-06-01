@@ -106,6 +106,7 @@ import {
   TradeUpIcon,
   Undo03Icon,
   Upload01Icon,
+  UnfoldMoreIcon,
   UserAdd01Icon,
   UserGroupIcon,
   UserIcon,
@@ -159,6 +160,7 @@ export const CaretLeft = createIcon(ArrowLeft01Icon);
 export const CaretRight = createIcon(ArrowRight01Icon);
 export const CaretUp = createIcon(ArrowUp01Icon);
 export const CaretUpDown = createIcon(ArrowUpDownIcon);
+export const UnfoldMore = createIcon(UnfoldMoreIcon);
 export const ChartBar = createIcon(ChartBarLineIcon);
 export const ChatCircle = createIcon(BubbleChatIcon);
 export const ChatCircleText = createIcon(BubbleChatIcon);

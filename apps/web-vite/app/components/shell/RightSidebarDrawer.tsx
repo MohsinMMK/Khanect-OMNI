@@ -206,9 +206,10 @@ function CalendarPanel() {
         <CardContent className="p-4">
           <Calendar
             mode="single"
+            captionLayout="dropdown"
             selected={date}
             onSelect={setDate}
-            className="rounded-lg w-full [--cell-size:3.5rem]"
+            className="rounded-lg border w-full [--cell-size:3.5rem]"
             components={{
               DayButton: (props) => (
                 <CalendarDayButtonWrapper daysWithEvents={daysWithEvents} props={props} />

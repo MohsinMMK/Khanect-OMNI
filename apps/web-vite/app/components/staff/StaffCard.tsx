@@ -122,9 +122,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         <div className="flex flex-col items-center text-center">
           <div className="relative">
             <Avatar className="size-20 ring-4 ring-background">
-              <AvatarFallback className="text-lg font-medium bg-muted">
-                {initials}
-              </AvatarFallback>
+              <AvatarFallback className="text-lg font-medium bg-muted">{initials}</AvatarFallback>
             </Avatar>
             {staff.role_override && (
               <div className="absolute -bottom-1 -right-1 rounded-full bg-warning p-1">

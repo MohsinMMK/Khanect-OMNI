@@ -179,7 +179,9 @@ export function IntegrationSettings() {
               type="button"
               data-testid="test-webhook-button"
             >
-              {testing ? <ArrowClockwise className="animate-spin mr-2" data-icon="inline-end" /> : null}
+              {testing ? (
+                <ArrowClockwise className="animate-spin mr-2" data-icon="inline-end" />
+              ) : null}
               Test Webhook
             </Button>
           </div>

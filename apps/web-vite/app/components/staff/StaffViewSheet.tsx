@@ -137,9 +137,7 @@ export function StaffViewSheet({
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mb-6">
             <Avatar className="size-24 ring-4 ring-background">
-              <AvatarFallback className="text-2xl font-medium bg-muted">
-                {initials}
-              </AvatarFallback>
+              <AvatarFallback className="text-2xl font-medium bg-muted">{initials}</AvatarFallback>
             </Avatar>
 
             <h2 className="mt-4 text-xl font-semibold">{fullName}</h2>

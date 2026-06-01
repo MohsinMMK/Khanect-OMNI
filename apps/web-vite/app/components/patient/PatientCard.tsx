@@ -134,9 +134,7 @@ export function PatientCard({
         {/* Avatar and Name */}
         <div className="flex flex-col items-center text-center">
           <Avatar className="size-20 ring-4 ring-background">
-            <AvatarFallback className="text-lg font-medium bg-muted">
-              {initials}
-            </AvatarFallback>
+            <AvatarFallback className="text-lg font-medium bg-muted">{initials}</AvatarFallback>
           </Avatar>
 
           <h3 className="mt-3 font-semibold text-base">{fullName}</h3>

@@ -105,10 +105,18 @@ export function DepartmentOccupancyCard({
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              <SelectItem value="all" className="text-xs">All Departments</SelectItem>
-              <SelectItem value="critical" className="text-xs">Critical (ICU/ER)</SelectItem>
-              <SelectItem value="general" className="text-xs">General Wards</SelectItem>
-              <SelectItem value="pediatrics" className="text-xs">Pediatrics</SelectItem>
+              <SelectItem value="all" className="text-xs">
+                All Departments
+              </SelectItem>
+              <SelectItem value="critical" className="text-xs">
+                Critical (ICU/ER)
+              </SelectItem>
+              <SelectItem value="general" className="text-xs">
+                General Wards
+              </SelectItem>
+              <SelectItem value="pediatrics" className="text-xs">
+                Pediatrics
+              </SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

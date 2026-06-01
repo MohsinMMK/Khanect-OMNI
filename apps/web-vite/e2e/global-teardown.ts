@@ -61,6 +61,14 @@ export default async function globalTeardown() {
     return;
   }
 
+  // Skip cleanup if the user was pre-existing (not created by global-setup).
+  // This avoids deleting users that can't be recreated (broken auth trigger).
+  if (state.cleanup === false) {
+    console.log("[e2e:teardown] Cleanup disabled for pre-existing user:", userId);
+    fs.unlinkSync(statePath);
+    return;
+  }
+
   const env = loadEnvLocal();
   const supabaseUrl = env.VITE_SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;

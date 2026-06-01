@@ -51,9 +51,7 @@ export function PatientDetailHeader({
         <div className="flex items-center gap-4">
           {/* Avatar */}
           <Avatar className="size-20 ring-4 ring-background">
-            <AvatarFallback className="text-2xl font-medium bg-muted">
-              {initials}
-            </AvatarFallback>
+            <AvatarFallback className="text-2xl font-medium bg-muted">{initials}</AvatarFallback>
           </Avatar>
 
           {/* Patient Info */}

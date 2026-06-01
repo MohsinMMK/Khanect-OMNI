@@ -46,12 +46,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
     >
       {/* Left: sidebar toggle + shadcn breadcrumb */}
       <div className="flex min-w-0 items-center gap-3">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={toggleSidebar}
-          aria-label="Toggle sidebar"
-        >
+        <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label="Toggle sidebar">
           <SidebarLeft data-icon="inline-start" />
         </Button>
 

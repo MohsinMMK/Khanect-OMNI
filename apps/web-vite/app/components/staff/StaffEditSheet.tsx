@@ -171,9 +171,7 @@ export function StaffEditSheet({
           {/* Profile Header - Compact in Edit Mode */}
           <div className="flex items-center gap-4 mb-6">
             <Avatar className="size-16 ring-2 ring-background">
-              <AvatarFallback className="text-xl font-medium bg-muted">
-                {initials}
-              </AvatarFallback>
+              <AvatarFallback className="text-xl font-medium bg-muted">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-lg truncate">{fullName}</p>

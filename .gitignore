@@ -171,6 +171,7 @@ services/backend/infra-config.resolved.json
 # Playwright artifacts
 apps/web-vite/playwright-report/
 apps/web-vite/test-results/
+apps/web-vite/playwright/.auth/
 test-results/
 .playwright-cli/
 

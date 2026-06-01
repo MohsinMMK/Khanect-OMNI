@@ -20,9 +20,11 @@ function isUiRuntimeModule(id: string) {
     normalizedId.startsWith(`${packageUiDir}/src/components/`) ||
     normalizedId === `${packageUiDir}/src/index.ts` ||
     normalizedId === `${packageUiDir}/src/lib/utils.ts` ||
-    normalizedId.includes("@base-ui") ||
-    normalizedId.includes("@floating-ui") ||
-    normalizedId.includes("tabbable") ||
+    // NOTE: @base-ui/react, @floating-ui, and tabbable have internal
+    // circular imports. When forced into a single chunk, the bundler
+    // linearizes the cycle and const bindings get accessed before
+    // initialization (TDZ). Let rolldown auto-chunk them instead.
+    // See https://github.com/huntabyte/bits-ui/issues/1972
     normalizedId.includes("class-variance-authority") ||
     normalizedId.includes("clsx") ||
     normalizedId.includes("tailwind-merge")
@@ -57,11 +59,10 @@ export default defineConfig(({ mode }) => {
               },
               prerender: {
                 enabled: false,
-                // SPA mode forces prerender on to generate /_shell.html; tolerate
-                // failures so a TDZ in @base-ui's dialog code does not break the
-                // build. The runtime SSR is unaffected — prerender only affects
-                // static HTML generation.
-                failOnError: false,
+                // SPA mode forces prerender on to generate /_shell.html. We
+                // don't need it for this app (client-side routing only), so
+                // disable discovery and provide no pages. The runtime SSR
+                // is unaffected — prerender only affects static HTML output.
                 autoStaticPathsDiscovery: false,
                 pages: [],
               },
@@ -129,6 +130,25 @@ export default defineConfig(({ mode }) => {
         output: {
           codeSplitting: {
             groups: [
+              {
+                // @base-ui/react + @floating-ui + tabbable have internal
+                // circular imports. Force a single dedicated chunk at
+                // higher priority than livekit / ui so they cannot claim
+                // it. maxSize=0 keeps all base-ui modules in one chunk
+                // (otherwise size-based splitting re-introduces the
+                // TDZ by separating interdependent modules).
+                name: "base-ui",
+                test: (id: string) => {
+                  const n = normalizeId(id);
+                  return (
+                    n.includes("@base-ui") || n.includes("@floating-ui") || n.includes("tabbable")
+                  );
+                },
+                priority: 30,
+                entriesAware: false,
+                minSize: 0,
+                maxSize: 0,
+              },
               {
                 name: "livekit",
                 test: isLiveKitRuntimeModule,

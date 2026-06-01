@@ -311,7 +311,9 @@ export function FulfillmentInventoryTable() {
       </div>
 
       <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-        <div className="rounded-3xl border bg-card px-4 py-3">{data.pageInfo.total} total items</div>
+        <div className="rounded-3xl border bg-card px-4 py-3">
+          {data.pageInfo.total} total items
+        </div>
         <div className="rounded-3xl border bg-card px-4 py-3">
           {rows.filter(isLowStock).length} low-stock on this page
         </div>

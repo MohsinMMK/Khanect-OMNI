@@ -205,7 +205,11 @@ export function ExpandableInvoiceRow({
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button variant="ghost" size="icon" className="size-8">
-                {isExpanded ? <CaretUp data-icon="inline-end" /> : <CaretDown data-icon="inline-end" />}
+                {isExpanded ? (
+                  <CaretUp data-icon="inline-end" />
+                ) : (
+                  <CaretDown data-icon="inline-end" />
+                )}
               </Button>
             </div>
           </TableCell>

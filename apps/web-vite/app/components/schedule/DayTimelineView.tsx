@@ -182,14 +182,8 @@ export function DayTimelineView({
       </div>
 
       {/* Off-window indicator at top */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-card/80"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-card/80"
-      />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-card/80" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-card/80" />
       {/* End-of-day footer */}
       <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-border/60 bg-card/90 px-4 py-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground backdrop-blur">
         <span>

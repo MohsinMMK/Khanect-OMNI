@@ -26,7 +26,14 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@khanect/ui";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Separator } from "@khanect/ui";

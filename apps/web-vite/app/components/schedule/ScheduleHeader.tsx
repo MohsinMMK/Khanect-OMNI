@@ -258,7 +258,10 @@ export function ScheduleHeader({
                   size="sm"
                   className={cn(activeFilterCount && "border-primary/50 text-primary")}
                 >
-                  <Funnel data-icon="inline-start" weight={activeFilterCount ? "fill" : "regular"} />
+                  <Funnel
+                    data-icon="inline-start"
+                    weight={activeFilterCount ? "fill" : "regular"}
+                  />
                   Filters
                   {activeFilterCount ? (
                     <Badge

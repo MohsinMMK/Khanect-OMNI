@@ -2,7 +2,14 @@
 
 import { useRef, useEffect } from "react";
 import gsap from "gsap";
-import { Flask, Pill, CurrencyInr, ChatCircleText, Buildings, Cpu } from "@/components/icons/hugeicons";
+import {
+  Flask,
+  Pill,
+  CurrencyInr,
+  ChatCircleText,
+  Buildings,
+  Cpu,
+} from "@/components/icons/hugeicons";
 import { ScrollReveal } from "../effects/ScrollReveal";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 

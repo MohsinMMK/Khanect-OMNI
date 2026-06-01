@@ -12,24 +12,24 @@ export interface TestUser {
  * Override with environment variables for CI.
  */
 export const defaultTestUser: TestUser = {
-  email: process.env.E2E_TEST_EMAIL ?? "test@khanect.com",
+  email: process.env.E2E_TEST_EMAIL ?? "mohsin@khanect.com",
   password: process.env.E2E_TEST_PASSWORD ?? "TestPassword123!",
   role: "admin",
-  tenantId: process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001",
+  tenantId: process.env.E2E_TEST_TENANT_ID ?? "11111111-1111-1111-1111-111111111111",
 };
 
 export const providerTestUser: TestUser = {
   email: process.env.E2E_PROVIDER_EMAIL ?? "provider@khanect.com",
   password: process.env.E2E_PROVIDER_PASSWORD ?? "TestPassword123!",
   role: "provider",
-  tenantId: process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001",
+  tenantId: process.env.E2E_TEST_TENANT_ID ?? "11111111-1111-1111-1111-111111111111",
 };
 
 export const staffTestUser: TestUser = {
   email: process.env.E2E_STAFF_EMAIL ?? "staff@khanect.com",
   password: process.env.E2E_STAFF_PASSWORD ?? "TestPassword123!",
   role: "staff",
-  tenantId: process.env.E2E_TEST_TENANT_ID ?? "00000000-0000-0000-0000-000000000001",
+  tenantId: process.env.E2E_TEST_TENANT_ID ?? "11111111-1111-1111-1111-111111111111",
 };
 
 /**

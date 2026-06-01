@@ -22,11 +22,11 @@ interface OpenFgaConfig {
 }
 
 const DEFAULT_TIMEOUT_MS = 2500;
-const OPENFGA_API_URL = requireEnv(
-  "OPENFGA_API_URL",
-  process.env.OPENFGA_API_URL,
-  "http://localhost:8080",
-);
+const OPENFGA_API_URL_FALLBACK = "http://localhost:8080";
+
+function resolveApiUrl(): string {
+  return requireEnv("OPENFGA_API_URL", process.env.OPENFGA_API_URL, OPENFGA_API_URL_FALLBACK);
+}
 
 function trimToUndefined(value: string | null | undefined): string | undefined {
   const normalized = value?.trim();
@@ -63,7 +63,7 @@ let _fgaClient: OpenFgaClient | null = null;
 export function getFgaClient(): OpenFgaClient {
   if (!_fgaClient) {
     _fgaClient = new OpenFgaClient({
-      apiUrl: OPENFGA_API_URL,
+      apiUrl: resolveApiUrl(),
       storeId: openFgaConfig.storeId ?? "",
       authorizationModelId: openFgaConfig.authorizationModelId ?? undefined,
       credentials: openFgaConfig.apiToken

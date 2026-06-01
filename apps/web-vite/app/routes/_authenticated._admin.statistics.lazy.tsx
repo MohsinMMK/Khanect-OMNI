@@ -281,7 +281,12 @@ export function StatisticsPage() {
               <ArrowsClockwise data-icon="inline-end" />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
-            <Button size="sm" onClick={() => void handleExport()} disabled={isExporting} className="gap-1.5">
+            <Button
+              size="sm"
+              onClick={() => void handleExport()}
+              disabled={isExporting}
+              className="gap-1.5"
+            >
               <Download data-icon="inline-end" />
               {isExporting ? "Exporting..." : "Export"}
             </Button>
@@ -289,70 +294,72 @@ export function StatisticsPage() {
         </CardHeader>
 
         <CardContent className="flex flex-wrap items-center gap-3">
-        <Select
-          value={filters.dateRange}
-          onValueChange={(value) => setFilters((f) => ({ ...f, dateRange: value ?? f.dateRange }))}
-        >
-          <SelectTrigger aria-label="Date range" className="w-[150px]">
-            <SelectValue placeholder="Date range" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="7d" className="text-xs">
-                Last 7 days
-              </SelectItem>
-              <SelectItem value="30d" className="text-xs">
-                Last 30 days
-              </SelectItem>
-              <SelectItem value="90d" className="text-xs">
-                Last 90 days
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <Select
-          value={filters.persona}
-          onValueChange={(value) => setFilters((f) => ({ ...f, persona: value ?? f.persona }))}
-        >
-          <SelectTrigger aria-label="Persona" className="w-[150px]">
-            <SelectValue placeholder="Persona" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {personaOptions.map((p) => (
-                <SelectItem key={p} value={p} className="text-xs">
-                  {p === "all" ? "All personas" : p.charAt(0).toUpperCase() + p.slice(1)}
+          <Select
+            value={filters.dateRange}
+            onValueChange={(value) =>
+              setFilters((f) => ({ ...f, dateRange: value ?? f.dateRange }))
+            }
+          >
+            <SelectTrigger aria-label="Date range" className="w-[150px]">
+              <SelectValue placeholder="Date range" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="7d" className="text-xs">
+                  Last 7 days
                 </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <Select
-          value={filters.department}
-          onValueChange={(value) =>
-            setFilters((f) => ({ ...f, department: value ?? f.department }))
-          }
-        >
-          <SelectTrigger aria-label="Department" className="w-[180px]">
-            <SelectValue placeholder="Department" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {departmentOptions.map((d) => (
-                <SelectItem key={d} value={d} className="text-xs">
-                  {d}
+                <SelectItem value="30d" className="text-xs">
+                  Last 30 days
                 </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <span className="hidden text-xs text-muted-foreground sm:inline">
-          Updated{" "}
-          {new Date(normalizedData.generatedAt).toLocaleString("en-IN", {
-            dateStyle: "short",
-            timeStyle: "short",
-          })}
-        </span>
+                <SelectItem value="90d" className="text-xs">
+                  Last 90 days
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Select
+            value={filters.persona}
+            onValueChange={(value) => setFilters((f) => ({ ...f, persona: value ?? f.persona }))}
+          >
+            <SelectTrigger aria-label="Persona" className="w-[150px]">
+              <SelectValue placeholder="Persona" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {personaOptions.map((p) => (
+                  <SelectItem key={p} value={p} className="text-xs">
+                    {p === "all" ? "All personas" : p.charAt(0).toUpperCase() + p.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Select
+            value={filters.department}
+            onValueChange={(value) =>
+              setFilters((f) => ({ ...f, department: value ?? f.department }))
+            }
+          >
+            <SelectTrigger aria-label="Department" className="w-[180px]">
+              <SelectValue placeholder="Department" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {departmentOptions.map((d) => (
+                  <SelectItem key={d} value={d} className="text-xs">
+                    {d}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <span className="hidden text-xs text-muted-foreground sm:inline">
+            Updated{" "}
+            {new Date(normalizedData.generatedAt).toLocaleString("en-IN", {
+              dateStyle: "short",
+              timeStyle: "short",
+            })}
+          </span>
         </CardContent>
       </Card>
 

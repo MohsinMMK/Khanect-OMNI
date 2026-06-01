@@ -74,7 +74,10 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
             className="h-7 w-7"
             onClick={() => setExpanded(!expanded)}
           >
-            <CaretDown className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} data-icon="inline-end" />
+            <CaretDown
+              className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+              data-icon="inline-end"
+            />
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{formatDate(order.created_at)}</p>

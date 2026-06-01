@@ -420,10 +420,18 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="month-asc" className="text-xs">Month (Jan-Dec)</SelectItem>
-                  <SelectItem value="month-desc" className="text-xs">Month (Dec-Jan)</SelectItem>
-                  <SelectItem value="value-high" className="text-xs">Value (High-Low)</SelectItem>
-                  <SelectItem value="value-low" className="text-xs">Value (Low-High)</SelectItem>
+                  <SelectItem value="month-asc" className="text-xs">
+                    Month (Jan-Dec)
+                  </SelectItem>
+                  <SelectItem value="month-desc" className="text-xs">
+                    Month (Dec-Jan)
+                  </SelectItem>
+                  <SelectItem value="value-high" className="text-xs">
+                    Value (High-Low)
+                  </SelectItem>
+                  <SelectItem value="value-low" className="text-xs">
+                    Value (Low-High)
+                  </SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -433,10 +441,18 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="all" className="text-xs">All Sources</SelectItem>
-                  <SelectItem value="inpatient" className="text-xs">Inpatient</SelectItem>
-                  <SelectItem value="outpatient" className="text-xs">Outpatient</SelectItem>
-                  <SelectItem value="emergency" className="text-xs">Emergency</SelectItem>
+                  <SelectItem value="all" className="text-xs">
+                    All Sources
+                  </SelectItem>
+                  <SelectItem value="inpatient" className="text-xs">
+                    Inpatient
+                  </SelectItem>
+                  <SelectItem value="outpatient" className="text-xs">
+                    Outpatient
+                  </SelectItem>
+                  <SelectItem value="emergency" className="text-xs">
+                    Emergency
+                  </SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
