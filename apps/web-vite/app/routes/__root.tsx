@@ -25,6 +25,7 @@ import {
 } from "../lib/config/route-access";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
 import { ThemeProvider } from "../lib/theme";
+import { themeInitScript } from "../lib/theme/init-script";
 import { queryClient } from "../lib/query-client";
 
 // Initialize performance monitoring
@@ -60,22 +61,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     scripts: [
       {
         type: "text/javascript",
-        children: `
-          (function() {
-            try {
-              const stored = localStorage.getItem('khanect-theme');
-              if (stored) {
-                const parsed = JSON.parse(stored);
-                if (parsed.accent) document.documentElement.setAttribute('data-theme', parsed.accent);
-                if (parsed.isDark) document.documentElement.classList.add('dark');
-              } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.classList.add('dark');
-              }
-            } catch (e) {
-              console.error("[theme] Failed to parse stored theme:", e);
-            }
-          })();
-        `,
+        children: themeInitScript,
       },
     ],
   }),
