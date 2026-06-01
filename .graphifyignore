@@ -1,0 +1,70 @@
+# Graphify ignore rules for Khanect OMNI
+# Keep knowledge graph focused, safe, and fast.
+
+# dependencies / package stores
+node_modules/
+.pnpm-store/
+.yarn/
+.pnp*
+
+# build / generated outputs
+dist/
+build/
+.next/
+out/
+coverage/
+htmlcov/
+.nx/
+.turbo/
+routeTree.gen.js
+*.tsbuildinfo
+*.timestamp_*.js
+app.config.timestamp_*.js
+__root.js
+main.js
+index.js
+services/backend/.encore/
+services/backend/**/encore.gen.go
+packages/**/dist/
+apps/**/dist/
+
+# mobile / tooling caches
+apps/mobile-patient/.expo/
+apps/mobile-staff/.expo/
+.playwright-cli/
+apps/web-vite/playwright-report/
+apps/web-vite/test-results/
+test-results/
+
+# secrets / local env
+.env*
+*.pem
+*.p8
+*.key
+*.crt
+*.secret
+services/backend/.secrets.local.cue
+services/backend/infra-config.resolved.json
+apps/mobile-patient/google-services.json
+apps/mobile-staff/google-services.json
+apps/mobile-patient/GoogleService-Info.plist
+apps/mobile-staff/GoogleService-Info.plist
+apps/mobile-patient/google-play-service-account*.json
+apps/mobile-staff/google-play-service-account*.json
+
+# temp / logs / artifacts
+*.log
+*.pid
+*.out
+*.err
+tmp/
+.tmp/
+.worktrees/
+.ultraplan/
+.DS_Store
+
+# Graphify local/generated artifacts
+# Commit graphify-out/graph.json + GRAPH_REPORT.md only when team wants shared graph.
+graphify-out/manifest.json
+graphify-out/cost.json
+graphify-out/cache/

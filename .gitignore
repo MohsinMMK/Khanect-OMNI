@@ -123,6 +123,16 @@ skills/
 .neovate/
 .openhands/
 .pi/
+!.pi/
+.pi/*
+!.pi/skills/
+.pi/skills/*
+!.pi/skills/graphify/
+!.pi/skills/graphify/SKILL.md
+!.pi/skills/graphify/.graphify_version
+!.pi/prompts/
+.pi/prompts/*
+!.pi/prompts/graphify.md
 .pochi/
 .qoder/
 .qwen/
@@ -187,3 +197,10 @@ services/backend/*.test.exe
 services/backend/*.test
 
 .worktrees/
+# Graphify generated artifacts (keep lightweight reports/scripts only)
+graphify-out/**
+!graphify-out/**/
+!graphify-out/**/*.md
+!graphify-out/*.md
+!graphify-out/**/*.py
+!graphify-out/*.py
