@@ -58,11 +58,11 @@ next-env.d.ts
 dist/
 *.timestamp_*.js
 routeTree.gen.js
+routeTree.gen.ts
 app.config.timestamp_*.js
 
 # Logs
 *.log
-!.planning/phases/04-pilot-hardening/evidence/
 server.log
 
 # Generated files

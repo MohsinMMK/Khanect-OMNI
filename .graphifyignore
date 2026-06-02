@@ -17,6 +17,7 @@ htmlcov/
 .nx/
 .turbo/
 routeTree.gen.js
+routeTree.gen.ts
 *.tsbuildinfo
 *.timestamp_*.js
 app.config.timestamp_*.js
