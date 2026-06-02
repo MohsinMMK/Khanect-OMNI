@@ -731,7 +731,7 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
       async deleteReminder() { throw new Error('engagement.deleteReminder not supported on mobile runtime') },
     },
     complianceExtended: {
-      async getPatientConsents() { return { consents: [] } },
+      async getPatientConsents() { return unsupportedMobileRuntimeMethod('complianceExtended.getPatientConsents') },
       async getAuditLogs() { return unsupportedMobileRuntimeMethod('complianceExtended.getAuditLogs') },
       async getComplianceReports() { return unsupportedMobileRuntimeMethod('complianceExtended.getComplianceReports') },
       async getAnonymizationJobs() { return unsupportedMobileRuntimeMethod('complianceExtended.getAnonymizationJobs') },

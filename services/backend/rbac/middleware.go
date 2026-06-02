@@ -522,11 +522,14 @@ func NewHTTPMiddleware(config *MiddlewareConfig) func(http.Handler) http.Handler
 	}
 }
 
-// extractRoleFromRequest extracts role from trusted auth context.
-// X-User-Role is accepted only for explicitly marked internal requests; public
-// callers must not be able to choose their RBAC role through headers.
+// extractRoleFromRequest extracts role only from trusted server-side context.
+// Caller-controlled headers such as X-User-Role are intentionally ignored.
 func extractRoleFromRequest(r *http.Request) Role {
 	ctx := r.Context()
+
+	if role := GetRoleFromContext(ctx); role != RoleUnknown {
+		return role
+	}
 
 	claims := GetClaimsFromContext(ctx)
 	if claims != nil && claims.Role != "" {
@@ -536,13 +539,6 @@ func extractRoleFromRequest(r *http.Request) Role {
 	userCtx := GetUserContextFromContext(ctx)
 	if userCtx != nil && userCtx.Role != "" {
 		return ParseRole(userCtx.Role)
-	}
-
-	if strings.EqualFold(r.Header.Get("X-Internal-Service"), "true") {
-		roleHeader := r.Header.Get("X-User-Role")
-		if roleHeader != "" {
-			return ParseRole(roleHeader)
-		}
 	}
 
 	return RoleUnknown

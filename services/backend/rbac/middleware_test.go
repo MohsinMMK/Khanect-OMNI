@@ -659,7 +659,7 @@ func TestSkipPathMiddleware(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestNewHTTPMiddleware(t *testing.T) {
-	t.Run("internal header extraction", func(t *testing.T) {
+	t.Run("trusted context role extraction", func(t *testing.T) {
 		handler := NewHTTPMiddleware(nil)
 		h := handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			role := GetRoleFromContext(r.Context())
@@ -670,8 +670,7 @@ func TestNewHTTPMiddleware(t *testing.T) {
 		}))
 
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
-		req.Header.Set("X-Internal-Service", "true")
-		req.Header.Set("X-User-Role", "admin")
+		req = req.WithContext(ContextWithRole(req.Context(), RoleAdmin))
 		rr := httptest.NewRecorder()
 		h.ServeHTTP(rr, req)
 
@@ -687,6 +686,23 @@ func TestNewHTTPMiddleware(t *testing.T) {
 		}))
 
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Header.Set("X-User-Role", "admin")
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, req)
+
+		if rr.Code != http.StatusForbidden {
+			t.Errorf("expected status %d, got %d", http.StatusForbidden, rr.Code)
+		}
+	})
+
+	t.Run("spoofed internal role headers rejected", func(t *testing.T) {
+		handler := NewHTTPMiddleware(nil)
+		h := handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			t.Error("handler should not be called")
+		}))
+
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Header.Set("X-Internal-Service", "true")
 		req.Header.Set("X-User-Role", "admin")
 		rr := httptest.NewRecorder()
 		h.ServeHTTP(rr, req)

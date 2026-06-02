@@ -89,7 +89,7 @@ Confirm `pg_dump` and `pg_restore` use a role with `BYPASSRLS` (or that `pg_dump
 
 ## Current Mitigations
 
-- **All queries include `tenant_id = $1` in application code.** Enforced by Encore service patterns and code review.
+- **All tenant-scoped queries include explicit parameterized tenant predicates in application code.** Enforced by Encore service patterns and code review.
 - **RLS policies exist on all PHI tables** (defense-in-depth). If a predicate is missed, the policy is present but inactive due to `BYPASSRLS`.
 - **FORCE ROW LEVEL SECURITY audit pending.** Some historical notes claimed FORCE coverage, but current migrations include `ENABLE ROW LEVEL SECURITY` without universal `FORCE ROW LEVEL SECURITY`. Run `scripts/audit-rls-force.sql` against each database before removing `BYPASSRLS`.
 - **Supabase web surface enforces RLS.** The `anon` and `authenticated` roles do **not** have `BYPASSRLS`, so PostgREST queries are fully protected.
