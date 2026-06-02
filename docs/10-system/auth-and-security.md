@@ -1098,11 +1098,12 @@ This is the source of truth for backend tenant-aware operations.
 
 ### Database Isolation
 
-Row Level Security remains the last enforcement layer. The docs and codebase treat RLS as mandatory, not optional.
+Row Level Security remains required, but current backend runtime isolation must not rely on RLS alone. PostgreSQL roles with `BYPASSRLS` bypass row security, and table owners bypass RLS unless `FORCE ROW LEVEL SECURITY` is enabled (PostgreSQL Row Security Policies). The current known gap is documented in `docs/security/bypassrls-gap.md`.
 
 Practical rule:
-- application and backend code must scope queries correctly
-- database RLS must still deny any accidental cross-tenant access
+- application and backend code must scope queries with explicit tenant predicates
+- runtime DB roles must not use `BYPASSRLS` once worker roles/pools are split
+- database RLS must still deny accidental cross-tenant access for non-bypass roles
 
 ### Security Layers
 

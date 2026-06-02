@@ -25,9 +25,10 @@ func NewScopedQuery(ctx context.Context, table string) (*ScopedQuery, error) {
 	}, nil
 }
 
-// WhereClause returns the WHERE clause for tenant filtering.
+// WhereClause returns the parameterized WHERE clause for tenant filtering.
+// Pair this with QueryParam(); never concatenate tenant IDs into SQL.
 func (sq *ScopedQuery) WhereClause() string {
-	return fmt.Sprintf("tenant_id = '%s'", sq.TenantID)
+	return "tenant_id = $1"
 }
 
 // QueryParam returns the tenant_id query parameter.

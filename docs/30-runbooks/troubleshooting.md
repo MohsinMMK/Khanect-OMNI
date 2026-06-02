@@ -105,7 +105,8 @@ nslookup db.khanect.com
 | Connection refused | `ECONNREFUSED 127.0.0.1:5432` | Start PostgreSQL/Docker |
 | RLS blocking data | No rows returned unexpectedly | Check `app.current_tenant` setting |
 | Migration failed | `ERROR: relation already exists` | Reset database or fix migration |
-| Tenant isolation | Seeing other tenant's data | Verify RLS policies enabled |
+| Tenant isolation | Seeing other tenant's data | Verify explicit `tenant_id` predicates and RLS policies |
+| RLS bypass audit | Backend role bypasses policies | Review [`docs/security/bypassrls-gap.md`](../security/bypassrls-gap.md); run `scripts/audit-rls-force.sql` |
 | Query timeout | `statement timeout` | Optimize query or increase timeout |
 
 **Full Guide**: [`docs/10-system/database.md`](../10-system/database.md)

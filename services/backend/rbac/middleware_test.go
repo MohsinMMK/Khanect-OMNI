@@ -66,8 +66,8 @@ func TestNewMiddleware(t *testing.T) {
 		if m == nil {
 			t.Fatal("expected non-nil Middleware")
 		}
-		if m.config.StrictMode {
-			t.Error("expected StrictMode false")
+		if !m.config.StrictMode {
+			t.Error("expected StrictMode true")
 		}
 		if m.config.DefaultRole != RoleUnknown {
 			t.Errorf("expected DefaultRole RoleUnknown, got %v", m.config.DefaultRole)
@@ -659,7 +659,7 @@ func TestSkipPathMiddleware(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestNewHTTPMiddleware(t *testing.T) {
-	t.Run("header extraction", func(t *testing.T) {
+	t.Run("internal header extraction", func(t *testing.T) {
 		handler := NewHTTPMiddleware(nil)
 		h := handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			role := GetRoleFromContext(r.Context())
@@ -670,12 +670,29 @@ func TestNewHTTPMiddleware(t *testing.T) {
 		}))
 
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Header.Set("X-Internal-Service", "true")
 		req.Header.Set("X-User-Role", "admin")
 		rr := httptest.NewRecorder()
 		h.ServeHTTP(rr, req)
 
 		if rr.Code != http.StatusOK {
 			t.Errorf("expected status %d, got %d", http.StatusOK, rr.Code)
+		}
+	})
+
+	t.Run("public role header rejected", func(t *testing.T) {
+		handler := NewHTTPMiddleware(nil)
+		h := handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			t.Error("handler should not be called")
+		}))
+
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Header.Set("X-User-Role", "admin")
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, req)
+
+		if rr.Code != http.StatusForbidden {
+			t.Errorf("expected status %d, got %d", http.StatusForbidden, rr.Code)
 		}
 	})
 

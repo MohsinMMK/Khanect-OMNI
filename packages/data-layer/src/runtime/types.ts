@@ -222,6 +222,8 @@ export interface DataLayerRuntime {
     getOverview: () => Promise<DashboardStats>
   }
   fulfillment: {
+    // Web/runtime adapters must derive or validate tenantId from the authenticated session.
+    // Callers must not pass arbitrary tenant IDs from untrusted UI state.
     getBoard: (tenantId: string) => Promise<FulfillmentBoardResult>
     listQueue: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentQueueListInput) => Promise<FulfillmentQueueResult>
     listInventory: (tenantId: string, input?: import('../contracts/fulfillment.js').FulfillmentInventoryListInput) => Promise<FulfillmentInventoryResult>
@@ -274,6 +276,8 @@ export interface DataLayerRuntime {
     deleteReminder: (id: string) => Promise<{ success: boolean }>
   }
   complianceExtended: {
+    // Tenant-scoped compliance methods are platform/web-only unless a mobile adapter
+    // has an authenticated tenant source and explicit support for the domain.
     getPatientConsents: (patientId: string) => Promise<PatientConsentListResponse>
     getAuditLogs: (input: AuditLogListInput) => Promise<AuditLogListResponse>
     getComplianceReports: (tenantId: string) => Promise<ComplianceReportListResponse>

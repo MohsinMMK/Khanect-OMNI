@@ -5,6 +5,8 @@
 The `encore_backend` PostgreSQL role has `BYPASSRLS` on all Encore service databases.  
 This means **ALL RLS policies are silently ignored** for backend queries.
 
+PostgreSQL reference: roles with `BYPASSRLS` always bypass row security, and table owners bypass RLS unless `ALTER TABLE ... FORCE ROW LEVEL SECURITY` is enabled. See [Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) and [Role Attributes](https://www.postgresql.org/docs/current/role-attributes.html).
+
 Verification query (run as superuser):
 
 ```sql
@@ -89,7 +91,7 @@ Confirm `pg_dump` and `pg_restore` use a role with `BYPASSRLS` (or that `pg_dump
 
 - **All queries include `tenant_id = $1` in application code.** Enforced by Encore service patterns and code review.
 - **RLS policies exist on all PHI tables** (defense-in-depth). If a predicate is missed, the policy is present but inactive due to `BYPASSRLS`.
-- **FORCE ROW LEVEL SECURITY added to all tables** (Wave 2C, REQ-RLS11). Ready for enforcement the moment `BYPASSRLS` is removed.
+- **FORCE ROW LEVEL SECURITY audit pending.** Some historical notes claimed FORCE coverage, but current migrations include `ENABLE ROW LEVEL SECURITY` without universal `FORCE ROW LEVEL SECURITY`. Run `scripts/audit-rls-force.sql` against each database before removing `BYPASSRLS`.
 - **Supabase web surface enforces RLS.** The `anon` and `authenticated` roles do **not** have `BYPASSRLS`, so PostgREST queries are fully protected.
 - **OpenFGA shadow mode** provides an additional authorization layer above the database.
 
@@ -98,7 +100,7 @@ Confirm `pg_dump` and `pg_restore` use a role with `BYPASSRLS` (or that `pg_dump
 | Date | Decision | Rationale |
 |------|----------|-----------|
 | 2026-05-08 | Do **not** remove `BYPASSRLS` in v0.8 | Would break job dequeue and require driver-level middleware not yet built |
-| 2026-05-08 | Add `FORCE ROW LEVEL SECURITY` to all tables | Prepares for future enforcement without additional migrations |
+| 2026-05-08 | Plan `FORCE ROW LEVEL SECURITY` coverage | Prepare for future enforcement; verify with `scripts/audit-rls-force.sql` before role changes |
 | 2026-05-08 | Document gap in `docs/security/bypassrls-gap.md` | Compliance audit trail and operator awareness |
 
 ## Related Files

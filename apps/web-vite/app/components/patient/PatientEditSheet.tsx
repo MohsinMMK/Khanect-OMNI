@@ -10,7 +10,14 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@khanect/ui";
 import { Calendar as CalendarPicker, Popover, PopoverContent, PopoverTrigger } from "@khanect/ui";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
 import {
   Envelope,
   Phone,
@@ -138,7 +145,10 @@ function PatientTextField({
   return (
     <Field data-invalid={isInvalid || undefined} className="gap-1">
       <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
-        <InputGroupAddon align="inline-start" className="h-full border-r border-border/70 px-3 text-foreground">
+        <InputGroupAddon
+          align="inline-start"
+          className="h-full border-r border-border/70 px-3 text-foreground"
+        >
           <Icon />
         </InputGroupAddon>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-3">
@@ -180,7 +190,10 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
   return (
     <Field className="gap-1">
       <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
-        <InputGroupAddon align="inline-start" className="h-full border-r border-border/70 px-3 text-foreground">
+        <InputGroupAddon
+          align="inline-start"
+          className="h-full border-r border-border/70 px-3 text-foreground"
+        >
           <Icon />
         </InputGroupAddon>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-3">
@@ -245,7 +258,10 @@ function PatientSelectField({
   return (
     <Field className="gap-1">
       <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
-        <InputGroupAddon align="inline-start" className="h-full border-r border-border/70 px-3 text-foreground">
+        <InputGroupAddon
+          align="inline-start"
+          className="h-full border-r border-border/70 px-3 text-foreground"
+        >
           <Icon />
         </InputGroupAddon>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 px-3">
@@ -570,10 +586,7 @@ export function PatientEditSheet({
               <X data-icon="inline-start" />
               Cancel
             </Button>
-            <Button
-              onClick={handleSave}
-              disabled={!isFormValid}
-            >
+            <Button onClick={handleSave} disabled={!isFormValid}>
               <Check data-icon="inline-start" />
               {isAddMode ? "Create" : "Save"}
             </Button>

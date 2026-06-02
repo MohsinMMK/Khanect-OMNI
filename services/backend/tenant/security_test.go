@@ -3,6 +3,7 @@ package tenant
 
 import (
 	"context"
+	"strings"
 	"testing"
 )
 
@@ -89,8 +90,8 @@ func TestCrossTenant_QueryScope(t *testing.T) {
 		t.Fatalf("Failed to create scoped query: %v", err)
 	}
 
-	// Verify WHERE clause includes correct tenant
-	expectedClause := "tenant_id = 'tenant-query-a'"
+	// Verify WHERE clause is parameterized; tenant value is passed separately.
+	expectedClause := "tenant_id = $1"
 	if sq.WhereClause() != expectedClause {
 		t.Errorf("Expected WHERE clause '%s', got '%s'", expectedClause, sq.WhereClause())
 	}
@@ -226,16 +227,17 @@ func TestAdversarial_SQLInjection(t *testing.T) {
 		t.Fatalf("Failed to create scoped query: %v", err)
 	}
 
-	// The WHERE clause should contain the literal tenant ID (parameterized)
+	// The WHERE clause must not contain the literal tenant ID.
 	whereClause := sq.WhereClause()
-
-	// Should not contain unescaped SQL
-	if whereClause != "tenant_id = '"+maliciousTenantID+"'" {
-		t.Log("SQL injection attempt detected in WHERE clause - ensure proper parameterization")
+	if whereClause != "tenant_id = $1" {
+		t.Fatalf("expected parameterized WHERE clause, got %q", whereClause)
 	}
-
-	// In production, use parameterized queries:
-	// WHERE tenant_id = $1 with params=[maliciousTenantID]
+	if strings.Contains(whereClause, maliciousTenantID) {
+		t.Fatalf("tenant ID leaked into SQL clause: %q", whereClause)
+	}
+	if sq.QueryParam() != maliciousTenantID {
+		t.Fatalf("expected tenant ID to be returned only as query parameter")
+	}
 }
 
 // TestAdversarial_UUIDManipulation validates UUID handling

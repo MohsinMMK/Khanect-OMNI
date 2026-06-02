@@ -261,9 +261,12 @@ func TestScopedQuery(t *testing.T) {
 		t.Errorf("Expected table patients, got %s", sq.Table)
 	}
 
-	// Check WHERE clause
+	// Check parameterized WHERE clause
 	where := sq.WhereClause()
-	if where != "tenant_id = 'tenant-query'" {
-		t.Errorf("Expected WHERE clause with tenant ID, got %s", where)
+	if where != "tenant_id = $1" {
+		t.Errorf("Expected parameterized WHERE clause, got %s", where)
+	}
+	if sq.QueryParam() != "tenant-query" {
+		t.Errorf("Expected tenant query parameter tenant-query, got %s", sq.QueryParam())
 	}
 }

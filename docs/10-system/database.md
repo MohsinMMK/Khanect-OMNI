@@ -373,8 +373,8 @@ CREATE POLICY "super_admin_access" ON tenants
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  3. Query Execution                                         │
-│     - RLS automatically filters by tenant_id                │
-│     - Application queries don't need WHERE tenant_id        │
+│     - Backend queries MUST include tenant predicates        │
+│     - RLS policies remain required but are not sole control │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -390,7 +390,8 @@ func (s *Service) GetAppointment(ctx context.Context, id string) (*Appointment, 
         return nil, err
     }
     
-    // Query automatically filtered by tenant_id
+    // Backend role currently has a documented BYPASSRLS gap, so the
+    // tenant predicate is mandatory until runtime DB roles are split.
     query := `SELECT ... FROM appointments WHERE id = $1 AND tenant_id = $2`
     // ...
 }

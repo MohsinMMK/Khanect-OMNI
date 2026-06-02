@@ -257,6 +257,10 @@ function emptyPageInfo(): TablePageInfo {
   return { limit: 0, offset: 0, total: 0, hasMore: false }
 }
 
+function unsupportedMobileRuntimeMethod(method: string): never {
+  throw new Error(`${method} not supported on mobile runtime`)
+}
+
 // ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
@@ -672,16 +676,16 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         return { items: [], pageInfo: emptyPageInfo() }
       },
       async adjustStock() {
-        return { success: false }
+        return unsupportedMobileRuntimeMethod('fulfillment.adjustStock')
       },
       async createQueueItem() {
-        throw new Error('fulfillment.createQueueItem not supported on mobile runtime')
+        return unsupportedMobileRuntimeMethod('fulfillment.createQueueItem')
       },
       async updateQueueItemStatus() {
-        return { success: false }
+        return unsupportedMobileRuntimeMethod('fulfillment.updateQueueItemStatus')
       },
       async acknowledgeAlert() {
-        return { success: false }
+        return unsupportedMobileRuntimeMethod('fulfillment.acknowledgeAlert')
       },
     },
 
@@ -728,13 +732,13 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
     },
     complianceExtended: {
       async getPatientConsents() { return { consents: [] } },
-      async getAuditLogs() { return { entries: [], total: 0 } },
-      async getComplianceReports() { return { reports: [] } },
-      async getAnonymizationJobs() { return { jobs: [] } },
-      async createConsent() { throw new Error('complianceExtended.createConsent not supported on mobile runtime') },
-      async updateConsent() { throw new Error('complianceExtended.updateConsent not supported on mobile runtime') },
-      async generateReport() { throw new Error('complianceExtended.generateReport not supported on mobile runtime') },
-      async createAnonymizationJob() { throw new Error('complianceExtended.createAnonymizationJob not supported on mobile runtime') },
+      async getAuditLogs() { return unsupportedMobileRuntimeMethod('complianceExtended.getAuditLogs') },
+      async getComplianceReports() { return unsupportedMobileRuntimeMethod('complianceExtended.getComplianceReports') },
+      async getAnonymizationJobs() { return unsupportedMobileRuntimeMethod('complianceExtended.getAnonymizationJobs') },
+      async createConsent() { return unsupportedMobileRuntimeMethod('complianceExtended.createConsent') },
+      async updateConsent() { return unsupportedMobileRuntimeMethod('complianceExtended.updateConsent') },
+      async generateReport() { return unsupportedMobileRuntimeMethod('complianceExtended.generateReport') },
+      async createAnonymizationJob() { return unsupportedMobileRuntimeMethod('complianceExtended.createAnonymizationJob') },
     },
     facilities: {
       async listJobs() {

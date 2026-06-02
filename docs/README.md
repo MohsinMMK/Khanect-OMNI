@@ -7,6 +7,7 @@ One table. Every doc. Find what you need in 5 seconds.
 | New developer setup | [`00-start/onboarding.md`](./00-start/onboarding.md) | Human |
 | System architecture | [`10-system/architecture.md`](./10-system/architecture.md) | Both |
 | Auth flows / OpenFGA / security | [`10-system/auth-and-security.md`](./10-system/auth-and-security.md) | Both |
+| Security audit notes / BYPASSRLS gap | [`security/bypassrls-gap.md`](./security/bypassrls-gap.md) | Both |
 | API endpoints | [`10-system/api.md`](./10-system/api.md) | Both |
 | Database schema / RLS | [`10-system/database.md`](./10-system/database.md) | Both |
 | Design tokens / shell rules | [`20-design/index.md`](./20-design/index.md) | Both |
@@ -37,6 +38,7 @@ One table. Every doc. Find what you need in 5 seconds.
 |--------|---------------|
 | `00-start/` | Onboarding for new developers |
 | `10-system/` | Architecture, auth, security, API, database |
+| `security/` | Security audit notes and known enforcement gaps |
 | `20-design/` | Design system, screen specs, components, patterns, accessibility, mobile |
 | `30-runbooks/` | Operational runbooks and troubleshooting |
 | `40-plans/` | Active implementation plans |

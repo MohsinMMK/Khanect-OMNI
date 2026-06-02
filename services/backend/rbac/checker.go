@@ -38,10 +38,10 @@ type Checker struct {
 	StrictMode bool
 }
 
-// NewChecker creates a new RBAC checker.
+// NewChecker creates a fail-closed RBAC checker.
 func NewChecker() *Checker {
 	return &Checker{
-		StrictMode: false,
+		StrictMode: true,
 	}
 }
 

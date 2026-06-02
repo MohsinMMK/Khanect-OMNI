@@ -53,7 +53,7 @@ type MiddlewareConfig struct {
 // DefaultMiddlewareConfig returns a default middleware configuration.
 func DefaultMiddlewareConfig() *MiddlewareConfig {
 	return &MiddlewareConfig{
-		StrictMode:  false,
+		StrictMode:  true,
 		DefaultRole: RoleUnknown,
 	}
 }
@@ -522,18 +522,12 @@ func NewHTTPMiddleware(config *MiddlewareConfig) func(http.Handler) http.Handler
 	}
 }
 
-// extractRoleFromRequest extracts role from request headers or context.
+// extractRoleFromRequest extracts role from trusted auth context.
+// X-User-Role is accepted only for explicitly marked internal requests; public
+// callers must not be able to choose their RBAC role through headers.
 func extractRoleFromRequest(r *http.Request) Role {
-	// First check header
-	roleHeader := r.Header.Get("X-User-Role")
-	if roleHeader != "" {
-		return ParseRole(roleHeader)
-	}
-
-	// Then check context (set by auth middleware)
 	ctx := r.Context()
 
-	// Try to get from auth context
 	claims := GetClaimsFromContext(ctx)
 	if claims != nil && claims.Role != "" {
 		return ParseRole(claims.Role)
@@ -542,6 +536,13 @@ func extractRoleFromRequest(r *http.Request) Role {
 	userCtx := GetUserContextFromContext(ctx)
 	if userCtx != nil && userCtx.Role != "" {
 		return ParseRole(userCtx.Role)
+	}
+
+	if strings.EqualFold(r.Header.Get("X-Internal-Service"), "true") {
+		roleHeader := r.Header.Get("X-User-Role")
+		if roleHeader != "" {
+			return ParseRole(roleHeader)
+		}
 	}
 
 	return RoleUnknown
