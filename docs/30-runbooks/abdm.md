@@ -59,8 +59,8 @@ Archive:
 
 ## Evidence Locations
 
-- `.planning/phases/21-abdm-clinical-agent-integration/evidence/staging-callback-smoke.md`
-- `.planning/phases/21-abdm-clinical-agent-integration/evidence/production-callback-smoke.md`
+- Store new ABDM callback evidence under `docs/30-runbooks/evidence/abdm/`.
+- Include staging and production smoke-test notes, timestamps, request IDs, and operator sign-off.
 
 ## Expected Outcome
 

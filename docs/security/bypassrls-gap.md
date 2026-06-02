@@ -105,8 +105,8 @@ Confirm `pg_dump` and `pg_restore` use a role with `BYPASSRLS` (or that `pg_dump
 
 | File | Purpose |
 |------|---------|
-| `.planning/codebase/RLS_INVENTORY.md` | Complete table-level RLS status |
-| `.planning/phases/v0.8/09-rls-audit-fix/CONTEXT.md` | Phase 09 context and risk assessment |
-| `.planning/phases/v0.8/09-rls-audit-fix/plan.md` | Implementation plan with DAG |
+| `docs/security/bypassrls-gap.md` | Current BYPASSRLS gap and mitigation record |
+| `docs/10-system/database.md` | Database and tenant-isolation reference |
+| `docs/10-system/auth-and-security.md` | Auth, security, and OpenFGA reference |
 | `services/backend/jobs/migrations/001_jobs_tables.up.sql` | Job queue schema (cross-tenant dequeue pattern) |
 | `services/backend/auth/migrations/001_auth_tables.up.sql` | `profiles` table with RLS (original pattern) |

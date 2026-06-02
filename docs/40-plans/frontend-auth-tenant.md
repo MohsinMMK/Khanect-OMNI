@@ -366,9 +366,9 @@ git commit -m "refactor(auth): remove dormant middleware entrypoint"
 ### Task 5: Final verification and documentation
 
 **Files:**
-- Modify: `.planning/codebase/ARCHITECTURE.md`
-- Modify: `.planning/codebase/STRUCTURE.md`
-- Modify: `.planning/codebase/CONCERNS.md`
+- Modify: `docs/10-system/architecture.md`
+- Modify: `docs/10-system/auth-and-security.md`
+- Modify: `docs/30-runbooks/troubleshooting.md`
 
 **Step 1: Re-read the implementation diff against the goal**
 
@@ -396,9 +396,9 @@ Expected:
 **Step 3: Update codebase docs**
 
 Refresh the frontend sections of:
-- `.planning/codebase/ARCHITECTURE.md`
-- `.planning/codebase/STRUCTURE.md`
-- `.planning/codebase/CONCERNS.md`
+- `docs/10-system/architecture.md`
+- `docs/10-system/auth-and-security.md`
+- `docs/30-runbooks/troubleshooting.md`
 
 Document:
 - the new shared auth resolver
@@ -421,7 +421,7 @@ Expected:
 **Step 5: Commit**
 
 ```bash
-git add .planning/codebase/ARCHITECTURE.md .planning/codebase/STRUCTURE.md .planning/codebase/CONCERNS.md
-git add apps/web
+git add docs/10-system/architecture.md docs/10-system/auth-and-security.md docs/30-runbooks/troubleshooting.md
+git add apps/web-vite
 git commit -m "refactor(auth): consolidate frontend tenant context"
 ```

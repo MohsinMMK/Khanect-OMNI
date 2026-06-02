@@ -1,7 +1,7 @@
 # AGENTS.md - Khanect Omni Health
 
 > **Agent Instructions — Single Source of Truth**  
-> **Deep Dive:** `.planning/codebase/` (STACK, ARCHITECTURE, STRUCTURE, CONVENTIONS, TESTING, CONCERNS, INTEGRATIONS) | **UI:** `docs/20-design/`
+> **Deep Dive:** `docs/10-system/`, `docs/20-design/`, `docs/30-runbooks/`, `docs/40-plans/` | **UI:** `docs/20-design/`
 
 ---
 
@@ -44,6 +44,7 @@ Skills are loaded on demand from global and project skill locations. Use `/skill
 
 | Skill | Use When |
 |-------|----------|
+| `graphify` | Query persistent codebase knowledge graph before broad architecture/file-relationship questions |
 | `gsd-next`, `gsd-plan-phase`, `gsd-execute-phase` | GSD workflow steps |
 | `shadcn` | Adding/fixing shadcn/ui components |
 | `coss-ui-ux`, `saas-ui-master` | Frontend UI/UX, design system, theming |
@@ -69,6 +70,35 @@ Pi has a small core. Capabilities such as subagents, MCP integration, permission
 - **Context files:** `AGENTS.md`/`CLAUDE.md` auto-loaded; run `/reload` after edits
 - **Packages:** `pi install <source> [-l]`, `pi update`, `pi list`, `pi config`
 - **MCP integration:** extension-provided only; see MCP Server Configuration section before assuming MCP tools exist
+
+### Graphify Knowledge Graph
+
+`graphify-out/graph.json` is the persistent project knowledge graph. It was rebuilt after legacy planning-folder removal and should be used for broad codebase, architecture, dependency, or file-relationship questions before scanning the full repo.
+
+| Path | Purpose |
+|------|---------|
+| `graphify-out/graph.json` | GraphRAG-ready graph data |
+| `graphify-out/GRAPH_REPORT.md` | Human audit report: god nodes, communities, surprising connections |
+| `graphify-out/manifest.json` | Incremental update manifest |
+| `.graphifyignore` | Excludes generated, sensitive, and noisy files |
+
+Current graph size: ~20.5k nodes / ~35.6k edges. `graph.html` is intentionally skipped because the graph is over 5,000 nodes.
+
+```bash
+# Query broad relationships
+$(cat graphify-out/.graphify_python) -m graphify query "how does authentication work"
+
+# Explain a node and neighbors
+$(cat graphify-out/.graphify_python) -m graphify explain "DataLayerRuntime"
+
+# Refresh after code/doc changes
+/graphify --update
+```
+
+Rules:
+- Use graphify for map/navigation questions; inspect source files before editing.
+- Do not reintroduce legacy planning packets; they were deleted.
+- If graph output disagrees with code, trust code and refresh graph.
 
 ---
 
@@ -272,7 +302,7 @@ The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/inde
 ## Current State
 
 **Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op COMPLETE** ✅ | **Feature Velocity v0.7 CODE DELIVERED** ⚠️  
-For full milestone details, active blockers, and infrastructure status, see `.planning/STATE.md` and `.planning/ROADMAP.md`.
+Current system, operations, and implementation references live under `docs/10-system/`, `docs/30-runbooks/`, and `docs/40-plans/`.
 
 ### Historical Milestones (Summary)
 
@@ -282,7 +312,7 @@ For full milestone details, active blockers, and infrastructure status, see `.pl
 | **v0.4** | Insurance claims (6 server functions + UI), lab/radiology orders, cross-hospital referrals, 6 new component test files (20 tests) |
 | **v0.5** | OpenFGA 3→24 types, test sharding (4 shards), canary tenant enforcement, transition script, EAS build workflow, model transformer (`@openfga/syntax-transformer`), Playwright E2E (6 specs), backend test hardening (21 packages green) |
 | **v0.6-op** | Shell refactor (TopNav, sidebar dropdown groups, icon sizing), web-vite production deploy (2 replicas at `omni.khanect.com`), bundle optimization -65% (20.2MB→7.0MB), LiveKit TURN LB, staging removal |
-| **v0.7** | ~20+ features delivered via iterative agent development: Shell & Navigation (Cmd+K, notifications, AI panel), Settings Hardening, Patient Management (vitals, lab results, health timeline), Clinical & Operations (Kanban, shift calendar, inventory alerts), Billing & Compliance (consent, anonymization, audit logs), AI & Engagement (Genkit chat, smart alerts, reminders). Taskplane tracking incomplete; verification pending. See `.planning/STATE.md` for pilot retrospective. |
+| **v0.7** | ~20+ features delivered via iterative agent development: Shell & Navigation (Cmd+K, notifications, AI panel), Settings Hardening, Patient Management (vitals, lab results, health timeline), Clinical & Operations (Kanban, shift calendar), Billing & Compliance (consent, anonymization, audit logs), AI & Engagement (Genkit chat, smart alerts, reminders). |
 
 ### Active / Blockers
 - 🔄 **OpenFGA enforce:** Shadow mode active. Blocked on operator review of shadow logs.
@@ -351,7 +381,7 @@ cd apps/web-vite && pnpm run analyze  # bundle viz
 - **Deploy Production:** `encore build docker --config infra-config` → DOCR → DOKS (manual `workflow_dispatch` with confirmation gate)
 
 ### Known Tech Debt
-See `.planning/codebase/CONCERNS.md` for full audit. Key items:
+Current tech-debt notes live in `docs/30-runbooks/troubleshooting.md`, `docs/security/`, and this section. Key items:
 - OpenFGA `shadow` mode — blocked on operator review before `enforce`
 - `packages/api-client` and `packages/ui` lack dedicated unit tests
 - Encore Cloud auto-deploy disabled (manual only)
@@ -482,7 +512,7 @@ GSD START. Use this repo's local .claude GSD files plus the upstream GSD repo as
 ```
 
 ### Autonomous Milestone Execution
-When executing milestones autonomously (v0.16–v0.50), **read `.planning/ORCHESTRATION.md` at the start of every milestone**. It contains the canonical GSD + pi-subagents orchestration pattern: Context → Discuss → Plan → Execute (parallel workers with worktrees) → Verify (reviewers + gates) → Complete (SUMMARY + STATE update + commit + tag).
+Legacy planning milestone packets were removed. For new autonomous work, create current Taskplane/GSD packets under the active task system, then use the canonical loop: Context → Discuss → Plan → Execute (parallel workers with worktrees when useful) → Verify (reviewers + gates) → Complete (summary + docs update + commit/tag if requested).
 
 ---
 
@@ -490,13 +520,13 @@ When executing milestones autonomously (v0.16–v0.50), **read `.planning/ORCHES
 
 | Need | Go To |
 |------|-------|
-| Tech stack details | `.planning/codebase/STACK.md` |
-| Architecture overview | `.planning/codebase/ARCHITECTURE.md` |
-| File structure conventions | `.planning/codebase/STRUCTURE.md` |
-| Coding standards | `.planning/codebase/CONVENTIONS.md` |
-| Testing patterns | `.planning/codebase/TESTING.md` |
-| Known issues & tech debt | `.planning/codebase/CONCERNS.md` |
-| External integrations | `.planning/codebase/INTEGRATIONS.md` |
+| Tech stack details | `AGENTS.md`, `package.json`, `pnpm-workspace.yaml` |
+| Architecture overview | `docs/10-system/architecture.md` |
+| File structure conventions | `AGENTS.md`, `docs/20-design/index.md` |
+| Coding standards | `AGENTS.md` |
+| Testing patterns | `AGENTS.md`, `docs/30-runbooks/troubleshooting.md` |
+| Known issues & tech debt | `docs/30-runbooks/troubleshooting.md`, `docs/security/` |
+| External integrations | `docs/10-system/api.md`, `docs/30-runbooks/` |
 | Design system / screen specs | `docs/20-design/index.md` |
 | Auth, security & OpenFGA | `docs/10-system/auth-and-security.md` |
 | System & agent architecture | `docs/10-system/architecture.md` |

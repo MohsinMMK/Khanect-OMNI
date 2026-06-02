@@ -109,7 +109,7 @@ Use it to move quickly between:
 - layout and shell behavior
 - shared design-system rules
 
-For broader architecture, testing, and technical concerns, use `.planning/codebase/` instead.
+For broader architecture, testing, and technical concerns, use `docs/10-system/`, `docs/30-runbooks/`, and `AGENTS.md` instead.
 
 ## Quick Start
 
@@ -179,11 +179,11 @@ Then use this folder in this order:
 
 This folder covers frontend UI reference only.
 
-- For architecture and structure: `.planning/codebase/`
-- For auth workflows and incidents: `docs/auth/`
+- For architecture and structure: `docs/10-system/architecture.md` and `AGENTS.md`
+- For auth workflows and incidents: `docs/10-system/auth-and-security.md`
 - For security controls: `docs/security/`
-- For operational runbooks: `docs/operations/`
-- For API documentation: `docs/api/`
+- For operational runbooks: `docs/30-runbooks/`
+- For API documentation: `docs/10-system/api.md`
 
 ## Maintenance Rule
 

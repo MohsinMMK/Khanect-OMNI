@@ -327,7 +327,7 @@ Khanect-OMNI/
 | Troubleshooting index | [`30-runbooks/troubleshooting.md`](../30-runbooks/troubleshooting.md) |
 | Auth troubleshooting | [`10-system/auth-and-security.md`](../10-system/auth-and-security.md) |
 | Operations runbooks | [`30-runbooks/`](../30-runbooks/) |
-| Architecture deep dive | [`.planning/codebase/ARCHITECTURE.md`](../../.planning/codebase/ARCHITECTURE.md) |
+| Architecture deep dive | [`docs/10-system/architecture.md`](../10-system/architecture.md) |
 
 ---
 

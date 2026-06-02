@@ -680,7 +680,7 @@ This folder is the bridge between:
 
 - live implementation in `apps/web-vite/app/routes` and `apps/web-vite/app/components`
 - UI rules in `docs/reference/`
-- broader architecture docs in `.planning/codebase/`
+- broader architecture docs in `docs/10-system/` and `AGENTS.md`
 
 It is intentionally code-backed and inventory-heavy. If a detail is not verified from source, it should not be stated here as fact.
 
@@ -1034,7 +1034,7 @@ Use these rules whenever `docs/reference/` and the live frontend disagree.
 | `apps/web-vite/app/lib/auth` | authentication logic, route guards, OpenFGA client |
 | `docs/reference/reference-map` | verified navigation between routes, features, and shell files |
 | `docs/reference/screen-specs` | screen behavior and UX notes tied to live files |
-| `.planning/codebase` | broader architecture, conventions, testing, concerns |
+| `docs/10-system` + `AGENTS.md` | broader architecture, conventions, testing, concerns |
 
 ## Practical Rules
 

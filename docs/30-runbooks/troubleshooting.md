@@ -260,7 +260,8 @@ kubectl get events --sort-by='.lastTimestamp' | tail -20
 
 ### Architecture
 - [AGENTS.md](../../AGENTS.md) â€” Single source of truth: conventions, commands, and architecture
-- [.planning/codebase/CONCERNS.md](../../.planning/codebase/CONCERNS.md) â€” Known issues
+- [System architecture](../10-system/architecture.md) â€” Architecture overview
+- [Security docs](../security/) â€” Security issues and audit notes
 
 ---
 

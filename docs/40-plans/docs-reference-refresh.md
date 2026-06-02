@@ -62,7 +62,7 @@ Required content:
 - `routes.md`: route, route group, wrapper file, primary page-content/component file, persona/owner, documentation coverage
 - `features.md`: feature folder, primary purpose, pages/components entry points, linked screen-spec docs
 - `layout-and-shell.md`: `app/layout.tsx`, `UniversalLayout`, persona route-group layouts, `RightSidebarDrawer`, `sidebar-config.ts`, platform layout exception
-- `source-of-truth.md`: what is authoritative in `apps/web`, `docs/reference`, and `.planning/codebase`
+- `source-of-truth.md`: what is authoritative in `apps/web-vite`, `docs/20-design`, `docs/10-system`, and `AGENTS.md`
 
 **Step 4: Verify the new folder is structurally complete**
 
@@ -109,7 +109,7 @@ Required sections:
 - quick-start table
 - route / feature / persona / token / layout lookup paths
 - links to `reference-map/`
-- clear separation from `.planning/codebase`, `docs/auth`, `docs/security`, and `docs/operations`
+- clear separation from `docs/10-system`, `docs/security`, and `docs/30-runbooks`
 
 **Step 3: Rewrite `docs/reference/INDEX.md` as a compact verified cheat sheet**
 
@@ -639,7 +639,7 @@ Turn `docs/reference/` into a verified, UI-first frontend reference map that is:
 ## Constraints
 
 - Keep `docs/reference/` recognizable and UI-first
-- Do not turn it into a second `.planning/codebase/`
+- Do not turn it into a second system-architecture folder
 - Preserve persona-based screen navigation
 - Prefer code-backed tables and exact file references over speculative prose
 - Keep auth/public routes out of persona folders

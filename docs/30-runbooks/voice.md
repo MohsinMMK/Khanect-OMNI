@@ -420,7 +420,7 @@ kubectl -n voice describe certificate livekit-voice-tls
 - [LiveKit Kubernetes](https://docs.livekit.io/transport/self-hosting/kubernetes/)
 - [infra/livekit/values.production.yaml](../../../infra/livekit/values.production.yaml)
 - [infra/livekit/values.staging.yaml](../../../infra/livekit/values.staging.yaml)
-- [Phase 20-01 Plan](../../../.planning/phases/20-livekit-cloud-production/20-01-PLAN.md)
+- [Voice runbook](./voice.md)
 
 ---
 
@@ -436,7 +436,7 @@ kubectl -n voice describe certificate livekit-voice-tls
 - **Device:** N/A (no physical device available in automated environment)
 - **Build:** EAS development profile APK (not executed)
 - **Result:** Blocked
-- **Evidence:** `.planning/phases/04-pilot-hardening/evidence/livekit-android-checklist.md` (intended video `livekit-android-5min-stability.mp4` was not produced due to blocker)
+- **Evidence:** New LiveKit evidence should be stored under `docs/30-runbooks/evidence/livekit/` (intended video `livekit-android-5min-stability.mp4` was not produced due to blocker).
 
 ### Blockers Resolved (2026-04-23)
 - **Production namespace deployed:** `voice` namespace with LiveKit Helm release, 2 replicas running.
@@ -689,7 +689,7 @@ STOP and escalate if:
 
 After completing all tests:
 
-1. **Upload screenshots** to `.planning/phases/20-livekit-cloud-production/evidence/`
+1. **Upload screenshots** to `docs/30-runbooks/evidence/livekit/`
 2. **Save dashboard snapshot** in Grafana (Share â†’ Snapshot)
 3. **Record any anomalies** in this checklist with timestamps
 4. **Sign off** with operator name and date
