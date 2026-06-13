@@ -16,8 +16,8 @@ concurrency:
 env:
   # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # Self-hosted runners have persistent volumes — skip remote cache
-  PNPM_STORE_DIR: /root/.local/share/pnpm/store
+  # Self-hosted runners run matrix jobs concurrently; use job-scoped pnpm stores
+  # to avoid shared-store ENOENT races during install.
   NX_CACHE_DIRECTORY: /tmp/nx-cache
   NODE_OPTIONS: "--max-old-space-size=4096"
   NEXT_BUILD_WORKERS: "2"
@@ -69,6 +69,8 @@ jobs:
     runs-on: self-hosted
     needs: changes
     if: ${{ needs.changes.outputs.typescript == 'true' }}
+    env:
+      PNPM_STORE_DIR: /tmp/pnpm-store/${{ github.run_id }}-typescript
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
@@ -80,11 +82,12 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 25
+          package-manager-cache: false
 
       - name: Configure pnpm store
         run: |
-          pnpm config set store-dir ${{ env.PNPM_STORE_DIR }}
           pnpm config set prefer-offline true
+          pnpm store path
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
@@ -119,8 +122,12 @@ jobs:
           pnpm exec nx run-many -t test --all --exclude=backend,web-vite --parallel=2
 
       - name: Build
+        env:
+          KHANECT_SKIP_ASSET_COMPRESSION: "true"
+          KHANECT_QUIET_BUILD_LOGS: "true"
         run: |
-          pnpm exec nx run-many -t build --all --exclude=backend --parallel=2
+          pnpm exec nx run-many -t build --all --exclude=backend,web-vite --parallel=2
+          pnpm exec nx run @khanect/web-vite:build || pnpm exec nx run @khanect/web-vite:build
 
   test-web-vite:
     name: Web tests (shard ${{ matrix.shard }}/4)
@@ -133,6 +140,7 @@ jobs:
     env:
       VITEST_SHARD: ${{ matrix.shard }}
       VITEST_SHARD_TOTAL: 4
+      PNPM_STORE_DIR: /tmp/pnpm-store/${{ github.run_id }}-web-${{ matrix.shard }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
@@ -143,11 +151,12 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 25
+          package-manager-cache: false
 
       - name: Configure pnpm store
         run: |
-          pnpm config set store-dir ${{ env.PNPM_STORE_DIR }}
           pnpm config set prefer-offline true
+          pnpm store path
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
@@ -160,7 +169,7 @@ jobs:
 
       - name: Test web-vite
         run: |
-          pnpm exec nx run @khanect/web-vite test:run
+          pnpm exec nx run @khanect/web-vite:test:run
 
   backend:
     name: Backend (Encore)

@@ -11,10 +11,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RequestDemoRouteImport } from './routes/request-demo'
 import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WebsiteSolutionsRouteImport } from './routes/website.solutions'
+import { Route as WebsiteSecurityRouteImport } from './routes/website.security'
+import { Route as WebsiteRolesRouteImport } from './routes/website.roles'
+import { Route as WebsitePlatformRouteImport } from './routes/website.platform'
 import { Route as IcuThresholdsRouteImport } from './routes/icu/thresholds'
 import { Route as ApiReadyRouteImport } from './routes/api.ready'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
@@ -1325,6 +1330,11 @@ const AuthenticatedAdminEngagementEducationLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/engagement/education',
 )()
 
+const RequestDemoRoute = RequestDemoRouteImport.update({
+  id: '/request-demo',
+  path: '/request-demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
   getParentRoute: () => rootRouteImport,
@@ -1342,6 +1352,26 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const WebsiteSolutionsRoute = WebsiteSolutionsRouteImport.update({
+  id: '/website/solutions',
+  path: '/website/solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteSecurityRoute = WebsiteSecurityRouteImport.update({
+  id: '/website/security',
+  path: '/website/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteRolesRoute = WebsiteRolesRouteImport.update({
+  id: '/website/roles',
+  path: '/website/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsitePlatformRoute = WebsitePlatformRouteImport.update({
+  id: '/website/platform',
+  path: '/website/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IcuThresholdsRoute = IcuThresholdsRouteImport.update({
   id: '/icu/thresholds',
   path: '/icu/thresholds',
@@ -6699,6 +6729,7 @@ const AuthenticatedProviderProviderPatientsIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/request-demo': typeof RequestDemoRoute
   '/account-inactive': typeof AuthAccountInactiveRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
@@ -6709,6 +6740,10 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/icu/thresholds': typeof IcuThresholdsRoute
+  '/website/platform': typeof WebsitePlatformRoute
+  '/website/roles': typeof WebsiteRolesRoute
+  '/website/security': typeof WebsiteSecurityRoute
+  '/website/solutions': typeof WebsiteSolutionsRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
@@ -7244,6 +7279,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/request-demo': typeof RequestDemoRoute
   '/account-inactive': typeof AuthAccountInactiveRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
@@ -7253,6 +7289,10 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/icu/thresholds': typeof IcuThresholdsRoute
+  '/website/platform': typeof WebsitePlatformRoute
+  '/website/roles': typeof WebsiteRolesRoute
+  '/website/security': typeof WebsiteSecurityRoute
+  '/website/solutions': typeof WebsiteSolutionsRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
@@ -7792,6 +7832,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_platform': typeof PlatformRouteWithChildren
+  '/request-demo': typeof RequestDemoRoute
   '/_auth/account-inactive': typeof AuthAccountInactiveRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
@@ -7806,6 +7847,10 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
   '/icu/thresholds': typeof IcuThresholdsRoute
+  '/website/platform': typeof WebsitePlatformRoute
+  '/website/roles': typeof WebsiteRolesRoute
+  '/website/security': typeof WebsiteSecurityRoute
+  '/website/solutions': typeof WebsiteSolutionsRoute
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
   '/_authenticated/_admin/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
@@ -8343,6 +8388,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/request-demo'
     | '/account-inactive'
     | '/login'
     | '/signup'
@@ -8353,6 +8399,10 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/ready'
     | '/icu/thresholds'
+    | '/website/platform'
+    | '/website/roles'
+    | '/website/security'
+    | '/website/solutions'
     | '/consent/$id'
     | '/ai-assistant'
     | '/alert-rules'
@@ -8888,6 +8938,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/request-demo'
     | '/account-inactive'
     | '/login'
     | '/signup'
@@ -8897,6 +8948,10 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/ready'
     | '/icu/thresholds'
+    | '/website/platform'
+    | '/website/roles'
+    | '/website/security'
+    | '/website/solutions'
     | '/consent/$id'
     | '/ai-assistant'
     | '/alert-rules'
@@ -9435,6 +9490,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_authenticated'
     | '/_platform'
+    | '/request-demo'
     | '/_auth/account-inactive'
     | '/_auth/login'
     | '/_auth/signup'
@@ -9449,6 +9505,10 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/ready'
     | '/icu/thresholds'
+    | '/website/platform'
+    | '/website/roles'
+    | '/website/security'
+    | '/website/solutions'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
     | '/_authenticated/_admin/alert-rules'
@@ -9988,14 +10048,26 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   PlatformRoute: typeof PlatformRouteWithChildren
+  RequestDemoRoute: typeof RequestDemoRoute
   ApiConfigRoute: typeof ApiConfigRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiReadyRoute: typeof ApiReadyRoute
   IcuThresholdsRoute: typeof IcuThresholdsRoute
+  WebsitePlatformRoute: typeof WebsitePlatformRoute
+  WebsiteRolesRoute: typeof WebsiteRolesRoute
+  WebsiteSecurityRoute: typeof WebsiteSecurityRoute
+  WebsiteSolutionsRoute: typeof WebsiteSolutionsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/request-demo': {
+      id: '/request-demo'
+      path: '/request-demo'
+      fullPath: '/request-demo'
+      preLoaderRoute: typeof RequestDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_platform': {
       id: '/_platform'
       path: ''
@@ -10022,6 +10094,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website/solutions': {
+      id: '/website/solutions'
+      path: '/website/solutions'
+      fullPath: '/website/solutions'
+      preLoaderRoute: typeof WebsiteSolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website/security': {
+      id: '/website/security'
+      path: '/website/security'
+      fullPath: '/website/security'
+      preLoaderRoute: typeof WebsiteSecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website/roles': {
+      id: '/website/roles'
+      path: '/website/roles'
+      fullPath: '/website/roles'
+      preLoaderRoute: typeof WebsiteRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website/platform': {
+      id: '/website/platform'
+      path: '/website/platform'
+      fullPath: '/website/platform'
+      preLoaderRoute: typeof WebsitePlatformRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/icu/thresholds': {
@@ -15589,10 +15689,15 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   PlatformRoute: PlatformRouteWithChildren,
+  RequestDemoRoute: RequestDemoRoute,
   ApiConfigRoute: ApiConfigRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiReadyRoute: ApiReadyRoute,
   IcuThresholdsRoute: IcuThresholdsRoute,
+  WebsitePlatformRoute: WebsitePlatformRoute,
+  WebsiteRolesRoute: WebsiteRolesRoute,
+  WebsiteSecurityRoute: WebsiteSecurityRoute,
+  WebsiteSolutionsRoute: WebsiteSolutionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

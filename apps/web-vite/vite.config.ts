@@ -46,8 +46,12 @@ export default defineConfig(({ mode }) => {
   // Conditionally skip tanstackStart in test mode so tests run without
   // needing a generated route tree or SSR context.
   const isTest = process.env.VITEST === "true";
+  const shouldCompressAssets =
+    mode === "production" && process.env.KHANECT_SKIP_ASSET_COMPRESSION !== "true";
+  const shouldUseQuietBuildLogs = process.env.KHANECT_QUIET_BUILD_LOGS === "true";
 
   return {
+    logLevel: shouldUseQuietBuildLogs ? "warn" : "info",
     plugins: [
       ...(isTest
         ? []
@@ -82,7 +86,7 @@ export default defineConfig(({ mode }) => {
             }),
           ]),
       react(),
-      ...(mode === "production"
+      ...(shouldCompressAssets
         ? [
             compression({ algorithm: "gzip", threshold: 1024 }),
             compression({ algorithm: "brotliCompress", threshold: 1024 }),
@@ -120,6 +124,7 @@ export default defineConfig(({ mode }) => {
     build: {
       target: "esnext",
       cssCodeSplit: true,
+      reportCompressedSize: !shouldUseQuietBuildLogs,
       sourcemap: process.env.SOURCEMAP === "true" ? "hidden" : false,
       assetsInlineLimit: 4096,
       emptyOutDir: false,

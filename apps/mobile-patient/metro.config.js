@@ -4,6 +4,8 @@ const { applyMonorepoResolver } = require('../../scripts/metro-monorepo-resolver
 
 const config = getDefaultConfig(__dirname);
 
+config.resolver.useWatchman = false;
+
 applyMonorepoResolver(config, {
   webEmptyModules: ['better-sqlite3', '@livekit/react-native'],
 });

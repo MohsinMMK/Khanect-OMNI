@@ -7,7 +7,10 @@ describe("cn utility", () => {
   });
 
   it("handles conditional classes", () => {
-    expect(cn("base", true && "active", false && "hidden")).toBe("base active");
+    const active = "active";
+    const hidden = undefined;
+
+    expect(cn("base", active, hidden)).toBe("base active");
   });
 
   it("handles arrays of classes", () => {

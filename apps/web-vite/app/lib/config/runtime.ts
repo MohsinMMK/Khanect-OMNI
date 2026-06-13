@@ -12,9 +12,10 @@ export type { RuntimeConfig } from "./runtime-shared";
 let cachedConfig: RuntimeConfig | null = null;
 let configPromise: Promise<RuntimeConfig> | null = null;
 
-function buildBrowserRuntimeConfig(): RuntimeConfig {
+function buildRuntimeConfigFromViteEnv(env: Record<string, string | undefined> = {}): RuntimeConfig {
   return buildRuntimeConfigFromEnv({
-    NODE_ENV: import.meta.env.MODE,
+    ...env,
+    NODE_ENV: env.NODE_ENV || import.meta.env.MODE,
     VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
     VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
     VITE_API_URL: import.meta.env.VITE_API_URL,
@@ -35,7 +36,7 @@ export async function getRuntimeConfig(): Promise<RuntimeConfig> {
   }
 
   if (typeof window === "undefined") {
-    cachedConfig = buildRuntimeConfigFromEnv();
+    cachedConfig = buildRuntimeConfigFromViteEnv(process.env);
     return cachedConfig;
   }
 
@@ -44,7 +45,7 @@ export async function getRuntimeConfig(): Promise<RuntimeConfig> {
     return configPromise;
   }
 
-  configPromise = Promise.resolve(buildBrowserRuntimeConfig()).then((config) => {
+  configPromise = Promise.resolve(buildRuntimeConfigFromViteEnv()).then((config) => {
     cachedConfig = config;
     return config;
   });

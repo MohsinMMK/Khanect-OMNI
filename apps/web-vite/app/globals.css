@@ -411,23 +411,29 @@
   animation: pulse-ring 600ms ease-in-out 1;
 }
 
-/* Landing page CSS variables — Bio-Luminescent Meridian */
+/* Public website variables — editorial healthcare infrastructure */
 .landing-root {
-  --land-bg: oklch(0.04 0.008 240);
-  --land-surface: oklch(0.07 0.006 235 / 80%);
-  --land-surface-elevated: oklch(0.1 0.008 230 / 90%);
-  --land-border: oklch(1 0 0 / 6%);
-  --land-border-glow: oklch(0.7 0.2 155 / 20%);
-  --land-text: oklch(0.96 0.004 85);
-  --land-text-dim: oklch(0.68 0.01 220);
-  --land-text-faint: oklch(0.45 0.008 220);
-  --land-primary: oklch(0.7 0.2 155);
-  --land-primary-glow: oklch(0.55 0.22 155 / 25%);
-  --land-secondary: oklch(0.62 0.14 250);
-  --land-warm: oklch(0.78 0.16 75);
-  --land-accent-rose: oklch(0.72 0.14 15);
+  --land-bg: #ffffff;
+  --land-surface: #eeece7;
+  --land-surface-elevated: #ffffff;
+  --land-border: #d9d9dd;
+  --land-border-glow: rgb(0 60 51 / 18%);
+  --land-text: #212121;
+  --land-text-dim: #75758a;
+  --land-text-faint: #93939f;
+  --land-primary: #003c33;
+  --land-primary-glow: rgb(0 60 51 / 18%);
+  --land-secondary: #071829;
+  --land-warm: #ff7759;
+  --land-accent-rose: #ffad9b;
   background: var(--land-bg);
   color: var(--land-text);
+}
+
+.website-console-card {
+  background: #17171c;
+  color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 10%);
 }
 
 /* Landing page keyframe animations */

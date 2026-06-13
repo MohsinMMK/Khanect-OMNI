@@ -49,6 +49,7 @@ func contextWithUserContext(ctx context.Context, role string) context.Context {
 	ctx = context.WithValue(ctx, contextKeyUserID, "user-1")
 	ctx = context.WithValue(ctx, contextKeyTenantID, "tenant-1")
 	ctx = context.WithValue(ctx, contextKeyTokenID, "token-1")
+	ctx = context.WithValue(ctx, contextKeyUserRole, role)
 	return ctx
 }
 
