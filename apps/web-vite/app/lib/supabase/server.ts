@@ -9,14 +9,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 
-function getEnvVar(name: string): string | undefined {
-  // VITE_-prefixed vars are available on import.meta.env (client + server).
-  // Non-prefixed secrets (e.g. SUPABASE_SERVICE_ROLE_KEY) are server-only
-  // and must be read from process.env.
-  return (
-    (import.meta.env as Record<string, string | undefined>)[name] ??
-    (typeof process !== "undefined" ? process.env[name] : undefined)
-  );
+function getPublicSupabaseUrl(): string | undefined {
+  return import.meta.env.VITE_SUPABASE_URL_SSR || import.meta.env.VITE_SUPABASE_URL;
+}
+
+function getPublicSupabaseHost(): string | undefined {
+  return import.meta.env.VITE_SUPABASE_URL?.replace(/^https?:\/\//, "");
+}
+
+function getServiceRoleKey(): string | undefined {
+  return typeof process !== "undefined" ? process.env.SUPABASE_SERVICE_ROLE_KEY : undefined;
 }
 
 export type SupabaseServerClient = ReturnType<typeof createServerClient>;
@@ -50,10 +52,10 @@ function parseCookieHeader(cookieHeader?: string) {
 export async function createSupabaseServerClient(
   cookieHeader?: string,
 ): Promise<SupabaseServerClient> {
-  // Use SSR URL (IP) if available, fallback to regular URL
-  const supabaseUrl = getEnvVar("VITE_SUPABASE_URL_SSR") || getEnvVar("VITE_SUPABASE_URL");
-  const supabaseAnonKey = getEnvVar("VITE_SUPABASE_ANON_KEY");
-  const supabaseHost = getEnvVar("VITE_SUPABASE_URL")?.replace(/^https?:\/\//, "");
+  // Use SSR URL (IP) if available, fallback to regular URL.
+  const supabaseUrl = getPublicSupabaseUrl();
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const supabaseHost = getPublicSupabaseHost();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error(
@@ -95,14 +97,14 @@ export async function createSupabaseServerClient(
  * Uses Load Balancer IP for SSR to bypass DNS resolution issues on VPS.
  */
 export function createSupabaseServiceClient(): SupabaseServiceClient {
-  // Use SSR URL (IP) if available, fallback to regular URL
-  const supabaseUrl = getEnvVar("VITE_SUPABASE_URL_SSR") || getEnvVar("VITE_SUPABASE_URL");
-  const serviceRoleKey = getEnvVar("SUPABASE_SERVICE_ROLE_KEY");
-  const supabaseHost = getEnvVar("VITE_SUPABASE_URL")?.replace(/^https?:\/\//, "");
+  // Use SSR URL (IP) if available, fallback to regular URL.
+  const supabaseUrl = getPublicSupabaseUrl();
+  const serviceRoleKey = getServiceRoleKey();
+  const supabaseHost = getPublicSupabaseHost();
 
   if (!supabaseUrl || !serviceRoleKey) {
     throw new Error(
-      "Supabase service role configuration missing. Set VITE_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local",
+      "Supabase service role configuration missing. Set VITE_SUPABASE_URL and server-only SUPABASE_SERVICE_ROLE_KEY in .env.local",
     );
   }
 
