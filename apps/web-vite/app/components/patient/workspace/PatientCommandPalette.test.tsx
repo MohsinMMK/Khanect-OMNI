@@ -106,7 +106,7 @@ describe("PatientCommandPalette", () => {
     expect(screen.getByText("Summary")).toBeInTheDocument();
     expect(screen.getByText("Clinical")).toBeInTheDocument();
     expect(screen.getByText("Vitals")).toBeInTheDocument();
-    expect(screen.getByText("Notes")).toBeInTheDocument();
+    expect(screen.getByText("Clinical Notes")).toBeInTheDocument();
   });
 
   it("does not render content when closed", () => {

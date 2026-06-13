@@ -58,6 +58,14 @@ describe("provider route source contracts", () => {
     expect(source).toContain("ensureQueryData");
   });
 
+  it("provider patient detail loader prefetches every query rendered by the detail page", () => {
+    const loaderSource = readRouteSource("_authenticated._provider.provider_.patients_.$id.tsx");
+
+    expect(loaderSource).toContain("patientRecordQueryOptions");
+    expect(loaderSource).toContain("patientMedicationsListQueryOptions");
+    expect(loaderSource).toContain("patientBillingSummaryQueryOptions");
+  });
+
   it("provider patient directory navigates rows to the full patient record page", () => {
     const source = readRouteSource("_authenticated._provider.provider_.patients.lazy.tsx");
 
@@ -73,5 +81,6 @@ describe("provider route source contracts", () => {
     expect(source).toContain("patientRecordQueryOptions");
     expect(source).toContain("PatientWorkspace");
     expect(source).toContain("patientMedicationsListQueryOptions");
+    expect(source).not.toContain("ClinicalNotesTab");
   });
 });

@@ -11,7 +11,7 @@ const SHORTCUTS: Array<[string, string]> = [
   ["g s", "Go to Summary tab"],
   ["g c", "Go to Clinical record tab"],
   ["g v", "Go to Vitals tab"],
-  ["g n", "Go to Notes tab"],
+  ["g n", "Go to Clinical Notes tab"],
   ["g o", "Go to Visits tab"],
   ["g b", "Go to Billing tab"],
   ["n", "New note"],

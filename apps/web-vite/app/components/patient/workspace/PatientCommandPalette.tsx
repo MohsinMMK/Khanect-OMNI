@@ -90,7 +90,7 @@ export function PatientCommandPalette({
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("notes"))}>
             <Note className="mr-2 size-4" />
-            Notes
+            Clinical Notes
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("visits"))}>
             <ClipboardText className="mr-2 size-4" />

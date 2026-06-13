@@ -16,7 +16,6 @@ import { SummaryTab } from "../tabs/SummaryTab";
 import { ClinicalTab } from "../tabs/ClinicalTab";
 import { VitalsTab } from "../tabs/VitalsTab";
 import { NotesTab } from "../tabs/NotesTab";
-import { ClinicalNotesTab } from "../tabs/ClinicalNotesTab";
 import { VisitsOrdersTab } from "../tabs/VisitsOrdersTab";
 import { BillingTab } from "../tabs/BillingTab";
 import { AdmissionTab } from "../tabs/AdmissionTab";
@@ -42,7 +41,6 @@ export type WorkspaceTab =
   | "clinical"
   | "vitals"
   | "notes"
-  | "clinical_notes"
   | "visits"
   | "billing"
   | "lab_results"
@@ -138,8 +136,7 @@ export function PatientWorkspace({
               <TabsTrigger value="summary">Summary</TabsTrigger>
               <TabsTrigger value="clinical">Clinical</TabsTrigger>
               <TabsTrigger value="vitals">Vitals</TabsTrigger>
-              <TabsTrigger value="notes">Notes</TabsTrigger>
-              <TabsTrigger value="clinical_notes">Clinical Notes</TabsTrigger>
+              <TabsTrigger value="notes">Clinical Notes</TabsTrigger>
               <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
               <TabsTrigger value="billing">Billing</TabsTrigger>
               <TabsTrigger value="lab_results">Lab</TabsTrigger>
@@ -185,12 +182,6 @@ export function PatientWorkspace({
                 currentUserId={currentUserId}
                 onNewNote={() => setNoteOpen(true)}
               />
-            </TabsContent>
-            <TabsContent
-              value="clinical_notes"
-              className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
-            >
-              <ClinicalNotesTab />
             </TabsContent>
             <TabsContent
               value="visits"
