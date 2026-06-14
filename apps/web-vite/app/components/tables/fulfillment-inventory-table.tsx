@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -24,6 +24,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Alert,
+  AlertDescription,
   Table,
   TableBody,
   TableCell,
@@ -110,7 +112,11 @@ export function FulfillmentInventoryTable() {
     };
   }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
-  const { data } = useSuspenseQuery(fulfillmentInventoryQueryOptions(webRuntime, tenantId, input));
+  const inventoryQuery = useQuery(fulfillmentInventoryQueryOptions(webRuntime, tenantId, input));
+  const data = inventoryQuery.data ?? {
+    items: [],
+    pageInfo: { total: 0, hasMore: false, limit: pagination.pageSize, offset: 0 },
+  };
   const rows = React.useMemo(
     () => (lowStockOnly ? data.items.filter(isLowStock) : data.items),
     [data.items, lowStockOnly],
@@ -245,24 +251,15 @@ export function FulfillmentInventoryTable() {
 
   return (
     <div className="gap-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-end md:justify-between">
-        <div className="gap-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Fulfillment
-          </p>
-          <h2 className="text-2xl font-semibold tracking-tight">Inventory</h2>
-          <p className="text-sm text-muted-foreground">
-            Dense inventory with search, sorting, and a compact mobile fallback.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3 md:min-w-[34rem] md:flex-row md:items-center">
-          <Input
-            aria-label="Search inventory"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search name, category, restock date"
-            className="md:flex-1"
-          />
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-center md:justify-between">
+        <Input
+          aria-label="Search inventory"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search name, category, restock date"
+          className="md:max-w-md"
+        />
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant={lowStockOnly ? "secondary" : "outline"}
@@ -309,6 +306,14 @@ export function FulfillmentInventoryTable() {
           </Button>
         </div>
       </div>
+
+      {inventoryQuery.error ? (
+        <Alert>
+          <AlertDescription>
+            Inventory could not be loaded. Check backend access and try again.
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
         <div className="rounded-3xl border bg-card px-4 py-3">

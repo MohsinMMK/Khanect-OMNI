@@ -25,6 +25,7 @@ const (
 	contextKeyClaims          authContextKey = 3
 	contextKeyTokenID         authContextKey = 4
 	contextKeyAuthenticatedAt authContextKey = 5
+	contextKeyUserRole        authContextKey = 6
 )
 
 const (
@@ -463,6 +464,11 @@ func GetUserContextFromContext(ctx context.Context) *UserContextHolder {
 	if v := ctx.Value(contextKeyCorrelationID); v != nil {
 		if id, ok := v.(string); ok {
 			uch.CorrelationID = id
+		}
+	}
+	if v := ctx.Value(contextKeyUserRole); v != nil {
+		if role, ok := v.(string); ok {
+			uch.Role = role
 		}
 	}
 

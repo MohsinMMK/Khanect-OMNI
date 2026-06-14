@@ -1,9 +1,14 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRechartsMock } from "@/test/mocks/recharts";
 import type { PatientRecordDetail, PatientMedication, DataLayerRuntime } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 vi.mock("recharts", () => createRechartsMock());
 
@@ -140,7 +145,7 @@ describe("PatientWorkspace", () => {
     expect(screen.getAllByText("Arjun Reddy").length).toBeGreaterThan(0);
   });
 
-  it("renders all 7 tab triggers", () => {
+  it("renders one record-backed clinical notes tab and no duplicate notes tab", () => {
     renderWithProviders(
       <PatientWorkspace record={record} medications={medications} runtime={mockRuntime} />,
     );
@@ -148,7 +153,8 @@ describe("PatientWorkspace", () => {
     expect(screen.getByRole("tab", { name: "Summary" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Clinical" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Vitals" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Notes" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Clinical Notes" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Notes" })).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Visits/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Billing" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Lab" })).toBeInTheDocument();
@@ -178,15 +184,23 @@ describe("PatientWorkspace", () => {
     expect(screen.getByRole("button", { name: "Resolve" })).toBeInTheDocument();
   });
 
-  it("switches to the Notes tab and shows the note title", async () => {
+  it("switches to the Clinical Notes tab and shows the record note title", async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <PatientWorkspace record={record} medications={medications} runtime={mockRuntime} />,
     );
 
-    await user.click(screen.getByRole("tab", { name: "Notes" }));
+    await user.click(screen.getByRole("tab", { name: "Clinical Notes" }));
 
     expect(screen.getAllByText("Follow-up note").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("does not import the static clinical notes mock surface", () => {
+    const source = readFileSync(path.resolve(__dirname, "PatientWorkspace.tsx"), "utf8");
+
+    expect(source).not.toContain("ClinicalNotesTab");
+    expect(source).toContain("NotesTab");
+    expect(source).toContain("record={record}");
   });
 
   it("switches to the Billing tab and shows empty state", async () => {

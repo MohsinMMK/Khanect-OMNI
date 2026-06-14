@@ -90,11 +90,14 @@ function LoginPage() {
   });
 
   return (
-    <div className="p-6 flex flex-col gap-6">
-      <div className="text-center">
-        <h2 className="text-2xl font-semibold text-foreground">Sign In Account</h2>
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          Enter your credentials to access your account.
+    <div className="flex flex-col gap-6 p-6 md:p-8">
+      <div>
+        <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-[#75758a]">
+          Secure access
+        </p>
+        <h2 className="text-4xl leading-none tracking-[-0.035em] text-black">Sign in account</h2>
+        <p className="mt-3 text-sm leading-6 text-[#5f5f68]">
+          Enter your credentials to access the protected Khanect workspace.
         </p>
       </div>
 
@@ -150,7 +153,7 @@ function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="h-10 pr-10"
+                  className="h-11 rounded-md border-[#d9d9dd] pr-10"
                 />
                 <Button
                   type="button"
@@ -185,15 +188,15 @@ function LoginPage() {
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-2 text-muted-foreground">or</span>
+          <span className="bg-white px-2 text-[#75758a]">or</span>
         </div>
       </div>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-[#5f5f68]">
         Don&apos;t have an account?{" "}
         <Link
           to="/signup"
-          className="font-medium text-foreground underline-offset-4 transition-colors hover:underline"
+          className="font-medium text-[#17171c] underline underline-offset-4"
         >
           Sign up
         </Link>

@@ -6,15 +6,8 @@ import {
   type TenantFunctionContext,
 } from "./middleware";
 import { encoreFetch } from "@/lib/server/encore-fetch";
-import { requireEnv } from "@/lib/env";
 import { createRequestSupabaseServerClient } from "@/lib/supabase/request.server";
 import { logAuditEvent } from "./middleware/audit";
-
-const ENCORE_API_BASE = requireEnv(
-  "VITE_ENCORE_API_BASE",
-  import.meta.env.VITE_ENCORE_API_BASE,
-  "http://localhost:4000",
-);
 
 export interface IcuBedData {
   id: string;
@@ -171,7 +164,7 @@ export const listIcuAlarmsServerFn = createServerFn({ method: "GET" })
           status: string;
           created_at: string;
         }>;
-      }>(ENCORE_API_BASE, `/inpatient/icu/alarms`);
+      }>("/inpatient/icu/alarms");
       return result.data.map((alarm) => ({
         id: alarm.id,
         patientId: alarm.patient_id,
@@ -207,7 +200,6 @@ export const acknowledgeAlarmServerFn = createServerFn({ method: "POST" })
     const ctx = context as TenantFunctionContext;
     try {
       const result = await encoreFetch<{ data: { id: string; status: string } }>(
-        ENCORE_API_BASE,
         `/inpatient/icu/alarms/${encodeURIComponent(data.id)}/acknowledge`,
         {
           method: "POST",

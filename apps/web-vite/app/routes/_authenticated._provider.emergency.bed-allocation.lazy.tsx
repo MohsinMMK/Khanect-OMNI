@@ -1,10 +1,10 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createLazyFileRoute("/_authenticated/_provider/emergency/bed-allocation")({
   component: () => (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">Bed Allocation</h1>
-      <p className="text-muted-foreground mt-2">Allocate emergency beds and resources.</p>
-    </div>
+    <PageSurface>
+        <PageHeader title={"Bed Allocation"} description={"Allocate emergency beds and resources."} />
+      </PageSurface>
   ),
 });

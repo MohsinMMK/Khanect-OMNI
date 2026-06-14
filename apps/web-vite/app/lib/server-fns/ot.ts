@@ -6,14 +6,7 @@ import {
   type TenantFunctionContext,
 } from "./middleware";
 import { encoreFetch } from "@/lib/server/encore-fetch";
-import { requireEnv } from "@/lib/env";
 import { logAuditEvent } from "./middleware/audit";
-
-const ENCORE_API_BASE = requireEnv(
-  "VITE_ENCORE_API_BASE",
-  import.meta.env.VITE_ENCORE_API_BASE,
-  "http://localhost:4000",
-);
 
 export const listOTSchedulesServerFn = createServerFn({ method: "GET" })
   .middleware([
@@ -36,7 +29,7 @@ export const listOTSchedulesServerFn = createServerFn({ method: "GET" })
           status: string;
           notes?: string;
         }>;
-      }>(ENCORE_API_BASE, `/inpatient/ot/schedules`);
+      }>("/inpatient/ot/schedules");
       return result.data;
     } catch {
       return [];
@@ -70,8 +63,7 @@ export const createOTScheduleServerFn = createServerFn({ method: "POST" })
     const ctx = context as TenantFunctionContext;
     try {
       const result = await encoreFetch<{ data: { id: string } }>(
-        ENCORE_API_BASE,
-        `/inpatient/ot/schedules`,
+        "/inpatient/ot/schedules",
         {
           method: "POST",
           body: JSON.stringify(data),
@@ -112,7 +104,7 @@ export const listOTEquipmentServerFn = createServerFn({ method: "GET" })
           status: string;
           maintenance_due?: string;
         }>;
-      }>(ENCORE_API_BASE, `/inpatient/ot/equipment`);
+      }>("/inpatient/ot/equipment");
       return result.data;
     } catch {
       return [];

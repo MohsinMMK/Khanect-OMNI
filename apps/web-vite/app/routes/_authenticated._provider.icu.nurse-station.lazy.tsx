@@ -51,7 +51,7 @@ function NurseStationPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">ICU Nurse Station</h1>
+          <h2 className="text-2xl font-semibold tracking-tight">ICU Nurse Station</h2>
           <p className="text-sm text-muted-foreground">Real-time bed occupancy and vitals</p>
         </div>
         <div className="flex items-center gap-4">

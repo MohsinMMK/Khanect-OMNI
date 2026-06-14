@@ -11,6 +11,7 @@ import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
 import { getDashboardStatsServerFn } from "../lib/server-fns/statistics";
 import type { DashboardStatsResult } from "../lib/server/statistics-data";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -119,24 +120,22 @@ function DashboardPage() {
   }, [stats]);
 
   return (
-    <div className="flex min-h-full flex-col gap-3 overflow-hidden px-4 pt-4 pb-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Admin Dashboard</h1>
-          <p className="text-sm text-muted-foreground">
-            Real-time hospital operations at a glance.
-          </p>
-        </div>
-        <EditModeToolbar
-          isEditing={isEditing}
-          onToggleEdit={() => setIsEditing((v) => !v)}
-          onReset={() => {
-            resetToDefault();
-            setIsEditing(false);
-          }}
-          onOpenPicker={() => setPickerOpen(true)}
-        />
-      </div>
+    <PageSurface className="min-h-full overflow-hidden gap-3">
+      <PageHeader
+        title="Admin Dashboard"
+        description="Real-time hospital operations at a glance."
+        actions={
+          <EditModeToolbar
+            isEditing={isEditing}
+            onToggleEdit={() => setIsEditing((v) => !v)}
+            onReset={() => {
+              resetToDefault();
+              setIsEditing(false);
+            }}
+            onOpenPicker={() => setPickerOpen(true)}
+          />
+        }
+      />
 
       <div className="min-h-0 flex-1">
         <DashboardGrid
@@ -153,6 +152,6 @@ function DashboardPage() {
         visibleWidgets={layout.visibleWidgets}
         onToggleWidget={handleToggleWidget}
       />
-    </div>
+    </PageSurface>
   );
 }

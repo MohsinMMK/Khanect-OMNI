@@ -3,14 +3,7 @@
  */
 
 import { getTenantSession } from "./session.server";
-
-import { requireEnv } from "@/lib/env";
-
-const VITE_ENCORE_BASE_URL = requireEnv(
-  "VITE_ENCORE_BASE_URL",
-  import.meta.env.VITE_ENCORE_BASE_URL,
-  "http://localhost:9400",
-);
+import { getEncoreApiBaseUrl } from "./encore-fetch";
 
 async function apiHeaders() {
   const session = await getTenantSession();
@@ -21,7 +14,7 @@ async function apiHeaders() {
 }
 
 async function safeFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${VITE_ENCORE_BASE_URL}${url}`, {
+  const res = await fetch(`${getEncoreApiBaseUrl()}${url}`, {
     ...init,
     headers: { ...(await apiHeaders()), ...init?.headers },
   });

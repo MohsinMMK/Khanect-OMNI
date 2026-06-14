@@ -21,6 +21,7 @@ import { ClaimDetailSheet } from "../components/claims/ClaimDetailSheet";
 import { claimsListQueryOptions, claimKeys } from "../lib/server-fns/claims";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,
@@ -72,12 +73,9 @@ function BillingPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <PageSurface>
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Sales</h1>
-        <p className="mt-1 text-muted-foreground">Manage invoices and payments</p>
-      </div>
+      <PageHeader title={"Sales"} description={"Manage invoices and payments"} />
 
       {/* Error Alert */}
       {error && (
@@ -142,7 +140,7 @@ function BillingPage() {
         }}
         onPaymentComplete={handlePaymentComplete}
       />
-    </div>
+    </PageSurface>
   );
 }
 

@@ -114,8 +114,8 @@ export function StaffDataTable({
   };
 
   return (
-    <div className="rounded-2xl border">
-      <Table>
+    <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border">
+      <Table className="min-w-[1120px]">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="w-12">

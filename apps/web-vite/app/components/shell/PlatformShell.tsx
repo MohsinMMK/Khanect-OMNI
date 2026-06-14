@@ -6,7 +6,7 @@ export function PlatformShell() {
   return (
     <SidebarProvider defaultOpen={false}>
       <PlatformSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0 basis-0">
         <div className="flex flex-1 flex-col min-w-0 bg-background">
           <Outlet />
         </div>

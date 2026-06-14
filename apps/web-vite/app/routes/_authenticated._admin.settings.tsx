@@ -29,6 +29,7 @@ import { NotificationSettings } from "../components/settings/NotificationSetting
 import { IntegrationSettings } from "../components/settings/IntegrationSettings";
 import { AccountSettings } from "../components/settings/AccountSettings";
 import { useTheme, type AccentColor } from "../lib/theme";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createFileRoute("/_authenticated/_admin/settings")({
   loader: async () => {
     return null;
@@ -67,60 +68,61 @@ function SettingsPage() {
   });
 
   return (
-    <div className="flex gap-6 p-4">
-      {/* Left sidebar - settings navigation */}
-      <aside className="w-64 shrink-0">
-        <div className="mb-4">
-          <h2 className="text-lg font-semibold">Settings</h2>
-        </div>
-        <nav className="gap-y-1" role="tablist">
-          {SETTINGS_NAV.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2 rounded-3xl text-sm font-medium transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isActive
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                  item.highlight && !isActive && "text-warning",
-                )}
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`${item.id}-panel`}
-              >
-                <Icon className="size-4" />
-                <span className="text-sm">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
+    <PageSurface>
+      <PageHeader
+        title="Settings"
+        description="Manage account, notifications, theme, and integration preferences."
+      />
+      <div className="flex gap-6">
+        <aside className="w-64 shrink-0">
+          <nav className="gap-y-1" role="tablist" aria-label="Settings sections">
+            {SETTINGS_NAV.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-2 rounded-3xl text-sm font-medium transition-colors",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    isActive
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                    item.highlight && !isActive && "text-warning",
+                  )}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`${item.id}-panel`}
+                >
+                  <Icon className="size-4" />
+                  <span className="text-sm">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
 
-      {/* Right content */}
-      <main className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
-        {activeTab === "account" &&
-          (isLoading ? (
-            <div className="h-96 rounded-2xl bg-muted animate-pulse" />
-          ) : !profile ? (
-            <div className="flex h-96 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground">
-              Unable to load profile
-            </div>
-          ) : (
-            <AccountSettings profile={profile} />
-          ))}
-        {activeTab === "appearance" && <AppearanceSettings />}
-        {activeTab === "general" && <GeneralSettings />}
-        {activeTab === "notifications" && <NotificationSettings />}
-        {activeTab === "reminders" && <ReminderSettingsPanel />}
-        {activeTab === "integrations" && <IntegrationSettings />}
-        {activeTab === "upgrade" && <UpgradeSettings />}
-      </main>
-    </div>
+        <section className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
+          {activeTab === "account" &&
+            (isLoading ? (
+              <div className="h-96 rounded-2xl bg-muted animate-pulse" />
+            ) : !profile ? (
+              <div className="flex h-96 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground">
+                Unable to load profile
+              </div>
+            ) : (
+              <AccountSettings profile={profile} />
+            ))}
+          {activeTab === "appearance" && <AppearanceSettings />}
+          {activeTab === "general" && <GeneralSettings />}
+          {activeTab === "notifications" && <NotificationSettings />}
+          {activeTab === "reminders" && <ReminderSettingsPanel />}
+          {activeTab === "integrations" && <IntegrationSettings />}
+          {activeTab === "upgrade" && <UpgradeSettings />}
+        </section>
+      </div>
+    </PageSurface>
   );
 }
 
@@ -184,7 +186,7 @@ function AppearanceSettings() {
   return (
     <div className="gap-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Appearance</h1>
+        <h2 className="text-2xl font-semibold">Appearance</h2>
         <p className="text-sm text-muted-foreground">Customize your UI theme and preferences</p>
       </div>
 
@@ -458,7 +460,7 @@ function GeneralSettings() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">General</h1>
+        <h2 className="text-2xl font-semibold">General</h2>
         <p className="text-sm text-muted-foreground">General application settings</p>
       </div>
 
@@ -508,7 +510,7 @@ function UpgradeSettings() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Upgrade to Pro</h1>
+        <h2 className="text-2xl font-semibold">Upgrade to Pro</h2>
         <p className="text-sm text-muted-foreground">Unlock premium features for your hospital</p>
       </div>
 

@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -73,6 +75,8 @@ func TestRepositoryEnqueueNormalizesNilPayload(t *testing.T) {
 	if len(fakeDB.execArgs) != 12 {
 		t.Fatalf("Exec args = %d, want 12", len(fakeDB.execArgs))
 	}
+	assertQueryContains(t, fakeDB.execQuery, "set_config('app.current_tenant'")
+	assertQueryContains(t, fakeDB.execQuery, "FROM tenant_ctx")
 	payloadArg, ok := fakeDB.execArgs[4].(json.RawMessage)
 	if !ok {
 		t.Fatalf("payload arg type = %T, want json.RawMessage", fakeDB.execArgs[4])
@@ -120,6 +124,8 @@ func TestRepositoryDequeueReturnsClaimedJob(t *testing.T) {
 	if got, want := fakeDB.queryArgs[0], "default"; got != want {
 		t.Fatalf("queue arg = %v, want %v", got, want)
 	}
+	assertQueryContains(t, fakeDB.query, "set_config('app.jobs_worker', 'true'")
+	assertQueryContains(t, fakeDB.query, "worker_ctx")
 	if job.ID != jobID {
 		t.Fatalf("job.ID = %v, want %v", job.ID, jobID)
 	}
@@ -131,6 +137,23 @@ func TestRepositoryDequeueReturnsClaimedJob(t *testing.T) {
 	}
 	if job.Attempt != 2 {
 		t.Fatalf("job.Attempt = %d, want 2", job.Attempt)
+	}
+}
+
+func TestRepositoryDequeueReturnsNilForWrappedNoRows(t *testing.T) {
+	fakeDB := &fakeQueryExecutor{
+		row: fakeRow{scanFn: func(dest ...any) error {
+			return fmt.Errorf("not_found: %w", sql.ErrNoRows)
+		}},
+	}
+	repo := &Repository{db: fakeDB}
+
+	job, err := repo.Dequeue(context.Background(), "default")
+	if err != nil {
+		t.Fatalf("Dequeue() error = %v, want nil", err)
+	}
+	if job != nil {
+		t.Fatalf("Dequeue() job = %#v, want nil", job)
 	}
 }
 
@@ -180,6 +203,8 @@ func TestRepositoryFailTransitions(t *testing.T) {
 				t.Fatalf("Fail() error = %v", err)
 			}
 
+			assertQueryContains(t, fakeDB.execQuery, "set_config('app.jobs_worker', 'true'")
+			assertQueryContains(t, fakeDB.execQuery, "worker_ctx")
 			if len(fakeDB.execArgs) != 4 {
 				t.Fatalf("Exec args = %d, want 4", len(fakeDB.execArgs))
 			}
@@ -197,6 +222,54 @@ func TestRepositoryFailTransitions(t *testing.T) {
 	}
 }
 
+func TestRepositoryCompleteSetsWorkerContext(t *testing.T) {
+	fakeDB := &fakeQueryExecutor{}
+	repo := &Repository{db: fakeDB}
+	jobID := uuid.MustParse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+
+	if err := repo.Complete(context.Background(), jobID); err != nil {
+		t.Fatalf("Complete() error = %v", err)
+	}
+
+	assertQueryContains(t, fakeDB.execQuery, "set_config('app.jobs_worker', 'true'")
+	assertQueryContains(t, fakeDB.execQuery, "worker_ctx")
+	if len(fakeDB.execArgs) != 1 {
+		t.Fatalf("Exec args = %d, want 1", len(fakeDB.execArgs))
+	}
+	if got := fakeDB.execArgs[0]; got != jobID {
+		t.Fatalf("job id arg = %v, want %v", got, jobID)
+	}
+}
+
+func TestRepositoryTenantReadAndCancelSetTenantContext(t *testing.T) {
+	tenantID := uuid.MustParse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
+	jobID := uuid.MustParse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")
+
+	t.Run("get by id", func(t *testing.T) {
+		fakeDB := &fakeQueryExecutor{}
+		repo := &Repository{db: fakeDB}
+
+		if _, err := repo.GetByID(context.Background(), tenantID, jobID); err != nil {
+			t.Fatalf("GetByID() error = %v", err)
+		}
+
+		assertQueryContains(t, fakeDB.query, "set_config('app.current_tenant'")
+		assertQueryContains(t, fakeDB.query, "tenant_ctx")
+	})
+
+	t.Run("cancel", func(t *testing.T) {
+		fakeDB := &fakeQueryExecutor{}
+		repo := &Repository{db: fakeDB}
+
+		if err := repo.Cancel(context.Background(), tenantID, jobID); err != nil {
+			t.Fatalf("Cancel() error = %v", err)
+		}
+
+		assertQueryContains(t, fakeDB.execQuery, "set_config('app.current_tenant'")
+		assertQueryContains(t, fakeDB.execQuery, "tenant_ctx")
+	})
+}
+
 func TestRepositoryWrapsDatabaseErrors(t *testing.T) {
 	expectedErr := errors.New("db exploded")
 	repo := &Repository{
@@ -209,6 +282,13 @@ func TestRepositoryWrapsDatabaseErrors(t *testing.T) {
 	}
 	if !errors.Is(err, expectedErr) {
 		t.Fatalf("Enqueue() error = %v, want wrapped %v", err, expectedErr)
+	}
+}
+
+func assertQueryContains(t *testing.T, query, fragment string) {
+	t.Helper()
+	if !strings.Contains(query, fragment) {
+		t.Fatalf("query does not contain %q:\n%s", fragment, query)
 	}
 }
 

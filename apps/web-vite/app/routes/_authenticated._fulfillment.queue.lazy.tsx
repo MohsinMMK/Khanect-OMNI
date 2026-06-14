@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { fulfillmentQueueQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
 import type { FulfillmentQueueResult, FulfillmentQueueItem } from "@khanect/data-layer";
 import {
@@ -37,6 +37,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@k
 import { cn } from "@khanect/ui/lib/utils";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { toast } from "sonner";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -498,14 +499,13 @@ function QueueItemSheet({
 function FulfillmentQueuePage() {
   const sessionQuery = useTenantSessionQuery(webRuntime);
   const tenantId = sessionQuery.data?.tenantId ?? "";
-  const { data: queueResult } = useSuspenseQuery(
-    fulfillmentQueueQueryOptions(webRuntime, tenantId),
-  );
+  const queueQuery = useQuery(fulfillmentQueueQueryOptions(webRuntime, tenantId));
+  const queueResult = queueQuery.data;
 
   // Fall back to demo data when the backend returns an empty list
-  const isEmpty = queueResult.items.length === 0;
-  const items = isEmpty ? DEMO_QUEUE.items : queueResult.items;
-  const warning = queueResult.warning;
+  const isEmpty = queueResult ? queueResult.items.length === 0 : false;
+  const items = queueResult && isEmpty ? DEMO_QUEUE.items : (queueResult?.items ?? []);
+  const warning = queueResult?.warning;
 
   const [activeStatus, setActiveStatus] = useState<StatusFilter>("all");
   const [activeType, setActiveType] = useState<TypeFilter>("all");
@@ -578,20 +578,26 @@ function FulfillmentQueuePage() {
 
   return (
     <>
-      <div className="flex flex-col gap-6 p-6">
-        {/* ── Header ──────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Fulfillment Queue</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Process and manage pharmacy, lab &amp; service orders
-            </p>
-          </div>
-          <Button>
-            <Plus data-icon="inline-start" />
-            New Order
-          </Button>
-        </div>
+      <PageSurface>
+        <PageHeader
+          title="Fulfillment Queue"
+          description="Process and manage pharmacy, lab & service orders"
+          actions={
+            <Button>
+              <Plus data-icon="inline-start" />
+              New Order
+            </Button>
+          }
+        />
+
+        {queueQuery.error ? (
+          <Alert>
+            <WarningCircle className="size-4 text-warning" />
+            <AlertDescription>
+              Fulfillment queue could not be loaded. Check backend access and try again.
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
         {/* ── Warning banner ──────────────────────────────────────── */}
         {warning && (
@@ -741,7 +747,7 @@ function FulfillmentQueuePage() {
             )}
           </CardContent>
         </Card>
-      </div>
+      </PageSurface>
 
       {/* Queue item detail sheet */}
       <QueueItemSheet

@@ -63,6 +63,7 @@ import {
 } from "@/components/icons/hugeicons";
 
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 
 const webRuntime = createWebRuntime();
@@ -125,7 +126,11 @@ function ProviderDashboardPage() {
   );
 
   return (
-    <div className="flex min-h-full flex-col gap-4 p-4">
+    <PageSurface>
+      <PageHeader
+        title="Provider Home"
+        description="Clinical worklist, tasks, and alerts for the current shift."
+      />
       <section className="overflow-hidden rounded-3xl border border-border bg-card ">
         <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col gap-3">
@@ -134,9 +139,9 @@ function ProviderDashboardPage() {
               Provider workbench
             </Badge>
             <div className="flex flex-col gap-1">
-              <h1 className="text-2xl font-semibold tracking-tight">
+              <h2 className="text-2xl font-semibold tracking-tight">
                 {getGreeting()}, {providerName}
-              </h1>
+              </h2>
               <p className="max-w-2xl text-sm text-muted-foreground">
                 Clinical worklist, pending tasks, and smart alerts for your shift at {tenantName}.
               </p>
@@ -326,7 +331,7 @@ function ProviderDashboardPage() {
       </div>
 
       <QuickActions />
-    </div>
+    </PageSurface>
   );
 }
 

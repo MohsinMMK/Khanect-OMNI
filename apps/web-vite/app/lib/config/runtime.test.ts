@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const originalEnv = process.env;
 const originalWindow = globalThis.window;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("getRuntimeConfig", () => {
   beforeEach(() => {
@@ -54,6 +58,14 @@ describe("getRuntimeConfig", () => {
       environment: "development",
     });
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("merges Vite env values into SSR runtime config", () => {
+    const source = readFileSync(path.resolve(__dirname, "./runtime.ts"), "utf8");
+
+    expect(source).toContain("buildRuntimeConfigFromViteEnv(process.env)");
+    expect(source).toContain("VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL");
+    expect(source).toContain("VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY");
   });
 
   it("supports the documented NEXT_PUBLIC env names during SSR", async () => {

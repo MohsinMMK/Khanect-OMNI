@@ -70,7 +70,7 @@ export function AppShell({ persona }: AppShellProps) {
       <SidebarProvider defaultOpen={true}>
         <RightSidebarDrawerProvider>
           <SidebarComponent />
-          <SidebarInset>
+          <SidebarInset className="min-w-0 basis-0">
             <div className="flex flex-1 flex-col min-w-0">
               <TopNav showRightDrawer={showRightDrawer} />
               <div className="flex flex-1 min-w-0 overflow-hidden">

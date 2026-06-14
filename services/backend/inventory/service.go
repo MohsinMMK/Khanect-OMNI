@@ -39,7 +39,7 @@ func initService() (*Service, error) {
 
 // CreateInventoryItem creates a new inventory item with initial stock.
 //
-//encore:api method=POST path=/inventory
+//encore:api auth method=POST path=/inventory
 func (s *Service) CreateInventoryItem(ctx context.Context, req *CreateInventoryItemRequest) (*InventoryItem, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -166,7 +166,7 @@ func (s *Service) CreateInventoryItem(ctx context.Context, req *CreateInventoryI
 
 // GetInventoryItem retrieves an inventory item by ID.
 //
-//encore:api method=GET path=/inventory/:id
+//encore:api auth method=GET path=/inventory/:id
 func (s *Service) GetInventoryItem(ctx context.Context, id string) (*InventoryItem, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -190,7 +190,7 @@ func (s *Service) GetInventoryItem(ctx context.Context, id string) (*InventoryIt
 
 // UpdateInventoryItem updates an inventory item (does not change quantity).
 //
-//encore:api method=PUT path=/inventory/:id
+//encore:api auth method=PUT path=/inventory/:id
 func (s *Service) UpdateInventoryItem(ctx context.Context, id string, req *UpdateInventoryItemRequest) (*InventoryItem, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -285,7 +285,7 @@ func (s *Service) UpdateInventoryItem(ctx context.Context, id string, req *Updat
 
 // DeleteInventoryItem soft-deletes an inventory item.
 //
-//encore:api method=DELETE path=/inventory/:id
+//encore:api auth method=DELETE path=/inventory/:id
 func (s *Service) DeleteInventoryItem(ctx context.Context, id string) error {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -320,7 +320,7 @@ func (s *Service) DeleteInventoryItem(ctx context.Context, id string) error {
 
 // AdjustStock adjusts the quantity of an inventory item with audit trail.
 //
-//encore:api method=POST path=/inventory/:id/adjust
+//encore:api auth method=POST path=/inventory/:id/adjust
 func (s *Service) AdjustStock(ctx context.Context, id string, req *AdjustStockRequest) (*InventoryItem, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -420,7 +420,7 @@ func (s *Service) AdjustStock(ctx context.Context, id string, req *AdjustStockRe
 
 // ListInventoryItems returns a filtered, paginated list of inventory items.
 //
-//encore:api method=GET path=/inventory
+//encore:api auth method=GET path=/inventory
 func (s *Service) ListInventoryItems(ctx context.Context, criteria *InventoryListCriteria) (*InventoryListResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -521,7 +521,7 @@ func (s *Service) ListInventoryItems(ctx context.Context, criteria *InventoryLis
 
 // GetLowStockItems returns items below their reorder point.
 //
-//encore:api method=GET path=/inventory-alerts/low-stock
+//encore:api auth method=GET path=/inventory-alerts/low-stock
 func (s *Service) GetLowStockItems(ctx context.Context, criteria *InventoryListCriteria) (*InventoryListResponse, error) {
 	if criteria == nil {
 		criteria = &InventoryListCriteria{}
@@ -532,7 +532,7 @@ func (s *Service) GetLowStockItems(ctx context.Context, criteria *InventoryListC
 
 // ListStockAdjustments returns the adjustment history for an item.
 //
-//encore:api method=GET path=/inventory/:id/adjustments
+//encore:api auth method=GET path=/inventory/:id/adjustments
 func (s *Service) ListStockAdjustments(ctx context.Context, id string, criteria *StockAdjustmentListCriteria) (*StockAdjustmentListResponse, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -628,7 +628,7 @@ func (s *Service) ListStockAdjustments(ctx context.Context, id string, criteria 
 // CheckReorder checks and triggers reorder alerts for low stock items.
 // Can be called manually or via scheduled job.
 //
-//encore:api method=POST path=/inventory-actions/check-reorder
+//encore:api auth method=POST path=/inventory-actions/check-reorder
 func (s *Service) CheckReorder(ctx context.Context) (*ReorderCheckResult, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -687,7 +687,7 @@ type ReorderCheckResult struct {
 
 // GetExpiringItems returns inventory items expiring within a given number of days.
 //
-//encore:api method=GET path=/inventory-alerts/expiring
+//encore:api auth method=GET path=/inventory-alerts/expiring
 func (s *Service) GetExpiringItems(ctx context.Context, criteria *ExpiringItemsCriteria) (*InventoryListResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -767,7 +767,7 @@ func (s *Service) GetExpiringItems(ctx context.Context, criteria *ExpiringItemsC
 
 // AcknowledgeReorderAlert marks a reorder alert as acknowledged or ordered.
 //
-//encore:api method=PUT path=/inventory-alerts/:id/acknowledge
+//encore:api auth method=PUT path=/inventory-alerts/:id/acknowledge
 func (s *Service) AcknowledgeReorderAlert(ctx context.Context, id string, req *AcknowledgeReorderRequest) (*ReorderAlert, error) {
 	alertID, err := uuid.Parse(id)
 	if err != nil {

@@ -1,10 +1,10 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createLazyFileRoute("/_authenticated/_provider/launch/alerting")({
   component: () => (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">Alerting Rules</h1>
-      <p className="text-muted-foreground mt-2">SLO thresholds, on-call routing.</p>
-    </div>
+    <PageSurface>
+        <PageHeader title={"Alerting Rules"} description={"SLO thresholds, on-call routing."} />
+      </PageSurface>
   ),
 });

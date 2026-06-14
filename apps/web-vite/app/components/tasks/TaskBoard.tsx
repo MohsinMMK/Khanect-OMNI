@@ -181,12 +181,7 @@ export function TaskBoard() {
   }, []);
 
   return (
-    <div className="flex h-full flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Task Board</h1>
-        <p className="mt-1 text-muted-foreground">Manage and track tasks across your team</p>
-      </div>
-
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
         {COLUMNS.map((column) => {
           const columnTasks = tasks.filter((t) => t.column === column.id);

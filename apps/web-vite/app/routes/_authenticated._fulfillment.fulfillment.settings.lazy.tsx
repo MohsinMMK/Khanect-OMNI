@@ -1,6 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { Gear, Bell, Shield, Users } from "@/components/icons/hugeicons";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/settings")({
   component: FulfillmentSettingsPage,
@@ -46,13 +47,8 @@ function FulfillmentSettingsPage() {
   ];
 
   return (
-    <div className="p-6 gap-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Fulfillment Settings</h1>
-        <p className="text-muted-foreground mt-1">
-          Configure pharmacy, lab, and service fulfillment preferences
-        </p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"Fulfillment Settings"} description={"Configure pharmacy, lab, and service fulfillment preferences"} />
 
       <div className="grid gap-4 md:grid-cols-2">
         {settingsGroups.map((group) => (
@@ -75,6 +71,6 @@ function FulfillmentSettingsPage() {
           </div>
         ))}
       </div>
-    </div>
+    </PageSurface>
   );
 }

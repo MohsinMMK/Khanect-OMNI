@@ -1,10 +1,11 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
+import { createLazyFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { complianceListQueryOptions } from "../lib/server-fns/compliance";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/compliance")({
   component: CompliancePage,
@@ -12,6 +13,16 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/compliance")({
 });
 
 function CompliancePage() {
+  const pathname = useRouterState().location.pathname.replace(/\/$/, "");
+
+  if (pathname !== "/compliance") {
+    return <Outlet />;
+  }
+
+  return <ComplianceListContent />;
+}
+
+function ComplianceListContent() {
   const { data } = useQuery({
     ...complianceListQueryOptions,
     enabled: typeof window !== "undefined",
@@ -20,11 +31,8 @@ function CompliancePage() {
   // Handle loading state
   if (!data) {
     return (
-      <div className="flex flex-col gap-6 p-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Compliance</h1>
-          <p className="mt-1 text-muted-foreground">Monitor DPDP and ABDM compliance</p>
-        </div>
+      <PageSurface>
+        <PageHeader title={"Compliance"} description={"Monitor DPDP and ABDM compliance"} />
         <Card>
           <CardContent className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
@@ -32,16 +40,13 @@ function CompliancePage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </PageSurface>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Compliance</h1>
-        <p className="mt-1 text-muted-foreground">Monitor DPDP and ABDM compliance</p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"Compliance"} description={"Monitor DPDP and ABDM compliance"} />
 
       {data.warning && (
         <Alert>
@@ -89,6 +94,6 @@ function CompliancePage() {
           </div>
         </Card>
       )}
-    </div>
+    </PageSurface>
   );
 }

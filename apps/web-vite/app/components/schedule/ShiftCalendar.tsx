@@ -288,77 +288,55 @@ export function ShiftCalendar() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card p-5">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.04] mix-blend-soft-light"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, var(--foreground) 1px, transparent 0)",
-            backgroundSize: "16px 16px",
-          }}
-        />
-        <div className="relative flex flex-col gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <span className="mt-1 inline-flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                <Calendar size={20} weight="duotone" />
-              </span>
-              <div className="gap-y-1">
-                <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  Staff roster
-                </p>
-                <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-                  Shift Calendar
-                </h1>
-                <p className="text-xs text-muted-foreground">
-                  {STAFF.length} staff members • {shifts.length} scheduled shifts
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={handleToday}>
-                Today
-              </Button>
-              <ButtonGroup>
-                <Button variant="outline" size="icon-sm" aria-label="Previous" onClick={handlePrev}>
-                  <CaretLeft data-icon="inline-start" />
-                </Button>
-                <Button variant="outline" size="icon-sm" aria-label="Next" onClick={handleNext}>
-                  <CaretRight data-icon="inline-start" />
-                </Button>
-              </ButtonGroup>
-            </div>
-          </div>
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-3xl border border-border/70 bg-card px-4 py-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
+            <TabsList>
+              <TabsTrigger value="week">Week</TabsTrigger>
+              <TabsTrigger value="month">Month</TabsTrigger>
+            </TabsList>
+          </Tabs>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
-              <TabsList>
-                <TabsTrigger value="week">Week</TabsTrigger>
-                <TabsTrigger value="month">Month</TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            <span className="text-sm font-medium text-foreground">{formatRangeLabel()}</span>
-
-            <div className="ml-auto flex items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-primary" />
-                <span className="text-xs text-muted-foreground">Doctor</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-secondary" />
-                <span className="text-xs text-muted-foreground">Nurse</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-muted-foreground/60" />
-                <span className="text-xs text-muted-foreground">Admin</span>
-              </div>
-            </div>
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-sm font-semibold text-foreground">{formatRangeLabel()}</span>
+            <span className="text-xs text-muted-foreground">
+              {STAFF.length} staff • {shifts.length} shifts
+            </span>
           </div>
         </div>
-      </header>
+
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-primary" />
+              <span className="text-xs text-muted-foreground">Doctor</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-secondary" />
+              <span className="text-xs text-muted-foreground">Nurse</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-muted-foreground/60" />
+              <span className="text-xs text-muted-foreground">Admin</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleToday}>
+              Today
+            </Button>
+            <ButtonGroup>
+              <Button variant="outline" size="icon-sm" aria-label="Previous" onClick={handlePrev}>
+                <CaretLeft data-icon="inline-start" />
+              </Button>
+              <Button variant="outline" size="icon-sm" aria-label="Next" onClick={handleNext}>
+                <CaretRight data-icon="inline-start" />
+              </Button>
+            </ButtonGroup>
+          </div>
+        </div>
+      </div>
 
       {view === "week" && (
         <WeekView

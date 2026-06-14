@@ -544,6 +544,14 @@ Use this folder when the task changes shell composition, spacing, density, grids
 | Subnav height | `40px` | `globals.css` |
 | Shared layout gap token | `--layout-content-gap = 16px` | `globals.css` |
 
+## Authenticated Page Heading Contract
+
+- Authenticated page content starts from the `AppShell` content inset; do not add route-level `p-6`, `px-4`, `pt-4`, or `mt-6` before the first heading.
+- Use `PageSurface` and `PageHeader` from `apps/web-vite/app/components/shell/PageSurface.tsx` for route-owned page headings.
+- Page titles use `text-2xl font-semibold tracking-tight`; subtitles sit directly below in muted text with tight spacing.
+- Cards frame data, forms, tables, and panels. Do not wrap a route title/subtitle/search header in a card just to create page chrome.
+- Full-height canvases such as schedules, boards, dashboards, and patient workspaces may keep their internal layout, but their first visible route heading should align to the same start point.
+
 ## Important Drift To Remember
 
 The live shell drawer is `480px` wide (`w-[480px]`). Use the shell implementation (`RightSidebarDrawer.tsx`) as the source of truth.

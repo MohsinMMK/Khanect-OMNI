@@ -33,6 +33,7 @@ import {
   Info,
 } from "@/components/icons/hugeicons";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({
   component: PlatformHospitalDetailPage,
@@ -135,9 +136,43 @@ function PlatformHospitalDetailPage() {
   };
 
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="flex items-start justify-between">
+    <PageSurface>
+      <PageHeader
+        title={
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <span className="truncate">{hospital.name}</span>
+            <span
+              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                hospital.isActive
+                  ? "bg-primary/10 text-primary"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {hospital.isActive ? "Active" : "Inactive"}
+            </span>
+          </span>
+        }
+        description={`@${hospital.slug}`}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleToggleStatus}
+              disabled={isToggling}
+              className="gap-2"
+            >
+              <Power data-icon="inline-start" />
+              {hospital.isActive ? "Deactivate" : "Activate"}
+            </Button>
+            <Button size="sm" onClick={handleOpenEdit} className="gap-2">
+              <Pencil data-icon="inline-start" />
+              Edit
+            </Button>
+          </>
+        }
+      />
+      <div>
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate({ to: "/platform/hospitals" })}
@@ -145,37 +180,7 @@ function PlatformHospitalDetailPage() {
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{hospital.name}</h1>
-              <span
-                className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                  hospital.isActive
-                    ? "bg-primary/10 text-primary"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {hospital.isActive ? "Active" : "Inactive"}
-              </span>
-            </div>
-            <p className="text-muted-foreground">@{hospital.slug}</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleToggleStatus}
-            disabled={isToggling}
-            className="gap-2"
-          >
-            <Power data-icon="inline-start" />
-            {hospital.isActive ? "Deactivate" : "Activate"}
-          </Button>
-          <Button size="sm" onClick={handleOpenEdit} className="gap-2">
-            <Pencil data-icon="inline-start" />
-            Edit
-          </Button>
+          <span className="text-sm text-muted-foreground">Back to hospitals</span>
         </div>
       </div>
 
@@ -375,6 +380,6 @@ function PlatformHospitalDetailPage() {
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </PageSurface>
   );
 }

@@ -6,6 +6,7 @@ import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Tabs, TabsContent, TabsList, TabsTrigger, Button } from "@khanect/ui";
 import { useState } from "react";
 import { ArrowLeft, Printer } from "@/components/icons/hugeicons";
+import { PageSurface } from "../components/shell/PageSurface";
 import {
   PatientDetailHeader,
   PatientInformationTab,
@@ -36,9 +37,9 @@ function PatientDetailPage() {
   // Handle loading state
   if (isLoading || !patient) {
     return (
-      <div className="flex flex-col gap-6 p-4">
+      <PageSurface>
         <ContentSkeleton />
-      </div>
+      </PageSurface>
     );
   }
 
@@ -75,7 +76,7 @@ function PatientDetailPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4">
+    <PageSurface>
       <div className="flex items-center justify-between">
         <Button
           variant="ghost"
@@ -144,6 +145,6 @@ function PatientDetailPage() {
           <MedicalRecordTab patient={patientWithUI} />
         </TabsContent>
       </Tabs>
-    </div>
+    </PageSurface>
   );
 }

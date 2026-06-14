@@ -1,5 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/supply-chain/consumption")({
   component: ConsumptionPage,
@@ -8,9 +9,8 @@ export const Route = createLazyFileRoute("/_authenticated/_provider/supply-chain
 
 function ConsumptionPage() {
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-semibold">Consumption</h1>
-      <p className="text-muted-foreground">Supply chain management.</p>
-    </div>
+    <PageSurface>
+      <PageHeader title={"Consumption"} description={"Supply chain management."} />
+    </PageSurface>
   );
 }

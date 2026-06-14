@@ -7,6 +7,7 @@ import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@/lib/utils";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 import {
   ClipboardText,
   MagnifyingGlass,
@@ -157,19 +158,19 @@ function AuditLogsPage() {
     search !== "" || actionFilter !== "all" || dateFrom !== "" || dateTo !== "";
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <PageSurface>
       {/* Header */}
-      <div>
-        <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <ClipboardText className="size-4" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Audit Logs</h1>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          DPDP-compliant audit trail for all data access and modifications
-        </p>
-      </div>
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <ClipboardText className="size-4" />
+            </span>
+            Audit Logs
+          </span>
+        }
+        description="DPDP-compliant audit trail for all data access and modifications"
+      />
 
       {/* Filters */}
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
@@ -311,6 +312,6 @@ function AuditLogsPage() {
           </Table>
         )}
       </div>
-    </div>
+    </PageSurface>
   );
 }

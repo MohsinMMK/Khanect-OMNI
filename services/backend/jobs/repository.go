@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"time"
@@ -53,10 +54,15 @@ func (r *Repository) Enqueue(ctx context.Context, job *Job) error {
 	}
 
 	query := `
+		WITH tenant_ctx AS MATERIALIZED (
+			SELECT set_config('app.current_tenant', $2::text, true)
+		)
 		INSERT INTO jobs (
 			id, tenant_id, queue, job_name, payload, status, priority,
 			run_at, attempt, max_attempts, created_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+		)
+		SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+		FROM tenant_ctx
 	`
 	_, err := r.db.Exec(ctx, query,
 		job.ID, job.TenantID, job.Queue, job.JobName, payloadJSON,
@@ -72,17 +78,27 @@ func (r *Repository) Enqueue(ctx context.Context, job *Job) error {
 // Dequeue atomically claims the next available job using SKIP LOCKED.
 func (r *Repository) Dequeue(ctx context.Context, queue string) (*Job, error) {
 	query := `
-		UPDATE jobs SET status = 'running', started_at = NOW(), attempt = attempt + 1, updated_at = NOW()
-		WHERE id = (
-			SELECT id FROM jobs
-			WHERE queue = $1 AND status = 'pending' AND run_at <= NOW()
-			ORDER BY priority ASC, run_at ASC
-			LIMIT 1
-			FOR UPDATE SKIP LOCKED
+		WITH worker_ctx AS MATERIALIZED (
+			SELECT set_config('app.jobs_worker', 'true', true)
+		),
+		claimed AS (
+			UPDATE jobs SET status = 'running', started_at = NOW(), attempt = attempt + 1, updated_at = NOW()
+			WHERE EXISTS (SELECT 1 FROM worker_ctx)
+				AND id = (
+					SELECT jobs.id FROM jobs, worker_ctx
+					WHERE queue = $1 AND status = 'pending' AND run_at <= NOW()
+					ORDER BY priority ASC, run_at ASC
+					LIMIT 1
+					FOR UPDATE SKIP LOCKED
+				)
+			RETURNING id, tenant_id, queue, job_name, payload, status, priority,
+				run_at, attempt, max_attempts, last_error, started_at, completed_at,
+				created_at, updated_at
 		)
-		RETURNING id, tenant_id, queue, job_name, payload, status, priority,
+		SELECT id, tenant_id, queue, job_name, payload, status, priority,
 			run_at, attempt, max_attempts, last_error, started_at, completed_at,
 			created_at, updated_at
+		FROM claimed
 	`
 
 	var job Job
@@ -94,7 +110,7 @@ func (r *Repository) Dequeue(ctx context.Context, queue string) (*Job, error) {
 		&job.CreatedAt, &job.UpdatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil // No jobs available
 		}
 		return nil, fmt.Errorf("failed to dequeue job: %w", err)
@@ -106,8 +122,11 @@ func (r *Repository) Dequeue(ctx context.Context, queue string) (*Job, error) {
 // Complete marks a job as completed.
 func (r *Repository) Complete(ctx context.Context, jobID uuid.UUID) error {
 	query := `
+		WITH worker_ctx AS MATERIALIZED (
+			SELECT set_config('app.jobs_worker', 'true', true)
+		)
 		UPDATE jobs SET status = 'completed', completed_at = NOW(), updated_at = NOW()
-		WHERE id = $1
+		WHERE id = $1 AND EXISTS (SELECT 1 FROM worker_ctx)
 	`
 	_, err := r.db.Exec(ctx, query, jobID)
 	if err != nil {
@@ -126,12 +145,15 @@ func (r *Repository) Fail(ctx context.Context, job *Job, errMsg string) error {
 	}
 
 	query := `
+		WITH worker_ctx AS MATERIALIZED (
+			SELECT set_config('app.jobs_worker', 'true', true)
+		)
 		UPDATE jobs SET
 			status = $2,
 			last_error = $3,
 			run_at = $4,
 			updated_at = NOW()
-		WHERE id = $1
+		WHERE id = $1 AND EXISTS (SELECT 1 FROM worker_ctx)
 	`
 	_, err := r.db.Exec(ctx, query, job.ID, nextStatus, errMsg, nextRunAt)
 	if err != nil {
@@ -143,10 +165,13 @@ func (r *Repository) Fail(ctx context.Context, job *Job, errMsg string) error {
 // GetByID retrieves a job by ID with tenant isolation.
 func (r *Repository) GetByID(ctx context.Context, tenantID, jobID uuid.UUID) (*Job, error) {
 	query := `
+		WITH tenant_ctx AS MATERIALIZED (
+			SELECT set_config('app.current_tenant', $2::text, true)
+		)
 		SELECT id, tenant_id, queue, job_name, payload, status, priority,
 			run_at, attempt, max_attempts, last_error, started_at, completed_at,
 			created_at, updated_at
-		FROM jobs
+		FROM jobs, tenant_ctx
 		WHERE id = $1 AND tenant_id = $2
 	`
 	var job Job
@@ -158,7 +183,7 @@ func (r *Repository) GetByID(ctx context.Context, tenantID, jobID uuid.UUID) (*J
 		&job.CreatedAt, &job.UpdatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get job: %w", err)
@@ -170,8 +195,12 @@ func (r *Repository) GetByID(ctx context.Context, tenantID, jobID uuid.UUID) (*J
 // Cancel cancels a pending job.
 func (r *Repository) Cancel(ctx context.Context, tenantID, jobID uuid.UUID) error {
 	query := `
+		WITH tenant_ctx AS MATERIALIZED (
+			SELECT set_config('app.current_tenant', $2::text, true)
+		)
 		UPDATE jobs SET status = 'cancelled', updated_at = NOW()
-		WHERE id = $1 AND tenant_id = $2 AND status = 'pending'
+		WHERE EXISTS (SELECT 1 FROM tenant_ctx)
+			AND id = $1 AND tenant_id = $2 AND status = 'pending'
 	`
 	result, err := r.db.Exec(ctx, query, jobID, tenantID)
 	if err != nil {

@@ -11,14 +11,7 @@ import type {
   FulfillmentAlertListInput,
   TablePageInfo,
 } from "@khanect/data-layer";
-
-import { requireEnv } from "@/lib/env";
-
-const ENCORE_API_URL = requireEnv(
-  "VITE_ENCORE_API_URL",
-  import.meta.env.VITE_ENCORE_API_URL,
-  "http://localhost:4000",
-);
+import { encoreFetch } from "./encore-fetch";
 
 // ---------------------------------------------------------------------------
 // Public result types
@@ -111,43 +104,31 @@ function pageInfo(total: number, limit: number, offset: number, returned: number
 const emptyPaginated = { data: [], total: 0 };
 
 async function encoreGet<T>(path: string, tenantId: string): Promise<T> {
-  const res = await fetch(`${ENCORE_API_URL}${path}`, {
-    headers: { "X-Tenant-ID": tenantId },
+  return encoreFetch<T>(path, {
+    headers: {
+      "X-Tenant-ID": tenantId,
+    },
   });
-  if (!res.ok) {
-    throw new Error(`Encore API error: ${res.status} ${res.statusText}`);
-  }
-  return res.json() as Promise<T>;
 }
 
 async function encorePost<T>(path: string, tenantId: string, body: unknown): Promise<T> {
-  const res = await fetch(`${ENCORE_API_URL}${path}`, {
+  return encoreFetch<T>(path, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
       "X-Tenant-ID": tenantId,
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) {
-    throw new Error(`Encore API error: ${res.status} ${res.statusText}`);
-  }
-  return res.json() as Promise<T>;
 }
 
 async function encorePut<T>(path: string, tenantId: string, body: unknown): Promise<T> {
-  const res = await fetch(`${ENCORE_API_URL}${path}`, {
+  return encoreFetch<T>(path, {
     method: "PUT",
     headers: {
-      "Content-Type": "application/json",
       "X-Tenant-ID": tenantId,
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) {
-    throw new Error(`Encore API error: ${res.status} ${res.statusText}`);
-  }
-  return res.json() as Promise<T>;
 }
 
 function mapQueueItem(item: Record<string, unknown>): FulfillmentQueueItem {

@@ -14,6 +14,7 @@ import {
 import { useCreateQueueItemMutation } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { toast } from "sonner";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -59,14 +60,9 @@ function WardRequisitionsPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <PageSurface>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ward Requisitions</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Request medications and supplies for a ward or bed
-          </p>
-        </div>
+        <PageHeader title={"Ward Requisitions"} description={"Request medications and supplies for a ward or bed"} />
         <Button
           onClick={() => {
             const el = document.getElementById("requisition-form");
@@ -210,6 +206,6 @@ function WardRequisitionsPage() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </PageSurface>
   );
 }

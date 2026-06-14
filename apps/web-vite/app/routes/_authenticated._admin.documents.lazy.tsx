@@ -8,6 +8,7 @@ import { exportToCsv } from "../lib/csv-export";
 import { FileText, MagnifyingGlass, Download, FolderOpen, X } from "@/components/icons/hugeicons";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/documents")({
   component: DocumentsPage,
@@ -96,11 +97,8 @@ function DocumentsPage() {
   // Handle loading state
   if (!data) {
     return (
-      <div className="flex flex-col gap-6 p-6">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
-          <p className="text-muted-foreground mt-1">Manage patient and staff documents</p>
-        </div>
+      <PageSurface>
+        <PageHeader title={"Documents"} description={"Manage patient and staff documents"} />
         <Card>
           <CardContent className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
@@ -108,16 +106,13 @@ function DocumentsPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </PageSurface>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
-        <p className="text-muted-foreground mt-1">Manage patient and staff documents</p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"Documents"} description={"Manage patient and staff documents"} />
 
       {data.warning && (
         <Alert>
@@ -250,6 +245,6 @@ function DocumentsPage() {
           </div>
         </Card>
       )}
-    </div>
+    </PageSurface>
   );
 }

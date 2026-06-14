@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -16,6 +17,7 @@ import { AdjustStockDialog } from "../components/fulfillment/AdjustStockDialog";
 import { toast } from "sonner";
 import { useState } from "react";
 import type { InventoryItem } from "@khanect/data-layer";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -25,6 +27,20 @@ export const Route = createLazyFileRoute("/_authenticated/_fulfillment/alerts")(
 });
 
 function FulfillmentAlertsPage() {
+  return (
+    <PageSurface>
+      <PageHeader
+        title="Operational Alerts"
+        description="Critical warnings and system notifications for fulfillment operations."
+      />
+      <Suspense fallback={<ContentSkeleton />}>
+        <FulfillmentAlertsContent />
+      </Suspense>
+    </PageSurface>
+  );
+}
+
+function FulfillmentAlertsContent() {
   const sessionQuery = useTenantSessionQuery(webRuntime);
   const tenantId = sessionQuery.data?.tenantId ?? "";
   const { data: alertsResult } = useSuspenseQuery(
@@ -52,14 +68,7 @@ function FulfillmentAlertsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Operational Alerts</h1>
-        <p className="text-muted-foreground mt-1">
-          Critical warnings and system notifications for fulfillment operations
-        </p>
-      </div>
-
+    <>
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="ring-warning/20">
           <CardContent className="p-6">
@@ -185,6 +194,6 @@ function FulfillmentAlertsPage() {
         item={adjustItem}
         runtime={webRuntime}
       />
-    </div>
+    </>
   );
 }

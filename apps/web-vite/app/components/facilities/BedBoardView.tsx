@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { Bed, CheckCircle, WarningCircle, Wrench } from "@/components/icons/hugeicons";
+import { PageHeader, PageSurface } from "../shell/PageSurface";
 
 type BedStatus = "occupied" | "available" | "cleaning" | "maintenance";
 
@@ -168,19 +169,14 @@ export function BedBoardView() {
   const wards = useMemo(() => createMockData(), []);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl tracking-tight">Bed Board</CardTitle>
-          <CardDescription>Real-time ward occupancy and bed management.</CardDescription>
-        </CardHeader>
-      </Card>
+    <PageSurface>
+      <PageHeader title="Bed Board" description="Real-time ward occupancy and bed management." />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         {wards.map((ward) => (
           <WardSection key={ward.id} ward={ward} />
         ))}
       </div>
-    </div>
+    </PageSurface>
   );
 }

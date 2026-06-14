@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-import { defineConfig } from "vite-plus";
+import { defineConfig, loadEnv } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { compression } from "vite-plugin-compression2";
@@ -9,9 +9,20 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const envDir = resolve(__dirname, "../..");
 const normalizeId = (id: string) => id.replaceAll("\\", "/");
 const packageUiDir = normalizeId(resolve(__dirname, "../../packages/ui"));
 const webAppDir = normalizeId(resolve(__dirname, "./app"));
+
+function loadServerEnv(mode: string) {
+  const env = loadEnv(mode, envDir, "");
+
+  for (const [key, value] of Object.entries(env)) {
+    if (process.env[key] === undefined) {
+      process.env[key] = value;
+    }
+  }
+}
 
 function isUiRuntimeModule(id: string) {
   const normalizedId = normalizeId(id);
@@ -43,11 +54,17 @@ function isLiveKitRuntimeModule(id: string) {
 }
 
 export default defineConfig(({ mode }) => {
+  loadServerEnv(mode);
+
   // Conditionally skip tanstackStart in test mode so tests run without
   // needing a generated route tree or SSR context.
   const isTest = process.env.VITEST === "true";
+  const shouldCompressAssets =
+    mode === "production" && process.env.KHANECT_SKIP_ASSET_COMPRESSION !== "true";
+  const shouldUseQuietBuildLogs = process.env.KHANECT_QUIET_BUILD_LOGS === "true";
 
   return {
+    logLevel: shouldUseQuietBuildLogs ? "warn" : "info",
     plugins: [
       ...(isTest
         ? []
@@ -56,13 +73,18 @@ export default defineConfig(({ mode }) => {
               srcDirectory: "./app",
               spa: {
                 enabled: true,
+                prerender: {
+                  // TanStack Start SPA mode always prerenders a shell. Keep
+                  // link crawling off and retry shell generation to absorb
+                  // short-lived preview-server startup races in CI.
+                  crawlLinks: false,
+                  retryCount: 3,
+                },
               },
               prerender: {
                 enabled: false,
-                // SPA mode forces prerender on to generate /_shell.html. We
-                // don't need it for this app (client-side routing only), so
-                // disable discovery and provide no pages. The runtime SSR
-                // is unaffected — prerender only affects static HTML output.
+                // Disable additional static page discovery. SPA shell
+                // prerendering is configured under spa.prerender above.
                 autoStaticPathsDiscovery: false,
                 pages: [],
               },
@@ -82,7 +104,7 @@ export default defineConfig(({ mode }) => {
             }),
           ]),
       react(),
-      ...(mode === "production"
+      ...(shouldCompressAssets
         ? [
             compression({ algorithm: "gzip", threshold: 1024 }),
             compression({ algorithm: "brotliCompress", threshold: 1024 }),
@@ -120,6 +142,7 @@ export default defineConfig(({ mode }) => {
     build: {
       target: "esnext",
       cssCodeSplit: true,
+      reportCompressedSize: !shouldUseQuietBuildLogs,
       sourcemap: process.env.SOURCEMAP === "true" ? "hidden" : false,
       assetsInlineLimit: 4096,
       emptyOutDir: false,
@@ -173,7 +196,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 3000,
     },
-    envDir: resolve(__dirname, "../.."),
+    envDir,
     test: {
       globals: true,
       environment: "happy-dom",

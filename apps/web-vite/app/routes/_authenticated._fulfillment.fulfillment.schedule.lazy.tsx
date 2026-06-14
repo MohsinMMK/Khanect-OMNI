@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -36,13 +37,8 @@ function FulfillmentSchedulePage() {
   );
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Fulfillment Schedule</h1>
-        <p className="text-muted-foreground mt-1">
-          Daily schedule for pharmacy, lab, and service appointments
-        </p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"Fulfillment Schedule"} description={"Daily schedule for pharmacy, lab, and service appointments"} />
 
       {scheduleResult?.warning && (
         <Alert>
@@ -94,6 +90,6 @@ function FulfillmentSchedulePage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </PageSurface>
   );
 }

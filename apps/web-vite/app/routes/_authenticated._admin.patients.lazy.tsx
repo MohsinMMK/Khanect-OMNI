@@ -1,7 +1,9 @@
 import {
   createLazyFileRoute,
+  Outlet,
   useSearch,
   useNavigate as useRouterNavigate,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -34,6 +36,7 @@ import {
   deletePatientServerFn,
 } from "../lib/server-fns/patients";
 import { countActiveFilters } from "../components/patient/PatientFilterSheet";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const STATUSES: PatientStatus[] = ["active", "admitted", "discharged", "critical"];
 
@@ -85,6 +88,16 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/patients")({
 });
 
 function PatientsPage() {
+  const pathname = useRouterState().location.pathname.replace(/\/$/, "");
+
+  if (pathname !== "/patients") {
+    return <Outlet />;
+  }
+
+  return <PatientsListContent />;
+}
+
+function PatientsListContent() {
   const search = useSearch({ from: "/_authenticated/_admin/patients" }) as PatientsSearchParams;
   const navigate = Route.useNavigate();
   const routerNavigate = useRouterNavigate();
@@ -315,19 +328,16 @@ function PatientsPage() {
   ].filter(Boolean) as { key: keyof PatientFilters; label: string }[];
 
   return (
-    <div className="flex flex-col gap-6" data-testid="patients-list">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Patients</h1>
-        <p className="text-muted-foreground mt-1">
-          Manage patient records, admissions, and care status
-        </p>
-      </div>
+    <PageSurface data-testid="patients-list">
+      <PageHeader
+        title="Patients"
+        description="Manage patient records, admissions, and care status"
+      />
 
       {/* Tabs and Toolbar on same row */}
-      <div className="flex items-center justify-between">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <PatientStatusTabs value={activeStatus} onChange={handleStatusChange} counts={counts} />
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -455,6 +465,6 @@ function PatientsPage() {
         filters={filters}
         onFiltersChange={handleFiltersChange}
       />
-    </div>
+    </PageSurface>
   );
 }

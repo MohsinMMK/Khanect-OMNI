@@ -54,7 +54,7 @@ function OTSchedulePage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">OT Schedule</h1>
+          <h2 className="text-2xl font-semibold tracking-tight">OT Schedule</h2>
           <p className="text-sm text-muted-foreground">Operating theatre daily schedule</p>
         </div>
         <input

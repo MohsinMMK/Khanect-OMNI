@@ -50,4 +50,22 @@ describe("login form source contracts", () => {
     const source = readRouteSource("_auth.login.lazy.tsx");
     expect(source).toContain("form.handleSubmit");
   });
+
+  it("login form preserves Supabase sign-in and protected redirect flow", () => {
+    const source = readRouteSource("_auth.login.lazy.tsx");
+    expect(source).toContain("createSupabaseBrowserClient");
+    expect(source).toContain("signInWithPassword");
+    expect(source).toContain("getAuthenticatedHomePath");
+    expect(source).toContain("waitForBrowserAuthSession");
+  });
+
+  it("signup form preserves tenant lookup and Supabase signup flow", () => {
+    const source = readRouteSource("_auth.signup.lazy.tsx");
+    expect(source).toContain("createSupabaseBrowserClient");
+    expect(source).toContain('.from("tenants")');
+    expect(source).toContain("signUp");
+    expect(source).toContain("tenant_id: tenantId");
+    expect(source).toContain("navigate({");
+    expect(source).toContain('to: "/login"');
+  });
 });

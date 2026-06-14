@@ -63,9 +63,15 @@ interface AIChatPanelProps {
   className?: string;
   compact?: boolean;
   onClose?: () => void;
+  showHeader?: boolean;
 }
 
-export function AIChatPanel({ className, compact = false, onClose }: AIChatPanelProps) {
+export function AIChatPanel({
+  className,
+  compact = false,
+  onClose,
+  showHeader = true,
+}: AIChatPanelProps) {
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", content: "Hello! I'm your AI assistant. How can I help you today?" },
   ]);
@@ -156,7 +162,7 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
-      {!compact && (
+      {!compact && showHeader && (
         <div className="flex flex-col gap-6 p-6">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">AI Assistant</h1>
@@ -186,7 +192,12 @@ export function AIChatPanel({ className, compact = false, onClose }: AIChatPanel
         </div>
       )}
 
-      <Card className={cn("flex flex-1 flex-col overflow-hidden", !compact && "mx-6 mb-6")}>
+      <Card
+        className={cn(
+          "flex flex-1 flex-col overflow-hidden",
+          !compact && showHeader && "mx-6 mb-6",
+        )}
+      >
         <CardHeader className="pb-2 flex flex-row items-center justify-between border-b shrink-0">
           <div className="flex items-center gap-2">
             {compact && (

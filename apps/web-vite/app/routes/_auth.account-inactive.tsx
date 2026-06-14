@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { buttonVariants } from "@khanect/ui";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
+import { ArrowRight } from "@/components/icons/hugeicons";
 
 export const Route = createFileRoute("/_auth/account-inactive")({
   component: AccountInactivePage,
@@ -16,26 +15,22 @@ function AccountInactivePage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md text-center">
-        <CardHeader className="gap-2">
-          <CardTitle className="text-2xl">Account Inactive</CardTitle>
-          <CardDescription>
-            {reasonText[search.reason ?? ""] ?? "Your account is currently inactive."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
-          <p>
-            If you believe this is an error, please contact your hospital administrator or Khanect
-            support.
-          </p>
-        </CardContent>
-        <CardFooter className="justify-center">
-          <Link to="/login" className={buttonVariants({ variant: "outline" })}>
-            Return to Login
-          </Link>
-        </CardFooter>
-      </Card>
+    <div className="flex flex-col gap-6 p-6 text-center md:p-8">
+      <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#75758a]">Account status</p>
+      <h1 className="text-4xl leading-none tracking-[-0.035em] text-black">Account inactive</h1>
+      <p className="text-sm leading-6 text-[#5f5f68]">
+        {reasonText[search.reason ?? ""] ?? "Your account is currently inactive."}
+      </p>
+      <p className="text-sm leading-6 text-[#5f5f68]">
+        If you believe this is an error, contact your hospital administrator or Khanect support.
+      </p>
+      <Link
+        to="/login"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#17171c] px-5 py-3 text-sm font-medium text-white"
+      >
+        Return to login
+        <ArrowRight className="size-4" />
+      </Link>
     </div>
   );
 }

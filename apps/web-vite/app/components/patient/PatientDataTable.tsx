@@ -97,7 +97,7 @@ export function PatientDataTable({
   const hasBulkActions = selectedIds.length > 0 && (onBulkExport || onBulkUpdateStatus);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
       {hasBulkActions && (
         <BulkActionBar
           count={selectedIds.length}
@@ -106,8 +106,8 @@ export function PatientDataTable({
           onUpdateStatus={(status) => onBulkUpdateStatus?.(selectedIds, status)}
         />
       )}
-      <div className="rounded-2xl border">
-        <Table>
+      <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border">
+        <Table className="min-w-[1080px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-12">

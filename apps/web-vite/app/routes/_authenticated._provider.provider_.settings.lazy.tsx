@@ -4,6 +4,7 @@ import { Button } from "@khanect/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Field, FieldGroup, FieldLabel } from "../components/forms/field";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/settings")({
   component: ProviderSettingsPage,
@@ -17,11 +18,8 @@ function ProviderSettingsPage() {
   const profile = session?.profile;
 
   return (
-    <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="text-muted-foreground">Configure your preferences and account settings</p>
-      </div>
+    <PageSurface>
+      <PageHeader title="Settings" description="Configure your preferences and account settings" />
 
       <Card>
         <CardHeader>
@@ -97,6 +95,6 @@ function ProviderSettingsPage() {
           Save Changes
         </Button>
       </div>
-    </div>
+    </PageSurface>
   );
 }

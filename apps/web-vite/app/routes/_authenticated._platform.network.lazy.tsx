@@ -10,6 +10,7 @@ import {
 import { NetworkOccupancyChart } from "@/components/network/NetworkOccupancyChart";
 import { NetworkRevenueTable } from "@/components/network/NetworkRevenueTable";
 import { NetworkSatisfactionChart } from "@/components/network/NetworkSatisfactionChart";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_platform/network")({
   component: NetworkDashboardPage,
@@ -22,19 +23,18 @@ function NetworkDashboardPage() {
   const { data: satisfaction } = useSuspenseQuery(networkSatisfactionQueryOptions());
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+    <PageSurface>
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-2">
+            <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
               <Network className="size-4" />
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight">Network Dashboard</h1>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">Multi-hospital network overview</p>
-        </div>
-      </div>
+            </span>
+            Network Dashboard
+          </span>
+        }
+        description="Multi-hospital network overview"
+      />
 
       {/* Stats grid */}
       <div className="grid gap-4 lg:grid-cols-3">
@@ -44,6 +44,6 @@ function NetworkDashboardPage() {
         <NetworkRevenueTable data={revenue} />
         <NetworkSatisfactionChart data={satisfaction} />
       </div>
-    </div>
+    </PageSurface>
   );
 }
