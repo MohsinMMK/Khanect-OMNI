@@ -123,14 +123,7 @@ export function BedBoardPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl tracking-tight">Bed Board</CardTitle>
-          <CardDescription>Real-time ward occupancy and bed management.</CardDescription>
-        </CardHeader>
-      </Card>
-
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         {data.data.map((ward) => (
           <WardCard key={ward.id} ward={ward} onBedClick={handleBedClick} />

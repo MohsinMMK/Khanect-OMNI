@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { createLazyFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -37,11 +37,22 @@ import {
 } from "@khanect/ui";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment")({
   component: FulfillmentBoardPage,
   pendingComponent: ContentSkeleton,
 });
+
+function FulfillmentBoardPage() {
+  const pathname = useRouterState().location.pathname.replace(/\/$/, "");
+
+  if (pathname !== "/fulfillment") {
+    return <Outlet />;
+  }
+
+  return <FulfillmentBoardContent />;
+}
 
 // ---------------------------------------------------------------------------
 // Demo data — shown when the backend returns no board data
@@ -500,7 +511,7 @@ function QueueItemSheet({
 // Main Page
 // ---------------------------------------------------------------------------
 
-function FulfillmentBoardPage() {
+function FulfillmentBoardContent() {
   const { data: board } = useSuspenseQuery(fulfillmentBoardQueryOptions);
 
   // Use demo data when no real board data is available
@@ -544,20 +555,17 @@ function FulfillmentBoardPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-6 p-6">
-        {/* ── Header ─────────────────────────────────────────────── */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Fulfillment Center</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Audit-first ops for pharmacy, lab &amp; supply
-            </p>
-          </div>
-          <Button>
-            <Plus data-icon="inline-start" />
-            New Order
-          </Button>
-        </div>
+      <PageSurface>
+        <PageHeader
+          title="Fulfillment Center"
+          description="Audit-first ops for pharmacy, lab & supply"
+          actions={
+            <Button>
+              <Plus data-icon="inline-start" />
+              New Order
+            </Button>
+          }
+        />
 
         {/* ── Warning banner ──────────────────────────────────────── */}
         {board.warning && (
@@ -716,7 +724,7 @@ function FulfillmentBoardPage() {
             </div>
           </Card>
         </div>
-      </div>
+      </PageSurface>
 
       {/* Queue item detail sheet */}
       <QueueItemSheet item={selectedItem} open={sheetOpen} onClose={() => setSheetOpen(false)} />

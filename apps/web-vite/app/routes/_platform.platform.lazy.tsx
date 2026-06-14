@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { createLazyFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
@@ -30,6 +30,7 @@ import {
 } from "@/components/icons/hugeicons";
 import { buttonVariants, Badge, Button } from "@khanect/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_platform/platform")({
   component: PlatformOverviewPage,
@@ -120,6 +121,16 @@ function formatTimeAgo(value: string): string {
 }
 
 function PlatformOverviewPage() {
+  const pathname = useRouterState().location.pathname.replace(/\/$/, "");
+
+  if (pathname !== "/platform") {
+    return <Outlet />;
+  }
+
+  return <PlatformOverviewContent />;
+}
+
+function PlatformOverviewContent() {
   const { data: stats } = useSuspenseQuery(platformOverviewQueryOptions);
   const { data: activity } = useSuspenseQuery(recentPlatformActivityQueryOptions);
   const [outcomeFilter, setOutcomeFilter] = useState<OutcomeFilter>("all");
@@ -157,11 +168,11 @@ function PlatformOverviewPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Platform Overview</h1>
-        <p className="mt-1 text-muted-foreground">Cross-tenant statistics and system health</p>
-      </div>
+    <PageSurface>
+      <PageHeader
+        title="Platform Overview"
+        description="Cross-tenant statistics and system health"
+      />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
@@ -332,6 +343,6 @@ function PlatformOverviewPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </PageSurface>
   );
 }

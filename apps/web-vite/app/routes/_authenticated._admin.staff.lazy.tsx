@@ -19,6 +19,7 @@ import { X, Download, Users } from "@/components/icons/hugeicons";
 import { exportToCsv } from "../lib/csv-export";
 import { toast } from "sonner";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 import {
   createStaffServerFn,
   updateStaffServerFn,
@@ -227,17 +228,14 @@ function StaffPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <PageSurface>
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Staff</h1>
-        <p className="text-muted-foreground mt-1">Manage staff members, roles, and assignments</p>
-      </div>
+      <PageHeader title={"Staff"} description={"Manage staff members, roles, and assignments"} />
 
       {/* Tabs and Toolbar on same row */}
-      <div className="flex items-center justify-between">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <StaffPersonaTabs value={activePersona} onChange={handlePersonaChange} counts={counts} />
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -399,6 +397,6 @@ function StaffPage() {
         filters={filters}
         onFiltersChange={setFilters}
       />
-    </div>
+    </PageSurface>
   );
 }

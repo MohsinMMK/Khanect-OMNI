@@ -239,19 +239,7 @@ export function RemindersManager() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-3xl bg-primary/10 text-primary">
-            <Bell className="size-4" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight">Appointment Reminders</h1>
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage reminder schedules and delivery logs
-        </p>
-      </div>
-
+    <div className="flex flex-col gap-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col gap-4">
         <TabsList variant="line" className="w-full justify-start">
           <TabsTrigger value="schedule" className="flex items-center gap-2">

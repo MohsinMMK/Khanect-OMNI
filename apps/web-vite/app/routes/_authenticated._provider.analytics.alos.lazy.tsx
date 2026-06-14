@@ -1,10 +1,10 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createLazyFileRoute("/_authenticated/_provider/analytics/alos")({
   component: () => (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">ALOS Analysis</h1>
-      <p className="text-muted-foreground mt-2">Average length of stay metrics.</p>
-    </div>
+    <PageSurface>
+        <PageHeader title={"ALOS Analysis"} description={"Average length of stay metrics."} />
+      </PageSurface>
   ),
 });

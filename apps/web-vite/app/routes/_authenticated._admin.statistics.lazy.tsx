@@ -39,6 +39,7 @@ import { downloadStatisticsFile } from "../lib/statistics/export";
 import { buildStatisticsReportData } from "../lib/statistics/reporting-view-model";
 import type { DashboardStatsResult, StatisticsTrendDatum } from "../lib/server/statistics-data";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/statistics")({
   component: StatisticsPage,
@@ -221,11 +222,11 @@ export function StatisticsPage() {
   /* ----- loading -------------------------------------------------- */
   if (!normalizedData) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-5 w-12 rounded-full" />
-        </div>
+      <PageSurface>
+        <PageHeader
+          title="Statistics & Reports"
+          description="Operational metrics, financial summaries, and compliance reporting."
+        />
         <div className="grid gap-3 md:grid-cols-3">
           <Skeleton className="h-24 rounded-4xl" />
           <Skeleton className="h-24 rounded-4xl" />
@@ -233,7 +234,7 @@ export function StatisticsPage() {
         </div>
         <Skeleton className="h-9 w-96 rounded-full" />
         <Skeleton className="h-[400px] rounded-4xl" />
-      </div>
+      </PageSurface>
     );
   }
 
@@ -254,21 +255,12 @@ export function StatisticsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="text-2xl tracking-tight">Statistics & Reports</CardTitle>
-              <Badge variant="secondary" className="h-5 text-xs">
-                Live
-              </Badge>
-            </div>
-            <CardDescription>
-              Operational metrics, financial summaries, and compliance reporting.
-            </CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
+    <PageSurface>
+      <PageHeader
+        title="Statistics & Reports"
+        description="Operational metrics, financial summaries, and compliance reporting."
+        actions={
+          <>
             <Button
               variant="outline"
               size="sm"
@@ -290,10 +282,14 @@ export function StatisticsPage() {
               <Download data-icon="inline-end" />
               {isExporting ? "Exporting..." : "Export"}
             </Button>
-          </div>
-        </CardHeader>
-
+          </>
+        }
+      />
+      <Card>
         <CardContent className="flex flex-wrap items-center gap-3">
+          <Badge variant="secondary" className="h-5 text-xs">
+            Live
+          </Badge>
           <Select
             value={filters.dateRange}
             onValueChange={(value) =>
@@ -400,6 +396,6 @@ export function StatisticsPage() {
         isExporting={isExporting}
         headless
       />
-    </div>
+    </PageSurface>
   );
 }

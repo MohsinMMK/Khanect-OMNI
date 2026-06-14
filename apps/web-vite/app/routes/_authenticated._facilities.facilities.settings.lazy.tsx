@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { Button } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/settings")({
   component: FacilitiesSettingsPage,
@@ -31,11 +32,8 @@ function FacilitiesSettingsPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your preferences and account settings</p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"Settings"} description={"Manage your preferences and account settings"} />
 
       <div className="flex max-w-2xl flex-col gap-6">
         <Card>
@@ -130,6 +128,6 @@ function FacilitiesSettingsPage() {
           </Button>
         </div>
       </div>
-    </div>
+    </PageSurface>
   );
 }

@@ -7,6 +7,7 @@ import { Warning, WarningCircle, CheckCircle, Info } from "@/components/icons/hu
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -44,13 +45,8 @@ function FacilitiesAlertsPage() {
   const resolvedAlerts = data.alerts.filter((a) => a.resolved);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Alerts</h1>
-        <p className="text-muted-foreground mt-1">
-          Priority notifications and warnings for facilities staff
-        </p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"Alerts"} description={"Priority notifications and warnings for facilities staff"} />
 
       {data.warning && (
         <Alert>
@@ -124,6 +120,6 @@ function FacilitiesAlertsPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PageSurface>
   );
 }

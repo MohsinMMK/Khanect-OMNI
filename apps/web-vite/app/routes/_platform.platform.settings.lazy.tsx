@@ -30,6 +30,7 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const STORAGE_KEY = "khanect-platform-settings-v2";
 
@@ -151,11 +152,8 @@ function PlatformSettingsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6 p-6 max-w-2xl">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Platform Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage global platform configuration</p>
-      </div>
+    <PageSurface className="max-w-2xl">
+      <PageHeader title="Platform Settings" description="Manage global platform configuration" />
 
       {/* General Settings */}
       <Card>
@@ -406,6 +404,6 @@ function PlatformSettingsPage() {
           </Button>
         </div>
       </div>
-    </div>
+    </PageSurface>
   );
 }

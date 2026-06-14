@@ -23,7 +23,7 @@ export function StaffToolbar({
   activeFilterCount = 0,
 }: StaffToolbarProps) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 flex-wrap items-center gap-3">
       {/* Search */}
       <div className="relative">
         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

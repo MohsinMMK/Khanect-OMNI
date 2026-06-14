@@ -37,7 +37,7 @@ func initService() (*Service, error) {
 
 // CreateQueueItem adds a new item to the fulfillment queue.
 //
-//encore:api method=POST path=/fulfillment-queue
+//encore:api auth method=POST path=/fulfillment-queue
 func (s *Service) CreateQueueItem(ctx context.Context, req *CreateQueueItemRequest) (*QueueItem, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -121,7 +121,7 @@ func (s *Service) CreateQueueItem(ctx context.Context, req *CreateQueueItemReque
 
 // ListQueueItems returns a filtered, paginated list of queue items.
 //
-//encore:api method=GET path=/fulfillment-queue
+//encore:api auth method=GET path=/fulfillment-queue
 func (s *Service) ListQueueItems(ctx context.Context, criteria *QueueItemListCriteria) (*QueueItemListResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -210,7 +210,7 @@ func (s *Service) ListQueueItems(ctx context.Context, criteria *QueueItemListCri
 
 // GetQueueItem retrieves a queue item by ID.
 //
-//encore:api method=GET path=/fulfillment-queue/:id
+//encore:api auth method=GET path=/fulfillment-queue/:id
 func (s *Service) GetQueueItem(ctx context.Context, id string) (*QueueItem, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -245,7 +245,7 @@ func (s *Service) GetQueueItem(ctx context.Context, id string) (*QueueItem, erro
 
 // UpdateQueueItemStatus updates the status of a queue item.
 //
-//encore:api method=PUT path=/fulfillment-queue/:id/status
+//encore:api auth method=PUT path=/fulfillment-queue/:id/status
 func (s *Service) UpdateQueueItemStatus(ctx context.Context, id string, req *UpdateQueueItemStatusRequest) (*QueueItem, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {
@@ -324,7 +324,7 @@ func (s *Service) auditLog(ctx context.Context, action string, resourceType stri
 
 // CreateLabOrder creates a new lab order in the fulfillment queue.
 //
-//encore:api method=POST path=/fulfillment-queue/lab
+//encore:api auth method=POST path=/fulfillment-queue/lab
 func (s *Service) CreateLabOrder(ctx context.Context, req *CreateLabOrderRequest) (*QueueItem, error) {
 	if err := req.Validate(); err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
@@ -478,7 +478,7 @@ func (s *Service) CreateLabOrder(ctx context.Context, req *CreateLabOrderRequest
 
 // EnterLabResult updates a single lab result with entered values.
 //
-//encore:api method=PUT path=/lab-results/:id
+//encore:api auth method=PUT path=/lab-results/:id
 func (s *Service) EnterLabResult(ctx context.Context, id string, req *EnterLabResultRequest) (*LabResult, error) {
 	if err := req.Validate(); err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
@@ -548,7 +548,7 @@ func (s *Service) EnterLabResult(ctx context.Context, id string, req *EnterLabRe
 
 // ApproveLabResults approves all results for a lab order and marks it completed.
 //
-//encore:api method=POST path=/fulfillment-queue/lab/:id/approve
+//encore:api auth method=POST path=/fulfillment-queue/lab/:id/approve
 func (s *Service) ApproveLabResults(ctx context.Context, id string, req *ApproveLabResultsRequest) (*QueueItem, error) {
 	if err := req.Validate(); err != nil {
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: err.Error()}
@@ -613,7 +613,7 @@ func (s *Service) ApproveLabResults(ctx context.Context, id string, req *Approve
 
 // ListLabResultsForPatient returns approved lab results grouped by order for a patient.
 //
-//encore:api method=GET path=/patients/:id/lab-results
+//encore:api auth method=GET path=/patients/:id/lab-results
 func (s *Service) ListLabResultsForPatient(ctx context.Context, id string) (*PatientLabResultsResponse, error) {
 	patientID, err := uuid.Parse(id)
 	if err != nil {
@@ -691,7 +691,7 @@ func (s *Service) ListLabResultsForPatient(ctx context.Context, id string) (*Pat
 
 // ListLabPanels returns all lab panels with their tests.
 //
-//encore:api method=GET path=/lab-panels
+//encore:api auth method=GET path=/lab-panels
 func (s *Service) ListLabPanels(ctx context.Context) (*LabPanelListResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -751,7 +751,7 @@ func (s *Service) ListLabPanels(ctx context.Context) (*LabPanelListResponse, err
 
 // ListLabResultsForOrder returns all lab results for a specific fulfillment item.
 //
-//encore:api method=GET path=/lab-results/by-order/:id
+//encore:api auth method=GET path=/lab-results/by-order/:id
 func (s *Service) ListLabResultsForOrder(ctx context.Context, id string) (*LabResultListResponse, error) {
 	itemID, err := uuid.Parse(id)
 	if err != nil {

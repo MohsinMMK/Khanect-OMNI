@@ -36,7 +36,7 @@ function OTEquipmentPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">OT Equipment</h1>
+        <h2 className="text-2xl font-semibold tracking-tight">OT Equipment</h2>
         <p className="text-sm text-muted-foreground">Surgical equipment inventory and status</p>
       </div>
 

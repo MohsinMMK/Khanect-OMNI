@@ -12,9 +12,15 @@ export const Route = createFileRoute("/_authenticated/_fulfillment/inventory")({
     );
     const tenantId = session?.tenantId ?? "";
 
-    await context.queryClient.ensureQueryData(
-      fulfillmentInventoryQueryOptions(webRuntime, tenantId, FULFILLMENT_INVENTORY_DEFAULT_INPUT),
-    );
+    await context.queryClient
+      .prefetchQuery(
+        fulfillmentInventoryQueryOptions(
+          webRuntime,
+          tenantId,
+          FULFILLMENT_INVENTORY_DEFAULT_INPUT,
+        ),
+      )
+      .catch(() => undefined);
   },
   component: () => null,
 });

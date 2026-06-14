@@ -6,6 +6,7 @@ import { PatientsTable } from "../components/tables/patients-table";
 import { Input } from "@khanect/ui";
 import { MagnifyingGlass } from "@/components/icons/hugeicons";
 import { useState, useMemo } from "react";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -48,18 +49,13 @@ function ProviderPatientsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 mt-6" data-testid="patients-list">
-      {/* Header with Search */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-end md:justify-between">
-        <div className="gap-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Patients
-          </p>
-          <h2 className="text-2xl font-semibold tracking-tight">Patient directory</h2>
-          <p className="text-sm text-muted-foreground">
-            {filteredPatients.length} of {data.pageInfo.total} patients (read-only)
-          </p>
-        </div>
+    <PageSurface data-testid="patients-list">
+      <PageHeader
+        title="Patient directory"
+        description={`${filteredPatients.length} of ${data.pageInfo.total} patients (read-only)`}
+      />
+
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-3 md:min-w-[20rem] md:flex-row md:items-center">
           <div className="relative md:flex-1">
             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -80,6 +76,6 @@ function ProviderPatientsPage() {
 
       {/* Patient Table */}
       <PatientsTable patients={filteredPatients} onNavigate={handleNavigatePatient} />
-    </div>
+    </PageSurface>
   );
 }

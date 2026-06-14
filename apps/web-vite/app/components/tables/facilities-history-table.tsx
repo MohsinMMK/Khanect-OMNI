@@ -238,17 +238,8 @@ export function FacilitiesHistoryTable() {
   });
 
   return (
-    <div className="gap-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-end md:justify-between">
-        <div className="gap-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Facilities
-          </p>
-          <h2 className="text-2xl font-semibold tracking-tight">History</h2>
-          <p className="text-sm text-muted-foreground">
-            Completed work with searchable, sortable history and a compact card fallback.
-          </p>
-        </div>
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-3 md:min-w-[30rem] md:flex-row md:items-center">
           <input
             aria-label="Search history"

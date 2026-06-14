@@ -19,14 +19,7 @@ import {
   createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
-
-import { requireEnv } from "@/lib/env";
-
-const ENCORE_API_URL = requireEnv(
-  "VITE_ENCORE_API_URL",
-  import.meta.env.VITE_ENCORE_API_URL,
-  "http://localhost:4000",
-);
+import { getEncoreApiBaseUrl } from "@/lib/server/encore-fetch";
 
 /**
  * Proxies a synchronous AI query to the backend orchestrator.
@@ -45,7 +38,7 @@ export const queryAiServerFn = createServerFn({ method: "POST" })
     const ctx = context as TenantFunctionContext;
 
     // Proxy the request to the Go backend via Encore
-    const response = await fetch(`${ENCORE_API_URL}/api/ai/query`, {
+    const response = await fetch(`${getEncoreApiBaseUrl()}/api/ai/query`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -83,7 +76,7 @@ export const streamAiServerFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }): Promise<Response> => {
     const ctx = context as TenantFunctionContext;
 
-    const response = await fetch(`${ENCORE_API_URL}/api/ai/query/stream`, {
+    const response = await fetch(`${getEncoreApiBaseUrl()}/api/ai/query/stream`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

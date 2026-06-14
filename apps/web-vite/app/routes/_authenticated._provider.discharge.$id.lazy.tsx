@@ -106,7 +106,7 @@ function DischargeSummaryPage() {
     <div className="flex flex-col gap-4 max-w-3xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Discharge Summary</h1>
+          <h2 className="text-2xl font-semibold tracking-tight">Discharge Summary</h2>
           <p className="text-sm text-muted-foreground">Admission {summary.admission_id}</p>
         </div>
         <Button variant="outline" size="sm" onClick={printSummary}>

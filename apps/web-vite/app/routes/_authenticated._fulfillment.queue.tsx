@@ -11,7 +11,9 @@ export const Route = createFileRoute("/_authenticated/_fulfillment/queue")({
     );
     const tenantId = session?.tenantId ?? "";
 
-    await context.queryClient.ensureQueryData(fulfillmentQueueQueryOptions(webRuntime, tenantId));
+    await context.queryClient
+      .prefetchQuery(fulfillmentQueueQueryOptions(webRuntime, tenantId))
+      .catch(() => undefined);
   },
   component: () => null,
 });

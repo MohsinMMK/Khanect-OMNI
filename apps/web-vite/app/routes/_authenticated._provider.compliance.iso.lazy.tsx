@@ -1,10 +1,10 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createLazyFileRoute("/_authenticated/_provider/compliance/iso")({
   component: () => (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold">ISO Documentation</h1>
-      <p className="text-muted-foreground mt-2">Manage ISO compliance documentation.</p>
-    </div>
+    <PageSurface>
+        <PageHeader title={"ISO Documentation"} description={"Manage ISO compliance documentation."} />
+      </PageSurface>
   ),
 });

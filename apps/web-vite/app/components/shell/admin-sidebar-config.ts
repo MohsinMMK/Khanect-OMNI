@@ -88,7 +88,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
     },
   ],
   account: {
-    profilePath: "/settings/profile",
+    profilePath: "/settings",
     settingsPath: "/settings",
     initialsFallback: "KA",
     name: "Khanect Admin",

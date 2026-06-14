@@ -2,6 +2,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { MapPin, Compass, Building, WarningCircle } from "@/components/icons/hugeicons";
 import { Card, CardContent } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/map")({
   component: FacilitiesMapPage,
@@ -11,11 +12,8 @@ export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities
 function FacilitiesMapPage() {
   // Placeholder map component - interactive map would be implemented here
   return (
-    <div className="flex h-full flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Facility Map</h1>
-        <p className="text-muted-foreground mt-1">Interactive floor plan and location tracking</p>
-      </div>
+    <PageSurface className="h-full">
+      <PageHeader title={"Facility Map"} description={"Interactive floor plan and location tracking"} />
 
       <Card>
         <CardContent className="flex min-h-[400px] flex-col items-center justify-center p-8">
@@ -73,6 +71,6 @@ function FacilitiesMapPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageSurface>
   );
 }

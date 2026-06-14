@@ -2,13 +2,7 @@
  * Engagement data helpers — proxy to Encore backend.
  */
 
-import { requireEnv } from "@/lib/env";
-
-const ENCORE_API_URL = requireEnv(
-  "VITE_ENCORE_API_URL",
-  import.meta.env.VITE_ENCORE_API_URL,
-  "http://localhost:4000",
-);
+import { getEncoreApiBaseUrl } from "./encore-fetch";
 
 export interface HealthTimelineEvent {
   id: string;
@@ -72,7 +66,7 @@ async function encoreFetch(
   userId: string,
   role: string,
 ) {
-  const response = await fetch(`${ENCORE_API_URL}/api${path}`, {
+  const response = await fetch(`${getEncoreApiBaseUrl()}/api${path}`, {
     ...options,
     headers: {
       ...options.headers,

@@ -4,6 +4,7 @@ import { Badge, Button, Input } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
 import { useState, useMemo } from "react";
 import { ClipboardText, Check, MagnifyingGlass, X } from "@/components/icons/hugeicons";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/api-docs")({
   component: APIDocsPage,
@@ -50,11 +51,8 @@ function APIDocsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">API Documentation</h1>
-        <p className="mt-1 text-muted-foreground">Reference documentation for the Khanect API</p>
-      </div>
+    <PageSurface>
+      <PageHeader title={"API Documentation"} description={"Reference documentation for the Khanect API"} />
 
       <Card>
         <CardContent className="flex flex-col gap-6 py-6">
@@ -132,7 +130,7 @@ function APIDocsPage() {
           </section>
         </CardContent>
       </Card>
-    </div>
+    </PageSurface>
   );
 }
 

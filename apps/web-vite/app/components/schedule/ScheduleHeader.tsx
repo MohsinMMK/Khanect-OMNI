@@ -146,9 +146,9 @@ export function ScheduleHeader({
               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 {surface === "provider" ? "My schedule" : "Hospital schedule"}
               </p>
-              <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+              <p className="font-heading text-2xl font-semibold tracking-tight text-foreground">
                 {formatRangeForView(view, anchor)}
-              </h1>
+              </p>
               <p className="text-xs text-muted-foreground">
                 {totalEvents.toLocaleString()} {totalEvents === 1 ? "appointment" : "appointments"}
                 {" • "}

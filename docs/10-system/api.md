@@ -22,7 +22,9 @@ The backend is organized as microservices using Encore.go framework. Each servic
 | **rbac** | Role-based access control | `/rbac/*` |
 | **jobs** | Background jobs | `/jobs/*` |
 
-**Local Development Base URL**: `http://localhost:9400`
+**Local Development API Base URL**: `http://localhost:4000`
+
+**Local Development Dashboard / API Docs**: `http://localhost:9400`
 
 ---
 
@@ -48,7 +50,7 @@ The JWT token is obtained from Supabase Auth and contains:
 
 **Verify Token**:
 ```bash
-curl -X POST http://localhost:9400/auth/verify \
+curl -X POST http://localhost:4000/auth/verify \
   -H "Authorization: Bearer <token>"
 ```
 
@@ -495,11 +497,11 @@ X-RateLimit-Reset: 1712732400
 TOKEN="your-jwt-token"
 
 # List patients
-curl http://localhost:9400/patients \
+curl http://localhost:4000/patients \
   -H "Authorization: Bearer $TOKEN"
 
 # Create patient
-curl -X POST http://localhost:9400/patients \
+curl -X POST http://localhost:4000/patients \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{

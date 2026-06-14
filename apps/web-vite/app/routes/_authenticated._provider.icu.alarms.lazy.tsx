@@ -84,7 +84,7 @@ function AlarmsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Alarm Panel</h1>
+          <h2 className="text-2xl font-semibold tracking-tight">Alarm Panel</h2>
           <p className="text-sm text-muted-foreground">Active ICU alarms and alerts</p>
         </div>
         <div className="flex items-center gap-4">

@@ -1,4 +1,4 @@
-import { createLazyFileRoute } from "@tanstack/react-router";
+import { createLazyFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -46,6 +46,7 @@ import {
   SheetFooter,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 // ---------------------------------------------------------------------------
 // Runtime
@@ -61,6 +62,16 @@ export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities
   component: FacilitiesJobsPage,
   pendingComponent: ContentSkeleton,
 });
+
+function FacilitiesJobsPage() {
+  const pathname = useRouterState().location.pathname.replace(/\/$/, "");
+
+  if (pathname !== "/facilities") {
+    return <Outlet />;
+  }
+
+  return <FacilitiesJobsContent />;
+}
 
 // ---------------------------------------------------------------------------
 // Demo data — shown when the backend returns no jobs
@@ -671,7 +682,7 @@ function StatTile({
 // Main Page
 // ---------------------------------------------------------------------------
 
-function FacilitiesJobsPage() {
+function FacilitiesJobsContent() {
   const { data } = useSuspenseQuery(facilitiesJobsQueryOptions(webRuntime));
 
   // Use demo data when no real jobs are available
@@ -745,18 +756,12 @@ function FacilitiesJobsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-5 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">My Jobs</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your housekeeping, maintenance, and security tasks
-          </p>
-        </div>
-
-        {/* Search + Sort */}
-        <div className="flex items-center gap-2">
+    <PageSurface className="gap-5">
+      <PageHeader
+        title="My Jobs"
+        description="Manage your housekeeping, maintenance, and security tasks"
+        actions={
+          <div className="flex items-center gap-2">
           <div className="relative">
             <MagnifyingGlass className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -790,7 +795,8 @@ function FacilitiesJobsPage() {
             </SelectContent>
           </Select>
         </div>
-      </div>
+        }
+      />
 
       {/* Warning banner */}
       {data.warning && (
@@ -963,6 +969,6 @@ function FacilitiesJobsPage() {
 
       {/* Detail sheet */}
       <JobDetailSheet job={selectedJob} open={sheetOpen} onClose={() => setSheetOpen(false)} />
-    </div>
+    </PageSurface>
   );
 }

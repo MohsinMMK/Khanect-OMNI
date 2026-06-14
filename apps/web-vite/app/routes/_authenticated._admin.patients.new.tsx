@@ -5,6 +5,7 @@ import { useAppForm } from "../components/forms/form-hook";
 import { FieldGroup } from "../components/forms/field";
 import { patientKeys } from "@khanect/data-layer";
 import { createPatientServerFn } from "../lib/server-fns/patients";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 // Form-local schema that accepts empty strings for optional fields
 // (the UI components use empty string for unselected/unfilled optional inputs).
@@ -77,11 +78,8 @@ function NewPatientPage() {
   });
 
   return (
-    <div className="p-4 max-w-[800px]">
-      <h1 className="text-2xl font-semibold mb-1">New Patient</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Enter patient details to create a new record.
-      </p>
+    <PageSurface className="max-w-[800px]">
+      <PageHeader title="New Patient" description="Enter patient details to create a new record." />
 
       {mutation.error && (
         <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive mb-4">
@@ -161,6 +159,6 @@ function NewPatientPage() {
           <form.SubmitButton label="Create Patient" loadingLabel="Creating..." />
         </form.AppForm>
       </form>
-    </div>
+    </PageSurface>
   );
 }
