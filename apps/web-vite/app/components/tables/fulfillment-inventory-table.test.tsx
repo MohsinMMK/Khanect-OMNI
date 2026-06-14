@@ -12,7 +12,7 @@ vi.mock("@tanstack/react-query", async () => {
     await vi.importActual<typeof import("@tanstack/react-query")>("@tanstack/react-query");
   return {
     ...actual,
-    useSuspenseQuery: () => ({
+    useQuery: () => ({
       data: {
         items: [
           {
