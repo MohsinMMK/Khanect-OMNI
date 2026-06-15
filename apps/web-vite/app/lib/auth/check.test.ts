@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 
-// Mock the openfga-client module before importing check
+// Mock the OpenFGA client module before importing check
 const mockGetEffectiveMode = vi.fn();
 const mockIsOpenFgaConfigured = vi.fn();
 const mockFgaClientCheck = vi.fn();
 
 vi.mock("./openfga-client", () => ({
+
   getEffectiveMode: () => mockGetEffectiveMode(),
   isOpenFgaConfigured: () => mockIsOpenFgaConfigured(),
   getFgaClient: () => ({ check: (...args: unknown[]) => mockFgaClientCheck(...args) }),

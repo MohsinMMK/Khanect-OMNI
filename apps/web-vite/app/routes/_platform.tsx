@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getBrowserTenantSession } from "../lib/auth/browser-session";
-import { PlatformShell } from "../components/shell/PlatformShell";
 
 // Loading component shown while checking authentication
 function PlatformAuthLoading() {
@@ -50,9 +49,4 @@ export const Route = createFileRoute("/_platform")({
     }
   },
   pendingComponent: PlatformAuthLoading,
-  component: PlatformLayout,
 });
-
-function PlatformLayout() {
-  return <PlatformShell />;
-}

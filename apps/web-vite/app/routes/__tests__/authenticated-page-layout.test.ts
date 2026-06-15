@@ -42,7 +42,7 @@ describe("authenticated page layout contract", () => {
       "routes/_authenticated._admin.referrals.lazy.tsx",
       "routes/_authenticated._admin.ai-insights.lazy.tsx",
       "routes/_authenticated._admin.ai-assistant.lazy.tsx",
-      "routes/_authenticated._admin.settings.tsx",
+      "routes/_authenticated._admin.settings.lazy.tsx",
       "routes/_authenticated._admin.compliance.audit-logs.lazy.tsx",
       "routes/_authenticated._admin.compliance.anonymization.lazy.tsx",
       "routes/_authenticated._admin.compliance.consents.lazy.tsx",
@@ -155,7 +155,7 @@ describe("authenticated page layout contract", () => {
       "routes/_authenticated._admin.ai-assistant.lazy.tsx",
       "routes/_authenticated._provider.provider.lazy.tsx",
       "routes/_authenticated._provider.provider_.schedule.lazy.tsx",
-      "routes/_authenticated._admin.settings.tsx",
+      "routes/_authenticated._admin.settings.lazy.tsx",
     ];
 
     for (const page of pages) {

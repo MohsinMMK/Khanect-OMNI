@@ -1,5 +1,4 @@
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
+import type { jsPDF as JsPDFDocument } from "jspdf";
 import type { Invoice } from "../../components/billing/ExpandableInvoiceRow";
 
 function formatCurrency(paisa: number): string {
@@ -14,7 +13,12 @@ function formatDate(dateStr: string): string {
   });
 }
 
-export function exportInvoiceToPdf(invoice: Invoice): void {
+export async function exportInvoiceToPdf(invoice: Invoice): Promise<void> {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 14;
@@ -85,7 +89,8 @@ export function exportInvoiceToPdf(invoice: Invoice): void {
 
   // Totals
   const finalY =
-    (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 100;
+    (doc as unknown as JsPDFDocument & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ??
+    100;
   const totalsX = pageWidth - margin - 60;
 
   doc.setFontSize(10);

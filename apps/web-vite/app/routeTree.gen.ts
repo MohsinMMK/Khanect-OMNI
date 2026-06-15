@@ -1338,7 +1338,7 @@ const RequestDemoRoute = RequestDemoRouteImport.update({
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any).lazy(() => import('./routes/_platform.lazy').then((d) => d.Route))
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -1346,7 +1346,7 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any).lazy(() => import('./routes/_auth.lazy').then((d) => d.Route))
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1376,7 +1376,9 @@ const IcuThresholdsRoute = IcuThresholdsRouteImport.update({
   id: '/icu/thresholds',
   path: '/icu/thresholds',
   getParentRoute: () => rootRouteImport,
-} as any)
+} as any).lazy(() =>
+  import('./routes/icu/thresholds.lazy').then((d) => d.Route),
+)
 const ApiReadyRoute = ApiReadyRouteImport.update({
   id: '/api/ready',
   path: '/api/ready',
@@ -1407,20 +1409,28 @@ const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
 const AuthenticatedProviderRoute = AuthenticatedProviderRouteImport.update({
   id: '/_provider',
   getParentRoute: () => AuthenticatedRoute,
-} as any)
+} as any).lazy(() =>
+  import('./routes/_authenticated._provider.lazy').then((d) => d.Route),
+)
 const AuthenticatedFulfillmentRoute =
   AuthenticatedFulfillmentRouteImport.update({
     id: '/_fulfillment',
     getParentRoute: () => AuthenticatedRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/_authenticated._fulfillment.lazy').then((d) => d.Route),
+  )
 const AuthenticatedFacilitiesRoute = AuthenticatedFacilitiesRouteImport.update({
   id: '/_facilities',
   getParentRoute: () => AuthenticatedRoute,
-} as any)
+} as any).lazy(() =>
+  import('./routes/_authenticated._facilities.lazy').then((d) => d.Route),
+)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/_admin',
   getParentRoute: () => AuthenticatedRoute,
-} as any)
+} as any).lazy(() =>
+  import('./routes/_authenticated._admin.lazy').then((d) => d.Route),
+)
 const AuthUnauthorizedRoute = AuthUnauthorizedRouteImport.update({
   id: '/unauthorized',
   path: '/unauthorized',
@@ -1600,7 +1610,9 @@ const AuthenticatedAdminSettingsRoute =
     id: '/settings',
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.settings.lazy').then((d) => d.Route),
+  )
 const AuthenticatedAdminScheduleRoute =
   AuthenticatedAdminScheduleRouteImport.update({
     id: '/schedule',
@@ -6665,7 +6677,11 @@ const AuthenticatedAdminPatientsNewRoute =
     id: '/new',
     path: '/new',
     getParentRoute: () => AuthenticatedAdminPatientsRoute,
-  } as any)
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.patients.new.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedAdminPatientsIdRoute =
   AuthenticatedAdminPatientsIdRouteImport.update({
     id: '/$id',

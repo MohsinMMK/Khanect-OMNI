@@ -40,7 +40,7 @@ describe("public root route", () => {
   it("uses the Cohere-inspired public website surface without importing app routes", () => {
     const landingSource = readAppSource("components", "landing", "LandingPage.tsx");
     const navSource = readAppSource("components", "landing", "WebsiteNav.tsx");
-    const authLayoutSource = readRouteSource("_auth.tsx");
+    const authLayoutSource = readRouteSource("_auth.lazy.tsx");
 
     expect(landingSource).toContain("Request demo");
     expect(landingSource).toContain("/request-demo");

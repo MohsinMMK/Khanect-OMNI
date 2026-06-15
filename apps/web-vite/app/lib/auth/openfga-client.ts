@@ -2,12 +2,13 @@
  * OpenFGA client singleton for web-vite.
  *
  * Follows TanStack Start server-only pattern:
- * - Client lazy-initialized on first use
+ * - Server-only lazy initialization on first use
  * - Environment-based configuration
  * - Never created when OpenFGA is not configured
  */
 
-import { OpenFgaClient, CredentialsMethod } from "@openfga/sdk";
+import { createServerOnlyFn } from "@tanstack/react-start";
+import type { OpenFgaClient as OpenFgaClientInstance } from "@openfga/sdk";
 import { requireEnv } from "@/lib/env";
 
 export type EnforcementMode = "disabled" | "shadow" | "enforce";
@@ -58,10 +59,12 @@ export function isOpenFgaConfigured(): boolean {
   );
 }
 
-let _fgaClient: OpenFgaClient | null = null;
+let _fgaClient: OpenFgaClientInstance | null = null;
 
-export function getFgaClient(): OpenFgaClient {
+export const getFgaClient = createServerOnlyFn(async (): Promise<OpenFgaClientInstance> => {
   if (!_fgaClient) {
+    const { OpenFgaClient, CredentialsMethod } = await import("@openfga/sdk");
+
     _fgaClient = new OpenFgaClient({
       apiUrl: resolveApiUrl(),
       storeId: openFgaConfig.storeId ?? "",
@@ -79,7 +82,7 @@ export function getFgaClient(): OpenFgaClient {
     });
   }
   return _fgaClient;
-}
+});
 
 /**
  * Validate OpenFGA configuration and report missing variables.

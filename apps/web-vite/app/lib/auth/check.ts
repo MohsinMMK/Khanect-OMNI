@@ -231,7 +231,7 @@ export async function checkAuthorization(
   try {
     // Perform OpenFGA check
     // Note: contextualTuples goes in the body, not options
-    const result = await getFgaClient().check({
+    const result = await (await getFgaClient()).check({
       user: tupleKey.user,
       relation: tupleKey.relation,
       object: tupleKey.object,

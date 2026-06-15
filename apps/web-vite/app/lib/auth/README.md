@@ -93,7 +93,7 @@ VITE_OPENFGA_ENABLED=true
 
 ```
 app/lib/auth/
-├── openfga-client.ts    # SDK client singleton
+├── openfga-client.ts    # SDK client singleton via createServerOnlyFn
 ├── types.ts             # Authorization types
 ├── tuples.ts            # Action-to-tuple mapping
 ├── check.ts             # Core check function

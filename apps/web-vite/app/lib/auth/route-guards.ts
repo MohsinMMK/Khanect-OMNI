@@ -5,6 +5,7 @@
  * Full enforcement still happens in server functions.
  */
 
+import { createServerFn } from "@tanstack/react-start";
 import { redirect } from "@tanstack/react-router";
 import { checkAuthorization } from "./check";
 import type { AuthorizationAction, AuthorizationResource } from "./types";
@@ -19,6 +20,10 @@ interface RouteAuthorizationOptions {
   isPatientSelf?: boolean;
 }
 
+const checkRouteAuthorizationServerFn = createServerFn({ method: "POST" })
+  .inputValidator((data: RouteAuthorizationOptions) => data)
+  .handler(async ({ data }) => checkAuthorization(data));
+
 /**
  * Check authorization in route beforeLoad.
  *
@@ -26,7 +31,7 @@ interface RouteAuthorizationOptions {
  * Use for UI-level access control (hiding routes, navigation guards).
  */
 export async function requireAuthorization(options: RouteAuthorizationOptions): Promise<void> {
-  const decision = await checkAuthorization(options);
+  const decision = await checkRouteAuthorizationServerFn({ data: options });
 
   if (!decision.allowed) {
     throw redirect({
@@ -44,9 +49,7 @@ export async function requireAuthorization(options: RouteAuthorizationOptions): 
  *
  * Returns boolean for conditional UI rendering.
  */
-export async function checkRouteAuthorization(
-  options: RouteAuthorizationOptions,
-): Promise<boolean> {
-  const decision = await checkAuthorization(options);
+export async function checkRouteAuthorization(options: RouteAuthorizationOptions): Promise<boolean> {
+  const decision = await checkRouteAuthorizationServerFn({ data: options });
   return decision.allowed;
 }

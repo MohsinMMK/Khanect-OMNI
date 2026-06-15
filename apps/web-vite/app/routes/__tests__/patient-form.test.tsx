@@ -19,7 +19,7 @@ function readServerDataSource(filename: string) {
 
 describe("new patient form source contracts", () => {
   it("new patient form renders first_name, last_name, email, phone, gender, date_of_birth fields", () => {
-    const source = readRouteSource("_authenticated._admin.patients.new.tsx");
+    const source = readRouteSource("_authenticated._admin.patients.new.lazy.tsx");
     expect(source).toContain('name="first_name"');
     expect(source).toContain('name="last_name"');
     expect(source).toContain('name="email"');
@@ -29,7 +29,7 @@ describe("new patient form source contracts", () => {
   });
 
   it('first_name field shows "First name is required" validation message', () => {
-    const source = readRouteSource("_authenticated._admin.patients.new.tsx");
+    const source = readRouteSource("_authenticated._admin.patients.new.lazy.tsx");
     expect(source).toContain("CreatePatientInputSchema");
     // The schema carries the validation message
     const schemaSource = readFileSync(
@@ -48,19 +48,19 @@ describe("new patient form source contracts", () => {
   });
 
   it('submit button label is "Create Patient"', () => {
-    const source = readRouteSource("_authenticated._admin.patients.new.tsx");
+    const source = readRouteSource("_authenticated._admin.patients.new.lazy.tsx");
     expect(source).toContain('"Create Patient"');
   });
 
   it("form default values are all empty strings", () => {
-    const source = readRouteSource("_authenticated._admin.patients.new.tsx");
+    const source = readRouteSource("_authenticated._admin.patients.new.lazy.tsx");
     expect(source).toMatch(/first_name:\s*["']/);
     expect(source).toMatch(/last_name:\s*["']/);
     expect(source).toMatch(/email:\s*["']/);
   });
 
   it("form uses useAppForm with CreatePatientInputSchema", () => {
-    const source = readRouteSource("_authenticated._admin.patients.new.tsx");
+    const source = readRouteSource("_authenticated._admin.patients.new.lazy.tsx");
     expect(source).toContain("useAppForm");
     expect(source).toContain("CreatePatientInputSchema");
     expect(source).toContain("form.AppField");

@@ -23,12 +23,12 @@ function readServerDataSource(filename: string) {
 
 describe("settings page source contracts", () => {
   it('settings page renders "Account Settings" heading', () => {
-    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
     expect(source).toContain("Account");
   });
 
   it("imports AccountSettings from components/settings/AccountSettings", () => {
-    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
     expect(source).toContain('from "../components/settings/AccountSettings"');
   });
 
@@ -265,12 +265,12 @@ describe("IntegrationSettings component source contracts", () => {
 
 describe("settings page integration settings wiring", () => {
   it("imports IntegrationSettings from components/settings/IntegrationSettings", () => {
-    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
     expect(source).toContain('from "../components/settings/IntegrationSettings"');
   });
 
   it("does not use localStorage for integration settings", () => {
-    const source = readRouteSource("_authenticated._admin.settings.tsx");
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
     expect(source).not.toContain('useAdminSetting("integration.webhookUrl"');
     expect(source).not.toContain('useAdminSetting("integration.apiKey"');
     expect(source).not.toContain('useAdminSetting("integration.webhookEnabled"');
