@@ -145,7 +145,7 @@ export default defineConfig(({ mode }) => {
       reportCompressedSize: !shouldUseQuietBuildLogs,
       sourcemap: process.env.SOURCEMAP === "true" ? "hidden" : false,
       assetsInlineLimit: 4096,
-      emptyOutDir: false,
+      emptyOutDir: true,
       rolldownOptions: {
         checks: {
           pluginTimings: false,
