@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { getBrowserTenantSession } from "../lib/auth/browser-session";
 
 // Loading component shown while checking authentication
 function PlatformAuthLoading() {
@@ -18,6 +17,7 @@ export const Route = createFileRoute("/_platform")({
     if (import.meta.env.DEV) console.log("[auth] _platform beforeLoad starting...");
 
     try {
+      const { getBrowserTenantSession } = await import("../lib/auth/browser-session");
       const session = await getBrowserTenantSession();
       if (import.meta.env.DEV)
         console.log("[auth] _platform session result:", {

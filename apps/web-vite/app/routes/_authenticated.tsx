@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { getBrowserTenantSession } from "../lib/auth/browser-session";
 import { AuthErrorComponent } from "../components/shell/error-components";
 import type { TenantSession } from "@khanect/data-layer";
 
@@ -27,6 +26,7 @@ export const Route = createFileRoute("/_authenticated")({
     let session: TenantSession | null = null;
 
     try {
+      const { getBrowserTenantSession } = await import("../lib/auth/browser-session");
       session = await getBrowserTenantSession();
       if (import.meta.env.DEV)
         console.log("[auth] _authenticated session result:", {

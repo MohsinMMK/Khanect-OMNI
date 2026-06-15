@@ -104,7 +104,6 @@ import {
 } from "../server-fns/fulfillment";
 import { queryAiServerFn, streamAiServerFn } from "../server-fns/ai";
 import { getDashboardLayoutServerFn, saveDashboardLayoutServerFn } from "../server-fns/dashboard";
-import { getBrowserTenantSession } from "../auth/browser-session";
 import {
   listLabPanelsServerFn,
   listPatientLabResultsServerFn,
@@ -174,6 +173,7 @@ export function createWebRuntime(): DataLayerRuntime {
   return {
     tenant: {
       async getSession(): Promise<TenantSession | null> {
+        const { getBrowserTenantSession } = await import("../auth/browser-session");
         return getBrowserTenantSession();
       },
     },

@@ -53,6 +53,30 @@ function isLiveKitRuntimeModule(id: string) {
   );
 }
 
+function isReactRuntimeModule(id: string) {
+  const normalizedId = normalizeId(id);
+
+  return (
+    normalizedId.includes("/node_modules/react/") ||
+    normalizedId.includes("/node_modules/react-dom/") ||
+    normalizedId.includes("/node_modules/scheduler/")
+  );
+}
+
+function isTanStackRuntimeModule(id: string) {
+  const normalizedId = normalizeId(id);
+
+  return (
+    normalizedId.includes("/node_modules/@tanstack/react-router") ||
+    normalizedId.includes("/node_modules/@tanstack/react-start") ||
+    normalizedId.includes("/node_modules/@tanstack/react-query") ||
+    normalizedId.includes("/node_modules/@tanstack/router-core") ||
+    normalizedId.includes("/node_modules/@tanstack/query-core") ||
+    normalizedId.includes("/node_modules/@tanstack/history") ||
+    normalizedId.includes("/node_modules/@tanstack/store")
+  );
+}
+
 export default defineConfig(({ mode }) => {
   loadServerEnv(mode);
 
@@ -173,10 +197,26 @@ export default defineConfig(({ mode }) => {
                 maxSize: 0,
               },
               {
+                name: "react",
+                test: isReactRuntimeModule,
+                priority: 25,
+                entriesAware: false,
+                minSize: 32 * 1024,
+                maxSize: 256 * 1024,
+              },
+              {
                 name: "livekit",
                 test: isLiveKitRuntimeModule,
                 priority: 20,
                 entriesAware: true,
+                minSize: 32 * 1024,
+                maxSize: 256 * 1024,
+              },
+              {
+                name: "tanstack",
+                test: isTanStackRuntimeModule,
+                priority: 15,
+                entriesAware: false,
                 minSize: 32 * 1024,
                 maxSize: 256 * 1024,
               },
