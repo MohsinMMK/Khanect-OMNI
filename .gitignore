@@ -125,11 +125,12 @@ skills/
 .pi/
 !.pi/
 .pi/*
-!.pi/skills/
-.pi/skills/*
-!.pi/skills/graphify/
-!.pi/skills/graphify/SKILL.md
-!.pi/skills/graphify/.graphify_version
+!.pi/agent/
+.pi/agent/*
+!.pi/agent/skills/
+.pi/agent/skills/*
+!.pi/agent/skills/graphify/
+!.pi/agent/skills/graphify/**
 !.pi/prompts/
 .pi/prompts/*
 !.pi/prompts/graphify.md

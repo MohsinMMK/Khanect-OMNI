@@ -35,7 +35,7 @@ pi   # start in this repo; AGENTS.md is loaded automatically
 | `AGENTS.md` / `CLAUDE.md` | Project instructions loaded from parent directories and current directory |
 | `.pi/settings.json` | Optional project settings; overrides `~/.pi/agent/settings.json` |
 | `.pi/extensions/` | Optional project-local TypeScript extensions, hot-reloadable with `/reload` |
-| `.pi/skills/` | Optional project-local skills |
+| `.pi/agent/skills/` | Optional project-local skills (official Graphify install path) |
 | `.agents/skills/` | Optional project/ancestor skills discovered up to the git root |
 | `.pi/prompts/` | Optional prompt templates exposed as slash commands |
 
@@ -77,6 +77,7 @@ Pi has a small core. Capabilities such as subagents, MCP integration, permission
 
 | Path | Purpose |
 |------|---------|
+| `.pi/agent/skills/graphify/SKILL.md` | Official Pi skill (v0.8.37); load `references/` sidecar on demand |
 | `graphify-out/graph.json` | GraphRAG-ready graph data |
 | `graphify-out/GRAPH_REPORT.md` | Human audit report: god nodes, communities, surprising connections |
 | `graphify-out/manifest.json` | Incremental update manifest |
@@ -85,18 +86,24 @@ Pi has a small core. Capabilities such as subagents, MCP integration, permission
 Current graph size: ~20.5k nodes / ~35.6k edges. `graph.html` is intentionally skipped because the graph is over 5,000 nodes.
 
 ```bash
+# Install or refresh the official Pi skill
+graphify install --project --platform pi
+
 # Query broad relationships
-$(cat graphify-out/.graphify_python) -m graphify query "how does authentication work"
+graphify query "how does authentication work"
 
 # Explain a node and neighbors
-$(cat graphify-out/.graphify_python) -m graphify explain "DataLayerRuntime"
+graphify explain "DataLayerRuntime"
 
 # Refresh after code/doc changes
 /graphify --update
 ```
 
+Post-commit and post-checkout hooks auto-rebuild the graph on code changes (`graphify hook install`).
+
 Rules:
 - Use graphify for map/navigation questions; inspect source files before editing.
+- If `graphify-out/graph.json` exists and the user asks a NL codebase question, query the graph first (fast path).
 - Do not reintroduce legacy planning packets; they were deleted.
 - If graph output disagrees with code, trust code and refresh graph.
 
