@@ -156,6 +156,20 @@ import {
   uploadClaimDocumentServerFn,
 } from "../server-fns/claims";
 
+function matchInvoiceStatus(
+  rawStatus: string,
+  balanceDue: number,
+): "paid" | "cancelled" | "pending" | "overdue" {
+  switch (rawStatus) {
+    case "paid":
+      return "paid";
+    case "cancelled":
+      return "cancelled";
+    default:
+      return balanceDue > 0 ? "pending" : "overdue";
+  }
+}
+
 /**
  * Creates a `DataLayerRuntime` adapter for the web-vite surface.
  *
@@ -303,21 +317,20 @@ export function createWebRuntime(): DataLayerRuntime {
     billing: {
       async list() {
         const result = await listBillingServerFn();
-        return result.invoices.map((invoice) => ({
-          id: invoice.id,
-          patientName: invoice.patient_name,
-          description: invoice.notes ?? undefined,
-          amount: invoice.total_amount / 100,
-          status:
-            invoice.status === "paid"
-              ? "paid"
-              : invoice.status === "cancelled"
-                ? "cancelled"
-                : invoice.balance_due > 0
-                  ? "pending"
-                  : ("overdue" as "cancelled" | "pending" | "paid" | "overdue"),
-          createdAt: invoice.created_at,
-        }));
+        return result.invoices.map((invoice) => {
+          const status: "paid" | "cancelled" | "pending" | "overdue" = matchInvoiceStatus(
+            invoice.status,
+            invoice.balance_due,
+          );
+          return {
+            id: invoice.id,
+            patientName: invoice.patient_name,
+            description: invoice.notes ?? undefined,
+            amount: invoice.total_amount / 100,
+            status,
+            createdAt: invoice.created_at,
+          };
+        });
       },
       async summary(patientId: string): Promise<BillingSummary> {
         const result = await getPatientBillingSummaryServerFn({ data: { patientId } });

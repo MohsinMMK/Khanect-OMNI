@@ -1,6 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, isRedirect, redirect } from "@tanstack/react-router";
+import { NotFoundComponent } from "../components/shell/error-components";
 
-// Loading component shown while checking authentication
 function PlatformAuthLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
@@ -12,41 +12,43 @@ function PlatformAuthLoading() {
   );
 }
 
+function platformDevLog(message: string, data?: unknown) {
+  if (import.meta.env.DEV) console.log(`[auth] _platform ${message}`, data ?? "");
+}
+
 export const Route = createFileRoute("/_platform")({
   beforeLoad: async () => {
-    if (import.meta.env.DEV) console.log("[auth] _platform beforeLoad starting...");
+    platformDevLog("beforeLoad starting...");
 
     try {
       const { getBrowserTenantSession } = await import("../lib/auth/browser-session");
       const session = await getBrowserTenantSession();
-      if (import.meta.env.DEV)
-        console.log("[auth] _platform session result:", {
-          hasSession: !!session,
-          isSuperAdmin: session?.profile?.isSuperAdmin,
-        });
+      platformDevLog("session result:", {
+        hasSession: !!session,
+        isSuperAdmin: session?.profile?.isSuperAdmin,
+      });
 
       if (!session) {
-        if (import.meta.env.DEV) console.log("[auth] _platform No session, redirecting to login");
+        platformDevLog("No session, redirecting to login");
         throw redirect({ to: "/login" });
       }
 
       if (!session.profile.isSuperAdmin) {
-        if (import.meta.env.DEV)
-          console.log("[auth] _platform User is not super admin, redirecting to login");
+        platformDevLog("User is not super admin, redirecting to login");
         throw redirect({ to: "/login" });
       }
 
-      if (import.meta.env.DEV) console.log("[auth] _platform Access granted");
+      platformDevLog("Access granted");
       return { session };
     } catch (error) {
-      // If it's already a redirect, re-throw it
-      if (error && typeof error === "object" && ("_type" in error || "to" in error)) {
-        throw error;
-      }
+      // Re-throw intentional redirects; treat anything else as a session-
+      // resolution failure and bounce to /login.
+      if (isRedirect(error)) throw error;
 
       console.error("[auth] _platform Error during auth check:", error);
       throw redirect({ to: "/login" });
     }
   },
   pendingComponent: PlatformAuthLoading,
+  notFoundComponent: NotFoundComponent,
 });

@@ -9,13 +9,14 @@ Authentication, authorization, security controls, compliance patterns, and opera
 1. [Auth Architecture](#auth-architecture)
 2. [API Authentication Guide](#api-authentication-guide)
 3. [Server Functions Authentication](#server-functions-authentication)
-4. [Auth Troubleshooting](#auth-troubleshooting)
-5. [Security Incident Response](#security-incident-response)
-6. [Auth Configuration](#auth-configuration)
-7. [OpenFGA](#openfga)
-8. [Replay Protection](#replay-protection)
-9. [Secret Management](#secret-management)
-10. [Tenant Isolation](#tenant-isolation)
+4. [Route-Guard Patterns](#route-guard-patterns)
+5. [Auth Troubleshooting](#auth-troubleshooting)
+6. [Security Incident Response](#security-incident-response)
+7. [Auth Configuration](#auth-configuration)
+8. [OpenFGA](#openfga)
+9. [Replay Protection](#replay-protection)
+10. [Secret Management](#secret-management)
+11. [Tenant Isolation](#tenant-isolation)
 
 ---
 
@@ -471,6 +472,110 @@ await session.update({
 - `apps/web-vite/app/lib/server-fns/middleware/authorization.ts`
 - `apps/web-vite/app/lib/server-fns/middleware/audit.ts`
 - `apps/web-vite/app/lib/server-fns/middleware/index.ts`
+
+---
+
+## Route-Guard Patterns
+
+Web-vite route guards in `_authenticated.tsx` and `_platform.tsx` follow two patterns that aren't covered by the server-function middleware above. Both are per the official TanStack Router docs.
+
+### `isRedirect()` for error discrimination
+
+When a `beforeLoad` body can throw a `redirect()` (intentional) or a real error (network, Supabase config, etc.), the catch block must distinguish them. The official `isRedirect(error)` helper does this without depending on TanStack's internal error shape.
+
+**Pattern** (in both `_authenticated.tsx` and `_platform.tsx`):
+
+```ts
+import { createFileRoute, isRedirect, redirect } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/_authenticated")({
+  beforeLoad: async () => {
+    try {
+      const session = await getBrowserTenantSession();
+      if (!session?.userId) throw redirect({ to: "/login" });
+      return { session };
+    } catch (error) {
+      if (isRedirect(error)) throw error;          // intentional — pass through
+      console.error("[auth] Session fetch failed:", error);
+      throw redirect({ to: "/login" });            // real error — bounce
+    }
+  },
+});
+```
+
+**Before** (hand-rolled, fragile):
+
+```ts
+// _platform.tsx — old check that depended on undocumented _type/to props
+if (error && typeof error === "object" && ("_type" in error || "to" in error)) {
+  throw error;
+}
+```
+
+The `isRedirect` helper is version-stable; the hand-rolled check would silently break if TanStack's internal redirect shape changes in a future version.
+
+Official: <https://tanstack.com/router/latest/docs/framework/react/guide/authenticated-routes#handling-auth-check-failures>.
+
+### `pendingComponent` for async route guards
+
+TanStack Router can render a route `pendingComponent` while loader/before-load work is still resolving. By default, pending UI appears only after the optimistic pending threshold (`pendingMs`, default 1s) and stays visible for at least the flash-prevention threshold (`pendingMinMs`, default 500ms).
+
+`_authenticated.tsx` and `_platform.tsx` both use this for auth-session resolution so protected routes show branded loading states instead of blank shells during Supabase/session checks.
+
+```ts
+// apps/web-vite/app/routes/_authenticated.tsx
+export const Route = createFileRoute("/_authenticated")({
+  beforeLoad: async () => { /* auth guard */ },
+  pendingComponent: AuthLoading,
+  errorComponent: AuthErrorComponent,
+  notFoundComponent: NotFoundComponent,
+  component: AuthenticatedLayout,
+});
+```
+
+Use `pendingComponent` for route-level async work that can take long enough to need visible feedback. Keep fast component-local fetch states inside TanStack Query hooks.
+
+Official: <https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#showing-a-pending-component>.
+
+### `notFoundComponent` on pathless layouts
+
+`beforeLoad` typically throws `redirect()` for auth failures. For "the URL is valid but no child route matches", the router throws `notFound()` and looks for the nearest `notFoundComponent`.
+
+Pathless layout routes (`_authenticated`, `_platform`) wire a single `notFoundComponent` to catch every unmatched child path in one place — no per-route boilerplate.
+
+```ts
+// apps/web-vite/app/routes/_authenticated.tsx
+import { NotFoundComponent } from "../components/shell/error-components";
+
+export const Route = createFileRoute("/_authenticated")({
+  beforeLoad: async () => { /* auth guard */ },
+  errorComponent: AuthErrorComponent,
+  notFoundComponent: NotFoundComponent,    // catches any unmatched child path
+  component: AuthenticatedLayout,
+});
+```
+
+`_platform.tsx` uses the same boundary explicitly for super-admin-only routes:
+
+```ts
+// apps/web-vite/app/routes/_platform.tsx
+export const Route = createFileRoute("/_platform")({
+  beforeLoad: async () => { /* super-admin guard */ },
+  pendingComponent: PlatformAuthLoading,
+  notFoundComponent: NotFoundComponent,
+});
+```
+
+The shared `NotFoundComponent` lives in `apps/web-vite/app/components/shell/error-components.tsx` and renders the branded "Page not found" page with a "Go to dashboard" CTA.
+
+| Path pattern | Component that renders |
+|---|---|
+| `/_authenticated/_provider/<known>` | Wildcard's own component |
+| `/_authenticated/_provider/<unknown>` | Wildcard's `notFoundComponent` (the route itself throws `notFound()` from its loader) |
+| `/_authenticated/_admin/typo` (no match) | `_authenticated`'s `notFoundComponent` |
+| `/_platform/typo` (no match) | `_platform`'s `notFoundComponent` |
+
+Official: <https://tanstack.com/router/latest/docs/framework/react/guide/not-found-errors>.
 
 ---
 

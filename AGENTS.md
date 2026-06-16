@@ -130,7 +130,7 @@ Rules:
 | No built-in MCP/subagents/permission popups/plan mode | Build or install extensions/packages if needed |
 | No mobile device control by default | Can write code, not run on physical devices unless tools are added |
 | No production deployments without explicit user command | Can write scripts, but must not deploy production changes without approval |
-| Finite token budget | Early turns compact automatically |
+| Finite token budget | Early turns compact automatically
 ---
 
 ## Architecture
@@ -301,7 +301,7 @@ The CLI installs to `packages/ui/src/components/`, updates `packages/ui/src/inde
 
 ## Current State
 
-**Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op COMPLETE** ✅ | **Feature Velocity v0.7 CODE DELIVERED** ⚠️  
+**Milestone v0.5 COMPLETE** ✅ | **Production Hardening v0.6-op COMPLETE** ✅ | **Feature Velocity v0.7 CODE DELIVERED** ⚠️ | **Docs Alignment v0.8 (in progress)** 🔄
 Current system, operations, and implementation references live under `docs/10-system/`, `docs/30-runbooks/`, and `docs/40-plans/`.
 
 ### Historical Milestones (Summary)
@@ -313,6 +313,7 @@ Current system, operations, and implementation references live under `docs/10-sy
 | **v0.5** | OpenFGA 3→24 types, test sharding (4 shards), canary tenant enforcement, transition script, EAS build workflow, model transformer (`@openfga/syntax-transformer`), Playwright E2E (6 specs), backend test hardening (21 packages green) |
 | **v0.6-op** | Shell refactor (TopNav, sidebar dropdown groups, icon sizing), web-vite production deploy (2 replicas at `omni.khanect.com`), bundle optimization -65% (20.2MB→7.0MB), LiveKit TURN LB, staging removal |
 | **v0.7** | ~20+ features delivered via iterative agent development: Shell & Navigation (Cmd+K, notifications, AI panel), Settings Hardening, Patient Management (vitals, lab results, health timeline), Clinical & Operations (Kanban, shift calendar), Billing & Compliance (consent, anonymization, audit logs), AI & Engagement (Genkit chat, smart alerts, reminders). |
+| **v0.8** | Docs-aligned TanStack Router/Start refactor. Provider placeholder route uses `loader` + `throw notFound()` + `notFoundComponent` per official pattern, with server-only catalog via new `listProviderPlaceholdersServerFn`. Auth route guards (`_authenticated`, `_platform`) use `isRedirect(error)` helper and `notFoundComponent` on pathless layouts. Explicit `createCsrfMiddleware` in `app/start.ts` per middleware guide. 567 tests pass. Refs: `9a4dc3f6`, docs at `docs/20-design/data-fetching.md` and `docs/10-system/auth-and-security.md#route-guard-patterns`. |
 
 ### Active / Blockers
 - 🔄 **OpenFGA enforce:** Shadow mode active. Blocked on operator review of shadow logs.
@@ -528,6 +529,7 @@ Legacy planning milestone packets were removed. For new autonomous work, create 
 | Known issues & tech debt | `docs/30-runbooks/troubleshooting.md`, `docs/security/` |
 | External integrations | `docs/10-system/api.md`, `docs/30-runbooks/` |
 | Design system / screen specs | `docs/20-design/index.md` |
+| Data fetching / loaders / server functions | `docs/20-design/data-fetching.md` |
 | Auth, security & OpenFGA | `docs/10-system/auth-and-security.md` |
 | System & agent architecture | `docs/10-system/architecture.md` |
 | API endpoints | `docs/10-system/api.md` |

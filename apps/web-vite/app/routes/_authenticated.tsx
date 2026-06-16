@@ -1,13 +1,13 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { AuthErrorComponent } from "../components/shell/error-components";
+import { createFileRoute, isRedirect, Outlet, redirect } from "@tanstack/react-router";
+import { AuthErrorComponent, NotFoundComponent } from "../components/shell/error-components";
 import type { TenantSession } from "@khanect/data-layer";
 
-// Route context interface for type safety
 interface AuthenticatedRouteContext {
   session: TenantSession;
 }
 
-// Loading component shown while checking authentication
+const BLOCKED_ACCOUNT_STATUSES = ["revoked", "suspended", "inactive"] as const;
+
 function AuthLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
@@ -19,46 +19,47 @@ function AuthLoading() {
   );
 }
 
+function authDevLog(message: string, data?: unknown) {
+  if (import.meta.env.DEV) console.log(`[auth] _authenticated ${message}`, data ?? "");
+}
+
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async (): Promise<AuthenticatedRouteContext> => {
-    if (import.meta.env.DEV) console.log("[auth] _authenticated beforeLoad starting...");
+    authDevLog("beforeLoad starting...");
 
-    let session: TenantSession | null = null;
+    let session: TenantSession | null;
 
     try {
       const { getBrowserTenantSession } = await import("../lib/auth/browser-session");
       session = await getBrowserTenantSession();
-      if (import.meta.env.DEV)
-        console.log("[auth] _authenticated session result:", {
-          hasSession: !!session,
-          userId: session?.userId,
-          tenantId: session?.tenantId,
-        });
+      authDevLog("session result:", {
+        hasSession: !!session,
+        userId: session?.userId,
+        tenantId: session?.tenantId,
+      });
     } catch (error) {
+      if (isRedirect(error)) throw error;
       console.error("[auth] _authenticated Session fetch failed:", error);
       throw redirect({ to: "/login" });
     }
 
-    // Strict null check - must have valid session with all required fields
-    if (!session || !session.userId || !session.tenantId) {
-      if (import.meta.env.DEV)
-        console.log("[auth] _authenticated No valid session, redirecting to login");
+    if (!session?.userId || !session.tenantId) {
+      authDevLog("No valid session, redirecting to login");
       throw redirect({ to: "/login" });
     }
 
-    // Check for revoked/suspended/inactive accounts
-    const blockedStatuses = ["revoked", "suspended", "inactive"];
-    if (session.profile?.status && blockedStatuses.includes(session.profile.status)) {
-      if (import.meta.env.DEV)
-        console.log("[auth] _authenticated Account inactive, redirecting:", session.profile.status);
-      throw redirect({ to: "/account-inactive", search: { reason: session.profile.status } });
+    const profileStatus = session.profile?.status;
+    if (profileStatus && (BLOCKED_ACCOUNT_STATUSES as readonly string[]).includes(profileStatus)) {
+      authDevLog("Account inactive, redirecting:", profileStatus);
+      throw redirect({ to: "/account-inactive", search: { reason: profileStatus } });
     }
 
-    if (import.meta.env.DEV) console.log("[auth] _authenticated Session valid, allowing access");
+    authDevLog("Session valid, allowing access");
     return { session };
   },
   pendingComponent: AuthLoading,
   errorComponent: AuthErrorComponent,
+  notFoundComponent: NotFoundComponent,
   component: AuthenticatedLayout,
 });
 
