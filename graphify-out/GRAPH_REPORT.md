@@ -1,16 +1,16 @@
-# Graph Report - Khanect-OMNI  (2026-06-13)
+# Graph Report - Khanect-OMNI  (2026-06-16)
 
 ## Corpus Check
-- 2243 files · ~1,013,166 words
+- 1785 files · ~991,771 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 22170 nodes · 37126 edges · 1508 communities (934 shown, 574 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 2289 edges (avg confidence: 0.78)
+- 21928 nodes · 36877 edges · 1517 communities (941 shown, 576 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 2278 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `12dc8139`
+- Built from commit: `cd4dbc2e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1400,6 +1400,15 @@
 - [[_COMMUNITY_Community 1504|Community 1504]]
 - [[_COMMUNITY_Community 1505|Community 1505]]
 - [[_COMMUNITY_Community 1506|Community 1506]]
+- [[_COMMUNITY_Community 1508|Community 1508]]
+- [[_COMMUNITY_Community 1509|Community 1509]]
+- [[_COMMUNITY_Community 1510|Community 1510]]
+- [[_COMMUNITY_Community 1511|Community 1511]]
+- [[_COMMUNITY_Community 1512|Community 1512]]
+- [[_COMMUNITY_Community 1513|Community 1513]]
+- [[_COMMUNITY_Community 1514|Community 1514]]
+- [[_COMMUNITY_Community 1515|Community 1515]]
+- [[_COMMUNITY_Community 1516|Community 1516]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `NewChecker()` - 529 edges
@@ -1420,10 +1429,10 @@
   README.md → SECURITY.md
 - `Security` --semantically_similar_to--> `Pnpm Workspace`  [INFERRED] [semantically similar]
   SECURITY.md → pnpm-workspace.yaml
+- `DaySection` --references--> `Shift`  [EXTRACTED]
+  apps/mobile-staff/src/app/(tabs)/schedule.tsx → packages/data-layer/src/contracts/shift.ts
 - `NoteFormProps` --references--> `PatientClinicalNote`  [EXTRACTED]
   apps/mobile-staff/src/components/notes/NoteForm.tsx → packages/data-layer/src/contracts/patients.ts
-- `TaskCardProps` --references--> `Task`  [EXTRACTED]
-  apps/mobile-staff/src/components/tasks/TaskCard.tsx → packages/data-layer/src/contracts/tasks.ts
 
 ## Import Cycles
 - None detected.
@@ -1451,39 +1460,39 @@
 - **Onboarding Structure** — docs_00_start_onboarding_md_file_onboarding_447a48a7, docs_00_start_onboarding_md_heading_new_developer_setup_guide_dafbba8c, docs_00_start_onboarding_md_heading_use_this_when_efdf718a, docs_00_start_onboarding_md_heading_prerequisites_ea6406b1, docs_00_start_onboarding_md_heading_required_software_b1080c53, docs_00_start_onboarding_md_heading_optional_but_recommended_08ba5aca [EXTRACTED 0.90]
 - **Index Structure** — docs_20_design_index_md_file_index_3075d08c, docs_20_design_index_md_heading_design_system_index_6c708819, docs_20_design_index_md_heading_source_index_md_0bf5befc, docs_20_design_index_md_heading_reference_index_88ebea11, docs_20_design_index_md_heading_quick_jump_68cc5cdb, docs_20_design_index_md_heading_current_shell_constants_91ed871e [EXTRACTED 0.90]
 
-## Communities (1508 total, 574 thin omitted)
+## Communities (1517 total, 576 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.02
-Nodes (91): BedOccupancyForecastPanel(), formatPercent(), RevenueLeakagePanel(), formatDuration(), VoiceEscalationMetricsPanel(), formatCurrency(), StatCard(), StatsCards() (+83 more)
+Nodes (132): BedOccupancyForecastPanel(), formatPercent(), RevenueLeakagePanel(), formatDuration(), VoiceEscalationMetricsPanel(), Badge(), badgeVariants, Card() (+124 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.01
 Nodes (186): ABDM, appointment, billing, CI, DOKS, DPDP, Encore, Expo (+178 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.03
-Nodes (102): AiQueryRequest, AiQueryRequestSchema, AiQueryResponse, AiQueryResponseSchema, AiStreamChunk, AiStreamChunkSchema, AiToolCall, AiToolCallSchema (+94 more)
+Cohesion: 0.04
+Nodes (65): AppointmentReminder, AppointmentReminderSchema, CreateReminderInput, CreateReminderInputSchema, EducationCategory, EducationCategorySchema, EducationLanguage, EducationLanguageSchema (+57 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.01
-Nodes (172): clockInResponseSchema, clockOutResponseSchema, createShiftInputSchema, shiftListResponseSchema, shiftSchema, shiftStatusSchema, shiftTypeSchema, appointmentStatusSchema (+164 more)
+Nodes (173): clockInResponseSchema, clockOutResponseSchema, createShiftInputSchema, shiftListResponseSchema, shiftSchema, shiftStatusSchema, shiftTypeSchema, appointmentStatusSchema (+165 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.02
-Nodes (129): CommandGroupData, CommandItemData, CommandPalette(), mockNavigate, CommandPaletteContext, CommandPaletteContextValue, CommandPaletteProvider(), CommandPaletteProviderProps (+121 more)
+Nodes (124): AIChatPanel(), CommandGroupData, CommandItemData, CommandPalette(), mockNavigate, CommandPaletteContext, CommandPaletteContextValue, CommandPaletteProvider() (+116 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.02
-Nodes (86): TaskCard(), TaskCardProps, Avatar(), AvatarFallback(), AvatarImage(), DropdownMenu(), DropdownMenuContent(), DropdownMenuGroup() (+78 more)
+Cohesion: 0.03
+Nodes (75): Checkbox(), DropdownMenu(), DropdownMenuContent(), DropdownMenuGroup(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuPortal(), DropdownMenuRadioGroup() (+67 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.02
-Nodes (153): ACTION_LABELS, ACTION_VARIANTS, ActionKey, AlertRule, Condition, DEFAULT_RULES, METRIC_LABELS, METRIC_UNITS (+145 more)
+Nodes (105): AIChatPanelProps, Message, PROMPT_TEMPLATES, useCreateAppointmentMutation(), AnonymizationManager(), AnonymizationRequest, AnonymizationStatus, ConfirmDialogProps (+97 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.03
-Nodes (73): PaymentLedgerTable(), CreateClaimSheet(), AlertTitle(), Item(), ItemActions(), ItemContent(), ItemDescription(), ItemFooter() (+65 more)
+Cohesion: 0.04
+Nodes (47): ClaimStatusBadge(), ClaimStatusBadgeProps, statusConfig, ClaimWorkflowActions(), ClaimWorkflowActionsProps, statusOrder, transitionConfig, validTransitions (+39 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.01
@@ -1494,16 +1503,16 @@ Cohesion: 0.01
 Nodes (150): ABDM, appointment, billing, CI, DPDP, Expo, inpatient, inventory (+142 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.03
-Nodes (114): ClaimDocument, ClaimListCriteriaSchema, UpdateDashboardLayoutInputSchema, ApproveLabResultsInputSchema, CreateLabOrderInputSchema, EnterLabResultInputSchema, PatientLabResultsInputSchema, mockTenantSession (+106 more)
+Cohesion: 0.04
+Nodes (66): UpdateDashboardLayoutInputSchema, AdmitPatientInputSchema, UpdateBedStatusInputSchema, mockTenantSession, TODAY_INPUT, requireEnv(), ActorType, AuditEventType (+58 more)
 
 ### Community 11 - "Community 11"
 Cohesion: 0.02
-Nodes (110): BillingTable(), DateFilter, InvoicePdfButton(), DateFilter, dateFilterLabel, methodLabels, methodTones, PaymentLedgerTableProps (+102 more)
+Nodes (81): ACTION_LABELS, ACTION_VARIANTS, ActionKey, AlertRule, Condition, DEFAULT_RULES, METRIC_LABELS, METRIC_UNITS (+73 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.03
-Nodes (63): CardAction(), Empty(), EmptyDescription(), EmptyHeader(), EmptyMedia(), emptyMediaVariants, EmptyTitle(), Progress() (+55 more)
+Nodes (67): Empty(), EmptyDescription(), EmptyHeader(), EmptyMedia(), emptyMediaVariants, EmptyTitle(), FulfillmentQueueItem, BedBoardView() (+59 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.02
@@ -1527,39 +1536,39 @@ Nodes (125): Architecture.Md, ABDM, appointment, billing, CI, DOKS, DPDP, Encore
 
 ### Community 18 - "Community 18"
 Cohesion: 0.03
-Nodes (95): UpdateUserSettingsInput, AlertItem, fetchTenantAlerts(), BedOccupancyForecast, fetchBedOccupancyForecast(), fetchRevenueLeakage(), fetchVoiceEscalationMetrics(), RevenueLeakageReport (+87 more)
+Nodes (95): UpdateUserSettingsInput, UpdateUserSettingsInputSchema, PaymentLedgerTab(), BedOccupancyForecast, fetchBedOccupancyForecast(), fetchRevenueLeakage(), fetchVoiceEscalationMetrics(), RevenueLeakageReport (+87 more)
 
 ### Community 19 - "Community 19"
-Cohesion: 0.07
-Nodes (30): useComplianceListQuery(), complianceListQueryOptions(), complianceSummaryQueryOptions(), AbdmConsentManagerStatusSchema, AbdmStatus, AbdmStatusSchema, ComplianceItem, ComplianceItemSchema (+22 more)
+Cohesion: 0.08
+Nodes (31): CreateStaffInput, CreateStaffInputSchema, OptionalSearchSchema, OptionalTextSchema, parseStaffListInput, parseStaffMember, StaffListInput, StaffListInputSchema (+23 more)
 
 ### Community 20 - "Community 20"
 Cohesion: 0.05
-Nodes (89): fetchScheduleEvents(), getStaffDatabase(), AlertModel, ClinicalNoteModel, DiagnosisModel, MedicationModel, PatientModel, ScheduleEventModel (+81 more)
+Nodes (83): getStaffDatabase(), AlertModel, ClinicalNoteModel, DiagnosisModel, MedicationModel, PatientModel, ScheduleEventModel, staffDbModels (+75 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.03
-Nodes (87): AcknowledgeAlertInput, AcknowledgeAlertInputSchema, AdjustStockInput, AdjustStockInputSchema, CreateQueueItemInput, CreateQueueItemInputSchema, FulfillmentAlert, FulfillmentAlertListInput (+79 more)
+Nodes (91): AcknowledgeAlertInput, AcknowledgeAlertInputSchema, AdjustStockInput, AdjustStockInputSchema, CreateQueueItemInput, CreateQueueItemInputSchema, FulfillmentAlert, FulfillmentAlertListInput (+83 more)
 
 ### Community 22 - "Community 22"
 Cohesion: 0.02
 Nodes (106): Accessibility.Md, CI, patient, React, Vite, Accessibility, 05 Motion and Interaction, Accessibility (a11y) (+98 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.04
-Nodes (41): Field(), FieldError(), FieldGroup(), FieldLabel(), fieldVariants, UpdateGeneralSettingsInputSchema, Props, SelectField() (+33 more)
+Cohesion: 0.05
+Nodes (36): Field(), FieldError(), FieldGroup(), FieldLabel(), fieldVariants, Props, SelectField(), Props (+28 more)
 
 ### Community 24 - "Community 24"
-Cohesion: 0.03
-Nodes (86): CalendarPlus, Faders, FileText, GridFour, Hourglass, Image, MagnifyingGlass, Plus (+78 more)
+Cohesion: 0.02
+Nodes (190): Account, ACCOUNTS, PAYMENT_METHODS, PaymentMethod, PaymentStep, ClaimDetailSheet(), formatCurrency(), formatDate() (+182 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.02
-Nodes (98): ABDM, appointment, billing, CI, DOKS, DPDP, Encore, Expo (+90 more)
+Cohesion: 0.09
+Nodes (29): ScheduleWindowInput, addMinutes(), ADMIN_ROLES, AppointmentPatientRow, AppointmentRow, FACILITIES_ROLES, fetchTenantScheduleFormOptions(), fetchTenantScheduleWindow() (+21 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.02
-Nodes (48): BentoCardProps, BentoGridProps, buttonVariants, ButtonGroup(), buttonGroupVariants, Calendar(), CalendarDayButton(), Checkbox() (+40 more)
+Cohesion: 0.43
+Nodes (5): ToggleGroup(), ToggleGroupContext, ToggleGroupItem(), Toggle(), toggleVariants
 
 ### Community 27 - "Community 27"
 Cohesion: 0.02
@@ -1587,11 +1596,11 @@ Nodes (89): CI, Expo, inventory, mobile, Nx, patient, React, security (+81 more)
 
 ### Community 33 - "Community 33"
 Cohesion: 0.03
-Nodes (78): DepartmentOccupancyCard(), DepartmentOccupancyCardProps, DepartmentOccupancyItem, ViewOption, CIRCLE_COLORS, DepartmentRevenueCard(), DepartmentRevenueCardProps, DepartmentRevenueDatum (+70 more)
+Nodes (76): formatCurrency(), StatCard(), StatsCards(), StatsCardsProps, DepartmentOccupancyCard(), DepartmentOccupancyCardProps, DepartmentOccupancyItem, ViewOption (+68 more)
 
 ### Community 34 - "Community 34"
 Cohesion: 0.06
-Nodes (41): BillingTableProps, ExpandableInvoiceRow(), ExpandableInvoiceRowProps, formatAmount(), formatDate(), getInitials(), getPaymentStatus(), Invoice (+33 more)
+Nodes (36): BillingTableProps, ExpandableInvoiceRow(), ExpandableInvoiceRowProps, formatAmount(), formatDate(), getInitials(), getPaymentStatus(), Invoice (+28 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.02
@@ -1603,11 +1612,11 @@ Nodes (65): ApproveLabResultsRequest, CreateLabOrderRequest, CreateQueueItemRequ
 
 ### Community 37 - "Community 37"
 Cohesion: 0.04
-Nodes (45): DEFAULT_HOSPITAL_INPUT, HospitalParamsSchema, PlatformHospitalDetailPage(), Route, Route, Route, DEFAULT_USERS_INPUT, Route (+37 more)
+Nodes (51): Power, CreateHospitalSheet(), DEFAULT_HOSPITAL_INPUT, HospitalParamsSchema, PlatformHospitalDetailPage(), Route, Route, Route (+43 more)
 
 ### Community 38 - "Community 38"
-Cohesion: 0.13
-Nodes (13): requireAuthorization(), Route, RouteContext, Route, RouteContext, Route, RouteContext, Route (+5 more)
+Cohesion: 0.08
+Nodes (23): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+15 more)
 
 ### Community 39 - "Community 39"
 Cohesion: 0.02
@@ -1622,8 +1631,8 @@ Cohesion: 0.07
 Nodes (49): DefaultSecurityConfig(), mockReplayCache, mockSecurityEventLogger, SecurityConfig, SecurityValidator, TokenHeader, ValidationError, ValidationResult (+41 more)
 
 ### Community 42 - "Community 42"
-Cohesion: 0.03
-Nodes (96): FacilitiesAlert, FacilitiesAlertListFieldsSchema, FacilitiesAlertListInput, FacilitiesAlertListInputSchema, FacilitiesAlertSchema, FacilitiesAlertSeverity, FacilitiesAlertSeveritySchema, FacilitiesHistoryListFieldsSchema (+88 more)
+Cohesion: 0.05
+Nodes (65): FacilitiesAlert, FacilitiesAlertListFieldsSchema, FacilitiesAlertListInput, FacilitiesAlertListInputSchema, FacilitiesAlertSchema, FacilitiesAlertSeverity, FacilitiesAlertSeveritySchema, FacilitiesHistoryListFieldsSchema (+57 more)
 
 ### Community 43 - "Community 43"
 Cohesion: 0.03
@@ -1635,19 +1644,19 @@ Nodes (78): CI, Expo, Kubernetes, Nx, observability, OpenFGA, PostgreSQL, Redis 
 
 ### Community 45 - "Community 45"
 Cohesion: 0.02
-Nodes (88): AIChatPanel(), AIChatPanelProps, Message, PROMPT_TEMPLATES, Alert(), AlertDescription(), alertVariants, Badge() (+80 more)
+Nodes (78): SmartAlertRules(), Alert(), AlertDescription(), AlertTitle(), alertVariants, Item(), ItemActions(), ItemContent() (+70 more)
 
 ### Community 46 - "Community 46"
 Cohesion: 0.03
-Nodes (78): CI, Encore, JWT, Kubernetes, observability, security, Supabase, tenant (+70 more)
+Nodes (77): CI, Encore, JWT, Kubernetes, observability, security, Supabase, tenant (+69 more)
 
 ### Community 47 - "Community 47"
 Cohesion: 0.05
 Nodes (59): TestABDMToolAccessByRole(), TestABDMToolDefinitions(), TestABDMToolsRequireFeatureFlag(), TestCanQueryClinicalAgentByRole(), TestCanUseClinicalAgentToolReadVsMutate(), TestClinicalToolAccessMatrix(), AgentAuditLogEntry, AgentAuditWriter (+51 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.07
-Nodes (19): AnimatedView, FadeInProps, Skeleton(), SkeletonCard(), SkeletonProps, StaggerContainer(), StaggerContainerProps, filterChips (+11 more)
+Cohesion: 0.08
+Nodes (17): AnimatedPressableProps, AnimatedPressableView, SkeletonCard(), SkeletonProps, TimelineEvent, CareActionProps, filterChips, FilterKind (+9 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.05
@@ -1655,23 +1664,23 @@ Nodes (42): 1. Verify Staging Validation, 2. Note Staging Image SHA, 3. Sync Pro
 
 ### Community 50 - "Community 50"
 Cohesion: 0.09
-Nodes (48): BookingList(), bookingResponseMap(), CheckContentSafety(), dereferenceString(), dereferenceTime(), getDefaultAgentService(), GetServiceStats(), GetTenantContext() (+40 more)
+Nodes (51): BookingList(), bookingResponseMap(), CheckContentSafety(), dereferenceString(), dereferenceTime(), getDefaultAgentService(), GetServiceStats(), GetTenantContext() (+43 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.05
-Nodes (55): RootLayout(), calculateRetryDelayMs(), drainWithLock(), emitTelemetry(), SyncTelemetryEvent, toErrorMessage(), PUBLIC_PATHS, resolveStaffAuthRedirect() (+47 more)
+Cohesion: 0.06
+Nodes (54): TaskCard(), TaskCardProps, calculateRetryDelayMs(), drainWithLock(), emitTelemetry(), SyncTelemetryEvent, toErrorMessage(), Task (+46 more)
 
 ### Community 52 - "Community 52"
-Cohesion: 0.03
-Nodes (66): Agent, CI, Expo, Kubernetes, Nx, Skill, 1. uv tool installs — most reliable on modern Mac/Linux, 2. Read shebang from graphify binary (pipx and direct pip installs) (+58 more)
+Cohesion: 0.09
+Nodes (23): CI, Expo, JWT, Kubernetes, Nx, Supabase, Kong, after manifests apply so the checked-in placeholders never become the live keys. (+15 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.03
-Nodes (66): Graphify, CI, Expo, Kubernetes, Nx, Skill, 1. uv tool installs — most reliable on modern Mac/Linux, 2. Read shebang from graphify binary (pipx and direct pip installs) (+58 more)
+Cohesion: 0.12
+Nodes (14): STATE_COLORS, STATE_LABELS, VoiceCallScreen(), useVoice(), BookingConfirmation(), EmergencyButton(), EmergencyButtonProps, defaultLabels (+6 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.07
-Nodes (31): useBillingListQuery(), billingListQueryOptions(), billingSummaryQueryOptions(), CreateAppointmentInputSchema, BillingInvoiceSchema, BillingInvoiceStatus, BillingInvoiceStatusSchema, BillingPayment (+23 more)
+Nodes (28): BillingContent(), formatCurrency(), runtime, useBillingListQuery(), useBillingSummaryQuery(), billingListQueryOptions(), billingSummaryQueryOptions(), BillingInvoice (+20 more)
 
 ### Community 55 - "Community 55"
 Cohesion: 0.03
@@ -1682,12 +1691,12 @@ Cohesion: 0.03
 Nodes (60): Abdm, ABDM, CI, DPDP, Encore, Expo, mobile, patient (+52 more)
 
 ### Community 57 - "Community 57"
-Cohesion: 0.07
-Nodes (30): addClinicalNote(), updateClinicalNote(), NOTE_TYPES, NoteForm(), NoteFormProps, AlarmLevel, getAlarmStatus(), IcuVitalsContent() (+22 more)
+Cohesion: 0.05
+Nodes (34): AppointmentStatus, AppointmentStatus, createMobilePatientRuntime(), createMobileStaffRuntime(), TaskPriority, TaskStatus, DiagnosisList(), DiagnosisListProps (+26 more)
 
 ### Community 58 - "Community 58"
-Cohesion: 0.06
-Nodes (35): getBrowserTenantSession(), ProfileRow, TenantRow, mockCreateSupabaseBrowserClient, normalizeRoleValue(), resolveEffectiveRole(), RoleSource, TenantSession (+27 more)
+Cohesion: 0.05
+Nodes (49): getBrowserTenantSession(), ProfileRow, TenantRow, mockCreateSupabaseBrowserClient, normalizeRoleValue(), resolveEffectiveRole(), RoleSource, TenantSessionSchema (+41 more)
 
 ### Community 59 - "Community 59"
 Cohesion: 0.06
@@ -1698,20 +1707,20 @@ Cohesion: 0.03
 Nodes (58): billing, CI, Expo, inventory, mobile, patient, React, security (+50 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.04
-Nodes (58): JWT, Kubernetes, Supabase, Gotrue, GoTrue — Supabase Auth service, db.khanect.com", **", omni.khanect.com" (+50 more)
+Cohesion: 0.07
+Nodes (35): JWT, Kubernetes, Supabase, Gotrue, GoTrue — Supabase Auth service, db.khanect.com", **", omni.khanect.com" (+27 more)
 
 ### Community 62 - "Community 62"
 Cohesion: 0.09
-Nodes (50): parseIntentResponse(), buildWAV(), configuredLiveKitFields(), firstNonEmpty(), LoadLiveKitConfigFromEnv(), LiveKitConfig, assertJWTExpiryWithin(), decodeJWTClaims() (+42 more)
+Nodes (49): parseIntentResponse(), buildWAV(), configuredLiveKitFields(), firstNonEmpty(), LoadLiveKitConfigFromEnv(), LiveKitConfig, assertJWTExpiryWithin(), decodeJWTClaims() (+41 more)
 
 ### Community 63 - "Community 63"
-Cohesion: 0.02
-Nodes (139): CreatePatientClinicalNoteInput, CreatePatientClinicalNoteInputSchema, CreatePatientDiagnosisInput, CreatePatientDiagnosisInputSchema, CreatePatientInput, CreatePatientMedicationInput, CreatePatientMedicationInputSchema, CreatePatientVitalInput (+131 more)
+Cohesion: 0.03
+Nodes (117): CreatePatientDocumentInput, CreatePatientClinicalNoteInput, CreatePatientClinicalNoteInputSchema, CreatePatientDiagnosisInput, CreatePatientDiagnosisInputSchema, CreatePatientMedicationInput, CreatePatientMedicationInputSchema, CreatePatientVitalInput (+109 more)
 
 ### Community 64 - "Community 64"
-Cohesion: 0.03
-Nodes (91): CreateClaimSheetProps, AuditLogViewer(), AuditLogViewerProps, mockEntries, mockRuntime, mockUseAuditLog, useAnonymizationJobs(), useAuditLog() (+83 more)
+Cohesion: 0.02
+Nodes (175): CreateClaimSheetProps, AuditLogViewer(), AuditLogViewerProps, mockEntries, mockRuntime, mockUseAuditLog, useAnonymizationJobs(), useAuditLog() (+167 more)
 
 ### Community 65 - "Community 65"
 Cohesion: 0.04
@@ -1719,7 +1728,7 @@ Nodes (57): ABDM, CI, Expo, JWT, security, Supabase, tenant, Security Test Repor
 
 ### Community 66 - "Community 66"
 Cohesion: 0.06
-Nodes (39): AnimatedPressable(), AnimatedPressableProps, AnimatedPressableView, AVAILABILITY, DOCTOR, DoctorProfileScreen(), profileRowStyle, raisedShadow (+31 more)
+Nodes (32): AVAILABILITY, DOCTOR, DoctorProfileScreen(), profileRowStyle, raisedShadow, reviewHeaderStyle, REVIEWS, TABS (+24 more)
 
 ### Community 67 - "Community 67"
 Cohesion: 0.04
@@ -1727,7 +1736,7 @@ Nodes (56): Database.Md, ABDM, appointment, billing, CI, DPDP, Encore, Expo (+48
 
 ### Community 68 - "Community 68"
 Cohesion: 0.05
-Nodes (47): CreateAnonymizationJobInputSchema, CreateConsentInputSchema, UpdateConsentInputSchema, AbdmRecordRow, AnonymizationJob, AnonymizationJobListResponse, AuditLogEntry, AuditLogListResponse (+39 more)
+Nodes (48): AuditLogListInputSchema, CreateAnonymizationJobInputSchema, CreateConsentInputSchema, GenerateReportInputSchema, AbdmRecordRow, AnonymizationJob, AnonymizationJobListResponse, AuditLogEntry (+40 more)
 
 ### Community 69 - "Community 69"
 Cohesion: 0.04
@@ -1750,19 +1759,19 @@ Cohesion: 0.11
 Nodes (52): Checker, PermissionSet, authContextKey, NewStrictChecker(), claimsContextKey, ClaimsHolder, contextKey, HTTPMiddleware (+44 more)
 
 ### Community 74 - "Community 74"
-Cohesion: 0.07
-Nodes (39): ScheduleEvent, toOptionalString(), Alert, normalizeScanResult(), normalizeScheduleEvent(), recordPatientVital(), scanBarcode(), ScannedPatient (+31 more)
+Cohesion: 0.08
+Nodes (29): fetchScheduleEvents(), ScheduleEvent, toOptionalString(), addClinicalNote(), Alert, normalizeScanResult(), normalizeScheduleEvent(), scanBarcode() (+21 more)
 
 ### Community 75 - "Community 75"
 Cohesion: 0.09
-Nodes (44): ScheduleEventStatus, ScheduleOption, Route, AppointmentDetailSheet(), AppointmentDetailSheetProps, initials(), CurrentTimeIndicator(), CurrentTimeIndicatorProps (+36 more)
+Nodes (45): ScheduleEvent, ScheduleOption, Route, AppointmentDetailSheet(), initials(), CurrentTimeIndicator(), CurrentTimeIndicatorProps, DayTimelineView() (+37 more)
 
 ### Community 76 - "Community 76"
-Cohesion: 0.08
-Nodes (40): VoiceProviderWrapper(), AUDIO_CONFIG, RecordingState, VoiceContext, VoiceContextValue, VoiceProvider(), VoiceProviderProps, EmergencyState (+32 more)
+Cohesion: 0.09
+Nodes (37): AUDIO_CONFIG, RecordingState, VoiceContext, VoiceContextValue, VoiceProvider(), VoiceProviderProps, EmergencyState, EscalationData (+29 more)
 
 ### Community 77 - "Community 77"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (34): AppointmentDetailScreen(), formatDateTimeIST(), isMoreThanTwoHoursBefore(), isWithinFifteenMinutes(), statusClasses, toTimestamp(), getScheduledNotificationIds(), getStorageKey() (+26 more)
 
 ### Community 78 - "Community 78"
@@ -1779,23 +1788,23 @@ Nodes (50): CategorySummary, CategoryUsage, CategoryValuation, DailyMovement, Fo
 
 ### Community 81 - "Community 81"
 Cohesion: 0.07
-Nodes (48): AuthError, Config, MapJWTError(), NewAuthError(), EncoreAuthHandler(), ContextWithUser(), extractBearerToken(), generateCorrelationID() (+40 more)
+Nodes (47): AuthError, Config, MapJWTError(), NewAuthError(), EncoreAuthHandler(), ContextWithUser(), extractBearerToken(), generateCorrelationID() (+39 more)
 
 ### Community 82 - "Community 82"
 Cohesion: 0.06
-Nodes (36): IsoTimestampSchema, OptionalSearchSchema, OptionalTextSchema, OptionalUuidSchema, parseScheduleEvent, parseScheduleWindowInput, ScheduleEvent, ScheduleEventSchema (+28 more)
+Nodes (33): TabLayout(), ScheduleFormOptions, ScheduleSetStatusInput, runtime, useAlertBadgeCount(), useTaskBadgeCount(), scheduleKeys, FacilitiesSchedulePage() (+25 more)
 
 ### Community 83 - "Community 83"
-Cohesion: 0.08
-Nodes (37): AppointmentAdapter, AppointmentService, buildBookedResponse(), buildCancelledResponse(), buildPendingBookingResponse(), buildRescheduleBookingConfirmation(), doctorNameFrom(), executeBookingConfirmation() (+29 more)
+Cohesion: 0.07
+Nodes (43): AppointmentAdapter, AppointmentService, buildBookedResponse(), buildCancelledResponse(), buildPendingBookingResponse(), buildRescheduleBookingConfirmation(), doctorNameFrom(), executeBookingConfirmation() (+35 more)
 
 ### Community 84 - "Community 84"
 Cohesion: 0.06
 Nodes (44): CalculateGST(), GenerateInvoiceNumber(), IsValidClaimStatus(), IsValidClaimTransition(), IsValidPaymentMethod(), IsValidPaymentStatus(), BillingSummaryReport, BillingSummaryRequest (+36 more)
 
 ### Community 85 - "Community 85"
-Cohesion: 0.05
-Nodes (43): ABDM, billing, CI, Encore, Genkit, JWT, LiveKit, OpenFGA (+35 more)
+Cohesion: 0.04
+Nodes (47): 10 System, Readme, Testing Reference, research.md, ABDM, billing, CI, Encore (+39 more)
 
 ### Community 86 - "Community 86"
 Cohesion: 0.04
@@ -1803,7 +1812,7 @@ Nodes (49): Expo, observability, PostgreSQL, Redis, Supabase, Quotas, ==========
 
 ### Community 87 - "Community 87"
 Cohesion: 0.04
-Nodes (46): ABDM, CI, Encore, Expo, Kubernetes, mobile, Nx, OpenFGA (+38 more)
+Nodes (46): ABDM, CI, Encore, Expo, mobile, Nx, OpenFGA, patient (+38 more)
 
 ### Community 88 - "Community 88"
 Cohesion: 0.09
@@ -1815,23 +1824,23 @@ Nodes (46): dependencies, @base-ui/react, class-variance-authority, clsx, cmdk, 
 
 ### Community 90 - "Community 90"
 Cohesion: 0.09
-Nodes (32): MobileApiError, ParsedError, parseMobileError(), cacheKey(), getMyLabResults(), getMyTimeline(), getMyVitals(), getPatientId() (+24 more)
+Nodes (31): MobileApiError, ParsedError, parseMobileError(), cacheKey(), getMyLabResults(), getMyTimeline(), getMyVitals(), getPatientId() (+23 more)
 
 ### Community 91 - "Community 91"
 Cohesion: 0.04
 Nodes (46): Abdm.Md, ABDM, CI, JWT, mobile, patient, RLS, security (+38 more)
 
 ### Community 92 - "Community 92"
-Cohesion: 0.05
-Nodes (46): Base, DOKS, Nx, Coredns Custom, =============================================================================, CoreDNS Custom ConfigMap — Hairpin NAT Workaround, into the main Corefile automatically., kubectl apply -f coredns-custom.yaml (+38 more)
+Cohesion: 0.06
+Nodes (41): Base, Encore, Kubernetes, Deployments, apiVersion, kind, metadata, spec (+33 more)
 
 ### Community 93 - "Community 93"
 Cohesion: 0.10
 Nodes (28): BedOccupancyForecast, CreateScheduledReportRequest, GenerateReportRequest, NetworkOccupancyData, NetworkOccupancyResponse, NetworkRevenueData, NetworkRevenueResponse, NetworkSatisfactionData (+20 more)
 
 ### Community 94 - "Community 94"
-Cohesion: 0.09
-Nodes (40): contains(), containsAt(), generateCorrelationID(), getAuthenticatedAt(), getCorrelationID(), getStringClaim(), getTenantID(), getTokenID() (+32 more)
+Cohesion: 0.14
+Nodes (32): contains(), containsAt(), generateCorrelationID(), getAuthenticatedAt(), getCorrelationID(), getStringClaim(), getTenantID(), getTokenID() (+24 more)
 
 ### Community 95 - "Community 95"
 Cohesion: 0.05
@@ -1846,20 +1855,20 @@ Cohesion: 0.08
 Nodes (32): Client, encodeSHA256(), generateRandomString(), generateRequestID(), NewClient(), strPtr(), WithHeader(), WithRetries() (+24 more)
 
 ### Community 98 - "Community 98"
-Cohesion: 0.11
-Nodes (34): Context, T, T, WithTenantContext(), mockEntity, EnforceTenantScope(), NewScopedQuery(), NewScopedRepository() (+26 more)
+Cohesion: 0.16
+Nodes (28): T, T, WithTenantContext(), mockEntity, NewScopedQuery(), NewScopedRepository(), TestAdversarial_ContextTampering(), TestAdversarial_NilContext() (+20 more)
 
 ### Community 99 - "Community 99"
 Cohesion: 0.07
-Nodes (35): CreatePatientInputSchema, UpdatePatientInputSchema, OptionalLabelSchema, parseTenantSession, TenantProfileSchema, TenantRecordSchema, TenantSessionInput, TenantSessionInputSchema (+27 more)
+Nodes (34): CreatePatientInputSchema, UpdatePatientInputSchema, OptionalLabelSchema, parseTenantSession, TenantProfileSchema, TenantRecordSchema, TenantSessionInput, TenantSessionInputSchema (+26 more)
 
 ### Community 100 - "Community 100"
 Cohesion: 0.05
-Nodes (43): patient, Readme, Phase Review Artifacts, review-v016.md, review-v017.md, billing, CI, inpatient (+35 more)
+Nodes (37): billing, CI, inpatient, OpenFGA, patient, RLS, security, tenant (+29 more)
 
 ### Community 101 - "Community 101"
 Cohesion: 0.09
-Nodes (27): { mockMutate, mockIsPending }, mockRuntime, { mockMutate, mockIsPending }, mockRuntime, { mockMutate, mockIsPending }, mockRuntime, mockPanels, renderNewLabOrderDialog() (+19 more)
+Nodes (28): { mockMutate, mockIsPending }, mockRuntime, { mockMutate, mockIsPending }, mockRuntime, PATIENT, { mockMutate, mockIsPending }, mockRuntime, { mockMutate, mockIsPending } (+20 more)
 
 ### Community 102 - "Community 102"
 Cohesion: 0.06
@@ -1886,16 +1895,16 @@ Cohesion: 0.12
 Nodes (28): Authorizer, AuthorizeRequest, AuthorizeResponse, Checker, CanAccessClinicalData(), CanManageUsers(), CanModifyPatientData(), CanViewOwnData() (+20 more)
 
 ### Community 108 - "Community 108"
-Cohesion: 0.05
-Nodes (50): clearSecureStore(), confirmEndShift(), endShift(), ClaimsUploadScreen(), AnimatedPressable, styles, ScanHeaderIcon(), styles (+42 more)
+Cohesion: 0.18
+Nodes (20): addDays(), addMonths(), endOfWeek(), formatShiftDate(), isSameDay(), isSameMonth(), monthRange(), startOfMonth() (+12 more)
 
 ### Community 109 - "Community 109"
 Cohesion: 0.10
 Nodes (33): createNavigationAnalytics(), GestureEvent, NavigationAnalytics, NavigationErrorEvent, NavigationEvent, NavigationEventType, NavigationTimingEvent, ScreenViewEvent (+25 more)
 
 ### Community 110 - "Community 110"
-Cohesion: 0.06
-Nodes (39): BedOccupancyForecastProps, useBedOccupancyForecastQuery(), useRevenueLeakageQuery(), useVoiceEscalationMetricsQuery(), bedOccupancyForecastQueryOptions(), revenueLeakageQueryOptions(), voiceEscalationMetricsQueryOptions(), RevenueLeakagePanelProps (+31 more)
+Cohesion: 0.07
+Nodes (33): BedOccupancyForecastProps, useBedOccupancyForecastQuery(), useRevenueLeakageQuery(), useVoiceEscalationMetricsQuery(), bedOccupancyForecastQueryOptions(), revenueLeakageQueryOptions(), voiceEscalationMetricsQueryOptions(), RevenueLeakagePanelProps (+25 more)
 
 ### Community 111 - "Community 111"
 Cohesion: 0.08
@@ -1914,20 +1923,20 @@ Cohesion: 0.15
 Nodes (40): mustCreateAppointment(), strPtr(), TestCancelAppointment_GracePeriodBlocksPatient(), TestCancelAppointment_NotFound(), TestCancelAppointment_Success(), TestCheckIn_CustomTime(), TestCheckIn_NotFound(), TestCheckIn_Success() (+32 more)
 
 ### Community 115 - "Community 115"
-Cohesion: 0.08
-Nodes (28): FadeIn(), BookingScreen(), FindCareScreen(), LoginScreen(), SignupScreen(), useAuth(), UseAuthReturn, useRequireAuth() (+20 more)
+Cohesion: 0.06
+Nodes (32): AnimatedView, FadeIn(), FadeInProps, StaggerContainer(), StaggerContainerProps, BookingScreen(), LoginScreen(), SignupScreen() (+24 more)
 
 ### Community 116 - "Community 116"
-Cohesion: 0.07
-Nodes (33): ApproveLabResultsInput, CreateLabOrderInput, EnterLabResultInput, LabOrderResultsInput, LabOrderResultsInputSchema, LabPanel, LabPanelListResponse, LabPanelListResponseSchema (+25 more)
+Cohesion: 0.13
+Nodes (16): TaskCard(), TaskCardProps, Circle, Route, ADD_TASK_ASSIGNEES, ADD_TASK_TITLES, BoardTask, ColumnConfig (+8 more)
 
 ### Community 117 - "Community 117"
 Cohesion: 0.05
 Nodes (40): CI, inventory, TanStack, tenant, Vite, Screen Platform, Composition, Implementation Notes (+32 more)
 
 ### Community 118 - "Community 118"
-Cohesion: 0.06
-Nodes (40): Index, Index.Html, Kubernetes, security, Supabase, Vite, Deployment, apiVersion (+32 more)
+Cohesion: 0.07
+Nodes (38): Kubernetes, security, Supabase, Vite, Deployment, apiVersion, kind, metadata (+30 more)
 
 ### Community 119 - "Community 119"
 Cohesion: 0.05
@@ -1970,8 +1979,8 @@ Cohesion: 0.06
 Nodes (38): Billing, Infra, billing, Kubernetes, Supabase, Gotenberg, Gotenberg 8 — HTML-to-PDF conversion service for billing, apiVersion (+30 more)
 
 ### Community 129 - "Community 129"
-Cohesion: 0.09
-Nodes (33): useClaimDetail(), useClaimsList(), useCreateClaimMutation(), useUpdateClaimMutation(), useUpdateClaimStatusMutation(), useUploadClaimDocumentMutation(), claimDetailQueryOptions(), claimKeys (+25 more)
+Cohesion: 0.07
+Nodes (43): useClaimDetail(), useClaimsList(), useCreateClaimMutation(), useUpdateClaimMutation(), useUpdateClaimStatusMutation(), useUploadClaimDocumentMutation(), claimDetailQueryOptions(), claimKeys (+35 more)
 
 ### Community 130 - "Community 130"
 Cohesion: 0.05
@@ -1982,12 +1991,12 @@ Cohesion: 0.15
 Nodes (24): ClinicalNote, Medication, canModifyTask(), getRole(), getUserDisplayName(), getUserID(), requireTenant(), AddClinicalNoteRequest (+16 more)
 
 ### Community 132 - "Community 132"
-Cohesion: 0.07
-Nodes (31): generateDateChips(), accumulateSeries(), AppointmentRow, AverageWaitTimeDatum, ComplianceReportingStat, ComplianceRow, computeDepartmentOccupancy(), computeDepartmentRevenue() (+23 more)
+Cohesion: 0.08
+Nodes (30): generateDateChips(), accumulateSeries(), AppointmentRow, AverageWaitTimeDatum, ComplianceReportingStat, ComplianceRow, computeDepartmentOccupancy(), computeDepartmentRevenue() (+22 more)
 
 ### Community 133 - "Community 133"
-Cohesion: 0.07
-Nodes (24): Toaster(), Code, ACCENT_COLORS, AccentRadioGroup(), AppearanceSettings(), FONT_STYLES, FontRadioGroup(), GeneralSettings() (+16 more)
+Cohesion: 0.05
+Nodes (34): Toaster(), BedBoardPage(), BedStatus, BedTile(), getBedStatus(), statusConfig, webRuntime, DischargeSheet() (+26 more)
 
 ### Community 134 - "Community 134"
 Cohesion: 0.16
@@ -2022,12 +2031,12 @@ Cohesion: 0.15
 Nodes (21): Service, getUserID(), requireTenant(), CheckInRequest, MultiProviderAvailabilityRequest, MultiProviderAvailabilityResponse, ParseRole(), ScheduleTimelineCriteria (+13 more)
 
 ### Community 142 - "Community 142"
-Cohesion: 0.08
-Nodes (44): LanguageDetectionResult, MockSTTClient, buildHeaders(), buildWebSocketURL(), getBool(), getEnvOrDefault(), getFloat64(), getString() (+36 more)
+Cohesion: 0.13
+Nodes (24): LanguageDetectionResult, MockSTTClient, buildHeaders(), buildWebSocketURL(), getBool(), getEnvOrDefault(), getFloat64(), getString() (+16 more)
 
 ### Community 143 - "Community 143"
-Cohesion: 0.11
-Nodes (16): TaskStatus, FilterValue, runtime, TasksContent(), TasksContentProps, useTasksListQuery(), ColumnConfig, COLUMNS (+8 more)
+Cohesion: 0.10
+Nodes (19): AnimatedPressable, styles, TaskStatus, updateTaskStatus(), FilterValue, runtime, TasksContent(), TasksContentProps (+11 more)
 
 ### Community 144 - "Community 144"
 Cohesion: 0.06
@@ -2050,8 +2059,8 @@ Cohesion: 0.12
 Nodes (28): TestSandboxEncryption(), EncryptedPayload, TestAESGCM_EncryptsAndDecryptsPayload(), TestDocumentBundle_CompositionFirstAndResolvableReferences(), TestHKDF_DerivesStableSessionKey(), TestPushHIPData_PostsEncryptedPayloadToDataPushURL(), TestX25519_DerivesMatchingSharedSecret(), DecryptPayloadAESGCM() (+20 more)
 
 ### Community 150 - "Community 150"
-Cohesion: 0.05
-Nodes (42): Bypassrls Gap.Md, CI, DPDP, Encore, OpenFGA, PostgreSQL, RLS, security (+34 more)
+Cohesion: 0.06
+Nodes (32): Bypassrls Gap.Md, CI, DPDP, Encore, OpenFGA, PostgreSQL, RLS, security (+24 more)
 
 ### Community 151 - "Community 151"
 Cohesion: 0.10
@@ -2070,12 +2079,12 @@ Cohesion: 0.06
 Nodes (30): backgroundColor, foregroundImage, adaptiveIcon, package, permissions, projectId, expo, android (+22 more)
 
 ### Community 155 - "Community 155"
-Cohesion: 0.12
-Nodes (18): TestBuildCreateBookingConfirmation(), TestExecuteBookingConfirmationCreate(), TestExecuteBookingConfirmationReschedule(), valueOrDefault(), fakeAppointmentService, Appointment, AppointmentListCriteria, AppointmentListResponse (+10 more)
+Cohesion: 0.16
+Nodes (13): fakeAppointmentService, Appointment, AppointmentListCriteria, AppointmentListResponse, AvailabilityRequest, AvailabilityResponse, BookingRequest, Context (+5 more)
 
 ### Community 156 - "Community 156"
 Cohesion: 0.13
-Nodes (24): getDefaultAuthService(), HealthCheck(), initService(), LoadConfig(), ClaimsDTO, maskString(), HealthResponse, IntrospectRequest (+16 more)
+Nodes (23): getDefaultAuthService(), HealthCheck(), initService(), LoadConfig(), ClaimsDTO, HealthResponse, IntrospectRequest, IntrospectResponse (+15 more)
 
 ### Community 157 - "Community 157"
 Cohesion: 0.09
@@ -2090,16 +2099,16 @@ Cohesion: 0.13
 Nodes (29): GenerateKeyPair(), BenchmarkConsentArtifact_IsActive(), BenchmarkSecurityManager_SignRequest(), decodeBase64(), encodeLegacyHMACSignature(), TestABDMReadModel(), TestABHALinking(), TestABHAProfile_Validate() (+21 more)
 
 ### Community 160 - "Community 160"
-Cohesion: 0.09
-Nodes (41): DefaultCircuitBreakerConfig(), IsServerError(), MockTTSClient, mockTTSHandler, testTTSHandler, classifyTTSError(), decodeBase64Audio(), DefaultTTSConfig() (+33 more)
+Cohesion: 0.10
+Nodes (40): DefaultCircuitBreakerConfig(), IsServerError(), MockTTSClient, mockTTSHandler, classifyTTSError(), decodeBase64Audio(), DefaultTTSConfig(), generateMockWAV() (+32 more)
 
 ### Community 161 - "Community 161"
 Cohesion: 0.07
 Nodes (29): backgroundColor, foregroundImage, adaptiveIcon, package, projectId, expo, android, assetBundlePatterns (+21 more)
 
 ### Community 162 - "Community 162"
-Cohesion: 0.11
-Nodes (18): useReducedMotion(), DashboardLayoutValue, DashboardGrid(), DashboardGridProps, MOCK_LAYOUT, WIDGET_PROPS, EditModeToolbar(), DEFAULT_LAYOUT (+10 more)
+Cohesion: 0.14
+Nodes (11): useReducedMotion(), DashboardLayoutValue, DashboardGrid(), DashboardGridProps, MOCK_LAYOUT, WIDGET_PROPS, DEFAULT_LAYOUT, useDashboardLayout() (+3 more)
 
 ### Community 163 - "Community 163"
 Cohesion: 0.13
@@ -2110,20 +2119,20 @@ Cohesion: 0.13
 Nodes (31): NewDecoder(), NewEncoder(), generateSineWave(), sin(), TestCreateWAVHeader(), TestDecoder(), TestDecoderDecode(), TestEncoder() (+23 more)
 
 ### Community 165 - "Community 165"
-Cohesion: 0.24
-Nodes (28): RequireAdminMiddleware(), RequireAuthMiddleware(), RequireClinicalMiddleware(), mockNext(), newTestRequest(), TestAllMiddlewares_JSONHeaderOnError(), testMiddlewareContext(), TestRequireAdminMiddleware_AdminRole() (+20 more)
+Cohesion: 0.18
+Nodes (32): RequireAdminMiddleware(), RequireAuthMiddleware(), RequireClinicalMiddleware(), mockNext(), newTestRequest(), TestAllMiddlewares_JSONHeaderOnError(), testMiddlewareContext(), TestRequireAdminMiddleware_AdminRole() (+24 more)
 
 ### Community 166 - "Community 166"
 Cohesion: 0.17
 Nodes (26): Context, Signature, Context, Next, Request, T, GetTenantID(), RequireTenant() (+18 more)
 
 ### Community 167 - "Community 167"
-Cohesion: 0.10
-Nodes (30): CreateReferralInput, CreateReferralInputSchema, NetworkHospital, NetworkHospitalListResponse, NetworkHospitalListResponseSchema, NetworkHospitalSchema, Referral, ReferralDetailSchema (+22 more)
+Cohesion: 0.09
+Nodes (32): CreateReferralInput, CreateReferralInputSchema, NetworkHospital, NetworkHospitalListResponse, NetworkHospitalListResponseSchema, NetworkHospitalSchema, Referral, ReferralDetailSchema (+24 more)
 
 ### Community 168 - "Community 168"
-Cohesion: 0.07
-Nodes (29): 40 Plans, ABDM, billing, CI, Encore, inventory, mobile, OpenFGA (+21 more)
+Cohesion: 0.08
+Nodes (24): ABDM, billing, CI, Encore, inventory, mobile, OpenFGA, patient (+16 more)
 
 ### Community 169 - "Community 169"
 Cohesion: 0.07
@@ -2154,8 +2163,8 @@ Cohesion: 0.19
 Nodes (12): Repository, NewRepository(), ABHARecord, CallbackLog, ConsentArtifact, ConsentSearchCriteria, ConsentStatus, Context (+4 more)
 
 ### Community 176 - "Community 176"
-Cohesion: 0.09
-Nodes (27): ABDMLinkTransaction, ABDMPatientStatus, ABDMStatus, ABHAAddress, ABHAStatusResponse, ConsentManagerRef, ConsentSearchCriteria, CreateABHARequest (+19 more)
+Cohesion: 0.07
+Nodes (33): ABDMConfig, ABDMLinkTransaction, ABDMPatientStatus, ABDMStatus, ABHAAddress, ABHAStatusResponse, ConsentManagerRef, ConsentSearchCriteria (+25 more)
 
 ### Community 177 - "Community 177"
 Cohesion: 0.16
@@ -2351,7 +2360,7 @@ Nodes (20): TokenValidator, getStringClaim(), jwkToECDSAPublicKey(), jwkToRSAPub
 
 ### Community 225 - "Community 225"
 Cohesion: 0.16
-Nodes (26): getEncryptedOfflineItem(), purgeLegacyPlaintextKey(), asNumber(), asOptionalString(), asString(), bootstrapDatabase(), enqueueCreateScheduleEventSync(), enqueueSetScheduleEventStatusSync() (+18 more)
+Nodes (26): purgeLegacyPlaintextKey(), setEncryptedOfflineItem(), asNumber(), asOptionalString(), asString(), bootstrapDatabase(), enqueueCreateScheduleEventSync(), enqueueSetScheduleEventStatusSync() (+18 more)
 
 ### Community 226 - "Community 226"
 Cohesion: 0.09
@@ -2374,8 +2383,8 @@ Cohesion: 0.12
 Nodes (34): ErrorInfo, LogEntry, LogField, Logger, GetDefaultLogger(), getSafeErrorMessage(), hashID(), LogAuthAttempt() (+26 more)
 
 ### Community 231 - "Community 231"
-Cohesion: 0.04
-Nodes (57): useAlertsListQuery(), alertsListQueryOptions(), AlertSeverity, AlertSeveritySchema, AlertsListInput, AlertsListInputSchema, AlertsListResponse, AlertsListResponseSchema (+49 more)
+Cohesion: 0.02
+Nodes (118): alertsListQueryOptions(), useComplianceListQuery(), complianceListQueryOptions(), complianceSummaryQueryOptions(), AlertSeverity, AlertSeveritySchema, AlertsListInput, AlertsListInputSchema (+110 more)
 
 ### Community 232 - "Community 232"
 Cohesion: 0.08
@@ -2538,8 +2547,8 @@ Cohesion: 0.13
 Nodes (17): .Agents, shadcn, Openai, interface, CI, Forms, Buttons inside inputs use InputGroup + InputGroupAddon, Contents (+9 more)
 
 ### Community 272 - "Community 272"
-Cohesion: 0.08
-Nodes (21): VoiceAnalytics, VoiceEventType, VoiceSessionEvent, generateSessionId(), voiceAnalytics, VoiceAnalyticsImpl, STATE_COLORS, STATE_LABELS (+13 more)
+Cohesion: 0.16
+Nodes (11): VoiceAnalytics, VoiceEventType, VoiceSessionEvent, generateSessionId(), voiceAnalytics, VoiceAnalyticsImpl, createVoiceError(), reportVoiceError() (+3 more)
 
 ### Community 273 - "Community 273"
 Cohesion: 0.15
@@ -2563,7 +2572,7 @@ Nodes (24): setTestTenant(), strPtr(), TestAdmitPatient(), TestAdmitPatient_Occu
 
 ### Community 278 - "Community 278"
 Cohesion: 0.09
-Nodes (22): liveKitClientConfig, LiveKitConfig, liveKitServerConfig, AgentStatus, LiveKitTokenResponse, VoiceCallState, VoiceCallStatus, useLiveKit() (+14 more)
+Nodes (23): liveKitClientConfig, LiveKitConfig, liveKitServerConfig, AgentStatus, LiveKitTokenResponse, VoiceCallState, VoiceCallStatus, useLiveKit() (+15 more)
 
 ### Community 279 - "Community 279"
 Cohesion: 0.08
@@ -2630,8 +2639,8 @@ Cohesion: 0.14
 Nodes (14): IsValidInvoiceTransition(), buildInvoiceHTML(), CancelInvoiceRequest, CreateInvoiceRequest, InvoiceItem, InvoiceListCriteria, InvoiceListResponse, InvoicePDFResponse (+6 more)
 
 ### Community 295 - "Community 295"
-Cohesion: 0.24
-Nodes (16): clearMarks(), createPerformanceReporter(), getAverageNavigationTime(), getNavigationTimings(), getWebVitalsMetrics(), hasPerformanceAPI(), mark(), markNavigationEnd() (+8 more)
+Cohesion: 0.10
+Nodes (33): ErrorBoundaryProps, ErrorBoundaryState, logger, RouteErrorComponent(), useErrorHandler(), createLogger(), getTimestamp(), logAuthorization() (+25 more)
 
 ### Community 296 - "Community 296"
 Cohesion: 0.09
@@ -2678,12 +2687,12 @@ Cohesion: 0.09
 Nodes (22): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+14 more)
 
 ### Community 307 - "Community 307"
-Cohesion: 0.17
-Nodes (13): EnqueueJob(), RegisterJobHandler(), getDefaultService(), initService(), setDefaultService(), Context, EnqueueRequest, EnqueueResponse (+5 more)
+Cohesion: 0.11
+Nodes (17): JobsServiceScheduler, EnqueueJob(), RegisterJobHandler(), getDefaultService(), initService(), setDefaultService(), EnqueueRequest, EnqueueResponse (+9 more)
 
 ### Community 308 - "Community 308"
 Cohesion: 0.07
-Nodes (33): containsSubstring(), containsSubstringHelper(), ExecuteWithFallback(), IsCircuitOpen(), isClientError(), IsMockMode(), LoadCircuitBreakerConfig(), NewCircuitBreakers() (+25 more)
+Nodes (32): containsSubstring(), containsSubstringHelper(), ExecuteWithFallback(), IsCircuitOpen(), isClientError(), IsMockMode(), LoadCircuitBreakerConfig(), NewCircuitBreakers() (+24 more)
 
 ### Community 309 - "Community 309"
 Cohesion: 0.05
@@ -2694,8 +2703,8 @@ Cohesion: 0.05
 Nodes (36): Data, Data Queries, Implementation, Implementation, Implementation, Implementation, Inline Sub-Components, Key Behaviors (+28 more)
 
 ### Community 311 - "Community 311"
-Cohesion: 0.18
-Nodes (22): Config, appId, Alerts, Alerts screen flow (P1), appId, Login, Staff app login flow, appId (+14 more)
+Cohesion: 0.15
+Nodes (28): Apps, patient, Config, appId, Config, appId, Alerts, Alerts screen flow (P1) (+20 more)
 
 ### Community 312 - "Community 312"
 Cohesion: 0.16
@@ -2706,8 +2715,8 @@ Cohesion: 0.09
 Nodes (21): password, type, username, metadata, app_id, env_name, env_type, redis (+13 more)
 
 ### Community 314 - "Community 314"
-Cohesion: 0.17
-Nodes (21): ABDMQueryContext, buildABDMContent(), buildABDMQueryResponse(), buildDeterministicQueryResponse(), canQueryAgent(), consentStateLabel(), deterministicQueryContent(), extractABDMContext() (+13 more)
+Cohesion: 0.18
+Nodes (20): ABDMQueryContext, buildABDMContent(), buildABDMQueryResponse(), buildDeterministicQueryResponse(), canQueryAgent(), consentStateLabel(), deterministicQueryContent(), extractABDMContext() (+12 more)
 
 ### Community 315 - "Community 315"
 Cohesion: 0.26
@@ -2742,12 +2751,12 @@ Cohesion: 0.09
 Nodes (22): $ref, format, type, properties, required, title, type, department_id (+14 more)
 
 ### Community 323 - "Community 323"
-Cohesion: 0.13
-Nodes (20): buildServiceStatsResponse(), buildTenantResponse(), newAgentJob(), TestBuildServiceStatsResponse(), TestBuildTenantResponse(), TestNewAgentJob(), TestResolveIdentityFromContext(), testStartedAt() (+12 more)
+Cohesion: 0.15
+Nodes (17): buildServiceStatsResponse(), buildTenantResponse(), newAgentJob(), TestBuildServiceStatsResponse(), TestBuildTenantResponse(), TestNewAgentJob(), TestResolveIdentityFromContext(), testStartedAt() (+9 more)
 
 ### Community 324 - "Community 324"
-Cohesion: 0.19
-Nodes (14): RefreshRequest, RefreshResponse, RefreshTokenRecord, generateSecureToken(), generateTokenID(), hashToken(), NewTokenService(), TokenPair (+6 more)
+Cohesion: 0.18
+Nodes (15): maskString(), RefreshRequest, RefreshResponse, RefreshTokenRecord, generateSecureToken(), generateTokenID(), hashToken(), NewTokenService() (+7 more)
 
 ### Community 325 - "Community 325"
 Cohesion: 0.17
@@ -2786,8 +2795,8 @@ Cohesion: 0.10
 Nodes (21): $ref, type, type, format, type, properties, required, title (+13 more)
 
 ### Community 334 - "Community 334"
-Cohesion: 0.16
-Nodes (27): fetchScheduleEvents(), ScheduleEvent, toOptionalString(), getCachedAppointmentById(), listCachedAppointments(), markAppointmentSynced(), readCachedAppointments(), saveOptimisticAppointment() (+19 more)
+Cohesion: 0.18
+Nodes (18): ScheduleEvent, toOptionalString(), AppointmentCachePayload, CachedAppointment, buildOptimisticScheduleEvent(), createScheduleEvent(), CreateScheduleEventInput, fetchPatientClinicalSummary() (+10 more)
 
 ### Community 335 - "Community 335"
 Cohesion: 0.10
@@ -2830,8 +2839,8 @@ Cohesion: 0.06
 Nodes (34): 1. `reference-map/`, 2. `screen-specs/`, 3. Cross-cutting folders, Constraints, Content Contract, Desired Outcome, Docs Reference Refresh Design, Docs Reference Refresh Implementation Plan (+26 more)
 
 ### Community 345 - "Community 345"
-Cohesion: 0.24
-Nodes (11): AppointmentCachePayload, AppointmentSyncState, asNumber(), asOptionalString(), asString(), CachedAppointment, isRecord(), isSyncState() (+3 more)
+Cohesion: 0.16
+Nodes (23): fetchScheduleEvents(), AppointmentSyncState, asNumber(), asOptionalString(), asString(), bootstrapDatabase(), getCachedAppointmentById(), isRecord() (+15 more)
 
 ### Community 346 - "Community 346"
 Cohesion: 0.15
@@ -2846,16 +2855,16 @@ Cohesion: 0.26
 Nodes (15): fakeNotificationDispatcher, fakeNotificationResolver, NewNotificationQueueProcessor(), TestBackendNotificationRecipientResolverUsesAppointmentFallbackForPatientAndScheduledAt(), TestBackendNotificationRecipientResolverUsesPatientLookupForMissingContactWithoutOverwritingExistingValues(), TestNotificationQueueProcessorEnqueueQueuesJob(), TestNotificationQueueProcessorEnqueueSkipsWhenNotificationNotRequired(), TestNotificationQueueProcessorHandleJobRestoresContextAndDispatches() (+7 more)
 
 ### Community 349 - "Community 349"
-Cohesion: 0.36
-Nodes (7): BackendNotificationRecipientResolver, withNotificationTenantContext(), Appointment, BookingNotificationRequest, Context, Job, Patient
+Cohesion: 0.19
+Nodes (14): BackendNotificationRecipientResolver, timePtr(), withNotificationTenantContext(), NotificationJobScheduler, NotificationQueue, NotificationQueueProcessor, NotificationRecipientResolver, Appointment (+6 more)
 
 ### Community 350 - "Community 350"
 Cohesion: 0.19
 Nodes (17): CaptureAgentError(), FlushSentry(), InitSentry(), RecoverPanic(), redactPII(), sanitizeSentryEvent(), TestCaptureAgentError_DoesNotPanic(), TestRecoverPanic() (+9 more)
 
 ### Community 351 - "Community 351"
-Cohesion: 0.16
-Nodes (19): Apps, patient, Config, appId, appointment, patient, Appointments, appId (+11 more)
+Cohesion: 0.19
+Nodes (15): appointment, patient, Appointments, appId, patient, Login, appId, patient (+7 more)
 
 ### Community 352 - "Community 352"
 Cohesion: 0.12
@@ -2866,8 +2875,8 @@ Cohesion: 0.20
 Nodes (18): TestCalculateGST(), TestComputeInvoiceTotals(), TestComputeItemTotals(), TestGenerateClaimNumber(), TestGenerateInvoiceNumber(), TestInsuranceClaim_Validate(), TestInvoice_GetSetTenantID(), TestInvoice_Validate() (+10 more)
 
 ### Community 354 - "Community 354"
-Cohesion: 0.20
-Nodes (15): getErrorMessage(), isRecoverableAuthError(), isRouterRedirect(), isServerFnTransportError(), isSupabaseConfigError(), LockSimple, AuthErrorComponent(), AuthErrorComponentProps (+7 more)
+Cohesion: 0.12
+Nodes (21): getErrorMessage(), isRecoverableAuthError(), isRouterRedirect(), isServerFnTransportError(), isSupabaseConfigError(), LockSimple, Route, UuidSchema (+13 more)
 
 ### Community 355 - "Community 355"
 Cohesion: 0.11
@@ -2890,8 +2899,8 @@ Cohesion: 0.23
 Nodes (17): Permission, PermissionGroup, PermissionInfo, GetPermissionGroups(), GetPermissionInfo(), GetPermissionsForRole(), HasAllPermissions(), HasAnyPermission() (+9 more)
 
 ### Community 360 - "Community 360"
-Cohesion: 0.20
-Nodes (16): calculateRetryDelayMs(), drainWithLock(), SyncTelemetryEvent, toErrorMessage(), MobileScheduleEvent, ScheduleEventCreateInput, asString(), buildCreatePayload() (+8 more)
+Cohesion: 0.18
+Nodes (17): calculateRetryDelayMs(), drainWithLock(), SyncTelemetryEvent, toErrorMessage(), ScheduleEventCreateInput, ScheduleEventSetStatusInput, asString(), buildCreatePayload() (+9 more)
 
 ### Community 361 - "Community 361"
 Cohesion: 0.11
@@ -2902,12 +2911,12 @@ Cohesion: 0.27
 Nodes (11): fakeExecResult, fakeRow, assertQueryContains(), TestRepositoryCompleteSetsWorkerContext(), TestRepositoryDequeueReturnsClaimedJob(), TestRepositoryDequeueReturnsNilForWrappedNoRows(), TestRepositoryEnqueueNormalizesNilPayload(), TestRepositoryFailTransitions() (+3 more)
 
 ### Community 363 - "Community 363"
-Cohesion: 0.09
-Nodes (15): TimelineEvent, CareActionProps, AppointmentCard(), AppointmentsScreen(), formatDateTime(), getSafeMessage(), ListItem, mobileRuntime (+7 more)
+Cohesion: 0.13
+Nodes (11): useSetScheduleEventStatusMutation(), AppointmentCard(), AppointmentsScreen(), formatDateTime(), getSafeMessage(), ListItem, mobileRuntime, PAST_STATUSES (+3 more)
 
 ### Community 364 - "Community 364"
-Cohesion: 0.09
-Nodes (22): Appointment, AppointmentSchema, CreateAppointmentInput, OptionalNullableTextSchema, UuidSchema, CreatePatientDocumentInput, CreatePatientDocumentInputSchema, Document (+14 more)
+Cohesion: 0.16
+Nodes (13): MeridianLine(), MeridianLineProps, TextReveal(), TextRevealProps, useLenis(), useReducedMotion(), LandingNav(), NAV_LINKS (+5 more)
 
 ### Community 365 - "Community 365"
 Cohesion: 0.19
@@ -2918,8 +2927,8 @@ Cohesion: 0.11
 Nodes (18): JWT, Kubernetes, OpenFGA, Supabase, Tuple Sync Cronjob, Deploy the ConfigMap before applying this CronJob:, --from-file=sync-tuples.mjs=scripts/openfga/sync-tuples.mjs \, kubectl create configmap openfga-sync-script \ (+10 more)
 
 ### Community 367 - "Community 367"
-Cohesion: 0.03
-Nodes (90): Accordion(), AccordionContent(), AccordionItem(), AccordionTrigger(), GlowCard(), GlowCardProps, MagneticButton(), MagneticButtonProps (+82 more)
+Cohesion: 0.06
+Nodes (28): CaretDown, Hospital, List, ShieldCheck, AuthProductPanel(), departments, ProductConsoleMockup(), queue (+20 more)
 
 ### Community 368 - "Community 368"
 Cohesion: 0.11
@@ -2930,8 +2939,8 @@ Cohesion: 0.11
 Nodes (18): type, $ref, type, properties, required, title, type, type (+10 more)
 
 ### Community 370 - "Community 370"
-Cohesion: 0.06
-Nodes (30): For --cluster-only, For git commit hook, For /graphify add, For /graphify explain, For /graphify path, For /graphify query, For native CLAUDE.md integration, For --update (incremental re-extraction) (+22 more)
+Cohesion: 0.13
+Nodes (8): VoiceProviderWrapper(), OfflineBanner(), useVoiceRoom(), dividerStyle, raisedShadow, rowStyle, rowTextStyle, SettingRowProps
 
 ### Community 371 - "Community 371"
 Cohesion: 0.20
@@ -2954,8 +2963,8 @@ Cohesion: 0.21
 Nodes (12): getUserID(), requireTenant(), GotenbergClient, Service, Context, Database, InsuranceClaim, Invoice (+4 more)
 
 ### Community 376 - "Community 376"
-Cohesion: 0.09
-Nodes (22): 10 System, Readme, Testing Reference, research.md, Docs, mobile, patient, React (+14 more)
+Cohesion: 0.12
+Nodes (17): mobile, patient, React, Error Handling, Adding Error Handling to New Screens, Error Boundary, Global Handler, Mobile Error Handling (+9 more)
 
 ### Community 377 - "Community 377"
 Cohesion: 0.18
@@ -2970,8 +2979,8 @@ Cohesion: 0.09
 Nodes (26): Kubernetes, LiveKit, Nx, Ingress.Production, apiVersion, kind, metadata, spec (+18 more)
 
 ### Community 380 - "Community 380"
-Cohesion: 0.06
-Nodes (30): For --cluster-only, For git commit hook, For /graphify add, For /graphify explain, For /graphify path, For /graphify query, For native CLAUDE.md integration, For --update (incremental re-extraction) (+22 more)
+Cohesion: 0.19
+Nodes (14): ShiftModel, staffDbSchema, getShiftById(), hydrateShiftsCache(), listShifts(), normalizeStatus(), normalizeType(), parseShift() (+6 more)
 
 ### Community 381 - "Community 381"
 Cohesion: 0.27
@@ -3022,8 +3031,8 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, declaration, esModuleInterop, forceConsistentCasingInFileNames, module, moduleResolution, outDir, rootDir (+7 more)
 
 ### Community 393 - "Community 393"
-Cohesion: 0.12
-Nodes (16): inpatient, patient, React, TanStack, Vite, Vitest, Inpatient Chart, Inpatient Chart Implementation Plan (+8 more)
+Cohesion: 0.06
+Nodes (38): 40 Plans, Admin Dashboard Grid.Md, inpatient, patient, React, TanStack, Vite, Admin Dashboard Grid (+30 more)
 
 ### Community 394 - "Community 394"
 Cohesion: 0.23
@@ -3038,8 +3047,8 @@ Cohesion: 0.23
 Nodes (9): CreateWardRequest, Context, Service, UUID, UpdateWardRequest, Ward, WardListResponse, WardResponse (+1 more)
 
 ### Community 397 - "Community 397"
-Cohesion: 0.15
-Nodes (17): getStatisticsReportHistoryServerFn, reportHistoryQueryOptions, StatisticsExportInputSchema, statisticsKeys, statisticsOverviewQueryOptions, StatisticsDataContext, buildFilename(), createStatisticsExport() (+9 more)
+Cohesion: 0.23
+Nodes (10): StatisticsDataContext, buildFilename(), createStatisticsExport(), formatDateOnly(), formatPeriodLabel(), generateStatisticsExport(), listStatisticsReportHistory(), normalizeHistoryRow() (+2 more)
 
 ### Community 398 - "Community 398"
 Cohesion: 0.23
@@ -3106,8 +3115,8 @@ Cohesion: 0.13
 Nodes (15): CI, LiveKit, observability, patient, Alerts, Apply: kubectl apply -f infra/observability/livekit/alerts.yaml, Deploy to: infra/observability/livekit/alerts.yaml, Prometheus alert rules for LiveKit voice infrastructure (+7 more)
 
 ### Community 414 - "Community 414"
-Cohesion: 0.12
-Nodes (18): createRechartsMock(), record, StatisticsPage(), reportingData, exportStatisticsReportServerFn, DashboardStatsResult, buildRows(), buildStatisticsCsv() (+10 more)
+Cohesion: 0.29
+Nodes (8): buildRows(), buildStatisticsCsv(), downloadStatisticsCsv(), downloadStatisticsFile(), data, filters, StatisticsReportData, StatisticsReportFilters
 
 ### Community 415 - "Community 415"
 Cohesion: 0.22
@@ -3134,8 +3143,8 @@ Cohesion: 0.14
 Nodes (14): Styling, Built-in variants first, className for layout only, Contents, No manual dark: color overrides, No manual z-index on overlay components, No raw color values for status/state indicators, No space-x- / space-y- (+6 more)
 
 ### Community 421 - "Community 421"
-Cohesion: 0.07
-Nodes (19): BillingContent(), formatCurrency(), runtime, AppointmentStatus, AppointmentStatus, useBillingSummaryQuery(), BillingInvoice, createMobilePatientRuntime() (+11 more)
+Cohesion: 0.10
+Nodes (13): ComplianceContent(), getStatusBadgeStyle(), runtime, StatusBadge(), styles, useComplianceSummaryQuery(), MobileAppRouter, mobileClient (+5 more)
 
 ### Community 422 - "Community 422"
 Cohesion: 0.21
@@ -3150,8 +3159,8 @@ Cohesion: 0.19
 Nodes (12): CarouselApi, CarouselContent(), CarouselContext, CarouselContextProps, CarouselItem(), CarouselNext(), CarouselOptions, CarouselPlugin (+4 more)
 
 ### Community 425 - "Community 425"
-Cohesion: 0.22
-Nodes (11): getTimestamp(), logAuthorization(), LogContext, LogEntry, logger, LogLevel, logSecurity(), outputLog() (+3 more)
+Cohesion: 0.20
+Nodes (16): TaskModel, updateTaskPriority(), getTaskById(), hydrateCache(), listTasks(), normalizePriority(), normalizeStatus(), parseTask() (+8 more)
 
 ### Community 426 - "Community 426"
 Cohesion: 0.14
@@ -3186,12 +3195,12 @@ Cohesion: 0.15
 Nodes (13): Deploy Web Vite Production.Yaml, CI, DOKS, Kubernetes, OpenFGA, Vite, Deploy Web Vite Production, doctl-${DOCTL_VERSION#v}-linux-amd64.tar.gz" (+5 more)
 
 ### Community 434 - "Community 434"
-Cohesion: 0.15
-Nodes (13): CI, JWT, Kubernetes, Redis, Redis, In-cluster Redis (Official Alpine) — JWT blacklist, session state, Namespace: data, apiVersion (+5 more)
+Cohesion: 0.11
+Nodes (18): DOKS, Nx, Coredns Custom, =============================================================================, CoreDNS Custom ConfigMap — Hairpin NAT Workaround, into the main Corefile automatically., kubectl apply -f coredns-custom.yaml, kubectl rollout restart deployment coredns -n kube-system (+10 more)
 
 ### Community 435 - "Community 435"
-Cohesion: 0.07
-Nodes (27): 24/7 Pilot Operation, Appendix A: Tenant Enablement Record, Appendix B: Incident Log, Appendix C: Reference Links, Criteria for Expanding to Second Hospital, Enablement Procedure, Expansion Decision, Expansion Decision Record (+19 more)
+Cohesion: 0.09
+Nodes (23): 24/7 Pilot Operation, Appendix A: Tenant Enablement Record, Appendix B: Incident Log, Appendix C: Reference Links, Criteria for Expanding to Second Hospital, Enablement Procedure, Expansion Decision, Expansion Decision Record (+15 more)
 
 ### Community 436 - "Community 436"
 Cohesion: 0.15
@@ -3206,8 +3215,8 @@ Cohesion: 0.18
 Nodes (10): { applyMonorepoResolver }, config, { getDefaultConfig }, { withNativeWind }, { applyMonorepoResolver }, config, { getDefaultConfig }, { withNativeWind } (+2 more)
 
 ### Community 439 - "Community 439"
-Cohesion: 0.21
-Nodes (9): matchSymptoms(), NewTriageEngine(), TestTriageAssessEmergencySymptoms(), TestTriageRecommendDepartment(), TriageEngine, TestVoiceFlowPipeline_ProcessWithDeterministicRuntime(), DepartmentRecommendation, TriageResponse (+1 more)
+Cohesion: 0.17
+Nodes (11): initService(), matchSymptoms(), NewTriageEngine(), TestTriageAssessEmergencySymptoms(), TestTriageRecommendDepartment(), TriageEngine, TestVoiceFlowPipeline_ProcessWithDeterministicRuntime(), TestVoiceFlowPipeline_TriageIntent() (+3 more)
 
 ### Community 440 - "Community 440"
 Cohesion: 0.31
@@ -3223,15 +3232,15 @@ Nodes (13): scripts, analyze, build, check, dev, fmt, lint, preview (+5 more)
 
 ### Community 443 - "Community 443"
 Cohesion: 0.17
-Nodes (12): TabLayout(), runtime, useAlertBadgeCount(), useTaskBadgeCount(), Route, webRuntime, ALL_TABS, formatBadge() (+4 more)
+Nodes (10): ClaimsUploadScreen(), StaffScreenShell(), StaffScreenShellProps, WardSummary, PickedDocument, useDocumentPicker(), UseDocumentPickerResult, RoundsContent() (+2 more)
 
 ### Community 444 - "Community 444"
 Cohesion: 0.24
 Nodes (8): badgeBackgrounds, StatusBadge(), StatusBadgeProps, StatusBadgeTone, mobileDensity, MobilePersona, mobilePersonas, mobileTypography
 
 ### Community 445 - "Community 445"
-Cohesion: 0.10
-Nodes (15): Route, addDays(), CalendarView, DEPARTMENTS, formatDuration(), formatTime(), MonthView(), ROLE_META (+7 more)
+Cohesion: 0.15
+Nodes (12): audiencePaths, detailPageLinks, LandingPage(), proofTeasers, roleTeasers, HospitalPhotoCard(), Route, BentoFeatures() (+4 more)
 
 ### Community 446 - "Community 446"
 Cohesion: 0.29
@@ -3266,8 +3275,8 @@ Cohesion: 0.09
 Nodes (21): Architecture, Connection issues, DPDP Compliance Statement, Fallback to LiveKit Cloud, Files, Firewall Rules, Installation, LiveKit Self-Hosted Infrastructure (+13 more)
 
 ### Community 454 - "Community 454"
-Cohesion: 0.17
-Nodes (12): Agents, Graphify.Md, CI, Supervisor, model:, standalone: true, tools: read,write,edit,bash,grep,find,ls, .Pi (+4 more)
+Cohesion: 0.29
+Nodes (7): Agents, CI, Supervisor, model:, standalone: true, tools: read,write,edit,bash,grep,find,ls, Supervisor.Md
 
 ### Community 455 - "Community 455"
 Cohesion: 0.24
@@ -3282,12 +3291,12 @@ Cohesion: 0.17
 Nodes (12): default, exports, ./navigation, ./types, ./validators, default, types, types (+4 more)
 
 ### Community 458 - "Community 458"
-Cohesion: 0.10
-Nodes (21): Audit Trail, Compliance Documentation, Dashboards, DPDP Act 2023 Narrative, Infrastructure, Key Metrics, LiveKit Production Runbook, Log Aggregation (+13 more)
+Cohesion: 0.09
+Nodes (23): Audit Trail, Compliance Documentation, Demo Environment Rules, DPDP Act 2023 Narrative, Infrastructure, LiveKit Production Runbook, Network Architecture, Not a Completion Criterion (+15 more)
 
 ### Community 459 - "Community 459"
-Cohesion: 0.10
-Nodes (14): AnimatedScrollView, ParallaxScrollView(), ParallaxScrollViewProps, ScanFAB(), ToastProvider(), Animated, Extrapolation, FadeInDown (+6 more)
+Cohesion: 0.08
+Nodes (20): AnimatedPressable(), AnimatedScrollView, ParallaxScrollView(), ParallaxScrollViewProps, Skeleton(), DAYS, doctorCardStyle, DOCTORS (+12 more)
 
 ### Community 460 - "Community 460"
 Cohesion: 0.20
@@ -3298,8 +3307,8 @@ Cohesion: 0.18
 Nodes (10): mockClearAuthCache, mockFgaClientCheck, mockGetCachedDecision, mockGetCircuitBreakerState, mockGetEffectiveMode, mockIsCircuitBreakerOpen, mockIsOpenFgaConfigured, mockRecordOpenFgaFailure (+2 more)
 
 ### Community 463 - "Community 463"
-Cohesion: 0.29
-Nodes (6): AUTH_ROUTE_PREFIXES, canRenderWithoutRuntimeConfig(), hasRequiredRuntimeConfig(), RootComponent(), Route, NotFoundComponent()
+Cohesion: 0.17
+Nodes (7): AUTH_ROUTE_PREFIXES, canRenderWithoutRuntimeConfig(), hasRequiredRuntimeConfig(), ErrorBoundary, RootComponent(), Route, NotFoundComponent()
 
 ### Community 464 - "Community 464"
 Cohesion: 0.18
@@ -3318,8 +3327,8 @@ Cohesion: 0.18
 Nodes (11): devDependencies, @babel/core, happy-dom, react-test-renderer, tailwindcss, @testing-library/react, @testing-library/react-native, @types/react (+3 more)
 
 ### Community 468 - "Community 468"
-Cohesion: 0.12
-Nodes (18): ChartConfig, ChartContainer(), ChartContext, ChartContextProps, ChartLegendContent(), ChartTooltipContent(), INITIAL_DIMENSION, THEMES (+10 more)
+Cohesion: 0.03
+Nodes (56): CardAction(), ChartConfig, ChartContainer(), ChartContext, ChartContextProps, ChartLegendContent(), ChartTooltipContent(), INITIAL_DIMENSION (+48 more)
 
 ### Community 469 - "Community 469"
 Cohesion: 0.18
@@ -3339,7 +3348,7 @@ Nodes (8): failingVoiceRuntime, TestVoiceFlowPipelineGenerationErrorReturnsSafeF
 
 ### Community 473 - "Community 473"
 Cohesion: 0.27
-Nodes (9): escapePragmaString(), getDatabase(), getOrCreateDatabaseKey(), legacyPlaintextKeysPurged, OfflineRow, openEncryptedDatabase(), removeEncryptedOfflineItem(), secureStoreOptions (+1 more)
+Nodes (9): escapePragmaString(), getDatabase(), getEncryptedOfflineItem(), getOrCreateDatabaseKey(), legacyPlaintextKeysPurged, OfflineRow, openEncryptedDatabase(), removeEncryptedOfflineItem() (+1 more)
 
 ### Community 475 - "Community 475"
 Cohesion: 0.36
@@ -3358,8 +3367,8 @@ Cohesion: 0.10
 Nodes (20): 10. `metadata` typed as `[]byte` in Go but `JSONB` in SQL, 11. Route files match existing pattern but use `// @ts-nocheck`, 12. `BookingTime *string` for SQL `TIME` column, 1. Missing RLS policies on all 12 portal tables, 2. `uuid.MustParse` on untrusted database string — panic risk, 3. `rows.Err()` never checked; scan errors silently swallowed, 4. RBAC permission too coarse, 5. Duplicate route: `portal/timeline` vs `portal/health-timeline` (+12 more)
 
 ### Community 479 - "Community 479"
-Cohesion: 0.24
-Nodes (6): ComplianceContent(), getStatusBadgeStyle(), runtime, StatusBadge(), styles, useComplianceSummaryQuery()
+Cohesion: 0.26
+Nodes (9): GlowCard(), GlowCardProps, Fingerprint, HardDrives, LockKey, oklchAlpha(), FEATURES, COMPLIANCE_ITEMS (+1 more)
 
 ### Community 480 - "Community 480"
 Cohesion: 0.29
@@ -3370,8 +3379,8 @@ Cohesion: 0.24
 Nodes (6): ComputeInvoiceTotals(), IsValidInvoiceStatus(), InvoiceItem, InvoiceListResponse, InvoiceStatus, Invoice
 
 ### Community 483 - "Community 483"
-Cohesion: 0.20
-Nodes (6): Route, UuidSchema, Route, UuidSchema, webRuntime, RouteErrorCard()
+Cohesion: 0.23
+Nodes (8): MagneticButton(), MagneticButtonProps, ScrollReveal(), ScrollRevealProps, CTABand(), DashboardPreview(), PricingPreview(), TIERS
 
 ### Community 484 - "Community 484"
 Cohesion: 0.24
@@ -3383,7 +3392,7 @@ Nodes (20): Authentication Flow, Build for Testing, Development, Environment Set
 
 ### Community 486 - "Community 486"
 Cohesion: 0.20
-Nodes (10): Admin Dashboard Grid.Md, inpatient, patient, React, TanStack, Vite, Admin Dashboard Grid, Admin Dashboard Grid Layout Implementation Plan (+2 more)
+Nodes (9): Claims, claimsContextKey, ContextWithClaims(), GetUserContext(), Middleware, AuthGatewayConfig, Context, Time (+1 more)
 
 ### Community 487 - "Community 487"
 Cohesion: 0.20
@@ -3470,8 +3479,8 @@ Cohesion: 0.22
 Nodes (8): engines, node, pnpm, main, name, private, type, version
 
 ### Community 509 - "Community 509"
-Cohesion: 0.28
-Nodes (7): bootstrapDatabase(), AppointmentModel, createAdapter(), createLokiAdapter(), initializePatientDatabase(), SyncQueueModel, patientDbSchema
+Cohesion: 0.32
+Nodes (6): AppointmentModel, createAdapter(), createLokiAdapter(), initializePatientDatabase(), SyncQueueModel, patientDbSchema
 
 ### Community 510 - "Community 510"
 Cohesion: 0.47
@@ -3506,12 +3515,12 @@ Cohesion: 0.32
 Nodes (6): ctxKeyProfileQueryerType, dbAuthQueryer, profileStatusQueryer, getProfileStatus(), Context, Database
 
 ### Community 519 - "Community 519"
-Cohesion: 0.32
-Nodes (6): EnforcementMode, getConfig(), getFgaClient(), OpenFgaConfig, resolveApiUrl(), trimToUndefined()
+Cohesion: 0.29
+Nodes (6): Context, EnforceTenantScope(), ValidateEntityAccess(), ScopedQuery, ScopedRepository, TenantScoper
 
 ### Community 520 - "Community 520"
-Cohesion: 0.23
-Nodes (17): checkAuthorization(), DEFAULT_ENFORCE_ROUTES, getCanaryEnforceTenants(), CircuitBreakerState, failures, getCircuitBreakerState(), isCircuitBreakerOpen(), pruneOldFailures() (+9 more)
+Cohesion: 0.05
+Nodes (67): buildCacheKey(), cache, CacheEntry, clearAuthCache(), getAuthCacheStats(), getCachedDecision(), setCachedDecision(), checkAuthorization() (+59 more)
 
 ### Community 521 - "Community 521"
 Cohesion: 0.10
@@ -3598,8 +3607,8 @@ Cohesion: 0.38
 Nodes (5): AuthContext, AuthContextType, useAuth(), useRequireAuth(), useRequireStaffRole()
 
 ### Community 542 - "Community 542"
-Cohesion: 0.29
-Nodes (6): PatientsSearchParams, Route, VALID_STATUSES, VALID_VIEWS, ValidStatus, ValidView
+Cohesion: 0.09
+Nodes (22): adminPatientsListQuery(), adminPatientsTableInput, adminScheduleWindowQuery(), adminStaffListQuery(), adminStaffTableInput, adminTableRuntime, getAdminScheduleTodayWindow(), PatientsPage() (+14 more)
 
 ### Community 543 - "Community 543"
 Cohesion: 0.29
@@ -3673,6 +3682,10 @@ Nodes (3): indexRoute, rootRoute, testRouteTree
 Cohesion: 0.40
 Nodes (4): ProjectABDMPatientStatus(), ABDMPatientStatus, ABHARecord, ConsentArtifact
 
+### Community 563 - "Community 563"
+Cohesion: 0.14
+Nodes (22): NewSTTClient(), TestBuildWebSocketURL(), TestCircuitBreakerStateHandling(), TestIsLanguageSupported(), TestLanguageDetectionResult_Struct(), TestLoadSTTConfigFromEnv(), TestMockSTTClient_KeywordResponses(), TestMockSTTClient_LookupResponse() (+14 more)
+
 ### Community 565 - "Community 565"
 Cohesion: 0.40
 Nodes (3): patientApi, api, ApiError
@@ -3706,8 +3719,8 @@ Cohesion: 0.40
 Nodes (4): billingMiddleware(), Next, Request, Response
 
 ### Community 574 - "Community 574"
-Cohesion: 0.13
-Nodes (9): ErrorBoundary, ErrorBoundaryProps, ErrorBoundaryState, logger, RouteErrorComponent(), useErrorHandler(), createLogger(), Route (+1 more)
+Cohesion: 0.24
+Nodes (8): formatShiftTime(), getOvertimeBadge(), ShiftCard(), ShiftCardProps, shiftTypeBgColors, shiftTypeBorderColors, shiftTypeIcons, statusBadgeColors
 
 ### Community 575 - "Community 575"
 Cohesion: 0.70
@@ -3770,8 +3783,8 @@ Cohesion: 0.40
 Nodes (4): MobileAuthMiddleware(), Next, Request, Response
 
 ### Community 592 - "Community 592"
-Cohesion: 0.18
-Nodes (8): PatientsAuthMiddleware(), ReferralsAuthMiddleware(), Next, Request, Response, Next, Request, Response
+Cohesion: 0.40
+Nodes (4): ReferralsAuthMiddleware(), Next, Request, Response
 
 ### Community 593 - "Community 593"
 Cohesion: 0.11
@@ -3789,13 +3802,9 @@ Nodes (4): authenticateAsyncResult, mockSetBiometricEnabled, mockSetSession, sec
 Cohesion: 0.50
 Nodes (3): ABHAProfile, SearchABHAResponse, ABHAAddress
 
-### Community 599 - "Community 599"
-Cohesion: 0.33
-Nodes (4): ABDMConfig, HIUPayload, EntryReference, Duration
-
 ### Community 600 - "Community 600"
-Cohesion: 0.11
-Nodes (18): Alert Response Checklist, Alert Verification, Dashboard Panel Reference, Failure Criteria (Blockers), Grafana Verification, LiveKit Observability Smoke Checklist - Phase 20, Metric Verification, Post-Test Documentation (+10 more)
+Cohesion: 0.10
+Nodes (21): Alert Response Checklist, Blockers, Dashboard Panel Reference, Failure Criteria (Blockers), Grafana Verification, Implementation readiness, LiveKit Observability Smoke Checklist - Phase 20, Metric Verification (+13 more)
 
 ### Community 601 - "Community 601"
 Cohesion: 0.50
@@ -3818,8 +3827,8 @@ Cohesion: 0.83
 Nodes (3): install_kubectl(), install_kustomize(), install-k8s-tools.sh script
 
 ### Community 608 - "Community 608"
-Cohesion: 0.19
-Nodes (13): AuthorizationMetrics, metrics, buildCheckTuple(), buildContextualTuples(), requireResourceId(), toAppointmentObject(), toPatientObject(), toTenantObject() (+5 more)
+Cohesion: 0.24
+Nodes (7): useAlertsListQuery(), ScanHeaderIcon(), styles, MobileAlert, AlertsContent(), runtime, severityColors
 
 ### Community 610 - "Community 610"
 Cohesion: 0.11
@@ -3860,6 +3869,14 @@ Nodes (3): ./push/permissions, default, types
 ### Community 649 - "Community 649"
 Cohesion: 0.67
 Nodes (3): ./supabase, default, types
+
+### Community 660 - "Community 660"
+Cohesion: 0.20
+Nodes (10): DPDP, patient, Phi Scrubbing, Implementation, PHI Scrubbing for Crash Reporting, Requirement, Verification, Whitelist (+2 more)
+
+### Community 661 - "Community 661"
+Cohesion: 0.28
+Nodes (7): BillingSummarySchema, compareContracts(), ContractDiff, FieldInfo, getValibotFields(), getZodFields(), mobilePatientBillingSummaryResponseSchema
 
 ### Community 1287 - "Community 1287"
 Cohesion: 0.11
@@ -3938,8 +3955,8 @@ Cohesion: 0.13
 Nodes (15): 10. CORS errors on login or API calls from local dev, 11. Supabase completely unreachable (connection timeout), 1. `/` or `/login` behaves incorrectly, 2. Web server functions return `Unauthorized: No active session or valid token`, 3. Token expired, 4. Invalid signature, issuer, or claims, 5. Replay detected, 6. Super admin cannot reach `/platform` (+7 more)
 
 ### Community 1306 - "Community 1306"
-Cohesion: 0.16
-Nodes (11): JobsServiceScheduler, timePtr(), NotificationJobScheduler, NotificationQueue, NotificationQueueProcessor, NotificationRecipientResolver, EnqueueRequest, EnqueueResponse (+3 more)
+Cohesion: 0.36
+Nodes (6): Accordion(), AccordionContent(), AccordionItem(), AccordionTrigger(), FAQS, FAQSection()
 
 ### Community 1307 - "Community 1307"
 Cohesion: 0.13
@@ -3978,8 +3995,8 @@ Cohesion: 0.14
 Nodes (14): Care Stack Screens, Care Stack Screens (Nested within Care Tab), Component Docs, Navigation Notes, Patient Mobile Screens, Persona Scope, Platform Considerations, Route Inventory (+6 more)
 
 ### Community 1316 - "Community 1316"
-Cohesion: 0.18
-Nodes (10): DiagnosisList(), DiagnosisListProps, fetchDiagnoses(), fetchMedications(), MedicationList(), MedicationListProps, calculateAge(), PatientChartContent() (+2 more)
+Cohesion: 0.29
+Nodes (5): COLORS, Particle, ParticleCanvas(), Play, HeroSection()
 
 ### Community 1317 - "Community 1317"
 Cohesion: 0.14
@@ -4018,8 +4035,8 @@ Cohesion: 0.15
 Nodes (12): Device Requirements, Environment Setup, Network Conditions Matrix, Phase 20 - Android Device Validation Checklist, Pre-Test Setup, Prerequisites Status (2026-04-23), Recording Archive, Recording Setup (+4 more)
 
 ### Community 1326 - "Community 1326"
-Cohesion: 0.23
-Nodes (10): CheckAuthorizationOptions, getAuthorizationModeForRoute(), checkRouteAuthorization(), RouteAuthorizationOptions, AuthorizationAction, AuthorizationResource, EnforcementMode, authorizationCheckMiddleware (+2 more)
+Cohesion: 0.25
+Nodes (7): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
 
 ### Community 1328 - "Community 1328"
 Cohesion: 0.15
@@ -4034,8 +4051,8 @@ Cohesion: 0.17
 Nodes (12): Basic Server Function, Files, How It Works, Important Rules, Server Functions Authentication, SSR Considerations, The Problem, The Solution: JWT Interceptor (+4 more)
 
 ### Community 1331 - "Community 1331"
-Cohesion: 0.17
-Nodes (11): Badge Counts, Code Reference, Components & Patterns, Navigation State, Platform Considerations, Purpose, Related Docs, Source: README.md (+3 more)
+Cohesion: 0.22
+Nodes (9): Badge Counts, Code Reference, Navigation State, Platform Considerations, Purpose, Related Docs, Staff Tab Bar, Tab Configuration (+1 more)
 
 ### Community 1332 - "Community 1332"
 Cohesion: 0.17
@@ -4234,8 +4251,8 @@ Cohesion: 0.20
 Nodes (9): Dependency Update — 2026-05-30, Go Backend, JS / Web, Mobile / Expo, Remaining Risks / Deferred, Sources Used, Supply Chain / Infra, Updated (+1 more)
 
 ### Community 1381 - "Community 1381"
-Cohesion: 0.36
-Nodes (8): buildCacheKey(), cache, CacheEntry, clearAuthCache(), getAuthCacheStats(), getCachedDecision(), setCachedDecision(), AuthorizationDecision
+Cohesion: 0.43
+Nodes (4): RootLayout(), PUBLIC_PATHS, resolveStaffAuthRedirect(), stopStaffSyncWorker()
 
 ### Community 1382 - "Community 1382"
 Cohesion: 0.20
@@ -4270,8 +4287,8 @@ Cohesion: 0.22
 Nodes (9): Accessible Names, aria-hidden, Best Practices, Hidden Content, Screen Readers, Semantic HTML First, Source: README.md, Testing with Screen Readers (+1 more)
 
 ### Community 1390 - "Community 1390"
-Cohesion: 0.22
-Nodes (9): Code Reference, Navigation State, Patient Tab Bar, Platform Considerations, Purpose, Related Docs, Source: tab-bar.md, Tab Configuration (+1 more)
+Cohesion: 0.17
+Nodes (11): Code Reference, Components & Patterns, Navigation State, Patient Tab Bar, Platform Considerations, Purpose, Related Docs, Source: README.md (+3 more)
 
 ### Community 1391 - "Community 1391"
 Cohesion: 0.22
@@ -4418,8 +4435,8 @@ Cohesion: 0.25
 Nodes (8): Scenario 1: Booking Flow (Happy Path), Scenario 2: Escalation Flow, Scenario 3: Emergency Detection, Scenario 4: Reconnect Recovery, Scenario 5: Voice Not Enabled (Tenant Disabled), Scenario 6: Voice Service Unavailable (Backend Down), Scenario 7: Language Detection & Switching, Test Scenarios
 
 ### Community 1427 - "Community 1427"
-Cohesion: 0.29
-Nodes (5): circularActionShadow, dockShadow, FloatingDock(), FloatingDockProps, TABS
+Cohesion: 0.53
+Nodes (3): clearSecureStore(), confirmEndShift(), endShift()
 
 ### Community 1428 - "Community 1428"
 Cohesion: 0.54
@@ -4490,8 +4507,8 @@ Cohesion: 0.29
 Nodes (7): Implementation Checklist, Week 1-2: Foundation, Week 3-4: Patient Components, Week 5: Billing & ABDM, Week 6: Accessibility & Performance, Week 7: Mobile, Week 8: Contracts & Polish
 
 ### Community 1445 - "Community 1445"
-Cohesion: 0.38
-Nodes (6): TaskCard(), TaskCardProps, formatDueTime(), getInitials(), priorityBorderColors, TaskStatus
+Cohesion: 0.40
+Nodes (5): Alert Verification, Grafana Verification, Screenshot Checklist, Steps, Test 2: Reconnect Recovery Validation
 
 ### Community 1446 - "Community 1446"
 Cohesion: 0.29
@@ -4502,8 +4519,8 @@ Cohesion: 0.29
 Nodes (6): Normalization, OpenFGA Scripts, Output, `sync-tuples.mjs`, `transform-model.mjs`, `transition-mode.mjs`
 
 ### Community 1448 - "Community 1448"
-Cohesion: 0.29
-Nodes (6): Route, StaffSearchParams, VALID_PERSONAS, VALID_VIEWS, ValidPersona, ValidView
+Cohesion: 0.40
+Nodes (4): RecordVitalsDialog(), mockMutate, mockRuntime, useRecordVitalMutation()
 
 ### Community 1449 - "Community 1449"
 Cohesion: 0.29
@@ -4546,8 +4563,8 @@ Cohesion: 0.33
 Nodes (6): Connection failures, Emergency Contacts, High latency or packet loss, No audio in calls, Symptoms and Solutions, Troubleshooting
 
 ### Community 1459 - "Community 1459"
-Cohesion: 0.33
-Nodes (6): Demo Environment Rules, Infrastructure, Not a Completion Criterion, Purpose, Restricted Demo/Testing Exception, Restrictions
+Cohesion: 0.50
+Nodes (3): startOfWeek(), calculateTotalHours(), calculateWeeklyHours()
 
 ### Community 1460 - "Community 1460"
 Cohesion: 0.33
@@ -4617,6 +4634,10 @@ Nodes (5): Graphify Knowledge Graph, Key Pi Skills, Pi — Coding Agent Harness,
 Cohesion: 0.40
 Nodes (4): Contents, Documentation Archive, When to Archive, When to Delete
 
+### Community 1477 - "Community 1477"
+Cohesion: 0.50
+Nodes (4): Dashboards, Key Metrics, Log Aggregation, Monitoring and Alerting
+
 ### Community 1478 - "Community 1478"
 Cohesion: 0.50
 Nodes (4): Focus Management, Focus Traps (Modals), Return Focus, Visible Focus Indicators
@@ -4647,7 +4668,7 @@ Nodes (4): auth-v1 (GoTrue), realtime-v1, Required headers per service, rest-v1 
 
 ### Community 1485 - "Community 1485"
 Cohesion: 0.50
-Nodes (4): Blockers, Implementation readiness, Namespace correction, Status (2026-04-23)
+Nodes (4): Immediate Rollback, Post-Rollback, Rollback Procedure, Rollback Triggers
 
 ### Community 1486 - "Community 1486"
 Cohesion: 0.50
@@ -4655,11 +4676,7 @@ Nodes (4): Compliance, Operational, Pre-Pilot Requirements, Technical
 
 ### Community 1487 - "Community 1487"
 Cohesion: 0.50
-Nodes (4): Grafana Verification, Screenshot Checklist, Steps, Test 1: Booking Flow Validation
-
-### Community 1488 - "Community 1488"
-Cohesion: 0.50
-Nodes (4): Rollback Procedure, Scenario 1: Helm Rollback (Quick), Scenario 2: Full Uninstall/Reinstall, Scenario 3: Emergency Fallback to LiveKit Cloud
+Nodes (4): Infrastructure, Prerequisites, Secrets, TLS Certificates
 
 ### Community 1489 - "Community 1489"
 Cohesion: 0.50
@@ -4697,20 +4714,40 @@ Nodes (3): Dependencies, Go Test Tools, NPM Packages
 Cohesion: 0.67
 Nodes (3): Agent Capabilities & Limits, What I Can Do, What I Cannot Do
 
+### Community 1508 - "Community 1508"
+Cohesion: 0.50
+Nodes (3): For /graphify add, For --watch, graphify reference: add a URL and watch a folder
+
+### Community 1509 - "Community 1509"
+Cohesion: 0.50
+Nodes (3): For git commit hook, For native CLAUDE.md integration, graphify reference: commit hook and native CLAUDE.md integration
+
+### Community 1510 - "Community 1510"
+Cohesion: 0.50
+Nodes (3): For /graphify explain, For /graphify path, graphify reference: query, path, explain
+
+### Community 1511 - "Community 1511"
+Cohesion: 0.50
+Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
+
+### Community 1512 - "Community 1512"
+Cohesion: 0.50
+Nodes (3): AnimatedCounter(), STATS, StatsSection()
+
 ## Knowledge Gaps
-- **6858 isolated node(s):** `skill_name`, `evals`, `appliedAt`, `name`, `slug` (+6853 more)
+- **6811 isolated node(s):** `Usage`, `What graphify is for`, `Step 0 - GitHub repos and multi-path merge (only if a URL or several paths)`, `Step 1 - Ensure graphify is installed`, `Step 2 - Detect files` (+6806 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **574 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **576 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Docs` connect `Community 376` to `Community 1`, `Community 8`, `Community 9`, `Community 393`, `Community 13`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 144`, `Community 22`, `Community 150`, `Community 152`, `Community 409`, `Community 153`, `Community 27`, `Community 28`, `Community 29`, `Community 30`, `Community 31`, `Community 32`, `Community 35`, `Community 39`, `Community 168`, `Community 169`, `Community 297`, `Community 43`, `Community 55`, `Community 60`, `Community 67`, `Community 197`, `Community 331`, `Community 465`, `Community 85`, `Community 91`, `Community 96`, `Community 100`, `Community 486`, `Community 232`, `Community 104`, `Community 117`, `Community 126`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `Docs` connect `Community 393` to `Community 1`, `Community 8`, `Community 9`, `Community 13`, `Community 14`, `Community 15`, `Community 16`, `Community 17`, `Community 144`, `Community 660`, `Community 22`, `Community 150`, `Community 152`, `Community 409`, `Community 153`, `Community 27`, `Community 28`, `Community 29`, `Community 30`, `Community 31`, `Community 32`, `Community 35`, `Community 39`, `Community 168`, `Community 169`, `Community 297`, `Community 43`, `Community 55`, `Community 60`, `Community 67`, `Community 197`, `Community 331`, `Community 465`, `Community 85`, `Community 91`, `Community 96`, `Community 100`, `Community 232`, `Community 104`, `Community 117`, `Community 376`, `Community 126`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Why does `NewChecker()` connect `Community 72` to `Community 256`, `Community 257`, `Community 258`, `Community 259`, `Community 260`, `Community 261`, `Community 262`, `Community 263`, `Community 264`, `Community 265`, `Community 266`, `Community 267`, `Community 396`, `Community 268`, `Community 269`, `Community 382`, `Community 525`, `Community 131`, `Community 107`, `Community 172`, `Community 557`, `Community 319`, `Community 320`, `Community 579`, `Community 580`, `Community 325`, `Community 73`, `Community 244`, `Community 356`, `Community 234`, `Community 235`, `Community 492`, `Community 236`, `Community 237`, `Community 239`, `Community 238`, `Community 240`, `Community 241`, `Community 243`, `Community 242`, `Community 245`, `Community 246`, `Community 247`, `Community 248`, `Community 249`, `Community 250`, `Community 251`, `Community 252`, `Community 253`, `Community 254`, `Community 255`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Why does `Readme.Md` connect `Community 465` to `Community 70`, `Community 297`, `Community 233`, `Community 87`, `Community 409`, `Community 127`?**
-  _High betweenness centrality (0.019) - this node is a cross-community bridge._
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Are the 525 inferred relationships involving `NewChecker()` (e.g. with `.AcknowledgeAlarm()` and `.AdmitPatient()`) actually correct?**
   _`NewChecker()` has 525 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 6 inferred relationships involving `Voice` (e.g. with `Abdm Sandbox Setup` and `Deployment`) actually correct?**

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Layout } from "react-grid-layout";
 import { Responsive, useContainerWidth } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
@@ -23,7 +23,8 @@ export function DashboardGrid({
   widgetProps,
 }: DashboardGridProps) {
   const reducedMotion = useReducedMotion();
-  const { width, containerRef } = useContainerWidth();
+  const { width, containerRef, mounted } = useContainerWidth();
+  const [containerHeight, setContainerHeight] = useState(0);
   const [liveMessage, setLiveMessage] = useState<string>("");
   const timeoutRef = useRef<number | null>(null);
   const [lastUpdated] = useState<Date>(() => new Date());
@@ -35,6 +36,58 @@ export function DashboardGrid({
       sm: layout.layouts.sm ?? layout.layouts.lg,
     };
   }, [layout.layouts]);
+
+  const activeLayoutItems = useMemo(() => {
+    if (width >= 1024) return layouts.lg;
+    if (width >= 768) return layouts.md;
+    return layouts.sm;
+  }, [width, layouts]);
+
+  const rowCount = useMemo(() => {
+    if (activeLayoutItems.length === 0) return 1;
+    return Math.max(1, ...activeLayoutItems.map((item) => item.y + item.h));
+  }, [activeLayoutItems]);
+
+  const marginY = 12;
+
+  const rowHeight = useMemo(() => {
+    if (containerHeight <= 0) return 180;
+
+    const totalMargins = Math.max(0, rowCount - 1) * marginY;
+    const fitted = Math.floor((containerHeight - totalMargins) / rowCount);
+    if (fitted <= 0) return 120;
+
+    const preferredMin = width < 768 ? 56 : width < 1024 ? 88 : 120;
+    let candidate = Math.max(preferredMin, fitted);
+
+    if (rowCount * candidate + totalMargins > containerHeight) {
+      candidate = Math.max(32, fitted);
+    }
+
+    return candidate;
+  }, [containerHeight, rowCount, width]);
+
+  useLayoutEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+
+    const updateHeight = () => {
+      setContainerHeight(node.clientHeight);
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(() => {
+      updateHeight();
+    });
+    observer.observe(node);
+
+    window.addEventListener("resize", updateHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateHeight);
+    };
+  }, [containerRef, mounted, width, rowCount]);
 
   const visibleWidgets = layout.visibleWidgets;
 
@@ -117,19 +170,19 @@ export function DashboardGrid({
   );
 
   return (
-    <>
+    <div className="flex min-h-0 flex-1 flex-col">
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {liveMessage}
       </div>
-      <div ref={containerRef}>
+      <div ref={containerRef} className="min-h-0 flex-1">
         <Responsive
           className={cn("layout", reducedMotion && "rgl-no-animate")}
           width={width}
           layouts={layouts}
           breakpoints={{ lg: 1024, md: 768, sm: 0 }}
           cols={{ lg: 4, md: 2, sm: 1 }}
-          rowHeight={180}
-          margin={[12, 12]}
+          rowHeight={rowHeight}
+          margin={[12, marginY]}
           containerPadding={[0, 0]}
           dragConfig={{ enabled: isEditing, handle: ".drag-handle" }}
           resizeConfig={{ enabled: isEditing, handles: ["se"] }}
@@ -156,6 +209,6 @@ export function DashboardGrid({
           })}
         </Responsive>
       </div>
-    </>
+    </div>
   );
 }

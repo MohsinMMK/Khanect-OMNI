@@ -60,27 +60,36 @@ export function AppShell({ persona }: AppShellProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Detect schedule routes using pathname
   const pathname = useRouterState().location.pathname;
   const isScheduleRoute =
     pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
+  const isFillHeightRoute =
+    pathname === "/dashboard" ||
+    pathname === "/tasks" ||
+    isScheduleRoute ||
+    pathname.endsWith("/facilities/map");
 
   return (
     <CommandPaletteProvider>
-      <SidebarProvider defaultOpen={true}>
+      <SidebarProvider defaultOpen={true} className="h-svh max-h-svh overflow-hidden">
         <RightSidebarDrawerProvider>
           <SidebarComponent />
-          <SidebarInset className="min-w-0 basis-0">
-            <div className="flex flex-1 flex-col min-w-0">
+          <SidebarInset className="min-h-0 min-w-0 basis-0">
+            <div className="flex min-h-0 flex-1 flex-col min-w-0">
               <TopNav showRightDrawer={showRightDrawer} />
-              <div className="flex flex-1 min-w-0 overflow-hidden">
+              <div className="flex min-h-0 flex-1 min-w-0 overflow-hidden">
                 <section
                   className={cn(
-                    "flex-1 min-w-0 h-full min-h-0",
-                    isScheduleRoute ? "overflow-hidden" : "overflow-y-auto",
+                    "flex min-w-0 flex-1 flex-col min-h-0",
+                    isFillHeightRoute ? "overflow-hidden" : "h-full overflow-y-auto",
                   )}
                 >
-                  <div className="h-full min-h-0 p-4">
+                  <div
+                    className={cn(
+                      "w-full p-4",
+                      isFillHeightRoute && "flex min-h-0 flex-1 flex-col",
+                    )}
+                  >
                     <Outlet />
                   </div>
                 </section>

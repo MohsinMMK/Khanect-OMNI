@@ -704,6 +704,10 @@
   transition-property: left, top, width, height;
 }
 
+.react-grid-item > div {
+  height: 100%;
+}
+
 .react-grid-item.cssTransforms {
   transition-property: transform, width, height;
 }

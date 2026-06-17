@@ -1,6 +1,12 @@
 import type * as React from "react";
 import { cn } from "@khanect/ui/lib/utils";
 
+/** Grow to fill the shell content area (parent must be a flex column). */
+export const shellContentFillClass = "flex-1 min-h-0";
+
+/** Fallback when the shell outlet is not flex-sized (TopNav h-14 + shell p-4). */
+export const shellContentMinHeightClass = "min-h-[calc(100dvh-5.5rem)]";
+
 interface PageSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }

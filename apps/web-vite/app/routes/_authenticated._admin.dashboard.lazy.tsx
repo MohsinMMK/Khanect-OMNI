@@ -1,6 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useCallback, useRef } from "react";
+import { cn } from "@khanect/ui";
 
 import { DashboardGrid } from "../components/dashboard/DashboardGrid";
 import { EditModeToolbar } from "../components/dashboard/EditModeToolbar";
@@ -11,7 +12,7 @@ import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
 import { getDashboardStatsServerFn } from "../lib/server-fns/statistics";
 import type { DashboardStatsResult } from "../lib/server/statistics-data";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
 
@@ -120,8 +121,9 @@ function DashboardPage() {
   }, [stats]);
 
   return (
-    <PageSurface className="min-h-full overflow-hidden gap-3">
+    <PageSurface className={cn("flex flex-col gap-3", shellContentFillClass)}>
       <PageHeader
+        className="shrink-0"
         title="Admin Dashboard"
         description="Real-time hospital operations at a glance."
         actions={
@@ -137,7 +139,7 @@ function DashboardPage() {
         }
       />
 
-      <div className="min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col">
         <DashboardGrid
           layout={layout}
           isEditing={isEditing}
