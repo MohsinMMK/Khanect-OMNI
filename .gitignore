@@ -161,6 +161,7 @@ bun.lock
 # package build outputs (rebuilt by Nx pipeline)
 packages/shared/dist/
 packages/api-client/dist/
+packages/data-layer/dist/
 
 # terraform
 infra/terraform/.terraform/

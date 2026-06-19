@@ -11,11 +11,11 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Refresh and restructure `docs/reference/` into a verified frontend reference map aligned with the live `apps/web` codebase.
+**Goal:** Refresh and restructure `docs/reference/` into a verified frontend reference map aligned with the live `apps/web-vite` codebase.
 
 **Architecture:** Keep `docs/reference/` UI-first. Add a `reference-map/` bridge for live route, feature, and shell inventories; refresh persona-based `screen-specs/` into code-backed indexes; and tighten cross-cutting docs around real source files, semantic token guardrails, and current layout behavior.
 
-**Tech Stack:** Markdown, Next.js App Router, React 19, TypeScript, Tailwind v4, PowerShell, `rg`, `git`, `git diff --check`
+**Tech Stack:** Markdown, TanStack Start + Vite+, React 19, TypeScript, Tailwind v4, `rg`, `git`, `git diff --check`
 
 ---
 
@@ -631,7 +631,7 @@ The result is a reference set that is readable but not reliably accurate enough 
 
 Turn `docs/reference/` into a verified, UI-first frontend reference map that is:
 
-- accurate against the live `apps/web` codebase
+- accurate against the live `apps/web-vite` codebase
 - faster to navigate by route, persona, feature, and shared shell concern
 - explicit about source-of-truth boundaries
 - detailed where the code is real, and explicit where documentation coverage is still partial

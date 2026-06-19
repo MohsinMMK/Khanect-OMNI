@@ -83,7 +83,7 @@ Pi has a small core. Capabilities such as subagents, MCP integration, permission
 | `graphify-out/manifest.json` | Incremental update manifest |
 | `.graphifyignore` | Excludes generated, sensitive, and noisy files |
 
-Current graph size: ~20.5k nodes / ~35.6k edges. `graph.html` is intentionally skipped because the graph is over 5,000 nodes.
+Current graph size: ~21.9k nodes / ~36.9k edges. `graph.html` is intentionally skipped because the graph is over 5,000 nodes.
 
 ```bash
 # Install or refresh the official Pi skill
@@ -331,11 +331,11 @@ Current system, operations, and implementation references live under `docs/10-sy
 - ✅ **Staging removal:** All staging namespaces deleted. Savings ~$19/mo.
 
 ### Test Status
-- **Web unit:** 82 Vitest files, ~379 tests (4-shard CI)
-- **Web e2e:** 12 Playwright spec files
-- **Backend Go:** 72 `*_test.go` files across 21 packages, all passing
+- **Web unit:** ~101 Vitest files, ~379 tests (4-shard CI)
+- **Web e2e:** 12 Playwright spec files (manual/local; not in CI)
+- **Backend Go:** ~95 `*_test.go` files across 21 packages, all passing
 - **Mobile:** 18 test files (patient 8 + staff 10)
-- **Shared / Packages:** 29 test files
+- **Shared / Packages:** 29+ test files (api-client, ui, data-layer have minimal coverage)
 - **Full monorepo:** `pnpm nx run-many -t test --all` — 8/8 projects passing
 
 ---
@@ -391,10 +391,10 @@ cd apps/web-vite && pnpm run analyze  # bundle viz
 ### Known Tech Debt
 Current tech-debt notes live in `docs/30-runbooks/troubleshooting.md`, `docs/security/`, and this section. Key items:
 - OpenFGA `shadow` mode — blocked on operator review before `enforce`
-- `packages/api-client` and `packages/ui` lack dedicated unit tests
+- `packages/api-client` and `packages/ui` have minimal unit test coverage (2 files each)
 - Encore Cloud auto-deploy disabled (manual only)
 - Web-vite full suite (~380 tests) takes ~280s; use `--shard=N/4` for local fast feedback
-- Large untested Go files: `reports/service.go` (1,285 lines), `rbac/permissions.go` (703 lines), `abdm/repository.go` (629 lines), `security/jwt/validator.go` (470 lines)
+- Large Go files with thin or skipped test coverage: `reports/service.go` (10 subtests skip without `ENCORE_ENV`), `abdm/repository.go` (no dedicated `repository_test.go`), `rbac/permissions.go` and `security/jwt/validator.go` have tests but warrant expansion
 
 ---
 

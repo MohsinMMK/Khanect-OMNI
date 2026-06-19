@@ -13,7 +13,7 @@ Use this folder when the task is about reusable UI primitives, forms, cards, ove
 
 ## Verified Against
 
-- `apps/web/components.json`
+- `apps/web-vite/components.json`
 - `apps/web-vite/app/components/ui/`
 - `apps/web-vite/app/components/ui/button.tsx`
 - `apps/web-vite/app/components/ui/card.tsx`
