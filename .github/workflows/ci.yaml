@@ -20,7 +20,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   # Self-hosted runners run matrix jobs concurrently; use job-scoped pnpm stores
   # to avoid shared-store ENOENT races during install.
-  NX_CACHE_DIRECTORY: /tmp/nx-cache
+  # NX_CACHE_DIRECTORY is set per-job via scripts/ci/nx-cache-dir.sh (persistent on VPS).
   NODE_OPTIONS: "--max-old-space-size=4096"
   NEXT_BUILD_WORKERS: "2"
   NEXT_TURBO: "1"
@@ -93,6 +93,13 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Configure persistent Nx cache
+        run: |
+          CACHE_DIR="$(bash scripts/ci/nx-cache-dir.sh)"
+          mkdir -p "$CACHE_DIR"
+          echo "NX_CACHE_DIRECTORY=$CACHE_DIR" >> "$GITHUB_ENV"
+          echo "Using Nx cache at $CACHE_DIR"
 
       - name: Determine affected base
         id: nx-base

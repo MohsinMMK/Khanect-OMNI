@@ -54,5 +54,6 @@
       ]
     }
   },
-  "analytics": true
+  "analytics": true,
+  "cacheDirectory": ".nx/cache"
 }
