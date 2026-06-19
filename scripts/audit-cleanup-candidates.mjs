@@ -9,7 +9,6 @@ const ROOT = path.resolve(__dirname, '..')
 
 const EVIDENCE_TIERS = ['runtime-backed', 'build-backed', 'candidate-only']
 const SECTION_ORDER = [
-  'apps/web',
   'apps/web-vite',
   'apps/mobile-patient',
   'apps/mobile-staff',
@@ -55,7 +54,6 @@ function loadWorkspacePackage(relativePath) {
 
 function collectWorkspacePackages() {
   const packagePaths = [
-    'apps/web/package.json',
     'apps/web-vite/package.json',
     'apps/mobile-patient/package.json',
     'apps/mobile-staff/package.json',
@@ -65,7 +63,9 @@ function collectWorkspacePackages() {
     'packages/ui/package.json',
   ]
 
-  return packagePaths.map(loadWorkspacePackage)
+  return packagePaths
+    .filter(relativePath => fileExists(relativePath))
+    .map(loadWorkspacePackage)
 }
 
 function findDependencyConsumers(packages, packageName) {
@@ -77,17 +77,6 @@ function findDependencyConsumers(packages, packageName) {
 function buildFindings() {
   const rootPackage = readJson('package.json')
   const workspacePackages = collectWorkspacePackages()
-  // Note: scripts/run-web-command.mjs and scripts/lib/load-web-env.mjs were removed in Phase 39-02
-  const runWebCommandExists = fileExists('scripts/run-web-command.mjs')
-  const loadWebEnvExists = fileExists('scripts/lib/load-web-env.mjs')
-
-  const webRootScripts = findRootScripts(
-    rootPackage,
-    (name, command) =>
-      ['dev', 'dev:web', 'build:web', 'build:web:deploy'].includes(name) &&
-      command.includes('run-web-command.mjs')
-  )
-  // Phase 39-02: These scripts should no longer exist in package.json
 
   const webViteRootScripts = findRootScripts(
     rootPackage,
@@ -118,31 +107,16 @@ function buildFindings() {
 
   return [
     {
-      section: 'apps/web',
-      evidenceTier: 'runtime-backed',
-      rationale:
-        'Root dev/build web scripts still route through scripts/run-web-command.mjs, which resolves apps/web via load-web-env.mjs.',
-      evidence: [
-        ...webRootScripts.map(script => `root script: ${script.name} -> ${script.command}`),
-        runWebCommandExists
-          ? 'scripts/run-web-command.mjs exists (legacy - Phase 39-02 removal pending)'
-          : 'scripts/run-web-command.mjs removed in Phase 39-02',
-        loadWebEnvExists
-          ? 'scripts/lib/load-web-env.mjs exists (legacy - Phase 39-02 removal pending)'
-          : 'scripts/lib/load-web-env.mjs removed in Phase 39-02',
-      ],
-    },
-    {
       section: 'apps/web-vite',
-      evidenceTier: 'build-backed',
+      evidenceTier: webViteRootScripts.length > 0 ? 'runtime-backed' : 'build-backed',
       rationale:
-        'The migrated web surface has dedicated root scripts, package scripts, and shipped milestone artifacts, but the root web wrapper does not currently route to it.',
+        'The active web surface is apps/web-vite (TanStack Start). Root package.json routes dev/build through web-vite directly.',
       evidence: [
         ...webViteRootScripts.map(
           script => `root script: ${script.name} -> ${script.command}`
         ),
         'apps/web-vite/package.json exports dedicated dev/build/check/test commands',
-        'v3.0 milestone artifacts ship and deploy the web-vite surface',
+        'Legacy apps/web and Phase 39-02 run-web-command stubs removed',
       ],
     },
     {
