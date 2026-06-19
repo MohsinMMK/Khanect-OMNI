@@ -57,6 +57,7 @@ import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminBedBoardRouteImport } from './routes/_authenticated._admin.bed-board'
 import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authenticated._admin.api-docs'
 import { Route as AuthenticatedAdminAlertRulesRouteImport } from './routes/_authenticated._admin.alert-rules'
+import { Route as AuthenticatedAdminAiInsightsRouteImport } from './routes/_authenticated._admin.ai-insights'
 import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
 import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
 import { Route as PlatformPlatformHospitalsIdRouteImport } from './routes/_platform.platform.hospitals.$id'
@@ -88,9 +89,6 @@ const AuthenticatedFulfillmentRequisitionsLazyRouteImport = createFileRoute(
 )()
 const AuthenticatedAdminReferralsLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/referrals',
-)()
-const AuthenticatedAdminAiInsightsLazyRouteImport = createFileRoute(
-  '/_authenticated/_admin/ai-insights',
 )()
 const AuthenticatedProviderSupplyChainVendorsLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/supply-chain/vendors',
@@ -319,16 +317,6 @@ const AuthenticatedAdminReferralsLazyRoute =
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminAiInsightsLazyRoute =
-  AuthenticatedAdminAiInsightsLazyRouteImport.update({
-    id: '/ai-insights',
-    path: '/ai-insights',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.ai-insights.lazy').then(
-      (d) => d.Route,
-    ),
-  )
 const PlatformPlatformUsersRoute = PlatformPlatformUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -519,6 +507,16 @@ const AuthenticatedAdminAlertRulesRoute =
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
     import('./routes/_authenticated._admin.alert-rules.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminAiInsightsRoute =
+  AuthenticatedAdminAiInsightsRouteImport.update({
+    id: '/ai-insights',
+    path: '/ai-insights',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.ai-insights.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -1019,6 +1017,7 @@ export interface FileRoutesByFullPath {
   '/website/solutions': typeof WebsiteSolutionsRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
+  '/ai-insights': typeof AuthenticatedAdminAiInsightsRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/bed-board': typeof AuthenticatedAdminBedBoardRoute
@@ -1041,7 +1040,6 @@ export interface FileRoutesByFullPath {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
-  '/ai-insights': typeof AuthenticatedAdminAiInsightsLazyRoute
   '/referrals': typeof AuthenticatedAdminReferralsLazyRoute
   '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/network': typeof AuthenticatedPlatformNetworkLazyRoute
@@ -1111,6 +1109,7 @@ export interface FileRoutesByTo {
   '/website/solutions': typeof WebsiteSolutionsRoute
   '/consent/$id': typeof AuthConsentIdRoute
   '/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
+  '/ai-insights': typeof AuthenticatedAdminAiInsightsRoute
   '/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/bed-board': typeof AuthenticatedAdminBedBoardRoute
@@ -1133,7 +1132,6 @@ export interface FileRoutesByTo {
   '/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/platform/settings': typeof PlatformPlatformSettingsRoute
   '/platform/users': typeof PlatformPlatformUsersRoute
-  '/ai-insights': typeof AuthenticatedAdminAiInsightsLazyRoute
   '/referrals': typeof AuthenticatedAdminReferralsLazyRoute
   '/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/network': typeof AuthenticatedPlatformNetworkLazyRoute
@@ -1212,6 +1210,7 @@ export interface FileRoutesById {
   '/website/solutions': typeof WebsiteSolutionsRoute
   '/_auth/consent/$id': typeof AuthConsentIdRoute
   '/_authenticated/_admin/ai-assistant': typeof AuthenticatedAdminAiAssistantRoute
+  '/_authenticated/_admin/ai-insights': typeof AuthenticatedAdminAiInsightsRoute
   '/_authenticated/_admin/alert-rules': typeof AuthenticatedAdminAlertRulesRoute
   '/_authenticated/_admin/api-docs': typeof AuthenticatedAdminApiDocsRoute
   '/_authenticated/_admin/bed-board': typeof AuthenticatedAdminBedBoardRoute
@@ -1234,7 +1233,6 @@ export interface FileRoutesById {
   '/_platform/platform/hospitals': typeof PlatformPlatformHospitalsRouteWithChildren
   '/_platform/platform/settings': typeof PlatformPlatformSettingsRoute
   '/_platform/platform/users': typeof PlatformPlatformUsersRoute
-  '/_authenticated/_admin/ai-insights': typeof AuthenticatedAdminAiInsightsLazyRoute
   '/_authenticated/_admin/referrals': typeof AuthenticatedAdminReferralsLazyRoute
   '/_authenticated/_fulfillment/requisitions': typeof AuthenticatedFulfillmentRequisitionsLazyRoute
   '/_authenticated/_platform/network': typeof AuthenticatedPlatformNetworkLazyRoute
@@ -1307,6 +1305,7 @@ export interface FileRouteTypes {
     | '/website/solutions'
     | '/consent/$id'
     | '/ai-assistant'
+    | '/ai-insights'
     | '/alert-rules'
     | '/api-docs'
     | '/bed-board'
@@ -1329,7 +1328,6 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
-    | '/ai-insights'
     | '/referrals'
     | '/requisitions'
     | '/network'
@@ -1399,6 +1397,7 @@ export interface FileRouteTypes {
     | '/website/solutions'
     | '/consent/$id'
     | '/ai-assistant'
+    | '/ai-insights'
     | '/alert-rules'
     | '/api-docs'
     | '/bed-board'
@@ -1421,7 +1420,6 @@ export interface FileRouteTypes {
     | '/platform/hospitals'
     | '/platform/settings'
     | '/platform/users'
-    | '/ai-insights'
     | '/referrals'
     | '/requisitions'
     | '/network'
@@ -1499,6 +1497,7 @@ export interface FileRouteTypes {
     | '/website/solutions'
     | '/_auth/consent/$id'
     | '/_authenticated/_admin/ai-assistant'
+    | '/_authenticated/_admin/ai-insights'
     | '/_authenticated/_admin/alert-rules'
     | '/_authenticated/_admin/api-docs'
     | '/_authenticated/_admin/bed-board'
@@ -1521,7 +1520,6 @@ export interface FileRouteTypes {
     | '/_platform/platform/hospitals'
     | '/_platform/platform/settings'
     | '/_platform/platform/users'
-    | '/_authenticated/_admin/ai-insights'
     | '/_authenticated/_admin/referrals'
     | '/_authenticated/_fulfillment/requisitions'
     | '/_authenticated/_platform/network'
@@ -1781,13 +1779,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminReferralsLazyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_admin/ai-insights': {
-      id: '/_authenticated/_admin/ai-insights'
-      path: '/ai-insights'
-      fullPath: '/ai-insights'
-      preLoaderRoute: typeof AuthenticatedAdminAiInsightsLazyRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_platform/platform/users': {
       id: '/_platform/platform/users'
       path: '/users'
@@ -1940,6 +1931,13 @@ declare module '@tanstack/react-router' {
       path: '/alert-rules'
       fullPath: '/alert-rules'
       preLoaderRoute: typeof AuthenticatedAdminAlertRulesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/ai-insights': {
+      id: '/_authenticated/_admin/ai-insights'
+      path: '/ai-insights'
+      fullPath: '/ai-insights'
+      preLoaderRoute: typeof AuthenticatedAdminAiInsightsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/_admin/ai-assistant': {
@@ -2338,6 +2336,7 @@ const AuthenticatedAdminPatientsRouteWithChildren =
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiAssistantRoute: typeof AuthenticatedAdminAiAssistantRoute
+  AuthenticatedAdminAiInsightsRoute: typeof AuthenticatedAdminAiInsightsRoute
   AuthenticatedAdminAlertRulesRoute: typeof AuthenticatedAdminAlertRulesRoute
   AuthenticatedAdminApiDocsRoute: typeof AuthenticatedAdminApiDocsRoute
   AuthenticatedAdminBedBoardRoute: typeof AuthenticatedAdminBedBoardRoute
@@ -2351,7 +2350,6 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminStaffRoute: typeof AuthenticatedAdminStaffRoute
   AuthenticatedAdminStatisticsRoute: typeof AuthenticatedAdminStatisticsRoute
   AuthenticatedAdminTasksRoute: typeof AuthenticatedAdminTasksRoute
-  AuthenticatedAdminAiInsightsLazyRoute: typeof AuthenticatedAdminAiInsightsLazyRoute
   AuthenticatedAdminReferralsLazyRoute: typeof AuthenticatedAdminReferralsLazyRoute
   AuthenticatedAdminEngagementRemindersRoute: typeof AuthenticatedAdminEngagementRemindersRoute
   AuthenticatedAdminEngagementEducationLazyRoute: typeof AuthenticatedAdminEngagementEducationLazyRoute
@@ -2360,6 +2358,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiAssistantRoute: AuthenticatedAdminAiAssistantRoute,
+  AuthenticatedAdminAiInsightsRoute: AuthenticatedAdminAiInsightsRoute,
   AuthenticatedAdminAlertRulesRoute: AuthenticatedAdminAlertRulesRoute,
   AuthenticatedAdminApiDocsRoute: AuthenticatedAdminApiDocsRoute,
   AuthenticatedAdminBedBoardRoute: AuthenticatedAdminBedBoardRoute,
@@ -2374,7 +2373,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminStaffRoute: AuthenticatedAdminStaffRoute,
   AuthenticatedAdminStatisticsRoute: AuthenticatedAdminStatisticsRoute,
   AuthenticatedAdminTasksRoute: AuthenticatedAdminTasksRoute,
-  AuthenticatedAdminAiInsightsLazyRoute: AuthenticatedAdminAiInsightsLazyRoute,
   AuthenticatedAdminReferralsLazyRoute: AuthenticatedAdminReferralsLazyRoute,
   AuthenticatedAdminEngagementRemindersRoute:
     AuthenticatedAdminEngagementRemindersRoute,

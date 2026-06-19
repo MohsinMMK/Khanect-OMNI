@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { adminStaffListQuery } from "../lib/admin-table-queries";
+import { prefetchAdminStaff } from "../lib/admin-route-prefetch";
 
 // Validate persona param
 const VALID_PERSONAS = ["all", "admin", "provider", "fulfillment", "facilities"] as const;
@@ -15,6 +15,7 @@ interface StaffSearchParams {
 }
 
 export const Route = createFileRoute("/_authenticated/_admin/staff")({
+  ssr: "data-only",
   validateSearch: (search: Record<string, unknown>): StaffSearchParams => {
     const result: StaffSearchParams = {};
 
@@ -33,6 +34,6 @@ export const Route = createFileRoute("/_authenticated/_admin/staff")({
     return result;
   },
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(adminStaffListQuery());
+    await prefetchAdminStaff(context.queryClient);
   },
 });

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { adminScheduleWindowQuery } from "../lib/admin-table-queries";
+import { prefetchAdminSchedule } from "../lib/admin-route-prefetch";
 
 export const Route = createFileRoute("/_authenticated/_admin/schedule")({
+  ssr: "data-only",
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(adminScheduleWindowQuery());
+    await prefetchAdminSchedule(context.queryClient);
   },
 });

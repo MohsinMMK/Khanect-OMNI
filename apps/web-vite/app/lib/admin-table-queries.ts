@@ -2,6 +2,7 @@ import {
   patientsListQueryOptions,
   scheduleWindowQueryOptions,
   staffListQueryOptions,
+  tasksListQueryOptions,
 } from "@khanect/data-layer";
 import { createWebRuntime } from "./data-layer/runtime";
 
@@ -40,4 +41,8 @@ export function adminStaffListQuery() {
 
 export function adminScheduleWindowQuery() {
   return scheduleWindowQueryOptions(adminTableRuntime, getAdminScheduleTodayWindow());
+}
+
+export function adminTasksListQuery() {
+  return tasksListQueryOptions(adminTableRuntime, { limit: 50, offset: 0 });
 }

@@ -6,6 +6,17 @@ import {
 import { complianceListQueryOptions } from "./server-fns/compliance";
 import { billingListQueryOptions } from "./server-fns/billing";
 import { documentsListQueryOptions } from "./server-fns/documents";
+import {
+  bedOccupancyForecastQueryOptions,
+  revenueLeakageQueryOptions,
+  voiceEscalationMetricsQueryOptions,
+} from "./server-fns/analytics";
+import {
+  adminPatientsListQuery,
+  adminScheduleWindowQuery,
+  adminStaffListQuery,
+  adminTasksListQuery,
+} from "./admin-table-queries";
 
 export async function prefetchAdminDashboardStats(queryClient: QueryClient) {
   await queryClient.ensureQueryData(statisticsOverviewQueryOptions);
@@ -28,4 +39,28 @@ export async function prefetchAdminBilling(queryClient: QueryClient) {
 
 export async function prefetchAdminDocuments(queryClient: QueryClient) {
   await queryClient.ensureQueryData(documentsListQueryOptions);
+}
+
+export async function prefetchAdminPatients(queryClient: QueryClient) {
+  await queryClient.ensureQueryData(adminPatientsListQuery());
+}
+
+export async function prefetchAdminStaff(queryClient: QueryClient) {
+  await queryClient.ensureQueryData(adminStaffListQuery());
+}
+
+export async function prefetchAdminSchedule(queryClient: QueryClient) {
+  await queryClient.ensureQueryData(adminScheduleWindowQuery());
+}
+
+export async function prefetchAdminTasks(queryClient: QueryClient) {
+  await queryClient.ensureQueryData(adminTasksListQuery());
+}
+
+export async function prefetchAdminAiInsights(queryClient: QueryClient) {
+  await Promise.all([
+    queryClient.ensureQueryData(bedOccupancyForecastQueryOptions),
+    queryClient.ensureQueryData(revenueLeakageQueryOptions),
+    queryClient.ensureQueryData(voiceEscalationMetricsQueryOptions),
+  ]);
 }

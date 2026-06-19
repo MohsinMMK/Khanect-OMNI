@@ -17,7 +17,8 @@ describe("phase 30 admin/provider table wave", () => {
     expect(patientsTable).toContain("useVirtualizer");
     expect(patientsTable).toContain("md:hidden");
     expect(patientsTable).toContain("hidden md:block");
-    expect(adminPatientsRoute).toContain("ensureQueryData");
+    expect(adminPatientsRoute).toContain('ssr: "data-only"');
+    expect(adminPatientsRoute).toContain("prefetchAdminPatients");
     expect(providerPatientsRoute).toContain("ensureQueryData");
     expect(adminPatientsLazy).toContain("PatientDataTable");
     expect(adminPatientsLazy).toContain("useSuspenseQuery");
@@ -45,8 +46,11 @@ describe("phase 30 admin/provider table wave", () => {
     expect(dayView).toContain("layoutDayEvents");
     expect(weekView).toContain("getWeekDays");
     expect(monthView).toContain("getMonthGridDays");
-    expect(staffRoute).toContain("ensureQueryData");
-    expect(scheduleRoute).toContain("ensureQueryData");
+    expect(staffRoute).toContain('ssr: "data-only"');
+    expect(staffRoute).toContain("prefetchAdminStaff");
+    expect(scheduleRoute).toContain('ssr: "data-only"');
+    expect(scheduleRoute).toContain("prefetchAdminSchedule");
+    expect(staffTable).toContain("keepPreviousData");
     expect(staffLazy).toContain("StaffDataTable");
     expect(staffLazy).toContain("useSuspenseQuery");
     expect(scheduleLazy).toContain("ShiftCalendar");
