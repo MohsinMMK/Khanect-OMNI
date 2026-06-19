@@ -1,4 +1,5 @@
 import {
+  Activity,
   createContext,
   useContext,
   useState,
@@ -118,8 +119,12 @@ export function RightSidebarDrawer() {
         )}
       >
         <div className="h-full w-full p-0">
-          {state.panel === "calendar" && <CalendarPanel />}
-          {state.panel === "assistant" && <AIChatPanel compact onClose={closeDrawer} />}
+          <Activity mode={state.panel === "calendar" ? "visible" : "hidden"}>
+            <CalendarPanel />
+          </Activity>
+          <Activity mode={state.panel === "assistant" ? "visible" : "hidden"}>
+            <AIChatPanel compact onClose={closeDrawer} />
+          </Activity>
         </div>
       </div>
     </>
