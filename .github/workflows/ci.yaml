@@ -118,6 +118,13 @@ jobs:
           echo "NX_CACHE_DIRECTORY=$CACHE_DIR" >> "$GITHUB_ENV"
           echo "Using Nx cache at $CACHE_DIR"
 
+      - name: Configure Nx socket dir
+        run: |
+          SOCKET_DIR="$(bash scripts/ci/nx-socket-dir.sh typescript)"
+          mkdir -p "$SOCKET_DIR"
+          echo "NX_SOCKET_DIR=$SOCKET_DIR" >> "$GITHUB_ENV"
+          echo "Using Nx sockets at $SOCKET_DIR"
+
       - name: Determine affected base
         id: nx-base
         run: |
@@ -204,6 +211,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      - name: Configure Nx socket dir
+        run: |
+          SOCKET_DIR="$(bash scripts/ci/nx-socket-dir.sh web-${{ matrix.shard }})"
+          mkdir -p "$SOCKET_DIR"
+          echo "NX_SOCKET_DIR=$SOCKET_DIR" >> "$GITHUB_ENV"
+          echo "Using Nx sockets at $SOCKET_DIR"
+
       - name: Determine affected base
         id: nx-base
         run: |
@@ -259,6 +273,13 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Configure Nx socket dir
+        run: |
+          SOCKET_DIR="$(bash scripts/ci/nx-socket-dir.sh e2e)"
+          mkdir -p "$SOCKET_DIR"
+          echo "NX_SOCKET_DIR=$SOCKET_DIR" >> "$GITHUB_ENV"
+          echo "Using Nx sockets at $SOCKET_DIR"
 
       - name: Determine affected base
         id: nx-base

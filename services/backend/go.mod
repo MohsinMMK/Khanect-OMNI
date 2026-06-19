@@ -4,7 +4,7 @@ go 1.26
 
 require (
 	encore.dev v1.57.5
-	github.com/firebase/genkit/go v1.8.0
+	github.com/firebase/genkit/go v1.9.0
 	github.com/getsentry/sentry-go v0.47.0
 	github.com/go-playground/validator/v10 v10.30.3
 	github.com/golang-jwt/jwt/v5 v5.3.1
@@ -12,7 +12,7 @@ require (
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
 	github.com/livekit/media-sdk v0.0.0-20260527095600-7962ebb29987
 	github.com/livekit/protocol v1.46.4
-	github.com/livekit/server-sdk-go/v2 v2.16.4
+	github.com/livekit/server-sdk-go/v2 v2.16.6
 	github.com/pion/opus v0.0.0-20260521201147-ee1d1deea2f6
 	github.com/pion/webrtc/v4 v4.2.13
 	github.com/prometheus/client_golang v1.23.2
@@ -56,7 +56,7 @@ require (
 	github.com/go-playground/universal-translator v0.18.1 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
 	github.com/google/cel-go v0.28.1 // indirect
-	github.com/google/dotprompt/go v0.0.0-20260227225921-0911cf9ecf0e // indirect
+	github.com/google/dotprompt/go v0.0.0-20260502013637-5cd4a8405ca3 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
 	github.com/google/s2a-go v0.1.9 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.16 // indirect

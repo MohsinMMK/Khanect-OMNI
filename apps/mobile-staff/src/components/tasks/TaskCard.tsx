@@ -96,7 +96,7 @@ export function TaskCard({ task, onPress, onStatusChange }: TaskCardProps) {
       {/* Start action overlay (swipe right) */}
       {canStart && (
         <Animated.View
-          style={[StyleSheet.absoluteFillObject, startOverlayStyle]}
+          style={[StyleSheet.absoluteFill, startOverlayStyle]}
           className="bg-green-500 items-center justify-center"
           pointerEvents="none"
         >
@@ -107,7 +107,7 @@ export function TaskCard({ task, onPress, onStatusChange }: TaskCardProps) {
       {/* Complete action overlay (swipe left) */}
       {canComplete && (
         <Animated.View
-          style={[StyleSheet.absoluteFillObject, completeOverlayStyle]}
+          style={[StyleSheet.absoluteFill, completeOverlayStyle]}
           className="bg-blue-500 items-center justify-center"
           pointerEvents="none"
         >
