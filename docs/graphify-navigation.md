@@ -6,6 +6,7 @@ Use the project knowledge graph for **live** route, file, and dependency questio
 |----------|------|
 | Graph data | `graphify-out/graph.json` |
 | Human audit | `graphify-out/GRAPH_REPORT.md` |
+| **Perf opt verification checklist** | `docs/graphify-optimization-verification.md` |
 | Pi skill | `.pi/agent/skills/graphify/SKILL.md` |
 
 ## When to Use Graphify vs Docs

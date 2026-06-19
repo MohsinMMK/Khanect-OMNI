@@ -229,6 +229,7 @@ Pi MCP is extension-provided — verify `mcp` tool exists in session. Profile-ba
 | Need | Path |
 |------|------|
 | Graphify navigation | `docs/graphify-navigation.md` |
+| Perf opt ↔ official docs checklist | `docs/graphify-optimization-verification.md` |
 | Architecture / API / DB / auth | `docs/10-system/` |
 | Data fetching, loaders, SSR | `docs/20-design/data-fetching.md` |
 | Design system / screens | `docs/20-design/` |
