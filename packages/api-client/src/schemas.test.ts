@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   mobileTaskGetInputSchema,
+  mobileTaskUpdateInputSchema,
   mobilePatientCreateInputSchema,
   scheduleEventCreateInputSchema,
 } from "./schemas.js";
@@ -50,6 +51,25 @@ describe("api-client schemas", () => {
         gender: "male",
         phone: "+91-9876543210",
         email: "not-an-email",
+      });
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("mobileTaskUpdateInputSchema", () => {
+    it("accepts a partial task update", () => {
+      const result = mobileTaskUpdateInputSchema.safeParse({
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        status: "completed",
+        priority: "high",
+      });
+      expect(result.success).toBe(true);
+    });
+
+    it("rejects invalid task status", () => {
+      const result = mobileTaskUpdateInputSchema.safeParse({
+        id: "550e8400-e29b-41d4-a716-446655440000",
+        status: "archived",
       });
       expect(result.success).toBe(false);
     });

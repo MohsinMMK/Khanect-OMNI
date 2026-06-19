@@ -173,6 +173,46 @@ jobs:
         run: |
           pnpm exec nx run @khanect/web-vite:test:run
 
+  e2e-smoke:
+    name: E2E smoke (Playwright)
+    runs-on: self-hosted
+    needs: changes
+    if: ${{ needs.changes.outputs.typescript == 'true' }}
+    env:
+      PNPM_STORE_DIR: /tmp/pnpm-store/${{ github.run_id }}-e2e
+      CI: "true"
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 25
+          package-manager-cache: false
+
+      - name: Configure pnpm store
+        run: |
+          pnpm config set prefer-offline true
+          pnpm store path
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Build shared packages
+        run: |
+          pnpm --filter @khanect/shared run build &
+          pnpm --filter @khanect/api-client run build &
+          wait
+
+      - name: Install Playwright Chromium
+        working-directory: apps/web-vite
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run smoke E2E
+        working-directory: apps/web-vite
+        run: pnpm exec playwright test e2e/dashboard.spec.ts --project=chromium
+
   backend:
     name: Backend (Encore)
     runs-on: ubuntu-latest
