@@ -296,6 +296,9 @@ export function createWebRuntime(): DataLayerRuntime {
       async prescribeMedication(input: CreatePatientMedicationInput): Promise<PatientMedication> {
         return prescribeMedicationServerFn({ data: input });
       },
+      async markMedicationAdministered(): Promise<PatientMedication> {
+        throw new Error("markMedicationAdministered not supported on web runtime");
+      },
       async updatePatient(input: UpdatePatientInput): Promise<PatientDetail> {
         return updatePatientServerFn({ data: input });
       },
@@ -440,6 +443,9 @@ export function createWebRuntime(): DataLayerRuntime {
     tasks: {
       async list(input?: TaskListInput) {
         return listTasksServerFn({ data: input });
+      },
+      async update() {
+        throw new Error("tasks.update not supported on web runtime");
       },
     },
     wards: {

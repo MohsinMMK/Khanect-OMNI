@@ -45,6 +45,13 @@ export function createMobileStaffRuntime(): DataLayerRuntime {
         limit: params.limit,
         offset: params.offset,
       }),
+    updateTask: (params) =>
+      mobileStaffTrpcClient.mobile.tasks.update.mutate({
+        id: params.id,
+        status: params.status as TaskStatus | undefined,
+        priority: params.priority as TaskPriority | undefined,
+        lock_version: params.lock_version,
+      }),
 
     // Wards — tRPC schema uses empty object (no filter params)
     listWards: (_params) => mobileStaffTrpcClient.mobile.wards.list.query({}),
@@ -74,6 +81,8 @@ export function createMobileStaffRuntime(): DataLayerRuntime {
     updateClinicalNote: (params) => mobileStaffTrpcClient.mobile.patients.updateClinicalNote.mutate(params),
     listDiagnoses: (params) => mobileStaffTrpcClient.mobile.patients.listDiagnoses.query(params),
     listMedications: (params) => mobileStaffTrpcClient.mobile.patients.listMedications.query(params),
+    markMedicationAdministered: (params) =>
+      mobileStaffTrpcClient.mobile.patients.markMedicationAdministered.mutate(params),
 
     // getBillingSummary, getComplianceSummary not injected:
     // staff uses different billing/compliance workflows (not patient-facing summary)

@@ -187,10 +187,47 @@ const mockRecordVital = vi.fn().mockResolvedValue({
   data: {
     id: '88888888-8888-8888-8888-888888888888',
     recorded_at: '2024-01-01T00:00:00Z',
-    temperature: 98.6,
-    pulse: 72,
-    spo2: 99,
+    temperature_c: 37.2,
+    pulse_bpm: 72,
+    oxygen_saturation_pct: 99,
     notes: null,
+  },
+})
+
+const mockUpdateTask = vi.fn().mockResolvedValue({
+  data: {
+    id: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    tenant_id: TENANT_ID,
+    assigned_to: USER_ID,
+    created_by: USER_ID,
+    title: 'Check vitals',
+    description: null,
+    priority: 'high',
+    status: 'in_progress',
+    due_at: null,
+    completed_at: null,
+    completed_by: null,
+    claimed_by: USER_ID,
+    claimed_at: '2024-01-01T00:00:00Z',
+    lock_version: 2,
+    created_at: '2024-01-01T00:00:00Z',
+    updated_at: '2024-01-01T00:00:00Z',
+  },
+})
+
+const mockMarkMedicationAdministered = vi.fn().mockResolvedValue({
+  data: {
+    id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    prescribed_at: '2024-01-01T00:00:00Z',
+    name: 'Paracetamol',
+    generic_name: null,
+    dosage: '500mg',
+    frequency: 'twice daily',
+    route: null,
+    duration_days: 7,
+    status: 'administered',
+    instructions: null,
+    prescriber_name: null,
   },
 })
 
@@ -418,10 +455,31 @@ describe('createMobileRuntime', () => {
   describe('patients clinical methods (wired)', () => {
     it('recordVital maps tRPC response to PatientVital when recordVital is provided', async () => {
       const runtime = createMobileRuntime(makeBaseDeps({ recordVital: mockRecordVital }))
-      const vital = await runtime.patients.recordVital({ patientId: '33333333-3333-3333-3333-333333333333', temperatureC: 98.6, pulseBpm: 72 })
+      const vital = await runtime.patients.recordVital({
+        patientId: '33333333-3333-3333-3333-333333333333',
+        temperatureC: 37.2,
+        pulseBpm: 72,
+        cvp: 8,
+      })
       expect(vital.id).toBe('88888888-8888-8888-8888-888888888888')
-      expect(vital.temperatureC).toBe(98.6)
+      expect(vital.temperatureC).toBe(37.2)
       expect(vital.pulseBpm).toBe(72)
+      expect(mockRecordVital).toHaveBeenCalledWith(expect.objectContaining({
+        patient_id: '33333333-3333-3333-3333-333333333333',
+        temperature_c: 37.2,
+        pulse_bpm: 72,
+        cvp: 8,
+      }))
+    })
+
+    it('markMedicationAdministered maps tRPC response when markMedicationAdministered is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ markMedicationAdministered: mockMarkMedicationAdministered }))
+      const medication = await runtime.patients.markMedicationAdministered({
+        id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+        patientId: '33333333-3333-3333-3333-333333333333',
+      })
+      expect(medication.status).toBe('administered')
+      expect(medication.name).toBe('Paracetamol')
     })
 
     it('recordVital throws when recordVital dep is not provided', async () => {
@@ -465,6 +523,27 @@ describe('createMobileRuntime', () => {
       const record = await runtime.patients.getRecord('33333333-3333-3333-3333-333333333333')
       expect(record.diagnoses).toHaveLength(1)
       expect(record.medications).toHaveLength(1)
+    })
+  })
+
+  describe('tasks.update (wired)', () => {
+    it('returns updated task when updateTask dep is provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps({ updateTask: mockUpdateTask }))
+      const task = await runtime.tasks.update({
+        id: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+        status: 'in_progress',
+        lockVersion: 1,
+      })
+      expect(task.status).toBe('in_progress')
+      expect(task.lock_version).toBe(2)
+    })
+
+    it('throws when updateTask dep is not provided', async () => {
+      const runtime = createMobileRuntime(makeBaseDeps())
+      await expect(runtime.tasks.update({
+        id: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+        status: 'completed',
+      })).rejects.toThrow()
     })
   })
 

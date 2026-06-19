@@ -1,4 +1,4 @@
-import type { ScheduleEvent } from '../../lib/api';
+import type { ScheduleEvent } from '../../lib/api/types';
 import { getStaffDatabase } from '../database';
 import { ScheduleEventModel } from '../models';
 import { asString, RawRecord, toTimestamp } from './utils';

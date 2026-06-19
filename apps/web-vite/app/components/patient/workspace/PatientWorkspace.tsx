@@ -34,7 +34,7 @@ import { NewAppointmentDialog } from "../modals/NewAppointmentDialog";
 import { NewLabOrderDialog } from "../modals/NewLabOrderDialog";
 import { CreateReferralModal } from "../../referrals/CreateReferralModal";
 import type { DataLayerRuntime } from "@khanect/data-layer";
-import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
+import type { PatientBillingSummaryResult } from "../../../lib/server/view-types";
 
 export type WorkspaceTab =
   | "summary"

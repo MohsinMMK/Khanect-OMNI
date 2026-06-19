@@ -56,8 +56,16 @@ export const parseTask = v.parser(TaskSchema)
 export const safeParseTask = (input: unknown) => v.safeParse(TaskSchema, input)
 export const parseTaskListResponse = v.parser(TaskListResponseSchema)
 
+export const UpdateTaskInputSchema = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+  status: v.optional(TaskStatusSchema),
+  priority: v.optional(TaskPrioritySchema),
+  lockVersion: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
+})
+
 export type TaskStatus = v.InferOutput<typeof TaskStatusSchema>
 export type TaskPriority = v.InferOutput<typeof TaskPrioritySchema>
 export type Task = v.InferOutput<typeof TaskSchema>
 export type TaskListResponse = v.InferOutput<typeof TaskListResponseSchema>
 export type TaskListInput = v.InferOutput<typeof TaskListInputSchema>
+export type UpdateTaskInput = v.InferOutput<typeof UpdateTaskInputSchema>

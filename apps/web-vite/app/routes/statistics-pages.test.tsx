@@ -35,7 +35,7 @@ vi.mock("../lib/statistics/export", () => ({
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { downloadStatisticsFile } from "../lib/statistics/export";
 import { StatisticsPage } from "./_authenticated._admin.statistics.lazy";
-import type { DashboardStatsResult } from "../lib/server/statistics-data";
+import type { DashboardStatsResult } from "../lib/server/view-types";
 import { exportStatisticsReportServerFn } from "../lib/server-fns/statistics";
 
 vi.mock("../lib/server-fns/statistics", async () => {

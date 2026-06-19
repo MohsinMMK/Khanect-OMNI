@@ -23,7 +23,7 @@ import {
 import { toast } from "sonner";
 import { cn } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
-import type { PaymentLedgerEntry } from "../../lib/server/billing-data";
+import type { PaymentLedgerEntry } from "../../lib/server/view-types";
 
 interface PaymentLedgerTableProps {
   entries: PaymentLedgerEntry[];

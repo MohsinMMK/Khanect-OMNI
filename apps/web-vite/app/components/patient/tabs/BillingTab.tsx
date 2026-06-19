@@ -25,7 +25,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Receipt, Wallet, TrendUp, TrendDown, FileText } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
-import type { PatientBillingSummaryResult } from "../../../lib/server/billing-data";
+import type { PatientBillingSummaryResult } from "../../../lib/server/view-types";
 
 interface BillingTabProps {
   data?: PatientBillingSummaryResult | null;

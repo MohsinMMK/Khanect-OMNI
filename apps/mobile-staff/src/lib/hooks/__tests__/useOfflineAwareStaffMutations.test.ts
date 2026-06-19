@@ -7,6 +7,24 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { DataLayerRuntime } from '@khanect/data-layer';
 import { createElement, type ReactNode } from 'react';
 
+const updateMutateAsync = vi.fn();
+const administerMutateAsync = vi.fn();
+
+vi.mock('@khanect/data-layer', async () => {
+  const actual = await vi.importActual<typeof import('@khanect/data-layer')>('@khanect/data-layer');
+  return {
+    ...actual,
+    useUpdateTaskMutation: () => ({
+      mutateAsync: updateMutateAsync,
+      isPending: false,
+    }),
+    useMarkMedicationAdministeredMutation: () => ({
+      mutateAsync: administerMutateAsync,
+      isPending: false,
+    }),
+  };
+});
+
 vi.mock('../../api/tasks', () => ({
   updateTaskStatus: vi.fn().mockResolvedValue({ id: 'task-1', status: 'in_progress' }),
 }));
@@ -54,8 +72,21 @@ describe('useUpdateTaskStatusWithOfflineFallback', () => {
     vi.clearAllMocks();
   });
 
-  it('delegates task status updates to the offline-capable tasks API', async () => {
-    const { result } = renderHook(() => useUpdateTaskStatusWithOfflineFallback());
+  it('uses data-layer mutation when online', async () => {
+    updateMutateAsync.mockResolvedValueOnce({ id: 'task-1', status: 'in_progress' });
+    const { result } = renderHook(() => useUpdateTaskStatusWithOfflineFallback(runtime));
+
+    await act(async () => {
+      await result.current.updateStatus('task-1', 'in_progress', 2);
+    });
+
+    expect(updateMutateAsync).toHaveBeenCalledWith({ id: 'task-1', status: 'in_progress', lockVersion: 2 });
+    expect(updateTaskStatus).not.toHaveBeenCalled();
+  });
+
+  it('falls back to offline tasks API when data-layer mutation fails', async () => {
+    updateMutateAsync.mockRejectedValueOnce(new Error('network'));
+    const { result } = renderHook(() => useUpdateTaskStatusWithOfflineFallback(runtime));
 
     await act(async () => {
       await result.current.updateStatus('task-1', 'in_progress');
@@ -70,8 +101,26 @@ describe('useMarkMedicationAdministeredWithOfflineFallback', () => {
     vi.clearAllMocks();
   });
 
-  it('delegates medication administration to the offline-capable clinical API', async () => {
-    const { result } = renderHook(() => useMarkMedicationAdministeredWithOfflineFallback());
+  it('uses data-layer mutation when online', async () => {
+    administerMutateAsync.mockResolvedValueOnce({
+      id: 'med-1',
+      name: 'Paracetamol',
+      status: 'administered',
+      prescribedAt: '2026-01-01T00:00:00Z',
+    });
+    const { result } = renderHook(() => useMarkMedicationAdministeredWithOfflineFallback(runtime, patientId));
+
+    await act(async () => {
+      await result.current.administer('med-1', patientId);
+    });
+
+    expect(administerMutateAsync).toHaveBeenCalledWith({ id: 'med-1', patientId });
+    expect(markMedicationAdministered).not.toHaveBeenCalled();
+  });
+
+  it('falls back to offline clinical API when data-layer mutation fails', async () => {
+    administerMutateAsync.mockRejectedValueOnce(new Error('network'));
+    const { result } = renderHook(() => useMarkMedicationAdministeredWithOfflineFallback(runtime, patientId));
 
     await act(async () => {
       await result.current.administer('med-1', patientId);

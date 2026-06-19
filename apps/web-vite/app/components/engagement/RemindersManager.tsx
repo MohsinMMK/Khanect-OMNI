@@ -28,7 +28,7 @@ import {
   createReminderServerFn,
   deleteReminderServerFn,
 } from "@/lib/server-fns/engagement";
-import type { Reminder } from "@/lib/server/engagement-data";
+import type { Reminder } from "@/lib/server/view-types";
 
 type Channel = "sms" | "email" | "push";
 

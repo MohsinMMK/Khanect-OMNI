@@ -5,10 +5,11 @@
  * No surface-local imports (no `zod`, no `@supabase/supabase-js`, etc.).
  */
 
-import { useSuspenseQuery, type UseSuspenseQueryResult } from '@tanstack/react-query'
+import { useSuspenseQuery, useMutation, useQueryClient, type UseSuspenseQueryResult } from '@tanstack/react-query'
 import type { DataLayerRuntime } from '../runtime/types.js'
-import type { TaskListInput, TaskListResponse } from '../contracts/tasks.js'
+import type { TaskListInput, TaskListResponse, UpdateTaskInput } from '../contracts/tasks.js'
 import { tasksListQueryOptions } from './query-options.js'
+import { tasksKeys } from '../query/keys.js'
 
 /**
  * Hook that returns task list using suspense.
@@ -27,3 +28,15 @@ export function useTasksListQuery(
 ): UseSuspenseQueryResult<TaskListResponse> {
   return useSuspenseQuery(tasksListQueryOptions(runtime, input))
 }
+
+export function useUpdateTaskMutation(runtime: DataLayerRuntime) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (input: UpdateTaskInput) => runtime.tasks.update(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: tasksKeys.all })
+    },
+  })
+}
+
+

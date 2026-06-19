@@ -57,6 +57,7 @@ import type {
   UpdatePatientInput,
   UpdatePatientDiagnosisInput,
   UpdatePatientClinicalNoteInput,
+  MarkMedicationAdministeredInput,
 } from '../contracts/patients.js'
 import type { StaffMember, StaffListInput } from '../contracts/staff.js'
 import type { BillingRecord } from '../contracts/billing.js'
@@ -85,7 +86,7 @@ import type {
   AiQueryRequest,
   AiQueryResponse,
 } from '../contracts/ai.js'
-import type { TaskListResponse, TaskListInput } from '../contracts/tasks.js'
+import type { Task, TaskListResponse, TaskListInput, UpdateTaskInput } from '../contracts/tasks.js'
 import type { WardsListResponse, WardsListInput } from '../contracts/wards.js'
 import type { AlertsListResponse, AlertsListInput } from '../contracts/alerts.js'
 import type { BillingSummary } from '../contracts/billing.js'
@@ -183,6 +184,7 @@ export interface DataLayerRuntime {
     addDiagnosis: (input: CreatePatientDiagnosisInput) => Promise<PatientDiagnosis>
     updateDiagnosis: (input: UpdatePatientDiagnosisInput) => Promise<PatientDiagnosis>
     prescribeMedication: (input: CreatePatientMedicationInput) => Promise<PatientMedication>
+    markMedicationAdministered: (input: MarkMedicationAdministeredInput) => Promise<PatientMedication>
     updatePatient: (input: UpdatePatientInput) => Promise<PatientDetail>
     uploadDocument: (input: CreatePatientDocumentInput) => Promise<PatientDocument>
     getDocumentSignedUrl: (documentId: string) => Promise<{ signedUrl: string }>
@@ -200,6 +202,7 @@ export interface DataLayerRuntime {
   }
   tasks: {
     list: (input?: TaskListInput) => Promise<TaskListResponse>
+    update: (input: UpdateTaskInput) => Promise<Task>
   }
   wards: {
     list: (input?: WardsListInput) => Promise<WardsListResponse>

@@ -1,35 +1,59 @@
 import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { DataLayerRuntime, Task, TaskStatus } from '@khanect/data-layer';
-import { patientMedicationsListQueryOptions } from '@khanect/data-layer';
+import {
+  patientMedicationsListQueryOptions,
+  useMarkMedicationAdministeredMutation,
+  useUpdateTaskMutation,
+} from '@khanect/data-layer';
 import { updateTaskStatus } from '../api/tasks';
 import { fetchMedications, markMedicationAdministered } from '../api/clinical';
 
 /**
- * Task status updates have no data-layer mutation yet.
- * Routes through the offline-capable tasks API (optimistic DB + sync queue).
+ * Tries data-layer task update first; falls back to offline-capable tasks API on failure.
  */
-export function useUpdateTaskStatusWithOfflineFallback() {
+export function useUpdateTaskStatusWithOfflineFallback(runtime: DataLayerRuntime) {
+  const mutation = useUpdateTaskMutation(runtime);
+
   const updateStatus = useCallback(
-    async (taskId: string, status: Extract<TaskStatus, 'in_progress' | 'completed'>): Promise<Task> => {
-      return updateTaskStatus(taskId, status);
+    async (
+      taskId: string,
+      status: Extract<TaskStatus, 'in_progress' | 'completed'>,
+      lockVersion?: number,
+    ): Promise<Task> => {
+      try {
+        return await mutation.mutateAsync({ id: taskId, status, lockVersion });
+      } catch {
+        return updateTaskStatus(taskId, status);
+      }
     },
-    [],
+    [mutation],
   );
 
-  return { updateStatus };
+  return { updateStatus, isPending: mutation.isPending };
 }
 
 /**
- * Medication administration has no data-layer mutation yet.
- * Routes through the offline-capable clinical API (optimistic DB + sync queue).
+ * Tries data-layer medication administration first; falls back to offline clinical API on failure.
  */
-export function useMarkMedicationAdministeredWithOfflineFallback() {
-  const administer = useCallback(async (medicationId: string, patientId: string) => {
-    return markMedicationAdministered(medicationId, patientId);
-  }, []);
+export function useMarkMedicationAdministeredWithOfflineFallback(
+  runtime: DataLayerRuntime,
+  patientId: string,
+) {
+  const mutation = useMarkMedicationAdministeredMutation(runtime, patientId);
 
-  return { administer };
+  const administer = useCallback(
+    async (medicationId: string, targetPatientId: string = patientId) => {
+      try {
+        return await mutation.mutateAsync({ id: medicationId, patientId: targetPatientId });
+      } catch {
+        return markMedicationAdministered(medicationId, targetPatientId);
+      }
+    },
+    [mutation, patientId],
+  );
+
+  return { administer, isPending: mutation.isPending };
 }
 
 /**

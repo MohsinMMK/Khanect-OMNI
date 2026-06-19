@@ -227,6 +227,11 @@ export const PatientMedicationSchema = v.object({
   prescriberName: OptionalNullableTextSchema,
 })
 
+const OptionalIcuGcsTotalSchema = v.optional(v.pipe(v.number(), v.integer(), v.minValue(3), v.maxValue(15)))
+const OptionalIcuGcsEyeSchema = v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)))
+const OptionalIcuGcsVerbalSchema = v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5)))
+const OptionalIcuGcsMotorSchema = v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(6)))
+
 export const CreatePatientVitalInputSchema = v.object({
   patientId: UuidSchema,
   temperatureC: v.optional(v.number()),
@@ -236,6 +241,22 @@ export const CreatePatientVitalInputSchema = v.object({
   oxygenSaturationPct: v.optional(v.number()),
   respiratoryRateBpm: v.optional(v.number()),
   notes: v.optional(v.string()),
+  cvp: v.optional(v.number()),
+  etco2: v.optional(v.number()),
+  fio2: v.optional(v.number()),
+  peep: v.optional(v.number()),
+  gcsTotal: OptionalIcuGcsTotalSchema,
+  gcsEye: OptionalIcuGcsEyeSchema,
+  gcsVerbal: OptionalIcuGcsVerbalSchema,
+  gcsMotor: OptionalIcuGcsMotorSchema,
+  admissionId: v.optional(UuidSchema),
+  bedId: v.optional(UuidSchema),
+  source: v.optional(v.string()),
+})
+
+export const MarkMedicationAdministeredInputSchema = v.object({
+  id: UuidSchema,
+  patientId: UuidSchema,
 })
 
 export const CreatePatientClinicalNoteInputSchema = v.object({
@@ -284,6 +305,7 @@ export const PatientMedicationsListResultSchema = v.object({
 
 export type PatientMedication = v.InferOutput<typeof PatientMedicationSchema>
 export type CreatePatientVitalInput = v.InferOutput<typeof CreatePatientVitalInputSchema>
+export type MarkMedicationAdministeredInput = v.InferOutput<typeof MarkMedicationAdministeredInputSchema>
 export type CreatePatientClinicalNoteInput = v.InferOutput<typeof CreatePatientClinicalNoteInputSchema>
 export type CreatePatientDiagnosisInput = v.InferOutput<typeof CreatePatientDiagnosisInputSchema>
 export type CreatePatientMedicationInput = v.InferOutput<typeof CreatePatientMedicationInputSchema>

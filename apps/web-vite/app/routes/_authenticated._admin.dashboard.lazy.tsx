@@ -11,7 +11,7 @@ import { createWebRuntime } from "../lib/data-layer/runtime";
 import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
 import { getDashboardStatsServerFn } from "../lib/server-fns/statistics";
-import type { DashboardStatsResult } from "../lib/server/statistics-data";
+import type { DashboardStatsResult } from "../lib/server/view-types";
 import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();

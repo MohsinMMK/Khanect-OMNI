@@ -16,7 +16,7 @@ interface MedicationListProps {
 
 export function MedicationList({ patientId }: MedicationListProps) {
   const { data, isLoading, refetch } = usePatientMedicationsWithOfflineFallback(runtime, patientId);
-  const { administer } = useMarkMedicationAdministeredWithOfflineFallback();
+  const { administer } = useMarkMedicationAdministeredWithOfflineFallback(runtime, patientId);
 
   const medications = data?.medications ?? [];
   const warning = data?.warning;

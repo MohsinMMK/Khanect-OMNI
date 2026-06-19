@@ -18,24 +18,6 @@ export function useRecordVitalWithOfflineFallback(runtime: DataLayerRuntime, pat
 
   const saveVital = useCallback(
     async (input: RecordVitalOfflineInput): Promise<{ usedOfflineFallback: boolean }> => {
-      const hasIcuFields =
-        input.cvp !== undefined ||
-        input.etco2 !== undefined ||
-        input.fio2 !== undefined ||
-        input.peep !== undefined ||
-        input.gcsTotal !== undefined ||
-        input.gcsEye !== undefined ||
-        input.gcsVerbal !== undefined ||
-        input.gcsMotor !== undefined ||
-        input.admissionId !== undefined ||
-        input.bedId !== undefined ||
-        input.source !== undefined;
-
-      if (hasIcuFields) {
-        await recordPatientVital(input);
-        return { usedOfflineFallback: true };
-      }
-
       try {
         await mutation.mutateAsync({
           patientId: input.patientId,
@@ -46,6 +28,17 @@ export function useRecordVitalWithOfflineFallback(runtime: DataLayerRuntime, pat
           oxygenSaturationPct: input.oxygenSaturationPct,
           respiratoryRateBpm: input.respiratoryRateBpm,
           notes: input.notes,
+          cvp: input.cvp,
+          etco2: input.etco2,
+          fio2: input.fio2,
+          peep: input.peep,
+          gcsTotal: input.gcsTotal,
+          gcsEye: input.gcsEye,
+          gcsVerbal: input.gcsVerbal,
+          gcsMotor: input.gcsMotor,
+          admissionId: input.admissionId,
+          bedId: input.bedId,
+          source: input.source,
         });
         return { usedOfflineFallback: false };
       } catch {

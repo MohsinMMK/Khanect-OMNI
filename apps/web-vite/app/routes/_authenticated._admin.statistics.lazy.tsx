@@ -37,7 +37,7 @@ import {
 } from "../lib/server-fns/statistics";
 import { downloadStatisticsFile } from "../lib/statistics/export";
 import { buildStatisticsReportData } from "../lib/statistics/reporting-view-model";
-import type { DashboardStatsResult, StatisticsTrendDatum } from "../lib/server/statistics-data";
+import type { DashboardStatsResult, StatisticsTrendDatum } from "../lib/server/view-types";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 

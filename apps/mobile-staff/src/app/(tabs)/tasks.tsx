@@ -24,7 +24,7 @@ function TasksContent({ filter }: TasksContentProps) {
     : { status: filter as Task['status'] };
 
   const { data, refetch, isFetching } = useTasksListQuery(runtime, input);
-  const { updateStatus } = useUpdateTaskStatusWithOfflineFallback();
+  const { updateStatus } = useUpdateTaskStatusWithOfflineFallback(runtime);
   const tasks = data.data;
 
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);

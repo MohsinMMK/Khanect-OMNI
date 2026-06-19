@@ -15,6 +15,7 @@ import {
   CreatePatientMedicationInputSchema,
   UpdatePatientDiagnosisInputSchema,
   PatientMedicationsListResultSchema,
+  MarkMedicationAdministeredInputSchema,
 } from '../patients.js'
 
 const VALID_UUID = '11111111-1111-4111-8111-111111111111'
@@ -46,6 +47,29 @@ describe('CreatePatientVitalInputSchema', () => {
   it('rejects a non-UUID patientId', () => {
     const result = v.safeParse(CreatePatientVitalInputSchema, { patientId: 'not-a-uuid' })
     expect(result.success).toBe(false)
+  })
+
+  it('accepts ICU vital fields', () => {
+    const result = v.safeParse(CreatePatientVitalInputSchema, {
+      patientId: VALID_UUID,
+      cvp: 8,
+      fio2: 40,
+      peep: 5,
+      gcsTotal: 15,
+      admissionId: VALID_UUID_2,
+      source: 'manual',
+    })
+    expect(result.success).toBe(true)
+  })
+})
+
+describe('MarkMedicationAdministeredInputSchema', () => {
+  it('accepts medication and patient ids', () => {
+    const result = v.safeParse(MarkMedicationAdministeredInputSchema, {
+      id: VALID_UUID,
+      patientId: VALID_UUID_2,
+    })
+    expect(result.success).toBe(true)
   })
 })
 

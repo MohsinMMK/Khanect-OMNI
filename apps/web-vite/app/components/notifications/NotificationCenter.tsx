@@ -10,7 +10,7 @@ import { Bell, Check, ArrowRight } from "@/components/icons/hugeicons";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
 import { alertsListQueryOptions } from "@/lib/server-fns/alerts";
-import type { AlertItem } from "@/lib/server/alerts-data";
+import type { AlertItem } from "@/lib/server/view-types";
 
 interface Notification extends Omit<NotificationItemProps, "timestamp"> {
   id: string;

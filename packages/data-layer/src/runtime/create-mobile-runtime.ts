@@ -25,8 +25,10 @@ import type {
   CreatePatientVitalInput,
   CreatePatientClinicalNoteInput,
   UpdatePatientClinicalNoteInput,
+  MarkMedicationAdministeredInput,
+  PatientMedication,
 } from '../contracts/patients.js'
-import type { TaskListInput, TaskListResponse } from '../contracts/tasks.js'
+import type { Task, TaskListInput, TaskListResponse, UpdateTaskInput } from '../contracts/tasks.js'
 import type { Shift, ShiftListResponse } from '../contracts/shift.js'
 import type { WardsListInput, WardsListResponse } from '../contracts/wards.js'
 import type { AlertsListInput, AlertsListResponse } from '../contracts/alerts.js'
@@ -170,6 +172,13 @@ export interface MobileRuntimeDeps {
   getComplianceSummary?: (params: { patient_id: string }) => Promise<MobileComplianceSummaryResult>
   /** tRPC mobile.tasks.list.query — staff app */
   listTasks?: (params: { status?: string; priority?: string; assigned_to?: string; limit?: number; offset?: number }) => Promise<MobileTaskListResult>
+  /** tRPC mobile.tasks.update.mutate — staff app */
+  updateTask?: (params: {
+    id: string
+    status?: string
+    priority?: string
+    lock_version?: number
+  }) => Promise<{ data: Task }>
   /** tRPC mobile.wards.list.query — staff app */
   listWards?: (params: { limit?: number; offset?: number }) => Promise<MobileWardsListResult>
   /** tRPC mobile.alerts.list.query — staff app */
@@ -181,7 +190,39 @@ export interface MobileRuntimeDeps {
   /** tRPC mobile.shifts.clockOut.mutate — staff app */
   clockOut?: (params: { id: string }) => Promise<{ data: { id: string; tenant_id: string; staff_id: string; department_id?: string | null; shift_type: string; starts_at: string; ends_at: string; status: string; created_by?: string | null; created_at: string; updated_at: string } }>
   /** tRPC mobile.patients.recordVital.mutate — staff app */
-  recordVital?: (params: { patient_id: string; temperature?: number; blood_pressure?: string; pulse?: number; respiratory_rate?: number; spo2?: number; notes?: string }) => Promise<{ data: { id: string; recorded_at: string; temperature?: number | null; blood_pressure?: string | null; pulse?: number | null; respiratory_rate?: number | null; spo2?: number | null; notes?: string | null } }>
+  recordVital?: (params: {
+    patient_id: string
+    temperature_c?: number
+    systolic_bp?: number
+    diastolic_bp?: number
+    pulse_bpm?: number
+    respiratory_rate_bpm?: number
+    oxygen_saturation_pct?: number
+    notes?: string
+    cvp?: number
+    etco2?: number
+    fio2?: number
+    peep?: number
+    gcs_total?: number
+    gcs_eye?: number
+    gcs_verbal?: number
+    gcs_motor?: number
+    admission_id?: string
+    bed_id?: string
+    source?: string
+  }) => Promise<{
+    data: {
+      id: string
+      recorded_at: string
+      temperature_c?: number | null
+      systolic_bp?: number | null
+      diastolic_bp?: number | null
+      pulse_bpm?: number | null
+      respiratory_rate_bpm?: number | null
+      oxygen_saturation_pct?: number | null
+      notes?: string | null
+    }
+  }>
   /** tRPC mobile.patients.addClinicalNote.mutate — staff app */
   addClinicalNote?: (params: { patient_id: string; note_type: string; title: string; body: string }) => Promise<{ data: { id: string; recorded_at: string; note_type: string; title: string; body: string; author_id?: string | null; author_name?: string | null } }>
   /** tRPC mobile.patients.updateClinicalNote.mutate — staff app */
@@ -190,6 +231,22 @@ export interface MobileRuntimeDeps {
   listDiagnoses?: (params: { patient_id: string }) => Promise<{ data: Array<{ id: string; recorded_at: string; code?: string | null; system?: string | null; label: string; status: string; notes?: string | null }> }>
   /** tRPC mobile.patients.listMedications.query — staff app */
   listMedications?: (params: { patient_id: string }) => Promise<{ data: Array<{ id: string; prescribed_at: string; name: string; generic_name?: string | null; dosage?: string | null; frequency?: string | null; route?: string | null; duration_days?: number | null; status: string; instructions?: string | null; prescriber_name?: string | null }>; warning?: string }>
+  /** tRPC mobile.patients.markMedicationAdministered.mutate — staff app */
+  markMedicationAdministered?: (params: { id: string; patient_id: string }) => Promise<{
+    data: {
+      id: string
+      prescribed_at: string
+      name: string
+      generic_name?: string | null
+      dosage?: string | null
+      frequency?: string | null
+      route?: string | null
+      duration_days?: number | null
+      status: string
+      instructions?: string | null
+      prescriber_name?: string | null
+    }
+  }>
 }
 
 // ---------------------------------------------------------------------------
@@ -255,6 +312,34 @@ function mapPatientDetail(row: MobilePatientDetailRow): PatientDetail {
 
 function emptyPageInfo(): TablePageInfo {
   return { limit: 0, offset: 0, total: 0, hasMore: false }
+}
+
+function mapMedication(row: {
+  id: string
+  prescribed_at: string
+  name: string
+  generic_name?: string | null
+  dosage?: string | null
+  frequency?: string | null
+  route?: string | null
+  duration_days?: number | null
+  status: string
+  instructions?: string | null
+  prescriber_name?: string | null
+}): PatientMedication {
+  return {
+    id: row.id,
+    prescribedAt: row.prescribed_at,
+    name: row.name,
+    genericName: row.generic_name ?? null,
+    dosage: row.dosage ?? null,
+    frequency: row.frequency ?? null,
+    route: row.route ?? null,
+    durationDays: row.duration_days ?? null,
+    status: row.status,
+    instructions: row.instructions ?? null,
+    prescriberName: row.prescriber_name ?? null,
+  }
 }
 
 function unsupportedMobileRuntimeMethod(method: string): never {
@@ -451,22 +536,34 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
         }
         const result = await deps.recordVital({
           patient_id: input.patientId,
-          temperature: input.temperatureC,
-          blood_pressure: input.systolicBp && input.diastolicBp ? `${input.systolicBp}/${input.diastolicBp}` : undefined,
-          pulse: input.pulseBpm,
-          respiratory_rate: input.respiratoryRateBpm,
-          spo2: input.oxygenSaturationPct,
+          temperature_c: input.temperatureC,
+          systolic_bp: input.systolicBp,
+          diastolic_bp: input.diastolicBp,
+          pulse_bpm: input.pulseBpm,
+          respiratory_rate_bpm: input.respiratoryRateBpm,
+          oxygen_saturation_pct: input.oxygenSaturationPct,
           notes: input.notes,
+          cvp: input.cvp,
+          etco2: input.etco2,
+          fio2: input.fio2,
+          peep: input.peep,
+          gcs_total: input.gcsTotal,
+          gcs_eye: input.gcsEye,
+          gcs_verbal: input.gcsVerbal,
+          gcs_motor: input.gcsMotor,
+          admission_id: input.admissionId,
+          bed_id: input.bedId,
+          source: input.source,
         })
         return {
           id: result.data.id,
           recordedAt: result.data.recorded_at,
-          temperatureC: result.data.temperature ?? null,
-          pulseBpm: result.data.pulse ?? null,
-          systolicBp: null,
-          diastolicBp: null,
-          oxygenSaturationPct: result.data.spo2 ?? null,
-          respiratoryRateBpm: result.data.respiratory_rate ?? null,
+          temperatureC: result.data.temperature_c ?? null,
+          pulseBpm: result.data.pulse_bpm ?? null,
+          systolicBp: result.data.systolic_bp ?? null,
+          diastolicBp: result.data.diastolic_bp ?? null,
+          oxygenSaturationPct: result.data.oxygen_saturation_pct ?? null,
+          respiratoryRateBpm: result.data.respiratory_rate_bpm ?? null,
           notes: result.data.notes ?? null,
         }
       },
@@ -523,6 +620,17 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
 
       async prescribeMedication() {
         throw new Error('prescribeMedication not supported on mobile runtime')
+      },
+
+      async markMedicationAdministered(input: MarkMedicationAdministeredInput) {
+        if (!deps.markMedicationAdministered) {
+          throw new Error('markMedicationAdministered not supported on mobile runtime')
+        }
+        const result = await deps.markMedicationAdministered({
+          id: input.id,
+          patient_id: input.patientId,
+        })
+        return mapMedication(result.data)
       },
 
       async updatePatient() {
@@ -594,6 +702,19 @@ export function createMobileRuntime(deps: MobileRuntimeDeps): DataLayerRuntime {
           offset: input?.offset,
         })
         return { data: result.data, total: result.total, offset: result.offset, limit: result.limit }
+      },
+
+      async update(input: UpdateTaskInput): Promise<Task> {
+        if (!deps.updateTask) {
+          throw new Error('tasks.update not supported on mobile runtime')
+        }
+        const result = await deps.updateTask({
+          id: input.id,
+          status: input.status,
+          priority: input.priority,
+          lock_version: input.lockVersion,
+        })
+        return result.data
       },
     },
 

@@ -98,7 +98,8 @@ describe('useRecordVitalWithOfflineFallback', () => {
     expect(response?.usedOfflineFallback).toBe(true);
   });
 
-  it('routes ICU vitals directly through offline clinical api', async () => {
+  it('uses data-layer mutation for ICU vitals when online', async () => {
+    mutateAsync.mockResolvedValueOnce({ id: 'vital-icu' });
     const { result } = renderHook(() => useRecordVitalWithOfflineFallback(runtime, patientId), {
       wrapper: createWrapper(),
     });
@@ -112,7 +113,30 @@ describe('useRecordVitalWithOfflineFallback', () => {
       });
     });
 
-    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+      patientId,
+      cvp: 8,
+      source: 'manual',
+    }));
+    expect(recordPatientVital).not.toHaveBeenCalled();
+    expect(response?.usedOfflineFallback).toBe(false);
+  });
+
+  it('falls back to offline clinical api for ICU vitals when data-layer fails', async () => {
+    mutateAsync.mockRejectedValueOnce(new Error('network'));
+    const { result } = renderHook(() => useRecordVitalWithOfflineFallback(runtime, patientId), {
+      wrapper: createWrapper(),
+    });
+
+    let response: { usedOfflineFallback: boolean } | undefined;
+    await act(async () => {
+      response = await result.current.saveVital({
+        patientId,
+        cvp: 8,
+        source: 'manual',
+      });
+    });
+
     expect(recordPatientVital).toHaveBeenCalledOnce();
     expect(response?.usedOfflineFallback).toBe(true);
   });
