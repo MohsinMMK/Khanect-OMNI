@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { prefetchAdminDocuments } from "../lib/admin-route-prefetch";
 
 export const Route = createFileRoute("/_authenticated/_admin/documents")({
-  // Note: Data fetching moved to lazy route (client-only) to avoid SSR auth issues
-  loader: async () => {
-    return null;
+  ssr: "data-only",
+  loader: async ({ context }) => {
+    await prefetchAdminDocuments(context.queryClient);
   },
 });

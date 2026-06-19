@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useCallback, useRef } from "react";
 import { cn } from "@khanect/ui";
 
@@ -10,17 +10,10 @@ import { WIDGET_MAP } from "../components/dashboard/widgets/registry";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
-import { getDashboardStatsServerFn } from "../lib/server-fns/statistics";
-import type { DashboardStatsResult } from "../lib/server/view-types";
+import { statisticsOverviewQueryOptions } from "../lib/server-fns/statistics";
 import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
-
-const dashboardStatsQueryOptions = queryOptions<DashboardStatsResult>({
-  queryKey: ["dashboard", "stats"],
-  queryFn: () => getDashboardStatsServerFn(),
-  staleTime: 30_000,
-});
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/dashboard")({
   component: DashboardPage,
@@ -32,7 +25,7 @@ function DashboardPage() {
   const { session } = Route.useRouteContext() as { session: { userId: string } };
   const userId = session.userId ?? "";
 
-  const { data: stats } = useQuery(dashboardStatsQueryOptions);
+  const { data: stats } = useQuery(statisticsOverviewQueryOptions);
   const { layout, saveLayout, resetToDefault } = useDashboardLayout({
     runtime: webRuntime,
     userId,
