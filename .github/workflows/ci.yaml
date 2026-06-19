@@ -97,39 +97,52 @@ jobs:
       - name: Determine affected base
         id: nx-base
         run: |
-          if [ "${{ github.event_name }}" == "pull_request" ]; then
-            echo "base=origin/${{ github.base_ref }}" >> $GITHUB_OUTPUT
-          else
-            echo "base=HEAD~1" >> $GITHUB_OUTPUT
-          fi
-          echo "head=HEAD" >> $GITHUB_OUTPUT
+          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'master' }}")"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "head=HEAD" >> "$GITHUB_OUTPUT"
+          echo "Nx affected base: $BASE"
 
-      - name: Build shared packages
+      - name: Show affected projects
         run: |
-          pnpm --filter @khanect/shared run build &
-          pnpm --filter @khanect/api-client run build &
-          wait
+          pnpm exec nx show projects --affected \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" || true
 
-      # Run all checks sequentially in one job — avoids 4x cache restore overhead
+      # Nx affected runs only changed projects (+ deps). Empty graph exits 0.
       - name: Lint
         run: |
-          pnpm exec nx run-many -t lint --all --exclude=backend --parallel=2
+          pnpm exec nx affected -t lint \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" \
+            --exclude=backend \
+            --parallel=2
 
       - name: Typecheck
         run: |
-          pnpm exec nx run-many -t typecheck --all --exclude=backend --parallel=2
+          pnpm exec nx affected -t typecheck \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" \
+            --exclude=backend \
+            --parallel=2
 
       - name: Test (packages only — web-vite sharded separately)
         run: |
-          pnpm exec nx run-many -t test --all --exclude=backend,web-vite --parallel=2
+          pnpm exec nx affected -t test \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" \
+            --exclude=backend,@khanect/web-vite \
+            --parallel=2
 
       - name: Build
         env:
           KHANECT_SKIP_ASSET_COMPRESSION: "true"
           KHANECT_QUIET_BUILD_LOGS: "true"
         run: |
-          pnpm exec nx run-many -t build --all --exclude=backend,web-vite --parallel=2
-          pnpm exec nx run @khanect/web-vite:build || pnpm exec nx run @khanect/web-vite:build
+          pnpm exec nx affected -t build \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" \
+            --exclude=backend \
+            --parallel=2
 
   test-web-vite:
     name: Web tests (shard ${{ matrix.shard }}/4)
@@ -163,13 +176,28 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
-      - name: Build shared packages
+      - name: Determine affected base
+        id: nx-base
         run: |
-          pnpm --filter @khanect/shared run build &
-          pnpm --filter @khanect/api-client run build &
-          wait
+          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'master' }}")"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "head=HEAD" >> "$GITHUB_OUTPUT"
+
+      - name: Check if web-vite is affected
+        id: web-vite-affected
+        run: |
+          if pnpm exec nx show projects --affected \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" \
+            | grep -Fx '@khanect/web-vite'; then
+            echo "affected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "affected=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping web-vite tests — project not in affected set"
+          fi
 
       - name: Test web-vite
+        if: steps.web-vite-affected.outputs.affected == 'true'
         run: |
           pnpm exec nx run @khanect/web-vite:test:run
 
@@ -183,6 +211,8 @@ jobs:
       CI: "true"
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
 
@@ -199,17 +229,33 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
-      - name: Build shared packages
+      - name: Determine affected base
+        id: nx-base
         run: |
-          pnpm --filter @khanect/shared run build &
-          pnpm --filter @khanect/api-client run build &
-          wait
+          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'master' }}")"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          echo "head=HEAD" >> "$GITHUB_OUTPUT"
+
+      - name: Check if web-vite is affected
+        id: web-vite-affected
+        run: |
+          if pnpm exec nx show projects --affected \
+            --base="${{ steps.nx-base.outputs.base }}" \
+            --head="${{ steps.nx-base.outputs.head }}" \
+            | grep -Fx '@khanect/web-vite'; then
+            echo "affected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "affected=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping E2E smoke — web-vite not in affected set"
+          fi
 
       - name: Install Playwright Chromium
+        if: steps.web-vite-affected.outputs.affected == 'true'
         working-directory: apps/web-vite
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Run smoke E2E
+        if: steps.web-vite-affected.outputs.affected == 'true'
         working-directory: apps/web-vite
         run: pnpm exec playwright test e2e/dashboard.spec.ts --project=chromium
 
