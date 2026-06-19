@@ -2,7 +2,10 @@ import { useState, useRef, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import type { PatientClinicalNote } from '@khanect/data-layer';
-import { addClinicalNote, updateClinicalNote } from '../../lib/api';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { useClinicalNoteMutationsWithOfflineFallback } from '../../lib/hooks/useOfflineAwareClinicalMutations';
+
+const runtime = createMobileStaffRuntime();
 
 interface NoteFormProps {
   patientId: string;
@@ -14,6 +17,7 @@ interface NoteFormProps {
 const NOTE_TYPES = ['progress', 'assessment', 'plan', 'consult', 'discharge'] as const;
 
 export function NoteForm({ patientId, note, onSaved, onCancel }: NoteFormProps) {
+  const { createNote, editNote, isPending } = useClinicalNoteMutationsWithOfflineFallback(runtime, patientId);
   const mode = note ? 'edit' : 'create';
   const isEditable = mode === 'create' || (mode === 'edit' && !!note && Date.now() - new Date(note.recordedAt).getTime() < 24 * 60 * 60 * 1000);
 
@@ -23,7 +27,7 @@ export function NoteForm({ patientId, note, onSaved, onCancel }: NoteFormProps) 
 
   const [titleError, setTitleError] = useState<string | undefined>();
   const [bodyError, setBodyError] = useState<string | undefined>();
-  const [isSaving, setIsSaving] = useState(false);
+
 
   const initialRef = useRef({ noteType: note?.noteType as typeof NOTE_TYPES[number] || 'progress', title: note?.title || '', body: note?.body || '' });
 
@@ -66,33 +70,24 @@ export function NoteForm({ patientId, note, onSaved, onCancel }: NoteFormProps) 
 
     if (hasError) return;
 
-    setIsSaving(true);
-
-    try {
-      if (mode === 'create') {
-        await addClinicalNote({
-          patientId,
-          noteType,
-          title: title.trim(),
-          body: body.trim(),
-        });
-      } else if (note) {
-        await updateClinicalNote({
-          id: note.id,
-          patientId,
-          title: title.trim(),
-          body: body.trim(),
-        });
-      }
-
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onSaved();
-    } catch (error) {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onSaved();
-    } finally {
-      setIsSaving(false);
+    if (mode === 'create') {
+      await createNote({
+        patientId,
+        noteType,
+        title: title.trim(),
+        body: body.trim(),
+      });
+    } else if (note) {
+      await editNote({
+        id: note.id,
+        patientId,
+        title: title.trim(),
+        body: body.trim(),
+      });
     }
+
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onSaved();
   };
 
   if (!isEditable && note) {
@@ -202,14 +197,14 @@ export function NoteForm({ patientId, note, onSaved, onCancel }: NoteFormProps) 
           <TouchableOpacity
             onPress={handleCancel}
             className="flex-1 bg-gray-100 py-4 rounded-xl"
-            disabled={isSaving}
+            disabled={isPending}
           >
             <Text className="text-gray-700 font-semibold text-center">Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
             className="flex-1 bg-primary py-4 rounded-xl"
-            disabled={isSaving}
+            disabled={isPending}
           >
             <Text className="text-white font-semibold text-center">Save Note</Text>
           </TouchableOpacity>

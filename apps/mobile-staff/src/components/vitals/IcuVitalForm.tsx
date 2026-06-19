@@ -1,7 +1,10 @@
 import { useState, useMemo } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { recordPatientVital } from '../../lib/api';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { useRecordVitalWithOfflineFallback } from '../../lib/hooks/useOfflineAwareClinicalMutations';
+
+const runtime = createMobileStaffRuntime();
 
 interface IcuVitalFormProps {
   patientId: string;
@@ -10,6 +13,7 @@ interface IcuVitalFormProps {
 }
 
 export function IcuVitalForm({ patientId, onSaved, onCancel }: IcuVitalFormProps) {
+  const { saveVital, isPending } = useRecordVitalWithOfflineFallback(runtime, patientId);
   const [temperatureC, setTemperatureC] = useState('');
   const [systolicBp, setSystolicBp] = useState('');
   const [diastolicBp, setDiastolicBp] = useState('');
@@ -26,7 +30,7 @@ export function IcuVitalForm({ patientId, onSaved, onCancel }: IcuVitalFormProps
   const [notes, setNotes] = useState('');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSaving, setIsSaving] = useState(false);
+
 
   const gcsTotal = useMemo(() => {
     const e = parseInt(gcsEye, 10);
@@ -131,37 +135,28 @@ export function IcuVitalForm({ patientId, onSaved, onCancel }: IcuVitalFormProps
       return;
     }
 
-    setIsSaving(true);
+    await saveVital({
+      patientId,
+      temperatureC: temperatureC ? parseFloat(temperatureC) : undefined,
+      systolicBp: systolicBp ? parseInt(systolicBp, 10) : undefined,
+      diastolicBp: diastolicBp ? parseInt(diastolicBp, 10) : undefined,
+      pulseBpm: pulseBpm ? parseInt(pulseBpm, 10) : undefined,
+      oxygenSaturationPct: oxygenSaturationPct ? parseInt(oxygenSaturationPct, 10) : undefined,
+      respiratoryRateBpm: respiratoryRateBpm ? parseInt(respiratoryRateBpm, 10) : undefined,
+      cvp: cvp ? parseFloat(cvp) : undefined,
+      etco2: etco2 ? parseFloat(etco2) : undefined,
+      fio2: fio2 ? parseFloat(fio2) : undefined,
+      peep: peep ? parseFloat(peep) : undefined,
+      gcsTotal: gcsTotal ?? undefined,
+      gcsEye: gcsEye ? parseInt(gcsEye, 10) : undefined,
+      gcsVerbal: gcsVerbal ? parseInt(gcsVerbal, 10) : undefined,
+      gcsMotor: gcsMotor ? parseInt(gcsMotor, 10) : undefined,
+      notes: notes || undefined,
+      source: 'manual',
+    });
 
-    try {
-      await recordPatientVital({
-        patientId,
-        temperatureC: temperatureC ? parseFloat(temperatureC) : undefined,
-        systolicBp: systolicBp ? parseInt(systolicBp, 10) : undefined,
-        diastolicBp: diastolicBp ? parseInt(diastolicBp, 10) : undefined,
-        pulseBpm: pulseBpm ? parseInt(pulseBpm, 10) : undefined,
-        oxygenSaturationPct: oxygenSaturationPct ? parseInt(oxygenSaturationPct, 10) : undefined,
-        respiratoryRateBpm: respiratoryRateBpm ? parseInt(respiratoryRateBpm, 10) : undefined,
-        cvp: cvp ? parseFloat(cvp) : undefined,
-        etco2: etco2 ? parseFloat(etco2) : undefined,
-        fio2: fio2 ? parseFloat(fio2) : undefined,
-        peep: peep ? parseFloat(peep) : undefined,
-        gcsTotal: gcsTotal ?? undefined,
-        gcsEye: gcsEye ? parseInt(gcsEye, 10) : undefined,
-        gcsVerbal: gcsVerbal ? parseInt(gcsVerbal, 10) : undefined,
-        gcsMotor: gcsMotor ? parseInt(gcsMotor, 10) : undefined,
-        notes: notes || undefined,
-        source: 'manual',
-      });
-
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onSaved();
-    } catch {
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onSaved();
-    } finally {
-      setIsSaving(false);
-    }
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onSaved();
   };
 
   return (
@@ -355,17 +350,17 @@ export function IcuVitalForm({ patientId, onSaved, onCancel }: IcuVitalFormProps
           <TouchableOpacity
             onPress={handleCancel}
             className="flex-1 bg-gray-100 py-4 rounded-xl"
-            disabled={isSaving}
+            disabled={isPending}
           >
             <Text className="text-gray-700 font-semibold text-center">Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
             className="flex-1 bg-primary py-4 rounded-xl"
-            disabled={isSaving}
+            disabled={isPending}
           >
             <Text className="text-white font-semibold text-center">
-              {isSaving ? 'Saving...' : 'Save ICU Vitals'}
+              {isPending ? 'Saving...' : 'Save ICU Vitals'}
             </Text>
           </TouchableOpacity>
         </View>

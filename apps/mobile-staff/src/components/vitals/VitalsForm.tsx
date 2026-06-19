@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { recordPatientVital } from '../../lib/api';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { useRecordVitalWithOfflineFallback } from '../../lib/hooks/useOfflineAwareClinicalMutations';
+
+const runtime = createMobileStaffRuntime();
 
 interface VitalsFormProps {
   patientId: string;
@@ -10,6 +13,7 @@ interface VitalsFormProps {
 }
 
 export function VitalsForm({ patientId, onSaved, onCancel }: VitalsFormProps) {
+  const { saveVital, isPending } = useRecordVitalWithOfflineFallback(runtime, patientId);
   const [temperatureC, setTemperatureC] = useState('');
   const [systolicBp, setSystolicBp] = useState('');
   const [diastolicBp, setDiastolicBp] = useState('');
@@ -20,7 +24,7 @@ export function VitalsForm({ patientId, onSaved, onCancel }: VitalsFormProps) {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [offlineBanner, setOfflineBanner] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+
 
   const validateField = (label: string, value: string): string | undefined => {
     if (value.trim() === '') return undefined;
@@ -79,29 +83,23 @@ export function VitalsForm({ patientId, onSaved, onCancel }: VitalsFormProps) {
       return;
     }
 
-    setIsSaving(true);
+    const { usedOfflineFallback } = await saveVital({
+      patientId,
+      temperatureC: temperatureC ? parseFloat(temperatureC) : undefined,
+      systolicBp: systolicBp ? parseInt(systolicBp, 10) : undefined,
+      diastolicBp: diastolicBp ? parseInt(diastolicBp, 10) : undefined,
+      pulseBpm: pulseBpm ? parseInt(pulseBpm, 10) : undefined,
+      oxygenSaturationPct: oxygenSaturationPct ? parseInt(oxygenSaturationPct, 10) : undefined,
+      respiratoryRateBpm: respiratoryRateBpm ? parseInt(respiratoryRateBpm, 10) : undefined,
+      notes: notes || undefined,
+    });
 
-    try {
-      await recordPatientVital({
-        patientId,
-        temperatureC: temperatureC ? parseFloat(temperatureC) : undefined,
-        systolicBp: systolicBp ? parseInt(systolicBp, 10) : undefined,
-        diastolicBp: diastolicBp ? parseInt(diastolicBp, 10) : undefined,
-        pulseBpm: pulseBpm ? parseInt(pulseBpm, 10) : undefined,
-        oxygenSaturationPct: oxygenSaturationPct ? parseInt(oxygenSaturationPct, 10) : undefined,
-        respiratoryRateBpm: respiratoryRateBpm ? parseInt(respiratoryRateBpm, 10) : undefined,
-        notes: notes || undefined,
-      });
-
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onSaved();
-    } catch (error) {
+    if (usedOfflineFallback) {
       setOfflineBanner(true);
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      onSaved();
-    } finally {
-      setIsSaving(false);
     }
+
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    onSaved();
   };
 
   return (
@@ -204,14 +202,14 @@ export function VitalsForm({ patientId, onSaved, onCancel }: VitalsFormProps) {
           <TouchableOpacity
             onPress={handleCancel}
             className="flex-1 bg-gray-100 py-4 rounded-xl"
-            disabled={isSaving}
+            disabled={isPending}
           >
             <Text className="text-gray-700 font-semibold text-center">Cancel</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
             className="flex-1 bg-primary py-4 rounded-xl"
-            disabled={isSaving}
+            disabled={isPending}
           >
             <Text className="text-white font-semibold text-center">Save Vitals</Text>
           </TouchableOpacity>
