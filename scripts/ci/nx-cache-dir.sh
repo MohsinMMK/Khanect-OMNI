@@ -15,7 +15,11 @@ if [[ -n "${RUNNER_TOOL_CACHE:-}" ]]; then
 fi
 
 if [[ -d /home/runner ]]; then
-  printf '%s\n' "/home/runner/.cache/nx-khanect"
+  if [[ -n "${RUNNER_NAME:-}" ]]; then
+    printf '%s\n' "/home/runner/.cache/nx-khanect/${RUNNER_NAME}"
+  else
+    printf '%s\n' "/home/runner/.cache/nx-khanect"
+  fi
   exit 0
 fi
 

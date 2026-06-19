@@ -18,7 +18,7 @@ concurrency:
 env:
   # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # PNPM_STORE_DIR is set per-job via scripts/ci/pnpm-store-dir.sh (persistent per VPS).
+  # PNPM_STORE_DIR via scripts/ci/pnpm-store-dir.sh (persistent per RUNNER_NAME on VPS).
   # NX_CACHE_DIRECTORY is set per-job via scripts/ci/nx-cache-dir.sh (persistent on VPS).
   NODE_OPTIONS: "--max-old-space-size=4096"
   NEXT_BUILD_WORKERS: "2"

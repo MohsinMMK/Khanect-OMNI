@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Resolve a persistent pnpm store for self-hosted CI runners.
-# Each runner machine gets its own store (safe across concurrent jobs on that host).
+# Each runner registration gets its own store (RUNNER_NAME subdir when set).
 # Override with PNPM_STORE_DIR when needed.
 
 set -euo pipefail
@@ -11,7 +11,11 @@ if [[ -n "${PNPM_STORE_DIR:-}" ]]; then
 fi
 
 if [[ -d /home/runner ]]; then
-  printf '%s\n' "/home/runner/.pnpm-store"
+  if [[ -n "${RUNNER_NAME:-}" ]]; then
+    printf '%s\n' "/home/runner/.pnpm-store/${RUNNER_NAME}"
+  else
+    printf '%s\n' "/home/runner/.pnpm-store"
+  fi
   exit 0
 fi
 

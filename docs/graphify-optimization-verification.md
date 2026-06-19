@@ -29,6 +29,10 @@ git rev-parse HEAD   # compare to graphify-out/GRAPH_REPORT.md "Built from commi
 | 8 | **Expo tree shaking** | Grep `graphify-out/graph.json` for `EXPO_UNSTABLE_TREE_SHAKING` or read `eas.json` | Production EAS env flags on both mobile apps | `apps/mobile-patient/eas.json`, `apps/mobile-staff/eas.json` | [Expo — Tree shaking (`EXPO_UNSTABLE_TREE_SHAKING`)](https://docs.expo.dev/guides/tree-shaking/) |
 | 9 | **`keepPreviousData` pagination** | Read `staff-table.tsx` / phase-30 tests | `keepPreviousData` string in table components | `apps/web-vite/app/components/tables/staff-table.tsx`, `facilities-history-table.tsx`, `fulfillment-inventory-table.tsx` | [TanStack Query — Paginated queries + `keepPreviousData`](https://tanstack.com/query/latest/docs/framework/react/guides/paginated-queries) |
 | 10 | **React `<Activity>` panels** | `graphify explain "RightSidebarDrawer()"` | `graphify path "RightSidebarDrawer()" "AppShell.tsx"` | `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx` | [react.dev — `<Activity>`](https://react.dev/reference/react/Activity) |
+| 11 | **Lint/typecheck `^build`** | Grep `nx.json` for `"dependsOn": ["^build"]` under `lint` / `typecheck` / `test` | `nx run mobile-staff:lint` builds `@khanect/shared` when `dist/` missing | `nx.json`, `packages/shared/package.json` (`exports` → `dist/`) | [Nx — `dependsOn` / task pipelines](https://nx.dev/reference/project-configuration#dependson) |
+| 12 | **Persistent pnpm store** | `graphify explain "pnpm-store-dir.sh script"` | `pnpm config set store-dir`; path includes `RUNNER_NAME` on VPS | `scripts/ci/pnpm-store-dir.sh`, `.github/workflows/ci.yaml` | [pnpm — settings via env/CLI](https://pnpm.io/settings) · `pnpm help install` (`--store-dir`) |
+| 13 | **Vitest 2-shard CI** | Read `ci.yaml` matrix `shard: [1, 2]` | `vite.config.ts` `shard: process.env.VITEST_SHARD/...` | `.github/workflows/ci.yaml`, `apps/web-vite/vite.config.ts` | [Vitest CLI — `--shard index/count`](https://vitest.dev/guide/cli.html) |
+| 14 | **Matrix `max-parallel: 2`** | Grep `max-parallel` in `ci.yaml` | Matches 2 self-hosted runners | `.github/workflows/ci.yaml` (`test-web-vite` strategy) | [GitHub Actions — `strategy.max-parallel`](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/running-variations-of-jobs-in-a-workflow#defining-the-maximum-number-of-concurrent-jobs) |
 
 ---
 
@@ -58,9 +62,9 @@ graphify explain "DataLayerRuntime"
 
 | Verifiable via official docs? | Items |
 |-----------------------------|--------|
-| **Yes — pattern matches docs** | Rows 1, 3–6, 8–10 |
-| **Yes — operational best practice** | Row 4 (tenant filters + RLS) |
-| **Partial — project-specific tuning** | Row 2 (persistent path on VPS), Row 7 (15min TTL) |
+| **Yes — pattern matches docs** | Rows 1, 3–6, 8–10, 11, 13–14 |
+| **Yes — operational best practice** | Row 4 (tenant filters + RLS), Row 12 (per-runner store path) |
+| **Partial — project-specific tuning** | Row 2 (persistent Nx path on VPS), Row 7 (15min TTL) |
 | **No — graphify/internal only** | INFERRED edges, community names, god-node rankings, isolated-node count |
 
 ---

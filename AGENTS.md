@@ -142,7 +142,7 @@ Use the `shadcn` skill before adding or fixing components.
 - Supabase: `db.khanect.com` · Runners: Hostinger VPS `194.164.149.3`
 
 ### Tests
-- Web: ~101 Vitest files, ~379 tests (4-shard CI) · 12 Playwright specs (local)
+- Web: ~101 Vitest files, ~379 tests (2-shard CI) · 12 Playwright specs (local)
 - Backend: ~95 `*_test.go`, 21 packages
 - Mobile: 18 test files · Monorepo: `pnpm nx run-many -t test --all` — 8/8 green
 
@@ -195,13 +195,14 @@ export const Route = createFileRoute('/_authenticated/_admin/dashboard')({
 ## CI/CD
 
 - **Runners:** 2× self-hosted on Hostinger VPS
-- **Nx:** `scripts/ci/nx-base.sh` resolves affected base; cache dir from `scripts/ci/nx-cache-dir.sh`
-- **Skip logic:** TypeScript/backend jobs skip when only infra/backend changed
+- **Nx:** `scripts/ci/nx-base.sh` affected base; `nx-cache-dir.sh` + `pnpm-store-dir.sh` (per `RUNNER_NAME`)
+- **Skip logic:** TS skipped for graphify/docs-only or infra-only; backend job when `services/backend/` changes
+- **Web CI:** 2 Vitest shards, `max-parallel: 2`; lint/typecheck/test `dependsOn: ["^build"]` in `nx.json`
 - **Deploy:** Manual `workflow_dispatch` — Encore docker → DOCR → DOKS
 - **Status:** `gh run list --limit 3` or `bash scripts/check-ci.sh`
 
 ### Tech debt (summary)
-See `docs/30-runbooks/troubleshooting.md`. Key: OpenFGA shadow→enforce, thin `api-client`/`ui` test coverage, `reports/service.go` skips without `ENCORE_ENV`, web full suite ~280s (use `--shard=N/4` locally).
+See `docs/30-runbooks/troubleshooting.md`. Key: OpenFGA shadow→enforce, thin `api-client`/`ui` test coverage, `reports/service.go` skips without `ENCORE_ENV`, web full suite ~280s (local shard: `VITEST_SHARD=1 VITEST_SHARD_TOTAL=2` in `apps/web-vite/`).
 
 ---
 

@@ -18,7 +18,7 @@ pnpm exec nx affected -t lint --base="$BASE" --head="$HEAD" --exclude=backend --
 echo ""
 echo "== web-vite in affected set? =="
 if pnpm exec nx show projects --affected --base="$BASE" --head="$HEAD" | grep -Fx '@khanect/web-vite' >/dev/null; then
-  echo "yes — web-vite shards/e2e would run"
+  echo "yes — web-vite shards (2) / e2e would run"
 else
-  echo "no — web-vite shards/e2e would skip"
+  echo "no — web-vite shards (2) / e2e would skip"
 fi
