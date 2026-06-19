@@ -1,65 +1,47 @@
-import { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { EmptyState } from '@khanect/shared/mobile-ui';
 import type { PatientMedication } from '@khanect/data-layer';
-import { fetchMedications, markMedicationAdministered } from '../../lib/api';
+import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import {
+  useMarkMedicationAdministeredWithOfflineFallback,
+  usePatientMedicationsWithOfflineFallback,
+} from '../../lib/hooks/useOfflineAwareStaffMutations';
+
+const runtime = createMobileStaffRuntime();
 
 interface MedicationListProps {
   patientId: string;
 }
 
 export function MedicationList({ patientId }: MedicationListProps) {
-  const [medications, setMedications] = useState<PatientMedication[]>([]);
-  const [warning, setWarning] = useState<string | undefined>();
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isLoading, refetch } = usePatientMedicationsWithOfflineFallback(runtime, patientId);
+  const { administer } = useMarkMedicationAdministeredWithOfflineFallback();
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const data = await fetchMedications(patientId);
-        if (!cancelled) {
-          setMedications(data);
-          // fetchMedications returns PatientMedication[] directly (not a wrapper with warning)
-          // The api.ts fetchMedications signature says Promise<PatientMedication[]>
-          setWarning(undefined);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setMedications([]);
-          setWarning(undefined);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [patientId]);
+  const medications = data?.medications ?? [];
+  const warning = data?.warning;
 
   const handleToggle = async (medication: PatientMedication) => {
     if (medication.status === 'administered') return;
 
-    // Optimistic update
-    setMedications((prev) =>
-      prev.map((m) => (m.id === medication.id ? { ...m, status: 'administered' as const } : m))
-    );
-
     try {
-      await markMedicationAdministered(medication.id, patientId);
+      await administer(medication.id, patientId);
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch (error) {
-      // If it fails, the api wrapper queues sync; keep optimistic state
+      await refetch();
+    } catch {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
   };
 
-  if (!isLoading && medications.length === 0) {
+  if (isLoading) {
+    return (
+      <View className="py-8 items-center">
+        <ActivityIndicator size="small" color="#f54e00" />
+      </View>
+    );
+  }
+
+  if (medications.length === 0) {
     return (
       <EmptyState persona="staff" title="No active items" body="No medications prescribed." />
     );

@@ -4,7 +4,7 @@ import { Suspense, useCallback, useState } from 'react';
 import { useTasksListQuery } from '@khanect/data-layer';
 import type { Task, TaskStatus } from '@khanect/data-layer';
 import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
-import { updateTaskStatus } from '../../lib/api';
+import { useUpdateTaskStatusWithOfflineFallback } from '../../lib/hooks/useOfflineAwareStaffMutations';
 import { ScanFAB } from '../../components/ScanFAB';
 import { ScreenHeader } from '@khanect/shared';
 import { KanbanBoard } from '../../components/tasks/KanbanBoard';
@@ -24,6 +24,7 @@ function TasksContent({ filter }: TasksContentProps) {
     : { status: filter as Task['status'] };
 
   const { data, refetch, isFetching } = useTasksListQuery(runtime, input);
+  const { updateStatus } = useUpdateTaskStatusWithOfflineFallback();
   const tasks = data.data;
 
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -41,12 +42,12 @@ function TasksContent({ filter }: TasksContentProps) {
   const handleStatusChange = useCallback(async (taskId: string, newStatus: TaskStatus) => {
     if (newStatus !== 'in_progress' && newStatus !== 'completed') return;
     try {
-      await updateTaskStatus(taskId, newStatus);
+      await updateStatus(taskId, newStatus);
       await refetch();
     } catch (err) {
       console.error('Failed to update task:', err);
     }
-  }, [refetch]);
+  }, [refetch, updateStatus]);
 
   const handleDetailStatusChange = useCallback((newStatus: TaskStatus) => {
     if (!selectedTask) return;

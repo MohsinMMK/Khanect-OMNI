@@ -198,7 +198,7 @@ function PatientChartContent({ patientId, activeTab, onRefresh }: PatientChartCo
         {activeTab === 'diagnoses' && (
           <View>
             <Text className="text-gray-900 font-semibold text-lg mb-4">Diagnoses</Text>
-            <DiagnosisList patientId={patientId} />
+            <DiagnosisList diagnoses={record.diagnoses ?? []} />
           </View>
         )}
 

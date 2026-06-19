@@ -1,38 +1,13 @@
-import { useEffect, useState } from 'react';
 import { View, Text, FlatList } from 'react-native';
 import { EmptyState } from '@khanect/shared/mobile-ui';
 import type { PatientDiagnosis } from '@khanect/data-layer';
-import { fetchDiagnoses } from '../../lib/api';
 
 interface DiagnosisListProps {
-  patientId: string;
+  diagnoses: PatientDiagnosis[];
 }
 
-export function DiagnosisList({ patientId }: DiagnosisListProps) {
-  const [diagnoses, setDiagnoses] = useState<PatientDiagnosis[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const data = await fetchDiagnoses(patientId);
-        if (!cancelled) setDiagnoses(data);
-      } catch (error) {
-        if (!cancelled) setDiagnoses([]);
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [patientId]);
-
-  if (!isLoading && diagnoses.length === 0) {
+export function DiagnosisList({ diagnoses }: DiagnosisListProps) {
+  if (diagnoses.length === 0) {
     return (
       <EmptyState persona="staff" title="No active items" body="No diagnoses on file." />
     );
