@@ -9,4 +9,3 @@ export { Avatar } from './Avatar';
 export { SwipeableRow } from './SwipeableRow';
 export { BookingConfirmationSheet } from './BookingConfirmationSheet';
 export { GlassSurface } from './GlassSurface';
-export { GradientScreen } from './GradientScreen';

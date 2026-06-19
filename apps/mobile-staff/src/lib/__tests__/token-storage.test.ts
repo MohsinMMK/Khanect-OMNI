@@ -95,6 +95,37 @@ describe('Token Storage', () => {
       expect(result?.accessToken).toBe('legacy-access-token');
       expect(result?.refreshToken).toBe('legacy-refresh-token');
     });
+
+    it('should migrate khanect staff legacy session expiry and staff metadata', async () => {
+      const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+      (SecureStore.getItemAsync as ReturnType<typeof vi.fn>)
+        .mockResolvedValueOnce(null) // atomic bundle
+        .mockResolvedValueOnce(null) // auth access
+        .mockResolvedValueOnce(null) // auth refresh
+        .mockResolvedValueOnce(null) // auth expiry
+        .mockResolvedValueOnce(null) // auth issued at
+        .mockResolvedValueOnce('legacy-access') // staff access
+        .mockResolvedValueOnce('legacy-refresh') // staff refresh
+        .mockResolvedValueOnce(
+          JSON.stringify({
+            expires_at: expiresAt,
+            user: {
+              id: 'staff-1',
+              app_metadata: { tenant_id: 'tenant-1', role: 'doctor' },
+            },
+          })
+        );
+
+      const result = await getStoredTokens();
+      expect(result).toMatchObject({
+        accessToken: 'legacy-access',
+        refreshToken: 'legacy-refresh',
+        expiresAt,
+        tenantId: 'tenant-1',
+        staffId: 'staff-1',
+        role: 'doctor',
+      });
+    });
   });
 
   describe('getAccessToken', () => {
