@@ -33,13 +33,13 @@
   },
   "devDependencies": {
     "@openfga/syntax-transformer": "^0.2.1",
-    "@supabase/supabase-js": "^2.106.2",
-    "@tanstack/cli": "^0.68.0",
-    "@types/node": "^25.9.1",
+    "@supabase/supabase-js": "^2.108.2",
+    "@tanstack/cli": "^0.69.3",
+    "@types/node": "^26.0.0",
     "nx": "^22.7.5",
-    "playwright": "^1.60.0",
+    "playwright": "^1.61.0",
     "typescript": "^6.0.3",
-    "vite-plus": "^0.1.23"
+    "vite-plus": "^0.1.24"
   },
   "packageManager": "pnpm@10.33.0"
 }
