@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -112,7 +112,10 @@ export function FulfillmentInventoryTable() {
     };
   }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
-  const inventoryQuery = useQuery(fulfillmentInventoryQueryOptions(webRuntime, tenantId, input));
+  const inventoryQuery = useQuery({
+    ...fulfillmentInventoryQueryOptions(webRuntime, tenantId, input),
+    placeholderData: keepPreviousData,
+  });
   const data = inventoryQuery.data ?? {
     items: [],
     pageInfo: { total: 0, hasMore: false, limit: pagination.pageSize, offset: 0 },

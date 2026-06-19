@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -111,8 +111,15 @@ export function FacilitiesHistoryTable() {
     };
   }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
-  const { data } = useSuspenseQuery(facilitiesHistoryQueryOptions(webRuntime, input));
-  const rows = data.items;
+  const { data, isFetching, isPending } = useQuery({
+    ...facilitiesHistoryQueryOptions(webRuntime, input),
+    placeholderData: keepPreviousData,
+  });
+  const resolvedData = data ?? {
+    items: [],
+    pageInfo: { total: 0, hasMore: false, limit: pagination.pageSize, offset: 0 },
+  };
+  const rows = resolvedData.items;
 
   React.useEffect(() => {
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
@@ -220,7 +227,7 @@ export function FacilitiesHistoryTable() {
     state: { sorting, pagination },
     manualSorting: true,
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize)),
+    pageCount: Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize)),
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
@@ -249,7 +256,8 @@ export function FacilitiesHistoryTable() {
             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:flex-1"
           />
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
-            {data.pageInfo.total} total
+            {resolvedData.pageInfo.total} total
+            {isFetching && !isPending ? " (updating…)" : ""}
           </div>
         </div>
       </div>
@@ -272,7 +280,7 @@ export function FacilitiesHistoryTable() {
           </button>
           <span className="min-w-24 text-center">
             Page {pagination.pageIndex + 1} of{" "}
-            {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
+            {Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize))}
           </span>
           <button
             type="button"
@@ -280,7 +288,7 @@ export function FacilitiesHistoryTable() {
             onClick={() =>
               setPagination((current) => ({ ...current, pageIndex: current.pageIndex + 1 }))
             }
-            disabled={!data.pageInfo.hasMore}
+            disabled={!resolvedData.pageInfo.hasMore || isFetching}
           >
             Next
           </button>

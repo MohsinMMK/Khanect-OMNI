@@ -15,6 +15,7 @@ describe("phase 30 facilities and fulfillment tables", () => {
 
     expect(component).toContain("FacilitiesHistoryTable");
     expect(component).toContain("useReactTable");
+    expect(component).toContain("keepPreviousData");
     expect(component).toContain("md:hidden");
     expect(component).toContain("hidden md:block");
     expect(route).toContain("ensureQueryData");
@@ -28,6 +29,7 @@ describe("phase 30 facilities and fulfillment tables", () => {
 
     expect(component).toContain("FulfillmentInventoryTable");
     expect(component).toContain("useReactTable");
+    expect(component).toContain("keepPreviousData");
     expect(component).toContain("useVirtualizer");
     expect(component).toContain("md:hidden");
     expect(route).toContain("ensureQueryData");

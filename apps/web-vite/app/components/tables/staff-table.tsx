@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   flexRender,
   getCoreRowModel,
@@ -74,9 +74,16 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
     };
   }, [pagination.pageIndex, pagination.pageSize, search, sorting]);
 
-  const { data } = useSuspenseQuery(staffListQueryOptions(webRuntime, input));
+  const { data, isFetching, isPending } = useQuery({
+    ...staffListQueryOptions(webRuntime, input),
+    placeholderData: keepPreviousData,
+  });
+  const resolvedData = data ?? {
+    staff: [],
+    pageInfo: { total: 0, hasMore: false, limit: pagination.pageSize, offset: 0 },
+  };
   const visibleRows = React.useMemo(() => {
-    return data.staff.filter((member) => {
+    return resolvedData.staff.filter((member) => {
       // External role filter from tabs
       let externalRoleMatches = true;
       if (externalRoleFilter && externalRoleFilter !== "all") {
@@ -106,13 +113,13 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
 
       return externalRoleMatches && roleMatches && overrideMatches;
     });
-  }, [data.staff, externalRoleFilter, overrideFilter, roleFilter]);
+  }, [resolvedData.staff, externalRoleFilter, overrideFilter, roleFilter]);
 
   React.useEffect(() => {
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
   }, [search, sorting]);
 
-  const columns = React.useMemo<ColumnDef<(typeof data.staff)[number]>[]>(
+  const columns = React.useMemo<ColumnDef<(typeof resolvedData.staff)[number]>[]>(
     () => [
       {
         id: "select",
@@ -209,7 +216,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
     manualSorting: true,
     manualPagination: true,
     enableRowSelection: true,
-    pageCount: Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize)),
+    pageCount: Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize)),
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id,
     onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
@@ -266,14 +273,17 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
         </div>
       )}
 
-      {data.warning ? (
+      {resolvedData.warning ? (
         <Alert>
-          <AlertDescription>{data.warning}</AlertDescription>
+          <AlertDescription>{resolvedData.warning}</AlertDescription>
         </Alert>
       ) : null}
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{data.pageInfo.total} total staff members</span>
+        <span>
+          {resolvedData.pageInfo.total} total staff members
+          {isFetching && !isPending ? " (updating…)" : ""}
+        </span>
         <div className="flex items-center gap-2">
           <Button
             type="button"
@@ -291,7 +301,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
           </Button>
           <span className="min-w-24 text-center">
             Page {pagination.pageIndex + 1} of{" "}
-            {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
+            {Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize))}
           </span>
           <Button
             type="button"
@@ -303,7 +313,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
                 pageIndex: current.pageIndex + 1,
               }))
             }
-            disabled={!data.pageInfo.hasMore}
+            disabled={!resolvedData.pageInfo.hasMore || isFetching}
           >
             Next
           </Button>
