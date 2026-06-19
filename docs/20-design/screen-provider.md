@@ -1,25 +1,17 @@
 # Provider Screen Specs
 
-> Route group: _authenticated/_provider | Shell: ProviderSidebar | Config: providerSidebarConfig | Sidebar: [`../left-sidebar.md`](../left-sidebar.md)
+> **Live map:** `graphify query "provider persona routes dashboard patients schedule"` · `graphify explain "AppShell"`
+> Route→file mapping drifts with refactors. Use graphify for navigation; this doc is the UX contract.
 
+See also: [`../graphify-navigation.md`](../graphify-navigation.md)
 
----
+## Provider Dashboard
 
-## Source: dashboard.md
-
-# Provider Dashboard
-
-- Route: `/provider`
-- Route group: `_authenticated._provider`
-- Layout file: `apps/web-vite/app/routes/_authenticated._provider.tsx`
-- Route file: `apps/web-vite/app/routes/_authenticated._provider.provider.lazy.tsx`
-- Layout shell: `AppShell persona="provider"`
-
-## Purpose
+### Purpose
 
 Provider landing surface for daily clinical work, pending tasks, and smart alerts.
 
-## Implementation
+### Implementation
 
 The dashboard is a single large inline lazy route (~545 lines). All sub-UI is defined as inline functions within the route file â€” there are no standalone page-content or panel components.
 
@@ -61,33 +53,13 @@ The dashboard is a single large inline lazy route (~545 lines). All sub-UI is de
 - Schedule warning banner renders conditionally when `scheduleResult.warning` is present
 - All item lists use `animate-in` with staggered `animationDelay` based on index
 
-## Related Docs
+## Provider Patients
 
-- [`../../reference-map/layout-and-shell.md`](../../reference-map/layout-and-shell.md)
-- [`./patients.md`](./patients.md)
-
-
----
-
-## Source: patients.md
-
-# Provider Patients
-
-- Routes:
-  - `/provider/patients`
-  - `/provider/patients/$id`
-- Route group: `_authenticated._provider`
-- Layout file: `apps/web-vite/app/routes/_authenticated._provider.tsx`
-- Route files:
-  - `apps/web-vite/app/routes/_authenticated._provider.provider_.patients.lazy.tsx`
-  - `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx`
-- Layout shell: `AppShell persona="provider"`
-
-## Purpose
+### Purpose
 
 Provider view of the patient directory and individual patient workspace.
 
-## Implementation
+### Implementation
 
 ### `/provider/patients` â€” Patient Directory
 
@@ -113,72 +85,13 @@ Inline route component `ProviderPatientDetailPage` (~32 lines):
 - Delegates rendering to `PatientWorkspace` from `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx`
 - Passes `record`, `medications`, `billingSummary`, `runtime`, and `currentUserId`
 
-## Related Docs
+## Provider Schedule
 
-- [`../admin/patients.md`](../admin/patients.md)
-- [`./dashboard.md`](./dashboard.md)
-
-
----
-
-## Source: README.md
-
-# Provider Screens
-
-Verified against `apps/web-vite/app/routes/_authenticated._provider*` and the shared provider shell.
-
-## Persona Scope
-
-- route group: `_authenticated._provider`
-- layout file: `apps/web-vite/app/routes/_authenticated._provider.tsx`
-- shell: `AppShell persona="provider"`
-- sidebar config: `providerSidebarConfig` in `apps/web-vite/app/components/shell/provider-sidebar-config.ts`
-- sidebar component: `ProviderSidebar.tsx` (wraps `AppSidebar` with provider config)
-
-## Route Inventory
-
-| Route | Route file | Primary screen entry | Owning feature | Right drawer | Doc status |
-| --- | --- | --- | --- | --- | --- |
-| `/provider` | `apps/web-vite/app/routes/_authenticated._provider.provider.lazy.tsx` | inline route composition (`ProviderDashboardPage` ~545 lines) with inline `WorklistItem`, `TaskStreamItem`, `SmartAlertItem`, `MetricPill`, `QuickActions` | provider + dashboard | available | documented |
-| `/provider/patients` | `apps/web-vite/app/routes/_authenticated._provider.provider_.patients.lazy.tsx` | inline `ProviderPatientsPage` using `PatientsTable` from `components/tables/patients-table` | patients | available | documented |
-| `/provider/patients/$id` | `apps/web-vite/app/routes/_authenticated._provider.provider_.patients_.$id.lazy.tsx` | `PatientWorkspace` from `apps/web-vite/app/components/patient/workspace/PatientWorkspace.tsx` | patients | available | documented |
-| `/provider/schedule` | `apps/web-vite/app/routes/_authenticated._provider.provider_.schedule.lazy.tsx` | `SchedulePageContent` from `apps/web-vite/app/components/schedule/SchedulePageContent.tsx` | schedule | hidden for provider schedule route | documented |
-| `/provider/settings` | `apps/web-vite/app/routes/_authenticated._provider.provider_.settings.lazy.tsx` | inline `ProviderSettingsPage` (~102 lines) | settings | available | documented |
-
-## Notes
-
-- provider dashboard is a large inline lazy route â€” all UI is route-local (no dedicated page-content component)
-- provider patients list is inline in the route file; only the detail view delegates to `PatientWorkspace`
-- provider schedule delegates to the shared `SchedulePageContent` component at `components/schedule/SchedulePageContent.tsx` (not under `pages/`)
-- provider settings is inline in the route file
-- all routes use TanStack Router flat file convention (`createLazyFileRoute`) under the `_authenticated._provider` layout
-
-## Screen Docs
-
-- [`dashboard.md`](./dashboard.md)
-- [`patients.md`](./patients.md)
-- [`schedule.md`](./schedule.md)
-- [`settings.md`](./settings.md)
-
-
----
-
-## Source: schedule.md
-
-# Provider Schedule
-
-- Route: `/provider/schedule`
-- Route group: `_authenticated._provider`
-- Layout file: `apps/web-vite/app/routes/_authenticated._provider.tsx`
-- Route file: `apps/web-vite/app/routes/_authenticated._provider.provider_.schedule.lazy.tsx`
-- Primary screen entry: `SchedulePageContent` from `apps/web-vite/app/components/schedule/SchedulePageContent.tsx`
-- Layout shell: `AppShell persona="provider"`
-
-## Purpose
+### Purpose
 
 Provider route for the shared schedule experience.
 
-## Implementation
+### Implementation
 
 The route is a thin wrapper (~12 lines):
 
@@ -192,28 +105,13 @@ function ProviderSchedulePage() {
 - The actual schedule UI lives in the shared `SchedulePageContent` component
 - **Note:** the import path is `components/schedule/SchedulePageContent.tsx` â€” not `components/schedule/pages/SchedulePageContent.tsx`
 
-## Related Docs
+## Provider Settings
 
-- [`../admin/schedule.md`](../admin/schedule.md)
-
-
----
-
-## Source: settings.md
-
-# Provider Settings
-
-- Route: `/provider/settings`
-- Route group: `_authenticated._provider`
-- Layout file: `apps/web-vite/app/routes/_authenticated._provider.tsx`
-- Route file: `apps/web-vite/app/routes/_authenticated._provider.provider_.settings.lazy.tsx`
-- Layout shell: `AppShell persona="provider"`
-
-## Purpose
+### Purpose
 
 Provider route for profile preferences, notifications, and availability settings.
 
-## Implementation
+### Implementation
 
 The settings page is an inline lazy route (~102 lines). All UI is defined directly in the route file â€” there is no standalone page-content component.
 
@@ -236,7 +134,3 @@ The settings page is an inline lazy route (~102 lines). All UI is defined direct
 - Email field is `disabled` (read-only)
 - Form uses `Field` + `FieldGroup` + `FieldLabel` from `components/forms/field`
 - `pendingComponent` is `ContentSkeleton`
-
-## Related Docs
-
-- [`../admin/settings.md`](../admin/settings.md)

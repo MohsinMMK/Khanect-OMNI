@@ -528,6 +528,7 @@ Legacy planning milestone packets were removed. For new autonomous work, create 
 
 | Need | Go To |
 |------|-------|
+| **Live code map (graphify)** | `docs/graphify-navigation.md`, `graphify query "..."` |
 | Tech stack details | `AGENTS.md`, `package.json`, `pnpm-workspace.yaml` |
 | Architecture overview | `docs/10-system/architecture.md` |
 | File structure conventions | `AGENTS.md`, `docs/20-design/index.md` |
@@ -535,7 +536,8 @@ Legacy planning milestone packets were removed. For new autonomous work, create 
 | Testing patterns | `AGENTS.md`, `docs/30-runbooks/troubleshooting.md` |
 | Known issues & tech debt | `docs/30-runbooks/troubleshooting.md`, `docs/security/` |
 | External integrations | `docs/10-system/api.md`, `docs/30-runbooks/` |
-| Design system / screen specs | `docs/20-design/index.md` |
+| Design system / UX contracts | `docs/20-design/index.md`, `docs/20-design/screen-*.md` |
+| Graphify query recipes | `docs/graphify-navigation.md` |
 | Data fetching / loaders / server functions | `docs/20-design/data-fetching.md` |
 | Auth, security & OpenFGA | `docs/10-system/auth-and-security.md` |
 | System & agent architecture | `docs/10-system/architecture.md` |

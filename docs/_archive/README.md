@@ -1,24 +1,27 @@
 # Documentation Archive
 
-Historical documentation that is no longer actively maintained.
+Historical documentation no longer actively maintained.
 
 ## Contents
 
-| File | Original Location | Reason for Archival |
-|------|-------------------|---------------------|
-| `auth-compatibility-web-vite.md` | `docs/checklists/` | Migration from Next.js to TanStack Start complete |
-| `production-cutover-web-vite.md` | `docs/runbooks/` | Production cutover completed |
+| Path | Original | Reason |
+|------|----------|--------|
+| `auth-compatibility-web-vite.md` | `docs/checklists/` | Next.js → TanStack Start migration complete |
+| `production-cutover-web-vite.md` | `docs/runbooks/` | Production cutover complete |
+| `mobile-error-handling.md` | `docs/mobile/` | Merged into `docs/20-design/mobile.md` |
+| `plans/enterprise-test-upgrade.md` | `docs/40-plans/` | Deferred; not actively executing |
+| `plans/docs-reference-refresh.md` | `docs/40-plans/` | Superseded by graphify + slim `20-design/` |
+| `plans/reviews/` | `docs/40-plans/reviews/` | Historical phase reviews |
+| `plans/retrospectives/` | `docs/40-plans/retrospectives/` | Milestone summaries |
+| `audits/coverage/` | `docs/coverage/` | Point-in-time coverage snapshots |
+| `audits/dependency-snapshots/` | `docs/50-audits/` | Dependency audit snapshots |
 
 ## When to Archive
 
-Documentation should be archived when:
-- Migration or cutover is complete
-- The documentation is superseded by newer versions
-- The feature/process is no longer in use
+- Migration or cutover complete
+- Superseded by graphify or newer docs
+- Feature/process no longer in use
 
 ## When to Delete
 
-Documentation can be permanently deleted when:
-- It has been archived for 6+ months
-- No team member references it
-- The underlying code/feature no longer exists
+After 6+ months with no references and no underlying code.
