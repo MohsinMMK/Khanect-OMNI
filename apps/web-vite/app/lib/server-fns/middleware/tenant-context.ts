@@ -9,22 +9,14 @@
 
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
+import {
+  resolveTenantProfile,
+  type TenantFunctionContext,
+  type TenantProfileRow,
+} from "../../auth/resolve-tenant-profile";
 import { createSupabaseServiceClient } from "../../supabase/server";
-import { resolveEffectiveRole } from "../../auth/role-capabilities";
 
-export interface TenantFunctionContext {
-  userId: string;
-  tenantId: string;
-  role: string;
-  isSuperAdmin: boolean;
-}
-
-interface ProfileRow {
-  tenant_id: string | null;
-  role: string | null;
-  is_super_admin: boolean | null;
-  status: string | null;
-}
+export type { TenantFunctionContext } from "../../auth/resolve-tenant-profile";
 
 /**
  * Validates JWT and returns tenant context
@@ -71,28 +63,7 @@ export async function validateJwtAndGetContext(jwtToken: string): Promise<{
       return { ctx: null, reason: "profile not found" };
     }
 
-    const profile = profileData as ProfileRow;
-
-    if (!profile.tenant_id || !profile.role) {
-      return { ctx: null, reason: "tenant context incomplete" };
-    }
-
-    const blockedStatuses = ["revoked", "suspended", "inactive"];
-    if (profile.status && blockedStatuses.includes(profile.status)) {
-      return { ctx: null, reason: "Access denied: account inactive" };
-    }
-
-    const effectiveRole = resolveEffectiveRole({ role: profile.role }) ?? profile.role;
-
-    return {
-      ctx: {
-        userId: user.id,
-        tenantId: profile.tenant_id,
-        role: effectiveRole,
-        isSuperAdmin: profile.is_super_admin ?? false,
-      },
-      reason: "ok (via JWT)",
-    };
+    return resolveTenantProfile(user.id, profileData as TenantProfileRow);
   } catch (error) {
     return { ctx: null, reason: `JWT validation error: ${error}` };
   }

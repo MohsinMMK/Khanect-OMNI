@@ -2,7 +2,7 @@ import type {
   DashboardStatsResult,
   PersonaReportingStat,
   StatisticsTrendDatum,
-} from "../server/statistics-data";
+} from "../server/view-types";
 import type {
   StatisticsComplianceSummary,
   StatisticsDepartmentSummary,

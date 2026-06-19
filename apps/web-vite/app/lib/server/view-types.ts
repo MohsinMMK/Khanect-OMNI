@@ -9,4 +9,8 @@
 export type { AlertItem } from "./alerts-data";
 export type { PatientBillingSummaryResult, PaymentLedgerEntry } from "./billing-data";
 export type { Reminder } from "./engagement-data";
-export type { DashboardStatsResult, StatisticsTrendDatum } from "./statistics-data";
+export type {
+  DashboardStatsResult,
+  PersonaReportingStat,
+  StatisticsTrendDatum,
+} from "./statistics-data";
