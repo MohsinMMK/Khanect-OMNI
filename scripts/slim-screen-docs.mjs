@@ -20,6 +20,13 @@ const PERSONA_QUERIES = {
   'screen-staff.md': 'mobile staff app tasks scan patient vitals',
 }
 
+const REFERENCE_QUERIES = {
+  'accessibility.md': 'accessibility keyboard focus aria contrast motion',
+  'components.md': 'shadcn ui components button card field dialog packages/ui',
+}
+
+const ALL_TARGETS = { ...PERSONA_QUERIES, ...REFERENCE_QUERIES }
+
 const KEEP_SECTIONS = new Set([
   'purpose',
   'implementation',
@@ -36,6 +43,21 @@ const KEEP_SECTIONS = new Set([
   'notes',
   'current behavior',
   'scope',
+  'overview',
+  'wcag compliance level',
+  'key principles (pour)',
+  'medical ui considerations',
+  'testing checklist',
+  'verification',
+  'composition rules',
+  'form composition',
+  'card and surface composition',
+  'icon contract',
+  'common checks',
+  'keyboard navigation',
+  'screen readers',
+  'color contrast',
+  'motion preferences',
 ])
 
 function stripMetadataLines(text) {
@@ -51,6 +73,10 @@ function stripMetadataLines(text) {
       if (/^- Primary screen/.test(t)) return false
       if (/^- Layout shell:/.test(t)) return false
       if (/^apps\/web-vite\/app\/routes\//.test(t)) return false
+      if (/^apps\/web-vite\/app\/components\//.test(t)) return false
+      if (/^packages\/ui\/src\/components\//.test(t)) return false
+      if (/^src\/features\//.test(t)) return false
+      if (/lucide-react|phosphor|@\/components\/icons\/phosphor/.test(t)) return false
       return true
     })
     .join('\n')
@@ -84,7 +110,7 @@ function slimFile(filename) {
   const raw = fs.readFileSync(filePath, 'utf8')
   const titleMatch = raw.match(/^# (.+)/m)
   const title = titleMatch?.[1] ?? filename
-  const query = PERSONA_QUERIES[filename] ?? 'web routes and components'
+  const query = ALL_TARGETS[filename] ?? 'web routes and components'
 
   const parts = raw.split(/\n---\n\n## Source: /)
   let out = `# ${title}\n\n`
@@ -113,7 +139,7 @@ function slimFile(filename) {
   return { filename, before, after }
 }
 
-for (const filename of Object.keys(PERSONA_QUERIES)) {
+for (const filename of Object.keys(ALL_TARGETS)) {
   const result = slimFile(filename)
   console.log(`${result.filename}: ${result.before} → ${result.after} lines`)
 }

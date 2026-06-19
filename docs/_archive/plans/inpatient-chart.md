@@ -1,5 +1,7 @@
 # Inpatient Chart Implementation Plan
 
+> **Status: COMPLETE** (2026-06-19) — `InpatientOverviewCard` shipped with tests; registered in dashboard widget registry.
+
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Replace the admin dashboard's existing patient overview chart with a single inpatient-only chart card that approximates the supplied design reference.
@@ -7,6 +9,11 @@
 **Architecture:** Extract the inpatient chart into a dedicated presentational component inside the web app, then render that component from the admin dashboard route. Keep route data fetching unchanged, but replace the old two-series Recharts chart with a one-series styled chart that owns its summary metric, striped fills, and value pills.
 
 **Tech Stack:** React 19, TanStack Start, Recharts 3, Vitest, Testing Library
+
+**Delivered:**
+- `apps/web-vite/app/components/dashboard/InpatientOverviewCard.tsx`
+- `apps/web-vite/app/components/dashboard/InpatientOverviewCard.test.tsx`
+- Widget registration in `apps/web-vite/app/components/dashboard/widgets/registry.ts`
 
 ---
 

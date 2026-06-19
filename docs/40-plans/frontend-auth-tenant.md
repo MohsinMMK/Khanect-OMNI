@@ -1,6 +1,8 @@
 # Frontend Auth Tenant Context Consolidation
 
-> Consolidates duplicated tenant/profile resolution across proxy.ts, tRPC context, tenant access helpers, and TenantProvider.
+> **Status: Partial** (2026-06-19) — TanStack Start path: shared `resolveTenantProfile()` extracted (`apps/web-vite/app/lib/auth/resolve-tenant-profile.ts`). Remaining: consolidate tRPC context + route layouts if duplicate fetches remain.
+
+> Consolidates duplicated tenant/profile resolution across server-fn middleware, tRPC context, tenant access helpers, and client bootstrap.
 
 
 ---
