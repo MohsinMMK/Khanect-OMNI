@@ -1,222 +1,248 @@
-# ABDM Operations
+# ABDM Operations & Sandbox Setup
 
-> ABDM callback smoke tests, milestones, and compliance runbooks.
-
+> ABDM (Ayushman Bharat Digital Mission) callback smoke tests, milestones, compliance, and sandbox setup runbook.
+>
+> **Current status:** Implementation exists (`services/backend/abdm/`) — **blocked on ABDM sandbox credentials**.
 
 ---
 
-## Source: phase-21-callback-smoke.md
+## Sandbox Setup
 
-# Phase 21 Callback Reachability Smoke
+### Prerequisites
 
-## Status (2026-03-23)
+- ABDM sandbox account at `https://sandbox.abdm.gov.in/applications/Home/signup_form`
+- Client ID and Client Secret from the sandbox portal
+- PEM-encoded ECDSA public key for callback signature verification (provided by NHA)
+- Publicly reachable callback URL (ngrok for local dev, production URL for deployed)
 
-**NOT EXECUTED** -- Blocked on ABDM sandbox credentials.
+### Step 1: Obtain Sandbox Credentials
 
-- The smoke script exists at `scripts/abdm/verify-callback-reachability.mjs` and is ready to run.
-- ABDM backend service is implemented (`services/backend/abdm/`) with callback integration tests.
-- **Blocker:** `ABDM_CALLBACK_BASE_URL`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_HIP_ID`, and `ABDM_HIU_ID` are not configured for the staging environment. These require ABDM sandbox registration.
-- CI workflows (`deploy-staging.yaml`, `deploy-production.yaml`) already reference `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, and `ABDM_CALLBACK_KEY` in GitHub Secrets for backend infra-config templating.
-- **Next step:** Obtain ABDM sandbox credentials, set env vars, run staging smoke test, then production.
+1. Register at [ABDM Sandbox](https://sandbox.abdm.gov.in/applications/Home/signup_form)
+2. Complete KYC verification
+3. Create a new application/integration
+4. Note down: **Client ID**, **Client Secret**, **HIP ID** (if HIP), **HIU ID** (if HIU)
 
-## Goal
-
-Capture durable evidence that the public ABDM callback endpoints are reachable and behaving correctly from outside the cluster in staging first and then production.
-
-## Required Environment
-
-- `ABDM_CALLBACK_BASE_URL`
-- `ABDM_CLIENT_ID`
-- `ABDM_CLIENT_SECRET`
-- `ABDM_HIP_ID`
-- `ABDM_HIU_ID`
-
-## Commands
-
-### Staging
+### Step 2: Configure Environment Variables
 
 ```bash
-node scripts/abdm/verify-callback-reachability.mjs --env staging
+# Required
+export ABDM_CLIENT_ID="your-sandbox-client-id"
+export ABDM_CLIENT_SECRET="your-sandbox-client-secret"
+export ABDM_CALLBACK_BASE_URL="https://your-ngrok-or-production-url.com"
+
+# Optional but recommended
+export ABDM_HIP_ID="your-hip-id"
+export ABDM_HIU_ID="your-hiu-id"
+export ABDM_CALLBACK_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+
+# Optional overrides
+export ABDM_GATEWAY_URL="https://dev.abdm.gov.in/api/hiecm/gateway/v3/"
+export ABDM_CM_SUFFIX="@sbx"
 ```
 
-Archive:
-- Timestamp of execution
-- Base URL used
-- Endpoint responses for HIP consent, HIP data, and HIU notify
-- Backend log evidence showing the callback request IDs were observed
+For production: `ABDM_GATEWAY_URL` → production gateway, `ABDM_CM_SUFFIX` → `@abdm`.
 
-### Production
+### Step 3: Expose Callback URLs
+
+ABDM sandbox sends callbacks to your registered URL. For local dev:
 
 ```bash
+npm install -g ngrok
+ngrok http 9400   # expose local Encore dev server
+export ABDM_CALLBACK_BASE_URL="https://your-ngrok-url.ngrok.io"
+```
+
+Callback endpoints (must be reachable from sandbox):
+- `POST /abdm/callback/hip/consent` — HIP consent notifications
+- `POST /abdm/callback/hip/data` — HIP data requests
+- `POST /abdm/callback/hiu/notify` — HIU notifications
+- `POST /abdm/callback/gateway/error` — Gateway error callbacks
+
+### Step 4: Verify Configuration
+
+```bash
+curl https://your-server.com/abdm/health
+```
+
+Expected:
+
+```json
+{
+  "status": "healthy",
+  "gateway_url": "https://dev.abdm.gov.in/api/hiecm/gateway/v3/",
+  "callback_verify": true,
+  "callback_public_key_set": true,
+  "hip_id": "your-hip-id",
+  "hiu_id": "your-hiu-id",
+  "callback_base_url": "https://your-ngrok-url.ngrok.io"
+}
+```
+
+Run E2E tests:
+
+```bash
+cd services/backend
+encore test -tags=e2e_sandbox ./abdm/... -v
+```
+
+### Step 5: Test Consent Flow
+
+1. **Link ABHA** via patient workspace
+2. **Request Consent** via dashboard
+3. **Verify Callback** received from sandbox
+4. **Verify Signature** validation passes
+5. **Grant Consent** in sandbox portal
+6. **Verify Data Push** — encrypted FHIR bundle generated + pushed
+
+### Troubleshooting
+
+| Issue | Cause | Fix |
+|-------|-------|-----|
+| "signature verification failed" | Wrong callback public key | Verify `ABDM_CALLBACK_KEY` matches NHA-provided key |
+| "tenant not found for patient" | Patient not linked | Link patient ABHA before requesting consent |
+| "failed to initialize ABDM service" | Missing credentials | Check `ABDM_CLIENT_ID` / `ABDM_CLIENT_SECRET` |
+| Callback not received | URL not reachable | Verify ngrok/production URL accessible |
+| "Consent not found" | Consent artifact missing | Ensure consent was requested and stored |
+
+### API Versions
+
+| Version | Status | Base URL |
+|---------|--------|----------|
+| v0.5 | Legacy (deprecated) | `/api/v0.5/` |
+| v1.0 | Legacy (deprecated) | `/api/v1.0/` |
+| **V3** | **Current standard** | `/api/hiecm/gateway/v3/` |
+
+All new integrations target **V3**.
+
+### Security Notes
+
+- Never commit sandbox credentials to git
+- Use Encore secrets for `ABDMClientID` / `ABDMClientSecret`
+- Rotate callback public keys when NHA updates them
+- Enable callback verification in production (`ABDM_ENABLE_CALLBACK_VERIFY=true`)
+- Mask ABHA numbers in all logs (`SanitizeForLogging` already implemented)
+
+---
+
+## Callback Reachability Smoke (Phase 21)
+
+**Status (2026-03-23): NOT EXECUTED** — blocked on sandbox credentials.
+
+- Smoke script: `scripts/abdm/verify-callback-reachability.mjs` (ready to run)
+- Backend: `services/backend/abdm/` with callback integration tests
+- CI workflows (`deploy-staging.yaml`, `deploy-production.yaml`) reference `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_CALLBACK_KEY` in GitHub Secrets
+- **Next step:** Obtain credentials → set env vars → run staging smoke → production
+
+### Required Environment
+
+`ABDM_CALLBACK_BASE_URL`, `ABDM_CLIENT_ID`, `ABDM_CLIENT_SECRET`, `ABDM_HIP_ID`, `ABDM_HIU_ID`
+
+### Commands
+
+```bash
+# Staging
+node scripts/abdm/verify-callback-reachability.mjs --env staging
+# Production (after staging passes)
 node scripts/abdm/verify-callback-reachability.mjs --env production
 ```
 
-Archive:
-- Timestamp of execution
-- Base URL used
-- Endpoint responses for HIP consent, HIP data, and HIU notify
-- Backend log evidence showing the callback request IDs were observed
+Archive per run: timestamp, base URL, endpoint responses (HIP consent, HIP data, HIU notify), backend log request IDs, operator sign-off. Store under `docs/30-runbooks/evidence/abdm/`.
 
-## Evidence Locations
+### Expected Outcome
 
-- Store new ABDM callback evidence under `docs/30-runbooks/evidence/abdm/`.
-- Include staging and production smoke-test notes, timestamps, request IDs, and operator sign-off.
+- Staging passes before production
+- Each endpoint returns non-5xx with traceable request ID
+- Stored evidence includes URLs, timestamps, outcomes, operator notes
 
-## Expected Outcome
+## Phase 04 Automated Verification (2026-04-16)
 
-- Staging passes before production is attempted.
-- Each endpoint returns a non-5xx response with a traceable request ID.
-- Stored evidence includes URLs, timestamps, outcomes, and operator notes.
+Signature verification paths covered by Go tests in `services/backend/abdm/security_test.go` and `callback_integration_test.go`:
 
-## Phase 04 Automated Verification
-
-**Date:** 2026-04-16
-
-### Automated Test Coverage
-The following signature verification paths are now covered by automated Go tests in `services/backend/abdm/security_test.go` and `services/backend/abdm/callback_integration_test.go`:
-
-- Valid HMAC-SHA256 signature (header `X-Signature`)
-- Invalid HMAC-SHA256 signature â†’ rejected with `INVALID_SIGNATURE`
+- Valid HMAC-SHA256 signature (`X-Signature`)
+- Invalid HMAC-SHA256 → rejected `INVALID_SIGNATURE`
 - Valid ECDSA P-256 signature (raw R||S, base64)
-- Invalid ECDSA signature â†’ rejected with `INVALID_SIGNATURE`
-- Missing signature header â†’ rejected with `MISSING_SIGNATURE`
-- Malformed base64 signature â†’ rejected with decoding error
-- Wrong header name (`X-Other-Signature`) â†’ treated as missing
+- Invalid ECDSA → rejected `INVALID_SIGNATURE`
+- Missing signature header → `MISSING_SIGNATURE`
+- Malformed base64 → decoding error
+- Wrong header name (`X-Other-Signature`) → treated as missing
 - Header precedence: `X-Signature` > `X-HIP-Signature` > `X-HIU-Signature`
 
-### Live Sandbox Gap
-Live ABDM sandbox callback testing is **blocked on sandbox credentials**. When credentials are received:
-1. Run `scripts/abdm/verify-callback-reachability.mjs` manually.
-2. Validate that the staging/production callback URLs are reachable from the ABDM sandbox network.
-3. Update this runbook with the live smoke test results.
-
-### Files
-- `services/backend/abdm/security_test.go`
-- `services/backend/abdm/callback_integration_test.go`
-
+**Live sandbox gap:** blocked on credentials. When received: run `verify-callback-reachability.mjs`, validate staging/prod reachability, update this runbook with results.
 
 ---
 
-## Source: abdm-milestones.md
+## ABDM Milestones & Compliance
 
-# ABDM Milestones & Compliance Guide
+### M1 — Healthcare Professionals Registry (HPR)
 
-## Overview
+Verify/register healthcare professionals against the national registry.
 
-This document defines the correct ABDM (Ayushman Bharat Digital Mission) milestone requirements for the Khanect OMNI platform. Accurate milestone definitions are critical for certification and interoperability with the National Digital Health Ecosystem (NDHE).
-
----
-
-## ABDM Milestones
-
-### M1 â€” Healthcare Professionals Registry (HPR)
-
-The system integrates with HPR to verify and register healthcare professionals (doctors, nurses, allied health professionals). This creates a verified registry of medical practitioners who can access the system.
-
-**Key capabilities:**
 - Link medical council numbers and professional credentials
-- Verify practitioner eligibility against the national registry
-- Maintain an up-to-date roster of authorized clinical users
+- Verify practitioner eligibility
+- Maintain authorized clinical user roster
 
-**Common misconception:** M1 is *not* about ABHA ID creation or identity provision. ABHA is a foundational capability that sits across all milestones, but M1 specifically refers to the Healthcare Professionals Registry.
+**Misconception:** M1 is *not* ABHA ID creation. ABHA is foundational across all milestones.
 
----
+### M2 — Health Facility Registry (HFR)
 
-### M2 â€” Health Facility Registry (HFR)
+Register facilities in HFR, obtain unique HFR ID per facility.
 
-The system enables facility registration in HFR, obtaining a unique HFR ID for each healthcare facility.
-
-**Key capabilities:**
-- Register hospitals, clinics, labs, and diagnostic centers
-- Obtain and persist a unique HFR ID per facility
+- Register hospitals, clinics, labs, diagnostic centers
+- Obtain + persist unique HFR ID
 - Map facility details to national standards
 
-**Common misconception:** M2 is *not* about acting as a Health Information Provider (HIP). HIP capabilities are part of M3 (Health Records Exchange), not M2.
+**Misconception:** M2 is *not* acting as HIP. HIP capabilities are part of M3.
 
----
+### M3 — Health Records Exchange
 
-### M3 â€” Health Records Exchange
+Implements **both** HIP (provider) and HIU (consumer) — consent-based sharing/consumption of FHIR-compliant records.
 
-The system implements **both** HIP (Health Information Provider) and HIU (Health Information User) capabilities, enabling consent-based sharing and consumption of FHIR-compliant health records.
-
-**Key capabilities:**
 - ABHA ID verification and linking
 - Consent request and management
-- FHIR bundle creation for health records
-- Bidirectional data exchange: share records (HIP) and fetch records (HIU)
+- FHIR bundle creation
+- Bidirectional exchange (share via HIP, fetch via HIU)
 
-**Common misconception:** M3 is *not* just HIU (consuming records). It requires full bidirectional exchange including HIP provisioning.
+**Misconception:** M3 is *not* just HIU. Requires full bidirectional exchange incl. HIP provisioning.
 
----
+### ABHA Integration & Authentication
 
-## ABHA Integration & Authentication
+- **API auth:** OAuth 2.0 (session JWTs for ABDM Gateway API calls)
+- **Patient ABHA verification:** Mobile OTP, Aadhaar OTP, QR Scan & Share
+- OAuth 2.0 is for API auth, *not* patient identity verification
 
-### API Authentication
+### Scan & Share Workflow
 
-The system uses **OAuth 2.0** for secure API authentication between the hospital system and the ABDM Gateway. This obtains session tokens (JWT) for API calls.
+1. Facility generates QR code with HIP ID + counter ID
+2. Patient scans via PHR app (ABHA app, Aarogya Setu, etc.)
+3. Patient reviews + consents to share profile
+4. ABDM Gateway routes profile to facility callback URL
+5. Facility staff: select shared profile → verify identity → complete registration → link ABHA to local record (requires additional auth)
 
-### Patient ABHA Verification
+**Not automatic.** Requires staff intervention + additional authentication.
 
-For patient ABHA verification, the system supports:
-- **Mobile OTP** authentication
-- **Aadhaar OTP** authentication
-- **QR code scanning** for profile sharing (Scan & Share initiative)
-
-**Important:** OAuth 2.0 is used for API authentication, *not* for patient identity verification.
-
----
-
-## Scan & Share Initiative
-
-The Scan & Share workflow allows patients to scan a facility's QR code using their PHR app (ABHA app, Aarogya Setu, etc.) to share their ABHA profile.
-
-**Actual workflow:**
-1. Facility generates a QR code with HIP ID and counter ID
-2. Patient scans the QR code using their PHR app
-3. Patient reviews and consents to share their profile
-4. ABDM Gateway routes the profile to the facility's callback URL
-5. Facility staff must:
-   - Select the shared profile from a queue
-   - Verify patient identity
-   - Complete registration in HMIS
-   - Link ABHA to the local patient record (requires additional authentication)
-
-**Note:** This is *not* an automatic or instant process. It requires staff intervention and additional authentication steps.
-
----
-
-## Required Standards
-
-For full ABDM compliance, the following standards are mandatory:
+### Required Standards
 
 | Standard | Purpose |
 |----------|---------|
-| **SNOMED CT** | Clinical terminology for diagnoses and procedures |
-| **LOINC** | Laboratory observations and test results |
+| **SNOMED CT** | Clinical terminology (diagnoses, procedures) |
+| **LOINC** | Lab observations, test results |
 | **Fidelius** | Encryption for secure data exchange |
 | **FHIR R4** | Health data exchange format |
 
-These requirements must be implemented for both sandbox testing and production certification.
+Required for both sandbox testing and production certification.
 
----
-
-## Sandbox Exit Process
-
-Before production deployment, the following steps are required:
+### Sandbox Exit Process
 
 1. **Functional testing** by NHA-empaneled agencies
 2. **Security testing** by STQC / CERT-IN
-3. Obtain a **"Safe-to-Host" certificate**
+3. Obtain **"Safe-to-Host" certificate**
 
-**Current status:** ABDM callback implementation exists (`services/backend/abdm/`), but verification is blocked pending sandbox credentials. See:
-- `docs/operations/abdm/phase-21-callback-smoke.md`
-- `services/backend/abdm/callbacks.go`
-- `services/backend/abdm/security.go`
+Current: implementation exists, verification blocked pending sandbox credentials.
 
 ---
 
 ## Reference Quick Links
 
 - NRCES FHIR IG: `https://nrces.in/ndhm/fhir/r4/`
-- ABDM Sandbox documentation
-- `docs/operations/abdm/phase-21-callback-smoke.md`
+- ABDM Sandbox: `https://sandbox.abdm.gov.in/`
+- Backend: `services/backend/abdm/callbacks.go`, `security.go`

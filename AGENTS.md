@@ -229,15 +229,15 @@ Pi MCP is extension-provided — verify `mcp` tool exists in session. Profile-ba
 
 | Need | Path |
 |------|------|
-| Graphify navigation | `docs/graphify-navigation.md` |
-| Perf opt ↔ official docs checklist | `docs/graphify-optimization-verification.md` |
+| Graphify navigation + perf verification | `docs/graphify.md` |
 | Architecture / API / DB / auth | `docs/10-system/` |
 | Data fetching, loaders, SSR | `docs/20-design/data-fetching.md` |
 | Design system / screens | `docs/20-design/` |
-| Runbooks / deploy / voice | `docs/30-runbooks/` |
-| Plans | `docs/40-plans/README.md` |
+| Runbooks / deploy / voice / ABDM | `docs/30-runbooks/` |
+| Security findings (BYPASSRLS, PHI scrub) | `docs/security/security-findings.md` |
+| Plans | `docs/40-plans/` (taskplane is source of truth) |
 | Onboarding | `docs/00-start/onboarding.md` |
-| Archive | `docs/_archive/README.md` |
+| Historical audits/reviews/cutovers | `git log` (archived out of tree; query graphify for current state) |
 
 ---
 
