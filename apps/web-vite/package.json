@@ -65,6 +65,7 @@
     "@vitejs/plugin-react": "^6.0.1",
     "@voidzero-dev/vite-plus-core": "0.1.23",
     "@voidzero-dev/vite-plus-test": "0.1.23",
+    "babel-plugin-react-compiler": "19.0.0-beta-ebf51a3-20250411",
     "happy-dom": "20.9.0",
     "msw": "2.14.6",
     "rollup-plugin-visualizer": "^7.0.1",

@@ -127,7 +127,15 @@ export default defineConfig(({ mode }) => {
               },
             }),
           ]),
-      react(),
+      react(
+        isTest
+          ? {}
+          : {
+              babel: {
+                plugins: [["babel-plugin-react-compiler", { target: "19" }]],
+              },
+            },
+      ),
       ...(shouldCompressAssets
         ? [
             compression({ algorithm: "gzip", threshold: 1024 }),
