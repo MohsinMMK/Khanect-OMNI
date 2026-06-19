@@ -866,6 +866,16 @@ func (s *Service) GetBedOccupancyForecast(ctx context.Context) (*BedOccupancyFor
 		return nil, err
 	}
 
+	cached, err := s.withAnalyticsCache(ctx, tenantID, cacheTypeBedOccupancyForecast, 15*time.Minute, func() (any, error) {
+		return s.computeBedOccupancyForecast(ctx, tenantID)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return cached.(*BedOccupancyForecast), nil
+}
+
+func (s *Service) computeBedOccupancyForecast(ctx context.Context, tenantID uuid.UUID) (*BedOccupancyForecast, error) {
 	now := s.now()
 	forecast := &BedOccupancyForecast{
 		GeneratedAt: now,
@@ -1000,6 +1010,16 @@ func (s *Service) GetRevenueLeakagePatterns(ctx context.Context) (*RevenueLeakag
 		return nil, err
 	}
 
+	cached, err := s.withAnalyticsCache(ctx, tenantID, cacheTypeRevenueLeakage, 15*time.Minute, func() (any, error) {
+		return s.computeRevenueLeakagePatterns(ctx, tenantID)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return cached.(*RevenueLeakageReport), nil
+}
+
+func (s *Service) computeRevenueLeakagePatterns(ctx context.Context, tenantID uuid.UUID) (*RevenueLeakageReport, error) {
 	now := s.now()
 	startDate := now.AddDate(0, 0, -7).Format("2006-01-02")
 	endDate := now.Format("2006-01-02")
@@ -1109,6 +1129,16 @@ func (s *Service) GetVoiceEscalationMetrics(ctx context.Context) (*VoiceEscalati
 		return nil, err
 	}
 
+	cached, err := s.withAnalyticsCache(ctx, tenantID, cacheTypeVoiceEscalationMetrics, 15*time.Minute, func() (any, error) {
+		return s.computeVoiceEscalationMetrics(ctx, tenantID)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return cached.(*VoiceEscalationMetrics), nil
+}
+
+func (s *Service) computeVoiceEscalationMetrics(ctx context.Context, tenantID uuid.UUID) (*VoiceEscalationMetrics, error) {
 	now := s.now()
 	periodStart := now.AddDate(0, 0, -7).Format("2006-01-02")
 	periodEnd := now.Format("2006-01-02")
@@ -1123,7 +1153,7 @@ func (s *Service) GetVoiceEscalationMetrics(ctx context.Context) (*VoiceEscalati
 	// Query total escalations this period
 	var totalEscalations int
 	var avgTimeToEscalation float64
-	err = s.db.QueryRow(ctx, `
+	err := s.db.QueryRow(ctx, `
 		SELECT 
 			COUNT(*),
 			COALESCE(AVG(EXTRACT(EPOCH FROM (escalated_at - created_at))), 0)
