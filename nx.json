@@ -34,23 +34,32 @@
     },
     "lint": {
       "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
       "inputs": [
         "default",
-        "^default"
+        "^production"
       ]
     },
     "test": {
       "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
       "inputs": [
         "default",
-        "^default"
+        "^production"
       ]
     },
     "typecheck": {
       "cache": true,
+      "dependsOn": [
+        "^build"
+      ],
       "inputs": [
         "default",
-        "^default"
+        "^production"
       ]
     }
   },

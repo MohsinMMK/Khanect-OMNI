@@ -18,8 +18,7 @@ concurrency:
 env:
   # Opt into Node.js 24 for GitHub Actions (fixes deprecation warnings)
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # Self-hosted runners run matrix jobs concurrently; use job-scoped pnpm stores
-  # to avoid shared-store ENOENT races during install.
+  # PNPM_STORE_DIR is set per-job via scripts/ci/pnpm-store-dir.sh (persistent per VPS).
   # NX_CACHE_DIRECTORY is set per-job via scripts/ci/nx-cache-dir.sh (persistent on VPS).
   NODE_OPTIONS: "--max-old-space-size=4096"
   NEXT_BUILD_WORKERS: "2"
@@ -50,12 +49,28 @@ jobs:
 
           CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null || echo "force-all")
 
-          # TypeScript: anything outside infra/, .github/workflows/deploy-*, services/backend/
-          if echo "$CHANGED" | grep -qvE '^(infra/|\.github/workflows/deploy|services/backend/|\.env)' || echo "$CHANGED" | grep -q "force-all"; then
-            echo "typescript=true" >> "$GITHUB_OUTPUT"
+          # Graphify/docs-only: no runtime code — skip full TypeScript CI
+          if [ "$CHANGED" != "force-all" ] && [ -n "$CHANGED" ]; then
+            if echo "$CHANGED" | grep -qvE '^(graphify-out/|GRAPH_REPORT\.md|docs/|AGENTS\.md|\.pi/)'; then
+              RUN_TS=true
+            else
+              RUN_TS=false
+              echo "::notice::Skipping TypeScript CI — only graphify/docs metadata changed"
+            fi
+          else
+            RUN_TS=true
+          fi
+
+          # TypeScript: anything outside infra/, deploy workflows, backend/, .env
+          if [ "$RUN_TS" = true ]; then
+            if echo "$CHANGED" | grep -qvE '^(infra/|\.github/workflows/deploy|services/backend/|\.env)' || echo "$CHANGED" | grep -q "force-all"; then
+              echo "typescript=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "typescript=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Skipping TypeScript CI — only infra/backend files changed"
+            fi
           else
             echo "typescript=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping TypeScript CI — only infra/backend files changed"
           fi
 
           # Backend: services/backend/ changed
@@ -71,8 +86,6 @@ jobs:
     runs-on: self-hosted
     needs: changes
     if: ${{ needs.changes.outputs.typescript == 'true' }}
-    env:
-      PNPM_STORE_DIR: /tmp/pnpm-store/${{ github.run_id }}-typescript
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
@@ -88,7 +101,11 @@ jobs:
 
       - name: Configure pnpm store
         run: |
+          STORE_DIR="$(bash scripts/ci/pnpm-store-dir.sh)"
+          mkdir -p "$STORE_DIR"
+          echo "PNPM_STORE_DIR=$STORE_DIR" >> "$GITHUB_ENV"
           pnpm config set prefer-offline true
+          pnpm config set store-dir "$STORE_DIR"
           pnpm store path
 
       - name: Install dependencies
@@ -152,17 +169,17 @@ jobs:
             --parallel=2
 
   test-web-vite:
-    name: Web tests (shard ${{ matrix.shard }}/4)
+    name: Web tests (shard ${{ matrix.shard }}/2)
     runs-on: self-hosted
     needs: changes
     if: ${{ needs.changes.outputs.typescript == 'true' }}
     strategy:
+      max-parallel: 2
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     env:
       VITEST_SHARD: ${{ matrix.shard }}
-      VITEST_SHARD_TOTAL: 4
-      PNPM_STORE_DIR: /tmp/pnpm-store/${{ github.run_id }}-web-${{ matrix.shard }}
+      VITEST_SHARD_TOTAL: 2
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
         with:
@@ -177,7 +194,11 @@ jobs:
 
       - name: Configure pnpm store
         run: |
+          STORE_DIR="$(bash scripts/ci/pnpm-store-dir.sh)"
+          mkdir -p "$STORE_DIR"
+          echo "PNPM_STORE_DIR=$STORE_DIR" >> "$GITHUB_ENV"
           pnpm config set prefer-offline true
+          pnpm config set store-dir "$STORE_DIR"
           pnpm store path
 
       - name: Install dependencies
@@ -214,7 +235,6 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.typescript == 'true' }}
     env:
-      PNPM_STORE_DIR: /tmp/pnpm-store/${{ github.run_id }}-e2e
       CI: "true"
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
@@ -230,7 +250,11 @@ jobs:
 
       - name: Configure pnpm store
         run: |
+          STORE_DIR="$(bash scripts/ci/pnpm-store-dir.sh)"
+          mkdir -p "$STORE_DIR"
+          echo "PNPM_STORE_DIR=$STORE_DIR" >> "$GITHUB_ENV"
           pnpm config set prefer-offline true
+          pnpm config set store-dir "$STORE_DIR"
           pnpm store path
 
       - name: Install dependencies
