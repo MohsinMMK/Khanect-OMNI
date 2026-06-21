@@ -196,16 +196,22 @@ export function AIChatPanel({
         className={cn(
           "flex flex-1 flex-col overflow-hidden",
           !compact && showHeader && "mx-6 mb-6",
+          compact && "h-full gap-0 rounded-none bg-transparent py-0 shadow-none ring-0",
         )}
       >
-        <CardHeader className="pb-2 flex flex-row items-center justify-between border-b shrink-0">
+        <CardHeader
+          className={cn(
+            "flex flex-row items-center justify-between border-b shrink-0",
+            compact ? "min-h-14 rounded-none px-4 py-3" : "pb-2",
+          )}
+        >
           <div className="flex items-center gap-2">
             {compact && (
               <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
                 <Robot className="size-4" weight="fill" />
               </div>
             )}
-            <CardTitle className="text-sm">
+            <CardTitle className={cn("text-sm", compact && "leading-none")}>
               {compact ? (
                 <span className="font-semibold">AI Assistant</span>
               ) : (

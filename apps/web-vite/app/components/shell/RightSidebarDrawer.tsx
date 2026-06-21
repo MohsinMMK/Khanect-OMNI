@@ -3,33 +3,50 @@ import {
   createContext,
   useContext,
   useState,
-  useRef,
-  useEffect,
   useMemo,
   type ReactNode,
 } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-layer";
-import { Stethoscope, CheckCircle, Users } from "@/components/icons/hugeicons";
-import { Badge, CalendarDayButton, cn, Skeleton } from "@khanect/ui";
+import { CalendarDots } from "@/components/icons/hugeicons";
+import {
+  Badge,
+  CalendarDayButton,
+  cn,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Skeleton,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@khanect/ui";
 import { Calendar } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { ScrollArea } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@khanect/ui";
-import {
-  format,
-  isSameDay,
-  startOfDay,
-  endOfDay,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-} from "date-fns";
+import { format } from "date-fns";
 import { DayButton } from "react-day-picker";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { AIChatPanel } from "../ai";
+import {
+  DAY_HOURS,
+  DAY_START_HOUR,
+  STATUS_META,
+  endOfDay,
+  endOfMonth,
+  eventsForDay,
+  formatHourLabel,
+  formatTime,
+  isSameDay,
+  layoutDayEvents,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  endOfWeek,
+} from "../schedule/schedule-utils";
 
 // Module-level singleton runtime for the sidebar — reuses the same transport as the rest of the app.
 const sidebarRuntime = createWebRuntime();
@@ -111,7 +128,7 @@ export function RightSidebarDrawer() {
       <div
         className={cn(
           "fixed top-[4.5rem] bottom-4 right-4 z-40",
-          "w-[480px] overflow-hidden rounded-xl border bg-background",
+          "w-[480px] overflow-hidden rounded-4xl bg-sidebar shadow-[0_0_44px_color-mix(in_oklch,var(--foreground)_16%,transparent)]",
           "transition-[opacity,transform,visibility] duration-200 ease-out will-change-transform",
           state.isOpen
             ? "right-4 visible opacity-100 translate-x-0"
@@ -131,338 +148,337 @@ export function RightSidebarDrawer() {
   );
 }
 
-function useDaysWithEvents(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
-  return useMemo<Set<string>>(() => {
-    const set = new Set<string>();
+function useEventCountByDate(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
+  return useMemo<Map<string, number>>(() => {
+    const map = new Map<string, number>();
     for (const event of monthData?.events ?? []) {
-      set.add(format(new Date(event.scheduledAt), "yyyy-MM-dd"));
+      const key = format(new Date(event.scheduledAt), "yyyy-MM-dd");
+      map.set(key, (map.get(key) ?? 0) + 1);
     }
-    return set;
+    return map;
   }, [monthData]);
 }
 
 interface CalendarDayButtonWrapperProps {
-  daysWithEvents: Set<string>;
+  eventCountByDate: Map<string, number>;
   props: React.ComponentProps<typeof DayButton>;
 }
 
-function CalendarDayButtonWrapper({ daysWithEvents, props }: CalendarDayButtonWrapperProps) {
+function CalendarDayButtonWrapper({ eventCountByDate, props }: CalendarDayButtonWrapperProps) {
   const dateKey = format(props.day.date, "yyyy-MM-dd");
-  const hasEvent = daysWithEvents.has(dateKey);
+  const count = eventCountByDate.get(dateKey) ?? 0;
   return (
-    <div className="relative flex flex-col items-center">
-      <CalendarDayButton {...props} />
-      {hasEvent && (
-        <span className="pointer-events-none absolute bottom-0.5 inset-x-0 flex justify-center">
-          <span className="size-1 rounded-full bg-primary" />
-        </span>
+    <CalendarDayButton {...props}>
+      {props.children}
+      {count > 0 && (
+        <span className="pointer-events-none absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />
       )}
-    </div>
+    </CalendarDayButton>
   );
 }
 
-// Calendar panel component with timeline
+type CalendarDrawerView = "agenda" | "time";
+
 function CalendarPanel() {
+  const navigate = useNavigate();
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
+  const [view, setView] = useState<CalendarDrawerView>("agenda");
 
   const anchor = date ?? new Date();
+  const selectedDateKey = format(anchor, "yyyy-MM-dd");
 
-  // Day query — fetches real appointments for the selected date.
+  const openScheduleEvent = (event: ScheduleEvent) => {
+    navigate({
+      to: "/schedule",
+      search: {
+        date: format(new Date(event.scheduledAt), "yyyy-MM-dd"),
+        view: "day",
+        eventId: event.id,
+      } as never,
+    });
+  };
+
   const { data: dayData, isLoading: dayLoading } = useQuery(
     scheduleWindowQueryOptions(sidebarRuntime, {
       from: startOfDay(anchor).toISOString(),
       to: endOfDay(anchor).toISOString(),
+      sortBy: "scheduledAt",
+      sortDirection: "asc",
+      limit: 200,
+      offset: 0,
     }),
   );
 
-  // Month query — fetches the full calendar grid window so we can show dot indicators.
   const { data: monthData } = useQuery(
     scheduleWindowQueryOptions(sidebarRuntime, {
       from: startOfWeek(startOfMonth(anchor)).toISOString(),
       to: endOfWeek(endOfMonth(anchor)).toISOString(),
+      sortBy: "scheduledAt",
+      sortDirection: "asc",
+      limit: 500,
+      offset: 0,
     }),
   );
 
-  const daysWithEvents = useDaysWithEvents(monthData);
-
-  const dayEvents: TimelineEvent[] = useMemo(
-    () => (dayData?.events ?? []).map(toTimelineEvent),
-    [dayData],
-  );
+  const eventCountByDate = useEventCountByDate(monthData);
+  const dayEvents = useMemo(() => eventsForDay(dayData?.events ?? [], anchor), [dayData, anchor]);
 
   return (
-    <div className="flex flex-col h-full p-4 gap-4">
-      {/* Calendar Card - fixed height */}
-      <Card className="shrink-0">
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center justify-between text-sm">
-            <span>{date ? format(date, "MMMM yyyy") : "Calendar"}</span>
-            {!dayLoading && (
-              <Badge
-                variant="secondary"
-                className="tabular-nums text-[0.625rem] animate-in fade-in duration-150"
-              >
-                {dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}
-              </Badge>
-            )}
+    <div className="flex h-full flex-col gap-4 p-4">
+      <Card className="shrink-0 gap-3 border-0 py-4 shadow-[0_0_18px_color-mix(in_oklch,var(--foreground)_8%,transparent)] ring-0">
+        <CardHeader className="px-4 pb-0">
+          <CardTitle className="flex items-center justify-between gap-3 text-sm">
+            <span className="font-semibold">{format(anchor, "MMMM yyyy")}</span>
+            <Badge variant="secondary" className="shrink-0 tabular-nums">
+              {dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}
+            </Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-4">
+        <CardContent className="px-4">
           <Calendar
             mode="single"
-            captionLayout="dropdown"
+            captionLayout="label"
             selected={date}
             onSelect={setDate}
-            className="rounded-lg border w-full [--cell-size:3.5rem]"
+            className="w-full bg-transparent p-0 [--cell-size:2.65rem]"
+            classNames={{
+              today: "text-foreground data-[selected=true]:bg-transparent",
+            }}
             components={{
               DayButton: (props) => (
-                <CalendarDayButtonWrapper daysWithEvents={daysWithEvents} props={props} />
+                <CalendarDayButtonWrapper eventCountByDate={eventCountByDate} props={props} />
               ),
             }}
           />
         </CardContent>
       </Card>
 
-      {/* Timeline Card - flexible height */}
-      <Card className="flex-1 min-h-0 flex flex-col">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">
-            {date ? format(date, "EEEE, MMMM d") : "Schedule"}
-            {selectedEvent && (
-              <span className="ml-2 text-xs text-muted-foreground">• {selectedEvent.title}</span>
-            )}
+      <Card className="flex min-h-0 flex-1 flex-col gap-3 border-0 bg-transparent py-4 shadow-none ring-0">
+        <CardHeader className="px-4 pb-0">
+          <CardTitle className="flex items-center justify-between gap-3 text-sm">
+            <span className="min-w-0 truncate">{format(anchor, "EEEE, MMMM d")}</span>
+            <ToggleGroup
+              value={[view]}
+              onValueChange={(value) => {
+                const next = Array.isArray(value) ? value.at(-1) : value;
+                if (next === "agenda" || next === "time") setView(next);
+              }}
+              variant="outline"
+              size="sm"
+              spacing={1}
+              className="shrink-0"
+              aria-label="Calendar drawer view"
+            >
+              <ToggleGroupItem value="agenda">Agenda</ToggleGroupItem>
+              <ToggleGroupItem value="time">Time</ToggleGroupItem>
+            </ToggleGroup>
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-0 flex-1 min-h-0">
-          <DailyTimeline
-            selectedDate={date}
-            events={dayEvents}
-            isLoading={dayLoading}
-            onEventClick={setSelectedEvent}
-          />
+        <CardContent className="min-h-0 flex-1 px-4">
+          {view === "agenda" ? (
+            <ScheduleAgenda
+              events={dayEvents}
+              isLoading={dayLoading}
+              dateKey={selectedDateKey}
+              onSelectEvent={openScheduleEvent}
+            />
+          ) : (
+            <ScheduleMiniTimeGrid
+              events={dayEvents}
+              isLoading={dayLoading}
+              selectedDate={anchor}
+              onSelectEvent={openScheduleEvent}
+            />
+          )}
         </CardContent>
       </Card>
     </div>
   );
 }
 
-// Maps a data-layer ScheduleEvent to the local TimelineEvent shape.
-function toTimelineEvent(e: ScheduleEvent): TimelineEvent {
-  const d = new Date(e.scheduledAt);
-  return {
-    id: e.id,
-    title: e.reason ?? "Appointment",
-    startTime: `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`,
-    duration: e.durationMinutes,
-    type: "appointment",
-    status:
-      e.status === "completed" ? "completed" : e.status === "cancelled" ? "cancelled" : "scheduled",
-    description: e.notes,
-    patientName: e.patientId ? `Patient ${e.patientId.slice(0, 6)}` : undefined,
-  };
+interface SchedulePreviewProps {
+  events: ReadonlyArray<ScheduleEvent>;
+  isLoading: boolean;
+  onSelectEvent: (event: ScheduleEvent) => void;
 }
 
-// Event types and interfaces
-interface TimelineEvent {
-  id: string;
-  title: string;
-  startTime: string; // "HH:MM" format
-  duration: number; // in minutes (30, 60, 90, etc.)
-  type: "appointment" | "task" | "meeting";
-  status: "scheduled" | "in-progress" | "completed" | "cancelled";
-  description?: string;
-  patientName?: string;
+interface ScheduleAgendaProps extends SchedulePreviewProps {
+  dateKey: string;
 }
 
-interface EventCardProps {
-  event: TimelineEvent;
-  onClick: (event: TimelineEvent) => void;
-  index?: number;
-}
+function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleAgendaProps) {
+  if (isLoading) {
+    return <SchedulePreviewSkeleton />;
+  }
 
-function EventCard({ event, onClick, index = 0 }: EventCardProps) {
+  if (events.length === 0) {
+    return <ScheduleEmptyState label={dateKey} />;
+  }
+
   return (
-    <div
-      className="animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200"
-      style={{ animationDelay: `${index * 40}ms` }}
-    >
-      <TooltipProvider delay={100}>
-        <Tooltip>
-          <TooltipTrigger>
+    <ScrollArea className="h-full">
+      <div className="flex flex-col gap-2 pr-2">
+        {events.map((event) => {
+          const meta = STATUS_META[event.status];
+          return (
             <Button
+              key={event.id}
+              type="button"
               variant="ghost"
               className={cn(
-                "absolute left-0 right-1 rounded-md px-2 py-1 h-auto text-left",
-                "flex items-center gap-2 overflow-hidden",
-                "border hover:shadow-sm transition-all",
-                event.type === "appointment" && "bg-primary/10 text-primary border-primary/20",
-                event.type === "task" && "bg-muted text-muted-foreground border-border",
-                event.type === "meeting" && "bg-secondary text-secondary-foreground border-border",
+                "h-auto w-full justify-start rounded-3xl px-3 py-3 text-left ring-1",
+                meta.card,
               )}
-              style={{
-                top: "2px",
-                bottom: "2px",
-              }}
-              onClick={() => onClick(event)}
+              onClick={() => onSelectEvent(event)}
             >
-              {event.type === "appointment" && <Stethoscope data-icon="inline-start" />}
-              {event.type === "task" && <CheckCircle data-icon="inline-start" />}
-              {event.type === "meeting" && <Users data-icon="inline-start" />}
-              <div className="flex-1 min-w-0 flex flex-col">
-                <span className="text-xs font-medium truncate leading-tight">{event.title}</span>
-                {event.patientName && (
-                  <span className="text-xs opacity-80 truncate leading-tight">
-                    {event.patientName}
-                  </span>
-                )}
+              <div className="flex w-full min-w-0 items-start gap-3">
+                <span className={cn("mt-1 size-2 shrink-0 rounded-full", meta.bar)} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-heading text-sm font-semibold">
+                      {event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned"}
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {formatTime(event.scheduledAt)}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {event.reason ?? "No reason recorded"}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <Badge className={cn("shrink-0", meta.badge)}>{meta.label}</Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {event.durationMinutes} min
+                    </span>
+                  </div>
+                </div>
               </div>
             </Button>
-          </TooltipTrigger>
-          <TooltipContent side="left" className="max-w-[200px]">
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2">
-                {event.type === "appointment" && <Stethoscope />}
-                {event.type === "task" && <CheckCircle />}
-                {event.type === "meeting" && <Users />}
-                <span className="font-medium">{event.title}</span>
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {event.startTime} • {event.duration} min
-              </div>
-              {event.patientName && <div className="text-xs">Patient: {event.patientName}</div>}
-              {event.description && (
-                <div className="text-xs text-muted-foreground mt-1">{event.description}</div>
-              )}
+          );
+        })}
+      </div>
+    </ScrollArea>
+  );
+}
+
+const DRAWER_HOUR_HEIGHT = 44;
+const DRAWER_HOURS = Array.from({ length: DAY_HOURS + 1 }, (_, i) => DAY_START_HOUR + i);
+
+function ScheduleMiniTimeGrid({
+  events,
+  isLoading,
+  selectedDate,
+  onSelectEvent,
+}: SchedulePreviewProps & { selectedDate: Date }) {
+  if (isLoading) {
+    return <SchedulePreviewSkeleton />;
+  }
+
+  if (events.length === 0) {
+    return <ScheduleEmptyState label={format(selectedDate, "yyyy-MM-dd")} />;
+  }
+
+  const positioned = layoutDayEvents(events, {
+    hourHeight: DRAWER_HOUR_HEIGHT,
+    startHour: DAY_START_HOUR,
+  });
+  const today = new Date();
+  const showToday = isSameDay(selectedDate, today);
+
+  return (
+    <ScrollArea className="h-full">
+      <div
+        className="relative grid rounded-3xl bg-transparent"
+        style={{
+          gridTemplateColumns: "3.25rem 1fr",
+          height: `${DRAWER_HOUR_HEIGHT * DAY_HOURS}px`,
+        }}
+      >
+        <div className="relative border-r bg-muted/20">
+          {DRAWER_HOURS.slice(0, -1).map((hour, idx) => (
+            <div
+              key={hour}
+              className="absolute right-2 text-[0.625rem] font-semibold text-muted-foreground"
+              style={{ top: `${idx * DRAWER_HOUR_HEIGHT - 6}px` }}
+            >
+              {formatHourLabel(hour)}
             </div>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+          ))}
+        </div>
+
+        <div className="relative">
+          {DRAWER_HOURS.slice(0, -1).map((hour, idx) => (
+            <div
+              key={hour}
+              className={cn(
+                "absolute inset-x-0 border-t border-dashed border-border/40",
+                idx % 2 === 0 && "bg-muted/10",
+              )}
+              style={{ top: `${idx * DRAWER_HOUR_HEIGHT}px`, height: `${DRAWER_HOUR_HEIGHT}px` }}
+            />
+          ))}
+
+          {showToday ? <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary" /> : null}
+
+          <div className="relative h-full">
+            {positioned.map((item) => {
+              const meta = STATUS_META[item.event.status];
+              const widthPercent = 100 / item.columnCount;
+              const leftPercent = widthPercent * item.column;
+              return (
+                <button
+                  key={item.event.id}
+                  type="button"
+                  onClick={() => onSelectEvent(item.event)}
+                  className={cn(
+                    "absolute z-10 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 transition-all hover:z-20",
+                    meta.card,
+                  )}
+                  style={{
+                    top: `${item.top + 2}px`,
+                    height: `${Math.max(item.height - 4, 28)}px`,
+                    left: `calc(${leftPercent}% + 0.35rem)`,
+                    width: `calc(${widthPercent}% - 0.7rem)`,
+                  }}
+                >
+                  <span className="block truncate text-[0.625rem] font-semibold">
+                    {item.event.patientId
+                      ? `Patient ${item.event.patientId.slice(0, 6)}`
+                      : "Unassigned"}
+                  </span>
+                  <span className="block truncate text-[0.55rem] text-muted-foreground">
+                    {formatTime(item.event.scheduledAt)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </ScrollArea>
+  );
+}
+
+function SchedulePreviewSkeleton() {
+  return (
+    <div className="flex flex-col gap-2">
+      {[0, 1, 2, 3].map((i) => (
+        <Skeleton key={i} className="h-16 rounded-3xl" />
+      ))}
     </div>
   );
 }
 
-// 24-hour daily timeline component
-interface TimeSlot {
-  hour: number;
-  minute: number;
-  label: string;
-}
-
-interface DailyTimelineProps {
-  selectedDate: Date | undefined;
-  events?: TimelineEvent[];
-  isLoading?: boolean;
-  onEventClick?: (event: TimelineEvent) => void;
-}
-
-function DailyTimeline({
-  selectedDate,
-  events = [],
-  isLoading = false,
-  onEventClick,
-}: DailyTimelineProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  // Generate 48 slots (30-min intervals)
-  const timeSlots: TimeSlot[] = useMemo(
-    () =>
-      Array.from({ length: 48 }, (_, i) => {
-        const hour = Math.floor(i / 2);
-        const minute = (i % 2) * 30;
-        const period = hour >= 12 ? "PM" : "AM";
-        const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-        return {
-          hour,
-          minute,
-          label: minute === 0 ? `${displayHour}:00 ${period}` : "",
-        };
-      }),
-    [],
-  );
-
-  // Group events by their start time slot; track flat index for stagger delay.
-  const { eventsBySlot, eventIndexMap } = useMemo(() => {
-    const map = new Map<number, TimelineEvent[]>();
-    const indexMap = new Map<string, number>();
-    let globalIdx = 0;
-    events.forEach((event) => {
-      const [hour, minute] = event.startTime.split(":").map(Number);
-      const slotIndex = hour * 2 + Math.floor(minute / 30);
-      if (!map.has(slotIndex)) map.set(slotIndex, []);
-      map.get(slotIndex)!.push(event);
-      indexMap.set(event.id, globalIdx++);
-    });
-    return { eventsBySlot: map, eventIndexMap: indexMap };
-  }, [events]);
-
-  // Calculate current time position
-  const now = new Date();
-  const currentHour = now.getHours();
-  const currentMinute = now.getMinutes();
-  const currentTimeSlotIndex = currentHour * 2 + Math.floor(currentMinute / 30);
-  const currentTimeOffset = currentTimeSlotIndex * 48 + ((currentMinute % 30) / 30) * 48;
-
-  // Auto-scroll to current time on mount
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollTop = Math.max(0, currentTimeOffset - 120);
-  }, [selectedDate, currentTimeOffset]);
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-2 p-3">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-10 w-full rounded-md" />
-        ))}
-      </div>
-    );
-  }
-
+function ScheduleEmptyState({ label }: { label: string }) {
   return (
-    <ScrollArea className="h-full" ref={scrollRef}>
-      <div className="relative">
-        {/* Current time indicator with pulsing dot */}
-        {selectedDate && isSameDay(selectedDate, now) && (
-          <div
-            className="absolute left-14 right-2 z-10 flex items-center pointer-events-none"
-            style={{ top: `${currentTimeOffset}px` }}
-          >
-            <div className="size-2 rounded-full bg-primary shrink-0 animate-pulse" />
-            <div className="flex-1 h-px bg-primary" />
-          </div>
-        )}
-
-        {/* Time slots */}
-        {timeSlots.map((slot, index) => (
-          <div
-            key={index}
-            className={cn(
-              "flex items-start gap-3 h-12 border-b border-border/50",
-              "hover:bg-muted/30 transition-colors",
-            )}
-          >
-            {/* Time label */}
-            <div className="w-14 text-xs text-muted-foreground text-right pt-1 shrink-0">
-              {slot.label}
-            </div>
-
-            {/* Slot content area */}
-            <div className="flex-1 relative h-full">
-              {/* Render events for this slot with staggered entry */}
-              {eventsBySlot.get(index)?.map((event) => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                  index={eventIndexMap.get(event.id) ?? 0}
-                  onClick={onEventClick ?? (() => {})}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </ScrollArea>
+    <Empty className="h-full min-h-60 border border-dashed border-border/80 bg-transparent p-6 shadow-none">
+      <EmptyMedia variant="icon">
+        <CalendarDots />
+      </EmptyMedia>
+      <EmptyHeader>
+        <EmptyTitle>No appointments</EmptyTitle>
+        <EmptyDescription>No scheduled appointments for {label}.</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }

@@ -25,6 +25,54 @@ describe("phase 30 admin/provider table wave", () => {
     expect(providerPatientsLazy).toContain("PatientsTable");
   });
 
+  it("does not render empty patient filter chip spacing when no filters are active", () => {
+    const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
+
+    expect(adminPatientsLazy).toContain("activeFilterLabels.length > 0 ? (");
+    expect(adminPatientsLazy).not.toContain('<div className="flex flex-wrap items-center gap-2">\\n        {activeFilterLabels.length > 0');
+  });
+
+  it("keeps patient status tabs label-only in the compact toolbar", () => {
+    const patientStatusTabs = read("../../components/patient/PatientStatusTabs.tsx");
+    const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
+
+    expect(patientStatusTabs).not.toContain("counts?:");
+    expect(patientStatusTabs).not.toContain("counts?.[tab.value]");
+    expect(adminPatientsLazy).not.toContain("counts={counts}");
+  });
+
+  it("does not render a standalone patient export button in the toolbar", () => {
+    const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
+
+    expect(adminPatientsLazy).not.toContain('data-testid="export-patients-csv"');
+  });
+
+  it("keeps patient toolbar controls on the same compact height", () => {
+    const patientToolbar = read("../../components/patient/PatientToolbar.tsx");
+    const viewToggle = read("../../components/staff/ViewToggle.tsx");
+
+    expect(patientToolbar).toContain('className="pl-9 w-[200px] lg:w-[280px]"');
+    expect(patientToolbar).not.toContain("h-10");
+    expect(patientToolbar).toContain('className="gap-2"');
+    expect(viewToggle).toContain("h-9");
+    expect(viewToggle).toContain("p-0.5");
+  });
+
+  it("does not keep unsupported patient filters in route state or chips", () => {
+    const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
+    const patientFilters = read("../../lib/patients/patient-filters.ts");
+
+    expect(patientFilters).not.toContain("department?:");
+    expect(patientFilters).not.toContain("priority?:");
+    expect(patientFilters).not.toContain('status?: "active"');
+    expect(adminPatientsLazy).not.toContain("filters.department");
+    expect(adminPatientsLazy).not.toContain("filters.priority");
+    expect(adminPatientsLazy).not.toContain("filters.status");
+    expect(adminPatientsLazy).not.toContain("source.department");
+    expect(adminPatientsLazy).not.toContain("source.priority");
+    expect(adminPatientsLazy).not.toContain("source.status");
+  });
+
   it("keeps staff table responsive and the schedule screen calendar-driven", () => {
     const staffTable = read("../../components/tables/staff-table.tsx");
     const schedulePage = read("../../components/schedule/SchedulePageContent.tsx");
@@ -50,9 +98,17 @@ describe("phase 30 admin/provider table wave", () => {
     expect(staffRoute).toContain("prefetchAdminStaff");
     expect(scheduleRoute).toContain('ssr: "data-only"');
     expect(scheduleRoute).toContain("prefetchAdminSchedule");
+    expect(scheduleRoute).toContain("validateSearch");
+    expect(scheduleRoute).toContain("date?: string");
+    expect(scheduleRoute).toContain('view?: "day" | "week" | "month"');
+    expect(scheduleRoute).toContain("eventId?: string");
     expect(staffTable).toContain("keepPreviousData");
     expect(staffLazy).toContain("StaffDataTable");
     expect(staffLazy).toContain("useSuspenseQuery");
-    expect(scheduleLazy).toContain("ShiftCalendar");
+    expect(scheduleLazy).toContain("SchedulePageContent");
+    expect(scheduleLazy).not.toContain("ShiftCalendar");
+    expect(scheduleLazy).toContain("initialDate");
+    expect(scheduleLazy).toContain("initialView");
+    expect(scheduleLazy).toContain("initialSelectedEventId");
   });
 });

@@ -71,10 +71,10 @@ export function AppShell({ persona }: AppShellProps) {
 
   return (
     <CommandPaletteProvider>
-      <SidebarProvider defaultOpen={true} className="h-svh max-h-svh overflow-hidden">
+      <SidebarProvider defaultOpen={true} className="h-svh max-h-svh overflow-hidden bg-sidebar">
         <RightSidebarDrawerProvider>
           <SidebarComponent />
-          <SidebarInset className="min-h-0 min-w-0 basis-0">
+          <SidebarInset className="min-h-0 min-w-0 basis-0 md:my-2 md:mr-2 md:ml-0 md:z-20 md:rounded-4xl md:overflow-hidden app-main-canvas-shadow">
             <div className="flex min-h-0 flex-1 flex-col min-w-0">
               <TopNav showRightDrawer={showRightDrawer} />
               <div className="flex min-h-0 flex-1 min-w-0 overflow-hidden">

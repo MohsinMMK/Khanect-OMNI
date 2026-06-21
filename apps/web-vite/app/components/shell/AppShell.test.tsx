@@ -30,11 +30,27 @@ vi.mock("@khanect/ui", () => ({
 }));
 
 vi.mock("@khanect/ui/components/sidebar", () => ({
-  SidebarProvider: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="sidebar-provider">{children}</div>
+  SidebarProvider: ({
+    children,
+    className,
+  }: {
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <div data-testid="sidebar-provider" className={className}>
+      {children}
+    </div>
   ),
-  SidebarInset: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="sidebar-inset">{children}</div>
+  SidebarInset: ({
+    children,
+    className,
+  }: {
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <div data-testid="sidebar-inset" className={className}>
+      {children}
+    </div>
   ),
   useSidebar: () => ({ toggleSidebar: vi.fn(), isMobile: false }),
 }));
@@ -126,5 +142,21 @@ describe("AppShell", () => {
     renderWithProviders(<AppShell persona="admin" />);
 
     expect(screen.getByTestId("drawer-provider")).toBeInTheDocument();
+  });
+
+  it("applies the desktop rounded main canvas to the sidebar inset", () => {
+    renderWithProviders(<AppShell persona="admin" />);
+
+    expect(screen.getByTestId("sidebar-provider")).toHaveClass("bg-sidebar");
+    expect(screen.getByTestId("sidebar-inset")).toHaveClass(
+      "md:my-2",
+      "md:mr-2",
+      "md:ml-0",
+      "md:rounded-4xl",
+      "md:overflow-hidden",
+      "md:z-20",
+      "app-main-canvas-shadow",
+    );
+    expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("md:shadow-xl");
   });
 });

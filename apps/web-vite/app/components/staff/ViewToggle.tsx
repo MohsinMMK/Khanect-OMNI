@@ -10,7 +10,7 @@ interface ViewToggleProps {
 
 export function ViewToggle({ value, onChange }: ViewToggleProps) {
   return (
-    <div className="flex items-center gap-1 rounded-3xl border bg-muted/50 p-1">
+    <div className="flex h-9 items-center gap-1 rounded-3xl border bg-muted/50 p-0.5">
       <Button
         variant={value === "table" ? "secondary" : "ghost"}
         size="icon"

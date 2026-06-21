@@ -112,12 +112,12 @@ export function HealthEducationWidget() {
   }, [search, activeCategory]);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
+    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
       <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Health Education</CardTitle>
         <BookOpen className="size-4 text-muted-foreground" />
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 rounded-3xl bg-card px-4 pb-4 pt-4">
         {/* Search */}
         <div className="relative">
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />

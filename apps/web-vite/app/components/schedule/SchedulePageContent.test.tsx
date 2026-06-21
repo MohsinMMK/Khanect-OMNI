@@ -5,7 +5,12 @@ import type { ScheduleEvent } from "@khanect/data-layer";
 // Mock child components before importing the parent
 vi.mock("./ScheduleHeader", () => ({
   ScheduleHeader: (props: Record<string, unknown>) => (
-    <div data-testid="schedule-header" data-view={props.view} data-surface={props.surface}>
+    <div
+      data-testid="schedule-header"
+      data-view={props.view}
+      data-surface={props.surface}
+      data-anchor={(props.anchor as Date | undefined)?.toISOString()}
+    >
       ScheduleHeader
     </div>
   ),
@@ -16,7 +21,11 @@ vi.mock("./ScheduleStats", () => ({
 }));
 
 vi.mock("./DayTimelineView", () => ({
-  DayTimelineView: () => <div data-testid="day-view">DayTimelineView</div>,
+  DayTimelineView: (props: Record<string, unknown>) => (
+    <div data-testid="day-view" data-selected-id={props.selectedId as string | undefined}>
+      DayTimelineView
+    </div>
+  ),
 }));
 
 vi.mock("./WeekTimelineView", () => ({
@@ -28,7 +37,18 @@ vi.mock("./MonthTimelineView", () => ({
 }));
 
 vi.mock("./AppointmentDetailSheet", () => ({
-  AppointmentDetailSheet: () => <div data-testid="appointment-sheet">AppointmentDetailSheet</div>,
+  AppointmentDetailSheet: (props: Record<string, unknown>) => {
+    const event = props.event as ScheduleEvent | null;
+    return (
+      <div
+        data-testid="appointment-sheet"
+        data-open={String(props.open)}
+        data-event-id={event?.id ?? ""}
+      >
+        AppointmentDetailSheet
+      </div>
+    );
+  },
 }));
 
 vi.mock("@khanect/data-layer", async (importOriginal) => {
@@ -56,8 +76,19 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
     }),
     scheduleWindowQueryOptions: () => ({
       queryKey: ["schedule-window"],
-      queryFn: async () => ({
-        events: [] as ScheduleEvent[],
+      queryFn: () => ({
+        events: [
+          {
+            id: "appt-1",
+            patientId: "patient-1",
+            providerId: "provider-1",
+            scheduledAt: "2026-06-21T09:00:00.000Z",
+            durationMinutes: 30,
+            status: "scheduled",
+            kind: "appointment",
+            reason: "Follow up",
+          },
+        ] as ScheduleEvent[],
         warning: undefined,
       }),
     }),
@@ -134,5 +165,24 @@ describe("SchedulePageContent", () => {
     const header = screen.getByTestId("schedule-header");
     expect(header).toHaveAttribute("data-view", "month");
     expect(screen.getByTestId("month-view")).toBeInTheDocument();
+  });
+
+  it("initializes from route search state for deep-linked schedule events", () => {
+    render(
+      <SchedulePageContent
+        surface="admin"
+        initialView="day"
+        initialDate={new Date("2026-06-21T00:00:00.000Z")}
+        initialSelectedEventId="appt-1"
+      />,
+    );
+
+    expect(screen.getByTestId("schedule-header")).toHaveAttribute(
+      "data-anchor",
+      "2026-06-21T00:00:00.000Z",
+    );
+    expect(screen.getByTestId("day-view")).toHaveAttribute("data-selected-id", "appt-1");
+    expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-open", "true");
+    expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-event-id", "appt-1");
   });
 });

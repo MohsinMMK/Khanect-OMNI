@@ -7,7 +7,7 @@ vi.mock("recharts", () => createRechartsMock());
 import { InpatientOverviewCard } from "./InpatientOverviewCard";
 
 describe("InpatientOverviewCard", () => {
-  it("renders the inpatient summary and chart labels", () => {
+  it("renders a title-only widget header and chart labels", () => {
     render(
       <InpatientOverviewCard
         data={[
@@ -21,9 +21,9 @@ describe("InpatientOverviewCard", () => {
 
     expect(screen.getByText("Inpatient Trend")).toBeInTheDocument();
     expect(
-      screen.getByText("Peak occupancy is holding above the monthly baseline."),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Updated for all admissions only\./)).toBeInTheDocument();
+      screen.queryByText("Peak occupancy is holding above the monthly baseline."),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Updated for all admissions only\./)).not.toBeInTheDocument();
     expect(screen.getByText("Oct")).toBeInTheDocument();
     expect(screen.getByText("Jan")).toBeInTheDocument();
     expect(screen.getByText("118")).toBeInTheDocument();

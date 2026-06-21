@@ -96,7 +96,7 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
+    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
       <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
         <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
         <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
@@ -121,7 +121,7 @@ export function DepartmentOccupancyCard({
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="flex h-full min-h-0 flex-col gap-2 rounded-3xl border border-border bg-card px-4 pb-3 pt-4">
+      <CardContent className="flex h-full min-h-0 flex-col gap-2 rounded-3xl bg-card px-4 pb-3 pt-4">
         <div className="flex min-h-0 flex-[0.6] items-center px-3">
           <div className="mx-auto h-full w-full max-w-[290px]">
             <svg

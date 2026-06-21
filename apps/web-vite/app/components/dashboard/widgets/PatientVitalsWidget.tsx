@@ -183,7 +183,7 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
 }
 
 const cardClassName =
-  "h-full gap-0 border border-border bg-secondary p-1.5 text-card-foreground shadow-none";
+  "h-full gap-0 border border-border bg-secondary p-1 text-card-foreground shadow-none";
 
 export function PatientVitalsWidget() {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -231,7 +231,7 @@ export function PatientVitalsWidget() {
           )}
         </div>
       </CardHeader>
-      <CardContent className="rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
+      <CardContent className="rounded-3xl bg-card px-4 pb-4 pt-4">
         <div className="grid grid-cols-2 gap-2">
           <MetricCard
             label="Blood Pressure"

@@ -5,7 +5,6 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } fro
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   cn,
@@ -406,13 +405,9 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
 
   return (
     <>
-      <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
-        <CardHeader className="flex shrink-0 flex-col gap-2 pl-3 pr-10 pb-2 pt-1 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-1.5">
-            <CardTitle className="text-lg font-semibold">Inpatient Trend</CardTitle>
-            <CardDescription>Peak occupancy is holding above the monthly baseline.</CardDescription>
-            <CardDescription>Updated for all admissions only.</CardDescription>
-          </div>
+      <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
+        <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
+          <CardTitle className="text-base font-semibold">Inpatient Trend</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
               <SelectTrigger aria-label="Sort trend" className="h-8 text-xs">
@@ -458,7 +453,7 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl border border-border bg-card px-4 pb-4 pt-4">
+        <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
           <div className="min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart

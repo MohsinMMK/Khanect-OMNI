@@ -13,7 +13,4 @@ export interface PatientFilters {
   createdBefore?: string;
   sortBy?: "name" | "createdAt" | "email";
   sortDirection?: "asc" | "desc";
-  department?: string[];
-  status?: "active" | "discharged" | "critical" | "scheduled";
-  priority?: "low" | "medium" | "high" | "emergency";
 }

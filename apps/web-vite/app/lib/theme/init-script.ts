@@ -11,7 +11,13 @@ export const themeInitScript = `
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.accent) document.documentElement.setAttribute('data-theme', parsed.accent);
-        if (parsed.isDark) document.documentElement.classList.add('dark');
+        if (
+          parsed.themeMode === 'dark' ||
+          (parsed.themeMode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) ||
+          (!parsed.themeMode && parsed.isDark)
+        ) {
+          document.documentElement.classList.add('dark');
+        }
       } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark');
       }

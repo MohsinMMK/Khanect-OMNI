@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { TrendDown, TrendUp } from "@/components/icons/hugeicons";
 import { cn } from "@khanect/ui";
 
@@ -29,41 +29,39 @@ export function KpiMetricCard({
   const TrendIcon = trendTone === "negative" ? TrendDown : TrendUp;
 
   return (
-    <Card className="h-full gap-0 border border-border bg-secondary p-1.5 text-card-foreground shadow-none">
-      <CardContent className="flex h-full flex-col gap-1.5 p-0">
-        <div className="flex items-start justify-between gap-3 pl-3 pr-10 pb-1 pt-1">
-          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
+      <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+      </CardHeader>
+
+      <CardContent className="flex min-h-0 flex-1 items-center justify-between gap-4 rounded-3xl bg-card px-4 pb-4 pt-4">
+        <div className="min-w-0">
+          <div className="text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+          <div className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
+            <TrendIcon
+              className={cn(
+                "size-3",
+                trendTone === "negative" ? "text-destructive" : "text-success",
+              )}
+              aria-hidden="true"
+            />
+            <span
+              className={cn(
+                "font-medium",
+                trendTone === "negative" ? "text-destructive" : "text-success",
+              )}
+            >
+              {trend}
+            </span>
+            <span>vs last month</span>
+          </div>
         </div>
 
-        <div className="flex flex-1 items-center justify-between gap-4 rounded-3xl border border-border bg-card px-4 py-4">
-          <div className="min-w-0">
-            <div className="text-2xl font-semibold tracking-tight text-foreground">{value}</div>
-            <div className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-              <TrendIcon
-                className={cn(
-                  "size-3",
-                  trendTone === "negative" ? "text-destructive" : "text-success",
-                )}
-                aria-hidden="true"
-              />
-              <span
-                className={cn(
-                  "font-medium",
-                  trendTone === "negative" ? "text-destructive" : "text-success",
-                )}
-              >
-                {trend}
-              </span>
-              <span>vs last month</span>
-            </div>
-          </div>
-
-          <div className="flex h-24 w-32 shrink-0 items-end justify-end">
-            {chart === "bars" && <BarsChart series={series} />}
-            {chart === "area" && <AreaChart series={series} />}
-            {chart === "grouped-bars" && <GroupedBarsChart series={series} />}
-            {chart === "gauge" && <GaugeChart value={chartValue} />}
-          </div>
+        <div className="flex h-24 w-32 shrink-0 items-end justify-end">
+          {chart === "bars" && <BarsChart series={series} />}
+          {chart === "area" && <AreaChart series={series} />}
+          {chart === "grouped-bars" && <GroupedBarsChart series={series} />}
+          {chart === "gauge" && <GaugeChart value={chartValue} />}
         </div>
       </CardContent>
     </Card>

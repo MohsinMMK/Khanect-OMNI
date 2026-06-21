@@ -22,7 +22,7 @@ export function PatientToolbar({
   activeFilterCount = 0,
 }: PatientToolbarProps) {
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-3">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       {/* Search */}
       <div className="relative">
         <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -31,7 +31,7 @@ export function PatientToolbar({
           placeholder="Search..."
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 h-10 w-[200px] lg:w-[280px]"
+          className="pl-9 w-[200px] lg:w-[280px]"
           data-testid="patient-search"
         />
         {searchValue && (
@@ -53,9 +53,8 @@ export function PatientToolbar({
       {/* Filter */}
       <Button
         variant={activeFilterCount > 0 ? "default" : "outline"}
-        size="sm"
         onClick={onFilter}
-        className="gap-2 h-10"
+        className="gap-2"
         data-testid="patient-filter-btn"
       >
         <Faders data-icon="inline-start" />
@@ -68,7 +67,7 @@ export function PatientToolbar({
       </Button>
 
       {/* Add Patient */}
-      <Button size="sm" onClick={onAdd} className="gap-2 h-10" data-testid="add-patient">
+      <Button onClick={onAdd} className="gap-2" data-testid="add-patient">
         <Plus data-icon="inline-start" />
         Add Patient
       </Button>

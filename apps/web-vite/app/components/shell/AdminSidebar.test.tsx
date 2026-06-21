@@ -1,6 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import React from "react";
+
+const mockSidebarState = vi.hoisted(() => ({
+  value: "expanded" as "expanded" | "collapsed",
+}));
 
 // Mock router before importing sidebar
 vi.mock("@tanstack/react-router", () => ({
@@ -28,8 +32,18 @@ vi.mock("@khanect/ui", () => ({
   SidebarProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-provider">{children}</div>
   ),
-  Sidebar: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="sidebar">{children}</div>
+  Sidebar: ({
+    children,
+    variant,
+    className,
+  }: {
+    children: React.ReactNode;
+    variant?: "sidebar" | "floating" | "inset";
+    className?: string;
+  }) => (
+    <div data-testid="sidebar" data-variant={variant} className={className}>
+      {children}
+    </div>
   ),
   SidebarHeader: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-header">{children}</div>
@@ -40,8 +54,16 @@ vi.mock("@khanect/ui", () => ({
   SidebarFooter: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-footer">{children}</div>
   ),
-  SidebarGroup: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="sidebar-group">{children}</div>
+  SidebarGroup: ({
+    children,
+    className,
+  }: {
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <div data-testid="sidebar-group" className={className}>
+      {children}
+    </div>
   ),
   SidebarGroupContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="sidebar-group-content">{children}</div>
@@ -59,14 +81,20 @@ vi.mock("@khanect/ui", () => ({
     children,
     isActive,
     render,
+    className,
   }: {
     children: React.ReactNode;
     isActive?: boolean;
     render?: React.ReactElement;
+    className?: string;
   }) => {
     const content = render ? React.cloneElement(render, {}, children) : children;
     return (
-      <button data-active={isActive ? "true" : "false"} data-testid="sidebar-menu-button">
+      <button
+        data-active={isActive ? "true" : "false"}
+        data-testid="sidebar-menu-button"
+        className={className}
+      >
         {content}
       </button>
     );
@@ -74,7 +102,9 @@ vi.mock("@khanect/ui", () => ({
   SidebarMenuAction: ({ render }: { render?: React.ReactElement }) => (
     <div data-testid="sidebar-menu-action">{render}</div>
   ),
-  SidebarRail: () => <div data-testid="sidebar-rail" />,
+  SidebarRail: ({ className }: { className?: string }) => (
+    <div data-testid="sidebar-rail" className={className} />
+  ),
   SidebarSeparator: () => <div data-testid="sidebar-separator" />,
   SidebarTrigger: () => <button data-testid="sidebar-trigger" />,
   SidebarMenuSub: ({ children }: { children: React.ReactNode }) => (
@@ -111,7 +141,7 @@ vi.mock("@khanect/ui", () => ({
   CollapsibleContent: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="collapsible-content">{children}</div>
   ),
-  useSidebar: () => ({ state: "expanded" }),
+  useSidebar: () => ({ state: mockSidebarState.value }),
   CommandDialog: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="command-dialog">{children}</div>
   ),
@@ -183,6 +213,10 @@ import { AdminSidebar } from "./AdminSidebar";
 import { adminSidebarConfig } from "./admin-sidebar-config";
 
 describe("AdminSidebar", () => {
+  beforeEach(() => {
+    mockSidebarState.value = "expanded";
+  });
+
   it("renders sidebar structure", () => {
     render(<AdminSidebar />);
 
@@ -190,6 +224,35 @@ describe("AdminSidebar", () => {
     expect(screen.getByTestId("sidebar-header")).toBeInTheDocument();
     expect(screen.getByTestId("sidebar-content")).toBeInTheDocument();
     expect(screen.getByTestId("sidebar-footer")).toBeInTheDocument();
+  });
+
+  it("keeps the sidebar flat while the main canvas owns rounding", () => {
+    render(<AdminSidebar />);
+
+    expect(screen.getByTestId("sidebar")).toHaveAttribute("data-variant", "sidebar");
+    expect(screen.getByTestId("sidebar")).toHaveClass("!border-r-0");
+    expect(screen.getByTestId("sidebar-rail")).toHaveClass(
+      "after:bg-transparent",
+      "hover:after:bg-transparent",
+    );
+  });
+
+  it("keeps collapsed rail items centered with the standard shadcn icon sizing", () => {
+    mockSidebarState.value = "collapsed";
+
+    render(<AdminSidebar />);
+
+    expect(screen.getAllByTestId("sidebar-group")[0]).toHaveClass(
+      "group-data-[collapsible=icon]:px-2",
+    );
+    screen.getAllByTestId("sidebar-menu-button").forEach((button) => {
+      expect(button).not.toHaveClass(
+        "group-data-[collapsible=icon]:w-full!",
+        "group-data-[collapsible=icon]:justify-start",
+        "group-data-[collapsible=icon]:pl-1!",
+        "group-data-[collapsible=icon]:pr-0!",
+      );
+    });
   });
 
   it("renders all navigation groups from config", () => {

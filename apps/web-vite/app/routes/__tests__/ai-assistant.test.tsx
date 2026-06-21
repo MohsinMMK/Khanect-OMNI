@@ -13,6 +13,10 @@ function readComponentSource(filename: string) {
   return readFileSync(path.resolve(__dirname, "../../components/ai", filename), "utf8");
 }
 
+function readShellSource(filename: string) {
+  return readFileSync(path.resolve(__dirname, "../../components/shell", filename), "utf8");
+}
+
 function readServerFnSource(filename: string) {
   return readFileSync(path.resolve(__dirname, "../../lib/server-fns", filename), "utf8");
 }
@@ -74,6 +78,21 @@ describe("ai-assistant page source contracts", () => {
     const source = readRouteSource("_authenticated._admin.ai-assistant.lazy.tsx");
     expect(source).toContain("AIChatPanel");
     expect(source).toContain('import { AIChatPanel } from "../components/ai"');
+  });
+
+  it("lets the right drawer own compact assistant rounding", () => {
+    const drawerSource = readShellSource("RightSidebarDrawer.tsx");
+    const panelSource = readComponentSource("AIChatPanel.tsx");
+
+    expect(drawerSource).toContain("rounded-4xl bg-sidebar");
+    expect(drawerSource).toContain("shadow-[0_0_44px_color-mix(in_oklch,var(--foreground)_16%,transparent)]");
+    expect(drawerSource).not.toContain("rounded-4xl border bg-background");
+    expect(drawerSource).not.toContain("rounded-xl border bg-background");
+    expect(panelSource).toContain(
+      'compact && "h-full gap-0 rounded-none bg-transparent py-0 shadow-none ring-0"',
+    );
+    expect(panelSource).toContain('compact ? "min-h-14 rounded-none px-4 py-3" : "pb-2"');
+    expect(panelSource).toContain('compact && "leading-none"');
   });
 });
 

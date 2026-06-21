@@ -123,7 +123,12 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
 
   return (
     <>
-      <Sidebar collapsible="icon" variant="sidebar" data-testid="sidebar">
+      <Sidebar
+        collapsible="icon"
+        variant="sidebar"
+        className="!border-r-0"
+        data-testid="sidebar"
+      >
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -168,7 +173,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
 
         <SidebarContent>
           {/* Search trigger - opens command palette */}
-          <SidebarGroup className="group-data-[collapsible=icon]:px-1">
+          <SidebarGroup className="group-data-[collapsible=icon]:px-2">
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
@@ -192,7 +197,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
 
           {sidebarGroups.map((group, index) => (
             <Fragment key={group.label || `group-${index}`}>
-              <SidebarGroup className="group-data-[collapsible=icon]:px-1">
+              <SidebarGroup className="group-data-[collapsible=icon]:px-2">
                 {group.label && (
                   <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
                     {group.label}
@@ -223,7 +228,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                     className={cn(
                                       "transition-colors",
                                       !isAnyActive && "text-muted-foreground hover:text-foreground",
-                                      isCollapsed && "justify-center",
                                     )}
                                   >
                                     <Icon weight={isAnyActive ? "fill" : "regular"} />
@@ -279,7 +283,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                             className={cn(
                               "transition-colors",
                               !isActive && "text-muted-foreground hover:text-foreground",
-                              isCollapsed && "justify-center",
                             )}
                           >
                             <Icon weight={isActive ? "fill" : "regular"} />
@@ -308,8 +311,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     <SidebarMenuButton
                       size="default"
                       className={cn(
-                        "w-full px-2 data-[state=open]:bg-sidebar-accent",
-                        isCollapsed ? "justify-center" : "justify-start",
+                        "w-full justify-start px-2 data-[state=open]:bg-sidebar-accent",
                       )}
                     >
                       <Avatar className="size-8 shrink-0">
@@ -374,7 +376,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
-        <SidebarRail />
+        <SidebarRail className="after:bg-transparent hover:after:bg-transparent" />
       </Sidebar>
 
       {/* Command Palette Dialog */}

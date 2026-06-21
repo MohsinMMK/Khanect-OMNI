@@ -35,6 +35,9 @@ type ScheduleSurface = "admin" | "provider";
 interface SchedulePageContentProps {
   surface?: ScheduleSurface;
   defaultView?: ScheduleViewMode;
+  initialDate?: Date;
+  initialView?: ScheduleViewMode;
+  initialSelectedEventId?: string | null;
 }
 
 function getWindowInput(view: ScheduleViewMode, anchor: Date): { from: string; to: string } {
@@ -55,15 +58,20 @@ function getWindowInput(view: ScheduleViewMode, anchor: Date): { from: string; t
 export function SchedulePageContent({
   surface = "admin",
   defaultView = surface === "provider" ? "week" : "day",
+  initialDate,
+  initialView,
+  initialSelectedEventId = null,
 }: SchedulePageContentProps) {
   const isProviderSurface = surface === "provider";
-  const [view, setView] = React.useState<ScheduleViewMode>(defaultView);
-  const [anchor, setAnchor] = React.useState<Date>(() => new Date());
+  const [view, setView] = React.useState<ScheduleViewMode>(initialView ?? defaultView);
+  const [anchor, setAnchor] = React.useState<Date>(() => initialDate ?? new Date());
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<ScheduleEventStatus | "all">("all");
   const [providerFilter, setProviderFilter] = React.useState("");
   const [patientFilter, setPatientFilter] = React.useState("");
-  const [selectedEventId, setSelectedEventId] = React.useState<string | null>(null);
+  const [selectedEventId, setSelectedEventId] = React.useState<string | null>(
+    initialSelectedEventId,
+  );
 
   const statusMutation = useSetScheduleEventStatusMutation(webRuntime);
 

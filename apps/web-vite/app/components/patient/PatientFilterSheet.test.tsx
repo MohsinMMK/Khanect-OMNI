@@ -1,8 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { PatientFilterSheet, countActiveFilters } from "./PatientFilterSheet";
 import type { PatientFilters } from "./PatientFilterSheet";
+
+function readPatientFilterSheetSource() {
+  return readFileSync(join(process.cwd(), "app/components/patient/PatientFilterSheet.tsx"), "utf8");
+}
 
 describe("PatientFilterSheet", () => {
   const defaultProps = {
@@ -17,11 +23,44 @@ describe("PatientFilterSheet", () => {
 
     expect(screen.getByText("Filter Patients")).toBeInTheDocument();
     expect(screen.getByText("Quick filters")).toBeInTheDocument();
+    expect(screen.getByText("Registered date")).toBeInTheDocument();
+    expect(screen.getByText("Sort results")).toBeInTheDocument();
+    expect(screen.getByText("Advanced filters")).toBeInTheDocument();
     expect(screen.getByText("Sort by")).toBeInTheDocument();
-    expect(screen.getByText("Gender")).toBeInTheDocument();
-    expect(screen.getByText("Blood Group")).toBeInTheDocument();
+    expect(screen.getByTestId("created-after-trigger")).toBeInTheDocument();
+    expect(screen.getByTestId("created-before-trigger")).toBeInTheDocument();
+  });
+
+  it("keeps advanced filters collapsed by default", async () => {
+    const user = userEvent.setup();
+    render(<PatientFilterSheet {...defaultProps} />);
+
+    expect(screen.queryByRole("combobox", { name: /gender/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: /blood group/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Age Range")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
+
+    expect(screen.getByRole("combobox", { name: /gender/i })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /blood group/i })).toBeInTheDocument();
     expect(screen.getByText("Age Range")).toBeInTheDocument();
-    expect(screen.getByText("Registered between")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /has allergies/i })).toBeInTheDocument();
+  });
+
+  it("does not render unsupported patient filters", () => {
+    render(<PatientFilterSheet {...defaultProps} />);
+
+    expect(screen.queryByText("Department")).not.toBeInTheDocument();
+    expect(screen.queryByText("Priority")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: /^status$/i })).not.toBeInTheDocument();
+  });
+
+  it("does not duplicate quick contact filters in a common section", () => {
+    render(<PatientFilterSheet {...defaultProps} />);
+
+    expect(screen.queryByText("Common filters")).not.toBeInTheDocument();
+    expect(screen.queryByText("Missing contact info")).not.toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: /has abha/i })).not.toBeInTheDocument();
   });
 
   it("applies gender filter", async () => {
@@ -29,6 +68,7 @@ describe("PatientFilterSheet", () => {
     const onFiltersChange = vi.fn();
     render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
 
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
     await user.click(screen.getByRole("combobox", { name: /gender/i }));
     await user.click(screen.getByRole("option", { name: "Male" }));
 
@@ -41,6 +81,7 @@ describe("PatientFilterSheet", () => {
     const onFiltersChange = vi.fn();
     render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
 
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
     await user.click(screen.getByRole("combobox", { name: /blood group/i }));
     await user.click(screen.getByRole("option", { name: "B+" }));
 
@@ -53,6 +94,7 @@ describe("PatientFilterSheet", () => {
     const onFiltersChange = vi.fn();
     render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
 
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
     const minInput = screen.getByPlaceholderText("0");
     const maxInput = screen.getByPlaceholderText("120");
 
@@ -65,33 +107,45 @@ describe("PatientFilterSheet", () => {
     );
   });
 
-  it("applies missing email and missing phone toggles", async () => {
+  it("applies missing contact quick filters immediately", async () => {
     const user = userEvent.setup();
     const onFiltersChange = vi.fn();
     render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
 
-    const missingEmailSwitch = screen.getByRole("switch", { name: /missing email/i });
-    const missingPhoneSwitch = screen.getByRole("switch", { name: /missing phone/i });
+    await user.click(screen.getByTestId("preset-missing-email"));
+    expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ missingEmail: true }));
 
-    await user.click(missingEmailSwitch);
-    await user.click(missingPhoneSwitch);
+    await user.click(screen.getByTestId("preset-missing-phone"));
+    expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ missingPhone: true }));
+  });
+
+  it("applies ABHA quick filter immediately", async () => {
+    const user = userEvent.setup();
+    const onFiltersChange = vi.fn();
+    render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
+
+    await user.click(screen.getByTestId("preset-has-abha"));
+    expect(onFiltersChange).toHaveBeenCalledWith(expect.objectContaining({ hasAbha: true }));
+  });
+
+  it("applies registered date range from calendar picker", async () => {
+    const user = userEvent.setup();
+    const onFiltersChange = vi.fn();
+    render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
+
+    await user.click(screen.getByTestId("created-after-trigger"));
+    await user.click(screen.getByRole("button", { name: /June 1st, 2026/i }));
+
+    await user.click(screen.getByTestId("created-before-trigger"));
+    await user.click(screen.getByRole("button", { name: /June 20th, 2026/i }));
 
     await user.click(screen.getByTestId("filter-apply"));
     expect(onFiltersChange).toHaveBeenCalledWith(
-      expect.objectContaining({ missingEmail: true, missingPhone: true }),
+      expect.objectContaining({
+        createdAfter: expect.stringMatching(/^\d{4}-\d{2}-01$/),
+        createdBefore: "2026-06-20",
+      }),
     );
-  });
-
-  it("applies ABHA toggle", async () => {
-    const user = userEvent.setup();
-    const onFiltersChange = vi.fn();
-    render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
-
-    const abhaSwitch = screen.getByRole("switch", { name: /has abha/i });
-    await user.click(abhaSwitch);
-
-    await user.click(screen.getByTestId("filter-apply"));
-    expect(onFiltersChange).toHaveBeenCalledWith(expect.objectContaining({ hasAbha: true }));
   });
 
   it("applies sort selection", async () => {
@@ -152,6 +206,35 @@ describe("PatientFilterSheet", () => {
     const applyBtn = screen.getByTestId("filter-apply");
     expect(applyBtn.textContent).not.toContain("1");
   });
+
+  it("uses shadcn composition patterns for filter form controls", () => {
+    const source = readPatientFilterSheetSource();
+
+    expect(source).toContain("SheetFooter");
+    expect(source).toContain("data-[side=right]:sm:max-w-[504px]");
+    expect(source).toContain("Mail");
+    expect(source).toContain("Phone");
+    expect(source).toContain("Collapsible");
+    expect(source).toContain("FieldGroup");
+    expect(source).toContain("Field");
+    expect(source).toContain("FieldSet");
+    expect(source).toContain("FieldLegend");
+    expect(source).toContain("FieldSeparator");
+    expect(source).toContain("FieldDescription");
+    expect(source).toContain("SelectGroup");
+    expect(source).toContain('data-testid="sort-direction"');
+    expect(source).toContain("<Input");
+    expect(source).toContain("<Calendar");
+    expect(source).toContain("<Popover");
+    expect(source).toContain("sideOffset={8}");
+    expect(source).not.toContain('className="rounded-lg border"');
+    expect(source).not.toContain('captionLayout="dropdown"');
+    expect(source).not.toContain("Common filters");
+    expect(source).not.toContain("Missing contact info");
+    expect(source).not.toContain("<input");
+    expect(source).not.toContain("Save current as preset");
+    expect(source).not.toContain("border-t flex");
+  });
 });
 
 describe("countActiveFilters", () => {
@@ -169,6 +252,8 @@ describe("countActiveFilters", () => {
       hasAbha: true,
       createdAfter: "2026-01-01",
       createdBefore: "2026-12-31",
+      sortBy: "createdAt",
+      sortDirection: "desc",
     };
     expect(countActiveFilters(filters)).toBe(12);
   });

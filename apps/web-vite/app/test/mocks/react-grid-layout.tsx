@@ -4,12 +4,14 @@ import { vi } from "vite-plus/test";
 function MockResponsiveGridLayout({
   children,
   className,
+  rowHeight,
 }: {
   children: ReactNode;
   className?: string;
+  rowHeight?: number;
 }) {
   return (
-    <div data-testid="react-grid-layout" className={className}>
+    <div data-testid="react-grid-layout" className={className} data-row-height={rowHeight}>
       {children}
     </div>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { loadProviderPlaceholderCatalog } from "../placeholders";
+import { loadProviderPlaceholderCatalog } from "../placeholders.server";
 
 const CATALOG_KEY_PATTERN = /^[a-z0-9-]+\/[a-z0-9-]+$/;
 

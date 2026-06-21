@@ -6,7 +6,6 @@ export type PatientStatus = "all" | "active" | "admitted" | "discharged" | "crit
 interface PatientStatusTabsProps {
   value: PatientStatus;
   onChange: (value: PatientStatus) => void;
-  counts?: Record<PatientStatus, number>;
 }
 
 const TABS: {
@@ -21,7 +20,7 @@ const TABS: {
   { value: "critical", label: "Critical", icon: WarningCircle },
 ];
 
-export function PatientStatusTabs({ value, onChange, counts }: PatientStatusTabsProps) {
+export function PatientStatusTabs({ value, onChange }: PatientStatusTabsProps) {
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as PatientStatus)}>
       <TabsList variant="default">
@@ -31,9 +30,6 @@ export function PatientStatusTabs({ value, onChange, counts }: PatientStatusTabs
             <TabsTrigger key={tab.value} value={tab.value}>
               <Icon />
               {tab.label}
-              {counts?.[tab.value] !== undefined && (
-                <span className="ml-1 text-xs text-muted-foreground">{counts[tab.value]}</span>
-              )}
             </TabsTrigger>
           );
         })}

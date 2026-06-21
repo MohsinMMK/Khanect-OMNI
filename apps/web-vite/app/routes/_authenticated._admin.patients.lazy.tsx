@@ -25,7 +25,7 @@ import {
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
 import { Badge, Button } from "@khanect/ui";
-import { X, Download } from "@/components/icons/hugeicons";
+import { X } from "@/components/icons/hugeicons";
 import { exportPatientsToCsv } from "../lib/patients/bulk-actions";
 import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
@@ -67,7 +67,29 @@ function parseUrlFilters(raw: string | undefined): PatientFilters {
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") return parsed as PatientFilters;
+    if (parsed && typeof parsed === "object") {
+      const source = parsed as Record<string, unknown>;
+      const next: PatientFilters = {};
+
+      if (typeof source.gender === "string") next.gender = source.gender as PatientFilters["gender"];
+      if (typeof source.bloodGroup === "string") next.bloodGroup = source.bloodGroup;
+      if (typeof source.minAge === "number") next.minAge = source.minAge;
+      if (typeof source.maxAge === "number") next.maxAge = source.maxAge;
+      if (source.hasAllergies === true) next.hasAllergies = true;
+      if (source.hasEmail === true) next.hasEmail = true;
+      if (source.hasPhone === true) next.hasPhone = true;
+      if (source.missingEmail === true) next.missingEmail = true;
+      if (source.missingPhone === true) next.missingPhone = true;
+      if (source.hasAbha === true) next.hasAbha = true;
+      if (typeof source.createdAfter === "string") next.createdAfter = source.createdAfter;
+      if (typeof source.createdBefore === "string") next.createdBefore = source.createdBefore;
+      if (typeof source.sortBy === "string") next.sortBy = source.sortBy as PatientFilters["sortBy"];
+      if (typeof source.sortDirection === "string") {
+        next.sortDirection = source.sortDirection as PatientFilters["sortDirection"];
+      }
+
+      return next;
+    }
   } catch {}
   return {};
 }
@@ -196,18 +218,6 @@ function PatientsListContent() {
     return sorted;
   }, [filteredBySearch, filters.sortBy, filters.sortDirection]);
 
-  // Calculate counts for tabs
-  const counts = useMemo(
-    () => ({
-      all: enhancedPatients.length,
-      active: enhancedPatients.filter((p) => p.status === "active").length,
-      admitted: enhancedPatients.filter((p) => p.status === "admitted").length,
-      discharged: enhancedPatients.filter((p) => p.status === "discharged").length,
-      critical: enhancedPatients.filter((p) => p.status === "critical").length,
-    }),
-    [enhancedPatients],
-  );
-
   const handleStatusChange = (status: PatientStatus) => {
     navigate({
       search: {
@@ -313,8 +323,8 @@ function PatientsListContent() {
   const activeFilterLabels: { key: keyof PatientFilters; label: string }[] = [
     filters.gender ? { key: "gender", label: `Gender: ${filters.gender}` } : null,
     filters.bloodGroup ? { key: "bloodGroup", label: `Blood: ${filters.bloodGroup}` } : null,
-    filters.minAge !== undefined ? { key: "minAge", label: `Age ≥ ${filters.minAge}` } : null,
-    filters.maxAge !== undefined ? { key: "maxAge", label: `Age ≤ ${filters.maxAge}` } : null,
+    filters.minAge !== undefined ? { key: "minAge", label: `Age >= ${filters.minAge}` } : null,
+    filters.maxAge !== undefined ? { key: "maxAge", label: `Age <= ${filters.maxAge}` } : null,
     filters.hasAllergies ? { key: "hasAllergies", label: "Has allergies" } : null,
     filters.hasEmail ? { key: "hasEmail", label: "Has email" } : null,
     filters.hasPhone ? { key: "hasPhone", label: "Has phone" } : null,
@@ -336,20 +346,8 @@ function PatientsListContent() {
 
       {/* Tabs and Toolbar on same row */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <PatientStatusTabs value={activeStatus} onChange={handleStatusChange} counts={counts} />
+        <PatientStatusTabs value={activeStatus} onChange={handleStatusChange} />
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              exportPatientsToCsv(filteredPatients);
-              toast.success(`Exported ${filteredPatients.length} patients`);
-            }}
-            data-testid="export-patients-csv"
-          >
-            <Download data-icon="inline-end" />
-            Export
-          </Button>
           <PatientToolbar
             viewMode={viewMode}
             onViewChange={handleViewChange}
@@ -363,36 +361,34 @@ function PatientsListContent() {
       </div>
 
       {/* Active filter chips + quick clear */}
-      <div className="flex flex-wrap items-center gap-2">
-        {activeFilterLabels.length > 0 && (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-foreground h-7 px-2"
-              onClick={() => handleFiltersChange({})}
-              data-testid="clear-all-filters"
+      {activeFilterLabels.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-foreground h-7 px-2"
+            onClick={() => handleFiltersChange({})}
+            data-testid="clear-all-filters"
+          >
+            <X data-icon="inline-end" />
+            Clear all
+          </Button>
+          {activeFilterLabels.map(({ key, label }) => (
+            <Badge
+              key={key}
+              variant="secondary"
+              className="gap-1 pr-1.5 cursor-pointer hover:bg-muted"
+              onClick={() => removeFilter(key)}
+              data-testid={`chip-${key}`}
             >
-              <X data-icon="inline-end" />
-              Clear all
-            </Button>
-            {activeFilterLabels.map(({ key, label }) => (
-              <Badge
-                key={key}
-                variant="secondary"
-                className="gap-1 pr-1.5 cursor-pointer hover:bg-muted"
-                onClick={() => removeFilter(key)}
-                data-testid={`chip-${key}`}
-              >
-                {label}
-                <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
-                  <X className="size-3" />
-                </span>
-              </Badge>
-            ))}
-          </>
-        )}
-      </div>
+              {label}
+              <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
+                <X className="size-3" />
+              </span>
+            </Badge>
+          ))}
+        </div>
+      ) : null}
 
       {/* Content */}
       {viewMode === "table" ? (

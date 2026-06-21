@@ -129,14 +129,14 @@ describe("authenticated page layout contract", () => {
     expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
   });
 
-  it("keeps the admin schedule title owned by the route header", () => {
+  it("keeps the admin schedule timeline title owned by the route header", () => {
     const routeSource = read("routes/_authenticated._admin.schedule.lazy.tsx");
-    const calendarSource = read("components/schedule/ShiftCalendar.tsx");
+    const scheduleSource = read("components/schedule/SchedulePageContent.tsx");
 
-    expect(routeSource).toContain('<PageHeader title="Shift Calendar"');
-    expect(calendarSource).not.toContain("Staff roster");
-    expect(calendarSource).not.toContain("<h1");
-    expect(calendarSource).not.toContain("<h2");
+    expect(routeSource).toContain('<PageHeader title="Schedule"');
+    expect(routeSource).toContain("SchedulePageContent");
+    expect(scheduleSource).not.toContain("<h1");
+    expect(scheduleSource).not.toContain("<h2");
   });
 
   it("keeps provider schedule title owned by the route header", () => {
@@ -163,5 +163,14 @@ describe("authenticated page layout contract", () => {
 
       expect(source, page).not.toMatch(/<PageHeader[\s\S]{0,160}title=\{/);
     }
+  });
+
+  it("keeps dashboard widget props resilient when overview data is missing", () => {
+    const source = read("routes/_authenticated._admin.dashboard.lazy.tsx");
+
+    expect(source).not.toContain("stats?.overview.");
+    expect(source).toContain("stats?.overview?.occupiedBeds");
+    expect(source).toContain("stats?.overview?.availableBeds");
+    expect(source).toContain("stats?.overview?.occupancyCount");
   });
 });

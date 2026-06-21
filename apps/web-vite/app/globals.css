@@ -85,6 +85,7 @@
   --topnav-height: 48px;
   --subnav-height: 40px;
   --layout-content-gap: 16px;
+  --app-main-canvas-shadow: 0 0 32px color-mix(in oklab, black 10%, transparent);
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.147 0.004 49.3);
@@ -154,6 +155,8 @@
 }
 
 .dark {
+  --app-main-canvas-shadow: 0 0 40px color-mix(in oklab, black 45%, transparent);
+
   --background: oklch(0.147 0.004 49.3);
   --foreground: oklch(0.986 0.002 67.8);
   --body: #a09c92;
@@ -330,6 +333,16 @@
 }
 
 @layer utilities {
+  .app-main-canvas-shadow {
+    box-shadow: none;
+  }
+
+  @media (min-width: 768px) {
+    .app-main-canvas-shadow {
+      box-shadow: var(--app-main-canvas-shadow);
+    }
+  }
+
   .app-layout-gap-left {
     padding-left: var(--layout-content-gap);
   }
@@ -373,11 +386,6 @@
   .sidebar-tab-gel {
     border: 1px solid var(--border);
   }
-}
-
-/* Sidebar visibility enhancements */
-[data-slot="sidebar-container"] {
-  border-right: 1px solid var(--sidebar-border);
 }
 
 /* Collapsed rail — subtle background tint so it's never invisible */

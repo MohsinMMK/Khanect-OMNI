@@ -11,9 +11,6 @@
  * `loadProviderPlaceholderCatalog()` — the loader contract is stable.
  */
 
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
 
@@ -35,12 +32,9 @@ const catalogSchema = v.record(
   }),
 );
 
-export function loadProviderPlaceholderCatalog(): Record<string, ProviderPlaceholderRoute> {
-  const catalogPath = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../../../../../config/provider-placeholders.json",
-  );
-  const raw: unknown = JSON.parse(readFileSync(catalogPath, "utf8"));
+export function parseProviderPlaceholderCatalog(
+  raw: unknown,
+): Record<string, ProviderPlaceholderRoute> {
   return v.parse(catalogSchema, raw);
 }
 
@@ -51,6 +45,7 @@ export function loadProviderPlaceholderCatalog(): Record<string, ProviderPlaceho
  */
 export const listProviderPlaceholdersServerFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<Record<string, ProviderPlaceholderRoute>> => {
+    const { loadProviderPlaceholderCatalog } = await import("./placeholders.server");
     return loadProviderPlaceholderCatalog();
   },
 );

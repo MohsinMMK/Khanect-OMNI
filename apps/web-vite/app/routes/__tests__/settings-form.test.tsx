@@ -52,6 +52,32 @@ describe("settings page source contracts", () => {
     expect(source).toContain("form.AppField");
     expect(source).toContain("updateProfileServerFn");
   });
+
+  it("theme preview cards use fixed light and dark palettes", () => {
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
+
+    expect(source).toContain('theme === "light" && "bg-[#f8fafc] border-[#d9d9dd]"');
+    expect(source).toContain('theme === "dark" && "bg-[#0f172a] border-[#334155]"');
+    expect(source).not.toContain('theme === "light" && "bg-background');
+    expect(source).not.toContain('theme === "dark" && "bg-foreground');
+  });
+
+  it("uses active flex layouts for settings page spacing and mobile stacking", () => {
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
+
+    expect(source).toContain('className="flex flex-col gap-6 lg:flex-row"');
+    expect(source).toContain('className="shrink-0 lg:w-64"');
+    expect(source).toContain('className="flex flex-col gap-1"');
+    expect(source).toContain('className="flex flex-col gap-6"');
+  });
+
+  it("keeps the System theme option selected when system mode is chosen", () => {
+    const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
+
+    expect(source).toContain("themeMode");
+    expect(source).toContain('const selected: ThemeValue = themeMode;');
+    expect(source).toContain('setThemeMode(theme)');
+  });
 });
 
 describe("updateProfileServerFn source contracts", () => {

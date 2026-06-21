@@ -92,9 +92,9 @@ function DashboardPage() {
 
     return {
       "bed-availability": {
-        occupied: stats?.overview.occupiedBeds ?? 0,
-        available: stats?.overview.availableBeds ?? 0,
-        total: stats?.overview.occupancyCount ?? 0,
+        occupied: stats?.overview?.occupiedBeds ?? 0,
+        available: stats?.overview?.availableBeds ?? 0,
+        total: stats?.overview?.occupancyCount ?? 0,
       } satisfies BedAvailabilityWidgetProps,
       "department-occupancy": {
         occupancy: avgOccupancy,

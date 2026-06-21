@@ -28,7 +28,7 @@ import { ReminderSettings } from "../components/settings/ReminderSettings";
 import { NotificationSettings } from "../components/settings/NotificationSettings";
 import { IntegrationSettings } from "../components/settings/IntegrationSettings";
 import { AccountSettings } from "../components/settings/AccountSettings";
-import { useTheme, type AccentColor } from "../lib/theme";
+import { useTheme, type AccentColor, type ThemeMode } from "../lib/theme";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createLazyFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
@@ -70,9 +70,9 @@ function SettingsPage() {
         title="Settings"
         description="Manage account, notifications, theme, and integration preferences."
       />
-      <div className="flex gap-6">
-        <aside className="w-64 shrink-0">
-          <nav className="gap-y-1" role="tablist" aria-label="Settings sections">
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <aside className="shrink-0 lg:w-64">
+          <nav className="flex flex-col gap-1" role="tablist" aria-label="Settings sections">
             {SETTINGS_NAV.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -100,7 +100,7 @@ function SettingsPage() {
           </nav>
         </aside>
 
-        <section className="flex-1 max-w-2xl" role="tabpanel" id={`${activeTab}-panel`}>
+        <section className="w-full max-w-2xl flex-1" role="tabpanel" id={`${activeTab}-panel`}>
           {activeTab === "account" &&
             (isLoading ? (
               <div className="h-96 rounded-2xl bg-muted animate-pulse" />
@@ -177,11 +177,11 @@ function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: 
 
 // Appearance Settings Section
 function AppearanceSettings() {
-  const { accent, setAccent, isDark, setIsDark } = useTheme();
+  const { accent, setAccent, themeMode, setThemeMode } = useTheme();
   const [selectedFont, setSelectedFont] = useState("sans");
 
   return (
-    <div className="gap-y-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-2xl font-semibold">Appearance</h2>
         <p className="text-sm text-muted-foreground">Customize your UI theme and preferences</p>
@@ -193,7 +193,7 @@ function AppearanceSettings() {
           <CardDescription>Choose your preferred theme</CardDescription>
         </CardHeader>
         <CardContent>
-          <ThemeRadioGroup isDark={isDark} setIsDark={setIsDark} />
+          <ThemeRadioGroup themeMode={themeMode} setThemeMode={setThemeMode} />
         </CardContent>
       </Card>
 
@@ -307,29 +307,21 @@ function FontRadioGroup({
 
 // Theme Radio Group (WAI-ARIA APG radiogroup pattern)
 function ThemeRadioGroup({
-  isDark,
-  setIsDark,
+  themeMode,
+  setThemeMode,
 }: {
-  isDark: boolean;
-  setIsDark: (v: boolean) => void;
+  themeMode: ThemeMode;
+  setThemeMode: (v: ThemeMode) => void;
 }) {
   type ThemeValue = "light" | "dark" | "system";
   const items: ThemeValue[] = ["light", "dark", "system"];
-  // System is never persistently selected in current implementation;
-  // it applies the system preference immediately and stores as light/dark.
-  const selected: ThemeValue = isDark ? "dark" : "light";
+  const selected: ThemeValue = themeMode;
 
-  const { handleKeyDown, getRadioProps } = useRadioGroup(items, selected, (value) => {
-    if (value === "system") {
-      setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    } else {
-      setIsDark(value === "dark");
-    }
-  });
+  const { handleKeyDown, getRadioProps } = useRadioGroup(items, selected, setThemeMode);
 
   return (
     <div
-      className="grid grid-cols-3 gap-4"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-3"
       role="radiogroup"
       aria-label="Theme"
       onKeyDown={handleKeyDown}
@@ -340,13 +332,7 @@ function ThemeRadioGroup({
           theme={theme}
           label={theme.charAt(0).toUpperCase() + theme.slice(1)}
           isSelected={selected === theme}
-          onClick={() => {
-            if (theme === "system") {
-              setIsDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
-            } else {
-              setIsDark(theme === "dark");
-            }
-          }}
+          onClick={() => setThemeMode(theme)}
           radioProps={getRadioProps(theme)}
         />
       ))}
@@ -384,27 +370,27 @@ function ThemeCard({
       <div
         className={cn(
           "aspect-video rounded-3xl mb-3 border",
-          theme === "light" && "bg-background border-border",
-          theme === "dark" && "bg-foreground border-border",
-          theme === "system" && "bg-muted border-border",
+          theme === "light" && "bg-[#f8fafc] border-[#d9d9dd]",
+          theme === "dark" && "bg-[#0f172a] border-[#334155]",
+          theme === "system" && "bg-[#334155] border-[#475569]",
         )}
       >
         {/* Mock content lines */}
-        <div className="p-2 gap-y-1.5">
+        <div className="flex flex-col gap-1.5 p-2">
           <div
             className={cn(
               "h-1.5 rounded w-3/4",
-              theme === "light" && "bg-muted",
-              theme === "dark" && "bg-muted-foreground",
-              theme === "system" && "bg-muted",
+              theme === "light" && "bg-[#cbd5e1]",
+              theme === "dark" && "bg-[#64748b]",
+              theme === "system" && "bg-[#94a3b8]",
             )}
           />
           <div
             className={cn(
               "h-1.5 rounded w-1/2",
-              theme === "light" && "bg-muted",
-              theme === "dark" && "bg-muted-foreground",
-              theme === "system" && "bg-muted",
+              theme === "light" && "bg-[#e2e8f0]",
+              theme === "dark" && "bg-[#475569]",
+              theme === "system" && "bg-[#64748b]",
             )}
           />
         </div>
