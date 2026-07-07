@@ -19,7 +19,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm --dir apps/mobile-patient run typecheck"
+        "command": "pnpm --dir apps/mobile-patient run lint"
       }
     },
     "typecheck": {

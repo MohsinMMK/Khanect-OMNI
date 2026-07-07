@@ -21,8 +21,8 @@ Core platform characteristics:
 | Surface | Path | Notes |
 | --- | --- | --- |
 | Web dashboard | `apps/web-vite/` | TanStack Start, React 19, Tailwind CSS 4, Base UI |
-| Patient mobile app | `apps/mobile-patient/` | Expo SDK 55, React Native 0.83 |
-| Staff mobile app | `apps/mobile-staff/` | Expo SDK 55, React Native 0.83 |
+| Patient mobile app | `apps/mobile-patient/` | Expo SDK 56, React Native 0.85.3 |
+| Staff mobile app | `apps/mobile-staff/` | Expo SDK 56, React Native 0.85.3 |
 | Backend | `services/backend/` | Go 1.26 modular monolith using Encore.go |
 | AI service | `services/backend/agent/` | Retell-compatible and agent-facing `/api/ai/*` endpoints |
 | Shared API package | `packages/api-client/` | Zod schemas, shared mobile tRPC contract, and client helpers |

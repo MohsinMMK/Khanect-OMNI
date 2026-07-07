@@ -331,8 +331,9 @@ jobs:
 
       - name: Install Encore CLI
         run: |
-          curl -L https://encore.dev/install.sh | bash
+          curl -L https://encore.dev/install.sh | bash -s -- v1.57.5
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+          encore version
 
       - name: Authenticate Encore CLI
         run: |
