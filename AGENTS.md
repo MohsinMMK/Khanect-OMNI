@@ -169,7 +169,7 @@ cd apps/web-vite && pnpm exec tsc --noEmit && pnpm exec vp build
 ./scripts/test-backend.sh && cd services/backend && encore check
 
 # Audits
-node scripts/audit-versions.mjs
+node scripts/audit-versions.mjs --strict   # also runs in CI (always-on job)
 node scripts/audit-tenant-filters.mjs
 node scripts/audit-rls-performance.mjs
 bash scripts/ci/verify-nx-affected.sh
@@ -203,6 +203,7 @@ export const Route = createFileRoute('/_authenticated/_admin/dashboard')({
 
 - **Runners:** 2× self-hosted on Hostinger VPS
 - **Nx:** `scripts/ci/nx-base.sh` affected base; `nx-cache-dir.sh` + `pnpm-store-dir.sh` (per `RUNNER_NAME`)
+- **Version audit:** Always-on `audit-versions` job — `node scripts/audit-versions.mjs --strict` (no pnpm install)
 - **Skip logic:** TS skipped for graphify/docs-only or infra-only; backend job when `services/backend/` changes
 - **Web CI:** 2 Vitest shards, `max-parallel: 2`; lint/typecheck/test `dependsOn: ["^build"]` in `nx.json`
 - **Deploy:** Manual `workflow_dispatch` — Encore docker → DOCR → DOKS
