@@ -2,7 +2,7 @@ module backend
 
 go 1.26
 
-// Encore CLI CI install uses bare semver 1.57.5 (install.sh rejects v-prefix).
+// Encore CLI CI install uses bare semver 1.57.5; verify via encore in GITHUB_PATH next step.
 
 require (
 	encore.dev v1.57.5

@@ -348,7 +348,7 @@ jobs:
           # install.sh expects bare semver (1.57.5), not go-style v1.57.5 — v-prefix 403s on CloudFront
           curl -L https://encore.dev/install.sh | bash -s -- 1.57.5
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
-          encore version
+          "$HOME/.encore/bin/encore" version
 
       - name: Authenticate Encore CLI
         run: |
