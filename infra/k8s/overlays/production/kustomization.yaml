@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: registry.digitalocean.com/khanect-omni/backend
-    newTag: production
+    newTag: sha-required
 patches:
   - target:
       kind: Deployment

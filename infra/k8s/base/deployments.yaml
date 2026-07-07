@@ -21,7 +21,7 @@ spec:
         - name: registry-khanect-omni
       containers:
         - name: backend
-          image: registry.digitalocean.com/khanect-omni/backend:latest
+          image: registry.digitalocean.com/khanect-omni/backend:sha-required
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

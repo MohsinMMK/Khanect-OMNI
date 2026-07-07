@@ -29,7 +29,9 @@
     "test:changed": "vp test --run --changed",
     "test:coverage": "vp test --run --coverage",
     "check": "vp run -r check",
-    "gen:openapi": "cd services/backend && encore gen client --lang=openapi --services=mobile -o ../../docs/openapi/openapi.json"
+    "gen:openapi": "cd services/backend && encore gen client --lang=openapi --services=mobile -o ../../docs/openapi/openapi.json",
+    "audit:versions": "node scripts/audit-versions.mjs",
+    "audit:versions:strict": "node scripts/audit-versions.mjs --strict"
   },
   "devDependencies": {
     "@openfga/syntax-transformer": "^0.2.1",

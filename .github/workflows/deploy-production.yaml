@@ -173,7 +173,7 @@ jobs:
           if command -v encore &> /dev/null; then
             echo "Encore already installed"
           else
-            curl -L https://encore.dev/install.sh | bash
+            curl -L https://encore.dev/install.sh | bash -s -- v1.57.5
           fi
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
 

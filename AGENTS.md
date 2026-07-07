@@ -146,6 +146,12 @@ Use the `shadcn` skill before adding or fixing components.
 - Backend: ~95 `*_test.go`, 21 packages
 - Mobile: 18 test files · Monorepo: `pnpm nx run-many -t test --all` — 8/8 green
 
+### Versioning policy
+- Workspace `package.json` files stay at **0.1.0** until a release cut.
+- Mobile store build numbers use EAS `appVersionSource: remote` (not `package.json` semver).
+- Production container images deploy by **git SHA**; K8s base manifests use `sha-required` placeholders.
+- React: web **19.2.7**, mobile **19.2.3** (Expo SDK 56 pin).
+
 ---
 
 ## Commands
@@ -163,6 +169,7 @@ cd apps/web-vite && pnpm exec tsc --noEmit && pnpm exec vp build
 ./scripts/test-backend.sh && cd services/backend && encore check
 
 # Audits
+node scripts/audit-versions.mjs
 node scripts/audit-tenant-filters.mjs
 node scripts/audit-rls-performance.mjs
 bash scripts/ci/verify-nx-affected.sh

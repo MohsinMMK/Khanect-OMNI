@@ -10,7 +10,7 @@ namespace: apps-production
 
 images:
   - name: registry.digitalocean.com/khanect-omni/web-vite
-    newTag: latest
+    newTag: sha-required
 
 replicas:
   - name: web-vite

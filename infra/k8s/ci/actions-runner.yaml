@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: runner
-          image: summerwind/actions-runner:latest
+          image: summerwind/actions-runner:v2.323.0-ubuntu-22.04
           env:
             - name: RUNNER_NAME
               value: "doks-runner"

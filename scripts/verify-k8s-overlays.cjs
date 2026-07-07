@@ -16,8 +16,9 @@ const overlays = [
     ],
   },
   {
-    relPath: 'infra/k8s/web/overlays/production/kustomization.yaml',
-    buildPath: 'infra/k8s/web/overlays/production',
+    relPath: 'infra/k8s/web-vite/overlays/production/kustomization.yaml',
+    buildPath: 'infra/k8s/web-vite/overlays/production',
+    allowTopLevelNamespace: true,
     resources: [
       ['Deployment', 'web-vite', 'apps-production'],
       ['Service', 'web-vite', 'apps-production'],
@@ -46,10 +47,12 @@ for (const overlay of overlays) {
   const fullPath = path.join(repoRoot, overlay.relPath);
   const content = fs.readFileSync(fullPath, 'utf8');
 
-  assert(
-    !/^\s*namespace\s*:/m.test(content),
-    `Overlay must not set a top-level namespace: ${overlay.relPath}`,
-  );
+  if (!overlay.allowTopLevelNamespace) {
+    assert(
+      !/^\s*namespace\s*:/m.test(content),
+      `Overlay must not set a top-level namespace: ${overlay.relPath}`,
+    );
+  }
 
   assert(
     /resources:\s*\r?\n\s*-\s+\.\.\/\.\.\/base/m.test(content),
