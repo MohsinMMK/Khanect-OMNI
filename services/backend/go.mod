@@ -2,6 +2,8 @@ module backend
 
 go 1.26
 
+// Encore CLI CI install uses bare semver 1.57.5 (install.sh rejects v-prefix).
+
 require (
 	encore.dev v1.57.5
 	github.com/firebase/genkit/go v1.9.0
