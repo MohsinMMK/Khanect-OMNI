@@ -69,11 +69,11 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
                 <div key={day.date} className="flex flex-1 flex-col items-center gap-1">
                   <div className="relative w-full">
                     <div
-                      className="w-full rounded-t bg-warning/40 transition-all"
+                      className="w-full rounded-t bg-secondary/40 transition-all"
                       style={{ height: `${day.upper_bound * 100}px` }}
                     />
                     <div
-                      className="absolute bottom-0 w-full rounded-t bg-warning transition-all"
+                      className="absolute bottom-0 w-full rounded-t bg-secondary transition-all"
                       style={{ height: `${day.predicted_rate * 100}px` }}
                     />
                   </div>
@@ -102,13 +102,13 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
               <div className="flex items-center justify-center gap-1">
                 {avgForecast > (latestHistorical?.occupancy_rate || 0) ? (
                   <>
-                    <TrendingUp className="size-4 text-warning" />
-                    <span className="text-sm font-medium text-warning">Rising</span>
+                    <TrendingUp className="size-4 text-muted-foreground" />
+                    <span className="text-sm font-medium text-muted-foreground">Rising</span>
                   </>
                 ) : (
                   <>
-                    <TrendingDown className="size-4 text-success" />
-                    <span className="text-sm font-medium text-success">Falling</span>
+                    <TrendingDown className="size-4 text-primary" />
+                    <span className="text-sm font-medium text-primary">Falling</span>
                   </>
                 )}
               </div>

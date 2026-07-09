@@ -144,19 +144,15 @@ describe("AppShell", () => {
     expect(screen.getByTestId("drawer-provider")).toBeInTheDocument();
   });
 
-  it("applies the desktop rounded main canvas to the sidebar inset", () => {
+  it("uses official inset chrome: sidebar outer frame + plain SidebarInset", () => {
     renderWithProviders(<AppShell persona="admin" />);
 
+    // Outer frame is --sidebar (official inset wrapper).
     expect(screen.getByTestId("sidebar-provider")).toHaveClass("bg-sidebar");
-    expect(screen.getByTestId("sidebar-inset")).toHaveClass(
-      "md:my-2",
-      "md:mr-2",
-      "md:ml-0",
-      "md:rounded-4xl",
-      "md:overflow-hidden",
-      "md:z-20",
-      "app-main-canvas-shadow",
-    );
+    expect(screen.getByTestId("sidebar-inset")).toHaveClass("min-h-0", "overflow-hidden");
+    // Custom non-official canvas treatments must stay off.
+    expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("md:rounded-4xl");
+    expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("app-main-canvas-shadow");
     expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("md:shadow-xl");
   });
 });

@@ -198,7 +198,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                         key={v.id}
                         className={
                           isOptimistic
-                            ? "motion-safe:animate-pulse motion-safe:bg-data-teal/10"
+                            ? "motion-safe:animate-pulse motion-safe:bg-chart-2/10"
                             : undefined
                         }
                       >

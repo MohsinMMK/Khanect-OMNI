@@ -1,9 +1,18 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { Heart, Pulse, Activity, CheckCircle, ArrowsClockwise } from "@/components/icons/hugeicons";
 import { listIcuBedsServerFn } from "@/lib/server-fns/icu";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/nurse-station")({
   component: NurseStationPage,
@@ -48,48 +57,51 @@ function NurseStationPage() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">ICU Nurse Station</h2>
-          <p className="text-sm text-muted-foreground">Real-time bed occupancy and vitals</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={refreshBeds}
-            disabled={loading}
-            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowsClockwise className={cn("size-4", loading && "animate-spin")} />
-            <span>Refresh</span>
-          </button>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>Last updated: {lastUpdated.toLocaleTimeString()}</span>
+    <PageSurface>
+      <PageHeader
+        title="ICU Nurse Station"
+        description="Real-time bed occupancy and vitals"
+        actions={
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" onClick={refreshBeds} disabled={loading}>
+              <ArrowsClockwise
+                className={cn("size-4", loading && "animate-spin")}
+                data-icon="inline-start"
+              />
+              Refresh
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Last updated: {lastUpdated.toLocaleTimeString()}
+            </span>
           </div>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {beds.map((bed) => (
           <BedCard key={bed.id} bed={bed} />
         ))}
       </div>
 
       {beds.length === 0 && !loading && (
-        <div className="text-center py-12 text-muted-foreground">
+        <div className="py-12 text-center text-muted-foreground">
           No ICU beds found. Configure wards with ICU type to see beds here.
         </div>
       )}
-    </div>
+    </PageSurface>
   );
 }
 
 function BedCard({ bed }: { bed: BedData }) {
   const alarmVariant =
-    bed.alarm === "critical" ? "critical" : bed.alarm === "warning" ? "warning" : "normal";
+    bed.alarm === "critical"
+      ? "destructive"
+      : bed.alarm === "warning"
+        ? "outline"
+        : "secondary";
 
   return (
-    <Card className={cn("relative", bed.patientName ? "" : "opacity-60")}>
+    <Card className={cn("relative shadow-xs", bed.patientName ? "" : "opacity-60")}>
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">Bed {bed.bedNumber}</CardTitle>
@@ -110,17 +122,17 @@ function BedCard({ bed }: { bed: BedData }) {
               value={bed.vitals.hr !== null ? `${bed.vitals.hr}` : "--"}
             />
             <VitalItem
-              icon={<Pulse className="size-4 text-info" />}
+              icon={<Pulse className="size-4 text-muted-foreground" />}
               label="BP"
               value={bed.vitals.bp ?? "--"}
             />
             <VitalItem
-              icon={<Activity className="size-4 text-success" />}
+              icon={<Activity className="size-4 text-primary" />}
               label="SpO2"
               value={bed.vitals.spo2 !== null ? `${bed.vitals.spo2}%` : "--"}
             />
             <VitalItem
-              icon={<CheckCircle className="size-4 text-amber-500" />}
+              icon={<CheckCircle className="size-4 text-muted-foreground" />}
               label="RR"
               value={bed.vitals.rr !== null ? `${bed.vitals.rr}` : "--"}
             />

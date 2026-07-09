@@ -114,7 +114,7 @@ function DashboardPage() {
   }, [stats]);
 
   return (
-    <PageSurface className={cn("flex flex-col gap-3", shellContentFillClass)}>
+    <PageSurface className={cn("flex flex-col gap-4 md:gap-6", shellContentFillClass)}>
       <PageHeader
         className="shrink-0"
         title="Admin Dashboard"

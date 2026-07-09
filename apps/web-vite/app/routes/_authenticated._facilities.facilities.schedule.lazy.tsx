@@ -74,7 +74,7 @@ function FacilitiesSchedulePage() {
 
       {data.warning && (
         <Alert>
-          <WarningCircle className="h-5 w-5 text-warning" />
+          <WarningCircle className="h-5 w-5 text-muted-foreground" />
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}

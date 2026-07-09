@@ -54,20 +54,20 @@ const ROLE_CONFIG: Record<
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
-    color: "text-success",
-    bg: "bg-success-subtle",
+    color: "text-primary",
+    bg: "bg-primary/10",
   },
   fulfillment: {
     icon: Package,
     label: "Fulfillment Staff",
-    color: "text-warning",
-    bg: "bg-warning-subtle",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
   facilities: {
     icon: Building,
     label: "Facilities Staff",
-    color: "text-info",
-    bg: "bg-info-subtle",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
   super_admin: {
     icon: Shield,

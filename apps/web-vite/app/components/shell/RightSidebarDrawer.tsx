@@ -124,11 +124,15 @@ export function RightSidebarDrawer() {
       {/* Layout gap for the open drawer panel — mirrors left sidebar gap+fixed pattern */}
       {state.isOpen && <div className="w-[480px] mr-2 shrink-0" aria-hidden="true" />}
 
-      {/* Drawer panel — slides in from right, starts below the top nav (h-14) */}
+      {/*
+        Tool panel sits on the inset canvas (bg-background), not the outer sidebar chrome.
+        Using bg-sidebar here made a second "sidebar-colored" island inside pure white content.
+        Official surface language: same as SidebarInset — background + soft shadow + 2xl radius.
+      */}
       <div
         className={cn(
-          "fixed top-[4.5rem] bottom-4 right-4 z-40",
-          "w-[480px] overflow-hidden rounded-4xl bg-sidebar shadow-[0_0_44px_color-mix(in_oklch,var(--foreground)_16%,transparent)]",
+          "fixed top-[calc(var(--header-height)+0.5rem)] bottom-4 right-4 z-40",
+          "w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm",
           "transition-[opacity,transform,visibility] duration-200 ease-out will-change-transform",
           state.isOpen
             ? "right-4 visible opacity-100 translate-x-0"
@@ -225,7 +229,7 @@ function CalendarPanel() {
 
   return (
     <div className="flex h-full flex-col gap-4 p-4">
-      <Card className="shrink-0 gap-3 border-0 py-4 shadow-[0_0_18px_color-mix(in_oklch,var(--foreground)_8%,transparent)] ring-0">
+      <Card size="sm" className="shrink-0 shadow-xs">
         <CardHeader className="px-4 pb-0">
           <CardTitle className="flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold">{format(anchor, "MMMM yyyy")}</span>

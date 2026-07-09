@@ -51,9 +51,9 @@ function StatusBadge({ status }: { status: AnonymizationStatus }) {
       variant="outline"
       className={cn(
         "text-xs capitalize",
-        status === "pending" && "border-warning/20 bg-warning/10 text-warning",
+        status === "pending" && "border-border/20 bg-muted text-muted-foreground",
         status === "processing" && "border-primary/20 bg-primary/10 text-primary",
-        status === "completed" && "border-success/20 bg-success/10 text-success",
+        status === "completed" && "border-primary/20 bg-primary/10 text-primary",
         status === "failed" && "border-destructive/20 bg-destructive/10 text-destructive",
       )}
     >

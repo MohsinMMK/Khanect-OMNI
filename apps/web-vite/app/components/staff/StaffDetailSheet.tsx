@@ -59,20 +59,20 @@ const ROLE_CONFIG: Record<
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
-    color: "text-success",
-    bg: "bg-success-subtle",
+    color: "text-primary",
+    bg: "bg-primary/10",
   },
   fulfillment: {
     icon: Package,
     label: "Fulfillment Staff",
-    color: "text-warning",
-    bg: "bg-warning-subtle",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
   facilities: {
     icon: Building,
     label: "Facilities Staff",
-    color: "text-info",
-    bg: "bg-info-subtle",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
   super_admin: {
     icon: Shield,
@@ -83,8 +83,8 @@ const ROLE_CONFIG: Record<
 };
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-data-teal", label: "Active" },
-  onboarding: { dot: "bg-data-sky", label: "Onboarding" },
+  active: { dot: "bg-chart-2", label: "Active" },
+  onboarding: { dot: "bg-chart-3", label: "Onboarding" },
   terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 

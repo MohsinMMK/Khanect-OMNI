@@ -29,12 +29,12 @@ const statusConfig: Record<BedStatus, { accent: string; label: string; icon: Rea
     icon: <Bed />,
   },
   available: {
-    accent: "text-success",
+    accent: "text-primary",
     label: "Available",
     icon: <CheckCircle />,
   },
   cleaning: {
-    accent: "text-warning",
+    accent: "text-muted-foreground",
     label: "Cleaning",
     icon: <WarningCircle />,
   },
@@ -115,7 +115,7 @@ function BedCard({ bed }: { bed: BedItem }) {
   return (
     <button
       onClick={handleClick}
-      className="group flex min-h-24 w-full flex-col justify-between rounded-3xl border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex min-h-24 w-full flex-col justify-between rounded-3xl border bg-card p-3 shadow-xs text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-center justify-between gap-2">
         <span className={cn("size-2 rounded-full bg-muted-foreground", config.accent)} />

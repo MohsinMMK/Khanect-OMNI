@@ -5,6 +5,8 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } fro
 import {
   Card,
   CardContent,
+  CardAction,
+  CardDescription,
   CardHeader,
   CardTitle,
   cn,
@@ -37,76 +39,76 @@ type SourceOption = "all" | "inpatient" | "outpatient" | "emergency";
 // Mock department breakdown data
 const DEPARTMENT_BREAKDOWN: Record<string, { name: string; value: number; color: string }[]> = {
   Jan: [
-    { name: "General Medicine", value: 32, color: "bg-data-teal" },
-    { name: "Emergency", value: 28, color: "bg-data-rose" },
-    { name: "Surgery", value: 15, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 10, color: "bg-warning" },
+    { name: "General Medicine", value: 32, color: "bg-chart-2" },
+    { name: "Emergency", value: 28, color: "bg-chart-1" },
+    { name: "Surgery", value: 15, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 10, color: "bg-secondary" },
   ],
   Feb: [
-    { name: "General Medicine", value: 35, color: "bg-data-teal" },
-    { name: "Emergency", value: 30, color: "bg-data-rose" },
-    { name: "Surgery", value: 18, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 9, color: "bg-warning" },
+    { name: "General Medicine", value: 35, color: "bg-chart-2" },
+    { name: "Emergency", value: 30, color: "bg-chart-1" },
+    { name: "Surgery", value: 18, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 9, color: "bg-secondary" },
   ],
   Mar: [
-    { name: "General Medicine", value: 28, color: "bg-data-teal" },
-    { name: "Emergency", value: 25, color: "bg-data-rose" },
-    { name: "Surgery", value: 14, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 11, color: "bg-warning" },
+    { name: "General Medicine", value: 28, color: "bg-chart-2" },
+    { name: "Emergency", value: 25, color: "bg-chart-1" },
+    { name: "Surgery", value: 14, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 11, color: "bg-secondary" },
   ],
   Apr: [
-    { name: "General Medicine", value: 38, color: "bg-data-teal" },
-    { name: "Emergency", value: 32, color: "bg-data-rose" },
-    { name: "Surgery", value: 20, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 15, color: "bg-warning" },
+    { name: "General Medicine", value: 38, color: "bg-chart-2" },
+    { name: "Emergency", value: 32, color: "bg-chart-1" },
+    { name: "Surgery", value: 20, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 15, color: "bg-secondary" },
   ],
   May: [
-    { name: "General Medicine", value: 42, color: "bg-data-teal" },
-    { name: "Emergency", value: 35, color: "bg-data-rose" },
-    { name: "Surgery", value: 22, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 19, color: "bg-warning" },
+    { name: "General Medicine", value: 42, color: "bg-chart-2" },
+    { name: "Emergency", value: 35, color: "bg-chart-1" },
+    { name: "Surgery", value: 22, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 19, color: "bg-secondary" },
   ],
   Jun: [
-    { name: "General Medicine", value: 45, color: "bg-data-teal" },
-    { name: "Emergency", value: 38, color: "bg-data-rose" },
-    { name: "Surgery", value: 24, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 18, color: "bg-warning" },
+    { name: "General Medicine", value: 45, color: "bg-chart-2" },
+    { name: "Emergency", value: 38, color: "bg-chart-1" },
+    { name: "Surgery", value: 24, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 18, color: "bg-secondary" },
   ],
   Jul: [
-    { name: "General Medicine", value: 48, color: "bg-data-teal" },
-    { name: "Emergency", value: 40, color: "bg-data-rose" },
-    { name: "Surgery", value: 26, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 20, color: "bg-warning" },
+    { name: "General Medicine", value: 48, color: "bg-chart-2" },
+    { name: "Emergency", value: 40, color: "bg-chart-1" },
+    { name: "Surgery", value: 26, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 20, color: "bg-secondary" },
   ],
   Aug: [
-    { name: "General Medicine", value: 46, color: "bg-data-teal" },
-    { name: "Emergency", value: 36, color: "bg-data-rose" },
-    { name: "Surgery", value: 25, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 21, color: "bg-warning" },
+    { name: "General Medicine", value: 46, color: "bg-chart-2" },
+    { name: "Emergency", value: 36, color: "bg-chart-1" },
+    { name: "Surgery", value: 25, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 21, color: "bg-secondary" },
   ],
   Sep: [
-    { name: "General Medicine", value: 40, color: "bg-data-teal" },
-    { name: "Emergency", value: 33, color: "bg-data-rose" },
-    { name: "Surgery", value: 21, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 16, color: "bg-warning" },
+    { name: "General Medicine", value: 40, color: "bg-chart-2" },
+    { name: "Emergency", value: 33, color: "bg-chart-1" },
+    { name: "Surgery", value: 21, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 16, color: "bg-secondary" },
   ],
   Oct: [
-    { name: "General Medicine", value: 34, color: "bg-data-teal" },
-    { name: "Emergency", value: 29, color: "bg-data-rose" },
-    { name: "Surgery", value: 18, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 14, color: "bg-warning" },
+    { name: "General Medicine", value: 34, color: "bg-chart-2" },
+    { name: "Emergency", value: 29, color: "bg-chart-1" },
+    { name: "Surgery", value: 18, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 14, color: "bg-secondary" },
   ],
   Nov: [
-    { name: "General Medicine", value: 31, color: "bg-data-teal" },
-    { name: "Emergency", value: 26, color: "bg-data-rose" },
-    { name: "Surgery", value: 16, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 15, color: "bg-warning" },
+    { name: "General Medicine", value: 31, color: "bg-chart-2" },
+    { name: "Emergency", value: 26, color: "bg-chart-1" },
+    { name: "Surgery", value: 16, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 15, color: "bg-secondary" },
   ],
   Dec: [
-    { name: "General Medicine", value: 36, color: "bg-data-teal" },
-    { name: "Emergency", value: 30, color: "bg-data-rose" },
-    { name: "Surgery", value: 19, color: "bg-data-sky" },
-    { name: "Pediatrics", value: 17, color: "bg-warning" },
+    { name: "General Medicine", value: 36, color: "bg-chart-2" },
+    { name: "Emergency", value: 30, color: "bg-chart-1" },
+    { name: "Surgery", value: 19, color: "bg-chart-3" },
+    { name: "Pediatrics", value: 17, color: "bg-secondary" },
   ],
 };
 
@@ -290,7 +292,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
                         <div
                           className={cn("size-2.5 rounded-full", dept.color.replace("bg-", "bg-"))}
                         />
-                        <span className="text-sm font-medium">{dept.name}</span>
+                        <span >{dept.name}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold tabular-nums">{dept.value}</span>
@@ -355,7 +357,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
                 <p className="text-xs text-muted-foreground">Daily Avg</p>
               </div>
               <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-                <p className="text-2xl font-bold text-success tabular-nums">
+                <p className="text-2xl font-bold text-primary tabular-nums">
                   {Math.round((totalValue / 150) * 100)}%
                 </p>
                 <p className="text-xs text-muted-foreground">Capacity</p>
@@ -405,55 +407,40 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
 
   return (
     <>
-      <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-        <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-          <CardTitle className="text-base font-semibold">Inpatient Trend</CardTitle>
-          <div className="flex flex-wrap items-center gap-2">
+      <Card className="@container/card h-full min-h-0">
+        <CardHeader className="shrink-0">
+          <CardTitle>Inpatient Trend</CardTitle>
+          <CardDescription>Monthly admissions by source</CardDescription>
+          <CardAction className="flex flex-wrap items-center gap-2">
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-              <SelectTrigger aria-label="Sort trend" className="h-8 text-xs">
+              <SelectTrigger aria-label="Sort trend" size="sm" className="w-[9.5rem]">
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="month-asc" className="text-xs">
-                    Month (Jan-Dec)
-                  </SelectItem>
-                  <SelectItem value="month-desc" className="text-xs">
-                    Month (Dec-Jan)
-                  </SelectItem>
-                  <SelectItem value="value-high" className="text-xs">
-                    Value (High-Low)
-                  </SelectItem>
-                  <SelectItem value="value-low" className="text-xs">
-                    Value (Low-High)
-                  </SelectItem>
+                  <SelectItem value="month-asc">Month (Jan-Dec)</SelectItem>
+                  <SelectItem value="month-desc">Month (Dec-Jan)</SelectItem>
+                  <SelectItem value="value-high">Value (High-Low)</SelectItem>
+                  <SelectItem value="value-low">Value (Low-High)</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
             <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
-              <SelectTrigger aria-label="Trend source" className="h-8 text-xs">
+              <SelectTrigger aria-label="Trend source" size="sm" className="w-[8.5rem]">
                 <SelectValue placeholder="Source" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="all" className="text-xs">
-                    All Sources
-                  </SelectItem>
-                  <SelectItem value="inpatient" className="text-xs">
-                    Inpatient
-                  </SelectItem>
-                  <SelectItem value="outpatient" className="text-xs">
-                    Outpatient
-                  </SelectItem>
-                  <SelectItem value="emergency" className="text-xs">
-                    Emergency
-                  </SelectItem>
+                  <SelectItem value="all">All Sources</SelectItem>
+                  <SelectItem value="inpatient">Inpatient</SelectItem>
+                  <SelectItem value="outpatient">Outpatient</SelectItem>
+                  <SelectItem value="emergency">Emergency</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
+        <CardContent className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart

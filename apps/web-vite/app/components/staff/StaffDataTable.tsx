@@ -43,8 +43,8 @@ interface StaffDataTableProps {
 }
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-data-teal", label: "Active" },
-  onboarding: { dot: "bg-data-sky", label: "Onboarding" },
+  active: { dot: "bg-chart-2", label: "Active" },
+  onboarding: { dot: "bg-chart-3", label: "Onboarding" },
   terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 

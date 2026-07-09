@@ -13,7 +13,7 @@ describe("platform settings source contract", () => {
   const source = readRouteSource("_platform.platform.settings.lazy.tsx");
 
   it("imports useTheme from the app theme provider", () => {
-    expect(source).toContain('import { useTheme, type AccentColor } from "@/lib/theme"');
+    expect(source).toContain('import { useTheme } from "@/lib/theme"');
   });
 
   it("renders a Dark Mode switch wired to useTheme", () => {
@@ -23,14 +23,13 @@ describe("platform settings source contract", () => {
     expect(source).toContain('data-testid="dark-mode-switch"');
   });
 
-  it("renders accent color swatches for emerald, sky, and teal", () => {
-    expect(source).toContain("Emerald");
-    expect(source).toContain("Sky");
-    expect(source).toContain("Teal");
-    expect(source).toContain("bg-emerald-500");
-    expect(source).toContain("bg-sky-500");
-    expect(source).toContain("bg-teal-500");
-    expect(source).toContain("ACCENT_OPTIONS");
+  it("does not offer custom accent palettes", () => {
+    expect(source).not.toContain("AccentColor");
+    expect(source).not.toContain("ACCENT_OPTIONS");
+    expect(source).not.toContain("setAccent");
+    expect(source).not.toContain("bg-secondary");
+    expect(source).not.toContain("bg-primary/10");
+    expect(source).toContain("official taupe preset");
   });
 
   it("does not contain the old broken light/dark/system theme select", () => {
@@ -53,11 +52,5 @@ describe("platform settings source contract", () => {
   it("persists non-theme settings to localStorage", () => {
     expect(source).toContain("localStorage.setItem(STORAGE_KEY");
     expect(source).toContain("PersistedPlatformSettings");
-  });
-
-  it("uses semantic Tailwind tokens for swatch active state", () => {
-    expect(source).toContain("border-primary");
-    expect(source).toContain("bg-primary/5");
-    expect(source).toContain("ring-primary");
   });
 });

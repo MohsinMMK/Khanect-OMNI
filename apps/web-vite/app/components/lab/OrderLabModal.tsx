@@ -116,7 +116,7 @@ export function OrderLabModal({
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-warning/10 text-warning">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <Drop className="size-4" />
             </div>
             <div>

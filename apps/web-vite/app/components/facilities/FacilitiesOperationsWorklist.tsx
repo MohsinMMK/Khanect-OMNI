@@ -1,4 +1,14 @@
 import type { ReactNode } from "react";
+import {
+  Badge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@khanect/ui";
+import { DataCard, PageHeader, PageSurface } from "@/components/shell/page-kit";
 
 export interface FacilitiesOperationsColumn<T> {
   key: string;
@@ -27,20 +37,16 @@ export function FacilitiesOperationsWorklist<T>({
   emptyText,
 }: FacilitiesOperationsWorklistProps<T>) {
   return (
-    <main className="flex flex-col gap-4 p-4 md:p-6">
-      <header className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-sm font-medium">Facilities operations</p>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="text-muted-foreground max-w-3xl text-sm">{description}</p>
-        </div>
-      </header>
+    <PageSurface>
+      <PageHeader eyebrow="Facilities operations" title={title} description={description} />
 
-      <section className="border-border bg-card overflow-hidden rounded-3xl border">
+      <DataCard contentClassName="px-0">
         {isLoading ? (
-          <div className="text-muted-foreground p-6 text-sm">Loading facilities worklist...</div>
+          <div className="text-muted-foreground px-6 py-6 text-sm">
+            Loading facilities worklist...
+          </div>
         ) : error ? (
-          <div className="p-6">
+          <div className="px-6 py-6">
             <p className="text-destructive text-sm font-medium">
               Failed to load facilities worklist.
             </p>
@@ -49,45 +55,43 @@ export function FacilitiesOperationsWorklist<T>({
             </p>
           </div>
         ) : rows.length === 0 ? (
-          <div className="text-muted-foreground p-6 text-sm">{emptyText}</div>
+          <div className="text-muted-foreground px-6 py-6 text-sm">{emptyText}</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead className="bg-muted/50 text-muted-foreground">
-                <tr>
+            <Table className="min-w-[760px]">
+              <TableHeader>
+                <TableRow>
                   {columns.map((column) => (
-                    <th
+                    <TableHead
                       key={column.key}
-                      className={`px-4 py-3 font-medium ${
-                        column.align === "right" ? "text-right" : "text-left"
-                      }`}
+                      className={column.align === "right" ? "text-right" : undefined}
                     >
                       {column.label}
-                    </th>
+                    </TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="divide-border divide-y">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((row, index) => (
-                  <tr key={getStableRowKey(row, index)} className="hover:bg-muted/30">
+                  <TableRow key={getStableRowKey(row, index)}>
                     {columns.map((column) => (
-                      <td
+                      <TableCell
                         key={column.key}
-                        className={`px-4 py-3 align-top ${
-                          column.align === "right" ? "text-right" : "text-left"
-                        }`}
+                        className={
+                          column.align === "right" ? "text-right align-top" : "align-top"
+                        }
                       >
                         {column.render(row)}
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </section>
-    </main>
+      </DataCard>
+    </PageSurface>
   );
 }
 
@@ -108,8 +112,8 @@ export function formatFacilitiesDate(value?: string) {
 
 export function StatusPill({ value }: { value: string }) {
   return (
-    <span className="bg-muted text-foreground inline-flex rounded-full px-2.5 py-1 text-xs font-medium">
+    <Badge variant="secondary" className="capitalize">
       {value.replaceAll("_", " ")}
-    </span>
+    </Badge>
   );
 }

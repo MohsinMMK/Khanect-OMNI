@@ -28,10 +28,10 @@ const PRIORITY_CONFIG: Record<
   },
   medium: {
     label: "Medium Priority",
-    color: "bg-warning-subtle text-warning",
+    color: "bg-muted text-muted-foreground",
     icon: WarningCircle,
   },
-  low: { label: "Low Priority", color: "bg-info-subtle text-info", icon: CheckCircle },
+  low: { label: "Low Priority", color: "bg-muted text-muted-foreground", icon: CheckCircle },
 };
 
 const STATUS_CONFIG: Record<
@@ -115,8 +115,8 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-warning-subtle flex items-center justify-center">
-                <WarningCircle className="size-5 text-warning" />
+              <div className="size-10 rounded-full bg-muted flex items-center justify-center">
+                <WarningCircle className="size-5 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">
@@ -130,8 +130,8 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-info-subtle flex items-center justify-center">
-                <Stethoscope className="size-5 text-info" />
+              <div className="size-10 rounded-full bg-muted flex items-center justify-center">
+                <Stethoscope className="size-5 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{recommendedTreatments.length}</p>

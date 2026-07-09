@@ -19,18 +19,18 @@ export interface StatusMeta {
 export const STATUS_META: Record<ScheduleEventStatus, StatusMeta> = {
   confirmed: {
     label: "Confirmed",
-    badge: "border-transparent bg-success/15 text-success",
-    card: "bg-success/10 hover:bg-success/15 ring-success/20",
-    bar: "bg-success",
-    dot: "bg-success shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_18%,transparent)]",
+    badge: "border-transparent bg-primary/15 text-primary",
+    card: "bg-primary/10 hover:bg-primary/15 ring-success/20",
+    bar: "bg-primary",
+    dot: "bg-primary ring-2 ring-primary/20",
     ring: "ring-success/30",
   },
   scheduled: {
     label: "Scheduled",
-    badge: "border-transparent bg-info/15 text-info",
-    card: "bg-info/10 hover:bg-info/15 ring-info/20",
-    bar: "bg-info",
-    dot: "bg-info shadow-[0_0_0_3px_color-mix(in_oklab,var(--info)_18%,transparent)]",
+    badge: "border-transparent bg-secondary/15 text-muted-foreground",
+    card: "bg-muted hover:bg-secondary/15 ring-info/20",
+    bar: "bg-secondary",
+    dot: "bg-secondary ring-2 ring-border",
     ring: "ring-info/30",
   },
   completed: {
@@ -51,10 +51,10 @@ export const STATUS_META: Record<ScheduleEventStatus, StatusMeta> = {
   },
   no_show: {
     label: "No show",
-    badge: "border-transparent bg-warning/15 text-warning",
-    card: "bg-warning/10 hover:bg-warning/15 ring-warning/20",
-    bar: "bg-warning",
-    dot: "bg-warning",
+    badge: "border-transparent bg-secondary/15 text-muted-foreground",
+    card: "bg-muted hover:bg-secondary/15 ring-warning/20",
+    bar: "bg-secondary",
+    dot: "bg-secondary",
     ring: "ring-warning/30",
   },
 };

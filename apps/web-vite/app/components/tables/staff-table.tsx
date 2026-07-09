@@ -228,7 +228,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
   return (
     <div className="gap-y-4">
       {!hideHeader && (
-        <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-3 rounded-3xl border bg-card shadow-xs p-4 md:flex-row md:items-end md:justify-between">
           <div className="gap-y-1">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
               Staff
@@ -321,7 +321,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
       </div>
 
       <div className="hidden md:block">
-        <div className="overflow-hidden rounded-2xl border bg-card">
+        <div className="overflow-hidden rounded-3xl border bg-card shadow-xs">
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -368,7 +368,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
 
       <div className="gap-y-3 md:hidden">
         {visibleRows.length === 0 ? (
-          <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
             No staff members found
           </div>
         ) : (

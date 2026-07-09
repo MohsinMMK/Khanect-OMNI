@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import {
   Card,
   CardContent,
+  CardAction,
+  CardDescription,
   CardHeader,
   CardTitle,
   Select,
@@ -80,29 +82,26 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
   }, [sorted]);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Revenue by Dept.</CardTitle>
-        <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>
-          <SelectTrigger aria-label="Revenue period" className="h-8 text-xs">
-            <SelectValue placeholder="Period" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="month" className="text-xs">
-                This Month
-              </SelectItem>
-              <SelectItem value="quarter" className="text-xs">
-                This Quarter
-              </SelectItem>
-              <SelectItem value="year" className="text-xs">
-                This Year
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Revenue by Dept.</CardTitle>
+        <CardDescription>Department contribution for the selected period</CardDescription>
+        <CardAction>
+          <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>
+            <SelectTrigger aria-label="Revenue period" size="sm" className="w-[8.5rem]">
+              <SelectValue placeholder="Period" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="month">This Month</SelectItem>
+                <SelectItem value="quarter">This Quarter</SelectItem>
+                <SelectItem value="year">This Year</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 items-center justify-center rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 items-center justify-center">
         {sorted.length === 0 ? (
           <div className="text-sm text-muted-foreground">No department data</div>
         ) : !hasRevenue ? (

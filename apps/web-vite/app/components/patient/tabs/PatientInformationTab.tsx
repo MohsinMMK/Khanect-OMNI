@@ -132,7 +132,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Image className="size-4 text-data-sky" />
+                    <Image className="size-4 text-chart-3" />
                     <span className="text-sm font-medium truncate">{attachment.filename}</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
@@ -153,7 +153,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Image className="size-4 text-data-sky" />
+                    <Image className="size-4 text-chart-3" />
                     <span className="text-sm font-medium">Med_Pic_2134.jpg</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">

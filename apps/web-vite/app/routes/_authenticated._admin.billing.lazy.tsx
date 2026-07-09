@@ -21,7 +21,7 @@ import { ClaimDetailSheet } from "../components/claims/ClaimDetailSheet";
 import { claimsListQueryOptions, claimKeys } from "../lib/server-fns/claims";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,
@@ -74,24 +74,20 @@ function BillingPage() {
 
   return (
     <PageSurface>
-      {/* Page Header */}
-      <PageHeader title={"Sales"} description={"Manage invoices and payments"} />
+      <PageHeader title="Sales" description="Manage invoices and payments" />
 
-      {/* Error Alert */}
       {error && (
         <Alert variant="destructive">
           <AlertDescription>Failed to load billing data. Please try again.</AlertDescription>
         </Alert>
       )}
 
-      {/* Warning Alert */}
       {data?.warning && (
         <Alert>
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}
 
-      {/* Stats Cards */}
       <StatsCards
         revenue={summary.totalRevenue / 100}
         revenueChange={summary.revenueChange / 100}
@@ -99,36 +95,37 @@ function BillingPage() {
         profitChange={summary.profitChange / 100}
       />
 
-      {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="bills" className="flex-1 sm:flex-none">
-            Bill
-          </TabsTrigger>
-          <TabsTrigger value="payments" className="flex-1 sm:flex-none">
-            Payment Received
-          </TabsTrigger>
-          <TabsTrigger value="claims" className="flex-1 sm:flex-none">
-            Claims
-          </TabsTrigger>
-        </TabsList>
+      <PageSection>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="w-full sm:w-auto">
+            <TabsTrigger value="bills" className="flex-1 sm:flex-none">
+              Bill
+            </TabsTrigger>
+            <TabsTrigger value="payments" className="flex-1 sm:flex-none">
+              Payment Received
+            </TabsTrigger>
+            <TabsTrigger value="claims" className="flex-1 sm:flex-none">
+              Claims
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="bills" className="mt-6">
-          <BillingTable
-            invoices={data?.invoices || []}
-            isLoading={isLoading}
-            onPaymentClick={handlePaymentClick}
-          />
-        </TabsContent>
+          <TabsContent value="bills" className="mt-6">
+            <BillingTable
+              invoices={data?.invoices || []}
+              isLoading={isLoading}
+              onPaymentClick={handlePaymentClick}
+            />
+          </TabsContent>
 
-        <TabsContent value="payments" className="mt-6">
-          <PaymentLedgerTab />
-        </TabsContent>
+          <TabsContent value="payments" className="mt-6">
+            <PaymentLedgerTab />
+          </TabsContent>
 
-        <TabsContent value="claims" className="mt-6">
-          <ClaimsTab />
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="claims" className="mt-6">
+            <ClaimsTab />
+          </TabsContent>
+        </Tabs>
+      </PageSection>
 
       {/* Payment Sheet */}
       <PaymentSheet

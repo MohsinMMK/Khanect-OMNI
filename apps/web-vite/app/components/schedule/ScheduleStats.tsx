@@ -85,7 +85,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
       label: "Confirmed & checked-in",
       value: checkedIn,
       helper: `${counts.confirmed} confirmed · ${counts.completed} completed`,
-      iconClass: "bg-success/15 text-success ring-1 ring-success/25",
+      iconClass: "bg-primary/15 text-primary ring-1 ring-success/25",
       Icon: CheckCircle,
     },
     {
@@ -94,7 +94,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
       helper: counts.scheduled
         ? "Send a reminder via the inbox"
         : "All clear — no pending confirmations",
-      iconClass: "bg-info/15 text-info ring-1 ring-info/25",
+      iconClass: "bg-secondary/15 text-muted-foreground ring-1 ring-info/25",
       Icon: Clock,
     },
     {
@@ -103,7 +103,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
       helper: `${counts.cancelled} cancelled · ${counts.no_show} no-show`,
       iconClass:
         counts.no_show + counts.cancelled > 0
-          ? "bg-warning/15 text-warning ring-1 ring-warning/25"
+          ? "bg-secondary/15 text-muted-foreground ring-1 ring-warning/25"
           : "bg-muted text-muted-foreground ring-1 ring-border/60",
       Icon: counts.no_show + counts.cancelled > 0 ? WarningCircle : XCircle,
     },
@@ -133,7 +133,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
               </div>
               <span
                 className={cn(
-                  "inline-flex size-9 shrink-0 items-center justify-center rounded-4xl",
+                  "inline-flex size-9 shrink-0 items-center justify-center rounded-3xl bg-muted",
                   tile.iconClass,
                 )}
               >

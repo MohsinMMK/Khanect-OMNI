@@ -11,10 +11,10 @@ interface AppointmentHistoryTabProps {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  completed: { label: "Completed", color: "bg-success/10 text-success" },
+  completed: { label: "Completed", color: "bg-primary/10 text-primary" },
   cancelled: { label: "Cancelled", color: "bg-destructive-subtle text-destructive" },
   no_show: { label: "No Show", color: "bg-muted text-muted-foreground" },
-  scheduled: { label: "Scheduled", color: "bg-info-subtle text-info" },
+  scheduled: { label: "Scheduled", color: "bg-muted text-muted-foreground" },
 };
 
 const formatDate = (dateStr: string) => {

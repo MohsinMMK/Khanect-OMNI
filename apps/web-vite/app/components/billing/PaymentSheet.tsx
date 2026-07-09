@@ -217,7 +217,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
               {/* Security Note */}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-4 text-success" />
+                <ShieldCheck className="size-4 text-primary" />
                 <span>All your transactions are secure and fast.</span>
               </div>
             </div>
@@ -359,8 +359,8 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
         {step === "success" && (
           <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-20 h-20 rounded-full bg-success-subtle flex items-center justify-center mb-6">
-              <Check className="size-10 text-success" />
+            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+              <Check className="size-10 text-primary" />
             </div>
             <h3 className="text-xl font-semibold mb-2">Payment successfully</h3>
             <div className="gap-y-1 mb-8">

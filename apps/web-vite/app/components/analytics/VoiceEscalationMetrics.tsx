@@ -64,11 +64,11 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
         {/* Case status */}
         <div className="flex items-center justify-between rounded-3xl border p-2.5">
           <div className="flex items-center gap-1.5">
-            <CheckCircle className="size-3.5 text-success" />
+            <CheckCircle className="size-3.5 text-primary" />
             <span className="text-xs">Resolved: {data.p0_cases_resolved}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <AlertCircle className="size-3.5 text-warning" />
+            <AlertCircle className="size-3.5 text-muted-foreground" />
             <span className="text-xs">Open: {data.p0_cases_open}</span>
           </div>
         </div>
@@ -84,8 +84,8 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
             </>
           ) : (
             <>
-              <TrendingDown className="size-4 text-success" />
-              <span className="text-xs font-medium text-success">
+              <TrendingDown className="size-4 text-primary" />
+              <span className="text-xs font-medium text-primary">
                 {data.trend_vs_last_period.toFixed(1)}% vs last week
               </span>
             </>

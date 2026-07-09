@@ -272,7 +272,7 @@ export function PlatformUsersTable() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-3 rounded-3xl border bg-card shadow-xs p-4 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-1">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Users
@@ -370,7 +370,7 @@ export function PlatformUsersTable() {
         <div
           ref={scrollRef}
           className={cn(
-            "max-h-[72vh] overflow-auto rounded-2xl border bg-card",
+            "max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs",
             "[&_[data-slot=table-container]]:overflow-visible",
           )}
         >
@@ -512,7 +512,7 @@ export function PlatformUsersTable() {
 
       <div className="flex flex-col gap-3 md:hidden">
         {filteredRows.length === 0 ? (
-          <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
             No users found
           </div>
         ) : (

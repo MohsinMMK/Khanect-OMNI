@@ -3,6 +3,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent, Button, Badge } from "@khanect/ui";
 import { Printer } from "@/components/icons/hugeicons";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/discharge/$id")({
   component: DischargeSummaryPage,
@@ -88,38 +89,42 @@ function DischargeSummaryPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-muted-foreground">Loading discharge summary...</div>
-      </div>
+      <PageSurface className="mx-auto max-w-3xl">
+        <div className="flex h-64 items-center justify-center">
+          <div className="text-muted-foreground">Loading discharge summary...</div>
+        </div>
+      </PageSurface>
     );
   }
 
   if (!summary) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-muted-foreground">Discharge summary not found.</div>
-      </div>
+      <PageSurface className="mx-auto max-w-3xl">
+        <div className="flex h-64 items-center justify-center">
+          <div className="text-muted-foreground">Discharge summary not found.</div>
+        </div>
+      </PageSurface>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 max-w-3xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Discharge Summary</h2>
-          <p className="text-sm text-muted-foreground">Admission {summary.admission_id}</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={printSummary}>
-          <Printer className="mr-2" data-icon="inline-start" />
-          Print
-        </Button>
-      </div>
+    <PageSurface className="mx-auto max-w-3xl">
+      <PageHeader
+        title="Discharge Summary"
+        description={`Admission ${summary.admission_id}`}
+        actions={
+          <Button variant="outline" size="sm" onClick={printSummary}>
+            <Printer data-icon="inline-start" />
+            Print
+          </Button>
+        }
+      />
 
-      <Card>
+      <Card className="shadow-xs">
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Episode Details</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm">
+        <CardContent className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Admitted</span>
             <span>{new Date(summary.admitted_at).toLocaleDateString()}</span>
@@ -142,17 +147,17 @@ function DischargeSummaryPage() {
       </Card>
 
       {summary.diagnoses.length > 0 && (
-        <Card>
+        <Card className="shadow-xs">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Diagnoses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {summary.diagnoses.map((d, i) => (
                 <div key={i} className="flex items-center justify-between text-sm">
                   <span>{d.label}</span>
                   <Badge
-                    variant={d.status === "active" ? "warning" : "normal"}
+                    variant={d.status === "active" ? "outline" : "secondary"}
                     className="capitalize"
                   >
                     {d.status}
@@ -165,14 +170,14 @@ function DischargeSummaryPage() {
       )}
 
       {summary.vitals.length > 0 && (
-        <Card>
+        <Card className="shadow-xs">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Latest Vitals</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {summary.vitals.slice(0, 1).map((v, i) => (
-                <div key={i} className="space-y-1 text-sm">
+                <div key={i} className="flex flex-col gap-1 text-sm">
                   {v.temperature_c && (
                     <div>
                       <span className="text-muted-foreground">Temp:</span> {v.temperature_c}°C
@@ -203,12 +208,12 @@ function DischargeSummaryPage() {
       )}
 
       {summary.medications.length > 0 && (
-        <Card>
+        <Card className="shadow-xs">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Medications on Discharge</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {summary.medications.map((m, i) => (
                 <div key={i} className="text-sm">
                   <div className="font-medium">{m.name}</div>
@@ -216,7 +221,7 @@ function DischargeSummaryPage() {
                     {m.dosage} · {m.frequency} · {m.route}
                   </div>
                   {m.instructions && (
-                    <div className="text-muted-foreground text-xs mt-0.5">{m.instructions}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{m.instructions}</div>
                   )}
                 </div>
               ))}
@@ -226,7 +231,7 @@ function DischargeSummaryPage() {
       )}
 
       {summary.discharge_notes && (
-        <Card>
+        <Card className="shadow-xs">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Discharge Notes</CardTitle>
           </CardHeader>
@@ -237,7 +242,7 @@ function DischargeSummaryPage() {
       )}
 
       {summary.follow_up_instructions && (
-        <Card>
+        <Card className="shadow-xs">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Follow-up Instructions</CardTitle>
           </CardHeader>
@@ -246,6 +251,6 @@ function DischargeSummaryPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PageSurface>
   );
 }

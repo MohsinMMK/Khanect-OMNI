@@ -17,10 +17,10 @@ export function PatientCountWidget() {
     <KpiMetricCard
       title="Total Patients"
       value={count.toLocaleString("en-IN")}
-      trend="12.5%"
+      trend="+12.5%"
       trendTone="positive"
-      chart="bars"
-      series={[90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90]}
+      footerPrimary="Trending up this month"
+      footerSecondary="Registered patients in this facility"
     />
   );
 }

@@ -36,7 +36,7 @@ import {
   deletePatientServerFn,
 } from "../lib/server-fns/patients";
 import { countActiveFilters } from "../components/patient/PatientFilterSheet";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
 
 const STATUSES: PatientStatus[] = ["active", "admitted", "discharged", "critical"];
 
@@ -390,8 +390,13 @@ function PatientsListContent() {
         </div>
       ) : null}
 
-      {/* Content */}
-      {viewMode === "table" ? (
+      <PageSection>
+        {viewMode === "table" ? (
+        <DataCard
+          title="Patient directory"
+          description={`${filteredPatients.length} patient${filteredPatients.length === 1 ? "" : "s"}`}
+          contentClassName="px-0"
+        >
         <PatientDataTable
           patients={filteredPatients}
           selectedIds={selectedIds}
@@ -413,7 +418,12 @@ function PatientsListContent() {
             setSelectedIds([]);
           }}
         />
+        </DataCard>
       ) : (
+        <DataCard
+          title="Patient directory"
+          description={`${filteredPatients.length} patient${filteredPatients.length === 1 ? "" : "s"}`}
+        >
         <PatientGrid
           patients={filteredPatients}
           onView={handleViewPatient}
@@ -424,7 +434,9 @@ function PatientsListContent() {
             routerNavigate({ to: `/patients/${patientId}` });
           }}
         />
+        </DataCard>
       )}
+      </PageSection>
 
       {/* View Sheet - Left Panel */}
       <PatientViewSheet

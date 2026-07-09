@@ -2,23 +2,15 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type AccentColor = "emerald" | "sky" | "teal";
 export type ThemeMode = "light" | "dark" | "system";
 
-const accentColors: AccentColor[] = ["emerald", "sky", "teal"];
 const themeModes: ThemeMode[] = ["light", "dark", "system"];
-
-function isAccentColor(value: unknown): value is AccentColor {
-  return typeof value === "string" && accentColors.includes(value as AccentColor);
-}
 
 function isThemeMode(value: unknown): value is ThemeMode {
   return typeof value === "string" && themeModes.includes(value as ThemeMode);
 }
 
 interface ThemeContextType {
-  accent: AccentColor;
-  setAccent: (accent: AccentColor) => void;
   themeMode: ThemeMode;
   setThemeMode: (themeMode: ThemeMode) => void;
   isDark: boolean;
@@ -31,7 +23,6 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const STORAGE_KEY = "khanect-theme";
 
 interface ThemeState {
-  accent: AccentColor;
   themeMode: ThemeMode;
   isDark: boolean;
 }
@@ -44,7 +35,6 @@ function getSystemIsDark(): boolean {
 
 function getInitialState(): ThemeState {
   return {
-    accent: "emerald",
     themeMode: "system",
     isDark: getSystemIsDark(),
   };
@@ -56,7 +46,7 @@ function loadStoredState(): ThemeState | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      const parsed = JSON.parse(stored) as Partial<ThemeState>;
+      const parsed = JSON.parse(stored) as Partial<ThemeState> & { accent?: string };
       const themeMode = isThemeMode(parsed.themeMode)
         ? parsed.themeMode
         : typeof parsed.isDark === "boolean"
@@ -65,7 +55,6 @@ function loadStoredState(): ThemeState | null {
             : "light"
           : "system";
       return {
-        accent: isAccentColor(parsed.accent) ? parsed.accent : "emerald",
         themeMode,
         isDark:
           themeMode === "system"
@@ -86,13 +75,6 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  // Initialize state synchronously from localStorage to prevent FOUT
-  const [accent, setAccentState] = useState<AccentColor>(() => {
-    if (typeof window === "undefined") return "emerald";
-    const stored = loadStoredState();
-    return stored?.accent || "emerald";
-  });
-
   const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
     if (typeof window === "undefined") return "system";
     const stored = loadStoredState();
@@ -107,14 +89,13 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   const [mounted, setMounted] = useState(false);
 
-  // Apply accent theme immediately on mount
+  // Official preset: light/dark only — no accent / data-theme palette.
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute("data-theme", accent);
+    root.removeAttribute("data-theme");
     setMounted(true);
-  }, [accent]);
+  }, []);
 
-  // Apply dark mode immediately on mount
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -124,18 +105,16 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   }, [isDark]);
 
-  // Persist to storage
   useEffect(() => {
     if (!mounted) return;
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ accent, themeMode, isDark }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ themeMode, isDark }));
     } catch {
       // Storage might be disabled
     }
-  }, [accent, themeMode, isDark, mounted]);
+  }, [themeMode, isDark, mounted]);
 
-  // Listen for system theme changes while the System preference is active.
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -146,8 +125,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     media.addEventListener("change", listener);
     return () => media.removeEventListener("change", listener);
   }, [themeMode]);
-
-  const setAccent = setAccentState;
 
   const setThemeMode = (nextMode: ThemeMode) => {
     setThemeModeState(nextMode);
@@ -166,8 +143,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   return (
     <ThemeContext.Provider
       value={{
-        accent,
-        setAccent,
         themeMode,
         setThemeMode,
         isDark,

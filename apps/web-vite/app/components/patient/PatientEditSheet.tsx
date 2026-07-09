@@ -167,7 +167,7 @@ function PatientTextField({
         </div>
         {showValid && (
           <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-success text-success-foreground">
+            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Check />
             </span>
           </InputGroupAddon>
@@ -226,7 +226,7 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
         </div>
         {value && (
           <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-success text-success-foreground">
+            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Check />
             </span>
           </InputGroupAddon>
@@ -293,7 +293,7 @@ function PatientSelectField({
         </div>
         {value && (
           <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-success text-success-foreground">
+            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Check />
             </span>
           </InputGroupAddon>
@@ -423,7 +423,7 @@ export function PatientEditSheet({
               <p className="font-semibold text-lg truncate">{fullName}</p>
               <Badge
                 variant="secondary"
-                className="mt-1 gap-1.5 text-success bg-success-subtle border-0 font-medium uppercase text-xs"
+                className="mt-1 gap-1.5 text-primary bg-primary/10 border-0 font-medium uppercase text-xs"
               >
                 <Heart weight="fill" />
                 Patient

@@ -193,7 +193,7 @@ export function TaskBoard() {
               onDragOver={handleDragOver}
               onDrop={handleDrop(column.id)}
               className={cn(
-                "flex flex-col rounded-4xl border border-border bg-muted/30 transition-colors",
+                "flex flex-col rounded-3xl border bg-card shadow-xs transition-colors",
                 draggedTaskId && "ring-1 ring-primary/20",
               )}
             >

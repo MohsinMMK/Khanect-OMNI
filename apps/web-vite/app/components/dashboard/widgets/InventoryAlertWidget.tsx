@@ -1,5 +1,5 @@
 import { Package, Warning, Clock, ShoppingCart } from "@/components/icons/hugeicons";
-import { Card, CardContent, CardHeader, CardTitle, Button, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, Button, cn } from "@khanect/ui";
 
 type Severity = "low-stock" | "expiring-soon" | "reorder-required";
 
@@ -21,12 +21,12 @@ const severityConfig: Record<Severity, { label: string; className: string; icon:
     },
     "expiring-soon": {
       label: "Expiring Soon",
-      className: "text-orange-600 bg-orange-500/10 dark:text-orange-400 dark:bg-orange-500/10",
+      className: "text-muted-foreground bg-muted",
       icon: Clock,
     },
     "low-stock": {
       label: "Low Stock",
-      className: "text-amber-600 bg-amber-500/10 dark:text-amber-400 dark:bg-amber-500/10",
+      className: "text-muted-foreground bg-secondary",
       icon: Warning,
     },
   };
@@ -108,12 +108,14 @@ export function InventoryAlertWidget() {
   const sortedAlerts = [...mockAlerts].sort(sortBySeverity);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Inventory Alerts</CardTitle>
-        <Package className="size-4 text-muted-foreground" />
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Inventory Alerts</CardTitle>
+        <CardAction>
+          <Package className="size-4 text-muted-foreground" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 gap-y-2 overflow-y-auto py-1">
           {sortedAlerts.map((alert) => {
             const config = severityConfig[alert.severity];
@@ -129,7 +131,7 @@ export function InventoryAlertWidget() {
                     config.className,
                   )}
                 >
-                  <Icon className="size-4" weight="fill" />
+                  <Icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">

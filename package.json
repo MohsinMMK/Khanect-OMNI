@@ -31,7 +31,9 @@
     "check": "vp run -r check",
     "gen:openapi": "cd services/backend && encore gen client --lang=openapi --services=mobile -o ../../docs/openapi/openapi.json",
     "audit:versions": "node scripts/audit-versions.mjs",
-    "audit:versions:strict": "node scripts/audit-versions.mjs --strict"
+    "audit:versions:strict": "node scripts/audit-versions.mjs --strict",
+    "audit:official-ui": "node scripts/audit-official-ui.mjs",
+    "audit:official-ui:strict": "node scripts/audit-official-ui.mjs --strict"
   },
   "devDependencies": {
     "@openfga/syntax-transformer": "^0.2.1",

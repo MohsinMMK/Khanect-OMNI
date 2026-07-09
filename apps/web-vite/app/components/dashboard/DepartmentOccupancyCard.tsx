@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import {
   Card,
   CardContent,
+  CardAction,
+  CardDescription,
   CardHeader,
   CardTitle,
   Select,
@@ -48,7 +50,7 @@ function getSegmentColor(index: number, activeSegments: number) {
     return "var(--muted)";
   }
 
-  // Use primary (emerald) token with varying opacity for gradient effect
+  // Official primary token with varying opacity for gauge fill
   const opacitySteps = [
     "1",
     "0.95",
@@ -96,32 +98,27 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Department Occupancy</CardTitle>
-        <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
-          <SelectTrigger aria-label="Department view" className="h-8 text-xs">
-            <SelectValue placeholder="View" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="all" className="text-xs">
-                All Departments
-              </SelectItem>
-              <SelectItem value="critical" className="text-xs">
-                Critical (ICU/ER)
-              </SelectItem>
-              <SelectItem value="general" className="text-xs">
-                General Wards
-              </SelectItem>
-              <SelectItem value="pediatrics" className="text-xs">
-                Pediatrics
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Department Occupancy</CardTitle>
+        <CardDescription>Live bed utilization across wards</CardDescription>
+        <CardAction>
+          <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
+            <SelectTrigger aria-label="Department view" size="sm" className="w-[9.5rem]">
+              <SelectValue placeholder="View" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">All Departments</SelectItem>
+                <SelectItem value="critical">Critical (ICU/ER)</SelectItem>
+                <SelectItem value="general">General Wards</SelectItem>
+                <SelectItem value="pediatrics">Pediatrics</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex h-full min-h-0 flex-col gap-2 rounded-3xl bg-card px-4 pb-3 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-2">
         <div className="flex min-h-0 flex-[0.6] items-center px-3">
           <div className="mx-auto h-full w-full max-w-[290px]">
             <svg

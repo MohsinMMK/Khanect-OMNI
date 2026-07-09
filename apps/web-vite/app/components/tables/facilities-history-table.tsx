@@ -67,9 +67,9 @@ function formatDateTime(value: string) {
 function statusTone(status: FacilitiesJob["status"]) {
   switch (status) {
     case "completed":
-      return "bg-success/15 text-success";
+      return "bg-primary/15 text-primary";
     case "in_progress":
-      return "bg-info/15 text-info";
+      return "bg-secondary/15 text-muted-foreground";
     case "overdue":
       return "bg-destructive/15 text-destructive";
     default:
@@ -82,11 +82,11 @@ function priorityTone(priority: FacilitiesJob["priority"]) {
     case "urgent":
       return "bg-destructive/15 text-destructive";
     case "high":
-      return "bg-warning/15 text-warning";
+      return "bg-secondary/15 text-muted-foreground";
     case "low":
-      return "bg-success/15 text-success";
+      return "bg-primary/15 text-primary";
     default:
-      return "bg-info/15 text-info";
+      return "bg-secondary/15 text-muted-foreground";
   }
 }
 
@@ -296,7 +296,7 @@ export function FacilitiesHistoryTable() {
       </div>
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-2xl border bg-card">
+        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -366,7 +366,7 @@ export function FacilitiesHistoryTable() {
 
       <div className="gap-y-3 md:hidden">
         {rows.length === 0 ? (
-          <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
             No history items found
           </div>
         ) : (

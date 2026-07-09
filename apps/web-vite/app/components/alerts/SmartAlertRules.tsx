@@ -4,11 +4,6 @@ import { useMemo, useState } from "react";
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -33,6 +28,7 @@ import {
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { Bell, Gear, Plus, Trash, Warning } from "@/components/icons/hugeicons";
+import { DataCard, PageHeader, PageSurface } from "@/components/shell/page-kit";
 
 type MetricKey =
   | "bp_systolic"
@@ -395,160 +391,143 @@ export function SmartAlertRules() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Gear className="size-4" />
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight">Smart Alert Rules</h1>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Configure metric thresholds and automated alert actions
-          </p>
-        </div>
-        <Button onClick={openAdd} className="gap-1.5">
-          <Plus data-icon="inline-start" />
-          Add Rule
-        </Button>
-      </div>
+    <PageSurface>
+      <PageHeader
+        title="Smart Alert Rules"
+        description="Configure metric thresholds and automated alert actions"
+        actions={
+          <Button onClick={openAdd}>
+            <Plus data-icon="inline-start" />
+            Add Rule
+          </Button>
+        }
+      />
 
-      {/* Triggered Alerts */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+      <DataCard
+        title={
+          <span className="flex items-center gap-2">
             <Warning className="size-4 text-destructive" />
             Triggered Alerts
             <Badge variant="destructive" className="text-xs">
               {triggeredAlerts.length}
             </Badge>
-          </CardTitle>
-          <CardDescription>
-            Live alerts triggered by mock patient readings against active rules
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {triggeredAlerts.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-8 text-center">
-              <Bell className="size-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                No active alerts. All metrics within normal ranges.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {triggeredAlerts.map(({ reading, rule }, idx) => (
-                <div
-                  key={`${reading.patientId}-${rule.id}-${idx}`}
-                  className={cn(
-                    "flex items-center gap-4 rounded-lg border p-4",
-                    rule.action === "critical-alert"
-                      ? "border-destructive/20 bg-destructive/5"
-                      : rule.action === "auto-escalate"
-                        ? "border-warning/20 bg-warning/5"
-                        : "border-border bg-card",
-                  )}
-                >
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                    <Bell className="size-4 text-muted-foreground" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium">{reading.patientName}</span>
-                      <span className="text-xs text-muted-foreground">({reading.patientId})</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {METRIC_LABELS[reading.metric]}: {reading.value}{" "}
-                      {METRIC_UNITS[reading.metric]} {rule.condition} threshold {rule.threshold}{" "}
-                      {METRIC_UNITS[reading.metric]}
-                    </p>
-                  </div>
-                  <TriggeredAlertBadge action={rule.action} />
+          </span>
+        }
+        description="Live alerts triggered by mock patient readings against active rules"
+      >
+        {triggeredAlerts.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-8 text-center">
+            <Bell className="size-8 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              No active alerts. All metrics within normal ranges.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {triggeredAlerts.map(({ reading, rule }, idx) => (
+              <div
+                key={`${reading.patientId}-${rule.id}-${idx}`}
+                className={cn(
+                  "flex items-center gap-4 rounded-lg border p-4",
+                  rule.action === "critical-alert"
+                    ? "border-destructive/20 bg-destructive/5"
+                    : rule.action === "auto-escalate"
+                      ? "border-border bg-muted/30"
+                      : "border-border bg-card",
+                )}
+              >
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
+                  <Bell className="size-4 text-muted-foreground" />
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium">{reading.patientName}</span>
+                    <span className="text-xs text-muted-foreground">({reading.patientId})</span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {METRIC_LABELS[reading.metric]}: {reading.value} {METRIC_UNITS[reading.metric]}{" "}
+                    {rule.condition} threshold {rule.threshold} {METRIC_UNITS[reading.metric]}
+                  </p>
+                </div>
+                <TriggeredAlertBadge action={rule.action} />
+              </div>
+            ))}
+          </div>
+        )}
+      </DataCard>
 
-      {/* Rules Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
+      <DataCard
+        title={
+          <span className="flex items-center gap-2">
             <Gear className="size-4 text-muted-foreground" />
             Alert Rules
-          </CardTitle>
-          <CardDescription>Manage threshold rules and their associated actions</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Enabled</TableHead>
-                <TableHead>Metric</TableHead>
-                <TableHead>Condition</TableHead>
-                <TableHead>Threshold</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+          </span>
+        }
+        description="Manage threshold rules and their associated actions"
+        contentClassName="px-0"
+      >
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Enabled</TableHead>
+              <TableHead>Metric</TableHead>
+              <TableHead>Condition</TableHead>
+              <TableHead>Threshold</TableHead>
+              <TableHead>Action</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rules.map((rule) => (
+              <TableRow key={rule.id} className={cn(!rule.enabled && "opacity-50")}>
+                <TableCell>
+                  <Switch
+                    checked={rule.enabled}
+                    onCheckedChange={() => handleToggle(rule.id)}
+                    size="sm"
+                  />
+                </TableCell>
+                <TableCell className="text-sm font-medium">{METRIC_LABELS[rule.metric]}</TableCell>
+                <TableCell className="text-sm">{rule.condition}</TableCell>
+                <TableCell className="text-sm">
+                  {rule.threshold} {METRIC_UNITS[rule.metric]}
+                </TableCell>
+                <TableCell>
+                  <TriggeredAlertBadge action={rule.action} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => openEdit(rule)}
+                      aria-label="Edit rule"
+                    >
+                      <Gear data-icon="inline-end" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => handleDelete(rule.id)}
+                      aria-label="Delete rule"
+                    >
+                      <Trash className="text-destructive" data-icon="inline-end" />
+                    </Button>
+                  </div>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rules.map((rule) => (
-                <TableRow key={rule.id} className={cn(!rule.enabled && "opacity-50")}>
-                  <TableCell>
-                    <Switch
-                      checked={rule.enabled}
-                      onCheckedChange={() => handleToggle(rule.id)}
-                      size="sm"
-                    />
-                  </TableCell>
-                  <TableCell className="text-sm font-medium">
-                    {METRIC_LABELS[rule.metric]}
-                  </TableCell>
-                  <TableCell className="text-sm">{rule.condition}</TableCell>
-                  <TableCell className="text-sm">
-                    {rule.threshold} {METRIC_UNITS[rule.metric]}
-                  </TableCell>
-                  <TableCell>
-                    <TriggeredAlertBadge action={rule.action} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => openEdit(rule)}
-                        aria-label="Edit rule"
-                      >
-                        <Gear data-icon="inline-end" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => handleDelete(rule.id)}
-                        aria-label="Delete rule"
-                      >
-                        <Trash className="text-destructive" data-icon="inline-end" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {rules.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-sm text-muted-foreground">
-                    No rules configured. Click "Add Rule" to create one.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+            ))}
+            {rules.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
+                  No rules configured. Click &quot;Add Rule&quot; to create one.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </DataCard>
 
-      {/* Dialog */}
       <RuleDialog
         rule={editingRule}
         open={dialogOpen}
@@ -556,6 +535,6 @@ export function SmartAlertRules() {
         onSave={editingRule ? handleEdit : handleAdd}
         mode={editingRule ? "edit" : "add"}
       />
-    </div>
+    </PageSurface>
   );
 }

@@ -82,14 +82,21 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ## Design System
 
-- **Spacing:** `p-4`, `gap-*` (not `space-y-*` / `space-x-*`). Sidebar 240px / 64px. RightSidebar 480px drawer.
-- **Tokens:** Semantic OKLCH (`bg-card`, `text-foreground`). Themes: emerald (default), sky, teal.
+- **Preset:** shadcn **Luma / Base UI** — code `b23PPibQOI` (`base-luma`, taupe, radius small `0.45rem`). Light + dark only. No accent themes (emerald/sky/teal), no clinical color tokens.
+- **Composition (authenticated app):** Official **dashboard-01** style. Use page kit in `apps/web-vite/app/components/shell/page-kit.tsx` (`PageSurface`, `PageHeader`, `StatCard`, `StatCardGrid`, `ContentCard`, `DataCard`). Prefer stock `@khanect/ui` primitives over bespoke surfaces.
+- **Shell:** `Sidebar variant="inset"` + stock `SidebarInset` (`bg-background`, `rounded-2xl`, `shadow-sm`) on `bg-sidebar` chrome. Content stack: `@container/main` → `py-4 md:py-6` → `px-4 lg:px-6`.
+- **Spacing:** `gap-*` only (not `space-y-*` / `space-x-*`).
+- **Tokens:** Semantic only (`bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `text-destructive`, `chart-*`). No hex colors in authenticated routes/components.
+- **Badges:** Stock variants only — `default | secondary | outline | destructive | ghost | link`.
 - **Icons:** Hugeicons only via `app/components/icons/hugeicons.tsx` — no Lucide, Phosphor, Radix icons.
-- **Fonts:** IBM Plex Sans, Raleway headings, JetBrains Mono. Radius `--radius: 0.875rem`; panels `rounded-4xl` / `rounded-3xl`.
-- **UI:** shadcn **Luma / Base UI** (`base-luma`, taupe). Components in `packages/ui/` → `@khanect/ui`. Use `render={...}` not Radix `asChild`. Button icons: `data-icon="inline-start|inline-end"`.
+- **Fonts:** IBM Plex Sans, Raleway headings, JetBrains Mono.
+- **UI package:** `packages/ui/` → `@khanect/ui`. Use `render={...}` not Radix `asChild`. Button icons: `data-icon="inline-start|inline-end"`.
+- **Auth:** Stock semantic tokens + Card/Button (gated by `audit-official-ui`).
+- **Landing/marketing:** Still a separate surface (`components/landing/`); uses preset tokens via `.landing-root` but marketing layout remains out of the app shell redesign.
 
 ```bash
 cd apps/web-vite && pnpm dlx shadcn@latest add button card dialog  # installs to packages/ui/
+pnpm audit:official-ui:strict        # banned hex / classes / invalid Badge variants (CI gate)
 ```
 
 Use the `shadcn` skill before adding or fixing components.
@@ -170,6 +177,7 @@ cd apps/web-vite && pnpm exec tsc --noEmit && pnpm exec vp build
 
 # Audits
 node scripts/audit-versions.mjs --strict   # also runs in CI (always-on job)
+pnpm audit:official-ui:strict              # also runs in CI (always-on job)
 node scripts/audit-tenant-filters.mjs
 node scripts/audit-rls-performance.mjs
 bash scripts/ci/verify-nx-affected.sh
@@ -204,6 +212,7 @@ export const Route = createFileRoute('/_authenticated/_admin/dashboard')({
 - **Runners:** 2× self-hosted on Hostinger VPS
 - **Nx:** `scripts/ci/nx-base.sh` affected base; `nx-cache-dir.sh` + `pnpm-store-dir.sh` (per `RUNNER_NAME`)
 - **Version audit:** Always-on `audit-versions` job — `node scripts/audit-versions.mjs --strict` (no pnpm install)
+- **Official UI audit:** Always-on `audit-official-ui` job — `node scripts/audit-official-ui.mjs --strict` (no pnpm install; authenticated web UI only)
 - **Skip logic:** TS skipped for graphify/docs-only or infra-only; backend job when `services/backend/` changes
 - **Web CI:** 2 Vitest shards, `max-parallel: 2`; lint/typecheck/test `dependsOn: ["^build"]` in `nx.json`
 - **Deploy:** Manual `workflow_dispatch` — Encore docker → DOCR → DOKS

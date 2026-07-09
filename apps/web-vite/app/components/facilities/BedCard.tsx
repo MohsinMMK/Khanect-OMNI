@@ -12,22 +12,22 @@ interface BedCardProps {
 
 const statusConfig = {
   available: {
-    border: "border-t-emerald-500",
-    badgeText: "Available",
-    badgeClass: "bg-data-teal/10 text-success",
-  },
-  occupied: {
     border: "border-t-primary",
-    badgeText: "Occupied",
+    badgeText: "Available",
     badgeClass: "bg-primary/10 text-primary",
   },
+  occupied: {
+    border: "border-t-chart-2",
+    badgeText: "Occupied",
+    badgeClass: "bg-secondary text-secondary-foreground",
+  },
   cleaning: {
-    border: "border-t-amber-500",
+    border: "border-t-muted-foreground",
     badgeText: "Cleaning",
-    badgeClass: "bg-warning/10 text-warning",
+    badgeClass: "bg-muted text-muted-foreground",
   },
   maintenance: {
-    border: "border-t-muted-foreground",
+    border: "border-t-border",
     badgeText: "Maintenance",
     badgeClass: "bg-muted text-muted-foreground",
   },

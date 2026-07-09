@@ -20,18 +20,18 @@ const typeConfig: Record<
   NotificationType,
   {
     label: string;
-    variant: "info" | "warning" | "secondary" | "outline";
+    variant: "default" | "secondary" | "outline" | "destructive";
     Icon: typeof CalendarCheck;
   }
 > = {
   appointment: {
     label: "Appointment",
-    variant: "info",
+    variant: "default",
     Icon: CalendarCheck,
   },
   alert: {
     label: "Alert",
-    variant: "warning",
+    variant: "destructive",
     Icon: WarningCircle,
   },
   billing: {

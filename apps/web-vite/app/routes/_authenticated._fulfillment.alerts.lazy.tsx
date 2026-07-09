@@ -77,7 +77,7 @@ function FulfillmentAlertsContent() {
                 <p className="text-sm font-medium text-muted-foreground">Low Stock</p>
                 <p className="text-2xl font-bold">{lowStockCount}</p>
               </div>
-              <TrendUp className="h-8 w-8 text-warning" weight="duotone" />
+              <TrendUp className="h-8 w-8 text-muted-foreground" weight="duotone" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Below reorder point</p>
           </CardContent>
@@ -90,7 +90,7 @@ function FulfillmentAlertsContent() {
                 <p className="text-sm font-medium text-muted-foreground">Expiring Soon</p>
                 <p className="text-2xl font-bold">{expiringSoonCount}</p>
               </div>
-              <Warning className="h-8 w-8 text-info" weight="duotone" />
+              <Warning className="h-8 w-8 text-muted-foreground" weight="duotone" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Within 30 days</p>
           </CardContent>
@@ -127,9 +127,9 @@ function FulfillmentAlertsContent() {
               {alertsResult.items.map((alert) => {
                 const badgeClass =
                   alert.type === "low_stock"
-                    ? "bg-warning/10 text-warning border border-warning/20"
+                    ? "bg-muted text-muted-foreground border border-border/20"
                     : alert.type === "expiring_soon"
-                      ? "bg-info/10 text-info border border-info/20"
+                      ? "bg-muted text-muted-foreground border border-border/20"
                       : "bg-destructive/10 text-destructive border border-destructive/20";
                 return (
                   <div
@@ -138,10 +138,10 @@ function FulfillmentAlertsContent() {
                   >
                     <div className="flex items-center gap-3">
                       {alert.type === "low_stock" && (
-                        <TrendUp className="h-5 w-5 text-warning" weight="fill" />
+                        <TrendUp className="h-5 w-5 text-muted-foreground" weight="fill" />
                       )}
                       {alert.type === "expiring_soon" && (
-                        <Warning className="h-5 w-5 text-info" weight="fill" />
+                        <Warning className="h-5 w-5 text-muted-foreground" weight="fill" />
                       )}
                       {(alert.type === "expired" ||
                         alert.type === "overdue" ||

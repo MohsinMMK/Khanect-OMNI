@@ -75,7 +75,7 @@ export function PatientDetailHeader({
                     className="size-8"
                     onClick={handleSaveCondition}
                   >
-                    <Check className="text-success" data-icon="inline-start" />
+                    <Check className="text-primary" data-icon="inline-start" />
                   </Button>
                   <Button size="icon" variant="ghost" className="size-8" onClick={handleCancelEdit}>
                     <X className="text-muted-foreground" data-icon="inline-start" />

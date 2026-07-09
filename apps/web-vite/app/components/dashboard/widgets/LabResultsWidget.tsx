@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
 import { Flask } from "@/components/icons/hugeicons";
 
 type LabOrderType = "Blood Test" | "Urine Analysis" | "X-Ray" | "MRI" | "CT Scan";
@@ -74,34 +74,36 @@ const labOrders: LabOrder[] = [
 
 const statusConfig: Record<
   LabStatus,
-  { variant: "outline" | "warning" | "success" | "destructive"; label: string }
+  { variant: "outline" | "secondary" | "default" | "destructive"; label: string }
 > = {
   pending: { variant: "outline", label: "Pending" },
-  "in-progress": { variant: "warning", label: "In Progress" },
-  completed: { variant: "success", label: "Completed" },
+  "in-progress": { variant: "secondary", label: "In Progress" },
+  completed: { variant: "default", label: "Completed" },
   critical: { variant: "destructive", label: "Critical" },
 };
 
 const priorityConfig: Record<
   LabPriority,
-  { variant: "secondary" | "warning" | "destructive"; label: string }
+  { variant: "secondary" | "outline" | "destructive"; label: string }
 > = {
   routine: { variant: "secondary", label: "Routine" },
-  urgent: { variant: "warning", label: "Urgent" },
+  urgent: { variant: "outline", label: "Urgent" },
   stat: { variant: "destructive", label: "STAT" },
 };
 
 const cardClassName =
-  "h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none";
+  "h-full min-h-0";
 
 export function LabResultsWidget() {
   return (
-    <Card className={cardClassName}>
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Lab Results</CardTitle>
-        <Flask className="size-4 text-muted-foreground" />
+    <Card className={cn("@container/card", cardClassName)}>
+      <CardHeader className="shrink-0">
+        <CardTitle>Lab Results</CardTitle>
+        <CardAction>
+          <Flask className="size-4 text-muted-foreground" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col">
         <div className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <span className="flex-1">Order</span>
           <span className="w-28 shrink-0 hidden sm:inline">Patient</span>

@@ -37,16 +37,21 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
   const isAssistantActive = state.isOpen && state.panel === "assistant";
 
   return (
-    <nav
+    <header
       className={cn(
-        "sticky top-0 z-30",
-        "flex h-14 items-center justify-between",
-        "border-b bg-background/80 px-4 backdrop-blur-sm",
+        // Official site-header: height token + border-b only (inherits inset bg-background).
+        "flex h-(--header-height) shrink-0 items-center justify-between gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)",
       )}
     >
       {/* Left: sidebar toggle + shadcn breadcrumb */}
-      <div className="flex min-w-0 items-center gap-3">
-        <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label="Toggle sidebar">
+      <div className="flex min-w-0 flex-1 items-center gap-1 px-4 lg:gap-2 lg:px-6">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={toggleSidebar}
+          aria-label="Toggle sidebar"
+          className="-ml-1"
+        >
           <SidebarLeft data-icon="inline-start" />
         </Button>
 
@@ -84,7 +89,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
 
       {/* Right: action icons */}
       {showRightDrawer && (
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 pr-4 lg:pr-6">
           <Tooltip>
             <TooltipTrigger
               render={
@@ -126,7 +131,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
           <NotificationCenter />
         </div>
       )}
-    </nav>
+    </header>
   );
 }
 

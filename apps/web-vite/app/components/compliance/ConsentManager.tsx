@@ -47,8 +47,8 @@ function StatusBadge({ status }: { status: ConsentRecord["status"] }) {
     <Badge
       className={cn(
         "text-xs capitalize",
-        status === "active" && "bg-success/10 text-success",
-        status === "expired" && "bg-warning/10 text-warning",
+        status === "active" && "bg-primary/10 text-primary",
+        status === "expired" && "bg-muted text-muted-foreground",
         status === "withdrawn" && "bg-destructive/10 text-destructive",
       )}
     >

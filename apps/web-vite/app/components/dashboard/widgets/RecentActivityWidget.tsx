@@ -1,6 +1,6 @@
 import { Users, UsersThree, CalendarCheck, Coins, Bell, Clock } from "@/components/icons/hugeicons";
 
-import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge } from "@khanect/ui";
 
 type ActivityType = "patient" | "staff" | "appointment" | "billing" | "alert";
 
@@ -13,34 +13,36 @@ interface ActivityItem {
   timestamp: string;
 }
 
-const typeConfig: Record<ActivityType, { icon: typeof Users; badgeClass: string; label: string }> =
-  {
-    patient: {
-      icon: Users,
-      badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-      label: "Patient",
-    },
-    staff: {
-      icon: UsersThree,
-      badgeClass: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
-      label: "Staff",
-    },
-    appointment: {
-      icon: CalendarCheck,
-      badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
-      label: "Appointment",
-    },
-    billing: {
-      icon: Coins,
-      badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-      label: "Billing",
-    },
-    alert: {
-      icon: Bell,
-      badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
-      label: "Alert",
-    },
-  };
+const typeConfig: Record<
+  ActivityType,
+  { icon: typeof Users; badgeVariant: "default" | "secondary" | "outline" | "destructive"; label: string }
+> = {
+  patient: {
+    icon: Users,
+    badgeVariant: "secondary",
+    label: "Patient",
+  },
+  staff: {
+    icon: UsersThree,
+    badgeVariant: "outline",
+    label: "Staff",
+  },
+  appointment: {
+    icon: CalendarCheck,
+    badgeVariant: "default",
+    label: "Appointment",
+  },
+  billing: {
+    icon: Coins,
+    badgeVariant: "outline",
+    label: "Billing",
+  },
+  alert: {
+    icon: Bell,
+    badgeVariant: "destructive",
+    label: "Alert",
+  },
+};
 
 const mockActivities: ActivityItem[] = [
   {
@@ -121,12 +123,14 @@ function timeAgo(dateStr: string): string {
 
 export function RecentActivityWidget() {
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Recent Activity</CardTitle>
-        <Clock className="size-4 text-muted-foreground" />
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Recent Activity</CardTitle>
+        <CardAction>
+          <Clock className="size-4 text-muted-foreground" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 gap-y-2 overflow-y-auto py-1">
           {mockActivities.map((activity) => {
             const config = typeConfig[activity.type];
@@ -136,13 +140,8 @@ export function RecentActivityWidget() {
                 key={activity.id}
                 className="flex items-start gap-3 rounded-lg border border-border/50 bg-card/50 p-3 transition-colors hover:bg-muted/50"
               >
-                <div
-                  className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-full",
-                    config.badgeClass,
-                  )}
-                >
-                  <Icon className="size-4" weight="fill" />
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                  <Icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">
@@ -154,10 +153,7 @@ export function RecentActivityWidget() {
                       {timeAgo(activity.timestamp)}
                     </span>
                   </div>
-                  <Badge
-                    variant="secondary"
-                    className={cn("mt-1 text-[10px] px-1.5 py-0", config.badgeClass)}
-                  >
+                  <Badge variant={config.badgeVariant} className="mt-1">
                     {config.label}
                   </Badge>
                 </div>

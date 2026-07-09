@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
 import { Pill } from "@/components/icons/hugeicons";
 
 type MedicationStatus = "active" | "discontinued" | "pending";
@@ -89,16 +89,18 @@ const statusConfig: Record<
 };
 
 const cardClassName =
-  "h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none";
+  "h-full min-h-0";
 
 export function MedicationHistoryWidget() {
   return (
-    <Card className={cardClassName}>
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Medication History</CardTitle>
-        <Pill className="size-4 text-muted-foreground" />
+    <Card className={cn("@container/card", cardClassName)}>
+      <CardHeader className="shrink-0">
+        <CardTitle>Medication History</CardTitle>
+        <CardAction>
+          <Pill className="size-4 text-muted-foreground" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col">
         <div className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <span className="flex-1">Medication</span>
           <span className="w-16 text-center">Dosage</span>

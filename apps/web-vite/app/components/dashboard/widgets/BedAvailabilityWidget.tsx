@@ -20,8 +20,12 @@ export function BedAvailabilityWidget({
       value={`${available.toLocaleString("en-IN")} / ${total.toLocaleString("en-IN")}`}
       trend={`${availabilityRate}%`}
       trendTone={availabilityRate >= 20 ? "positive" : "negative"}
-      chart="gauge"
-      chartValue={occupancyRate}
+      footerPrimary={
+        availabilityRate >= 20
+          ? `${availabilityRate}% beds free`
+          : `Only ${availabilityRate}% beds free`
+      }
+      footerSecondary={`${occupancyRate}% occupancy · ${occupied.toLocaleString("en-IN")} occupied`}
     />
   );
 }

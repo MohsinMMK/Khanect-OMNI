@@ -29,9 +29,9 @@ interface ReferralDetailSheetProps {
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "pending":
-      return <Badge className="bg-warning/10 text-warning">Pending</Badge>;
+      return <Badge className="bg-muted text-muted-foreground">Pending</Badge>;
     case "accepted":
-      return <Badge className="bg-success/10 text-success">Accepted</Badge>;
+      return <Badge className="bg-primary/10 text-primary">Accepted</Badge>;
     case "rejected":
       return <Badge className="bg-destructive/10 text-destructive">Rejected</Badge>;
     case "completed":
@@ -48,7 +48,7 @@ function PriorityBadge({ priority }: { priority: string }) {
     case "emergency":
       return <Badge className="bg-destructive/10 text-destructive text-xs">EMERGENCY</Badge>;
     case "urgent":
-      return <Badge className="bg-warning/10 text-warning text-xs">URGENT</Badge>;
+      return <Badge className="bg-muted text-muted-foreground text-xs">URGENT</Badge>;
     default:
       return (
         <Badge variant="outline" className="text-xs">

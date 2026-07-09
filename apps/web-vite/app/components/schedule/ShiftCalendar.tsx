@@ -395,7 +395,7 @@ export function ShiftCalendar() {
                 </div>
               </SheetHeader>
               <div className="flex flex-col gap-4 p-6">
-                <div className="flex items-center gap-3 rounded-4xl border border-border/60 bg-muted/30 p-3">
+                <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
                   <Calendar className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Date</p>
@@ -408,7 +408,7 @@ export function ShiftCalendar() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-4xl border border-border/60 bg-muted/30 p-3">
+                <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
                   <Clock className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Time</p>
@@ -426,7 +426,7 @@ export function ShiftCalendar() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-4xl border border-border/60 bg-muted/30 p-3">
+                <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
                   <User className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Department</p>

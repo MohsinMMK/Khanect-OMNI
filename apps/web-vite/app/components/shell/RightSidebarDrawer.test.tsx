@@ -24,15 +24,13 @@ describe("RightSidebarDrawer calendar source contracts", () => {
     expect(source).not.toContain('<div className="relative flex flex-col items-center">');
   });
 
-  it("uses borderless shadow surfaces for the right drawer cards", () => {
-    expect(source).toContain('"w-[480px] overflow-hidden rounded-4xl bg-sidebar shadow-[0_0_44px_color-mix(in_oklch,var(--foreground)_16%,transparent)]"');
-    expect(source).toContain('className="shrink-0 gap-3 border-0 py-4 shadow-[0_0_18px_color-mix(in_oklch,var(--foreground)_8%,transparent)] ring-0"');
-    expect(source).toContain('className="flex min-h-0 flex-1 flex-col gap-3 border-0 bg-transparent py-4 shadow-none ring-0"');
-    expect(source).toContain('className="relative grid rounded-3xl bg-transparent"');
-    expect(source).toContain('className="h-full min-h-60 border border-dashed border-border/80 bg-transparent p-6 shadow-none"');
-    expect(source).not.toContain("<Separator />");
-    expect(source).not.toContain('"w-[480px] overflow-hidden rounded-4xl border bg-background"');
-    expect(source).not.toContain('"w-[480px] overflow-hidden rounded-4xl bg-background');
+  it("uses inset-matching surface for the right tool panel (not sidebar chrome)", () => {
+    // Panel must sit on the content canvas language: background + border + soft shadow.
+    expect(source).toContain(
+      '"w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm"',
+    );
+    expect(source).not.toContain("bg-sidebar shadow-[0_0_44px");
+    expect(source).not.toContain("rounded-4xl bg-sidebar");
   });
 
   it("reuses schedule timeline utilities instead of drawer-local timeline models", () => {

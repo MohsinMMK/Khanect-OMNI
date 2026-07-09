@@ -17,7 +17,7 @@ describe("platform overview health card source contract", () => {
     expect(source).toContain("Real-time system indicators");
     // The old fake card had a hardcoded green dot and static text
     expect(source).not.toContain("Platform running normally across all regions");
-    expect(source).not.toContain('className="size-2 rounded-full bg-success"');
+    expect(source).not.toContain('className="size-2 rounded-full bg-primary"');
     // Real health indicators must be present
     expect(source).toContain("PlatformHealthBadge");
     expect(source).toContain("HealthIndicator");
@@ -40,8 +40,8 @@ describe("platform overview health card source contract", () => {
   it("renders conditional health status badges", () => {
     expect(source).toContain("PlatformHealthBadge");
     expect(source).toContain('variant="destructive"');
-    expect(source).toContain('variant="warning"');
-    expect(source).toContain('variant="success"');
+    expect(source).toContain('variant="outline"');
+    expect(source).toContain('variant="secondary"');
   });
 
   it("shows contextual attention message when issues exist", () => {

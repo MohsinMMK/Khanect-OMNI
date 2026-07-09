@@ -125,8 +125,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
     <>
       <Sidebar
         collapsible="icon"
-        variant="sidebar"
-        className="!border-r-0"
+        variant="inset"
         data-testid="sidebar"
       >
         <SidebarHeader>

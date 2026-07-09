@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent, Badge } from "@khanect/ui";
+import { Badge, Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/ot/equipment")({
   component: OTEquipmentPage,
@@ -13,6 +14,12 @@ interface Equipment {
   equipment_type: string;
   status: string;
   maintenance_due?: string;
+}
+
+function equipmentStatusVariant(status: string): "secondary" | "outline" | "destructive" {
+  if (status === "available") return "secondary";
+  if (status === "in_use") return "outline";
+  return "destructive";
 }
 
 function OTEquipmentPage() {
@@ -34,36 +41,27 @@ function OTEquipmentPage() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight">OT Equipment</h2>
-        <p className="text-sm text-muted-foreground">Surgical equipment inventory and status</p>
-      </div>
+    <PageSurface>
+      <PageHeader
+        title="OT Equipment"
+        description="Surgical equipment inventory and status"
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {equipment.map((eq) => (
-          <Card key={eq.id}>
+          <Card key={eq.id} className="shadow-xs">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base">{eq.name}</CardTitle>
-                <Badge
-                  variant={
-                    eq.status === "available"
-                      ? "normal"
-                      : eq.status === "in_use"
-                        ? "warning"
-                        : "critical"
-                  }
-                  className="capitalize"
-                >
-                  {eq.status.replace("_", " ")}
+                <Badge variant={equipmentStatusVariant(eq.status)} className="capitalize">
+                  {eq.status.replaceAll("_", " ")}
                 </Badge>
               </div>
             </CardHeader>
             <CardContent className="pt-0">
               <p className="text-sm text-muted-foreground">{eq.equipment_type}</p>
               {eq.maintenance_due && (
-                <p className="text-sm text-destructive mt-1">
+                <p className="mt-1 text-sm text-destructive">
                   Maintenance due: {eq.maintenance_due}
                 </p>
               )}
@@ -71,6 +69,6 @@ function OTEquipmentPage() {
           </Card>
         ))}
       </div>
-    </div>
+    </PageSurface>
   );
 }

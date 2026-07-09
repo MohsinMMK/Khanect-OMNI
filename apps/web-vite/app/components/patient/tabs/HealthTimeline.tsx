@@ -58,9 +58,9 @@ const TYPE_META: Record<
   medication: {
     label: "Medication",
     Icon: Pill,
-    colorClass: "text-warning",
-    bgClass: "bg-warning/10",
-    borderClass: "border-warning/30",
+    colorClass: "text-muted-foreground",
+    bgClass: "bg-muted",
+    borderClass: "border-border/30",
     badgeVariant: "outline",
   },
   note: {
@@ -74,9 +74,9 @@ const TYPE_META: Record<
   vital: {
     label: "Vital",
     Icon: Heartbeat,
-    colorClass: "text-success",
-    bgClass: "bg-success/10",
-    borderClass: "border-success/30",
+    colorClass: "text-primary",
+    bgClass: "bg-primary/10",
+    borderClass: "border-primary/30",
     badgeVariant: "outline",
   },
 };

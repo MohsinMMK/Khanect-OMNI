@@ -168,7 +168,7 @@ function Endpoint({
         aria-label="Copy path"
       >
         {copied ? (
-          <Check className="text-success" data-icon="inline-end" />
+          <Check className="text-primary" data-icon="inline-end" />
         ) : (
           <ClipboardText data-icon="inline-end" />
         )}

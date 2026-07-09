@@ -49,20 +49,20 @@ const ROLE_CONFIG: Record<
   provider: {
     icon: Stethoscope,
     label: "Healthcare Provider",
-    color: "text-success",
-    bg: "bg-success-subtle",
+    color: "text-primary",
+    bg: "bg-primary/10",
   },
   fulfillment: {
     icon: Package,
     label: "Fulfillment Staff",
-    color: "text-warning",
-    bg: "bg-warning-subtle",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
   facilities: {
     icon: Building,
     label: "Facilities Staff",
-    color: "text-info",
-    bg: "bg-info-subtle",
+    color: "text-muted-foreground",
+    bg: "bg-muted",
   },
   super_admin: {
     icon: Shield,
@@ -73,8 +73,8 @@ const ROLE_CONFIG: Record<
 };
 
 const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-data-teal", label: "Active" },
-  onboarding: { dot: "bg-data-sky", label: "Onboarding" },
+  active: { dot: "bg-chart-2", label: "Active" },
+  onboarding: { dot: "bg-chart-3", label: "Onboarding" },
   terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 
@@ -114,6 +114,7 @@ export function StaffViewSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        data-nested-open={editOpen ? "" : undefined}
         className={cn(
           "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
           editOpen && "z-[55]",
@@ -126,7 +127,6 @@ export function StaffViewSheet({
           transform: editOpen ? "translateX(84%)" : "translateX(0)",
           transition: "transform 300ms ease-in-out",
         }}
-        overlayClassName={editOpen ? "!hidden" : ""}
       >
         <SheetHeader className="sr-only">
           <SheetTitle>Staff Details</SheetTitle>

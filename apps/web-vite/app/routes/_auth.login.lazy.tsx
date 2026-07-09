@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
 import { Eye, EyeSlash } from "@/components/icons/hugeicons";
 import * as v from "valibot";
-import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Input } from "@khanect/ui";
+import { Alert, AlertDescription, AlertTitle, Button, Input } from "@khanect/ui";
 import { getAuthenticatedHomePath, waitForBrowserAuthSession } from "../lib/auth/login-flow";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 import { useAppForm } from "../components/forms/form-hook";
@@ -92,11 +90,11 @@ function LoginPage() {
   return (
     <div className="flex flex-col gap-6 p-6 md:p-8">
       <div>
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-[#75758a]">
-          Secure access
-        </p>
-        <h2 className="text-4xl leading-none tracking-[-0.035em] text-black">Sign in account</h2>
-        <p className="mt-3 text-sm leading-6 text-[#5f5f68]">
+        <p className="mb-1 text-sm text-muted-foreground">Secure access</p>
+        <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
+          Sign in
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Enter your credentials to access the protected Khanect workspace.
         </p>
       </div>
@@ -115,7 +113,6 @@ function LoginPage() {
         }}
         className="flex flex-col gap-4"
       >
-        {/* Email field — pre-bound TextField */}
         <form.AppField name="email">
           {(field) => (
             <field.TextField
@@ -127,7 +124,6 @@ function LoginPage() {
           )}
         </form.AppField>
 
-        {/* Password field — custom render for show/hide toggle */}
         <form.AppField name="password">
           {(field) => (
             <Field
@@ -139,7 +135,7 @@ function LoginPage() {
                 <FieldLabel>Password</FieldLabel>
                 <a
                   href="/forgot-password"
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                   tabIndex={-1}
                 >
                   Forgot password?
@@ -153,7 +149,7 @@ function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="h-11 rounded-md border-[#d9d9dd] pr-10"
+                  className="pr-10"
                 />
                 <Button
                   type="button"
@@ -177,7 +173,6 @@ function LoginPage() {
           )}
         </form.AppField>
 
-        {/* Submit button */}
         <form.AppForm>
           <form.SubmitButton label="Sign In" loadingLabel="Signing in..." />
         </form.AppForm>
@@ -188,15 +183,15 @@ function LoginPage() {
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-[#75758a]">or</span>
+          <span className="bg-card px-2 text-muted-foreground">or</span>
         </div>
       </div>
 
-      <p className="text-center text-sm text-[#5f5f68]">
+      <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
         <Link
           to="/signup"
-          className="font-medium text-[#17171c] underline underline-offset-4"
+          className="font-medium text-foreground underline underline-offset-4"
         >
           Sign up
         </Link>

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Warning, Info, XCircle, Bell } from "@/components/icons/hugeicons";
 
-import { Card, CardContent, CardHeader, CardTitle, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
 
 const severityConfig = {
@@ -12,12 +12,12 @@ const severityConfig = {
   },
   warning: {
     icon: Warning,
-    className: "text-warning bg-warning/10",
+    className: "text-muted-foreground bg-muted",
     label: "Warning",
   },
   info: {
     icon: Info,
-    className: "text-info bg-info/10",
+    className: "text-muted-foreground bg-muted",
     label: "Info",
   },
 };
@@ -36,12 +36,14 @@ export function AlertsFeedWidget() {
   const { data: alerts, isLoading } = useQuery(alertsListQueryOptions);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Active Alerts</CardTitle>
-        <Bell className="size-4 text-muted-foreground" />
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Active Alerts</CardTitle>
+        <CardAction>
+          <Bell className="size-4 text-muted-foreground" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col">
         {isLoading ? (
           <div className="flex-1 gap-y-3 py-2">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -64,7 +66,7 @@ export function AlertsFeedWidget() {
                       config.className,
                     )}
                   >
-                    <Icon className="size-4" weight="fill" />
+                    <Icon className="size-4" />
                   </div>
                   <div className="min-w-0 flex-1 gap-y-0.5">
                     <div className="flex items-center justify-between gap-2">

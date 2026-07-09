@@ -408,7 +408,7 @@ function SmartAlertItem({ alert }: { alert: MobileAlert }) {
       variant={urgent ? "destructive" : "default"}
       className={cn(
         "transition-colors duration-200 motion-reduce:transition-none",
-        alert.severity === "high" && "border-warning/20 bg-warning/10 text-warning",
+        alert.severity === "high" && "border-border/20 bg-muted text-muted-foreground",
       )}
     >
       {urgent ? <Warning /> : <Info />}

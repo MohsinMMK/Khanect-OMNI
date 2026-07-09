@@ -2,11 +2,20 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
 import { Eye, EyeSlash, CircleNotch } from "@/components/icons/hugeicons";
 import * as v from "valibot";
-import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Label } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+} from "@khanect/ui";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 
 // Simple Valibot schema for form validation
@@ -122,13 +131,12 @@ function SignupPage() {
 
   return (
     <div className="flex flex-col gap-6 p-6 md:p-8">
-      {/* Heading */}
       <div>
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-[#75758a]">
-          Tenant onboarding
-        </p>
-        <h2 className="text-4xl leading-none tracking-[-0.035em] text-black">Sign up account</h2>
-        <p className="mt-3 text-sm leading-6 text-[#5f5f68]">
+        <p className="mb-1 text-sm text-muted-foreground">Tenant onboarding</p>
+        <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
+          Create account
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Create an account connected to an active hospital organization.
         </p>
       </div>
@@ -156,7 +164,6 @@ function SignupPage() {
             placeholder="eg. Dr. Jane Smith"
             autoComplete="name"
             required
-            className="h-11 rounded-md border-[#d9d9dd]"
           />
         </div>
 
@@ -169,7 +176,6 @@ function SignupPage() {
             placeholder="eg. john@hospital.com"
             autoComplete="email"
             required
-            className="h-11 rounded-md border-[#d9d9dd]"
           />
         </div>
 
@@ -183,7 +189,7 @@ function SignupPage() {
               placeholder="Enter your password"
               autoComplete="new-password"
               required
-              className="h-11 rounded-md border-[#d9d9dd] pr-10"
+              className="pr-10"
             />
             <Button
               type="button"
@@ -201,14 +207,14 @@ function SignupPage() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="tenantId">Organization</Label>
           {tenantsLoading ? (
-            <div className="h-11 w-full animate-pulse rounded-md bg-[#eeece7]" />
+            <Skeleton className="h-9 w-full" />
           ) : (
             <Select
               value={selectedTenant}
               disabled={!!tenantsError || tenants.length === 0}
               onValueChange={(value) => setSelectedTenant(value ?? "")}
             >
-              <SelectTrigger id="tenantId" className="h-11 w-full rounded-md border-[#d9d9dd]">
+              <SelectTrigger id="tenantId" className="w-full">
                 <SelectValue placeholder="Select organization" />
               </SelectTrigger>
               <SelectContent>
@@ -231,7 +237,7 @@ function SignupPage() {
           type="submit"
           disabled={isSubmitting || tenantsLoading || !!tenantsError || tenants.length === 0}
           size="lg"
-          className="mt-2 w-full rounded-full bg-[#17171c] text-white hover:bg-[#17171c]/90"
+          className="mt-2 w-full"
         >
           {isSubmitting ? (
             <>
@@ -249,16 +255,13 @@ function SignupPage() {
           <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-2 text-[#75758a]">or</span>
+          <span className="bg-card px-2 text-muted-foreground">or</span>
         </div>
       </div>
 
-      <p className="text-center text-sm text-[#5f5f68]">
+      <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link
-          to="/login"
-          className="font-medium text-[#17171c] underline underline-offset-4"
-        >
+        <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
           Log in
         </Link>
       </p>

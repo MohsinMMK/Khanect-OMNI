@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { BedCard } from "./BedCard";
 
 describe("BedCard", () => {
-  it("renders available bed with emerald badge", () => {
+  it("renders available bed with primary badge", () => {
     render(
       <BedCard
         bed={{

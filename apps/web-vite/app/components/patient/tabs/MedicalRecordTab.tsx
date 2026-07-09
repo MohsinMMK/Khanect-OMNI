@@ -121,8 +121,8 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                     <Badge
                       className={
                         treatment.status === "done"
-                          ? "bg-success/10 text-success hover:bg-success/10 border-0"
-                          : "bg-warning-subtle text-warning hover:bg-warning-subtle border-0"
+                          ? "bg-primary/10 text-primary hover:bg-primary/10 border-0"
+                          : "bg-muted text-muted-foreground hover:bg-muted border-0"
                       }
                     >
                       {treatment.status === "done" ? (

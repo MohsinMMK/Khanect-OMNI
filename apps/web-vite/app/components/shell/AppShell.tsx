@@ -14,7 +14,7 @@ import { CommandPaletteProvider, CommandPalette } from "@/components/command-pal
 import { ShortcutsHelp } from "@/components/shortcuts";
 
 import type { PersonaType } from "./sidebar-config";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 export type { PersonaType };
 
@@ -22,6 +22,19 @@ interface AppShellProps {
   persona: PersonaType;
 }
 
+/**
+ * Shell mirrors official shadcn dashboard-01 (base-luma, inset):
+ *
+ *   SidebarProvider (bg-sidebar chrome)
+ *     └── Sidebar variant="inset"
+ *     └── SidebarInset (bg-background, m-2, rounded-2xl, shadow-sm)
+ *           └── SiteHeader (border-b)
+ *           └── @container/main
+ *                 └── content (py-4 md:py-6, px-4 lg:px-6)
+ *
+ * Content canvas is pure --background; cards use --card on top of it.
+ * Outer frame is --sidebar (warmer taupe) — that contrast is intentional.
+ */
 export function AppShell({ persona }: AppShellProps) {
   const SidebarComponent = {
     admin: AdminSidebar,
@@ -34,10 +47,10 @@ export function AppShell({ persona }: AppShellProps) {
   if (!SidebarComponent) {
     console.error("[shell] ERROR: No sidebar component found for persona:", persona);
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
           <h2 className="text-lg font-semibold text-destructive">Configuration Error</h2>
-          <p className="text-base text-muted-foreground mt-2">Unknown persona: {persona}</p>
+          <p className="mt-2 text-base text-muted-foreground">Unknown persona: {persona}</p>
         </div>
       </div>
     );
@@ -71,32 +84,52 @@ export function AppShell({ persona }: AppShellProps) {
 
   return (
     <CommandPaletteProvider>
-      <SidebarProvider defaultOpen={true} className="h-svh max-h-svh overflow-hidden bg-sidebar">
+      <SidebarProvider
+        defaultOpen={true}
+        // Always inset in this app → lock outer chrome to --sidebar (official has-data inset rule).
+        className="h-svh max-h-svh overflow-hidden bg-sidebar"
+        style={
+          {
+            "--sidebar-width": "calc(var(--spacing) * 72)",
+            "--header-height": "calc(var(--spacing) * 12)",
+          } as CSSProperties
+        }
+      >
         <RightSidebarDrawerProvider>
           <SidebarComponent />
-          <SidebarInset className="min-h-0 min-w-0 basis-0 md:my-2 md:mr-2 md:ml-0 md:z-20 md:rounded-4xl md:overflow-hidden app-main-canvas-shadow">
-            <div className="flex min-h-0 flex-1 flex-col min-w-0">
-              <TopNav showRightDrawer={showRightDrawer} />
-              <div className="flex min-h-0 flex-1 min-w-0 overflow-hidden">
-                <section
+          <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
+            <TopNav showRightDrawer={showRightDrawer} />
+
+            {/* Official: flex-1 column under header; optional right tool panel is app-specific. */}
+            <div className="flex min-h-0 flex-1 overflow-hidden">
+              <div
+                className={cn(
+                  "@container/main flex min-h-0 min-w-0 flex-1 flex-col",
+                  isFillHeightRoute ? "overflow-hidden" : "overflow-y-auto",
+                )}
+              >
+                {/* Official page stack: vertical padding on the scroll column, horizontal on content. */}
+                <div
                   className={cn(
-                    "flex min-w-0 flex-1 flex-col min-h-0",
-                    isFillHeightRoute ? "overflow-hidden" : "h-full overflow-y-auto",
+                    "flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6",
+                    isFillHeightRoute && "min-h-0 overflow-hidden",
                   )}
                 >
                   <div
                     className={cn(
-                      "w-full p-4",
-                      isFillHeightRoute && "flex min-h-0 flex-1 flex-col",
+                      "flex flex-1 flex-col gap-4 px-4 md:gap-6 lg:px-6",
+                      isFillHeightRoute && "min-h-0",
                     )}
                   >
                     <Outlet />
                   </div>
-                </section>
-                {showRightDrawer && <RightSidebarDrawer />}
+                </div>
               </div>
+
+              {showRightDrawer && <RightSidebarDrawer />}
             </div>
           </SidebarInset>
+
           <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
           <CommandPalette />
           <Toaster position="bottom-right" richColors closeButton />

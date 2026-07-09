@@ -3,7 +3,9 @@ import { Area, AreaChart, XAxis } from "recharts";
 
 import {
   Card,
+  CardAction,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   ChartContainer,
@@ -73,26 +75,32 @@ export function AverageWaitTimeCard({ data }: AverageWaitTimeCardProps) {
   const chartData = data[period];
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex shrink-0 flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Avg. Wait Time</CardTitle>
-        <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
-          <SelectTrigger aria-label="Time period" className="h-8 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {(Object.keys(PERIOD_LABELS) as TimePeriod[]).map((key) => (
-                <SelectItem key={key} value={key} className="text-xs">
-                  {PERIOD_LABELS[key]}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Avg. Wait Time</CardTitle>
+        <CardDescription>
+          <span className="hidden @[540px]/card:block">Average minutes to first consult</span>
+          <span className="@[540px]/card:hidden">Avg. to first consult</span>
+        </CardDescription>
+        <CardAction>
+          <Select value={period} onValueChange={(v) => setPeriod(v as TimePeriod)}>
+            <SelectTrigger aria-label="Time period" size="sm" className="w-[8.5rem]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {(Object.keys(PERIOD_LABELS) as TimePeriod[]).map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {PERIOD_LABELS[key]}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col rounded-3xl bg-card px-4 pb-4 pt-4">
-        <ChartContainer config={chartConfig} className={cn("min-h-0 w-full flex-1")}>
+      <CardContent className="flex min-h-0 flex-1 flex-col px-2 pt-2 sm:px-6 sm:pt-4">
+        <ChartContainer config={chartConfig} className={cn("aspect-auto min-h-0 w-full flex-1")}>
           <AreaChart data={chartData} margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
             <defs>
               <linearGradient id="waitTimeGradient" x1="0" y1="0" x2="0" y2="1">

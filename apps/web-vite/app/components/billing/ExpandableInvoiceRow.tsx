@@ -88,13 +88,13 @@ function getPaymentStatus(invoice: Invoice): {
     return {
       label: "FULLY PAID",
       variant: "default",
-      className: "bg-success-subtle text-success hover:bg-success-subtle",
+      className: "bg-primary/10 text-primary hover:bg-primary/10",
     };
   }
   return {
     label: "PARTIALLY PAID",
     variant: "secondary",
-    className: "bg-info/10 text-info hover:bg-info/10",
+    className: "bg-muted text-muted-foreground hover:bg-muted",
   };
 }
 
@@ -134,7 +134,7 @@ export function ExpandableInvoiceRow({
               {isNew && (
                 <Badge
                   variant="outline"
-                  className="text-xs bg-info-subtle text-info border-info/20"
+                  className="text-xs bg-muted text-muted-foreground border-border/20"
                 >
                   NEW
                 </Badge>
@@ -258,7 +258,7 @@ export function ExpandableInvoiceRow({
                   {invoice.discount_amount > 0 && (
                     <div className="flex justify-between text-sm mt-1">
                       <span className="text-muted-foreground">Discount</span>
-                      <span className="text-success">-{formatAmount(invoice.discount_amount)}</span>
+                      <span className="text-primary">-{formatAmount(invoice.discount_amount)}</span>
                     </div>
                   )}
                   <Separator className="my-2" />
@@ -270,7 +270,7 @@ export function ExpandableInvoiceRow({
                     <>
                       <div className="flex justify-between text-sm mt-1">
                         <span className="text-muted-foreground">Amount Paid</span>
-                        <span className="text-success">{formatAmount(invoice.amount_paid)}</span>
+                        <span className="text-primary">{formatAmount(invoice.amount_paid)}</span>
                       </div>
                       <div className="flex justify-between text-sm mt-1">
                         <span className="text-muted-foreground">Balance Due</span>

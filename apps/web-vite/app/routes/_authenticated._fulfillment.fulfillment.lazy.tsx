@@ -159,7 +159,7 @@ function typeIconBg(type: FulfillmentQueueItem["type"]): string {
     case "pharmacy":
       return "bg-primary/10 text-primary";
     case "lab":
-      return "bg-warning/10 text-warning";
+      return "bg-muted text-muted-foreground";
     case "diagnostic":
       return "bg-secondary text-secondary-foreground";
     case "service":
@@ -223,7 +223,7 @@ function AlertTypeIcon({
 function alertIconBg(type: FulfillmentAlert["type"]): string {
   return type === "urgent_order"
     ? "bg-destructive/10 text-destructive"
-    : "bg-warning/10 text-warning";
+    : "bg-muted text-muted-foreground";
 }
 
 function alertTypeLabel(type: FulfillmentAlert["type"]): string {
@@ -267,7 +267,7 @@ function PriorityBadge({ priority }: { priority: FulfillmentQueueItem["priority"
       );
     case "urgent":
       return (
-        <Badge className="bg-warning/10 text-warning border border-warning/20 hover:bg-warning/10">
+        <Badge className="bg-muted text-muted-foreground border border-border/20 hover:bg-muted">
           Urgent
         </Badge>
       );
@@ -290,7 +290,7 @@ function StatusBadge({ status }: { status: FulfillmentQueueItem["status"] }) {
       );
     case "completed":
       return (
-        <Badge className="bg-success/10 text-success border border-success/20 hover:bg-success/10">
+        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
           Completed
         </Badge>
       );
@@ -494,7 +494,7 @@ function QueueItemSheet({
               {item.status === "in_progress" && (
                 <Button
                   size="sm"
-                  className="bg-success/10 text-success border border-success/20 hover:bg-success/20"
+                  className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
                 >
                   Mark Complete
                 </Button>
@@ -570,7 +570,7 @@ function FulfillmentBoardContent() {
         {/* ── Warning banner ──────────────────────────────────────── */}
         {board.warning && (
           <Alert>
-            <WarningCircle className="size-4 text-warning" />
+            <WarningCircle className="size-4 text-muted-foreground" />
             <AlertDescription>{board.warning}</AlertDescription>
           </Alert>
         )}
@@ -605,12 +605,12 @@ function FulfillmentBoardContent() {
               <CheckCircle
                 className={cn(
                   "size-4",
-                  activeBoard.stats.completed_today > 0 ? "text-success" : "text-muted-foreground",
+                  activeBoard.stats.completed_today > 0 ? "text-primary" : "text-muted-foreground",
                 )}
               />
             }
-            iconBg={activeBoard.stats.completed_today > 0 ? "bg-success/10" : "bg-muted"}
-            valueClass={activeBoard.stats.completed_today > 0 ? "text-success" : undefined}
+            iconBg={activeBoard.stats.completed_today > 0 ? "bg-primary/10" : "bg-muted"}
+            valueClass={activeBoard.stats.completed_today > 0 ? "text-primary" : undefined}
             href="/fulfillment/schedule"
           />
         </div>
@@ -696,7 +696,7 @@ function FulfillmentBoardContent() {
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia>
-                      <CheckCircle className="size-6 text-success" />
+                      <CheckCircle className="size-6 text-primary" />
                     </EmptyMedia>
                     <EmptyTitle>All clear</EmptyTitle>
                     <EmptyDescription>No active alerts at this time.</EmptyDescription>

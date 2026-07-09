@@ -174,7 +174,7 @@ function typeIconBg(type: FulfillmentQueueItem["type"]): string {
     case "pharmacy":
       return "bg-primary/10 text-primary";
     case "lab":
-      return "bg-warning/10 text-warning";
+      return "bg-muted text-muted-foreground";
     case "diagnostic":
       return "bg-secondary text-secondary-foreground";
     case "service":
@@ -250,7 +250,7 @@ function PriorityBadge({ priority }: { priority: FulfillmentQueueItem["priority"
       );
     case "urgent":
       return (
-        <Badge className="bg-warning/10 text-warning border border-warning/20 hover:bg-warning/10">
+        <Badge className="bg-muted text-muted-foreground border border-border/20 hover:bg-muted">
           Urgent
         </Badge>
       );
@@ -273,7 +273,7 @@ function StatusBadge({ status }: { status: FulfillmentQueueItem["status"] }) {
       );
     case "completed":
       return (
-        <Badge className="bg-success/10 text-success border border-success/20 hover:bg-success/10">
+        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
           Completed
         </Badge>
       );
@@ -468,7 +468,7 @@ function QueueItemSheet({
               {item.status === "in_progress" && (
                 <Button
                   size="sm"
-                  className="bg-success/10 text-success border border-success/20 hover:bg-success/20"
+                  className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
                   onClick={() => {
                     updateQueueItemStatus.mutate(
                       { id: item.id, status: "completed" },
@@ -592,7 +592,7 @@ function FulfillmentQueuePage() {
 
         {queueQuery.error ? (
           <Alert>
-            <WarningCircle className="size-4 text-warning" />
+            <WarningCircle className="size-4 text-muted-foreground" />
             <AlertDescription>
               Fulfillment queue could not be loaded. Check backend access and try again.
             </AlertDescription>
@@ -602,7 +602,7 @@ function FulfillmentQueuePage() {
         {/* ── Warning banner ──────────────────────────────────────── */}
         {warning && (
           <Alert>
-            <WarningCircle className="size-4 text-warning" />
+            <WarningCircle className="size-4 text-muted-foreground" />
             <AlertDescription>{warning}</AlertDescription>
           </Alert>
         )}
@@ -621,12 +621,12 @@ function FulfillmentQueuePage() {
               <Clock
                 className={cn(
                   "size-4",
-                  pendingCount > 0 ? "text-warning" : "text-muted-foreground",
+                  pendingCount > 0 ? "text-muted-foreground" : "text-muted-foreground",
                 )}
               />
             }
-            iconBg={pendingCount > 0 ? "bg-warning/10" : undefined}
-            valueClass={pendingCount > 0 ? "text-warning" : undefined}
+            iconBg={pendingCount > 0 ? "bg-muted" : undefined}
+            valueClass={pendingCount > 0 ? "text-muted-foreground" : undefined}
           />
           <StatTile
             label="In Progress"
@@ -649,12 +649,12 @@ function FulfillmentQueuePage() {
               <CheckCircle
                 className={cn(
                   "size-4",
-                  completedCount > 0 ? "text-success" : "text-muted-foreground",
+                  completedCount > 0 ? "text-primary" : "text-muted-foreground",
                 )}
               />
             }
-            iconBg={completedCount > 0 ? "bg-success/10" : undefined}
-            valueClass={completedCount > 0 ? "text-success" : undefined}
+            iconBg={completedCount > 0 ? "bg-primary/10" : undefined}
+            valueClass={completedCount > 0 ? "text-primary" : undefined}
           />
         </div>
 

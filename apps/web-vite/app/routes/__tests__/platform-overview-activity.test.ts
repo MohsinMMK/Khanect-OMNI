@@ -24,7 +24,7 @@ describe("platform overview recent activity source contract", () => {
     const source = readRouteSource("_platform.platform.lazy.tsx");
     expect(source).toContain("Recent Activity");
     expect(source).toContain("Platform-wide audit trail");
-    expect(source).toContain("Last 10 events");
+    expect(source).toContain("DataCard");
   });
 
   it("route has activity icon helper for common actions", () => {
@@ -48,8 +48,8 @@ describe("platform overview recent activity source contract", () => {
     const source = readRouteSource("_platform.platform.lazy.tsx");
     expect(source).toContain("ActivityOutcomeDot");
     expect(source).toContain('outcome === "success"');
-    expect(source).toContain("bg-success");
-    expect(source).toContain("bg-warning");
+    expect(source).toContain("bg-primary");
+    expect(source).toContain("bg-secondary");
     expect(source).toContain("bg-destructive");
   });
 

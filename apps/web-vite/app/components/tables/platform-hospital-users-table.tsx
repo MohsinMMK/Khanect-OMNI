@@ -201,7 +201,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
         </div>
       )}
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[60vh] overflow-auto rounded-2xl border bg-card">
+        <div ref={scrollRef} className="max-h-[60vh] overflow-auto rounded-3xl border bg-card shadow-xs">
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -273,7 +273,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
 
       <div className="flex flex-col gap-3 md:hidden">
         {sortedUsers.length === 0 ? (
-          <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
             No users assigned
           </div>
         ) : (

@@ -28,14 +28,14 @@ function FacilitiesMapPage() {
                     i === 5
                       ? "border-destructive/40 bg-destructive/5"
                       : i === 10
-                        ? "border-warning/40 bg-warning/5"
+                        ? "border-border/40 bg-secondary/5"
                         : i === 3
                           ? "border-primary/40 bg-primary/5"
                           : "border-dashed border-border"
                   }`}
                 >
                   {i === 5 && <WarningCircle className="h-6 w-6 text-destructive" weight="fill" />}
-                  {i === 10 && <Compass className="h-6 w-6 text-warning" weight="fill" />}
+                  {i === 10 && <Compass className="h-6 w-6 text-muted-foreground" weight="fill" />}
                   {i === 3 && <MapPin className="h-6 w-6 text-primary" weight="fill" />}
                 </div>
               ))}
@@ -48,7 +48,7 @@ function FacilitiesMapPage() {
                 <span className="text-sm text-muted-foreground">Critical Alert</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="size-4 rounded border border-warning/40 bg-warning/5" />
+                <div className="size-4 rounded border border-border/40 bg-secondary/5" />
                 <span className="text-sm text-muted-foreground">In Progress</span>
               </div>
               <div className="flex items-center gap-2">

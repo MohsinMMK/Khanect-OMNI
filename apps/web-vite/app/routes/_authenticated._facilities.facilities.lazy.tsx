@@ -198,9 +198,9 @@ function CategoryIcon({ title, className }: { title: string; className?: string 
 
 function categoryPillClass(title: string): string {
   const cat = inferCategory(title);
-  if (cat === "maintenance") return "bg-warning/10 text-warning";
+  if (cat === "maintenance") return "bg-muted text-muted-foreground";
   if (cat === "housekeeping") return "bg-primary/10 text-primary";
-  if (cat === "security") return "bg-info/10 text-info";
+  if (cat === "security") return "bg-muted text-muted-foreground";
   return "bg-muted text-muted-foreground";
 }
 
@@ -231,7 +231,7 @@ function StatusBadge({ status }: { status: FacilitiesJob["status"] }) {
       );
     case "completed":
       return (
-        <Badge className="bg-success/10 text-success border border-success/20 hover:bg-success/10">
+        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
           Completed
         </Badge>
       );
@@ -256,7 +256,7 @@ function PriorityBadge({ priority }: { priority: FacilitiesJob["priority"] }) {
       );
     case "high":
       return (
-        <Badge className="bg-warning/10 text-warning border border-warning/20 hover:bg-warning/10">
+        <Badge className="bg-muted text-muted-foreground border border-border/20 hover:bg-muted">
           High
         </Badge>
       );
@@ -394,7 +394,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
                 size="sm"
                 className={cn(
                   "h-7 text-xs",
-                  "bg-success/10 text-success border border-success/20 hover:bg-success/20",
+                  "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
                 )}
               >
                 Mark Done
@@ -622,7 +622,7 @@ function JobDetailSheet({
                   </Button>
                   <Button
                     size="sm"
-                    className="bg-success/10 text-success border border-success/20 hover:bg-success/20"
+                    className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
                   >
                     Mark Done
                   </Button>
@@ -801,7 +801,7 @@ function FacilitiesJobsContent() {
       {/* Warning banner */}
       {data.warning && (
         <Alert>
-          <WarningCircle className="size-4 text-warning" />
+          <WarningCircle className="size-4 text-muted-foreground" />
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}
@@ -828,8 +828,8 @@ function FacilitiesJobsContent() {
         <StatTile
           label="Done"
           count={counts.completed}
-          icon={<CheckCircle className="size-4 text-success" />}
-          valueClass={counts.completed > 0 ? "text-success" : undefined}
+          icon={<CheckCircle className="size-4 text-primary" />}
+          valueClass={counts.completed > 0 ? "text-primary" : undefined}
         />
       </div>
 
@@ -953,7 +953,7 @@ function FacilitiesJobsContent() {
             label="Completed"
             jobs={completed}
             labelClass="text-muted-foreground"
-            icon={<CheckCircle className="size-3.5 text-success" />}
+            icon={<CheckCircle className="size-3.5 text-primary" />}
             defaultOpen={false}
             onOpenJob={openJob}
           />

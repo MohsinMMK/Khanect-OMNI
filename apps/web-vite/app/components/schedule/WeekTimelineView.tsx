@@ -56,7 +56,7 @@ export function WeekTimelineView({
     >
       {/* Sticky header row */}
       <div
-        className="sticky top-0 z-30 grid border-b border-border/60 bg-card/95 backdrop-blur"
+        className="sticky top-0 z-30 grid border-b border-border/60 bg-card"
         style={{ gridTemplateColumns: "4rem repeat(7, minmax(8rem, 1fr))" }}
       >
         <div className="border-r border-border/60" />
@@ -205,7 +205,7 @@ export function WeekTimelineView({
         })}
       </div>
 
-      <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-border/60 bg-card/90 px-4 py-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground backdrop-blur">
+      <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-border/60 bg-card px-4 py-2 text-xs text-muted-foreground">
         <span>
           Window {formatHourLabel(DAY_START_HOUR)} – {formatHourLabel(DAY_END_HOUR)} · 7 days
         </span>

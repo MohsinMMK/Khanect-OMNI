@@ -83,7 +83,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
         <KpiCard
           label="Latest pulse"
           value={latestVital?.pulseBpm != null ? `${latestVital.pulseBpm} bpm` : "—"}
-          icon={<Heartbeat className="size-5 text-data-rose" />}
+          icon={<Heartbeat className="size-5 text-chart-1" />}
           sub={latestVital ? formatDate(latestVital.recordedAt) : undefined}
           onClick={() => onTabChange("vitals")}
         />
@@ -94,21 +94,21 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
               ? `${latestVital.systolicBp}/${latestVital.diastolicBp}`
               : "—"
           }
-          icon={<Heartbeat className="size-5 text-urgent" />}
+          icon={<Heartbeat className="size-5 text-destructive" />}
           sub={latestVital ? "mmHg" : undefined}
           onClick={() => onTabChange("vitals")}
         />
         <KpiCard
           label="Active diagnoses"
           value={String(activeDx.length)}
-          icon={<Stethoscope className="size-5 text-data-sky" />}
+          icon={<Stethoscope className="size-5 text-chart-3" />}
           sub={activeDx[0]?.label}
           onClick={() => onTabChange("clinical")}
         />
         <KpiCard
           label="Open tasks"
           value={String(openTasks.length)}
-          icon={<CheckCircle className="size-5 text-success" />}
+          icon={<CheckCircle className="size-5 text-primary" />}
           sub={openTasks[0]?.title}
           onClick={() => onTabChange("visits")}
         />

@@ -226,11 +226,12 @@ describe("AdminSidebar", () => {
     expect(screen.getByTestId("sidebar-footer")).toBeInTheDocument();
   });
 
-  it("keeps the sidebar flat while the main canvas owns rounding", () => {
+  it("uses official inset sidebar variant for dashboard-01 chrome", () => {
     render(<AdminSidebar />);
 
-    expect(screen.getByTestId("sidebar")).toHaveAttribute("data-variant", "sidebar");
-    expect(screen.getByTestId("sidebar")).toHaveClass("!border-r-0");
+    // Official dashboard-01: AppSidebar variant="inset" drives SidebarInset peer styles.
+    expect(screen.getByTestId("sidebar")).toHaveAttribute("data-variant", "inset");
+    expect(screen.getByTestId("sidebar")).not.toHaveClass("!border-r-0");
     expect(screen.getByTestId("sidebar-rail")).toHaveClass(
       "after:bg-transparent",
       "hover:after:bg-transparent",

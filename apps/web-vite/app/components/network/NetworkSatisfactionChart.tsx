@@ -23,7 +23,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
             <CardDescription>30-day ratings</CardDescription>
           </div>
           <Badge variant="outline" className="text-xs">
-            <Star className="mr-1 size-3 text-warning" />
+            <Star className="mr-1 size-3 text-muted-foreground" />
             {data.network_avg_rating.toFixed(1)} avg
           </Badge>
         </div>
@@ -39,7 +39,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
               <div className="flex-1">
                 <div className="h-5 rounded-md bg-muted overflow-hidden">
                   <div
-                    className="h-full rounded-md bg-warning transition-all"
+                    className="h-full rounded-md bg-secondary transition-all"
                     style={{
                       width: `${(h.avg_rating / maxRating) * 100}%`,
                       opacity: 0.4 + (h.avg_rating / maxRating) * 0.6,

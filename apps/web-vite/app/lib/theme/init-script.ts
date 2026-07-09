@@ -3,14 +3,15 @@
  * FOUC by reading the stored theme preference and applying it to <html>.
  *
  * Storage key matches app/lib/theme/theme-provider.tsx ("khanect-theme").
+ * Official preset: light/dark/system only (no accent data-theme).
  */
 export const themeInitScript = `
   (function() {
     try {
       const stored = localStorage.getItem('khanect-theme');
+      document.documentElement.removeAttribute('data-theme');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed.accent) document.documentElement.setAttribute('data-theme', parsed.accent);
         if (
           parsed.themeMode === 'dark' ||
           (parsed.themeMode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) ||

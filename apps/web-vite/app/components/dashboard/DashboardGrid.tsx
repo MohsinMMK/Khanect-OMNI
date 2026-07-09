@@ -9,6 +9,14 @@ import { useReducedMotion } from "../../lib/a11y/useReducedMotion";
 import { DashboardGridItem } from "./DashboardGridItem";
 import { WIDGET_MAP } from "./widgets/registry";
 
+/** KPI widgets use official dashboard-01 SectionCards surface treatment. */
+const KPI_WIDGET_IDS = new Set([
+  "patient-count",
+  "staff-count",
+  "appointments-today",
+  "bed-availability",
+]);
+
 interface DashboardGridProps {
   layout: DashboardLayoutValue;
   isEditing: boolean;
@@ -36,12 +44,13 @@ export function DashboardGrid({
     };
   }, [layout.layouts]);
 
-  const marginY = 12;
+  const marginY = 16;
 
+  // Taller rows so official SectionCards (description + value + footer) fit cleanly.
   const rowHeight = useMemo(() => {
-    if (width < 768) return 160;
-    if (width < 1024) return 156;
-    return 168;
+    if (width < 768) return 176;
+    if (width < 1024) return 184;
+    return 196;
   }, [width]);
 
   const visibleWidgets = layout.visibleWidgets;
@@ -137,7 +146,7 @@ export function DashboardGrid({
           breakpoints={{ lg: 1024, md: 768, sm: 0 }}
           cols={{ lg: 4, md: 2, sm: 1 }}
           rowHeight={rowHeight}
-          margin={[12, marginY]}
+          margin={[16, marginY]}
           containerPadding={[0, 0]}
           dragConfig={{ enabled: isEditing, handle: ".drag-handle" }}
           resizeConfig={{ enabled: isEditing, handles: ["se"] }}
@@ -148,6 +157,7 @@ export function DashboardGrid({
             if (!def) return null;
             const Widget = def.component;
             const props = widgetProps[widgetId] ?? {};
+            const isKpi = KPI_WIDGET_IDS.has(widgetId);
             return (
               <div key={widgetId}>
                 <DashboardGridItem
@@ -156,6 +166,7 @@ export function DashboardGrid({
                   onRemove={() => handleRemove(widgetId)}
                   onNudge={(dir) => handleNudge(widgetId, dir)}
                   lastUpdated={lastUpdated}
+                  variant={isKpi ? "kpi" : "default"}
                 >
                   <Widget {...props} />
                 </DashboardGridItem>

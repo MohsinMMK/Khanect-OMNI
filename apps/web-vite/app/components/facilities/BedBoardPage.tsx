@@ -22,12 +22,12 @@ const statusConfig: Record<BedStatus, { accent: string; label: string; icon: Rea
     icon: <Bed />,
   },
   available: {
-    accent: "text-success",
+    accent: "text-primary",
     label: "Available",
     icon: <CheckCircle />,
   },
   cleaning: {
-    accent: "text-warning",
+    accent: "text-muted-foreground",
     label: "Cleaning",
     icon: <Sparkle />,
   },

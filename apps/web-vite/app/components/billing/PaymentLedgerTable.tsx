@@ -41,10 +41,10 @@ const methodLabels: Record<string, string> = {
 };
 
 const methodTones: Record<string, string> = {
-  cash: "bg-success/15 text-success",
+  cash: "bg-primary/15 text-primary",
   card: "bg-primary/15 text-primary",
-  upi: "bg-info/15 text-info",
-  bank_transfer: "bg-warning/15 text-warning",
+  upi: "bg-secondary/15 text-muted-foreground",
+  bank_transfer: "bg-secondary/15 text-muted-foreground",
   insurance: "bg-secondary/15 text-secondary-foreground",
   wallet: "bg-primary/15 text-primary",
   other: "bg-muted text-muted-foreground",

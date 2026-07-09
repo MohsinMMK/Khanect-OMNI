@@ -4,8 +4,8 @@ import { PreJoin } from "../components/voice/PreJoin";
 import { ActiveCall } from "../components/voice/ActiveCall";
 import { CallControls } from "../components/voice/CallControls";
 import type { LocalUserChoices } from "@livekit/components-react";
-import { Button } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import { Button, Card, CardContent } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/voice/")({
   component: VoicePage,
@@ -30,14 +30,20 @@ function VoicePage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <PageSurface className="flex-1">
       {state.status === "idle" && (
-        <PreJoin onSubmit={handlePreJoinSubmit} onError={handlePreJoinError} />
+        <>
+          <PageHeader
+            title="Voice"
+            description="Start a LiveKit session with the hospital voice agent"
+          />
+          <PreJoin onSubmit={handlePreJoinSubmit} onError={handlePreJoinError} />
+        </>
       )}
 
       {(state.status === "connecting" || state.status === "connected") && tokenData && (
-        <div className="flex-1 flex flex-col">
-          <div className="flex-1">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1">
             <ActiveCall
               token={tokenData.token}
               wsUrl={tokenData.wsUrl}
@@ -47,7 +53,7 @@ function VoicePage() {
               onAgentStatusChange={setAgentStatus}
             />
           </div>
-          <div className="p-6 border-t flex justify-center">
+          <div className="flex justify-center border-t p-6">
             <CallControls
               muted={state.muted}
               onMuteToggle={() => setMuted(!state.muted)}
@@ -58,10 +64,10 @@ function VoicePage() {
       )}
 
       {state.status === "error" && (
-        <Card className="flex-1">
+        <Card className="flex-1 shadow-xs">
           <CardContent className="flex h-full flex-col items-center justify-center p-8 text-center">
             <div className="mb-4 text-destructive">
-              <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -76,6 +82,6 @@ function VoicePage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PageSurface>
   );
 }

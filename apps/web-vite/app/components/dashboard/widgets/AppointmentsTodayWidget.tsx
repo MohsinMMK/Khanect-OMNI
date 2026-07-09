@@ -17,10 +17,10 @@ export function AppointmentsTodayWidget() {
     <KpiMetricCard
       title="Today's Appointments"
       value={count.toLocaleString("en-IN")}
-      trend="5.4%"
+      trend="+5.4%"
       trendTone="positive"
-      chart="grouped-bars"
-      series={[28, 34, 30, 38, 42, 36, 44, 50, 46, 58, 52, 62]}
+      footerPrimary="Strong booking volume today"
+      footerSecondary="Scheduled visits for today"
     />
   );
 }

@@ -72,8 +72,8 @@ function expiryBadge(item: InventoryItem) {
       </Badge>
     );
   if (days <= 30)
-    return <Badge className="bg-info/10 text-info border border-info/20">Expiring soon</Badge>;
-  return <Badge className="bg-success/10 text-success border border-success/20">{days} days</Badge>;
+    return <Badge className="bg-muted text-muted-foreground border border-border/20">Expiring soon</Badge>;
+  return <Badge className="bg-primary/10 text-primary border border-primary/20">{days} days</Badge>;
 }
 
 function formatDate(value?: string) {
@@ -83,7 +83,7 @@ function formatDate(value?: string) {
 }
 
 function stockTone(item: InventoryItem) {
-  return isLowStock(item) ? "bg-warning/15 text-warning" : "bg-success/15 text-success";
+  return isLowStock(item) ? "bg-secondary/15 text-muted-foreground" : "bg-primary/15 text-primary";
 }
 
 export function FulfillmentInventoryTable() {
@@ -168,7 +168,7 @@ export function FulfillmentInventoryTable() {
           </button>
         ),
         cell: ({ row }) => (
-          <div className={cn("font-medium", isLowStock(row.original) && "text-warning")}>
+          <div className={cn("font-medium", isLowStock(row.original) && "text-muted-foreground")}>
             {row.original.quantity} {row.original.unit}
           </div>
         ),
@@ -254,7 +254,7 @@ export function FulfillmentInventoryTable() {
 
   return (
     <div className="gap-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/90 p-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 rounded-3xl border bg-card shadow-xs p-4 md:flex-row md:items-center md:justify-between">
         <Input
           aria-label="Search inventory"
           value={search}
@@ -319,13 +319,13 @@ export function FulfillmentInventoryTable() {
       ) : null}
 
       <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-        <div className="rounded-3xl border bg-card px-4 py-3">
+        <div className="rounded-3xl border bg-card px-4 py-3 shadow-xs">
           {data.pageInfo.total} total items
         </div>
-        <div className="rounded-3xl border bg-card px-4 py-3">
+        <div className="rounded-3xl border bg-card px-4 py-3 shadow-xs">
           {rows.filter(isLowStock).length} low-stock on this page
         </div>
-        <div className="rounded-3xl border bg-card px-4 py-3">
+        <div className="rounded-3xl border bg-card px-4 py-3 shadow-xs">
           Page {pagination.pageIndex + 1} of{" "}
           {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
         </div>
@@ -363,7 +363,7 @@ export function FulfillmentInventoryTable() {
       </div>
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-2xl border bg-card">
+        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -424,7 +424,7 @@ export function FulfillmentInventoryTable() {
                       key={row.id}
                       className={cn(
                         "transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                        lowStock && "border-l-4 border-l-warning bg-warning/5",
+                        lowStock && "border-l-4 border-l-warning bg-secondary/5",
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -443,7 +443,7 @@ export function FulfillmentInventoryTable() {
 
       <div className="gap-y-3 md:hidden">
         {rows.length === 0 ? (
-          <div className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
             No inventory items found
           </div>
         ) : (
@@ -456,7 +456,7 @@ export function FulfillmentInventoryTable() {
                 size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
-                  lowStock && "border-warning/40 ring-1 ring-warning/20",
+                  lowStock && "border-border/40 ring-1 ring-warning/20",
                   expanded && "ring-1 ring-primary/20",
                 )}
               >
@@ -480,7 +480,7 @@ export function FulfillmentInventoryTable() {
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
                         Quantity
                       </div>
-                      <div className={cn("font-medium", lowStock && "text-warning")}>
+                      <div className={cn("font-medium", lowStock && "text-muted-foreground")}>
                         {item.quantity} {item.unit}
                       </div>
                     </div>

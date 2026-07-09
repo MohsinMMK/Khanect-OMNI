@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, cn } from "@khanect/ui";
 import { Heartbeat, CaretDown, Thermometer, Drop, Heart } from "@/components/icons/hugeicons";
 
 interface PatientVitals {
@@ -183,7 +183,7 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
 }
 
 const cardClassName =
-  "h-full gap-0 border border-border bg-secondary p-1 text-card-foreground shadow-none";
+  "h-full min-h-0";
 
 export function PatientVitalsWidget() {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -191,47 +191,49 @@ export function PatientVitalsWidget() {
   const patient = patients[selectedIndex];
 
   return (
-    <Card className={cardClassName}>
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-sm font-medium">Patient Vitals</CardTitle>
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            className="flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/80"
-            aria-label="Select patient"
-            aria-expanded={open}
-          >
-            <Heartbeat className="size-3.5" />
-            <span className="max-w-[80px] truncate">{patient.name}</span>
-            <CaretDown className="size-3" />
-          </button>
-          {open && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-              <div className="absolute right-0 z-20 mt-1 w-40 rounded-3xl border bg-popover shadow-md">
-                {patients.map((p, i) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedIndex(i);
-                      setOpen(false);
-                    }}
-                    className={cn(
-                      "flex w-full items-center px-2.5 py-1.5 text-left text-xs hover:bg-accent",
-                      i === selectedIndex && "bg-accent font-medium",
-                    )}
-                  >
-                    {p.name}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+    <Card className={cn("@container/card", cardClassName)}>
+      <CardHeader className="shrink-0">
+        <CardTitle>Patient Vitals</CardTitle>
+        <CardAction>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              className="flex items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/80"
+              aria-label="Select patient"
+              aria-expanded={open}
+            >
+              <Heartbeat className="size-3.5" />
+              <span className="max-w-[80px] truncate">{patient.name}</span>
+              <CaretDown className="size-3" />
+            </button>
+            {open && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+                <div className="absolute right-0 z-20 mt-1 w-40 rounded-3xl border bg-popover shadow-md">
+                  {patients.map((p, i) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedIndex(i);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center px-2.5 py-1.5 text-left text-xs hover:bg-accent",
+                        i === selectedIndex && "bg-accent font-medium",
+                      )}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </CardAction>
       </CardHeader>
-      <CardContent className="rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent>
         <div className="grid grid-cols-2 gap-2">
           <MetricCard
             label="Blood Pressure"

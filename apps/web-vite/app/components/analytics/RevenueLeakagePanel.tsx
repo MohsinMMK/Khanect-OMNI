@@ -23,7 +23,7 @@ function SeverityIcon({ severity }: { severity: string }) {
     case "critical":
       return <AlertTriangle className="size-4 text-destructive" />;
     case "warning":
-      return <AlertCircle className="size-4 text-warning" />;
+      return <AlertCircle className="size-4 text-muted-foreground" />;
     default:
       return <Info className="size-4 text-muted-foreground" />;
   }
@@ -34,7 +34,7 @@ function SeverityBadge({ severity }: { severity: string }) {
     case "critical":
       return <Badge className="bg-destructive/10 text-destructive">Critical</Badge>;
     case "warning":
-      return <Badge className="bg-warning/10 text-warning">Warning</Badge>;
+      return <Badge className="bg-muted text-muted-foreground">Warning</Badge>;
     default:
       return <Badge variant="outline">Info</Badge>;
   }

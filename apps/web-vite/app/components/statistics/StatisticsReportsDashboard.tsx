@@ -35,6 +35,7 @@ import {
   TabsTrigger,
 } from "@khanect/ui";
 import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@/components/icons/hugeicons";
+import { StatCard, StatCardGrid } from "@/components/shell/page-kit";
 import {
   Area,
   AreaChart,
@@ -177,18 +178,6 @@ function formatDepartmentMetric(value: number | null) {
   return value == null ? "Unavailable" : value.toString();
 }
 
-function getTrendVariant(trend: StatisticsKpiCard["trend"]): "default" | "secondary" | "outline" {
-  if (trend === "up") {
-    return "default";
-  }
-
-  if (trend === "down") {
-    return "outline";
-  }
-
-  return "secondary";
-}
-
 function getStatusVariant(status: string): "default" | "secondary" | "outline" | "destructive" {
   const normalized = status.toLowerCase();
 
@@ -222,11 +211,11 @@ function SectionHeading({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-        {eyebrow}
-      </p>
+      <p className="text-sm text-muted-foreground">{eyebrow}</p>
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <h2 className="font-heading text-base font-medium tracking-tight text-foreground">
+          {title}
+        </h2>
         <p className="max-w-3xl text-sm text-muted-foreground">{description}</p>
       </div>
     </div>
@@ -406,9 +395,9 @@ export function StatisticsReportsDashboard({
       <Collapsible
         open={exportsOpen}
         onOpenChange={setExportsOpen}
-        className="rounded-4xl border bg-card text-card-foreground shadow-md ring-1 ring-foreground/5 dark:ring-foreground/10"
+        className="rounded-3xl border bg-card shadow-xs"
       >
-        <CollapsibleTrigger className="flex w-full items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors rounded-2xl cursor-pointer">
+        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between rounded-3xl p-3 text-left transition-colors hover:bg-muted/30">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Recent exports</span>
             <Badge variant="outline" className="text-xs h-5">
@@ -469,25 +458,23 @@ export function StatisticsReportsDashboard({
             description="Track what changed across appointments, workload, collections, and operational pressure in one place."
           />
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <StatCardGrid className="md:grid-cols-2 xl:grid-cols-4 @5xl/main:grid-cols-4">
             {data.overview.kpis.map((kpi) => (
-              <Card key={kpi.label}>
-                <CardHeader className="flex flex-col gap-2">
-                  <CardDescription>{kpi.label}</CardDescription>
-                  <div className="flex items-center justify-between gap-3">
-                    <CardTitle className="text-3xl tracking-tight">{kpi.value}</CardTitle>
-                    <Badge variant={getTrendVariant(kpi.trend)}>{kpi.delta}</Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">{kpi.note}</p>
-                </CardContent>
-              </Card>
+              <StatCard
+                key={kpi.label}
+                title={kpi.label}
+                value={kpi.value}
+                trend={kpi.delta}
+                trendTone={
+                  kpi.trend === "up" ? "positive" : kpi.trend === "down" ? "negative" : "neutral"
+                }
+                footerPrimary={kpi.note}
+              />
             ))}
-          </div>
+          </StatCardGrid>
 
           <div className="grid gap-4 xl:grid-cols-[1.5fr_0.95fr]">
-            <Card className="min-h-[400px]">
+            <Card className="min-h-[400px] shadow-xs">
               <CardHeader>
                 <CardTitle className="text-lg">Operational momentum</CardTitle>
                 <CardDescription>

@@ -19,7 +19,7 @@ import { X, Download, Users } from "@/components/icons/hugeicons";
 import { exportToCsv } from "../lib/csv-export";
 import { toast } from "sonner";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
 import {
   createStaffServerFn,
   updateStaffServerFn,
@@ -341,8 +341,13 @@ function StaffPage() {
         </div>
       )}
 
-      {/* Content */}
+      <PageSection>
       {viewMode === "table" ? (
+        <DataCard
+          title="Staff directory"
+          description={`${filteredStaff.length} member${filteredStaff.length === 1 ? "" : "s"}`}
+          contentClassName="px-0"
+        >
         <StaffDataTable
           staff={filteredStaff}
           selectedIds={selectedIds}
@@ -352,7 +357,12 @@ function StaffPage() {
           onDelete={handleDeleteStaff}
           onEmail={handleEmailStaff}
         />
+        </DataCard>
       ) : (
+        <DataCard
+          title="Staff directory"
+          description={`${filteredStaff.length} member${filteredStaff.length === 1 ? "" : "s"}`}
+        >
         <StaffGrid
           staff={filteredStaff}
           onView={handleViewStaff}
@@ -360,7 +370,9 @@ function StaffPage() {
           onDelete={handleDeleteStaff}
           onEmail={handleEmailStaff}
         />
+        </DataCard>
       )}
+      </PageSection>
 
       {/* View Sheet - Left Panel */}
       <StaffViewSheet

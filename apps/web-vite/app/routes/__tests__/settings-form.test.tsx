@@ -53,13 +53,13 @@ describe("settings page source contracts", () => {
     expect(source).toContain("updateProfileServerFn");
   });
 
-  it("theme preview cards use fixed light and dark palettes", () => {
+  it("theme preview cards use official semantic tokens (no hex)", () => {
     const source = readRouteSource("_authenticated._admin.settings.lazy.tsx");
 
-    expect(source).toContain('theme === "light" && "bg-[#f8fafc] border-[#d9d9dd]"');
-    expect(source).toContain('theme === "dark" && "bg-[#0f172a] border-[#334155]"');
-    expect(source).not.toContain('theme === "light" && "bg-background');
-    expect(source).not.toContain('theme === "dark" && "bg-foreground');
+    expect(source).toContain('theme === "light" && "border-border bg-background"');
+    expect(source).toContain('theme === "dark" && "border-border bg-foreground"');
+    expect(source).not.toContain("bg-[#f8fafc]");
+    expect(source).not.toContain("bg-[#0f172a]");
   });
 
   it("uses active flex layouts for settings page spacing and mobile stacking", () => {

@@ -152,7 +152,7 @@ export function NewLabOrderDialog({
                       ? p === "stat"
                         ? "bg-destructive/10 text-destructive"
                         : p === "urgent"
-                          ? "bg-warning/10 text-warning"
+                          ? "bg-muted text-muted-foreground"
                           : "bg-primary/10 text-primary"
                       : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}

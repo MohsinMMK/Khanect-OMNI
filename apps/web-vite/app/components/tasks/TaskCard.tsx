@@ -19,9 +19,9 @@ interface TaskCardProps extends TaskItem {
 }
 
 const PRIORITY_CONFIG: Record<Priority, { label: string; color: string; bg: string }> = {
-  low: { label: "Low", color: "text-success", bg: "bg-success-subtle" },
-  medium: { label: "Medium", color: "text-warning", bg: "bg-warning-subtle" },
-  high: { label: "High", color: "text-destructive", bg: "bg-destructive-subtle" },
+  low: { label: "Low", color: "text-primary", bg: "bg-primary/10" },
+  medium: { label: "Medium", color: "text-muted-foreground", bg: "bg-muted" },
+  high: { label: "High", color: "text-destructive", bg: "bg-destructive/10" },
 };
 
 function formatDueDate(date: Date): string {
@@ -49,7 +49,7 @@ export function TaskCard({
       onDragStart={onDragStart}
       onClick={() => setExpanded((prev) => !prev)}
       className={cn(
-        "group cursor-grab rounded-3xl border border-border bg-card p-4 shadow-soft transition-all hover:shadow-elevated",
+        "group cursor-grab rounded-3xl border bg-card p-4 shadow-xs transition-shadow hover:shadow-sm",
         "active:cursor-grabbing",
       )}
     >

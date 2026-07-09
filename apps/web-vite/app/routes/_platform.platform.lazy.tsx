@@ -9,10 +9,6 @@ import {
 } from "../lib/server-fns/platform";
 import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
 import {
-  Buildings,
-  Users,
-  Building,
-  TrendUp,
   Heartbeat,
   CheckCircle,
   WarningCircle,
@@ -29,8 +25,14 @@ import {
   X,
 } from "@/components/icons/hugeicons";
 import { buttonVariants, Badge, Button } from "@khanect/ui";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import {
+  DataCard,
+  PageHeader,
+  PageSection,
+  PageSurface,
+  StatCard,
+  StatCardGrid,
+} from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_platform/platform")({
   component: PlatformOverviewPage,
@@ -48,9 +50,9 @@ function PlatformHealthBadge({
     return <Badge variant="destructive">Critical</Badge>;
   }
   if (stats.inactiveHospitals > 0 || stats.recentAuditDenials > 0) {
-    return <Badge variant="warning">Attention</Badge>;
+    return <Badge variant="outline">Attention</Badge>;
   }
-  return <Badge variant="success">Healthy</Badge>;
+  return <Badge variant="secondary">Healthy</Badge>;
 }
 
 function HealthIndicator({
@@ -99,9 +101,9 @@ function ActivityOutcomeDot({ outcome }: { outcome: PlatformActivityItem["outcom
     <span
       className={`size-2 rounded-full ${
         outcome === "success"
-          ? "bg-success"
+          ? "bg-primary"
           : outcome === "denied"
-            ? "bg-warning"
+            ? "bg-secondary"
             : "bg-destructive"
       }`}
       title={outcome}
@@ -140,33 +142,6 @@ function PlatformOverviewContent() {
     return activity.items.filter((item) => item.outcome === outcomeFilter);
   }, [activity.items, outcomeFilter]);
 
-  const statCards = [
-    {
-      title: "Total Hospitals",
-      value: stats.totalHospitals,
-      icon: Buildings,
-      description: "Across all tenants",
-    },
-    {
-      title: "Active Hospitals",
-      value: stats.activeHospitals,
-      icon: Building,
-      description: "Currently operational",
-    },
-    {
-      title: "Total Users",
-      value: stats.totalUsers,
-      icon: Users,
-      description: "Non-admin users",
-    },
-    {
-      title: "New This Month",
-      value: stats.newThisMonth,
-      icon: TrendUp,
-      description: "Hospitals added",
-    },
-  ];
-
   return (
     <PageSurface>
       <PageHeader
@@ -174,111 +149,118 @@ function PlatformOverviewContent() {
         description="Cross-tenant statistics and system health"
       />
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between gap-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <stat.icon className="h-4 w-4 text-muted-foreground" weight="duotone" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
-              <p className="text-xs text-muted-foreground">{stat.description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <StatCardGrid className="@xl/main:grid-cols-2 @5xl/main:grid-cols-4 lg:grid-cols-4">
+        <StatCard
+          title="Total Hospitals"
+          value={String(stats.totalHospitals)}
+          footerPrimary="Across all tenants"
+          footerSecondary="Registered hospital tenants"
+          trendTone="neutral"
+        />
+        <StatCard
+          title="Active Hospitals"
+          value={String(stats.activeHospitals)}
+          footerPrimary="Currently operational"
+          footerSecondary={`${stats.inactiveHospitals} inactive`}
+          trendTone="neutral"
+        />
+        <StatCard
+          title="Total Users"
+          value={String(stats.totalUsers)}
+          footerPrimary="Non-admin users"
+          footerSecondary="Across all hospitals"
+          trendTone="neutral"
+        />
+        <StatCard
+          title="New This Month"
+          value={String(stats.newThisMonth)}
+          trend={stats.newThisMonth > 0 ? `+${stats.newThisMonth}` : "0"}
+          trendTone={stats.newThisMonth > 0 ? "positive" : "neutral"}
+          footerPrimary="Hospitals added"
+          footerSecondary="Current calendar month"
+        />
+      </StatCardGrid>
 
-      <div className="mt-6">
+      <PageSection title="Hospitals" description="Summary of registered tenants">
         <PlatformHospitalsTable variant="summary" />
-      </div>
+      </PageSection>
 
-      {/* Recent Activity */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ScrollText className="size-4 text-primary" />
-              <CardTitle className="text-base">Recent Activity</CardTitle>
-            </div>
-            <span className="text-xs text-muted-foreground">Last 10 events</span>
-          </div>
-          <CardDescription>Platform-wide audit trail</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            {(["all", "success", "denied", "failure"] as OutcomeFilter[]).map((f) => (
-              <Button
-                key={f}
-                variant={outcomeFilter === f ? "secondary" : "outline"}
-                size="sm"
-                className="h-7 text-xs capitalize"
-                onClick={() => setOutcomeFilter(f)}
-              >
-                {f}
-              </Button>
-            ))}
-            {outcomeFilter !== "all" && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-xs text-muted-foreground"
-                onClick={() => setOutcomeFilter("all")}
-              >
-                <X data-icon="inline-end" />
-                Clear
-              </Button>
-            )}
-          </div>
-          {filteredActivity.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <Funnel className="size-5 text-muted-foreground mb-2" />
-              <p className="text-sm text-muted-foreground">
-                No activity matches the selected filter.
-              </p>
-              <Button variant="link" size="sm" onClick={() => setOutcomeFilter("all")}>
-                Clear filter
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {filteredActivity.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-lg border p-2.5 transition-colors hover:bg-muted/40"
-                >
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <ActivityIcon action={item.action} />
-                  </div>
-                  <div className="flex flex-1 flex-col gap-0.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium capitalize">{item.action}</span>
-                      <span className="text-xs text-muted-foreground">{item.resource}</span>
-                      <ActivityOutcomeDot outcome={item.outcome} />
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      {item.hospitalName && <span className="truncate">{item.hospitalName}</span>}
-                      {item.actorName && <span className="truncate">by {item.actorName}</span>}
-                      {item.actorRole && <span className="truncate">({item.actorRole})</span>}
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {formatTimeAgo(item.createdAt)}
-                  </span>
-                </div>
-              ))}
-            </div>
+      <DataCard
+        title="Recent Activity"
+        description="Platform-wide audit trail · last 10 events"
+        action={<ScrollText className="size-4 text-muted-foreground" />}
+      >
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {(["all", "success", "denied", "failure"] as OutcomeFilter[]).map((f) => (
+            <Button
+              key={f}
+              variant={outcomeFilter === f ? "secondary" : "outline"}
+              size="sm"
+              className="h-7 text-xs capitalize"
+              onClick={() => setOutcomeFilter(f)}
+            >
+              {f}
+            </Button>
+          ))}
+          {outcomeFilter !== "all" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs text-muted-foreground"
+              onClick={() => setOutcomeFilter("all")}
+            >
+              <X data-icon="inline-end" />
+              Clear
+            </Button>
           )}
-        </CardContent>
-      </Card>
+        </div>
+        {filteredActivity.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+            <Funnel className="size-5 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              No activity matches the selected filter.
+            </p>
+            <Button variant="link" size="sm" onClick={() => setOutcomeFilter("all")}>
+              Clear filter
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {filteredActivity.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center gap-3 rounded-3xl border p-2.5 transition-colors hover:bg-muted/40"
+              >
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <ActivityIcon action={item.action} />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium capitalize">{item.action}</span>
+                    <span className="text-xs text-muted-foreground">{item.resource}</span>
+                    <ActivityOutcomeDot outcome={item.outcome} />
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    {item.hospitalName && <span className="truncate">{item.hospitalName}</span>}
+                    {item.actorName && <span className="truncate">by {item.actorName}</span>}
+                    {item.actorRole && <span className="truncate">({item.actorRole})</span>}
+                  </div>
+                </div>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {formatTimeAgo(item.createdAt)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </DataCard>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Quick Actions</CardTitle>
-            <CardDescription>Manage hospitals and users across the platform</CardDescription>
-          </CardHeader>
-          <CardContent className="flex gap-4">
+        <DataCard
+          title="Quick Actions"
+          description="Manage hospitals and users across the platform"
+        >
+          <div className="flex flex-wrap gap-3">
             <Link
               to="/platform/hospitals"
               className={buttonVariants({ variant: "outline", size: "sm" })}
@@ -291,32 +273,29 @@ function PlatformOverviewContent() {
             >
               View Users →
             </Link>
-          </CardContent>
-        </Card>
+          </div>
+        </DataCard>
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Platform Health</CardTitle>
-              <PlatformHealthBadge stats={stats} />
-            </div>
-            <CardDescription>Real-time system indicators</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+        <DataCard
+          title="Platform Health"
+          description="Real-time system indicators"
+          action={<PlatformHealthBadge stats={stats} />}
+        >
+          <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <HealthIndicator
                 icon={stats.inactiveHospitals > 0 ? WarningCircle : CheckCircle}
-                iconClass={stats.inactiveHospitals > 0 ? "text-warning" : "text-success"}
+                iconClass={stats.inactiveHospitals > 0 ? "text-muted-foreground" : "text-primary"}
                 label={`${stats.inactiveHospitals} inactive ${stats.inactiveHospitals === 1 ? "hospital" : "hospitals"}`}
               />
               <HealthIndicator
                 icon={stats.recentAuditFailures > 0 ? XCircle : CheckCircle}
-                iconClass={stats.recentAuditFailures > 0 ? "text-destructive" : "text-success"}
+                iconClass={stats.recentAuditFailures > 0 ? "text-destructive" : "text-primary"}
                 label={`${stats.recentAuditFailures} failures (24h)`}
               />
               <HealthIndicator
                 icon={stats.recentAuditDenials > 0 ? WarningCircle : CheckCircle}
-                iconClass={stats.recentAuditDenials > 0 ? "text-warning" : "text-success"}
+                iconClass={stats.recentAuditDenials > 0 ? "text-muted-foreground" : "text-primary"}
                 label={`${stats.recentAuditDenials} denials (24h)`}
               />
               <HealthIndicator
@@ -325,23 +304,23 @@ function PlatformOverviewContent() {
                 label={`${stats.recentAuditEvents} events (24h)`}
               />
             </div>
-            <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2">
+            <div className="flex items-center gap-2 rounded-3xl bg-muted/50 p-2">
               {stats.inactiveHospitals === 0 &&
               stats.recentAuditFailures === 0 &&
               stats.recentAuditDenials === 0 ? (
                 <>
-                  <CheckCircle className="size-4 text-success" />
+                  <CheckCircle className="size-4 text-primary" />
                   <span className="text-sm">All systems operational</span>
                 </>
               ) : (
                 <>
-                  <WarningCircle className="size-4 text-warning" />
+                  <WarningCircle className="size-4 text-muted-foreground" />
                   <span className="text-sm">Attention required — review indicators above</span>
                 </>
               )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </DataCard>
       </div>
     </PageSurface>
   );

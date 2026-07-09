@@ -17,6 +17,8 @@ interface DashboardGridItemProps {
   onNudge?: (direction: "up" | "down" | "left" | "right") => void;
   children: React.ReactNode;
   lastUpdated?: Date;
+  /** Apply official SectionCards surface treatment (KPI widgets). */
+  variant?: "kpi" | "default";
 }
 
 function timeAgo(date?: Date): string {
@@ -37,18 +39,24 @@ export function DashboardGridItem({
   onNudge,
   children,
   lastUpdated,
+  variant = "default",
 }: DashboardGridItemProps) {
   return (
     <div
       className={cn(
-        "relative h-full min-h-0 overflow-hidden rounded-4xl",
-        // In normal mode the widget's own Card supplies surface, border, and padding.
-        // In edit mode add a lightweight outline without introducing nested card chrome.
-        isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
+        "relative h-full min-h-0",
+        // Official dashboard-01 card treatment on inset canvas:
+        // soft shadow-xs (not default Card shadow-md) so cards sit on bg-background
+        // without a harsh third-layer pop against the sidebar chrome.
+        "*:data-[slot=card]:h-full *:data-[slot=card]:shadow-xs",
+        // KPI SectionCards also use a light primary wash on light mode.
+        variant === "kpi" &&
+          "*:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card",
+        isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background rounded-4xl",
       )}
     >
       {!isEditing && (
-        <div className="absolute right-2 top-2.5 z-20">
+        <div className="absolute right-2 top-2 z-20">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -56,17 +64,14 @@ export function DashboardGridItem({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  className="rounded-2xl bg-secondary text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="text-muted-foreground"
                   aria-label={`${title} options`}
                 />
               }
             >
               <DotsThree aria-hidden="true" data-icon="inline-start" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-36 border-border bg-secondary text-foreground shadow-none"
-            >
+            <DropdownMenuContent align="end" className="w-36">
               <DropdownMenuGroup>
                 <DropdownMenuItem onClick={() => window.location.reload()}>
                   Refresh data
@@ -78,7 +83,7 @@ export function DashboardGridItem({
       )}
 
       {isEditing && (
-        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-3xl border border-border bg-card px-2 py-1 shadow-none">
+        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-3xl border border-border bg-card/95 px-2 py-1 shadow-xs backdrop-blur-sm">
           <div className="flex min-w-0 items-center gap-2">
             <WidgetDragHandle title={title} disabled={false} />
             {lastUpdated && (

@@ -24,7 +24,7 @@ function FacilitiesAlertsPage() {
       case "critical":
         return <Warning className="h-5 w-5 text-destructive" weight="fill" />;
       case "warning":
-        return <WarningCircle className="h-5 w-5 text-warning" weight="fill" />;
+        return <WarningCircle className="h-5 w-5 text-muted-foreground" weight="fill" />;
       default:
         return <Info className="h-5 w-5 text-primary" weight="fill" />;
     }
@@ -35,7 +35,7 @@ function FacilitiesAlertsPage() {
       case "critical":
         return "border-destructive/20 bg-destructive/5";
       case "warning":
-        return "border-warning/20 bg-warning/5";
+        return "border-border/20 bg-secondary/5";
       default:
         return "border-border bg-card";
     }
@@ -50,7 +50,7 @@ function FacilitiesAlertsPage() {
 
       {data.warning && (
         <Alert>
-          <WarningCircle className="h-5 w-5 text-warning" />
+          <WarningCircle className="h-5 w-5 text-muted-foreground" />
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}

@@ -114,10 +114,10 @@ const MOCK_ENTRIES: AuditEntry[] = [
 ];
 
 const ACTION_COLORS: Record<string, string> = {
-  create: "bg-success/10 text-success border-success/20",
-  update: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+  create: "bg-primary/10 text-primary border-primary/20",
+  update: "bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground",
   delete: "bg-destructive/10 text-destructive border-destructive/20",
-  view: "bg-info/10 text-info border-info/20",
+  view: "bg-muted text-muted-foreground border-border/20",
 };
 
 function AuditLogsPage() {

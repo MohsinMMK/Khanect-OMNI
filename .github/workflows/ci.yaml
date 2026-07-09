@@ -95,6 +95,22 @@ jobs:
       - name: Run version audit
         run: node scripts/audit-versions.mjs --strict
 
+  # Always-on: no pnpm install. Guards authenticated UI against non-official
+  # shadcn patterns (hex colors, banned palette utilities, invalid Badge variants).
+  audit-official-ui:
+    name: Official UI audit
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 25
+          package-manager-cache: false
+
+      - name: Run official UI audit
+        run: node scripts/audit-official-ui.mjs --strict
+
   typescript:
     name: TypeScript (all checks)
     runs-on: self-hosted

@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent, Badge, Button } from "@khanect/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/ot/schedule")({
   component: OTSchedulePage,
@@ -14,6 +15,12 @@ interface OTSchedule {
   start_time: string;
   end_time: string;
   status: string;
+}
+
+function statusVariant(status: string): "destructive" | "secondary" | "outline" {
+  if (status === "in_progress") return "destructive";
+  if (status === "completed") return "secondary";
+  return "outline";
 }
 
 function OTSchedulePage() {
@@ -51,37 +58,28 @@ function OTSchedulePage() {
   }, [date]);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">OT Schedule</h2>
-          <p className="text-sm text-muted-foreground">Operating theatre daily schedule</p>
-        </div>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
-        />
-      </div>
+    <PageSurface>
+      <PageHeader
+        title="OT Schedule"
+        description="Operating theatre daily schedule"
+        actions={
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
+          />
+        }
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {schedules.map((s) => (
-          <Card key={s.id}>
+          <Card key={s.id} className="shadow-xs">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base">{s.room_name}</CardTitle>
-                <Badge
-                  variant={
-                    s.status === "in_progress"
-                      ? "critical"
-                      : s.status === "completed"
-                        ? "normal"
-                        : "warning"
-                  }
-                  className="capitalize"
-                >
-                  {s.status}
+                <Badge variant={statusVariant(s.status)} className="capitalize">
+                  {s.status.replaceAll("_", " ")}
                 </Badge>
               </div>
             </CardHeader>
@@ -101,6 +99,6 @@ function OTSchedulePage() {
           </Card>
         ))}
       </div>
-    </div>
+    </PageSurface>
   );
 }

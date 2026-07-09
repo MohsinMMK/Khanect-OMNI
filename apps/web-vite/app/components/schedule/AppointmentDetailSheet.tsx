@@ -211,7 +211,7 @@ export function AppointmentDetailSheet({
               </Item>
               <Item>
                 <ItemMedia>
-                  <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-info/10 text-info ring-1 ring-info/20">
+                  <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-info/20">
                     <IdentificationCard size={16} weight="duotone" />
                   </span>
                 </ItemMedia>

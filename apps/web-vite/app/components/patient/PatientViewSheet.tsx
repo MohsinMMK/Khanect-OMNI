@@ -42,12 +42,12 @@ const GENDER_LABELS: Record<string, string> = {
 const BLOOD_GROUP_COLORS: Record<string, string> = {
   "A+": "text-destructive bg-destructive-subtle",
   "A-": "text-destructive bg-destructive-subtle",
-  "B+": "text-info bg-info-subtle",
-  "B-": "text-info bg-info-subtle",
+  "B+": "text-muted-foreground bg-muted",
+  "B-": "text-muted-foreground bg-muted",
   "AB+": "text-chart-3 bg-chart-3/10",
   "AB-": "text-chart-3 bg-chart-3/10",
-  "O+": "text-success bg-success/10",
-  "O-": "text-success bg-success/10",
+  "O+": "text-primary bg-primary/10",
+  "O-": "text-primary bg-primary/10",
 };
 
 function formatDate(value: string | null | undefined) {
@@ -92,6 +92,7 @@ export function PatientViewSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        data-nested-open={editOpen ? "" : undefined}
         className={cn(
           "!w-[800px] !max-w-[800px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
           editOpen && "z-[55]",
@@ -106,7 +107,6 @@ export function PatientViewSheet({
           transform: editOpen ? "translateX(84%)" : "translateX(0)",
           transition: "transform 300ms ease-in-out",
         }}
-        overlayClassName={editOpen ? "!hidden" : ""}
       >
         <SheetHeader className="sr-only">
           <SheetTitle>Patient Details</SheetTitle>
@@ -238,7 +238,7 @@ export function PatientViewSheet({
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-success-subtle text-success">
+                  <div className="flex items-center justify-center size-10 rounded-2xl bg-primary/10 text-primary">
                     <Heart weight="fill" />
                   </div>
                   <div>

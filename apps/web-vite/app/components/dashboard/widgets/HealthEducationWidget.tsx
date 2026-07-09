@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { BookOpen, MagnifyingGlass, Clock, ArrowRight } from "@/components/icons/hugeicons";
-import { Card, CardContent, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
+import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
 
 type Category = "All" | "Diabetes" | "Heart" | "Nutrition" | "Mental Health" | "Pregnancy";
 
@@ -22,11 +22,11 @@ const CATEGORIES: Category[] = [
 ];
 
 const CATEGORY_STYLES: Record<Exclude<Category, "All">, string> = {
-  Diabetes: "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400",
-  Heart: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
-  Nutrition: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  "Mental Health": "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
-  Pregnancy: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  Diabetes: "bg-secondary text-secondary-foreground",
+  Heart: "bg-muted text-muted-foreground",
+  Nutrition: "bg-primary/10 text-primary",
+  "Mental Health": "bg-accent text-accent-foreground",
+  Pregnancy: "bg-chart-2/15 text-foreground",
 };
 
 const MOCK_ARTICLES: Article[] = [
@@ -112,12 +112,14 @@ export function HealthEducationWidget() {
   }, [search, activeCategory]);
 
   return (
-    <Card className="h-full gap-0 overflow-hidden border border-border bg-secondary p-1 text-card-foreground shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between pl-3 pr-10 pb-2 pt-1">
-        <CardTitle className="text-base font-semibold">Health Education</CardTitle>
-        <BookOpen className="size-4 text-muted-foreground" />
+    <Card className="@container/card h-full min-h-0">
+      <CardHeader className="shrink-0">
+        <CardTitle>Health Education</CardTitle>
+        <CardAction>
+          <BookOpen className="size-4 text-muted-foreground" />
+        </CardAction>
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3 rounded-3xl bg-card px-4 pb-4 pt-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col gap-3">
         {/* Search */}
         <div className="relative">
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />

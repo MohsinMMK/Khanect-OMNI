@@ -112,43 +112,36 @@ describe("DashboardGrid", () => {
       />,
     );
 
-    expect(screen.getByTestId("react-grid-layout").getAttribute("data-row-height")).toBe("168");
+    expect(screen.getByTestId("react-grid-layout").getAttribute("data-row-height")).toBe("196");
     expect(container.querySelector("[data-dashboard-grid-scroll]")?.className).toContain(
       "overflow-y-auto",
     );
   });
 
-  it("uses compact p-1 spacing for dashboard widget outer shells", () => {
-    for (const file of DASHBOARD_WIDGET_BODY_FILES) {
-      const source = readFileSync(new URL(file, import.meta.url), "utf8");
-
-      expect(source, `${file} should not use wide outer widget shell padding`).not.toContain(
-        "bg-secondary p-1.5",
-      );
-      expect(source, `${file} should use compact outer widget shell padding`).toContain(
-        "bg-secondary p-1",
-      );
-    }
-  });
-
-  it("keeps dashboard widget bodies from drawing a second nested border", () => {
+  it("uses official Luma Card composition for dashboard widgets", () => {
     for (const file of DASHBOARD_WIDGET_SHELL_FILES) {
       const source = readFileSync(new URL(file, import.meta.url), "utf8");
 
-      expect(source, `${file} should use a single outer widget border`).not.toContain(
-        "rounded-3xl border border-border bg-card",
+      expect(source, `${file} should not use nested secondary shell`).not.toContain(
+        "bg-secondary p-1",
+      );
+      expect(source, `${file} should not nest a second card surface`).not.toContain(
+        "rounded-3xl bg-card",
       );
     }
-  });
 
-  it("keeps top-row KPI cards aligned with the other dashboard widget structure", () => {
-    const file = "./widgets/KpiMetricCard.tsx";
-    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    // KPI widgets go through official page-kit StatCard (SectionCards).
+    const kpiFile = DASHBOARD_WIDGET_SHELL_FILES[0];
+    const kpi = readFileSync(new URL(kpiFile, import.meta.url), "utf8");
+    expect(kpiFile).toBe("./widgets/KpiMetricCard.tsx");
+    expect(kpi).toContain("StatCard");
+    expect(kpi).toContain("page-kit");
 
-    expect(source).toContain("CardHeader");
-    expect(source).toContain("CardTitle");
-    expect(source).toContain("bg-secondary p-1");
-    expect(source).toContain("rounded-3xl bg-card");
-    expect(source).not.toContain("bg-card p-0");
+    // Non-KPI widgets still compose stock Card slots.
+    for (const file of DASHBOARD_WIDGET_SHELL_FILES.slice(1)) {
+      const source = readFileSync(new URL(file, import.meta.url), "utf8");
+      expect(source, `${file} should compose CardHeader`).toContain("CardHeader");
+      expect(source, `${file} should compose CardTitle`).toContain("CardTitle");
+    }
   });
 });

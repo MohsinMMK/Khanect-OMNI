@@ -17,10 +17,10 @@ export function StaffCountWidget() {
     <KpiMetricCard
       title="Total Staff"
       value={count.toLocaleString("en-IN")}
-      trend="8.2%"
+      trend="+8.2%"
       trendTone="positive"
-      chart="area"
-      series={[42, 41, 43, 40, 46, 48, 56, 52, 49, 51, 58, 62]}
+      footerPrimary="Trending up this month"
+      footerSecondary="Active clinical and admin staff"
     />
   );
 }

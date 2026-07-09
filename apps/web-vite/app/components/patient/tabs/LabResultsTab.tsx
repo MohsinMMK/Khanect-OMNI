@@ -19,9 +19,9 @@ interface LabResultsTabProps {
 function FlagBadge({ flag }: { flag?: LabResult["flag"] }) {
   switch (flag) {
     case "low":
-      return <Badge className="bg-warning/10 text-warning text-xs">Low</Badge>;
+      return <Badge className="bg-muted text-muted-foreground text-xs">Low</Badge>;
     case "high":
-      return <Badge className="bg-warning/10 text-warning text-xs">High</Badge>;
+      return <Badge className="bg-muted text-muted-foreground text-xs">High</Badge>;
     case "critical":
       return <Badge className="bg-destructive/10 text-destructive text-xs">Critical</Badge>;
     default:
@@ -36,7 +36,7 @@ function FlagBadge({ flag }: { flag?: LabResult["flag"] }) {
 function OrderStatusBadge({ status }: { status: LabResultsByOrder["status"] }) {
   switch (status) {
     case "completed":
-      return <Badge className="bg-success/10 text-success">Completed</Badge>;
+      return <Badge className="bg-primary/10 text-primary">Completed</Badge>;
     case "in_progress":
       return <Badge className="bg-primary/10 text-primary">In Progress</Badge>;
     case "cancelled":

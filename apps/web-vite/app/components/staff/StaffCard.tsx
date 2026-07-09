@@ -40,9 +40,9 @@ const ROLE_CONFIG: Record<
   { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }
 > = {
   admin: { icon: Shield, color: "text-primary", bg: "bg-primary/10" },
-  provider: { icon: Stethoscope, color: "text-success", bg: "bg-success-subtle" },
-  fulfillment: { icon: Package, color: "text-warning", bg: "bg-warning-subtle" },
-  facilities: { icon: Building, color: "text-info", bg: "bg-info-subtle" },
+  provider: { icon: Stethoscope, color: "text-primary", bg: "bg-primary/10" },
+  fulfillment: { icon: Package, color: "text-muted-foreground", bg: "bg-muted" },
+  facilities: { icon: Building, color: "text-muted-foreground", bg: "bg-muted" },
   super_admin: { icon: Shield, color: "text-destructive", bg: "bg-destructive-subtle" },
 };
 
@@ -125,7 +125,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
               <AvatarFallback className="text-lg font-medium bg-muted">{initials}</AvatarFallback>
             </Avatar>
             {staff.role_override && (
-              <div className="absolute -bottom-1 -right-1 rounded-full bg-warning p-1">
+              <div className="absolute -bottom-1 -right-1 rounded-full bg-secondary p-1">
                 <Clock className="size-3 text-background" />
               </div>
             )}
@@ -169,7 +169,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
           <span>ID: {staff.id.slice(-6).toUpperCase()}</span>
           {staff.role_override && (
-            <span className="flex items-center gap-1 text-warning">
+            <span className="flex items-center gap-1 text-muted-foreground">
               <Clock className="size-3" />
               Override
             </span>

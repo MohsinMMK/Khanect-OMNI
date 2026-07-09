@@ -15,9 +15,9 @@ interface ActiveCallProps {
 
 function AgentStatusIndicator({ status }: { status: VoiceCallState["agentStatus"] }) {
   const statusConfig = {
-    connecting: { color: "bg-warning", text: "Connecting..." },
-    listening: { color: "bg-success", text: "Listening" },
-    thinking: { color: "bg-info", text: "Thinking..." },
+    connecting: { color: "bg-secondary", text: "Connecting..." },
+    listening: { color: "bg-primary", text: "Listening" },
+    thinking: { color: "bg-secondary", text: "Thinking..." },
     speaking: { color: "bg-primary", text: "Speaking" },
     ended: { color: "bg-muted-foreground", text: "Ended" },
   };

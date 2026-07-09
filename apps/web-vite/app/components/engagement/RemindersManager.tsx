@@ -65,9 +65,9 @@ function ChannelBadge({ channel }: { channel: Channel }) {
     case "sms":
       return <Badge className="bg-primary/10 text-primary text-xs">SMS</Badge>;
     case "email":
-      return <Badge className="bg-info/10 text-info text-xs">Email</Badge>;
+      return <Badge className="bg-muted text-muted-foreground text-xs">Email</Badge>;
     case "push":
-      return <Badge className="bg-warning/10 text-warning text-xs">Push</Badge>;
+      return <Badge className="bg-muted text-muted-foreground text-xs">Push</Badge>;
     default:
       return (
         <Badge variant="outline" className="text-xs">
@@ -80,7 +80,7 @@ function ChannelBadge({ channel }: { channel: Channel }) {
 function StatusIcon({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return <CheckCircle className="size-3 text-success" />;
+      return <CheckCircle className="size-3 text-primary" />;
     case "failed":
       return <XCircle className="size-3 text-destructive" />;
     case "scheduled":
@@ -93,7 +93,7 @@ function StatusIcon({ status }: { status: string }) {
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return <Badge className="bg-success/10 text-success text-xs">Delivered</Badge>;
+      return <Badge className="bg-primary/10 text-primary text-xs">Delivered</Badge>;
     case "failed":
       return <Badge className="bg-destructive/10 text-destructive text-xs">Failed</Badge>;
     case "scheduled":

@@ -326,7 +326,7 @@ function PlatformHospitalDetailPage() {
                   A valid email address is required for the invitation.
                 </span>
               ) : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addUserForm.email.trim()) ? (
-                <span className="text-xs text-warning">Please enter a valid email address.</span>
+                <span className="text-xs text-muted-foreground">Please enter a valid email address.</span>
               ) : null}
             </div>
             <div className="flex flex-col gap-2">

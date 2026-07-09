@@ -24,21 +24,21 @@ interface PatientCardProps {
 }
 
 const STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
-  active: { color: "text-success", bg: "bg-success-subtle", label: "Active" },
-  admitted: { color: "text-info", bg: "bg-info-subtle", label: "Admitted" },
-  discharged: { color: "text-warning", bg: "bg-warning-subtle", label: "Discharged" },
+  active: { color: "text-primary", bg: "bg-primary/10", label: "Active" },
+  admitted: { color: "text-muted-foreground", bg: "bg-muted", label: "Admitted" },
+  discharged: { color: "text-muted-foreground", bg: "bg-muted", label: "Discharged" },
   critical: { color: "text-destructive", bg: "bg-destructive-subtle", label: "Critical" },
 };
 
 const BLOOD_GROUP_COLORS: Record<string, string> = {
   "A+": "text-destructive bg-destructive-subtle",
   "A-": "text-destructive bg-destructive-subtle",
-  "B+": "text-info bg-info-subtle",
-  "B-": "text-info bg-info-subtle",
+  "B+": "text-muted-foreground bg-muted",
+  "B-": "text-muted-foreground bg-muted",
   "AB+": "text-chart-3 bg-chart-3/10",
   "AB-": "text-chart-3 bg-chart-3/10",
-  "O+": "text-success bg-success/10",
-  "O-": "text-success bg-success/10",
+  "O+": "text-primary bg-primary/10",
+  "O-": "text-primary bg-primary/10",
 };
 
 export function PatientCard({

@@ -1,12 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle, Sliders, Warning } from "@/components/icons/hugeicons";
+import { CheckCircle, Warning } from "@/components/icons/hugeicons";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   Table,
   TableHeader,
   TableBody,
@@ -23,6 +18,7 @@ import {
   Button,
   cn,
 } from "@khanect/ui";
+import { DataCard, PageHeader, PageSurface } from "../../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/icu/thresholds")({
   component: ThresholdsPage,
@@ -88,118 +84,109 @@ function ThresholdsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold flex items-center gap-2">
-          <Sliders className="size-5 text-primary" />
-          Alarm Thresholds
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Configure vital sign alarm thresholds for ICU monitoring
-        </p>
-      </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
-          <div>
-            <CardTitle>Thresholds</CardTitle>
-            <CardDescription>
-              Set min/max values, severity, and enablement per vital
-            </CardDescription>
-          </div>
+    <PageSurface>
+      <PageHeader
+        title="Alarm Thresholds"
+        description="Configure vital sign alarm thresholds for ICU monitoring"
+        actions={
           <Button onClick={handleSaveAll} className="shrink-0">
             Save All
           </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Vital</TableHead>
-                  <TableHead>Min</TableHead>
-                  <TableHead>Max</TableHead>
-                  <TableHead>Severity</TableHead>
-                  <TableHead>Enabled</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+        }
+      />
+
+      <DataCard
+        title="Thresholds"
+        description="Set min/max values, severity, and enablement per vital"
+        contentClassName="px-0"
+      >
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Vital</TableHead>
+                <TableHead>Min</TableHead>
+                <TableHead>Max</TableHead>
+                <TableHead>Severity</TableHead>
+                <TableHead>Enabled</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-medium">{row.label}</TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={row.min}
+                      onChange={(e) => updateRow(row.id, { min: e.target.value })}
+                      className="w-24"
+                      placeholder="-"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      type="number"
+                      value={row.max}
+                      onChange={(e) => updateRow(row.id, { max: e.target.value })}
+                      className="w-24"
+                      placeholder="-"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Select
+                      value={row.severity}
+                      onValueChange={(v) => updateRow(row.id, { severity: v as Severity })}
+                    >
+                      <SelectTrigger className="w-28">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="warning">
+                          <span className="flex items-center gap-1.5">
+                            <Warning className="size-3 text-muted-foreground" />
+                            Warning
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="critical">
+                          <span className="flex items-center gap-1.5">
+                            <Warning className="size-3 text-destructive" />
+                            Critical
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <Switch
+                      checked={row.enabled}
+                      onCheckedChange={(v) => updateRow(row.id, { enabled: v })}
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleSaveRow(row.id)}
+                      className={cn("gap-1.5", saved[row.id] && "border-primary text-primary")}
+                    >
+                      {saved[row.id] ? (
+                        <>
+                          <CheckCircle data-icon="inline-end" />
+                          Saved
+                        </>
+                      ) : (
+                        "Save"
+                      )}
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="font-medium">{row.label}</TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={row.min}
-                        onChange={(e) => updateRow(row.id, { min: e.target.value })}
-                        className="w-24"
-                        placeholder="-"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Input
-                        type="number"
-                        value={row.max}
-                        onChange={(e) => updateRow(row.id, { max: e.target.value })}
-                        className="w-24"
-                        placeholder="-"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Select
-                        value={row.severity}
-                        onValueChange={(v) => updateRow(row.id, { severity: v as Severity })}
-                      >
-                        <SelectTrigger className="w-28">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="warning">
-                            <span className="flex items-center gap-1.5">
-                              <Warning className="size-3 text-warning" />
-                              Warning
-                            </span>
-                          </SelectItem>
-                          <SelectItem value="critical">
-                            <span className="flex items-center gap-1.5">
-                              <Warning className="size-3 text-destructive" />
-                              Critical
-                            </span>
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      <Switch
-                        checked={row.enabled}
-                        onCheckedChange={(v) => updateRow(row.id, { enabled: v })}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleSaveRow(row.id)}
-                        className={cn("gap-1.5", saved[row.id] && "border-success text-success")}
-                      >
-                        {saved[row.id] ? (
-                          <>
-                            <CheckCircle data-icon="inline-end" />
-                            Saved
-                          </>
-                        ) : (
-                          "Save"
-                        )}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </DataCard>
+    </PageSurface>
   );
 }

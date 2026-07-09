@@ -127,7 +127,7 @@ export function LabResultsModal({
       <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-warning/10 text-warning">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <Flask className="size-4" />
             </div>
             <div>
@@ -178,8 +178,8 @@ export function LabResultsModal({
                         result.flag === "critical"
                           ? "bg-destructive/10 text-destructive"
                           : result.flag === "high" || result.flag === "low"
-                            ? "bg-warning/10 text-warning"
-                            : "bg-success/10 text-success"
+                            ? "bg-muted text-muted-foreground"
+                            : "bg-primary/10 text-primary"
                       }
                     >
                       {result.flag === "normal" ? <CheckCircle className="mr-1 size-3" /> : null}
@@ -212,7 +212,7 @@ export function LabResultsModal({
                 )}
 
                 {result.approved_at && (
-                  <div className="mt-1 text-xs text-success">
+                  <div className="mt-1 text-xs text-primary">
                     <CheckCircle className="mr-1 inline size-3" />
                     Approved {new Date(result.approved_at).toLocaleDateString()}
                   </div>
@@ -315,7 +315,7 @@ export function LabResultsModal({
             <Button
               onClick={() => approveResults.mutate()}
               disabled={approveResults.isPending}
-              className="bg-success/10 text-success border border-success/20 hover:bg-success/20"
+              className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
             >
               {approveResults.isPending ? "Approving..." : "Approve All Results"}
             </Button>

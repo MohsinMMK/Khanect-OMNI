@@ -28,17 +28,11 @@ import { ReminderSettings } from "../components/settings/ReminderSettings";
 import { NotificationSettings } from "../components/settings/NotificationSettings";
 import { IntegrationSettings } from "../components/settings/IntegrationSettings";
 import { AccountSettings } from "../components/settings/AccountSettings";
-import { useTheme, type AccentColor, type ThemeMode } from "../lib/theme";
+import { useTheme, type ThemeMode } from "../lib/theme";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 export const Route = createLazyFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
 });
-
-const ACCENT_COLORS: { value: AccentColor; label: string; color: string }[] = [
-  { value: "emerald", label: "Emerald", color: "oklch(0.696 0.17 162.48)" },
-  { value: "sky", label: "Sky", color: "oklch(0.715 0.143 215.221)" },
-  { value: "teal", label: "Teal", color: "oklch(0.696 0.14 194.768)" },
-];
 
 const SETTINGS_NAV = [
   { id: "account", label: "Account", icon: User },
@@ -86,7 +80,7 @@ function SettingsPage() {
                     isActive
                       ? "bg-muted text-foreground"
                       : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                    item.highlight && !isActive && "text-warning",
+                    item.highlight && !isActive && "text-muted-foreground",
                   )}
                   role="tab"
                   aria-selected={isActive}
@@ -177,33 +171,25 @@ function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: 
 
 // Appearance Settings Section
 function AppearanceSettings() {
-  const { accent, setAccent, themeMode, setThemeMode } = useTheme();
+  const { themeMode, setThemeMode } = useTheme();
   const [selectedFont, setSelectedFont] = useState("sans");
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-2xl font-semibold">Appearance</h2>
-        <p className="text-sm text-muted-foreground">Customize your UI theme and preferences</p>
+        <p className="text-sm text-muted-foreground">
+          Official taupe preset — light, dark, or system. No custom accent palettes.
+        </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Theme</CardTitle>
-          <CardDescription>Choose your preferred theme</CardDescription>
+          <CardDescription>Choose light, dark, or system</CardDescription>
         </CardHeader>
         <CardContent>
           <ThemeRadioGroup themeMode={themeMode} setThemeMode={setThemeMode} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Accent Color</CardTitle>
-          <CardDescription>Choose your preferred accent color</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AccentRadioGroup accent={accent} setAccent={setAccent} />
         </CardContent>
       </Card>
 
@@ -216,44 +202,6 @@ function AppearanceSettings() {
           <FontRadioGroup selectedFont={selectedFont} setSelectedFont={setSelectedFont} />
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-// Accent Color Radio Group (WAI-ARIA APG radiogroup pattern)
-function AccentRadioGroup({
-  accent,
-  setAccent,
-}: {
-  accent: AccentColor;
-  setAccent: (v: AccentColor) => void;
-}) {
-  const items = ACCENT_COLORS.map((c) => c.value);
-  const { handleKeyDown, getRadioProps } = useRadioGroup(items, accent, setAccent);
-
-  return (
-    <div
-      className="flex gap-3"
-      role="radiogroup"
-      aria-label="Accent color"
-      onKeyDown={handleKeyDown}
-    >
-      {ACCENT_COLORS.map((color) => (
-        <button
-          key={color.value}
-          onClick={() => setAccent(color.value)}
-          className={cn(
-            "size-10 rounded-full border-2 transition-all",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            accent === color.value
-              ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background"
-              : "border-transparent hover:scale-110",
-          )}
-          style={{ backgroundColor: color.color }}
-          title={color.label}
-          {...getRadioProps(color.value)}
-        />
-      ))}
     </div>
   );
 }
@@ -366,31 +314,30 @@ function ThemeCard({
       )}
       {...radioProps}
     >
-      {/* Theme preview */}
+      {/* Theme preview — official semantic tokens only */}
       <div
         className={cn(
-          "aspect-video rounded-3xl mb-3 border",
-          theme === "light" && "bg-[#f8fafc] border-[#d9d9dd]",
-          theme === "dark" && "bg-[#0f172a] border-[#334155]",
-          theme === "system" && "bg-[#334155] border-[#475569]",
+          "mb-3 aspect-video rounded-3xl border",
+          theme === "light" && "border-border bg-background",
+          theme === "dark" && "border-border bg-foreground",
+          theme === "system" && "border-border bg-muted",
         )}
       >
-        {/* Mock content lines */}
         <div className="flex flex-col gap-1.5 p-2">
           <div
             className={cn(
-              "h-1.5 rounded w-3/4",
-              theme === "light" && "bg-[#cbd5e1]",
-              theme === "dark" && "bg-[#64748b]",
-              theme === "system" && "bg-[#94a3b8]",
+              "h-1.5 w-3/4 rounded",
+              theme === "light" && "bg-muted-foreground/30",
+              theme === "dark" && "bg-background/40",
+              theme === "system" && "bg-muted-foreground/40",
             )}
           />
           <div
             className={cn(
-              "h-1.5 rounded w-1/2",
-              theme === "light" && "bg-[#e2e8f0]",
-              theme === "dark" && "bg-[#475569]",
-              theme === "system" && "bg-[#64748b]",
+              "h-1.5 w-1/2 rounded",
+              theme === "light" && "bg-muted",
+              theme === "dark" && "bg-background/25",
+              theme === "system" && "bg-muted-foreground/25",
             )}
           />
         </div>
@@ -505,15 +452,15 @@ function UpgradeSettings() {
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-success" />
+              <Check className="size-4 text-primary" />
               <span>Up to 50 staff members</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-success" />
+              <Check className="size-4 text-primary" />
               <span>Basic analytics</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-success" />
+              <Check className="size-4 text-primary" />
               <span>Email support</span>
             </div>
           </CardContent>
@@ -522,7 +469,7 @@ function UpgradeSettings() {
         <Card className="bg-primary/5 border-primary/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkle className="size-4 text-warning" />
+              <Sparkle className="size-4 text-muted-foreground" />
               Pro Plan
             </CardTitle>
             <CardDescription>Everything in Standard, plus</CardDescription>

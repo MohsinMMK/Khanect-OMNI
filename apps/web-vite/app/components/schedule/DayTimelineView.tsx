@@ -130,7 +130,7 @@ export function DayTimelineView({
                   type="button"
                   onClick={() => onSelectEvent(item.event)}
                   className={cn(
-                    "group absolute z-10 overflow-hidden rounded-4xl ring-1 px-3 py-2 text-left transition-all duration-200",
+                    "group absolute z-10 overflow-hidden rounded-3xl ring-1 ring-border px-3 py-2 text-left transition-all duration-200",
                     "hover:z-20  hover:-translate-y-px focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2",
                     meta.card,
                     isSelected && "ring-2 ring-offset-2 ring-offset-background",
@@ -185,7 +185,7 @@ export function DayTimelineView({
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-6 bg-card/80" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-card/80" />
       {/* End-of-day footer */}
-      <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-border/60 bg-card/90 px-4 py-2 text-[0.625rem] uppercase tracking-wider text-muted-foreground backdrop-blur">
+      <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-border/60 bg-card px-4 py-2 text-xs text-muted-foreground">
         <span>
           Window {formatHourLabel(DAY_START_HOUR)} – {formatHourLabel(DAY_END_HOUR)}
         </span>

@@ -11,24 +11,24 @@ const statusConfig: Record<
   ClaimStatus,
   {
     label: string;
-    variant: "default" | "secondary" | "destructive" | "outline" | "warning" | "success";
+    variant: "default" | "secondary" | "destructive" | "outline";
   }
 > = {
   draft: { label: "Draft", variant: "secondary" },
   submitted: { label: "Submitted", variant: "default" },
-  pending: { label: "Pending", variant: "warning" },
-  under_review: { label: "Under Review", variant: "warning" },
+  pending: { label: "Pending", variant: "outline" },
+  under_review: { label: "Under Review", variant: "outline" },
   approved: { label: "Approved", variant: "default" },
   rejected: { label: "Rejected", variant: "destructive" },
-  paid: { label: "Paid", variant: "success" },
-  resubmitted: { label: "Resubmitted", variant: "warning" },
+  paid: { label: "Paid", variant: "secondary" },
+  resubmitted: { label: "Resubmitted", variant: "outline" },
   closed: { label: "Closed", variant: "outline" },
 };
 
 export function ClaimStatusBadge({ status }: ClaimStatusBadgeProps) {
-  const config = statusConfig[status] ?? { label: status, variant: "outline" };
+  const config = statusConfig[status] ?? { label: status, variant: "outline" as const };
   return (
-    <Badge variant={config.variant as never} className="capitalize">
+    <Badge variant={config.variant} className="capitalize">
       {config.label}
     </Badge>
   );

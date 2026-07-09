@@ -20,7 +20,7 @@ import {
   ArrowLeft,
   Warning,
 } from "@/components/icons/hugeicons";
-import { useTheme, type AccentColor } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import {
   Dialog,
   DialogContent,
@@ -74,19 +74,13 @@ function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
-const ACCENT_OPTIONS: { value: AccentColor; label: string; bgClass: string }[] = [
-  { value: "emerald", label: "Emerald", bgClass: "bg-emerald-500" },
-  { value: "sky", label: "Sky", bgClass: "bg-sky-500" },
-  { value: "teal", label: "Teal", bgClass: "bg-teal-500" },
-];
-
 export const Route = createLazyFileRoute("/_platform/platform/settings")({
   component: PlatformSettingsPage,
   pendingComponent: ContentSkeleton,
 });
 
 function PlatformSettingsPage() {
-  const { accent, setAccent, isDark, setIsDark } = useTheme();
+  const { isDark, setIsDark } = useTheme();
   const [settings, setSettings] = useState<PersistedPlatformSettings>(loadSettings);
   const [saved, setSaved] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
@@ -300,7 +294,7 @@ function PlatformSettingsPage() {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Sun className={cn("size-4", !isDark ? "text-warning" : "text-muted-foreground")} />
+              <Sun className={cn("size-4", !isDark ? "text-muted-foreground" : "text-muted-foreground")} />
               <Switch
                 id="dark-mode"
                 checked={isDark}
@@ -311,45 +305,19 @@ function PlatformSettingsPage() {
             </div>
           </div>
 
-          <Separator />
-
-          {/* Accent color */}
-          <div className="flex flex-col gap-2">
-            <Label className="text-sm font-medium">Accent Color</Label>
-            <span className="text-xs text-muted-foreground">
-              Choose the primary color theme for the platform
-            </span>
-            <div className="flex gap-3">
-              {ACCENT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setAccent(opt.value)}
-                  className={cn(
-                    "flex flex-col items-center gap-1.5 rounded-lg border p-2 transition-all",
-                    accent === opt.value
-                      ? "border-primary bg-primary/5 ring-1 ring-primary"
-                      : "border-input hover:bg-muted",
-                  )}
-                  aria-pressed={accent === opt.value}
-                  data-testid={`accent-${opt.value}`}
-                >
-                  <span className={cn("size-6 rounded-full", opt.bgClass)} aria-hidden="true" />
-                  <span className="text-xs font-medium">{opt.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="text-xs text-muted-foreground">
+            Palette is locked to the official taupe preset (light/dark only).
+          </p>
         </CardContent>
       </Card>
 
       {/* Unsaved changes banner */}
       {hasChanges && (
         <div
-          className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm"
+          className="flex items-center gap-3 rounded-lg border border-border/30 bg-muted p-3 text-sm"
           data-testid="unsaved-changes-banner"
         >
-          <Warning className="size-4 text-warning shrink-0" />
+          <Warning className="size-4 text-muted-foreground shrink-0" />
           <span className="flex-1">You have unsaved changes. Save or cancel before leaving.</span>
           <Button variant="outline" size="sm" onClick={handleCancel}>
             <X data-icon="inline-start" />
