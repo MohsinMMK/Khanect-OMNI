@@ -55,6 +55,11 @@ describe("getBrowserTenantSession", () => {
       error: null,
     });
 
+    const getUser = vi.fn().mockResolvedValue({
+      data: { user: { id: "9eeccd3a-6575-4109-879a-9dc9ecd785b2" } },
+      error: null,
+    });
+
     mockCreateSupabaseBrowserClient.mockReturnValue({
       auth: {
         getSession: vi.fn().mockResolvedValue({
@@ -66,7 +71,7 @@ describe("getBrowserTenantSession", () => {
           },
           error: null,
         }),
-        getUser: vi.fn(),
+        getUser,
       },
       from: vi.fn((table: string) => {
         if (table === "profiles") {
@@ -97,6 +102,33 @@ describe("getBrowserTenantSession", () => {
         status: "active",
       },
     });
+    expect(getUser).toHaveBeenCalledWith("token");
+  });
+
+  it("returns null when getUser fails after a local session is present", async () => {
+    const getUser = vi.fn().mockResolvedValue({
+      data: { user: null },
+      error: new Error("JWT expired"),
+    });
+
+    mockCreateSupabaseBrowserClient.mockReturnValue({
+      auth: {
+        getSession: vi.fn().mockResolvedValue({
+          data: {
+            session: {
+              access_token: "stale-token",
+              user: { id: "9eeccd3a-6575-4109-879a-9dc9ecd785b2" },
+            },
+          },
+          error: null,
+        }),
+        getUser,
+      },
+      from: vi.fn(),
+    });
+
+    await expect(getBrowserTenantSession()).resolves.toBeNull();
+    expect(getUser).toHaveBeenCalledWith("stale-token");
   });
 
   it("returns null when the auth transport fails before getUser", async () => {

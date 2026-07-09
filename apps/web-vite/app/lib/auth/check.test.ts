@@ -30,8 +30,9 @@ vi.mock("./cache", () => ({
     resource: { type: string; id: string };
     patientId?: string;
     appointmentId?: string;
+    mode?: string;
   }) =>
-    `${opts.userId}:${opts.tenantId}:${opts.action}:${opts.resource.type}:${opts.resource.id}${opts.patientId ? `:patient:${opts.patientId}` : ""}${opts.appointmentId ? `:appointment:${opts.appointmentId}` : ""}`,
+    `${opts.userId}:${opts.tenantId}:${opts.action}:${opts.resource.type}:${opts.resource.id}${opts.patientId ? `:patient:${opts.patientId}` : ""}${opts.appointmentId ? `:appointment:${opts.appointmentId}` : ""}${opts.mode ? `:mode:${opts.mode}` : ""}`,
   getCachedDecision: (key: string) => mockGetCachedDecision(key),
   setCachedDecision: (key: string, decision: unknown, ttl: number) =>
     mockSetCachedDecision(key, decision, ttl),

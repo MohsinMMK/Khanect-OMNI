@@ -1,7 +1,7 @@
 // API client for mobile patient app
 import { getAuthHeader, refreshAccessToken, clearSession } from '../auth/token';
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.khanect.health/v1';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.khanect.com';
 
 export interface ApiError extends Error {
   status: number;

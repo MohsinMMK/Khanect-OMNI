@@ -3,16 +3,22 @@
  *
  * These are lightweight checks for UI navigation decisions.
  * Full enforcement still happens in server functions.
+ *
+ * Identity (userId/tenantId) is always derived server-side from the JWT via
+ * middleware — never from client-supplied input.
  */
 
 import { createServerFn } from "@tanstack/react-start";
 import { redirect } from "@tanstack/react-router";
 import { checkAuthorization } from "./check";
 import type { AuthorizationAction, AuthorizationResource } from "./types";
+import {
+  jwtInterceptorMiddleware,
+  tenantFunctionMiddleware,
+  type TenantFunctionContext,
+} from "../server-fns/middleware";
 
-interface RouteAuthorizationOptions {
-  userId: string;
-  tenantId: string;
+interface RouteAuthorizationInput {
   action: AuthorizationAction;
   resource: AuthorizationResource;
   patientId?: string;
@@ -20,9 +26,39 @@ interface RouteAuthorizationOptions {
   isPatientSelf?: boolean;
 }
 
+/**
+ * Options for route-level authorization helpers.
+ * userId/tenantId are intentionally omitted — they come from the authenticated
+ * server context, not the client.
+ */
+export type RouteAuthorizationOptions = RouteAuthorizationInput;
+
 const checkRouteAuthorizationServerFn = createServerFn({ method: "POST" })
-  .inputValidator((data: RouteAuthorizationOptions) => data)
-  .handler(async ({ data }) => checkAuthorization(data));
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .inputValidator((data: RouteAuthorizationInput) => data)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as TenantFunctionContext;
+
+    let resource = data.resource;
+    // Tenant-scoped resources must use the authenticated tenant; never trust
+    // a client-supplied tenant id (empty or mismatched).
+    if (
+      resource.type === "tenant" &&
+      (!resource.id || resource.id !== ctx.tenantId)
+    ) {
+      resource = { ...resource, id: ctx.tenantId };
+    }
+
+    return checkAuthorization({
+      userId: ctx.userId,
+      tenantId: ctx.tenantId,
+      action: data.action,
+      resource,
+      patientId: data.patientId,
+      appointmentId: data.appointmentId,
+      isPatientSelf: data.isPatientSelf,
+    });
+  });
 
 /**
  * Check authorization in route beforeLoad.

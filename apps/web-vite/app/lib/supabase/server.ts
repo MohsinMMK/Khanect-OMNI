@@ -45,12 +45,15 @@ function parseCookieHeader(cookieHeader?: string) {
 /**
  * Creates a Supabase client on the server side.
  * Passes the incoming Cookie header so GoTrue can resolve the session.
+ * When `accessToken` is provided, sets `Authorization: Bearer <token>` so
+ * PostgREST uses that user even if cookies are empty (cross-origin JWT path).
  *
  * Uses Load Balancer IP for SSR to bypass DNS resolution issues on VPS.
  * The VPS cannot resolve db.khanect.com, so we use the IP with a Host header.
  */
 export async function createSupabaseServerClient(
   cookieHeader?: string,
+  accessToken?: string,
 ): Promise<SupabaseServerClient> {
   // Use SSR URL (IP) if available, fallback to regular URL.
   const supabaseUrl = getPublicSupabaseUrl();
@@ -65,6 +68,11 @@ export async function createSupabaseServerClient(
 
   const isUsingIP = supabaseUrl.includes("152.42.157.165");
 
+  const globalHeaders: Record<string, string> = {};
+  if (accessToken) {
+    globalHeaders.Authorization = `Bearer ${accessToken}`;
+  }
+
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {
@@ -74,15 +82,20 @@ export async function createSupabaseServerClient(
         // Server functions in this app currently only need read access to auth cookies.
       },
     },
-    // Add custom fetch with Host header when using IP address
-    ...(isUsingIP && supabaseHost
+    ...(accessToken || (isUsingIP && supabaseHost)
       ? {
           global: {
-            fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-              const headers = new Headers(init?.headers);
-              headers.set("Host", supabaseHost);
-              return fetch(input, { ...init, headers });
-            },
+            ...(accessToken ? { headers: globalHeaders } : {}),
+            // Add custom fetch with Host header when using IP address
+            ...(isUsingIP && supabaseHost
+              ? {
+                  fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+                    const headers = new Headers(init?.headers);
+                    headers.set("Host", supabaseHost);
+                    return fetch(input, { ...init, headers });
+                  },
+                }
+              : {}),
           },
         }
       : {}),

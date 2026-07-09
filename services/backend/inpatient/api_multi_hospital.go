@@ -110,7 +110,12 @@ func (s *Service) ListHospitalGroups(ctx context.Context) (*HospitalGroupListRes
 	if err := rbac.NewChecker().Require(getRole(ctx), rbac.PermSettingsView); err != nil {
 		return nil, &errs.Error{Code: errs.PermissionDenied, Message: err.Error()}
 	}
-	rows, err := s.db.Query(ctx, `SELECT id, group_name, admin_user_id, status, created_at, updated_at FROM hospital_groups ORDER BY group_name`)
+	// hospital_groups has no tenant_id — scope to groups the caller administers.
+	userID := getUserID(ctx)
+	if userID == uuid.Nil {
+		return &HospitalGroupListResponse{Data: []HospitalGroup{}}, nil
+	}
+	rows, err := s.db.Query(ctx, `SELECT id, group_name, admin_user_id, status, created_at, updated_at FROM hospital_groups WHERE admin_user_id = $1 ORDER BY group_name`, userID)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to list hospital groups"}
 	}

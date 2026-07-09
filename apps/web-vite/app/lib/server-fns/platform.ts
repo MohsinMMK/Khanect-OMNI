@@ -2,22 +2,23 @@
  * Platform (super admin) server functions for web-vite (TanStack Start).
  *
  * These functions are CROSS-TENANT — they operate across all tenants/hospitals.
- * They use platformAdminMiddleware to verify isSuperAdmin instead of
- * tenantFunctionMiddleware. No tenant_id filtering is applied in queries.
+ * Chain: jwtInterceptor → tenantFunctionMiddleware → authz → platformAdminMiddleware.
+ * platformAdminMiddleware re-checks is_super_admin via service role after JWT
+ * validation. Handlers query without tenant_id filters (service client).
  */
 
 import { createServerFn } from "@tanstack/react-start";
 import { createMiddleware } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { redirect } from "@tanstack/react-router";
 import { queryOptions } from "@tanstack/react-query";
 import * as v from "valibot";
-import { createSupabaseServerClient, createSupabaseServiceClient } from "../supabase/server";
+import { createSupabaseServiceClient } from "../supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   createAuthorizationMiddleware,
+  type TenantFunctionContext,
 } from "./middleware";
 
 // ============================================================================
@@ -237,29 +238,42 @@ interface PlatformAdminContext {
 
 /**
  * Middleware that verifies the current user is a super admin.
- * Passes the authenticated Supabase client to handlers via context.
+ *
+ * Requires jwtInterceptor + tenantFunctionMiddleware ahead in the chain so
+ * `userId` is already JWT-validated. Super-admin check uses the service-role
+ * client (auth already enforced) so the profile lookup is not blocked by RLS
+ * or missing cookies. Handlers receive the service client for cross-tenant
+ * platform queries.
  */
-const platformAdminMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
-  const cookieHeader = getRequestHeader("cookie");
-  const supabase = await createSupabaseServerClient(cookieHeader ?? undefined);
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-  if (userError || !user) throw redirect({ to: "/login" as any, search: {} as any } as any);
+const platformAdminMiddleware = createMiddleware({ type: "function" }).server(
+  async ({ next, context }) => {
+    const tenantCtx = context as TenantFunctionContext | undefined;
+    if (!tenantCtx?.userId) {
+      throw redirect({ to: "/login" as any, search: {} as any } as any);
+    }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("is_super_admin")
-    .eq("id", user.id)
-    .single();
+    // Service role after JWT middleware already validated the caller identity.
+    const supabase = createSupabaseServiceClient();
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("is_super_admin")
+      .eq("id", tenantCtx.userId)
+      .single();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (!(profile as any)?.is_super_admin)
-    throw redirect({ to: "/login" as any, search: {} as any } as any);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (profileError || !(profile as any)?.is_super_admin) {
+      throw redirect({ to: "/login" as any, search: {} as any } as any);
+    }
 
-  return next({ context: { userId: user.id, isSuperAdmin: true as const, supabase } });
-});
+    return next({
+      context: {
+        userId: tenantCtx.userId,
+        isSuperAdmin: true as const,
+        supabase,
+      },
+    });
+  },
+);
 
 // ============================================================================
 // Server Functions

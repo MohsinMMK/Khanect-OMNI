@@ -26,6 +26,7 @@ export interface LiveKitTokenResponse {
   token: string;
   wsUrl: string;
   roomName: string;
+  sessionId: string;
   participantIdentity: string;
-  expiresAt: string;
+  expiresAt?: string;
 }

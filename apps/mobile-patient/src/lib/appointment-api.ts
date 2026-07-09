@@ -3,7 +3,7 @@ import { buildAuthHeaders } from './auth/token'
 const API_BASE = (() => {
   const env = process.env.EXPO_PUBLIC_API_URL
   if (env && env.length > 0) return env
-  return 'http://localhost:3000'
+  return 'http://localhost:4000'
 })()
 
 export class AppointmentApiError extends Error {

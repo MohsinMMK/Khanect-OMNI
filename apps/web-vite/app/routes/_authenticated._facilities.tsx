@@ -15,10 +15,8 @@ export const Route = createFileRoute("/_authenticated/_facilities")({
     if (!ROLE_ALLOWED.facilities.includes(role)) {
       throw redirect({ to: "/login" });
     }
-    // OpenFGA ReBAC route guard — shadow mode allows but logs; enforce mode blocks
+    // OpenFGA ReBAC route guard — identity from JWT middleware; enforce mode blocks
     await requireAuthorization({
-      userId: session.userId,
-      tenantId: session.tenantId,
       action: "facilities.read",
       resource: { type: "tenant", id: session.tenantId },
     });

@@ -60,7 +60,7 @@ curl https://your-project.supabase.co/rest/v1/ \
   -H "apikey: your-anon-key"
 
 # Test backend health
-curl http://localhost:9400/auth/health
+curl http://localhost:4000/auth/health
 
 # DNS resolution
 nslookup db.khanect.com
@@ -211,7 +211,7 @@ cd apps/mobile-patient && npx expo prebuild
 cd services/backend && encore logs --filter="error"
 
 # Test specific endpoint
-curl -v http://localhost:9400/patients \
+curl -v http://localhost:4000/patients \
   -H "Authorization: Bearer $TOKEN"
 
 # Database query debugging

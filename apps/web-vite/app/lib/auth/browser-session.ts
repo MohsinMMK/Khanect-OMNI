@@ -52,14 +52,23 @@ export async function getBrowserTenantSession(): Promise<TenantSession | null> {
       return null;
     }
 
-    const user = session.user;
+    // getSession is local/cached — verify the JWT with Auth before trusting user.
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser(session.access_token);
 
-    if (!user) {
-      devLog("[auth] No authenticated user in session");
+    if (userError) {
+      console.error("[auth] getUser error:", userError.message, userError);
       return null;
     }
 
-    devLog("[auth] User found:", user.id);
+    if (!user) {
+      devLog("[auth] No authenticated user after getUser verification");
+      return null;
+    }
+
+    devLog("[auth] User verified:", user.id);
 
     let { data: profileData, error: profileError } = await supabase
       .from("profiles")

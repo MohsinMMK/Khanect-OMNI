@@ -16,7 +16,15 @@ import {
 import { parseMobileError, MobileApiError } from './error-parser';
 import { queueOfflineError } from '../error/offline-queue';
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || '';
+const API_BASE = (() => {
+  const env = process.env.EXPO_PUBLIC_API_URL;
+  if (env && env.length > 0) return env;
+  // Expo sets __DEV__ true in development builds
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
+    return 'http://localhost:4000';
+  }
+  return 'https://api.khanect.com';
+})();
 
 // ---------------------------------------------------------------------------
 // Types

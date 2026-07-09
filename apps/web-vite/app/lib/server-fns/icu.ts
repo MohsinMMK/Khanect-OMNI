@@ -48,13 +48,17 @@ export const listIcuBedsServerFn = createServerFn({ method: "GET" })
     const ctx = context as TenantFunctionContext;
     const supabase = await createRequestSupabaseServerClient();
 
+    // ward_type lives on wards, not beds — inner join so PostgREST can filter it.
     const { data: beds, error } = await supabase
       .from("beds")
-      .select("id, bed_number, status, patient_id, ward_id, wards(name, ward_type)")
+      .select("id, bed_number, status, patient_id, ward_id, wards!inner(name, ward_type)")
       .eq("tenant_id", ctx.tenantId)
-      .in("ward_type", ["icu", "nicu", "picu", "hdu"]);
+      .in("wards.ward_type", ["icu", "nicu", "picu", "hdu"]);
 
     if (error || !beds) {
+      if (import.meta.env.DEV && error) {
+        console.error("[icu] listIcuBeds query failed:", error.message, error);
+      }
       return [] as IcuBedData[];
     }
 

@@ -93,8 +93,9 @@ func (s *Service) getBillingSummaryData(ctx context.Context, fromDate, toDate st
 }
 
 // ExportBillingReport returns a billing summary as an Excel file.
+// Requires authentication; tenant is taken from auth context via getBillingSummaryData.
 //
-//encore:api public raw method=GET path=/billing/reports/export
+//encore:api auth raw method=GET path=/billing/reports/export
 func ExportBillingReport(w http.ResponseWriter, req *http.Request) {
 	service, err := initService()
 	if err != nil {

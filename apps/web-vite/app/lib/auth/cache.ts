@@ -17,6 +17,7 @@ let misses = 0;
 
 /**
  * Build a cache key from authorization check parameters.
+ * Include `mode` whenever available so shadow and enforce decisions never share a key.
  */
 export function buildCacheKey(options: {
   userId: string;
@@ -25,6 +26,7 @@ export function buildCacheKey(options: {
   resource: { type: string; id: string };
   patientId?: string;
   appointmentId?: string;
+  mode?: string;
 }): string {
   const parts = [
     options.userId,
@@ -34,6 +36,7 @@ export function buildCacheKey(options: {
   ];
   if (options.patientId) parts.push(`patient:${options.patientId}`);
   if (options.appointmentId) parts.push(`appointment:${options.appointmentId}`);
+  if (options.mode) parts.push(`mode:${options.mode}`);
   return parts.join(":");
 }
 

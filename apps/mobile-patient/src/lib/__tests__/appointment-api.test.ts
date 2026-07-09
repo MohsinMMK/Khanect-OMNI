@@ -85,7 +85,7 @@ describe('appointment-api', () => {
 
       expect(result).toEqual(response)
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/appointments',
+        'http://localhost:4000/appointments',
         expect.objectContaining({ method: 'GET', headers })
       )
     })
@@ -106,7 +106,7 @@ describe('appointment-api', () => {
 
       expect(result).toEqual(baseAppointment)
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/appointments/appt-1',
+        'http://localhost:4000/appointments/appt-1',
         expect.objectContaining({ method: 'GET', headers })
       )
     })
@@ -132,7 +132,7 @@ describe('appointment-api', () => {
 
       expect(result).toEqual(baseAppointment)
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/appointments',
+        'http://localhost:4000/appointments',
         expect.objectContaining({
           method: 'POST',
           headers,
@@ -180,7 +180,7 @@ describe('appointment-api', () => {
 
       await expect(cancelAppointment('appt-1')).resolves.toBeUndefined()
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/appointments/appt-1',
+        'http://localhost:4000/appointments/appt-1',
         expect.objectContaining({ method: 'DELETE', headers })
       )
     })
@@ -206,7 +206,7 @@ describe('appointment-api', () => {
 
       expect(result).toEqual(baseAppointment)
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/appointments/appt-1',
+        'http://localhost:4000/appointments/appt-1',
         expect.objectContaining({
           method: 'PATCH',
           headers,
@@ -229,7 +229,7 @@ describe('appointment-api', () => {
 
       expect(result).toEqual(baseAppointment)
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/appointments/appt-1/check-in',
+        'http://localhost:4000/appointments/appt-1/check-in',
         expect.objectContaining({ method: 'POST', headers, body: JSON.stringify({}) })
       )
     })
@@ -249,7 +249,7 @@ describe('appointment-api', () => {
 
       expect(result).toEqual(response)
       expect(fetchMock).toHaveBeenCalledWith(
-        'http://localhost:3000/availability/providers?id=provider-1&date=2025-01-01',
+        'http://localhost:4000/availability/providers?id=provider-1&date=2025-01-01',
         expect.objectContaining({ method: 'GET', headers })
       )
     })

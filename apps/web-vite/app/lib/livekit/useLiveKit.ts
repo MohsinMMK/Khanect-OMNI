@@ -20,8 +20,13 @@ export function useLiveKit() {
   const [tokenData, setTokenData] = useState<LiveKitTokenResponse | null>(null);
 
   const requestTokenMutation = useMutation({
-    mutationFn: ({ roomName, patientId }: { roomName?: string; patientId?: string }) =>
-      requestLiveKitTokenServerFn({ data: { roomName, patientId } }),
+    mutationFn: ({
+      patientId,
+      language,
+    }: {
+      patientId?: string;
+      language?: string;
+    }) => requestLiveKitTokenServerFn({ data: { patientId, language } }),
     onSuccess: (data) => {
       setTokenData(data);
       setState((prev) => ({
@@ -47,16 +52,17 @@ export function useLiveKit() {
   }, [requestTokenMutation]);
 
   const startVideoCall = useCallback(
-    async (roomName: string, patientId?: string) => {
+    async (_roomName: string, patientId?: string) => {
       setState((prev) => ({ ...prev, status: "requesting-permission" }));
-      await requestTokenMutation.mutateAsync({ roomName, patientId });
+      // Backend creates the room from authenticated identity; roomName is ignored.
+      await requestTokenMutation.mutateAsync({ patientId });
     },
     [requestTokenMutation],
   );
 
   const endCall = useCallback(async () => {
-    if (state.roomName) {
-      await endLiveKitSessionServerFn({ data: { roomName: state.roomName } });
+    if (tokenData?.sessionId) {
+      await endLiveKitSessionServerFn({ data: { sessionId: tokenData.sessionId } });
       setTokenData(null);
       setState({
         status: "idle",
@@ -67,7 +73,7 @@ export function useLiveKit() {
         muted: false,
       });
     }
-  }, [state.roomName]);
+  }, [tokenData?.sessionId]);
 
   const setMuted = useCallback((muted: boolean) => {
     setState((prev) => ({ ...prev, muted }));

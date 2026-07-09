@@ -14,9 +14,8 @@
  */
 
 import { createMiddleware } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { redirect } from "@tanstack/react-router";
-import { checkAuthorization, getAuthorizationModeForRoute } from "../../auth/check";
+import { checkAuthorization } from "../../auth/check";
 import type { AuthorizationAction, AuthorizationResource } from "../../auth/types";
 import type { TenantFunctionContext } from "./tenant-context";
 
@@ -44,6 +43,7 @@ interface AuthorizationMiddlewareOptions {
   /**
    * If true, throws redirect to /unauthorized instead of returning decision.
    * Use for strict enforcement where unauthorized users shouldn't proceed.
+   * Note: enforce-mode denials always fail closed regardless of this flag.
    */
   strict?: boolean;
 }
@@ -70,27 +70,17 @@ interface AuthorizationMiddlewareOptions {
  *   // Do resource-specific authorization here
  * })
  * ```
+ *
+ * Mode selection uses getEffectiveMode() + canary tenants inside checkAuthorization
+ * (no Referer-based route mode — that was spoofable and could force enforce incorrectly).
  */
-function resolvePathnameFromRequest(): string {
-  const referer = getRequestHeader("referer");
-  if (referer) {
-    try {
-      return new URL(referer).pathname;
-    } catch {
-      // ignore invalid referer
-    }
-  }
-  return "";
-}
-
 export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOptions) {
   return createMiddleware({ type: "function" }).server(async ({ next, context }) => {
     const tenantCtx = context as unknown as TenantFunctionContext;
 
     const resource = options.getResource(tenantCtx);
-    const pathname = resolvePathnameFromRequest();
-    const mode = getAuthorizationModeForRoute(pathname);
 
+    // Do not pass mode — let checkAuthorization apply getEffectiveMode + canary tenants
     const decision = await checkAuthorization({
       userId: tenantCtx.userId,
       tenantId: tenantCtx.tenantId,
@@ -100,10 +90,17 @@ export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOp
       appointmentId: options.appointmentId,
       isPatientSelf: options.isPatientSelf,
       isAssignedProvider: options.isAssignedProvider,
-      mode,
     });
 
-    // Strict mode: redirect on denial
+    // Fail closed in enforce mode regardless of options.strict
+    if (decision.mode === "enforce" && !decision.allowed) {
+      throw redirect({
+        to: "/unauthorized",
+        search: { reason: "authorization_denied" },
+      } as unknown as Parameters<typeof redirect>[0]);
+    }
+
+    // Explicit strict: also deny when not allowed (e.g. intentional strict under shadow)
     if (options.strict && !decision.allowed) {
       throw redirect({
         to: "/unauthorized",

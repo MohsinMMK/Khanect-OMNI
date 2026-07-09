@@ -42,6 +42,41 @@ describe("auth cache", () => {
     expect(key).toBe("u1:t1:patient.read:patient:p1:patient:p1:appointment:a1");
   });
 
+  it("includes mode in key when provided so shadow and enforce never collide", () => {
+    const shadowKey = buildCacheKey({
+      userId: "u1",
+      tenantId: "t1",
+      action: "patient.read",
+      resource: { type: "patient", id: "p1" },
+      mode: "shadow",
+    });
+    const enforceKey = buildCacheKey({
+      userId: "u1",
+      tenantId: "t1",
+      action: "patient.read",
+      resource: { type: "patient", id: "p1" },
+      mode: "enforce",
+    });
+    expect(shadowKey).toBe("u1:t1:patient.read:patient:p1:mode:shadow");
+    expect(enforceKey).toBe("u1:t1:patient.read:patient:p1:mode:enforce");
+    expect(shadowKey).not.toBe(enforceKey);
+  });
+
+  it("appends mode after patientId and appointmentId when all provided", () => {
+    const key = buildCacheKey({
+      userId: "u1",
+      tenantId: "t1",
+      action: "patient.read",
+      resource: { type: "patient", id: "p1" },
+      patientId: "p1",
+      appointmentId: "a1",
+      mode: "shadow",
+    });
+    expect(key).toBe(
+      "u1:t1:patient.read:patient:p1:patient:p1:appointment:a1:mode:shadow",
+    );
+  });
+
   it("returns undefined for missing keys", () => {
     expect(getCachedDecision("missing")).toBeUndefined();
   });

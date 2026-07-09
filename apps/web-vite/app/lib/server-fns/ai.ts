@@ -4,9 +4,11 @@
  * Proxies requests to the Encore-managed Go backend.
  * Uses `tenantFunctionMiddleware` to ensure every request is authenticated
  * and scoped to a valid tenant context.
+ * Identity is resolved by Encore from the forwarded Authorization JWT.
  */
 
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import * as v from "valibot";
 import {
   AiQueryRequestSchema,
@@ -19,7 +21,7 @@ import {
   createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
-import { getEncoreApiBaseUrl } from "@/lib/server/encore-fetch";
+import { encoreFetch, getEncoreApiBaseUrl } from "@/lib/server/encore-fetch";
 
 /**
  * Proxies a synchronous AI query to the backend orchestrator.
@@ -37,12 +39,10 @@ export const queryAiServerFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }): Promise<AiQueryResponse> => {
     const ctx = context as TenantFunctionContext;
 
-    // Proxy the request to the Go backend via Encore
-    const response = await fetch(`${getEncoreApiBaseUrl()}/api/ai/query`, {
+    // JWT is primary identity; X-* headers are optional metadata only.
+    const result = await encoreFetch<unknown>("/api/ai/query", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        // Pass tenant context via custom headers for the Encore middleware
         "X-Tenant-ID": ctx.tenantId,
         "X-User-ID": ctx.userId,
         "X-User-Role": ctx.role,
@@ -50,18 +50,13 @@ export const queryAiServerFn = createServerFn({ method: "POST" })
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: "AI service unavailable" }));
-      throw new Error(`AI query failed: ${error.message || response.statusText}`);
-    }
-
-    const result = await response.json();
     return v.parse(AiQueryResponseSchema, result);
   });
 
 /**
  * Proxies a streaming AI query to the backend orchestrator.
  * Returns a standard Response object with text/event-stream content type.
+ * Uses raw fetch so the response body can be streamed through.
  */
 export const streamAiServerFn = createServerFn({ method: "POST" })
   .middleware([
@@ -75,11 +70,14 @@ export const streamAiServerFn = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<Response> => {
     const ctx = context as TenantFunctionContext;
+    const authHeader = getRequestHeader("authorization");
 
     const response = await fetch(`${getEncoreApiBaseUrl()}/api/ai/query/stream`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(authHeader ? { Authorization: authHeader } : {}),
+        // Optional metadata only — identity comes from JWT
         "X-Tenant-ID": ctx.tenantId,
         "X-User-ID": ctx.userId,
         "X-User-Role": ctx.role,

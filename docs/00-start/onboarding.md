@@ -166,7 +166,7 @@ cd services/backend
 encore run
 ```
 
-The backend API will be available at `http://localhost:9400`.
+The backend API will be available at `http://localhost:4000`. The Encore development dashboard is at `http://localhost:9400`.
 
 ### Mobile Apps
 

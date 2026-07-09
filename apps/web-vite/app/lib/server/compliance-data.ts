@@ -10,7 +10,7 @@
  */
 
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
-import { getEncoreApiBaseUrl } from "./encore-fetch";
+import { encoreFetch } from "./encore-fetch";
 
 // ---------------------------------------------------------------------------
 // Row types (internal)
@@ -331,42 +331,35 @@ export interface AnonymizationJobListResponse {
   jobs: AnonymizationJob[];
 }
 
-async function encoreFetch(
+/**
+ * Proxy helpers use shared encoreFetch which forwards Authorization Bearer JWT.
+ * X-* headers remain optional metadata only — Encore identity is JWT-based.
+ * Backend paths are `/compliance/...` (no `/api` prefix).
+ */
+function complianceEncoreFetch<T>(
   path: string,
   options: RequestInit,
-  tenantId: string,
-  userId: string,
-  role: string,
-) {
-  const response = await fetch(`${getEncoreApiBaseUrl()}/api${path}`, {
+  ctx: { tenantId: string; userId: string; role: string },
+): Promise<T> {
+  return encoreFetch<T>(path, {
     ...options,
     headers: {
       ...options.headers,
-      "Content-Type": "application/json",
-      "X-Tenant-ID": tenantId,
-      "X-User-ID": userId,
-      "X-User-Role": role,
+      "X-Tenant-ID": ctx.tenantId,
+      "X-User-ID": ctx.userId,
+      "X-User-Role": ctx.role,
     },
   });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Service unavailable" }));
-    throw new Error(`${path} failed: ${error.message || response.statusText}`);
-  }
-
-  return response.json();
 }
 
 export async function fetchPatientConsents(
   patientId: string,
   ctx: { tenantId: string; userId: string; role: string },
 ): Promise<PatientConsentListResponse> {
-  return encoreFetch(
+  return complianceEncoreFetch(
     `/compliance/consents/${encodeURIComponent(patientId)}`,
     { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
+    ctx,
   );
 }
 
@@ -375,7 +368,7 @@ export async function fetchAllConsents(ctx: {
   userId: string;
   role: string;
 }): Promise<PatientConsentListResponse> {
-  return encoreFetch("/compliance/consents", { method: "GET" }, ctx.tenantId, ctx.userId, ctx.role);
+  return complianceEncoreFetch("/compliance/consents", { method: "GET" }, ctx);
 }
 
 export async function fetchAuditLogs(
@@ -393,12 +386,10 @@ export async function fetchAuditLogs(
   if (input.eventType) params.set("event_type", input.eventType);
   if (input.userId) params.set("user_id", input.userId);
   const qs = params.toString();
-  return encoreFetch(
+  return complianceEncoreFetch(
     `/compliance/audit-logs${qs ? "?" + qs : ""}`,
     { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
+    ctx,
   );
 }
 
@@ -407,19 +398,17 @@ export async function fetchComplianceReports(ctx: {
   userId: string;
   role: string;
 }): Promise<ComplianceReportListResponse> {
-  return encoreFetch("/compliance/reports", { method: "GET" }, ctx.tenantId, ctx.userId, ctx.role);
+  return complianceEncoreFetch("/compliance/reports", { method: "GET" }, ctx);
 }
 
 export async function createComplianceReport(
   data: { report_type: string; period_start: string; period_end: string },
   ctx: { tenantId: string; userId: string; role: string },
 ): Promise<ComplianceReport> {
-  return encoreFetch(
+  return complianceEncoreFetch(
     "/compliance/reports",
     { method: "POST", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
+    ctx,
   );
 }
 
@@ -428,25 +417,17 @@ export async function fetchAnonymizationJobs(ctx: {
   userId: string;
   role: string;
 }): Promise<AnonymizationJobListResponse> {
-  return encoreFetch(
-    "/compliance/anonymization",
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+  return complianceEncoreFetch("/compliance/anonymization", { method: "GET" }, ctx);
 }
 
 export async function createAnonymizationJob(
   data: { patient_ids: string[]; purpose: string },
   ctx: { tenantId: string; userId: string; role: string },
 ): Promise<AnonymizationJob> {
-  return encoreFetch(
+  return complianceEncoreFetch(
     "/compliance/anonymization",
     { method: "POST", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
+    ctx,
   );
 }
 
@@ -455,12 +436,10 @@ export async function updateAnonymizationJob(
   data: { status: string },
   ctx: { tenantId: string; userId: string; role: string },
 ): Promise<AnonymizationJob> {
-  return encoreFetch(
+  return complianceEncoreFetch(
     `/compliance/anonymization/${encodeURIComponent(id)}`,
     { method: "PATCH", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
+    ctx,
   );
 }
 
@@ -469,11 +448,9 @@ export async function updateConsent(
   data: { status: string },
   ctx: { tenantId: string; userId: string; role: string },
 ): Promise<PatientConsent> {
-  return encoreFetch(
+  return complianceEncoreFetch(
     `/compliance/consents/${encodeURIComponent(id)}`,
     { method: "PATCH", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
+    ctx,
   );
 }

@@ -142,7 +142,8 @@ export async function checkAuthorization(
   // Build tuples upfront so they can be logged even on fallback paths
   const tupleKey = buildCheckTuple(input.action, input);
   const contextualTuples = buildContextualTuples(input);
-  const cacheKey = buildCacheKey(options);
+  // Always include resolved mode so shadow (allowed:true after deny) never collides with enforce
+  const cacheKey = buildCacheKey({ ...options, mode });
   const circuitBreakerState = getCircuitBreakerState();
 
   // Disabled mode: skip all checks

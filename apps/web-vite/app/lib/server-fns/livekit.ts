@@ -2,6 +2,7 @@
  * LiveKit server functions for token generation.
  *
  * Proxies to Go backend for actual token generation.
+ * Identity is resolved by Encore from the forwarded Authorization JWT.
  */
 
 import { createServerFn } from "@tanstack/react-start";
@@ -12,22 +13,31 @@ import {
   createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
-import { liveKitServerConfig } from "../livekit/config";
 import type { LiveKitTokenResponse } from "../livekit/types";
 import { logAuditEvent } from "./middleware/audit";
+import { encoreFetch } from "@/lib/server/encore-fetch";
 
 const RequestLiveKitTokenInputSchema = v.object({
-  roomName: v.optional(v.string()),
   patientId: v.optional(v.string()),
+  language: v.optional(v.string()),
 });
 
 const EndLiveKitSessionInputSchema = v.object({
-  roomName: v.string(),
+  sessionId: v.string(),
 });
+
+interface BackendLiveKitTokenResponse {
+  token: string;
+  url: string;
+  room_name: string;
+  session_id: string;
+  expires_at?: string;
+  expiresAt?: string;
+}
 
 /**
  * Request a LiveKit token from the Go backend.
- * Creates a new room if roomName not provided.
+ * Backend creates the room and session from the authenticated identity.
  */
 export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
   .middleware([
@@ -41,10 +51,22 @@ export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => v.parse(RequestLiveKitTokenInputSchema, input))
   .handler(async ({ context, data }): Promise<LiveKitTokenResponse> => {
     const ctx = context as TenantFunctionContext;
-
-    // Generate unique room name if not provided
-    const roomName = data.roomName ?? `${ctx.tenantId}:${ctx.userId}:${Date.now()}`;
     const participantIdentity = `user:${ctx.userId}`;
+
+    const responseData = await encoreFetch<BackendLiveKitTokenResponse>(
+      "/api/ai/livekit/token",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          consent_given: true,
+          ...(data.language ? { language: data.language } : {}),
+        }),
+      },
+    );
+
+    const roomName = responseData.room_name;
+    const sessionId = responseData.session_id;
+    const expiresAt = responseData.expires_at ?? responseData.expiresAt;
 
     // Best-effort audit log for video call initiation
     if (data.patientId) {
@@ -55,45 +77,25 @@ export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
         tenant_id: ctx.tenantId,
         patient_id: data.patientId,
         resource_type: "video_call",
-        resource_id: roomName,
+        resource_id: sessionId || roomName,
         action: "video_call_start",
         reason: "Provider initiated video consultation",
       });
     }
 
-    // Call Go backend for token
-    const response = await fetch(`${liveKitServerConfig.apiUrl}/agent/livekit/token`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        roomName,
-        participantIdentity,
-        tenantId: ctx.tenantId,
-        userId: ctx.userId,
-      }),
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to get LiveKit token: ${error}`);
-    }
-
-    const responseData = await response.json();
-
     return {
       token: responseData.token,
-      wsUrl: responseData.wsUrl ?? liveKitServerConfig.apiUrl.replace("http", "wss"),
+      wsUrl: responseData.url,
       roomName,
+      sessionId,
       participantIdentity,
-      expiresAt: responseData.expiresAt,
+      ...(expiresAt ? { expiresAt } : {}),
     };
   });
 
 /**
  * End a LiveKit session.
- * Notifies backend to disconnect agent.
+ * Notifies backend to disconnect agent via session_id.
  */
 export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
   .middleware([
@@ -108,22 +110,12 @@ export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }): Promise<void> => {
     const ctx = context as TenantFunctionContext;
 
-    const response = await fetch(`${liveKitServerConfig.apiUrl}/agent/livekit/session/end`, {
+    await encoreFetch<{ success: boolean }>("/api/ai/livekit/session/end", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify({
-        roomName: data.roomName,
-        tenantId: ctx.tenantId,
-        userId: ctx.userId,
+        session_id: data.sessionId,
       }),
     });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to end session: ${error}`);
-    }
 
     await logAuditEvent({
       event_type: "data_access",
@@ -131,7 +123,7 @@ export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
       actor_type: "user",
       tenant_id: ctx.tenantId,
       resource_type: "livekit_session",
-      resource_id: data.roomName,
+      resource_id: data.sessionId,
       action: "end_call",
       reason: "Provider ended video/voice consultation",
     });
