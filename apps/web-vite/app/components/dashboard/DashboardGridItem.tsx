@@ -17,8 +17,8 @@ interface DashboardGridItemProps {
   onNudge?: (direction: "up" | "down" | "left" | "right") => void;
   children: React.ReactNode;
   lastUpdated?: Date;
-  /** Apply official SectionCards surface treatment (KPI widgets). */
-  variant?: "kpi" | "default";
+  /** KPI cards hide non-edit overflow chrome for reference density. */
+  showOverflowMenu?: boolean;
 }
 
 function timeAgo(date?: Date): string {
@@ -39,24 +39,20 @@ export function DashboardGridItem({
   onNudge,
   children,
   lastUpdated,
-  variant = "default",
+  showOverflowMenu = true,
 }: DashboardGridItemProps) {
   return (
     <div
       className={cn(
         "relative h-full min-h-0",
-        // Official dashboard-01 card treatment on inset canvas:
-        // soft shadow-xs (not default Card shadow-md) so cards sit on bg-background
-        // without a harsh third-layer pop against the sidebar chrome.
-        "*:data-[slot=card]:h-full *:data-[slot=card]:shadow-xs",
-        // KPI SectionCards also use a light primary wash on light mode.
-        variant === "kpi" &&
-          "*:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card",
+        // Surface treatment lives on Card appearance="outline" (widgets/KpiMetricCard).
+        // Keep edit-mode focus ring on the wrapper only.
         isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background rounded-4xl",
       )}
     >
-      {!isEditing && (
-        <div className="absolute right-2 top-2 z-20">
+      {!isEditing && showOverflowMenu ? (
+        // 14px from card right edge (right-3.5); keep top-1.5 vertical placement.
+        <div className="absolute right-3.5 top-1.5 z-20" data-slot="dashboard-card-overflow">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -80,10 +76,10 @@ export function DashboardGridItem({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      )}
+      ) : null}
 
       {isEditing && (
-        <div className="absolute left-2 right-2 top-2 z-20 flex items-center justify-between gap-2 rounded-3xl border border-border bg-card/95 px-2 py-1 shadow-xs backdrop-blur-sm">
+        <div className="absolute left-1.5 right-1.5 top-1.5 z-20 flex items-center justify-between gap-2 rounded-md border border-border bg-card/95 px-2 py-1">
           <div className="flex min-w-0 items-center gap-2">
             <WidgetDragHandle title={title} disabled={false} />
             {lastUpdated && (

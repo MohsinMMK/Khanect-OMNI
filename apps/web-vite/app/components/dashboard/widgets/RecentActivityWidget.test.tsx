@@ -4,10 +4,11 @@ import { describe, expect, it } from "vite-plus/test";
 import { RecentActivityWidget } from "./RecentActivityWidget";
 
 describe("RecentActivityWidget", () => {
-  it("renders with title and icon", () => {
-    render(<RecentActivityWidget />);
+  it("renders with title and no decorative header action", () => {
+    const { container } = render(<RecentActivityWidget />);
 
     expect(screen.getByText("Recent Activity")).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="card-action"]')).toBeNull();
   });
 
   it("shows correct number of activity items", () => {

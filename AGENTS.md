@@ -34,6 +34,13 @@ Developed in **[Pi](https://pi.dev)** (`@earendil-works/pi-coding-agent`). `AGEN
 
 **Agent limits:** No persistent memory across fresh sessions unless an extension provides it. No production deploys without explicit approval. Verify tools/extensions visible in session before using them.
 
+### Planner / Grok Execution Boundary
+
+- Primary Pi agent is planner/supervisor only: inspect requirements and code, produce plans, monitor execution, review results, and report evidence. Do not directly implement requested changes.
+- Delegate implementation and command execution to Grok CLI using `grok-4.5` with `--reasoning-effort high`.
+- Launch Grok in a visible CMUX workspace or terminal pane; do not use invisible headless execution unless user explicitly requests it.
+- Keep one writer: Grok performs edits and validation. Primary Pi agent may send corrections and require reruns, but must not edit implementation files.
+
 ### Graphify
 
 Query `graphify-out/graph.json` before broad architecture questions. **~18.8k nodes · ~34.5k edges** (no `graph.html` — graph too large).

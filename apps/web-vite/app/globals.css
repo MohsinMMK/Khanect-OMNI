@@ -163,6 +163,38 @@
 
 /* Layout/product utilities intentionally kept minimal — prefer Tailwind + stock components. */
 
+/*
+ * Dashboard outer cards only: no shadow; 1px hairline derived from the shell
+ * canvas token (--background) with a whisper of muted-family contrast so it is
+ * only barely distinct in light and dark. One step softer than 8%/14% → 5%/10%.
+ * Hover must not change border/shadow. Scoped to dashboard data-slots only.
+ */
+[data-slot="dashboard-card"],
+[data-slot="dashboard-kpi-card"] {
+  border-width: 1px;
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--muted-foreground) 5%, var(--background));
+  box-shadow: none;
+}
+
+.dark [data-slot="dashboard-card"],
+.dark [data-slot="dashboard-kpi-card"] {
+  border-color: color-mix(in oklab, var(--muted-foreground) 10%, var(--background));
+  box-shadow: none;
+}
+
+[data-slot="dashboard-card"]:hover,
+[data-slot="dashboard-kpi-card"]:hover {
+  border-color: color-mix(in oklab, var(--muted-foreground) 5%, var(--background));
+  box-shadow: none;
+}
+
+.dark [data-slot="dashboard-card"]:hover,
+.dark [data-slot="dashboard-kpi-card"]:hover {
+  border-color: color-mix(in oklab, var(--muted-foreground) 10%, var(--background));
+  box-shadow: none;
+}
+
 /* Nested sheet stack (patient/staff view + edit): hide parent overlay via official data-slot + data attr.
    App sets data-nested-open on SheetContent (Popup) when a child edit surface is open. */
 [data-slot="sheet-overlay"]:has(+ [data-slot="sheet-content"][data-nested-open]) {

@@ -10,12 +10,14 @@ export function BedAvailabilityWidget({
   occupied = 0,
   available = 0,
   total = 0,
-}: BedAvailabilityWidgetProps) {
+  href,
+}: BedAvailabilityWidgetProps & { href?: string }) {
   const occupancyRate = total > 0 ? Math.round((occupied / total) * 100) : 0;
   const availabilityRate = total > 0 ? Math.round((available / total) * 100) : 0;
 
   return (
     <KpiMetricCard
+      href={href}
       title="Bed Availability"
       value={`${available.toLocaleString("en-IN")} / ${total.toLocaleString("en-IN")}`}
       trend={`${availabilityRate}%`}

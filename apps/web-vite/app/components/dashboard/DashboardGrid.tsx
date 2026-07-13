@@ -6,16 +6,9 @@ import "react-grid-layout/css/styles.css";
 import { cn } from "@khanect/ui";
 import type { DashboardLayoutValue } from "@khanect/data-layer";
 import { useReducedMotion } from "../../lib/a11y/useReducedMotion";
+import { DashboardModeProvider } from "./dashboard-mode-context";
 import { DashboardGridItem } from "./DashboardGridItem";
 import { WIDGET_MAP } from "./widgets/registry";
-
-/** KPI widgets use official dashboard-01 SectionCards surface treatment. */
-const KPI_WIDGET_IDS = new Set([
-  "patient-count",
-  "staff-count",
-  "appointments-today",
-  "bed-availability",
-]);
 
 interface DashboardGridProps {
   layout: DashboardLayoutValue;
@@ -31,7 +24,12 @@ export function DashboardGrid({
   widgetProps,
 }: DashboardGridProps) {
   const reducedMotion = useReducedMotion();
-  const { width, containerRef } = useContainerWidth();
+  // Avoid RGL's 1280px default first paint selecting/persisting the lg layout
+  // before the real dashboard container is measured.
+  const { width, containerRef, mounted } = useContainerWidth({
+    initialWidth: 0,
+    measureBeforeMount: true,
+  });
   const [liveMessage, setLiveMessage] = useState<string>("");
   const timeoutRef = useRef<number | null>(null);
   const [lastUpdated] = useState<Date>(() => new Date());
@@ -44,13 +42,14 @@ export function DashboardGrid({
     };
   }, [layout.layouts]);
 
-  const marginY = 16;
+  // Compact vertical rhythm so 1-row KPIs land ~140–160px (reference density).
+  const marginY = width < 640 ? 12 : 12;
 
-  // Taller rows so official SectionCards (description + value + footer) fit cleanly.
   const rowHeight = useMemo(() => {
-    if (width < 768) return 176;
-    if (width < 1024) return 184;
-    return 196;
+    // RGL h=1 height ≈ rowHeight; target KPI ~148–156px at desktop.
+    if (width < 640) return 148;
+    if (width < 900) return 152;
+    return 150;
   }, [width]);
 
   const visibleWidgets = layout.visibleWidgets;
@@ -67,6 +66,10 @@ export function DashboardGrid({
 
   const handleLayoutChange = useCallback(
     (currentLayout: Layout, allLayouts: Partial<Record<string, Layout>>) => {
+      // ResponsiveGridLayout emits during initial measurement and breakpoint changes.
+      // Persist only while user explicitly edits; read-only mounts must never rewrite layout.
+      if (!isEditing) return;
+
       const next: DashboardLayoutValue = {
         ...layout,
         layouts: {
@@ -87,7 +90,7 @@ export function DashboardGrid({
         announce(`${def?.title ?? moved.i} moved to row ${moved.y + 1}, column ${moved.x + 1}`);
       }
     },
-    [layout, layouts, onLayoutChange, announce],
+    [isEditing, layout, layouts, onLayoutChange, announce],
   );
 
   const handleRemove = useCallback(
@@ -134,47 +137,51 @@ export function DashboardGrid({
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 pr-1" data-dashboard-grid-scroll>
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {liveMessage}
+    <DashboardModeProvider isEditing={isEditing}>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 pr-1" data-dashboard-grid-scroll>
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {liveMessage}
+        </div>
+        <div ref={containerRef} className="min-h-0 flex-1">
+          {mounted && width > 0 ? (
+            <Responsive
+            className={cn("layout", reducedMotion && "rgl-no-animate")}
+            width={width}
+            layouts={layouts}
+            // 4-up KPIs once content area is ~920px+ (1280 desktop with sidebar open).
+            breakpoints={{ lg: 920, md: 640, sm: 0 }}
+            cols={{ lg: 4, md: 2, sm: 1 }}
+            rowHeight={rowHeight}
+            margin={[12, marginY]}
+            containerPadding={[0, 0]}
+            dragConfig={{ enabled: isEditing, handle: ".drag-handle" }}
+            resizeConfig={{ enabled: isEditing, handles: ["se"] }}
+            onLayoutChange={handleLayoutChange}
+          >
+            {visibleWidgets.map((widgetId) => {
+              const def = WIDGET_MAP.get(widgetId);
+              if (!def) return null;
+              const Widget = def.component;
+              const props = widgetProps[widgetId] ?? {};
+              return (
+                <div key={widgetId}>
+                  <DashboardGridItem
+                    title={def.title}
+                    isEditing={isEditing}
+                    onRemove={() => handleRemove(widgetId)}
+                    onNudge={(dir) => handleNudge(widgetId, dir)}
+                    lastUpdated={lastUpdated}
+                    showOverflowMenu={def.kind !== "kpi"}
+                  >
+                    <Widget {...props} href={def.href} />
+                  </DashboardGridItem>
+                </div>
+              );
+            })}
+            </Responsive>
+          ) : null}
+        </div>
       </div>
-      <div ref={containerRef} className="min-h-0 flex-1">
-        <Responsive
-          className={cn("layout", reducedMotion && "rgl-no-animate")}
-          width={width}
-          layouts={layouts}
-          breakpoints={{ lg: 1024, md: 768, sm: 0 }}
-          cols={{ lg: 4, md: 2, sm: 1 }}
-          rowHeight={rowHeight}
-          margin={[16, marginY]}
-          containerPadding={[0, 0]}
-          dragConfig={{ enabled: isEditing, handle: ".drag-handle" }}
-          resizeConfig={{ enabled: isEditing, handles: ["se"] }}
-          onLayoutChange={handleLayoutChange}
-        >
-          {visibleWidgets.map((widgetId) => {
-            const def = WIDGET_MAP.get(widgetId);
-            if (!def) return null;
-            const Widget = def.component;
-            const props = widgetProps[widgetId] ?? {};
-            const isKpi = KPI_WIDGET_IDS.has(widgetId);
-            return (
-              <div key={widgetId}>
-                <DashboardGridItem
-                  title={def.title}
-                  isEditing={isEditing}
-                  onRemove={() => handleRemove(widgetId)}
-                  onNudge={(dir) => handleNudge(widgetId, dir)}
-                  lastUpdated={lastUpdated}
-                  variant={isKpi ? "kpi" : "default"}
-                >
-                  <Widget {...props} />
-                </DashboardGridItem>
-              </div>
-            );
-          })}
-        </Responsive>
-      </div>
-    </div>
+    </DashboardModeProvider>
   );
 }

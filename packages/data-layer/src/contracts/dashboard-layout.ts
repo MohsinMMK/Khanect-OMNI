@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 
+/** RGL layout item. min/max are optional but applied from widget registry at runtime. */
 export const DashboardLayoutItemSchema = v.object({
   i: v.string(),
   x: v.number(),
@@ -7,6 +8,10 @@ export const DashboardLayoutItemSchema = v.object({
   w: v.number(),
   h: v.number(),
   static: v.optional(v.boolean()),
+  minW: v.optional(v.number()),
+  minH: v.optional(v.number()),
+  maxW: v.optional(v.number()),
+  maxH: v.optional(v.number()),
 })
 
 export const DashboardLayoutsSchema = v.object({

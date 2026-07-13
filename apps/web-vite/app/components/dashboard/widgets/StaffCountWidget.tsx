@@ -5,7 +5,7 @@ import { KpiMetricCard } from "./KpiMetricCard";
 
 const webRuntime = createWebRuntime();
 
-export function StaffCountWidget() {
+export function StaffCountWidget({ href }: { href?: string }) {
   const { data: stats } = useQuery({
     ...statisticsOverviewQueryOptions(webRuntime),
     enabled: typeof window !== "undefined",
@@ -15,6 +15,7 @@ export function StaffCountWidget() {
 
   return (
     <KpiMetricCard
+      href={href}
       title="Total Staff"
       value={count.toLocaleString("en-IN")}
       trend="+8.2%"

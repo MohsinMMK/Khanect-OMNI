@@ -50,6 +50,23 @@ describe("official page kit", () => {
     expect(html).toContain("data-slot");
   });
 
+  it("default StatCard keeps elevated Card treatment", () => {
+    const html = renderToStaticMarkup(<StatCard title="A" value="1" />);
+    expect(html).toContain('data-appearance="default"');
+    expect(html).toContain("shadow-md");
+    expect(html).not.toContain("shadow-none");
+  });
+
+  it("StatCard appearance=outline is flat and bordered", () => {
+    const html = renderToStaticMarkup(
+      <StatCard appearance="outline" title="A" value="1" />,
+    );
+    expect(html).toContain('data-appearance="outline"');
+    expect(html).toContain("border-border");
+    expect(html).toContain("shadow-none");
+    expect(html).not.toContain("shadow-md");
+  });
+
   it("StatCardGrid applies official surface modifiers", () => {
     const html = renderToStaticMarkup(
       <StatCardGrid>

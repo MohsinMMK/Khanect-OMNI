@@ -1,8 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Warning, Info, XCircle, Bell } from "@/components/icons/hugeicons";
+import { Bell, Warning, Info, XCircle } from "@/components/icons/hugeicons";
 
-import { Card, CardContent, CardAction, CardHeader, CardTitle, cn } from "@khanect/ui";
+import { cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
+import {
+  DashboardCardShell,
+  dashboardControlClass,
+  dashboardListBodyClass,
+} from "../DashboardCardShell";
+import { DashboardEmptyState } from "../DashboardEmptyState";
 
 const severityConfig = {
   critical: {
@@ -32,33 +38,32 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export function AlertsFeedWidget() {
+export function AlertsFeedWidget({ href }: { href?: string }) {
   const { data: alerts, isLoading } = useQuery(alertsListQueryOptions);
 
   return (
-    <Card className="@container/card h-full min-h-0">
-      <CardHeader className="shrink-0">
-        <CardTitle>Active Alerts</CardTitle>
-        <CardAction>
-          <Bell className="size-4 text-muted-foreground" />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col">
+    <DashboardCardShell title="Active Alerts" href={href} contentClassName="p-2">
         {isLoading ? (
-          <div className="flex-1 gap-y-3 py-2">
+          <div
+            data-slot="dashboard-list-body"
+            className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-3`}
+          >
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
             ))}
           </div>
         ) : alerts && alerts.length > 0 ? (
-          <div className="flex-1 gap-y-2 overflow-y-auto py-1">
+          <div
+            data-slot="dashboard-list-body"
+            className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-0`}
+          >
             {alerts.map((alert) => {
               const config = severityConfig[alert.severity];
               const Icon = config.icon;
               return (
                 <div
                   key={alert.id}
-                  className="flex items-start gap-3 rounded-lg border border-border/50 bg-card/50 p-3 transition-colors hover:bg-muted/50"
+                  className="flex items-start gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
                 >
                   <div
                     className={cn(
@@ -84,11 +89,12 @@ export function AlertsFeedWidget() {
             })}
           </div>
         ) : (
-          <div className="flex flex-1 items-center justify-center py-8">
-            <p className="text-sm text-muted-foreground">No active alerts</p>
-          </div>
+          <DashboardEmptyState
+            icon={Bell}
+            title="No active alerts"
+            description="New clinical and operational alerts will appear here."
+          />
         )}
-      </CardContent>
-    </Card>
+    </DashboardCardShell>
   );
 }

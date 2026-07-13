@@ -3,19 +3,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import {
-  Card,
-  CardContent,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   cn,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -23,6 +11,14 @@ import {
   Separator,
   Badge,
 } from "@khanect/ui";
+import {
+  DashboardCardShell,
+  DashboardInsetToolbar,
+  dashboardChartBodyClass,
+  dashboardControlClass,
+} from "./DashboardCardShell";
+import { DashboardEmptyState } from "./DashboardEmptyState";
+import { DashboardSelect, optionsFromRecord } from "./DashboardSelect";
 
 export type InpatientOverviewDatum = {
   month: string;
@@ -31,10 +27,29 @@ export type InpatientOverviewDatum = {
 
 type InpatientOverviewCardProps = {
   data: InpatientOverviewDatum[];
+  href?: string;
 };
 
-type SortOption = "month-asc" | "month-desc" | "value-high" | "value-low";
-type SourceOption = "all" | "inpatient" | "outpatient" | "emergency";
+export type InpatientSortOption = "month-asc" | "month-desc" | "value-high" | "value-low";
+export type InpatientSourceOption = "all" | "inpatient" | "outpatient" | "emergency";
+
+/** Closed trigger + popup labels must match exactly (value → label). */
+export const INPATIENT_SORT_LABELS: Record<InpatientSortOption, string> = {
+  "month-asc": "Month (Jan–Dec)",
+  "month-desc": "Month (Dec–Jan)",
+  "value-high": "Value (High–Low)",
+  "value-low": "Value (Low–High)",
+};
+
+export const INPATIENT_SOURCE_LABELS: Record<InpatientSourceOption, string> = {
+  all: "All Sources",
+  inpatient: "Inpatient",
+  outpatient: "Outpatient",
+  emergency: "Emergency",
+};
+
+export const INPATIENT_SORT_OPTIONS = optionsFromRecord(INPATIENT_SORT_LABELS);
+export const INPATIENT_SOURCE_OPTIONS = optionsFromRecord(INPATIENT_SOURCE_LABELS);
 
 // Mock department breakdown data
 const DEPARTMENT_BREAKDOWN: Record<string, { name: string; value: number; color: string }[]> = {
@@ -374,9 +389,9 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
   );
 }
 
-export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
-  const [sortBy, setSortBy] = useState<SortOption>("month-asc");
-  const [source, setSource] = useState<SourceOption>("all");
+export function InpatientOverviewCard({ data, href }: InpatientOverviewCardProps) {
+  const [sortBy, setSortBy] = useState<InpatientSortOption>("month-asc");
+  const [source, setSource] = useState<InpatientSourceOption>("all");
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
 
   const prefersReducedMotion = useMemo(() => {
@@ -405,45 +420,37 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
     return sortedData.find((d) => d.month === selectedMonth);
   }, [selectedMonth, sortedData]);
 
+  const hasAdmissions = sortedData.some((item) => item.value > 0);
+
   return (
     <>
-      <Card className="@container/card h-full min-h-0">
-        <CardHeader className="shrink-0">
-          <CardTitle>Inpatient Trend</CardTitle>
-          <CardDescription>Monthly admissions by source</CardDescription>
-          <CardAction className="flex flex-wrap items-center gap-2">
-            <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-              <SelectTrigger aria-label="Sort trend" size="sm" className="w-[9.5rem]">
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="month-asc">Month (Jan-Dec)</SelectItem>
-                  <SelectItem value="month-desc">Month (Dec-Jan)</SelectItem>
-                  <SelectItem value="value-high">Value (High-Low)</SelectItem>
-                  <SelectItem value="value-low">Value (Low-High)</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            <Select value={source} onValueChange={(v) => setSource(v as SourceOption)}>
-              <SelectTrigger aria-label="Trend source" size="sm" className="w-[8.5rem]">
-                <SelectValue placeholder="Source" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="all">All Sources</SelectItem>
-                  <SelectItem value="inpatient">Inpatient</SelectItem>
-                  <SelectItem value="outpatient">Outpatient</SelectItem>
-                  <SelectItem value="emergency">Emergency</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
+      <DashboardCardShell
+        title="Inpatient Trend"
+        description="Monthly admissions by source"
+        href={href}
+        contentClassName="gap-2 p-2"
+      >
+          <DashboardInsetToolbar>
+            <DashboardSelect
+              value={sortBy}
+              onValueChange={setSortBy}
+              options={INPATIENT_SORT_OPTIONS}
+              aria-label="Sort trend"
+            />
+            <DashboardSelect
+              value={source}
+              onValueChange={setSource}
+              options={INPATIENT_SOURCE_OPTIONS}
+              aria-label="Trend source"
+            />
+          </DashboardInsetToolbar>
+          <div
+            data-slot="dashboard-chart-body"
+            className={`${dashboardControlClass} ${dashboardChartBodyClass} flex`}
+          >
+            {hasAdmissions ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
                 data={sortedData}
                 margin={{ top: 24, right: 8, left: 0, bottom: 0 }}
                 barCategoryGap="20%"
@@ -504,11 +511,13 @@ export function InpatientOverviewCard({ data }: InpatientOverviewCardProps) {
                     );
                   })}
                 </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <DashboardEmptyState compact title="No admission data" />
+            )}
           </div>
-        </CardContent>
-      </Card>
+      </DashboardCardShell>
 
       <MonthDetailSheet
         month={selectedMonth}

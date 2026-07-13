@@ -1,5 +1,9 @@
-import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
-import { Pill } from "@/components/icons/hugeicons";
+import { Badge, cn } from "@khanect/ui";
+import {
+  DashboardCardShell,
+  dashboardControlClass,
+  dashboardListBodyClass,
+} from "../DashboardCardShell";
 
 type MedicationStatus = "active" | "discontinued" | "pending";
 
@@ -88,33 +92,26 @@ const statusConfig: Record<
   pending: { variant: "outline", label: "Pending" },
 };
 
-const cardClassName =
-  "h-full min-h-0";
-
-export function MedicationHistoryWidget() {
+export function MedicationHistoryWidget({ href }: { href?: string }) {
   return (
-    <Card className={cn("@container/card", cardClassName)}>
-      <CardHeader className="shrink-0">
-        <CardTitle>Medication History</CardTitle>
-        <CardAction>
-          <Pill className="size-4 text-muted-foreground" />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+    <DashboardCardShell title="Medication History" href={href} contentClassName="p-2">
+        <div className="flex flex-none items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <span className="flex-1">Medication</span>
           <span className="w-16 text-center">Dosage</span>
           <span className="w-24 text-center hidden sm:inline">Frequency</span>
           <span className="w-24 text-center hidden md:inline">Doctor</span>
           <span className="w-20 text-right">Status</span>
         </div>
-        <div className="flex-1 gap-y-1 overflow-y-auto py-1">
+        <div
+          data-slot="dashboard-list-body"
+          className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-0`}
+        >
           {medications.map((med) => {
             const config = statusConfig[med.status];
             return (
               <div
                 key={med.id}
-                className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/50 px-3 py-2 transition-colors hover:bg-muted/50"
+                className="flex items-center gap-2 border-b border-border/60 px-2 py-2 last:border-b-0 transition-colors hover:bg-muted/40"
               >
                 <span className="flex-1 text-sm font-semibold truncate">{med.name}</span>
                 <span className="w-16 text-center text-sm text-muted-foreground">{med.dosage}</span>
@@ -133,7 +130,6 @@ export function MedicationHistoryWidget() {
             );
           })}
         </div>
-      </CardContent>
-    </Card>
+      </DashboardCardShell>
   );
 }

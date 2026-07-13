@@ -5,7 +5,7 @@ import { KpiMetricCard } from "./KpiMetricCard";
 
 const webRuntime = createWebRuntime();
 
-export function AppointmentsTodayWidget() {
+export function AppointmentsTodayWidget({ href }: { href?: string }) {
   const { data: stats } = useQuery({
     ...statisticsOverviewQueryOptions(webRuntime),
     enabled: typeof window !== "undefined",
@@ -15,6 +15,7 @@ export function AppointmentsTodayWidget() {
 
   return (
     <KpiMetricCard
+      href={href}
       title="Today's Appointments"
       value={count.toLocaleString("en-IN")}
       trend="+5.4%"

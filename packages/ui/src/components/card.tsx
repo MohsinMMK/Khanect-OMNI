@@ -2,18 +2,33 @@ import * as React from "react"
 
 import { cn } from "@khanect/ui/lib/utils"
 
+type CardAppearance = "default" | "outline"
+
 function Card({
   className,
   size = "default",
+  appearance = "default",
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & {
+  size?: "default" | "sm"
+  /** `outline`: flat semantic border, no elevation. Default keeps shadow-md + ring. */
+  appearance?: CardAppearance
+}) {
   return (
     <div
       data-slot="card"
       data-size={size}
+      data-appearance={appearance}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-4xl bg-card py-(--card-spacing) text-sm text-card-foreground shadow-md ring-1 ring-foreground/5 [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] dark:ring-foreground/10 *:[img:first-child]:rounded-t-4xl *:[img:last-child]:rounded-b-4xl",
-        className
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden bg-card py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(6)] has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)]",
+        // Default elevated surface keeps legacy Luma large rounding.
+        appearance === "default" &&
+          "rounded-4xl shadow-md ring-1 ring-foreground/5 dark:ring-foreground/10 *:[img:first-child]:rounded-t-4xl *:[img:last-child]:rounded-b-4xl",
+        // Outline: flat border + preset-small radius (base --radius 0.45rem → rounded-lg).
+        appearance === "outline" &&
+          "rounded-lg border border-border shadow-none ring-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg",
+        // className last so consumers (e.g. dashboard borderless shells) can override appearance.
+        className,
       )}
       {...props}
     />
@@ -98,3 +113,4 @@ export {
   CardDescription,
   CardContent,
 }
+export type { CardAppearance }

@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Card, CardContent, CardAction, CardHeader, CardTitle, cn } from "@khanect/ui";
+import { cn } from "@khanect/ui";
+import {
+  DashboardCardShell,
+  DashboardInsetToolbar,
+  dashboardControlClass,
+} from "../DashboardCardShell";
 import { Heartbeat, CaretDown, Thermometer, Drop, Heart } from "@/components/icons/hugeicons";
 
 interface PatientVitals {
@@ -150,8 +155,10 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 rounded-2xl border p-2.5",
-        normal ? "border-border bg-muted/40" : "border-destructive/20 bg-destructive/10",
+        "flex flex-col gap-1.5 rounded-2xl border p-2.5 shadow-none",
+        normal
+          ? "border-border/40 bg-muted/40 dark:border-border/50"
+          : "border-destructive/25 bg-destructive/10",
       )}
     >
       <div className="flex items-center justify-between">
@@ -182,93 +189,85 @@ function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricC
   );
 }
 
-const cardClassName =
-  "h-full min-h-0";
-
-export function PatientVitalsWidget() {
+export function PatientVitalsWidget({ href }: { href?: string }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const patient = patients[selectedIndex];
 
   return (
-    <Card className={cn("@container/card", cardClassName)}>
-      <CardHeader className="shrink-0">
-        <CardTitle>Patient Vitals</CardTitle>
-        <CardAction>
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              className="flex items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/80"
-              aria-label="Select patient"
-              aria-expanded={open}
-            >
-              <Heartbeat className="size-3.5" />
-              <span className="max-w-[80px] truncate">{patient.name}</span>
-              <CaretDown className="size-3" />
-            </button>
-            {open && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-                <div className="absolute right-0 z-20 mt-1 w-40 rounded-3xl border bg-popover shadow-md">
-                  {patients.map((p, i) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedIndex(i);
-                        setOpen(false);
-                      }}
-                      className={cn(
-                        "flex w-full items-center px-2.5 py-1.5 text-left text-xs hover:bg-accent",
-                        i === selectedIndex && "bg-accent font-medium",
-                      )}
-                    >
-                      {p.name}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 gap-2">
-          <MetricCard
-            label="Blood Pressure"
-            value={patient.bp}
-            unit="mmHg"
-            normal={patient.bpNormal}
-            icon={<Heart className="size-4" />}
-            sparklineData={patient.sparklines.bp}
-          />
-          <MetricCard
-            label="Heart Rate"
-            value={String(patient.hr)}
-            unit="bpm"
-            normal={patient.hrNormal}
-            icon={<Heartbeat className="size-4" />}
-            sparklineData={patient.sparklines.hr}
-          />
-          <MetricCard
-            label="Temperature"
-            value={String(patient.temp)}
-            unit="°F"
-            normal={patient.tempNormal}
-            icon={<Thermometer className="size-4" />}
-            sparklineData={patient.sparklines.temp}
-          />
-          <MetricCard
-            label="SpO2"
-            value={`${patient.spo2}%`}
-            unit=""
-            normal={patient.spo2Normal}
-            icon={<Drop className="size-4" />}
-            sparklineData={patient.sparklines.spo2}
-          />
+    <DashboardCardShell title="Patient Vitals" href={href} contentClassName="gap-2 p-3">
+      <DashboardInsetToolbar>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            className="flex max-w-full items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/80"
+            aria-label="Select patient"
+            aria-expanded={open}
+          >
+            <Heartbeat className="size-3.5 shrink-0" />
+            <span className="max-w-[80px] truncate">{patient.name}</span>
+            <CaretDown className="size-3 shrink-0" />
+          </button>
+          {open && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+              <div className="absolute right-0 z-20 mt-1 w-40 rounded-3xl border bg-popover shadow-md">
+                {patients.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedIndex(i);
+                      setOpen(false);
+                    }}
+                    className={cn(
+                      "flex w-full items-center px-2.5 py-1.5 text-left text-xs hover:bg-accent",
+                      i === selectedIndex && "bg-accent font-medium",
+                    )}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-      </CardContent>
-    </Card>
+      </DashboardInsetToolbar>
+      <div className={`${dashboardControlClass} grid min-h-0 flex-1 grid-cols-2 content-start gap-2`}>
+        <MetricCard
+          label="Blood Pressure"
+          value={patient.bp}
+          unit="mmHg"
+          normal={patient.bpNormal}
+          icon={<Heart className="size-4" />}
+          sparklineData={patient.sparklines.bp}
+        />
+        <MetricCard
+          label="Heart Rate"
+          value={String(patient.hr)}
+          unit="bpm"
+          normal={patient.hrNormal}
+          icon={<Heartbeat className="size-4" />}
+          sparklineData={patient.sparklines.hr}
+        />
+        <MetricCard
+          label="Temperature"
+          value={String(patient.temp)}
+          unit="°F"
+          normal={patient.tempNormal}
+          icon={<Thermometer className="size-4" />}
+          sparklineData={patient.sparklines.temp}
+        />
+        <MetricCard
+          label="SpO2"
+          value={`${patient.spo2}%`}
+          unit=""
+          normal={patient.spo2Normal}
+          icon={<Drop className="size-4" />}
+          sparklineData={patient.sparklines.spo2}
+        />
+      </div>
+    </DashboardCardShell>
   );
 }

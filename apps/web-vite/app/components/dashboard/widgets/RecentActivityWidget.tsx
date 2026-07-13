@@ -1,6 +1,11 @@
-import { Users, UsersThree, CalendarCheck, Coins, Bell, Clock } from "@/components/icons/hugeicons";
+import { Users, UsersThree, CalendarCheck, Coins, Bell } from "@/components/icons/hugeicons";
 
-import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge } from "@khanect/ui";
+import { Badge } from "@khanect/ui";
+import {
+  DashboardCardShell,
+  dashboardControlClass,
+  dashboardListBodyClass,
+} from "../DashboardCardShell";
 
 type ActivityType = "patient" | "staff" | "appointment" | "billing" | "alert";
 
@@ -121,24 +126,20 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export function RecentActivityWidget() {
+export function RecentActivityWidget({ href }: { href?: string }) {
   return (
-    <Card className="@container/card h-full min-h-0">
-      <CardHeader className="shrink-0">
-        <CardTitle>Recent Activity</CardTitle>
-        <CardAction>
-          <Clock className="size-4 text-muted-foreground" />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 gap-y-2 overflow-y-auto py-1">
+    <DashboardCardShell title="Recent Activity" href={href} contentClassName="p-2">
+        <div
+          data-slot="dashboard-list-body"
+          className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-0`}
+        >
           {mockActivities.map((activity) => {
             const config = typeConfig[activity.type];
             const Icon = config.icon;
             return (
               <div
                 key={activity.id}
-                className="flex items-start gap-3 rounded-lg border border-border/50 bg-card/50 p-3 transition-colors hover:bg-muted/50"
+                className="flex items-start gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                   <Icon className="size-4" />
@@ -161,7 +162,6 @@ export function RecentActivityWidget() {
             );
           })}
         </div>
-      </CardContent>
-    </Card>
+      </DashboardCardShell>
   );
 }

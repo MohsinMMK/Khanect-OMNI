@@ -1,6 +1,12 @@
 import { useState, useMemo } from "react";
-import { BookOpen, MagnifyingGlass, Clock, ArrowRight } from "@/components/icons/hugeicons";
-import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
+import { MagnifyingGlass, Clock, ArrowRight, BookOpen } from "@/components/icons/hugeicons";
+import { Badge, cn } from "@khanect/ui";
+import {
+  DashboardCardShell,
+  dashboardControlClass,
+  dashboardListBodyClass,
+} from "../DashboardCardShell";
+import { DashboardEmptyState } from "../DashboardEmptyState";
 
 type Category = "All" | "Diabetes" | "Heart" | "Nutrition" | "Mental Health" | "Pregnancy";
 
@@ -96,7 +102,7 @@ const MOCK_ARTICLES: Article[] = [
   },
 ];
 
-export function HealthEducationWidget() {
+export function HealthEducationWidget({ href }: { href?: string }) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<Category>("All");
 
@@ -112,16 +118,9 @@ export function HealthEducationWidget() {
   }, [search, activeCategory]);
 
   return (
-    <Card className="@container/card h-full min-h-0">
-      <CardHeader className="shrink-0">
-        <CardTitle>Health Education</CardTitle>
-        <CardAction>
-          <BookOpen className="size-4 text-muted-foreground" />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-3">
+    <DashboardCardShell title="Health Education" href={href} contentClassName="gap-3 p-3">
         {/* Search */}
-        <div className="relative">
+        <div className={`${dashboardControlClass} relative flex-none`}>
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <input
             type="text"
@@ -133,7 +132,7 @@ export function HealthEducationWidget() {
         </div>
 
         {/* Category chips */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className={`${dashboardControlClass} flex flex-none flex-wrap gap-1.5`}>
           {CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             return (
@@ -154,12 +153,15 @@ export function HealthEducationWidget() {
         </div>
 
         {/* Articles list */}
-        <div className="flex-1 gap-y-2 overflow-y-auto py-1">
+        <div
+          data-slot="dashboard-list-body"
+          className={`${dashboardListBodyClass} flex flex-col gap-2`}
+        >
           {filteredArticles.length > 0 ? (
             filteredArticles.map((article) => (
               <div
                 key={article.id}
-                className="flex flex-col gap-1.5 rounded-lg border border-border/50 bg-card/50 p-3 transition-colors hover:bg-muted/50"
+                className="flex flex-col gap-1.5 rounded-lg border border-border/40 bg-card/50 p-3 shadow-none transition-colors hover:bg-muted/50 dark:border-border/50"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-sm font-semibold leading-snug">{article.title}</h3>
@@ -187,12 +189,13 @@ export function HealthEducationWidget() {
               </div>
             ))
           ) : (
-            <div className="flex flex-1 items-center justify-center py-8">
-              <p className="text-sm text-muted-foreground">No articles found</p>
-            </div>
+            <DashboardEmptyState
+              icon={BookOpen}
+              title="No education articles found"
+              description="Try another category or search term."
+            />
           )}
         </div>
-      </CardContent>
-    </Card>
+      </DashboardCardShell>
   );
 }

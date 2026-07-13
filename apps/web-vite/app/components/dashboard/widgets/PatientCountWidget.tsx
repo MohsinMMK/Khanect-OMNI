@@ -5,7 +5,7 @@ import { KpiMetricCard } from "./KpiMetricCard";
 
 const webRuntime = createWebRuntime();
 
-export function PatientCountWidget() {
+export function PatientCountWidget({ href }: { href?: string }) {
   const { data: stats } = useQuery({
     ...statisticsOverviewQueryOptions(webRuntime),
     enabled: typeof window !== "undefined",
@@ -15,6 +15,7 @@ export function PatientCountWidget() {
 
   return (
     <KpiMetricCard
+      href={href}
       title="Total Patients"
       value={count.toLocaleString("en-IN")}
       trend="+12.5%"

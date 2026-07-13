@@ -1,19 +1,14 @@
 import { useMemo, useState } from "react";
 
+import { Building } from "@/components/icons/hugeicons";
 import {
-  Card,
-  CardContent,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
+  DashboardCardShell,
+  DashboardInsetToolbar,
+  dashboardControlClass,
+  dashboardListBodyClass,
+} from "./DashboardCardShell";
+import { DashboardEmptyState } from "./DashboardEmptyState";
+import { DashboardSelect, optionsFromRecord } from "./DashboardSelect";
 
 export type DepartmentOccupancyItem = {
   name: string;
@@ -26,9 +21,20 @@ type DepartmentOccupancyCardProps = {
   occupancy: number;
   comparisonLabel: string;
   departments: DepartmentOccupancyItem[];
+  href?: string;
 };
 
-type ViewOption = "all" | "critical" | "general" | "pediatrics";
+export type OccupancyViewOption = "all" | "critical" | "general" | "pediatrics";
+
+/** Closed trigger + popup labels must match exactly (value → label). */
+export const OCCUPANCY_VIEW_LABELS: Record<OccupancyViewOption, string> = {
+  all: "All Departments",
+  critical: "Critical (ICU/ER)",
+  general: "General Wards",
+  pediatrics: "Pediatrics",
+};
+
+export const OCCUPANCY_VIEW_OPTIONS = optionsFromRecord(OCCUPANCY_VIEW_LABELS);
 
 const TOTAL_SEGMENTS = 24;
 
@@ -79,8 +85,9 @@ export function DepartmentOccupancyCard({
   occupancy,
   comparisonLabel,
   departments,
+  href,
 }: DepartmentOccupancyCardProps) {
-  const [view, setView] = useState<ViewOption>("all");
+  const [view, setView] = useState<OccupancyViewOption>("all");
 
   const activeSegments = Math.max(1, Math.round((occupancy / 100) * TOTAL_SEGMENTS));
   const gaugeSegments = Array.from({ length: TOTAL_SEGMENTS }, (_, index) => ({
@@ -98,34 +105,33 @@ export function DepartmentOccupancyCard({
   }, [departments, view]);
 
   return (
-    <Card className="@container/card h-full min-h-0">
-      <CardHeader className="shrink-0">
-        <CardTitle>Department Occupancy</CardTitle>
-        <CardDescription>Live bed utilization across wards</CardDescription>
-        <CardAction>
-          <Select value={view} onValueChange={(v) => setView(v as ViewOption)}>
-            <SelectTrigger aria-label="Department view" size="sm" className="w-[9.5rem]">
-              <SelectValue placeholder="View" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="all">All Departments</SelectItem>
-                <SelectItem value="critical">Critical (ICU/ER)</SelectItem>
-                <SelectItem value="general">General Wards</SelectItem>
-                <SelectItem value="pediatrics">Pediatrics</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-2">
-        <div className="flex min-h-0 flex-[0.6] items-center px-3">
+    <DashboardCardShell
+      title="Department Occupancy"
+      description="Live bed utilization across wards"
+      href={href}
+      contentClassName="gap-2 p-2"
+    >
+      <DashboardInsetToolbar>
+        <DashboardSelect
+          value={view}
+          onValueChange={setView}
+          options={OCCUPANCY_VIEW_OPTIONS}
+          aria-label="Department view"
+        />
+      </DashboardInsetToolbar>
+      <div
+        data-slot="dashboard-fill-region"
+        className={`${dashboardControlClass} flex min-h-0 flex-1 flex-col gap-2`}
+      >
+        {/* Gauge scales within the compact panel body; no fixed empty sibling. */}
+        <div className="flex min-h-0 flex-[0.45] items-center justify-center">
           <div className="mx-auto h-full w-full max-w-[290px]">
             <svg
               viewBox="0 0 320 190"
               role="img"
               aria-label={`Department occupancy is ${occupancy}% ${comparisonLabel}`}
               className="h-full w-full"
+              preserveAspectRatio="xMidYMid meet"
             >
               {gaugeSegments.map((segment) => (
                 <rect
@@ -163,41 +169,52 @@ export function DepartmentOccupancyCard({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Departments
-            </h3>
-            <span className="text-xs text-muted-foreground">Occupancy</span>
-          </div>
+        {filteredDepartments.length > 0 ? (
+          <>
+            <div className="flex flex-none items-center justify-between">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                Departments
+              </h3>
+              <span className="text-xs text-muted-foreground">Occupancy</span>
+            </div>
 
-          <div className="grid min-h-0 flex-1 auto-rows-fr gap-2">
-            {filteredDepartments.map((department) => (
-              <div
-                key={department.name}
-                className="flex min-h-0 items-center rounded-lg border border-dashed border-border bg-muted/20 px-3 py-2"
-              >
-                <div className="flex w-full items-start justify-between gap-3">
-                  <div className="gap-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 inline-block size-2.5 rounded-full bg-primary"
-                      />
-                      <p className="text-sm font-semibold text-foreground">{department.name}</p>
+            <div
+              data-slot="dashboard-list-body"
+              className={`${dashboardListBodyClass} flex flex-col gap-0`}
+            >
+              {filteredDepartments.map((department) => (
+                <div
+                  key={department.name}
+                  className="flex items-center border-b border-border/60 px-1 py-2 last:border-b-0"
+                >
+                  <div className="flex w-full items-start justify-between gap-3">
+                    <div className="gap-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 inline-block size-2.5 rounded-full bg-primary"
+                        />
+                        <p className="text-sm font-semibold text-foreground">{department.name}</p>
+                      </div>
+                      <p className="pl-4 text-[11px] text-muted-foreground">{department.detail}</p>
                     </div>
-                    <p className="pl-4 text-[11px] text-muted-foreground">{department.detail}</p>
+                    <span className="text-sm font-semibold text-foreground">
+                      {department.occupancy}%
+                    </span>
                   </div>
-                  <span className="text-sm font-semibold text-foreground">
-                    {department.occupancy}%
-                  </span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+              ))}
+            </div>
+          </>
+        ) : (
+          <DashboardEmptyState
+            icon={Building}
+            title={view === "all" ? "No occupancy data" : "No departments in this view"}
+            description="Department utilization appears when bed data is available."
+          />
+        )}
+      </div>
+    </DashboardCardShell>
   );
 }
 

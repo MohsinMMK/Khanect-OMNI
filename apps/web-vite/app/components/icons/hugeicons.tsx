@@ -49,6 +49,7 @@ import {
   HourglassIcon,
   IdIcon,
   Image01Icon,
+  InformationCircleIcon,
   KeyboardIcon,
   LinkSquare02Icon,
   Loading03Icon,
@@ -212,6 +213,8 @@ export const IdentificationCard = createIcon(IdIcon);
 export const Image = createIcon(Image01Icon);
 export const IndianRupee = createIcon(RupeeIcon);
 export const Info = createIcon(AlertCircleIcon);
+/** Semantic info glyph (circle-i). Prefer over {@link Info} for help/tooltip affordances. */
+export const InformationCircle = createIcon(InformationCircleIcon);
 export const Keyboard = createIcon(KeyboardIcon);
 export const List = createIcon(Menu01Icon);
 export const Lock = createIcon(LockIcon);

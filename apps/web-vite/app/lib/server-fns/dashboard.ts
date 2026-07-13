@@ -23,7 +23,7 @@ export const getDashboardLayoutServerFn = createServerFn({ method: "GET" })
   ])
   .handler(async ({ context }) => {
     const ctx = context as TenantFunctionContext;
-    return fetchDashboardLayout({ userId: ctx.userId });
+    return fetchDashboardLayout({ userId: ctx.userId, tenantId: ctx.tenantId });
   });
 
 export const saveDashboardLayoutServerFn = createServerFn({ method: "POST" })
@@ -45,6 +45,10 @@ export const saveDashboardLayoutServerFn = createServerFn({ method: "POST" })
       data: UpdateDashboardLayoutInput;
     }) => {
       const ctx = context as TenantFunctionContext;
-      return upsertDashboardLayout({ userId: ctx.userId, value: data });
+      return upsertDashboardLayout({
+        userId: ctx.userId,
+        tenantId: ctx.tenantId,
+        value: data,
+      });
     },
   );

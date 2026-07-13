@@ -159,6 +159,11 @@ export interface StatCardProps {
   footerPrimary?: string;
   footerSecondary?: string;
   className?: string;
+  /**
+   * Surface treatment on the underlying Card.
+   * Use `outline` for flat dashboard widgets; default keeps elevated SectionCards look.
+   */
+  appearance?: "default" | "outline";
 }
 
 /**
@@ -173,6 +178,7 @@ export function StatCard({
   footerPrimary,
   footerSecondary,
   className,
+  appearance = "default",
 }: StatCardProps) {
   const TrendIcon = trendTone === "negative" ? TrendDown : TrendUp;
   const badgeTrend =
@@ -193,7 +199,11 @@ export function StatCard({
         : "Trending up this month");
 
   return (
-    <Card data-slot="stat-card" className={cn("@container/card h-full min-h-0", className)}>
+    <Card
+      data-slot="stat-card"
+      appearance={appearance}
+      className={cn("@container/card h-full min-h-0", className)}
+    >
       <CardHeader>
         <CardDescription>{title}</CardDescription>
         <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">

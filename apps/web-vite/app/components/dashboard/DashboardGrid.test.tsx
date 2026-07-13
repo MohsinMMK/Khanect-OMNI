@@ -1,9 +1,38 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { DashboardLayoutValue } from "@khanect/data-layer";
 import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Card } from "@khanect/ui";
 
 import { DashboardGrid } from "./DashboardGrid";
+import { StatCard } from "../shell/page-kit";
 import { renderWithProviders, screen } from "../../test/utils";
+import { WIDGET_REGISTRY } from "./widgets/registry";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function renderDashboard(ui: React.ReactElement) {
+  return renderWithProviders(ui);
+}
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    to,
+    children,
+    className,
+    ...rest
+  }: {
+    to: string;
+    children?: React.ReactNode;
+    className?: string;
+  }) => (
+    <a href={to} className={className} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 
 vi.mock("react-grid-layout", async () => {
   const actual = await vi.importActual("../../test/mocks/react-grid-layout");
@@ -61,7 +90,7 @@ const DASHBOARD_WIDGET_SHELL_FILES = [
 
 describe("DashboardGrid", () => {
   it("renders visible widgets", () => {
-    renderWithProviders(
+    renderDashboard(
       <DashboardGrid
         layout={MOCK_LAYOUT}
         isEditing={false}
@@ -75,7 +104,7 @@ describe("DashboardGrid", () => {
   });
 
   it("shows edit controls when isEditing is true", () => {
-    renderWithProviders(
+    renderDashboard(
       <DashboardGrid
         layout={MOCK_LAYOUT}
         isEditing={true}
@@ -89,7 +118,7 @@ describe("DashboardGrid", () => {
   });
 
   it("has an aria-live region for announcements", () => {
-    renderWithProviders(
+    renderDashboard(
       <DashboardGrid
         layout={MOCK_LAYOUT}
         isEditing={false}
@@ -103,7 +132,7 @@ describe("DashboardGrid", () => {
   });
 
   it("keeps dashboard rows stable and lets the widget area scroll", () => {
-    const { container } = renderWithProviders(
+    const { container } = renderDashboard(
       <DashboardGrid
         layout={MOCK_LAYOUT}
         isEditing={false}
@@ -112,13 +141,14 @@ describe("DashboardGrid", () => {
       />,
     );
 
-    expect(screen.getByTestId("react-grid-layout").getAttribute("data-row-height")).toBe("196");
+    // Dense reference KPI height (~150px) at default desktop container width.
+    expect(screen.getByTestId("react-grid-layout").getAttribute("data-row-height")).toBe("150");
     expect(container.querySelector("[data-dashboard-grid-scroll]")?.className).toContain(
       "overflow-y-auto",
     );
   });
 
-  it("uses official Luma Card composition for dashboard widgets", () => {
+  it("uses dashboard shell or KPI composition without nested secondary shells", () => {
     for (const file of DASHBOARD_WIDGET_SHELL_FILES) {
       const source = readFileSync(new URL(file, import.meta.url), "utf8");
 
@@ -130,18 +160,124 @@ describe("DashboardGrid", () => {
       );
     }
 
-    // KPI widgets go through official page-kit StatCard (SectionCards).
     const kpiFile = DASHBOARD_WIDGET_SHELL_FILES[0];
     const kpi = readFileSync(new URL(kpiFile, import.meta.url), "utf8");
     expect(kpiFile).toBe("./widgets/KpiMetricCard.tsx");
-    expect(kpi).toContain("StatCard");
-    expect(kpi).toContain("page-kit");
+    expect(kpi).toContain("KpiMiniBars");
+    expect(kpi).toContain("dashboard-kpi-card");
 
-    // Non-KPI widgets still compose stock Card slots.
+    // Non-KPI widgets use DashboardCardShell (Card slots live inside the shell).
     for (const file of DASHBOARD_WIDGET_SHELL_FILES.slice(1)) {
       const source = readFileSync(new URL(file, import.meta.url), "utf8");
-      expect(source, `${file} should compose CardHeader`).toContain("CardHeader");
-      expect(source, `${file} should compose CardTitle`).toContain("CardTitle");
+      expect(source, `${file} should use DashboardCardShell`).toContain("DashboardCardShell");
     }
+  });
+
+  it("registry maps every widget to an existing module href", () => {
+    const registry = readFileSync(path.resolve(__dirname, "widgets/registry.ts"), "utf8");
+    for (const id of [
+      "patient-count",
+      "staff-count",
+      "appointments-today",
+      "bed-availability",
+      "department-occupancy",
+      "inpatient-overview",
+      "average-wait-time",
+      "department-revenue",
+      "alerts-feed",
+      "recent-activity",
+      "patient-vitals",
+      "medication-history",
+      "lab-results",
+      "inventory-alerts",
+      "health-education",
+    ]) {
+      expect(registry).toContain(`id: "${id}"`);
+    }
+    expect(registry).toContain('href: "/patients"');
+    expect(registry).toContain('href: "/inventory"');
+    expect(registry).toContain('href: "/engagement/education"');
+  });
+
+  it("audits all 15 registered widgets for shell migration and href wiring", () => {
+    expect(WIDGET_REGISTRY).toHaveLength(15);
+
+    const kpiIds = new Set([
+      "patient-count",
+      "staff-count",
+      "appointments-today",
+      "bed-availability",
+    ]);
+
+    const componentSourceById: Record<string, string> = {
+      "patient-count": "widgets/PatientCountWidget.tsx",
+      "staff-count": "widgets/StaffCountWidget.tsx",
+      "appointments-today": "widgets/AppointmentsTodayWidget.tsx",
+      "bed-availability": "widgets/BedAvailabilityWidget.tsx",
+      "department-occupancy": "DepartmentOccupancyCard.tsx",
+      "inpatient-overview": "InpatientOverviewCard.tsx",
+      "average-wait-time": "AverageWaitTimeCard.tsx",
+      "department-revenue": "DepartmentRevenueCard.tsx",
+      "alerts-feed": "widgets/AlertsFeedWidget.tsx",
+      "recent-activity": "widgets/RecentActivityWidget.tsx",
+      "patient-vitals": "widgets/PatientVitalsWidget.tsx",
+      "medication-history": "widgets/MedicationHistoryWidget.tsx",
+      "lab-results": "widgets/LabResultsWidget.tsx",
+      "inventory-alerts": "widgets/InventoryAlertWidget.tsx",
+      "health-education": "widgets/HealthEducationWidget.tsx",
+    };
+
+    for (const def of WIDGET_REGISTRY) {
+      expect(def.href, `${def.id} must declare href`).toMatch(/^\//);
+      expect(def.href.length).toBeGreaterThan(1);
+      expect(def.kind === "kpi" || def.kind === "panel", `${def.id} kind`).toBe(true);
+      expect(kpiIds.has(def.id) ? def.kind === "kpi" : def.kind === "panel").toBe(true);
+
+      const rel = componentSourceById[def.id];
+      expect(rel, `${def.id} source path`).toBeTruthy();
+      const source = readFileSync(path.resolve(__dirname, rel), "utf8");
+      expect(source, `${def.id} accepts href prop`).toContain("href");
+
+      if (kpiIds.has(def.id)) {
+        expect(source, `${def.id} uses KpiMetricCard`).toContain("KpiMetricCard");
+      } else {
+        expect(source, `${def.id} uses DashboardCardShell`).toContain("DashboardCardShell");
+      }
+    }
+
+    const gridSource = readFileSync(path.resolve(__dirname, "DashboardGrid.tsx"), "utf8");
+    expect(gridSource).toContain("lg: 920");
+    expect(gridSource).toContain("measureBeforeMount: true");
+    expect(gridSource).toContain("initialWidth: 0");
+    expect(gridSource).toContain("mounted && width > 0");
+    expect(gridSource).toContain("if (!isEditing) return");
+    expect(gridSource).toContain("showOverflowMenu");
+    expect(gridSource).toContain('def.kind !== "kpi"');
+
+    // KPI primitive + shell use TanStack Link via DashboardPrimaryLink.
+    const primary = readFileSync(path.resolve(__dirname, "DashboardPrimaryLink.tsx"), "utf8");
+    expect(primary).toContain("@tanstack/react-router");
+    expect(primary).toContain("Link");
+    expect(primary).not.toMatch(/return \(\s*<a /);
+  });
+
+  it("default Card and StatCard remain elevated outside dashboard opt-in", () => {
+    const defaultCard = renderToStaticMarkup(<Card>Default</Card>);
+    expect(defaultCard).toContain('data-appearance="default"');
+    expect(defaultCard).toContain("shadow-md");
+    expect(defaultCard).not.toContain("shadow-none");
+
+    const defaultStat = renderToStaticMarkup(<StatCard title="KPI" value="10" />);
+    expect(defaultStat).toContain('data-appearance="default"');
+    expect(defaultStat).toContain("shadow-md");
+    expect(defaultStat).not.toContain("shadow-none");
+  });
+
+  it("DashboardGridItem keeps edit focus ring and no longer uses wrapper card overrides", () => {
+    const gridItem = readFileSync(path.resolve(__dirname, "DashboardGridItem.tsx"), "utf8");
+    expect(gridItem).toContain("ring-2 ring-primary/25");
+    expect(gridItem).not.toContain("*:data-[slot=card]");
+    expect(gridItem).not.toContain("bg-linear-to-t");
+    expect(gridItem).not.toContain("from-primary/5");
   });
 });

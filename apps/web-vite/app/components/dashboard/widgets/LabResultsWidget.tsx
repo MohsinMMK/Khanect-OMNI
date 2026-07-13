@@ -1,5 +1,9 @@
-import { Card, CardContent, CardAction, CardHeader, CardTitle, Badge, cn } from "@khanect/ui";
-import { Flask } from "@/components/icons/hugeicons";
+import { Badge, cn } from "@khanect/ui";
+import {
+  DashboardCardShell,
+  dashboardControlClass,
+  dashboardListBodyClass,
+} from "../DashboardCardShell";
 
 type LabOrderType = "Blood Test" | "Urine Analysis" | "X-Ray" | "MRI" | "CT Scan";
 type LabStatus = "pending" | "in-progress" | "completed" | "critical";
@@ -91,33 +95,26 @@ const priorityConfig: Record<
   stat: { variant: "destructive", label: "STAT" },
 };
 
-const cardClassName =
-  "h-full min-h-0";
-
-export function LabResultsWidget() {
+export function LabResultsWidget({ href }: { href?: string }) {
   return (
-    <Card className={cn("@container/card", cardClassName)}>
-      <CardHeader className="shrink-0">
-        <CardTitle>Lab Results</CardTitle>
-        <CardAction>
-          <Flask className="size-4 text-muted-foreground" />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+    <DashboardCardShell title="Lab Results" href={href} contentClassName="p-2">
+        <div className="flex flex-none items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
           <span className="flex-1">Order</span>
           <span className="w-28 shrink-0 hidden sm:inline">Patient</span>
           <span className="w-20 text-center shrink-0">Status</span>
           <span className="w-16 text-right shrink-0">Priority</span>
         </div>
-        <div className="flex-1 gap-y-1 overflow-y-auto py-1">
+        <div
+          data-slot="dashboard-list-body"
+          className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-0`}
+        >
           {labOrders.map((order) => {
             const status = statusConfig[order.status];
             const priority = priorityConfig[order.priority];
             return (
               <div
                 key={order.id}
-                className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/50 px-3 py-2 transition-colors hover:bg-muted/50"
+                className="flex items-center gap-2 border-b border-border/60 px-2 py-2 last:border-b-0 transition-colors hover:bg-muted/40"
               >
                 <span className="flex-1 text-sm font-semibold truncate">{order.type}</span>
                 <span className="w-28 shrink-0 text-sm text-muted-foreground hidden sm:inline truncate">
@@ -145,7 +142,6 @@ export function LabResultsWidget() {
             View all
           </button>
         </div>
-      </CardContent>
-    </Card>
+      </DashboardCardShell>
   );
 }

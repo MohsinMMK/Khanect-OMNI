@@ -1,19 +1,13 @@
 import { useMemo, useState } from "react";
 
 import {
-  Card,
-  CardContent,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
+  DashboardCardShell,
+  DashboardInsetToolbar,
+  dashboardChartBodyClass,
+  dashboardControlClass,
+} from "./DashboardCardShell";
+import { DashboardEmptyState } from "./DashboardEmptyState";
+import { DashboardSelect, optionsFromRecord } from "./DashboardSelect";
 
 export interface DepartmentRevenueDatum {
   name: string;
@@ -22,9 +16,19 @@ export interface DepartmentRevenueDatum {
 
 export interface DepartmentRevenueCardProps {
   data: DepartmentRevenueDatum[];
+  href?: string;
 }
 
-type PeriodOption = "month" | "quarter" | "year";
+export type RevenuePeriodOption = "month" | "quarter" | "year";
+
+/** Closed trigger + popup labels must match exactly (value → label). */
+export const REVENUE_PERIOD_LABELS: Record<RevenuePeriodOption, string> = {
+  month: "This Month",
+  quarter: "This Quarter",
+  year: "This Year",
+};
+
+export const REVENUE_PERIOD_OPTIONS = optionsFromRecord(REVENUE_PERIOD_LABELS);
 
 const CIRCLE_COLORS = [
   "color-mix(in oklab, var(--primary) 15%, transparent)",
@@ -33,7 +37,7 @@ const CIRCLE_COLORS = [
   "color-mix(in oklab, var(--primary) 70%, transparent)",
 ];
 
-const PERIOD_MULTIPLIERS: Record<PeriodOption, number> = {
+const PERIOD_MULTIPLIERS: Record<RevenuePeriodOption, number> = {
   month: 1,
   quarter: 3,
   year: 12,
@@ -44,8 +48,8 @@ export function formatRevenue(value: number): string {
   return `₹${value.toFixed(1)}K`;
 }
 
-export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
-  const [period, setPeriod] = useState<PeriodOption>("month");
+export function DepartmentRevenueCard({ data, href }: DepartmentRevenueCardProps) {
+  const [period, setPeriod] = useState<RevenuePeriodOption>("month");
 
   const adjustedData = useMemo(() => {
     const multiplier = PERIOD_MULTIPLIERS[period];
@@ -82,41 +86,38 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
   }, [sorted]);
 
   return (
-    <Card className="@container/card h-full min-h-0">
-      <CardHeader className="shrink-0">
-        <CardTitle>Revenue by Dept.</CardTitle>
-        <CardDescription>Department contribution for the selected period</CardDescription>
-        <CardAction>
-          <Select value={period} onValueChange={(v) => setPeriod(v as PeriodOption)}>
-            <SelectTrigger aria-label="Revenue period" size="sm" className="w-[8.5rem]">
-              <SelectValue placeholder="Period" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="month">This Month</SelectItem>
-                <SelectItem value="quarter">This Quarter</SelectItem>
-                <SelectItem value="year">This Year</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </CardAction>
-      </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 items-center justify-center">
+    <DashboardCardShell
+      title="Revenue by Dept."
+      description="Department contribution for the selected period"
+      href={href}
+      contentClassName="gap-2 p-3"
+    >
+      <DashboardInsetToolbar>
+        <DashboardSelect
+          value={period}
+          onValueChange={setPeriod}
+          options={REVENUE_PERIOD_OPTIONS}
+          aria-label="Revenue period"
+        />
+      </DashboardInsetToolbar>
+      <div
+        data-slot="dashboard-chart-body"
+        className={`${dashboardControlClass} ${dashboardChartBodyClass} flex min-h-0`}
+      >
         {sorted.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No department data</div>
+          <DashboardEmptyState compact title="No department revenue data" />
         ) : !hasRevenue ? (
-          <div className="flex flex-col items-center gap-2">
-            <div className="text-sm text-muted-foreground">No revenue recorded</div>
-            <div className="text-xs text-muted-foreground">
-              {sorted.length} dept{sorted.length > 1 ? "s" : ""} · ₹0K
-            </div>
-          </div>
+          <DashboardEmptyState
+            compact
+            title={`No revenue recorded · ${sorted.length} dept${sorted.length > 1 ? "s" : ""}`}
+          />
         ) : (
           <svg
             viewBox="0 0 260 220"
             role="img"
             aria-label="Revenue by department"
-            className="h-full w-full max-h-[200px] max-w-[220px]"
+            className="mx-auto h-full w-full max-w-[220px]"
+            preserveAspectRatio="xMidYMid meet"
           >
             <defs>
               <filter id="textShadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -154,7 +155,7 @@ export function DepartmentRevenueCard({ data }: DepartmentRevenueCardProps) {
             })}
           </svg>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </DashboardCardShell>
   );
 }

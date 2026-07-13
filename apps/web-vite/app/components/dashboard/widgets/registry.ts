@@ -33,11 +33,32 @@ import { LabResultsWidget } from "./LabResultsWidget";
 import { InventoryAlertWidget } from "./InventoryAlertWidget";
 import { HealthEducationWidget } from "./HealthEducationWidget";
 
+/** Existing authenticated module routes used for card primary navigation. */
+export type WidgetHref =
+  | "/patients"
+  | "/staff"
+  | "/schedule"
+  | "/bed-board"
+  | "/statistics"
+  | "/billing"
+  | "/alert-rules"
+  | "/compliance/audit-logs"
+  | "/inventory"
+  | "/engagement/education";
+
+export type WidgetKind = "kpi" | "panel";
+
 export interface WidgetDef {
   id: string;
   title: string;
   icon: Icon;
-  component: ComponentType<unknown>;
+  // Widget props vary; grid always injects href from this registry.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: ComponentType<any>;
+  /** Primary navigation destination (existing route only). */
+  href: WidgetHref;
+  /** Presentational kind — KPI cards suppress non-edit overflow chrome. */
+  kind: WidgetKind;
   defaultSize: { w: number; h: number };
   minSize: { w: number; h: number };
   maxSize?: { w: number; h: number };
@@ -48,7 +69,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "patient-count",
     title: "Total Patients",
     icon: Users,
-    component: PatientCountWidget as ComponentType<unknown>,
+    href: "/patients",
+    kind: "kpi",
+    component: PatientCountWidget,
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 1 },
@@ -57,7 +80,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "staff-count",
     title: "Total Staff",
     icon: UsersThree,
-    component: StaffCountWidget as ComponentType<unknown>,
+    href: "/staff",
+    kind: "kpi",
+    component: StaffCountWidget,
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 1 },
@@ -66,7 +91,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "appointments-today",
     title: "Today's Appointments",
     icon: CalendarCheck,
-    component: AppointmentsTodayWidget as ComponentType<unknown>,
+    href: "/schedule",
+    kind: "kpi",
+    component: AppointmentsTodayWidget,
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 1 },
@@ -75,7 +102,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "bed-availability",
     title: "Bed Availability",
     icon: Bed,
-    component: BedAvailabilityWidget as ComponentType<unknown>,
+    href: "/bed-board",
+    kind: "kpi",
+    component: BedAvailabilityWidget,
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 1 },
@@ -84,7 +113,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "department-occupancy",
     title: "Department Occupancy",
     icon: Buildings,
-    component: DepartmentOccupancyCard as ComponentType<unknown>,
+    href: "/bed-board",
+    kind: "panel",
+    component: DepartmentOccupancyCard,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 2 },
     maxSize: { w: 2, h: 3 },
@@ -93,7 +124,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "inpatient-overview",
     title: "Inpatient Trend",
     icon: ChartBar,
-    component: InpatientOverviewCard as ComponentType<unknown>,
+    href: "/bed-board",
+    kind: "panel",
+    component: InpatientOverviewCard,
     defaultSize: { w: 2, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 3, h: 2 },
@@ -102,7 +135,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "average-wait-time",
     title: "Avg. Wait Time",
     icon: Clock,
-    component: AverageWaitTimeCard as ComponentType<unknown>,
+    href: "/statistics",
+    kind: "panel",
+    component: AverageWaitTimeCard,
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 2 },
@@ -111,7 +146,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "department-revenue",
     title: "Department Revenue",
     icon: Coins,
-    component: DepartmentRevenueCard as ComponentType<unknown>,
+    href: "/billing",
+    kind: "panel",
+    component: DepartmentRevenueCard,
     defaultSize: { w: 1, h: 1 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 2 },
@@ -120,7 +157,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "alerts-feed",
     title: "Active Alerts",
     icon: Bell,
-    component: AlertsFeedWidget as ComponentType<unknown>,
+    href: "/alert-rules",
+    kind: "panel",
+    component: AlertsFeedWidget,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },
@@ -129,7 +168,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "recent-activity",
     title: "Recent Activity",
     icon: Clock,
-    component: RecentActivityWidget as ComponentType<unknown>,
+    href: "/compliance/audit-logs",
+    kind: "panel",
+    component: RecentActivityWidget,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },
@@ -138,7 +179,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "patient-vitals",
     title: "Patient Vitals",
     icon: Heartbeat,
-    component: PatientVitalsWidget as ComponentType<unknown>,
+    href: "/patients",
+    kind: "panel",
+    component: PatientVitalsWidget,
     defaultSize: { w: 2, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 3, h: 3 },
@@ -147,7 +190,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "medication-history",
     title: "Medication History",
     icon: Pill,
-    component: MedicationHistoryWidget as ComponentType<unknown>,
+    href: "/patients",
+    kind: "panel",
+    component: MedicationHistoryWidget,
     defaultSize: { w: 2, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 3, h: 3 },
@@ -156,7 +201,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "lab-results",
     title: "Lab Results",
     icon: Flask,
-    component: LabResultsWidget as ComponentType<unknown>,
+    href: "/patients",
+    kind: "panel",
+    component: LabResultsWidget,
     defaultSize: { w: 2, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 3, h: 3 },
@@ -165,7 +212,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "inventory-alerts",
     title: "Inventory Alerts",
     icon: Package,
-    component: InventoryAlertWidget as ComponentType<unknown>,
+    href: "/inventory",
+    kind: "panel",
+    component: InventoryAlertWidget,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },
@@ -174,7 +223,9 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
     id: "health-education",
     title: "Health Education",
     icon: BookOpen,
-    component: HealthEducationWidget as ComponentType<unknown>,
+    href: "/engagement/education",
+    kind: "panel",
+    component: HealthEducationWidget,
     defaultSize: { w: 1, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 2, h: 3 },

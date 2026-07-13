@@ -26,12 +26,19 @@ function DashboardPage() {
   const userId = session.userId ?? "";
 
   const { data: stats } = useQuery(statisticsOverviewQueryOptions);
-  const { layout, saveLayout, resetToDefault } = useDashboardLayout({
+  const {
+    layout,
+    saveLayout,
+    resetToDefault,
+    fetchError,
+    saveError,
+  } = useDashboardLayout({
     runtime: webRuntime,
     userId,
   });
   const [isEditing, setIsEditing] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const layoutStatusError = fetchError ?? saveError;
 
   const debounceRef = useRef<number | null>(null);
 
@@ -131,6 +138,16 @@ function DashboardPage() {
           />
         }
       />
+
+      {layoutStatusError ? (
+        <div
+          role="alert"
+          data-testid="dashboard-layout-error"
+          className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
+          {layoutStatusError}
+        </div>
+      ) : null}
 
       <div className="flex min-h-0 flex-1 flex-col">
         <DashboardGrid
