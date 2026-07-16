@@ -125,7 +125,7 @@ Use the `shadcn` skill before adding or fixing components.
 ### OpenFGA (shadow mode)
 - Model: `config/openfga/authorization-model.fga`
 - Store `01KP6EDQ2TFVPJ70K81EB0EH0M` · Model `01KP6FG65C69GNAD8M4YW6KA58`
-- Modes: `disabled` | `shadow` | `enforce` — **blocked on operator shadow-log review**
+- Modes: `disabled` | `shadow` | `enforce` — **shadow remains default**; enforce blocked until shadow-log review + host restore (`config/openfga/lifecycle.json` `enforceGate`)
 - Tuple sync: `scripts/openfga/sync-tuples.mjs` (24 types)
 
 ---

@@ -24,7 +24,9 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.khanect.patient",
-      "permissions": ["SCHEDULE_EXACT_ALARM"]
+      "permissions": [
+        "SCHEDULE_EXACT_ALARM"
+      ]
     },
     "scheme": "khanect",
     "privacyPolicy": "https://khanect.com/privacy",
@@ -62,7 +64,8 @@
           "microphonePermission": "Allow Khanect to access your microphone for voice calls with the hospital."
         }
       ],
-      "@livekit/react-native-expo-plugin"
+      "@livekit/react-native-expo-plugin",
+      "expo-status-bar"
     ]
   }
 }
