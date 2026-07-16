@@ -151,9 +151,8 @@ describe("PatientDataTable", () => {
   it("formats dates correctly", () => {
     render(<PatientDataTable patients={mockPatients} />);
 
-    // Jan 15, 2026
-    expect(screen.getByText("Jan 15, 2026")).toBeInTheDocument();
-    // Apr 10, 2026
-    expect(screen.getByText("Apr 10, 2026")).toBeInTheDocument();
+    // en-IN short dates (stable across CI locales)
+    expect(screen.getByText("15 Jan 2026")).toBeInTheDocument();
+    expect(screen.getByText("10 Apr 2026")).toBeInTheDocument();
   });
 });

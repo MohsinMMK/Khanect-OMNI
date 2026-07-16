@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: realtime
-          image: supabase/realtime:v2.76.5
+          image: supabase/realtime:v2.102.3
           ports:
             - containerPort: 4000
               name: http

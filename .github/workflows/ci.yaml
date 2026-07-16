@@ -89,7 +89,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 25
+          node-version: 24
           package-manager-cache: false
 
       - name: Run version audit
@@ -105,7 +105,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 25
+          node-version: 24
           package-manager-cache: false
 
       - name: Run official UI audit
@@ -126,7 +126,7 @@ jobs:
       # Use local pnpm store — no remote cache needed on self-hosted
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 25
+          node-version: 24
           package-manager-cache: false
 
       - name: Configure pnpm store
@@ -226,7 +226,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 25
+          node-version: 24
           package-manager-cache: false
 
       - name: Configure pnpm store
@@ -289,7 +289,7 @@ jobs:
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 25
+          node-version: 24
           package-manager-cache: false
 
       - name: Configure pnpm store

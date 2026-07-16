@@ -32,9 +32,10 @@ interface PatientDataTableProps {
 function formatDateShort(value: string | null | undefined) {
   if (!value) return "—";
   const date = new Date(value);
-  return date.toLocaleDateString([], {
-    month: "short",
+  // Pin locale so table dates are stable across CI/dev machines (India product).
+  return date.toLocaleDateString("en-IN", {
     day: "numeric",
+    month: "short",
     year: "numeric",
   });
 }

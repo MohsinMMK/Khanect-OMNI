@@ -84,10 +84,13 @@ describe("ai-assistant page source contracts", () => {
     const drawerSource = readShellSource("RightSidebarDrawer.tsx");
     const panelSource = readComponentSource("AIChatPanel.tsx");
 
-    expect(drawerSource).toContain("rounded-4xl bg-sidebar");
-    expect(drawerSource).toContain("shadow-[0_0_44px_color-mix(in_oklch,var(--foreground)_16%,transparent)]");
-    expect(drawerSource).not.toContain("rounded-4xl border bg-background");
-    expect(drawerSource).not.toContain("rounded-xl border bg-background");
+    // Inset-matching content surface (not sidebar chrome) — keep in sync with
+    // RightSidebarDrawer.test.tsx source contracts.
+    expect(drawerSource).toContain(
+      '"w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm"',
+    );
+    expect(drawerSource).not.toContain("rounded-4xl bg-sidebar");
+    expect(drawerSource).not.toContain("bg-sidebar shadow-[0_0_44px");
     expect(panelSource).toContain(
       'compact && "h-full gap-0 rounded-none bg-transparent py-0 shadow-none ring-0"',
     );

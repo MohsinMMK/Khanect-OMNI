@@ -50,7 +50,7 @@ GOTENBERG_URL=http://gotenberg.supabase.svc.cluster.local:3000  # K8s
 ### 1. Start Gotenberg (Docker)
 
 ```bash
-docker run -d --name gotenberg -p 3001:3000 gotenberg/gotenberg:8
+docker run -d --name gotenberg -p 3001:3000 gotenberg/gotenberg:8.34.0
 ```
 
 Health check:

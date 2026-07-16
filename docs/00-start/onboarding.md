@@ -21,7 +21,7 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 
 | Tool | Version | Install Command | Verification |
 |------|---------|-----------------|--------------|
-| **Node.js** | >=25.0.0 | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
+| **Node.js** | >=24.18.0 (Active LTS; see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
 | **pnpm** | >=10.0.0 | `npm install -g pnpm` | `pnpm --version` |
 | **Go** | 1.26 | [Download](https://go.dev/dl/) | `go version` |
 | **Encore CLI** | latest | `brew install encoredev/tap/encore` | `encore version` |
@@ -130,7 +130,7 @@ docker run -d \
 
 ```bash
 # Check Node.js version
-node --version  # Should be >=25.0.0
+node --version  # Should be >=24.18.0 (matches .nvmrc Active LTS)
 
 # Check pnpm version
 pnpm --version  # Should be >=10.0.0

@@ -47,7 +47,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: migrate
-          image: openfga/openfga:v1.14.2
+          image: openfga/openfga:v1.18.1
           args: ["migrate"]
           env:
             - name: OPENFGA_DATASTORE_ENGINE
@@ -106,7 +106,7 @@ spec:
               app.kubernetes.io/name: openfga
       containers:
         - name: openfga
-          image: openfga/openfga:v1.14.2
+          image: openfga/openfga:v1.18.1
           args: ["run"]
           ports:
             - containerPort: 8080

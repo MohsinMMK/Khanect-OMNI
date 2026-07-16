@@ -129,7 +129,11 @@ describe("PatientFilterSheet", () => {
   });
 
   it("applies registered date range from calendar picker", async () => {
-    const user = userEvent.setup();
+    // Pin "today" so the calendar default month always shows June 2026 days.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const onFiltersChange = vi.fn();
     render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
 
@@ -146,6 +150,8 @@ describe("PatientFilterSheet", () => {
         createdBefore: "2026-06-20",
       }),
     );
+
+    vi.useRealTimers();
   });
 
   it("applies sort selection", async () => {

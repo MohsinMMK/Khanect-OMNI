@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=25.0.0",
+    "node": ">=24.18.0",
     "pnpm": ">=10.0.0"
   },
   "workspaces": [
@@ -37,13 +37,13 @@
   },
   "devDependencies": {
     "@openfga/syntax-transformer": "^0.2.1",
-    "@supabase/supabase-js": "^2.108.2",
+    "@supabase/supabase-js": "^2.110.6",
     "@tanstack/cli": "^0.69.3",
     "@types/node": "^26.0.0",
     "nx": "23.0.0",
     "playwright": "^1.61.0",
     "typescript": "^6.0.3",
-    "vite-plus": "^0.2.1"
+    "vite-plus": "0.2.4"
   },
-  "packageManager": "pnpm@10.33.0"
+  "packageManager": "pnpm@10.34.5"
 }

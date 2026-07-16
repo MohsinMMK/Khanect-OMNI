@@ -21,14 +21,23 @@ function routeFiles() {
 
 describe("authenticated page layout contract", () => {
   it("provides shared page surface and header primitives", () => {
-    const sourcePath = join(appRoot, "components/shell/PageSurface.tsx");
+    const barrelPath = join(appRoot, "components/shell/PageSurface.tsx");
+    const kitPath = join(appRoot, "components/shell/page-kit.tsx");
 
-    expect(existsSync(sourcePath)).toBe(true);
+    expect(existsSync(barrelPath)).toBe(true);
+    expect(existsSync(kitPath)).toBe(true);
 
-    const source = readFileSync(sourcePath, "utf8");
-    expect(source).toContain("export function PageSurface");
-    expect(source).toContain("export function PageHeader");
-    expect(source).toContain("text-2xl font-semibold tracking-tight");
+    // Compatibility barrel re-exports from the official page kit.
+    const barrel = readFileSync(barrelPath, "utf8");
+    expect(barrel).toContain('from "./page-kit"');
+    expect(barrel).toContain("PageSurface");
+    expect(barrel).toContain("PageHeader");
+
+    // Implementations live in page-kit (dashboard-01 style).
+    const kit = readFileSync(kitPath, "utf8");
+    expect(kit).toContain("export function PageSurface");
+    expect(kit).toContain("export function PageHeader");
+    expect(kit).toContain("font-heading tracking-tight text-foreground");
   });
 
   it("uses the shared header primitives on core authenticated pages", () => {
