@@ -248,10 +248,9 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       environment: "happy-dom",
-      // --no-webstorage is invalid for worker_threads (ERR_WORKER_INVALID_EXEC_ARGV
-      // on Node 24). Use forks so the flag applies to child processes instead.
-      // See https://vitest.dev/config/pool and Node worker execArgv restrictions.
-      execArgv: ["--no-webstorage"],
+      // Do not pass Node execArgv like --no-webstorage: Node 24.18 rejects it as a
+      // bad option (CI Linux) and worker_threads rejects it as invalid execArgv.
+      // happy-dom provides its own storage; pool forks is stable on Node 24.
       pool: "forks",
       maxWorkers: 4,
       // Hardening: increase timeout for heavy component tests
