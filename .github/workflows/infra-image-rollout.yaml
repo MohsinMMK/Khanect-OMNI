@@ -74,8 +74,30 @@ jobs:
           rm -f doctl doctl.tar.gz
           doctl auth init -t "$DO_TOKEN"
 
-      - name: Install kubectl
-        run: scripts/ci/install-k8s-tools.sh
+      - name: Install kubectl (with retry)
+        env:
+          KUBECTL_VERSION: v1.33.12
+        run: |
+          set -euo pipefail
+          if command -v kubectl >/dev/null 2>&1; then
+            echo "kubectl already present: $(kubectl version --client --short 2>/dev/null || kubectl version --client)"
+            exit 0
+          fi
+          # Self-hosted runners sometimes fail mid-download; retry + resume.
+          for attempt in 1 2 3; do
+            echo "kubectl download attempt $attempt"
+            if curl -fL --retry 5 --retry-delay 2 --retry-all-errors \
+              -o kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"; then
+              chmod +x kubectl
+              sudo install -m 0755 kubectl /usr/local/bin/kubectl
+              rm -f kubectl
+              kubectl version --client
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Failed to install kubectl after retries"
+          exit 1
 
       - name: Configure kubectl
         env:
