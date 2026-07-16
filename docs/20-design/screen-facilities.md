@@ -3,7 +3,7 @@
 > **Live map:** `graphify query "facilities persona routes jobs alerts schedule"` · `graphify explain "AppShell"`
 > Route→file mapping drifts with refactors. Use graphify for navigation; this doc is the UX contract.
 
-See also: [`../graphify-navigation.md`](../graphify-navigation.md)
+See also: [`../graphify.md`](../graphify.md)
 
 ## Facilities Alerts
 

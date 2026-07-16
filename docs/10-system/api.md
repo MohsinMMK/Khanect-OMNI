@@ -6,21 +6,32 @@ Go + Encore.go backend services for Khanect OMNI.
 
 ## Service Overview
 
-The backend is organized as microservices using Encore.go framework. Each service has its own database schema and API surface.
+Encore.go **monolith** under `services/backend/`. Prefer `graphify query` / `encore` API docs for live endpoints — tables below may lag.
 
-| Service | Description | API Prefix |
-|---------|-------------|------------|
-| **agent** | AI agents, voice, triage, booking | `/api/ai/*` |
-| **auth** | JWT authentication | `/auth/*` |
+### Encore services (`//encore:service`)
+
+| Service | Description | Typical surface |
+|---------|-------------|-----------------|
+| **agent** | AI agents, voice (LiveKit), triage | `/api/ai/*` |
+| **auth** | Auth / JWT helpers | `/auth/*` |
 | **patients** | Patient management | `/patients/*` |
 | **appointments** | Scheduling, availability | `/appointments/*` |
-| **billing** | Invoices, payments | `/billing/*` |
+| **billing** | Invoices, payments, claims | `/billing/*` |
 | **abdm** | ABDM integration | `/abdm/*` |
 | **inventory** | Hospital inventory | `/inventory/*` |
+| **fulfillment** | Ward requisitions / fulfillment | `/fulfillment/*` |
 | **reports** | Analytics & reporting | `/reports/*` |
-| **tenant** | Multi-tenant management | `/tenants/*` |
-| **rbac** | Role-based access control | `/rbac/*` |
 | **jobs** | Background jobs | `/jobs/*` |
+| **inpatient** | Beds, wards, specialty modules | `/inpatient/*` (many `api_*.go`) |
+| **mobile** | Mobile patient/staff APIs | `/mobile/*` |
+| **referrals** | Referrals | `/referrals/*` |
+| **compliance** | Consent / compliance | `/compliance/*` |
+| **engagement** | Engagement | `/engagement/*` |
+| **idempotency** | Idempotency middleware service | internal |
+
+### Support packages (not standalone HTTP product surfaces)
+
+`tenant`, `rbac`, `security`, `observability`, `auditlog`, `internal/requestctx` — shared libraries used by services.
 
 **Local Development API Base URL**: `http://localhost:4000`
 

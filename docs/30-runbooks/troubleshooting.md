@@ -106,7 +106,7 @@ nslookup db.khanect.com
 | RLS blocking data | No rows returned unexpectedly | Check `app.current_tenant` setting |
 | Migration failed | `ERROR: relation already exists` | Reset database or fix migration |
 | Tenant isolation | Seeing other tenant's data | Verify explicit `tenant_id` predicates and RLS policies |
-| RLS bypass audit | Backend role bypasses policies | Review [`docs/security/bypassrls-gap.md`](../security/bypassrls-gap.md); run `scripts/audit-rls-force.sql` |
+| RLS bypass audit | Backend role bypasses policies | Review [`security-findings.md`](../security/security-findings.md); run `scripts/audit-rls-force.sql` |
 | Query timeout | `statement timeout` | Optimize query or increase timeout |
 
 **Full Guide**: [`docs/10-system/database.md`](../10-system/database.md)
@@ -119,7 +119,7 @@ nslookup db.khanect.com
 |-------|---------|-----------|
 | Encore won't start | `encore run` fails | Check `go.mod`, run `go mod tidy` |
 | Service unhealthy | Health check fails | Check database connection |
-| Build failure | `go build` errors | Update Go to 1.25, check imports |
+| Build failure | `go build` errors | Update Go to 1.26, check imports |
 | API 404 | `Not Found` errors | Verify endpoint path matches |
 | Panic/recover | Service crashes | Check logs, fix nil pointers |
 
@@ -369,7 +369,7 @@ kubectl logs -l app=web-vite --tail=100 | grep -i error
 ---
 
 **Last Updated**: 2026-04-09  
-**Verified Against**: AGENTS.md, docs/auth/troubleshooting.md, docs/operations/
+**Verified Against:** AGENTS.md, docs/10-system/, docs/security/security-findings.md
 
 
 ---
@@ -619,5 +619,6 @@ The backend auth service exposes `/auth/verify`, `/auth/refresh`, `/auth/revoke`
 ## What This Runbook Does Not Cover
 
 - The removed `apps/web` Next.js request boundary.
-- tRPC-specific web auth debugging.
+- Legacy tRPC web auth debugging (web uses TanStack server functions).
 - Old proxy-based route protection.
+- Deleted paths `docs/auth/*` and `docs/operations/*` — use this runbook, `docs/10-system/auth-and-security.md`, and `docs/security/security-findings.md`.

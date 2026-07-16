@@ -1,6 +1,6 @@
 # Backend-Frontend Coverage Matrix
 
-Last refreshed: 2026-06-13
+Last refreshed: 2026-07-16 (matrix kept; run audit script for live inventory)
 
 This matrix maps repo-backed backend capability to the visible web app surface. It is intentionally conservative: backend-only modules are not product promises until there is a routed frontend workflow, data contract, and role-appropriate UX.
 

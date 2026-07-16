@@ -1,6 +1,6 @@
 # Mobile Design Reference
 
-> **Live map:** `graphify query "mobile staff patient app structure"` · [`../graphify-navigation.md`](../graphify-navigation.md)
+> **Live map:** `graphify query "mobile staff patient app structure"` · [`../graphify.md`](../graphify.md)
 
 ## Apps
 

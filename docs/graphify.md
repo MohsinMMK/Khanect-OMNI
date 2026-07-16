@@ -65,7 +65,7 @@ graphify query "your question here"
 graphify explain "NodeName"
 ```
 
-Graph size (approx): ~18.8k nodes / ~34.5k edges. `graph.html` is skipped when over 5k nodes.
+Graph size (approx): ~16.2k nodes · ~36.5k edges. `graph.html` is skipped when over 5k nodes.
 
 ---
 
@@ -137,3 +137,9 @@ graphify explain "DataLayerRuntime"
 
 - Agent summary: `AGENTS.md` § Recent performance work
 - Human audit: `graphify-out/GRAPH_REPORT.md`
+
+## Maintenance notes
+
+- Prefer `graphify update .` / `graphify cluster-only . --no-viz` for the monorepo graph.
+- `graphify-out/run_batch.py`, `merge_supergraph.py`, and `BATCH_INDEX.md` are **legacy** batch helpers from early multi-shard builds; do not use them for new refreshes.
+- Commit `GRAPH_REPORT.md` when dirty; `graph.json` is gitignored (local agent navigation).

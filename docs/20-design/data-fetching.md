@@ -291,7 +291,7 @@ Official: <https://tanstack.com/start/latest/docs/framework/react/guide/loaders>
 - **Canonical example**: the `_authenticated._provider.$category.$feature` placeholder route is the reference implementation of `loader` + `useLoaderData` + `notFound()` + `notFoundComponent` + `.lazy.tsx` + server-only catalog, all wired per official docs.
 - Live screen data flow is primarily **TanStack Start server functions + TanStack Query**.
 - Server functions in `app/lib/server-fns/` are the default production data path.
-- Route and shell ownership belong in [`docs/20-design/patterns.md`](./patterns.md), not here.
+- Route and shell ownership belong in the design map ([`README.md`](./README.md)) and root `AGENTS.md`, not here.
 
 ---
 
@@ -308,5 +308,5 @@ Official: <https://tanstack.com/start/latest/docs/framework/react/guide/loaders>
 ## Related Docs
 
 - [`docs/10-system/auth-and-security.md`](../10-system/auth-and-security.md) — server-function auth middleware, JWT interceptor, `isRedirect` for guards
-- [`docs/20-design/patterns.md`](./patterns.md) — frontend patterns and reference maps
-- [`docs/20-design/components.md`](./components.md) — UI component patterns
+- [`docs/20-design/README.md`](./README.md) — frontend patterns and reference maps
+- [`AGENTS.md` Design System](../../AGENTS.md) — UI component patterns

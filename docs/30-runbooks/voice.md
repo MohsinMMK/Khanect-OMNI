@@ -111,13 +111,13 @@ Internet
 
 Create the following in GitHub Secrets and Kubernetes:
 
-| Secret | Location | Purpose | Status (2026-03-23) |
-|--------|----------|---------|---------------------|
-| `LIVEKIT_API_KEY` | GitHub + K8s | API authentication | **NOT SET** -- GitHub workflow references it but value is empty |
-| `LIVEKIT_API_SECRET` | GitHub + K8s | API authentication | **NOT SET** |
-| `LIVEKIT_URL` | GitHub + K8s | Server URL | **NOT SET** |
+| Secret | Location | Purpose | Status |
+|--------|----------|---------|--------|
+| `LIVEKIT_API_KEY` | GitHub + K8s | API authentication | **SET** (prod) |
+| `LIVEKIT_API_SECRET` | GitHub + K8s | API authentication | **SET** (prod) |
+| `LIVEKIT_URL` | GitHub + K8s | Server URL | **SET** (prod; internal service URL) |
 
-**Note:** The Encore infra-config templates (`services/backend/infra-config.{staging,production}.json`) already map these to `LiveKitURL`, `LiveKitAPIKey`, `LiveKitAPISecret`. The Go agent loads them via `LoadLiveKitConfigFromEnv()` which returns `nil` (graceful no-op) when all three are empty, so the backend starts cleanly without LiveKit configured.
+**Note:** Secrets are populated in production (`livekit-credentials` in `voice` namespace; backend secrets patched). Encore infra-config maps `LiveKitURL`, `LiveKitAPIKey`, `LiveKitAPISecret`. The Go agent loads them via `LoadLiveKitConfigFromEnv()` and no-ops cleanly when unset (local/dev).
 
 ### TLS Certificates
 

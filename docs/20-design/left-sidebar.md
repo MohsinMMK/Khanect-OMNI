@@ -74,8 +74,8 @@ AppShell
 ## Visual Treatment
 
 - Uses sidebar semantic tokens: `bg-sidebar`, `text-sidebar-foreground`, `bg-sidebar-accent`, `border-sidebar-border`
-- Icons from `@/components/icons/phosphor` (Phosphor-only; no lucide/radix)
-- Active icon uses `weight="fill"`, inactive uses `weight="regular"`
+- Icons from `app/components/icons/hugeicons.tsx` (Hugeicons only; no Lucide, Phosphor, or Radix icons)
+- Use Hugeicons via the shared icon map; do not import icon packs ad hoc
 - Collapsed state swaps full brand row for compact branded toggle
 - Mobile header: `bg-background/80 backdrop-blur-sm sticky top-0 z-30`
 

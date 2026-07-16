@@ -26,7 +26,7 @@ Developed in **[Pi](https://pi.dev)** (`@earendil-works/pi-coding-agent`). `AGEN
 | Path | Purpose |
 |------|---------|
 | `.pi/settings.json` | Project Pi settings |
-| `.pi/agent/skills/graphify/` | Graphify skill (v0.8.37) |
+| `.pi/agent/skills/graphify/` | Graphify skill (v0.9.16) |
 | `.pi/extensions/` | Extensions: taskplane, pi-mcp-adapter, pi-subagents, pi-web-access |
 | `.agents/skills/` | Ancestor skills up to git root |
 
@@ -43,7 +43,7 @@ Developed in **[Pi](https://pi.dev)** (`@earendil-works/pi-coding-agent`). `AGEN
 
 ### Graphify
 
-Query `graphify-out/graph.json` before broad architecture questions. **~18.8k nodes · ~34.5k edges** (no `graph.html` — graph too large).
+Query `graphify-out/graph.json` before broad architecture questions. **~16.2k nodes · ~36.5k edges** (no `graph.html` — graph too large).
 
 ```bash
 graphify query "how does authentication work"
@@ -53,7 +53,7 @@ graphify cluster-only . --no-viz        # re-cluster + GRAPH_REPORT.md
 /graphify --update                    # full incremental (docs need API key)
 ```
 
-Post-commit hook rebuilds graph async — commit `graphify-out/graph.json` + `GRAPH_REPORT.md` when dirty.
+Post-commit hook rebuilds graph async — commit `graphify-out/GRAPH_REPORT.md` when dirty (`graph.json` is gitignored; regenerate locally with `graphify update .`).
 
 **Rules:** Graph for navigation; source files for edits. Trust code over graph; refresh after changes. No legacy planning packets.
 
@@ -70,7 +70,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 |-------|-------|
 | **Web** | TanStack Start; run all Vite+ tools via `vp` from `apps/web-vite/`. Shell in `app/components/shell/`. |
 | **Data** | `@khanect/data-layer` runtime → server-fns → `*-data.ts` → Supabase. |
-| **Backend** | Encore monolith: `auth`, `tenant`, `rbac`, `patients`, `appointments`, `billing`, `inventory`, `reports`, `abdm`, `jobs`, `security`, `observability`, `agent`, `inpatient`, `mobile`, `referrals`, `fulfillment`. |
+| **Backend** | Encore monolith. **Services:** `auth`, `patients`, `appointments`, `billing`, `inventory`, `fulfillment`, `reports`, `abdm`, `jobs`, `agent`, `inpatient`, `mobile`, `referrals`, `compliance`, `engagement`, `idempotency`. **Libs:** `tenant`, `rbac`, `security`, `observability`, `auditlog`. |
 | **Auth** | Supabase JWT + OpenFGA (`config/openfga/`, **shadow** in prod). |
 | **DB** | PG 16 in-cluster; 8 Encore DBs + 1 Supabase web DB. Migrations: `supabase/migrations/`, `services/backend/*/migrations/`. |
 
@@ -124,7 +124,7 @@ Use the `shadcn` skill before adding or fixing components.
 
 ### OpenFGA (shadow mode)
 - Model: `config/openfga/authorization-model.fga`
-- Store `01KMAFXRDVDKGQAP3VQT11STQD` · Model `01KMAFYH20WW80C93MFG644649`
+- Store `01KP6EDQ2TFVPJ70K81EB0EH0M` · Model `01KP6FG65C69GNAD8M4YW6KA58`
 - Modes: `disabled` | `shadow` | `enforce` — **blocked on operator shadow-log review**
 - Tuple sync: `scripts/openfga/sync-tuples.mjs` (24 types)
 

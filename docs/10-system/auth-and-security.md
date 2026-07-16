@@ -930,7 +930,7 @@ Recommended settings in Supabase Auth:
 
 > **DEPLOYED in `shadow` mode** (as of 2026-04-23)
 > 
-> OpenFGA server is running in `auth` namespace (2 replicas). Production store (`01KMAFXRDVDKGQAP3VQT11STQD`) has model v1.1 published (24 types). Runtime env vars are rolled out in `apps-production`. Enforcement mode is `shadow` — all decisions logged but not enforced. Blocked on operator review of shadow logs before flipping to `enforce`.
+> OpenFGA server is running in `auth` namespace (2 replicas). Production store (`01KP6EDQ2TFVPJ70K81EB0EH0M`) has model v1.1 published (24 types). Runtime env vars are rolled out in `apps-production`. Enforcement mode is `shadow` — all decisions logged but not enforced. Blocked on operator review of shadow logs before flipping to `enforce`.
 
 ### Enforcement Modes
 
@@ -946,8 +946,8 @@ Production runs OpenFGA in **shadow mode**. The runtime reads these env vars fro
 
 ```bash
 OPENFGA_API_URL=http://openfga.auth.svc.cluster.local:8080
-OPENFGA_STORE_ID=01KMAFXRDVDKGQAP3VQT11STQD
-OPENFGA_AUTHORIZATION_MODEL_ID=01KMAFYH20WW80C93MFG644649
+OPENFGA_STORE_ID=01KP6EDQ2TFVPJ70K81EB0EH0M
+OPENFGA_AUTHORIZATION_MODEL_ID=01KP6FG65C69GNAD8M4YW6KA58
 OPENFGA_API_TOKEN=<token>
 OPENFGA_ENFORCEMENT_MODE=shadow
 OPENFGA_REQUEST_TIMEOUT_MS=2500
@@ -1203,7 +1203,7 @@ This is the source of truth for backend tenant-aware operations.
 
 ### Database Isolation
 
-Row Level Security remains required, but current backend runtime isolation must not rely on RLS alone. PostgreSQL roles with `BYPASSRLS` bypass row security, and table owners bypass RLS unless `FORCE ROW LEVEL SECURITY` is enabled (PostgreSQL Row Security Policies). The current known gap is documented in `docs/security/bypassrls-gap.md`.
+Row Level Security remains required, but current backend runtime isolation must not rely on RLS alone. PostgreSQL roles with `BYPASSRLS` bypass row security, and table owners bypass RLS unless `FORCE ROW LEVEL SECURITY` is enabled (PostgreSQL Row Security Policies). The current known gap is documented in `docs/security/security-findings.md`.
 
 Practical rule:
 - application and backend code must scope queries with explicit tenant predicates

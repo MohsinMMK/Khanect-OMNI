@@ -3,7 +3,7 @@
 > **Live map:** `graphify query "mobile patient app tabs appointments billing"` · `graphify explain "AppShell"`
 > Route→file mapping drifts with refactors. Use graphify for navigation; this doc is the UX contract.
 
-See also: [`../graphify-navigation.md`](../graphify-navigation.md)
+See also: [`../graphify.md`](../graphify.md)
 
 ## Patient Appointments Screen
 

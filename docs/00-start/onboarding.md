@@ -23,7 +23,7 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 |------|---------|-----------------|--------------|
 | **Node.js** | >=25.0.0 | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
 | **pnpm** | >=10.0.0 | `npm install -g pnpm` | `pnpm --version` |
-| **Go** | 1.25 | [Download](https://go.dev/dl/) | `go version` |
+| **Go** | 1.26 | [Download](https://go.dev/dl/) | `go version` |
 | **Encore CLI** | latest | `brew install encoredev/tap/encore` | `encore version` |
 | **Git** | any | [Download](https://git-scm.com/) | `git --version` |
 
@@ -139,7 +139,7 @@ pnpm --version  # Should be >=10.0.0
 pnpm list nx    # Should show nx version
 
 # Check Go
-go version      # Should show go1.25.x
+go version      # Should show go1.26.x
 
 # Check Encore
 encore version
@@ -316,7 +316,7 @@ Khanect-OMNI/
 1. **Read the Architecture Guide**: [`AGENTS.md`](../../AGENTS.md)
 2. **Explore the API**: [`10-system/api.md`](../10-system/api.md)
 3. **Understand Authentication**: [`10-system/auth-and-security.md`](../10-system/auth-and-security.md)
-4. **Review UI Patterns**: [`20-design/index.md`](../20-design/index.md)
+4. **Review UI Patterns**: [`20-design/README.md`](../20-design/README.md)
 
 ---
 

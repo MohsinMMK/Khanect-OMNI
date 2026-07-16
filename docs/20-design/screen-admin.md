@@ -3,7 +3,7 @@
 > **Live map:** `graphify query "admin persona routes dashboard patients billing compliance"` · `graphify explain "AppShell"`
 > Route→file mapping drifts with refactors. Use graphify for navigation; this doc is the UX contract.
 
-See also: [`../graphify-navigation.md`](../graphify-navigation.md)
+See also: [`../graphify.md`](../graphify.md)
 
 ## Admin AI Assistant
 
@@ -23,10 +23,7 @@ The AI assistant page is defined **inline** in the lazy route file. It includes:
 
 ### Current Behavior
 
-The chat currently uses a **simulated placeholder response**:
-- User messages are added to local state immediately
-- After 1 second delay, a placeholder assistant response is appended:
-  > "This is a placeholder response. AI integration will be implemented in a future phase."
+The admin AI assistant uses the real **`AIChatPanel`** surface (not a `setTimeout` placeholder). Treat it as **supervised operational support** — not autonomous clinical decision-making. Prefer `graphify query "admin AI assistant AIChatPanel"` for the live route/component map.
 
 ## Admin API Docs
 

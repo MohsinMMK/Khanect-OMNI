@@ -3,7 +3,7 @@
 > **Live map:** `graphify query "mobile staff app tasks scan patient vitals"` · `graphify explain "AppShell"`
 > Route→file mapping drifts with refactors. Use graphify for navigation; this doc is the UX contract.
 
-See also: [`../graphify-navigation.md`](../graphify-navigation.md)
+See also: [`../graphify.md`](../graphify.md)
 
 ## Staff Alerts Screen
 
@@ -38,7 +38,7 @@ Placeholder claims document upload screen for MOB-06 / BILL-02. Demonstrates `ex
 
 ### Purpose
 
-Primary navigation for the staff mobile app using the native tab bar (SDK 55+). Provides hardware-accelerated, platform-native tab switching with SF Symbols on iOS and Material Symbols on Android.
+Primary navigation for the staff mobile app using the native tab bar (Expo SDK 56). Provides hardware-accelerated, platform-native tab switching with SF Symbols on iOS and Material Symbols on Android.
 
 ## Staff Rounds Screen
 

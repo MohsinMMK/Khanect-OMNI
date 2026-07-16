@@ -57,7 +57,7 @@ The Omni Health agent platform uses a central orchestrator pattern. All AI reque
 
 - `agent/api.go`: request ingress, JWT validation, tenant-context creation, booking endpoints, deep-work jobs, response delivery
 - `agent/query.go`: intent routing, dispatch sequencing, agent name selection, result aggregation
-- `agent/genkit.go`: Genkit v1.6.1 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
+- `agent/genkit.go`: Genkit v1.9.0 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
 - `agent/safety.go`: input sanitization, PII detection, blocked content screening, jailbreak heuristics
 - `agent/triage.go`: symptom assessment, urgency scoring, department recommendation
 - `agent/context.go`: tenant context propagation, identity resolution, session state
@@ -744,7 +744,7 @@ This means that long "autonomous" workflows are not reliably autonomous in pract
 **Orchestrator and agent core**:
 - `services/backend/agent/api.go` — HTTP/Encore entry points, JWT validation, query dispatch, booking CRUD, deep-work jobs
 - `services/backend/agent/query.go` — intent routing, dispatch sequencing, deterministic query runtime, agent name selection
-- `services/backend/agent/genkit.go` — Genkit v1.6.1 integration, Anthropic + Google providers, model selection, streaming
+- `services/backend/agent/genkit.go` — Genkit v1.9.0 integration, Anthropic + Google providers, model selection, streaming
 - `services/backend/agent/triage.go` — symptom assessment, urgency scoring, department recommendation
 - `services/backend/agent/safety.go` — input sanitization, PII detection, blocked content screening, jailbreak heuristics
 - `services/backend/agent/context.go` — tenant context propagation, identity resolution, session state
