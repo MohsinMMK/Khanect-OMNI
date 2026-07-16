@@ -1,8 +1,21 @@
 # Infra image rollout (post version-audit)
 
-> **Commit pins:** `a60e77b3` (`chore(deps): apply P0/P1 version audit remediations`)  
-> **Status:** Manifests updated in git. **Cluster apply requires DOKS kubeconfig** (not available on local agent machine as of 2026-07-16).  
+> **Commit pins:** `a60e77b3`+ (`chore(deps): apply P0/P1 version audit remediations`)  
+> **Cluster apply path:** GitHub Actions workflow **`Infra image rollout`** (`.github/workflows/infra-image-rollout.yaml`) using DO secrets — preferred when local kubeconfig is missing.  
 > **Official policy:** Supabase self-host versions are tested as a set; individual service bumps are allowed but **compatibility is not guaranteed** ([Self-hosting with Docker → Updating](https://supabase.com/docs/guides/self-hosting/docker#updating)).
+
+### Dispatch via CI (recommended)
+
+```bash
+# Wave A (low risk) — Redis + Gotenberg + DOKS actions-runner
+gh workflow run "Infra image rollout" \
+  -f confirm=rollout-infra \
+  -f wave=A
+
+# Then B, then C after smoke checks
+gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=B
+gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=C
+```
 
 ---
 

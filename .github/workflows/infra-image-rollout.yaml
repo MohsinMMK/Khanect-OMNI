@@ -1,0 +1,150 @@
+name: Infra image rollout
+
+# Applies version-audit image pins to DOKS in waves.
+# Local machines without kubeconfig cannot do this; CI has DO secrets.
+#
+# Docs: docs/30-runbooks/infra-image-rollout.md
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "rollout-infra" to confirm production cluster changes'
+        required: true
+        type: string
+      wave:
+        description: "Which wave to apply"
+        required: true
+        type: choice
+        options:
+          - A
+          - B
+          - C
+        default: A
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-image-rollout
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  DOCTL_VERSION: v1.153.0
+
+jobs:
+  confirm-gate:
+    name: Confirm rollout
+    runs-on: self-hosted
+    steps:
+      - name: Validate confirmation input
+        run: |
+          if [ "${{ inputs.confirm }}" != "rollout-infra" ]; then
+            echo "::error::Aborted. Type rollout-infra to confirm."
+            exit 1
+          fi
+          echo "Confirmation accepted — wave ${{ inputs.wave }}"
+
+  rollout:
+    name: Apply wave ${{ inputs.wave }}
+    needs: confirm-gate
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - name: Check secrets
+        env:
+          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+          DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
+        run: |
+          if [ -z "$DO_TOKEN" ] || [ -z "$DOKS_CLUSTER_ID" ]; then
+            echo "::error::Missing DIGITALOCEAN_ACCESS_TOKEN or DOKS_CLUSTER_ID"
+            exit 1
+          fi
+
+      - name: Install doctl
+        env:
+          DO_TOKEN: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+        run: |
+          curl -fsSLo doctl.tar.gz "https://github.com/digitalocean/doctl/releases/download/${DOCTL_VERSION}/doctl-${DOCTL_VERSION#v}-linux-amd64.tar.gz"
+          tar -xzf doctl.tar.gz doctl
+          sudo install -m 0755 doctl /usr/local/bin/doctl
+          rm -f doctl doctl.tar.gz
+          doctl auth init -t "$DO_TOKEN"
+
+      - name: Install kubectl
+        run: scripts/ci/install-k8s-tools.sh
+
+      - name: Configure kubectl
+        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
+
+      - name: Show current images (before)
+        run: |
+          set +e
+          echo "=== Wave A targets ==="
+          kubectl -n data get statefulset redis -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          kubectl -n supabase get deploy gotenberg -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          kubectl -n default get deploy github-actions-runner -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          echo "=== Wave B targets ==="
+          kubectl -n auth get deploy openfga -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          echo "=== Wave C targets ==="
+          kubectl -n supabase get deploy gotrue -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          kubectl -n supabase get deploy postgrest -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          kubectl -n supabase get deploy realtime -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}' 2>/dev/null
+          set -e
+
+      - name: Apply Wave A (Redis + Gotenberg + DOKS runner)
+        if: ${{ inputs.wave == 'A' }}
+        run: |
+          set -euo pipefail
+          kubectl apply -f infra/k8s/base/redis.yaml
+          kubectl apply -k infra/k8s/billing/
+          # Optional DOKS self-hosted runner (not Hostinger VPS runners)
+          kubectl apply -f infra/k8s/ci/actions-runner.yaml || {
+            echo "::warning::actions-runner apply failed (may not exist in this cluster) — continuing"
+          }
+          kubectl -n data rollout status statefulset/redis --timeout=300s
+          kubectl -n supabase rollout status deployment/gotenberg --timeout=300s
+          kubectl -n default rollout status deployment/github-actions-runner --timeout=180s || true
+          echo "=== After Wave A ==="
+          kubectl -n data get statefulset redis -o jsonpath='image={.spec.template.spec.containers[0].image}{"\n"}'
+          kubectl -n supabase get deploy gotenberg -o jsonpath='image={.spec.template.spec.containers[0].image}{"\n"}'
+
+      - name: Apply Wave B (OpenFGA)
+        if: ${{ inputs.wave == 'B' }}
+        run: |
+          set -euo pipefail
+          kubectl -n auth delete job openfga-migrate --ignore-not-found=true
+          kubectl apply -f infra/k8s/auth/openfga.yaml
+          kubectl -n auth wait --for=condition=complete job/openfga-migrate --timeout=300s
+          kubectl -n auth logs job/openfga-migrate --tail=100 || true
+          kubectl -n auth rollout status deployment/openfga --timeout=300s
+          echo "=== After Wave B ==="
+          kubectl -n auth get deploy openfga -o jsonpath='image={.spec.template.spec.containers[0].image}{"\n"}'
+          echo "NOTE: OpenFGA remains shadow mode — do not flip enforce here."
+
+      - name: Apply Wave C (Supabase sidecars — coordinated)
+        if: ${{ inputs.wave == 'C' }}
+        run: |
+          set -euo pipefail
+          # Apply as a set per Supabase self-host update policy
+          kubectl apply -f infra/k8s/supabase/gotrue.yaml
+          kubectl apply -f infra/k8s/supabase/postgrest.yaml
+          kubectl apply -f infra/k8s/supabase/realtime.yaml
+          kubectl -n supabase rollout status deployment/gotrue --timeout=300s
+          kubectl -n supabase rollout status deployment/postgrest --timeout=300s
+          kubectl -n supabase rollout status deployment/realtime --timeout=300s
+          echo "=== After Wave C ==="
+          kubectl -n supabase get deploy gotrue,postgrest,realtime \
+            -o custom-columns=NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image
+
+      - name: Post-rollout pod snapshot
+        if: always()
+        run: |
+          set +e
+          kubectl -n data get pods -l app.kubernetes.io/name=redis
+          kubectl -n supabase get pods -l 'app.kubernetes.io/name in (gotenberg,gotrue,postgrest,realtime)'
+          kubectl -n auth get pods -l app.kubernetes.io/name=openfga
+          kubectl -n default get pods -l app=github-actions-runner
