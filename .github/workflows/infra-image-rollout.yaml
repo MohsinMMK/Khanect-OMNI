@@ -95,35 +95,46 @@ jobs:
           echo "Available DOKS clusters:"
           doctl kubernetes cluster list --format ID,Name,Region,Status,Version || true
 
-          TARGET="${DOKS_CLUSTER_ID:-}"
+          COUNT=$(doctl kubernetes cluster list --format ID --no-header 2>/dev/null | sed '/^$/d' | wc -l | tr -d ' ')
+          if [ "$COUNT" = "0" ]; then
+            echo "::error::No DOKS clusters visible to DIGITALOCEAN_ACCESS_TOKEN."
+            echo "The token authenticates but lists zero clusters. Likely causes:"
+            echo "  1) DOKS_CLUSTER_ID secret points at a deleted cluster"
+            echo "  2) Token is for a different DO team/account than production DOKS"
+            echo "Update GitHub secrets DIGITALOCEAN_ACCESS_TOKEN + DOKS_CLUSTER_ID (or DOKS_CLUSTER_NAME)."
+            exit 1
+          fi
+
+          TARGET=""
           if [ -n "${DOKS_CLUSTER_NAME:-}" ]; then
             RESOLVED=$(doctl kubernetes cluster list --format ID,Name --no-header | awk -v n="$DOKS_CLUSTER_NAME" '$2==n {print $1; exit}')
             if [ -n "$RESOLVED" ]; then
               echo "Resolved cluster name '$DOKS_CLUSTER_NAME' -> $RESOLVED"
               TARGET="$RESOLVED"
             else
-              echo "::error::DOKS_CLUSTER_NAME='$DOKS_CLUSTER_NAME' not found"
+              echo "::error::DOKS_CLUSTER_NAME='$DOKS_CLUSTER_NAME' not found among $COUNT cluster(s)"
               exit 1
+            fi
+          elif [ -n "${DOKS_CLUSTER_ID:-}" ]; then
+            if doctl kubernetes cluster get "$DOKS_CLUSTER_ID" >/dev/null 2>&1; then
+              TARGET="$DOKS_CLUSTER_ID"
+            else
+              echo "::warning::secrets.DOKS_CLUSTER_ID is stale (404). Falling back to list..."
             fi
           fi
 
           if [ -z "$TARGET" ]; then
-            # Fallback: single healthy cluster in the account
-            COUNT=$(doctl kubernetes cluster list --format ID --no-header | wc -l | tr -d ' ')
             if [ "$COUNT" = "1" ]; then
               TARGET=$(doctl kubernetes cluster list --format ID --no-header | head -1 | tr -d ' ')
               echo "Using sole cluster: $TARGET"
             else
-              echo "::error::Set secrets.DOKS_CLUSTER_ID or secrets.DOKS_CLUSTER_NAME (found $COUNT clusters)"
+              echo "::error::Set a valid DOKS_CLUSTER_ID or DOKS_CLUSTER_NAME (found $COUNT clusters)"
+              doctl kubernetes cluster list --format ID,Name,Region,Status
               exit 1
             fi
           fi
 
-          if ! doctl kubernetes cluster kubeconfig save "$TARGET"; then
-            echo "::error::kubeconfig save failed for '$TARGET'. Update DOKS_CLUSTER_ID (current value 404s) or set DOKS_CLUSTER_NAME."
-            doctl kubernetes cluster list --format ID,Name,Region,Status || true
-            exit 1
-          fi
+          doctl kubernetes cluster kubeconfig save "$TARGET"
           kubectl config current-context
           kubectl cluster-info
 

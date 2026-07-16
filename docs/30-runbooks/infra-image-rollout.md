@@ -159,12 +159,35 @@ kubectl -n supabase rollout status deploy/realtime
 
 ---
 
-## What this agent cannot do from the laptop
+## Blocker observed (2026-07-16)
 
-- `kubectl` has **no current-context** / no DOKS kubeconfig in this environment.
-- **No production apply** was performed (AGENTS.md: no production deploys without explicit approval + kube access).
+Wave A was dispatched via `Infra image rollout` but **failed at kubeconfig**:
 
-When kubeconfig is available, run waves **A → B → C** in order, with smoke between waves.
+```text
+Available DOKS clusters:
+ID    Name    Region    Status    Version
+# (empty)
+Error: .../kubernetes/clusters/***/kubeconfig: 404 cluster not found
+```
+
+**Meaning:** `DIGITALOCEAN_ACCESS_TOKEN` authenticates, but lists **zero** DOKS clusters. `DOKS_CLUSTER_ID` is stale (deleted cluster or wrong DO team).
+
+### Fix (operator — one time)
+
+1. In DigitalOcean UI (account that owns production DOKS): copy current **Cluster ID** and name.
+2. Update GitHub repo secrets:
+   - `DIGITALOCEAN_ACCESS_TOKEN` — token for that same account/team  
+   - `DOKS_CLUSTER_ID` — current cluster UUID  
+   - optional: `DOKS_CLUSTER_NAME` — cluster name (workflow prefers name if set)
+3. Re-run:
+   ```bash
+   gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=A
+   # after smoke:
+   gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=B
+   gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=C
+   ```
+
+Also affects **Deploy Production** (same secrets).
 
 ---
 
