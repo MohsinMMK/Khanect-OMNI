@@ -1,5 +1,6 @@
 module backend
 
+// Language version; CI installs Go 1.26.5+ for GO-2026-5856 (crypto/tls ECH).
 go 1.26
 
 require (
