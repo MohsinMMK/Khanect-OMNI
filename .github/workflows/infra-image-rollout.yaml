@@ -78,7 +78,46 @@ jobs:
         run: scripts/ci/install-k8s-tools.sh
 
       - name: Configure kubectl
-        run: doctl kubernetes cluster kubeconfig save ${{ secrets.DOKS_CLUSTER_ID }}
+        env:
+          DOKS_CLUSTER_ID: ${{ secrets.DOKS_CLUSTER_ID }}
+          # Optional override if the ID secret is stale — set DOKS_CLUSTER_NAME in repo secrets
+          DOKS_CLUSTER_NAME: ${{ secrets.DOKS_CLUSTER_NAME }}
+        run: |
+          set -euo pipefail
+          echo "Available DOKS clusters:"
+          doctl kubernetes cluster list --format ID,Name,Region,Status,Version || true
+
+          TARGET="${DOKS_CLUSTER_ID:-}"
+          if [ -n "${DOKS_CLUSTER_NAME:-}" ]; then
+            RESOLVED=$(doctl kubernetes cluster list --format ID,Name --no-header | awk -v n="$DOKS_CLUSTER_NAME" '$2==n {print $1; exit}')
+            if [ -n "$RESOLVED" ]; then
+              echo "Resolved cluster name '$DOKS_CLUSTER_NAME' -> $RESOLVED"
+              TARGET="$RESOLVED"
+            else
+              echo "::error::DOKS_CLUSTER_NAME='$DOKS_CLUSTER_NAME' not found"
+              exit 1
+            fi
+          fi
+
+          if [ -z "$TARGET" ]; then
+            # Fallback: single healthy cluster in the account
+            COUNT=$(doctl kubernetes cluster list --format ID --no-header | wc -l | tr -d ' ')
+            if [ "$COUNT" = "1" ]; then
+              TARGET=$(doctl kubernetes cluster list --format ID --no-header | head -1 | tr -d ' ')
+              echo "Using sole cluster: $TARGET"
+            else
+              echo "::error::Set secrets.DOKS_CLUSTER_ID or secrets.DOKS_CLUSTER_NAME (found $COUNT clusters)"
+              exit 1
+            fi
+          fi
+
+          if ! doctl kubernetes cluster kubeconfig save "$TARGET"; then
+            echo "::error::kubeconfig save failed for '$TARGET'. Update DOKS_CLUSTER_ID (current value 404s) or set DOKS_CLUSTER_NAME."
+            doctl kubernetes cluster list --format ID,Name,Region,Status || true
+            exit 1
+          fi
+          kubectl config current-context
+          kubectl cluster-info
 
       - name: Show current images (before)
         run: |
