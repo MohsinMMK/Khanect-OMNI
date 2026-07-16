@@ -159,35 +159,27 @@ kubectl -n supabase rollout status deploy/realtime
 
 ---
 
-## Blocker observed (2026-07-16)
+## Status: deferred (no DigitalOcean / DOKS)
 
-Wave A was dispatched via `Infra image rollout` but **failed at kubeconfig**:
+**As of 2026-07-16:** production is **not** on DigitalOcean Kubernetes. Wave A/B/C **cluster apply is skipped** until a new host is chosen and secrets/kubeconfig are restored.
 
-```text
-Available DOKS clusters:
-ID    Name    Region    Status    Version
-# (empty)
-Error: .../kubernetes/clusters/***/kubeconfig: 404 cluster not found
-```
+What remains valid without DOKS:
 
-**Meaning:** `DIGITALOCEAN_ACCESS_TOKEN` authenticates, but lists **zero** DOKS clusters. `DOKS_CLUSTER_ID` is stale (deleted cluster or wrong DO team).
+- Image **pins in git** (`infra/k8s/**`) — ready for any future cluster  
+- Workflow **`Infra image rollout`** — keep for when DOKS (or equivalent) returns  
+- App deploys that do not require this cluster  
 
-### Fix (operator — one time)
+Historical note from attempted Wave A: DO token listed **zero** clusters and `DOKS_CLUSTER_ID` 404’d — consistent with cluster teardown / no active DOKS.
 
-1. In DigitalOcean UI (account that owns production DOKS): copy current **Cluster ID** and name.
-2. Update GitHub repo secrets:
-   - `DIGITALOCEAN_ACCESS_TOKEN` — token for that same account/team  
-   - `DOKS_CLUSTER_ID` — current cluster UUID  
-   - optional: `DOKS_CLUSTER_NAME` — cluster name (workflow prefers name if set)
-3. Re-run:
+### When a cluster exists again
+
+1. Point kubeconfig or update `DIGITALOCEAN_ACCESS_TOKEN` + `DOKS_CLUSTER_ID` (or `DOKS_CLUSTER_NAME`).
+2. Re-run waves in order:
    ```bash
    gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=A
-   # after smoke:
    gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=B
    gh workflow run "Infra image rollout" -f confirm=rollout-infra -f wave=C
    ```
-
-Also affects **Deploy Production** (same secrets).
 
 ---
 
