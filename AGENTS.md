@@ -12,7 +12,7 @@
 | Component | Tech | Location |
 |-----------|------|----------|
 | Web | TanStack Start + Vite+ (`vp`) + React 19 | `apps/web-vite/` |
-| Patient / Staff Mobile | Expo 56 / RN 0.85.3 (React 19.2.3) | `apps/mobile-patient/`, `apps/mobile-staff/` |
+| Patient / Staff Mobile | Expo 57 / RN 0.86.2 (React 19.2.3) | `apps/mobile-patient/`, `apps/mobile-staff/` |
 | Backend | Go 1.26 + Encore.go v1.57.5 | `services/backend/` |
 | AI / Voice | Genkit Go v1.9.0 + LiveKit | `services/backend/agent/` |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS BLR1 |
@@ -164,7 +164,7 @@ Use the `shadcn` skill before adding or fixing components.
 - Workspace `package.json` files stay at **0.1.0** until a release cut.
 - Mobile store build numbers use EAS `appVersionSource: remote` (not `package.json` semver).
 - Production container images deploy by **git SHA**; K8s base manifests use `sha-required` placeholders.
-- React: web **19.2.7**, mobile **19.2.3** (Expo SDK 56 pin).
+- React: web **19.2.7**, mobile **19.2.3** (Expo SDK 57 pin).
 
 ---
 

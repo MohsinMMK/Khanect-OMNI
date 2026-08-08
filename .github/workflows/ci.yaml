@@ -93,7 +93,9 @@ jobs:
           package-manager-cache: false
 
       - name: Run version audit
-        run: node scripts/audit-versions.mjs --strict
+        run: |
+          node --test scripts/version-consistency.test.mjs
+          node scripts/audit-versions.mjs --strict
 
   # Always-on high/critical dependency gate. Evaluates `pnpm audit --json` in
   # process (no --ignore) so default audit stays unignored and pnpm config is
