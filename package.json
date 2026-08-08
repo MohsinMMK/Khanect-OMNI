@@ -33,7 +33,9 @@
     "audit:versions": "node scripts/audit-versions.mjs",
     "audit:versions:strict": "node scripts/audit-versions.mjs --strict",
     "audit:official-ui": "node scripts/audit-official-ui.mjs",
-    "audit:official-ui:strict": "node scripts/audit-official-ui.mjs --strict"
+    "audit:official-ui:strict": "node scripts/audit-official-ui.mjs --strict",
+    "audit:deps:high": "node scripts/audit-dependencies.mjs",
+    "test:audit-deps": "node --test scripts/audit-dependencies.test.mjs"
   },
   "devDependencies": {
     "@openfga/syntax-transformer": "^0.2.1",
