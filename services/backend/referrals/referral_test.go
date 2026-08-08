@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -30,6 +31,10 @@ func testContext(tenantID, userID, role string) context.Context {
 func mustUUID(s string) uuid.UUID {
 	id, _ := uuid.Parse(s)
 	return id
+}
+
+func normalizedSQL(query string) string {
+	return strings.Join(strings.Fields(query), " ")
 }
 
 // fakeRowValues builds a rowScanner that assigns typed values to Scan destinations.
@@ -80,47 +85,47 @@ func fakeRowErr(err error) rowScanner {
 // medical_summary, status, rejection_reason, scheduled_appointment_id, created_at, updated_at).
 func referralRow(r Referral) []any {
 	return []any{
-		r.ID,                       // 0
-		r.PatientID,                // 1
-		r.FromHospitalID,           // 2
-		r.ToHospitalID,             // 3
-		sql.Null[string]{},         // 4 referring_provider_id
-		sql.Null[string]{},         // 5 receiving_provider_id
-		r.Reason,                   // 6
-		r.Priority,                 // 7
-		sql.Null[string]{},         // 8 clinical_notes
-		sql.Null[string]{},         // 9 medical_summary
-		r.Status,                   // 10
-		sql.Null[string]{},         // 11 rejection_reason
-		sql.Null[string]{},         // 12 scheduled_appointment_id
-		r.CreatedAt,                // 13
-		r.UpdatedAt,                // 14
+		r.ID,               // 0
+		r.PatientID,        // 1
+		r.FromHospitalID,   // 2
+		r.ToHospitalID,     // 3
+		sql.Null[string]{}, // 4 referring_provider_id
+		sql.Null[string]{}, // 5 receiving_provider_id
+		r.Reason,           // 6
+		r.Priority,         // 7
+		sql.Null[string]{}, // 8 clinical_notes
+		sql.Null[string]{}, // 9 medical_summary
+		r.Status,           // 10
+		sql.Null[string]{}, // 11 rejection_reason
+		sql.Null[string]{}, // 12 scheduled_appointment_id
+		r.CreatedAt,        // 13
+		r.UpdatedAt,        // 14
 	}
 }
 
 // referralDetailRow returns values for the 20-column GetReferral scan.
 func referralDetailRow(rd ReferralDetail) []any {
 	return []any{
-		rd.ID,                       // 0
-		rd.PatientID,                // 1
-		rd.FromHospitalID,           // 2
-		rd.ToHospitalID,             // 3
-		sql.Null[string]{},          // 4 referring_provider_id
-		sql.Null[string]{},          // 5 receiving_provider_id
-		rd.Reason,                   // 6
-		rd.Priority,                 // 7
-		sql.Null[string]{},          // 8 clinical_notes
-		sql.Null[string]{},          // 9 medical_summary
-		rd.Status,                   // 10
-		sql.Null[string]{},          // 11 rejection_reason
-		sql.Null[string]{},          // 12 scheduled_appointment_id
-		rd.CreatedAt,                // 13
-		rd.UpdatedAt,                // 14
-		rd.PatientName,              // 15
-		rd.FromHospitalName,         // 16
-		rd.ToHospitalName,           // 17
-		sql.Null[string]{},          // 18 referring_provider_name
-		sql.Null[string]{},          // 19 receiving_provider_name
+		rd.ID,               // 0
+		rd.PatientID,        // 1
+		rd.FromHospitalID,   // 2
+		rd.ToHospitalID,     // 3
+		sql.Null[string]{},  // 4 referring_provider_id
+		sql.Null[string]{},  // 5 receiving_provider_id
+		rd.Reason,           // 6
+		rd.Priority,         // 7
+		sql.Null[string]{},  // 8 clinical_notes
+		sql.Null[string]{},  // 9 medical_summary
+		rd.Status,           // 10
+		sql.Null[string]{},  // 11 rejection_reason
+		sql.Null[string]{},  // 12 scheduled_appointment_id
+		rd.CreatedAt,        // 13
+		rd.UpdatedAt,        // 14
+		rd.PatientName,      // 15
+		rd.FromHospitalName, // 16
+		rd.ToHospitalName,   // 17
+		sql.Null[string]{},  // 18 referring_provider_name
+		sql.Null[string]{},  // 19 receiving_provider_name
 	}
 }
 
@@ -139,24 +144,31 @@ func TestCreateReferral_Success(t *testing.T) {
 	userID := uuid.New().String()
 	ctx := testContext(tenantID, userID, "admin")
 
-	db := &fakeQueryExecutor{
-		queryRowResult: fakeRowValues(
-			referralID, mustUUID(tenantID), patientID, toHospitalID,
-			sql.Null[string]{}, sql.Null[string]{},
-			"Cardiology referral", ReferralPriorityUrgent,
-			sql.Null[string]{}, sql.Null[string]{},
-			ReferralStatusPending, sql.Null[string]{}, sql.Null[string]{},
-			now, now,
-		),
-	}
+	patientRow := fakeRowValues(1)
+	referralResultRow := fakeRowValues(
+		referralID, mustUUID(tenantID), patientID, toHospitalID,
+		sql.Null[string]{}, sql.Null[string]{},
+		"Cardiology referral", ReferralPriorityUrgent,
+		sql.Null[string]{}, sql.Null[string]{},
+		ReferralStatusPending, sql.Null[string]{}, sql.Null[string]{},
+		now, now,
+	)
+	callCount := 0
+	db := &fakeQueryExecutor{queryRowResult: fakeRow{scanFn: func(dest ...any) error {
+		callCount++
+		if callCount == 1 {
+			return patientRow.Scan(dest...)
+		}
+		return referralResultRow.Scan(dest...)
+	}}}
 	svc := newServiceWithFakeDB(db)
 
 	notes := "Urgent case"
 	input := &CreateReferralInput{
-		PatientID:    patientID,
-		ToHospitalID: toHospitalID,
-		Reason:       "Cardiology referral",
-		Priority:     ReferralPriorityUrgent,
+		PatientID:     patientID,
+		ToHospitalID:  toHospitalID,
+		Reason:        "Cardiology referral",
+		Priority:      ReferralPriorityUrgent,
 		ClinicalNotes: &notes,
 	}
 
@@ -175,6 +187,37 @@ func TestCreateReferral_Success(t *testing.T) {
 	}
 	if ref.Reason != "Cardiology referral" {
 		t.Errorf("reason = %v", ref.Reason)
+	}
+	if callCount != 2 {
+		t.Fatalf("QueryRow call count = %d, want 2", callCount)
+	}
+	if query := normalizedSQL(db.queryRowQuery); !strings.Contains(query, "INSERT INTO referrals ( tenant_id, patient_id") {
+		t.Fatalf("referral insert does not persist tenant_id: %s", query)
+	}
+	if got := db.queryRowArgs; len(got) != 11 || got[0] != mustUUID(tenantID) || got[1] != patientID || got[2] != mustUUID(tenantID) {
+		t.Fatalf("referral insert tenant args = %v", got)
+	}
+}
+
+func TestCreateReferral_PatientOutsideTenantNotFound(t *testing.T) {
+	tenantID := uuid.New()
+	db := &fakeQueryExecutor{queryRowResult: fakeRowErr(sql.ErrNoRows)}
+	svc := newServiceWithFakeDB(db)
+
+	_, err := svc.CreateReferral(testContext(tenantID.String(), uuid.New().String(), "admin"), &CreateReferralInput{
+		PatientID:    uuid.New(),
+		ToHospitalID: uuid.New(),
+		Reason:       "Test",
+		Priority:     ReferralPriorityRoutine,
+	})
+	if err == nil {
+		t.Fatal("expected patient not found error")
+	}
+	if query := normalizedSQL(db.queryRowQuery); !strings.Contains(query, "WHERE id = $1 AND tenant_id = $2") {
+		t.Fatalf("patient validation is not tenant scoped: %s", query)
+	}
+	if len(db.queryRowArgs) != 2 || db.queryRowArgs[1] != tenantID {
+		t.Fatalf("patient validation args = %v", db.queryRowArgs)
 	}
 }
 
@@ -360,7 +403,8 @@ func TestListReferrals_DBError(t *testing.T) {
 func TestGetReferral_Success(t *testing.T) {
 	now := time.Now()
 	referralID := uuid.New()
-	ctx := testContext(uuid.New().String(), uuid.New().String(), "admin")
+	tenantID := uuid.New()
+	ctx := testContext(tenantID.String(), uuid.New().String(), "admin")
 
 	row := ReferralDetail{
 		Referral: Referral{
@@ -396,6 +440,13 @@ func TestGetReferral_Success(t *testing.T) {
 	}
 	if resp.PatientName != "John Doe" {
 		t.Errorf("patient_name = %v", resp.PatientName)
+	}
+	query := normalizedSQL(db.queryRowQuery)
+	if !strings.Contains(query, "AND (r.from_hospital_id = $2 OR r.to_hospital_id = $2)") {
+		t.Fatalf("GetReferral query is not participant scoped: %s", query)
+	}
+	if len(db.queryRowArgs) != 2 || db.queryRowArgs[0] != referralID || db.queryRowArgs[1] != tenantID {
+		t.Fatalf("GetReferral args = %v", db.queryRowArgs)
 	}
 }
 
@@ -484,6 +535,15 @@ func TestUpdateReferralStatus_Accept(t *testing.T) {
 	}
 	if ref.Status != ReferralStatusAccepted {
 		t.Errorf("status = %v, want accepted", ref.Status)
+	}
+	if callCount != 2 {
+		t.Fatalf("QueryRow call count = %d, want 2", callCount)
+	}
+	if query := normalizedSQL(db.queryRowQuery); !strings.Contains(query, "from_hospital_id") || !strings.Contains(query, "to_hospital_id") {
+		t.Fatalf("referral status update is not participant scoped: %s", query)
+	}
+	if got := db.queryRowArgs; len(got) != 4 || got[3] != tenantID {
+		t.Fatalf("status update tenant args = %v", got)
 	}
 }
 

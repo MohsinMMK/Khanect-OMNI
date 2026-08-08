@@ -14,11 +14,44 @@ import (
 	"backend/internal/requestctx"
 )
 
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+type rowIterator interface {
+	Close()
+	Next() bool
+	Scan(dest ...any) error
+	Err() error
+}
+
+type dbQueryExecutor interface {
+	Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error)
+	QueryRow(ctx context.Context, query string, args ...any) rowScanner
+	Query(ctx context.Context, query string, args ...any) (rowIterator, error)
+}
+
+type sqldbExecutor struct {
+	db *sqldb.Database
+}
+
+func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
+	return e.db.Exec(ctx, query, args...)
+}
+
+func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
+	return e.db.QueryRow(ctx, query, args...)
+}
+
+func (e sqldbExecutor) Query(ctx context.Context, query string, args ...any) (rowIterator, error) {
+	return e.db.Query(ctx, query, args...)
+}
+
 // Service provides compliance operations.
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db dbQueryExecutor
 }
 
 var dbCompliance = sqldb.NewDatabase("compliance", sqldb.DatabaseConfig{
@@ -26,7 +59,7 @@ var dbCompliance = sqldb.NewDatabase("compliance", sqldb.DatabaseConfig{
 })
 
 func initService() (*Service, error) {
-	return &Service{db: dbCompliance}, nil
+	return &Service{db: sqldbExecutor{db: dbCompliance}}, nil
 }
 
 // ComplianceReport represents a compliance report.
@@ -93,7 +126,7 @@ type GetPatientConsentsResponse struct {
 //
 //encore:api method=GET path=/compliance/consents/:patientID
 func (s *Service) GetPatientConsents(ctx context.Context, patientID string) (*GetPatientConsentsResponse, error) {
-	_, err := requireTenant(ctx)
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -107,10 +140,10 @@ func (s *Service) GetPatientConsents(ctx context.Context, patientID string) (*Ge
 	rows, err := s.db.Query(ctx, `
 		SELECT id, patient_id, purpose, status, created_at, version
 		FROM abdm_consent_artifacts
-		WHERE patient_id = $1
+		WHERE tenant_id = $1 AND patient_id = $2
 		ORDER BY created_at DESC
 		LIMIT 50
-	`, pid)
+	`, tenantID, pid)
 	if err != nil {
 		return nil, fmt.Errorf("query consents: %w", err)
 	}
@@ -466,7 +499,7 @@ type UpdateAnonymizationJobRequest struct {
 //
 //encore:api method=PATCH path=/compliance/anonymization/:id
 func (s *Service) UpdateAnonymizationJob(ctx context.Context, id string, req *UpdateAnonymizationJobRequest) (*AnonymizationJob, error) {
-	_, err := requireTenant(ctx)
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -479,16 +512,16 @@ func (s *Service) UpdateAnonymizationJob(ctx context.Context, id string, req *Up
 	_, err = s.db.Exec(ctx, `
 		UPDATE anonymization_jobs
 		SET status = $1, updated_at = NOW()
-		WHERE id = $2
-	`, req.Status, jid)
+		WHERE id = $2 AND tenant_id = $3
+	`, req.Status, jid, tenantID)
 	if err != nil {
 		return nil, fmt.Errorf("update job: %w", err)
 	}
 
-	return s.getAnonymizationJobByID(ctx, jid)
+	return s.getAnonymizationJobByID(ctx, tenantID, jid)
 }
 
-func (s *Service) getAnonymizationJobByID(ctx context.Context, id uuid.UUID) (*AnonymizationJob, error) {
+func (s *Service) getAnonymizationJobByID(ctx context.Context, tenantID, id uuid.UUID) (*AnonymizationJob, error) {
 	var j AnonymizationJob
 	var patientIDs []uuid.UUID
 	var rc sql.NullInt32
@@ -498,8 +531,8 @@ func (s *Service) getAnonymizationJobByID(ctx context.Context, id uuid.UUID) (*A
 	err := s.db.QueryRow(ctx, `
 		SELECT id, tenant_id, patient_ids, purpose, status, record_count, download_url, error_message, created_at, completed_at
 		FROM anonymization_jobs
-		WHERE id = $1
-	`, id).Scan(&j.ID, &j.TenantID, &patientIDs, &j.Purpose, &j.Status, &rc, &dl, &errMsg, &j.CreatedAt, &completedAt)
+		WHERE id = $1 AND tenant_id = $2
+	`, id, tenantID).Scan(&j.ID, &j.TenantID, &patientIDs, &j.Purpose, &j.Status, &rc, &dl, &errMsg, &j.CreatedAt, &completedAt)
 	if err != nil {
 		return nil, fmt.Errorf("get job: %w", err)
 	}
@@ -532,7 +565,7 @@ type UpdateConsentRequest struct {
 //
 //encore:api method=PATCH path=/compliance/consents/:id
 func (s *Service) UpdateConsent(ctx context.Context, id string, req *UpdateConsentRequest) (*PatientConsent, error) {
-	_, err := requireTenant(ctx)
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -545,24 +578,24 @@ func (s *Service) UpdateConsent(ctx context.Context, id string, req *UpdateConse
 	_, err = s.db.Exec(ctx, `
 		UPDATE abdm_consent_artifacts
 		SET status = $1, updated_at = NOW()
-		WHERE id = $2
-	`, req.Status, cid)
+		WHERE id = $2 AND tenant_id = $3
+	`, req.Status, cid, tenantID)
 	if err != nil {
 		return nil, fmt.Errorf("update consent: %w", err)
 	}
 
-	return s.getConsentByID(ctx, cid)
+	return s.getConsentByID(ctx, tenantID, cid)
 }
 
-func (s *Service) getConsentByID(ctx context.Context, id uuid.UUID) (*PatientConsent, error) {
+func (s *Service) getConsentByID(ctx context.Context, tenantID, id uuid.UUID) (*PatientConsent, error) {
 	var c PatientConsent
 	var status sql.NullString
 	var version sql.NullString
 	err := s.db.QueryRow(ctx, `
 		SELECT id, patient_id, purpose, status, created_at, version
 		FROM abdm_consent_artifacts
-		WHERE id = $1
-	`, id).Scan(&c.ID, &c.PatientID, &c.Purpose, &status, &c.GrantedAt, &version)
+		WHERE id = $1 AND tenant_id = $2
+	`, id, tenantID).Scan(&c.ID, &c.PatientID, &c.Purpose, &status, &c.GrantedAt, &version)
 	if err != nil {
 		return nil, fmt.Errorf("get consent: %w", err)
 	}
@@ -580,5 +613,7 @@ func (s *Service) getConsentByID(ctx context.Context, id uuid.UUID) (*PatientCon
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	return requestctx.RequireTenantUUIDFromAuthData(ctx)
+	return requireTenantFromAuthData(ctx)
 }
+
+var requireTenantFromAuthData = requestctx.RequireTenantUUIDFromAuthData

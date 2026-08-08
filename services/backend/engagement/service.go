@@ -14,11 +14,44 @@ import (
 	"backend/internal/requestctx"
 )
 
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+type rowIterator interface {
+	Close()
+	Next() bool
+	Scan(dest ...any) error
+	Err() error
+}
+
+type dbQueryExecutor interface {
+	Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error)
+	QueryRow(ctx context.Context, query string, args ...any) rowScanner
+	Query(ctx context.Context, query string, args ...any) (rowIterator, error)
+}
+
+type sqldbExecutor struct {
+	db *sqldb.Database
+}
+
+func (e sqldbExecutor) Exec(ctx context.Context, query string, args ...any) (sqldb.ExecResult, error) {
+	return e.db.Exec(ctx, query, args...)
+}
+
+func (e sqldbExecutor) QueryRow(ctx context.Context, query string, args ...any) rowScanner {
+	return e.db.QueryRow(ctx, query, args...)
+}
+
+func (e sqldbExecutor) Query(ctx context.Context, query string, args ...any) (rowIterator, error) {
+	return e.db.Query(ctx, query, args...)
+}
+
 // Service provides engagement operations.
 //
 //encore:service
 type Service struct {
-	db *sqldb.Database
+	db dbQueryExecutor
 }
 
 var dbEngagement = sqldb.NewDatabase("engagement", sqldb.DatabaseConfig{
@@ -26,7 +59,7 @@ var dbEngagement = sqldb.NewDatabase("engagement", sqldb.DatabaseConfig{
 })
 
 func initService() (*Service, error) {
-	return &Service{db: dbEngagement}, nil
+	return &Service{db: sqldbExecutor{db: dbEngagement}}, nil
 }
 
 // HealthTimelineEvent represents a single event in a patient's health timeline.
@@ -305,7 +338,7 @@ type UpdateReminderRequest struct {
 //
 //encore:api method=PATCH path=/engagement/reminders/:id
 func (s *Service) UpdateReminder(ctx context.Context, id string, req *UpdateReminderRequest) (*Reminder, error) {
-	_, err := requireTenant(ctx)
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -318,24 +351,24 @@ func (s *Service) UpdateReminder(ctx context.Context, id string, req *UpdateRemi
 	_, err = s.db.Exec(ctx, `
 		UPDATE appointment_reminders
 		SET status = COALESCE($1, status), updated_at = NOW()
-		WHERE id = $2
-	`, req.Status, rid)
+		WHERE id = $2 AND tenant_id = $3
+	`, req.Status, rid, tenantID)
 	if err != nil {
 		return nil, fmt.Errorf("update reminder: %w", err)
 	}
 
-	return s.getReminderByID(ctx, rid)
+	return s.getReminderByID(ctx, tenantID, rid)
 }
 
-func (s *Service) getReminderByID(ctx context.Context, id uuid.UUID) (*Reminder, error) {
+func (s *Service) getReminderByID(ctx context.Context, tenantID, id uuid.UUID) (*Reminder, error) {
 	var r Reminder
 	var aptID sql.NullString
 	var sentAt sql.NullTime
 	err := s.db.QueryRow(ctx, `
 		SELECT id, tenant_id, patient_id, appointment_id, reminder_type, status, scheduled_at, sent_at, content, created_at
 		FROM appointment_reminders
-		WHERE id = $1
-	`, id).Scan(&r.ID, &r.TenantID, &r.PatientID, &aptID, &r.Type, &r.Status, &r.ScheduledAt, &sentAt, &r.Content, &r.CreatedAt)
+		WHERE id = $1 AND tenant_id = $2
+	`, id, tenantID).Scan(&r.ID, &r.TenantID, &r.PatientID, &aptID, &r.Type, &r.Status, &r.ScheduledAt, &sentAt, &r.Content, &r.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("get reminder: %w", err)
 	}
@@ -401,7 +434,7 @@ func (s *Service) ListAllReminders(ctx context.Context) (*ListAllRemindersRespon
 //
 //encore:api method=DELETE path=/engagement/reminders/:id
 func (s *Service) DeleteReminder(ctx context.Context, id string) error {
-	_, err := requireTenant(ctx)
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return err
 	}
@@ -411,7 +444,7 @@ func (s *Service) DeleteReminder(ctx context.Context, id string) error {
 		return &errs.Error{Code: errs.InvalidArgument, Message: "invalid id"}
 	}
 
-	_, err = s.db.Exec(ctx, `DELETE FROM appointment_reminders WHERE id = $1`, rid)
+	_, err = s.db.Exec(ctx, `DELETE FROM appointment_reminders WHERE id = $1 AND tenant_id = $2`, rid, tenantID)
 	if err != nil {
 		return fmt.Errorf("delete reminder: %w", err)
 	}
@@ -481,5 +514,7 @@ func (s *Service) ListHealthEducation(ctx context.Context, req *ListHealthEducat
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	return requestctx.RequireTenantUUIDFromAuthData(ctx)
+	return requireTenantFromAuthData(ctx)
 }
+
+var requireTenantFromAuthData = requestctx.RequireTenantUUIDFromAuthData

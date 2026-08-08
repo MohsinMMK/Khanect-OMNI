@@ -3,6 +3,7 @@ package mobile
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"testing"
 	"time"
 
@@ -211,16 +212,16 @@ func TestListShifts_Success(t *testing.T) {
 		rows: &fakeRows{
 			data: []map[int]any{
 				{
-					0: shiftID,
-					1: tenantUUID,
-					2: userID,
-					3: (*uuid.UUID)(nil),
-					4: "day",
-					5: now,
-					6: now.Add(8 * time.Hour),
-					7: "scheduled",
-					8: (*uuid.UUID)(nil),
-					9: now,
+					0:  shiftID,
+					1:  tenantUUID,
+					2:  userID,
+					3:  (*uuid.UUID)(nil),
+					4:  "day",
+					5:  now,
+					6:  now.Add(8 * time.Hour),
+					7:  "scheduled",
+					8:  (*uuid.UUID)(nil),
+					9:  now,
 					10: now,
 				},
 			},
@@ -266,6 +267,13 @@ func TestClockIn_Success(t *testing.T) {
 	if fakeDB.execQuery == "" {
 		t.Error("expected update query to be executed")
 	}
+	query := strings.Join(strings.Fields(fakeDB.execQuery), " ")
+	if !strings.Contains(query, "FROM shifts WHERE id = $2 AND tenant_id = $5 AND staff_id = $3") {
+		t.Fatalf("attendance insert is not tenant and staff scoped: %s", query)
+	}
+	if len(fakeDB.execArgs) != 5 || fakeDB.execArgs[1] != shiftID || fakeDB.execArgs[2] != userID || fakeDB.execArgs[4] != tenantUUID {
+		t.Fatalf("attendance insert args = %v", fakeDB.execArgs)
+	}
 }
 
 func TestClockIn_Idempotent(t *testing.T) {
@@ -310,6 +318,13 @@ func TestClockOut_Success(t *testing.T) {
 	}
 	if fakeDB.execQuery == "" {
 		t.Error("expected update query to be executed")
+	}
+	query := strings.Join(strings.Fields(fakeDB.execQuery), " ")
+	if !strings.Contains(query, "AND shift.tenant_id = $3 AND shift.staff_id = $4") {
+		t.Fatalf("attendance update is not tenant and staff scoped: %s", query)
+	}
+	if len(fakeDB.execArgs) != 4 || fakeDB.execArgs[1] != shiftID || fakeDB.execArgs[2] != tenantUUID || fakeDB.execArgs[3] != userID {
+		t.Fatalf("attendance update args = %v", fakeDB.execArgs)
 	}
 }
 
