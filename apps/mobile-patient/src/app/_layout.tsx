@@ -21,6 +21,7 @@ import { useVoiceRoom } from '../hooks/useVoiceRoom';
 import { voiceAnalytics } from '../lib/analytics/voice';
 import { parseDeepLink, getPatientRoute } from '@khanect/shared/navigation';
 import { setupSupabaseAutoRefresh } from '../lib/supabase';
+import { resolvePatientAuthRedirect } from '../lib/auth/route-guard';
 
 // Initialize LiveKit globals exactly once at app startup.
 // @livekit/react-native is native-only (uses requireNativeComponent) so we
@@ -96,12 +97,11 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (!isLoading) {
-      const publicRoutes = ['/login', '/signup', 'khanect://reset-password'];
-      if (!isAuthenticated && !publicRoutes.includes(pathname)) router.replace('/login');
-      else if (isAuthenticated && publicRoutes.includes(pathname)) router.replace('/');
-    }
-  }, [isAuthenticated, isLoading, pathname]);
+    if (isLoading) return;
+
+    const redirect = resolvePatientAuthRedirect(pathname, isAuthenticated);
+    if (redirect) router.replace(redirect);
+  }, [isAuthenticated, isLoading, pathname, router]);
 
   useEffect(() => {
     if (Platform.OS === 'web' || !isAuthenticated || !session?.access_token) return;
@@ -288,6 +288,8 @@ export default function RootLayout() {
             {/* Auth screens — default stack push, no gesture back */}
             <Stack.Screen name="login" options={{ gestureEnabled: false }} />
             <Stack.Screen name="signup" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="forgot-password" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="reset-password" options={{ gestureEnabled: false }} />
 
             {/* Booking flow screens */}
             <Stack.Screen name="find-care" />
