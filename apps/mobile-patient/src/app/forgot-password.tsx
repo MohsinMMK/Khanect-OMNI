@@ -8,6 +8,7 @@ import { Envelope, ArrowLeft } from 'phosphor-react-native';
 import { FadeIn } from '../components/animations';
 import { useHaptics } from '../hooks/useHaptics';
 import { useToast } from '../components/feedback/Toast';
+import * as Linking from 'expo-linking';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function ForgotPasswordScreen() {
     setError(null);
     try {
       const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'khanect://reset-password',
+        redirectTo: Linking.createURL('reset-password'),
       });
       if (authError) {
         setError(authError.message);
