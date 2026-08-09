@@ -14,9 +14,12 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
       - name: Install Encore CLI
-        run: curl -L 'https://encore.dev/install.sh' | bash
+        run: |
+          curl -L https://encore.dev/install.sh | bash -s -- 1.57.5
+          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+          "$HOME/.encore/bin/encore" version
       - name: Generate OpenAPI spec
         run: |
           cd services/backend

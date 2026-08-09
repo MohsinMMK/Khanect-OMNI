@@ -458,6 +458,12 @@
       },
       "mobile.Vital": {
         "properties": {
+          "admission_id": {
+            "type": "string"
+          },
+          "bed_id": {
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -465,7 +471,32 @@
           "created_by": {
             "$ref": "#/components/schemas/uuid.UUID"
           },
+          "cvp": {
+            "type": "number"
+          },
           "diastolic_bp": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "etco2": {
+            "type": "number"
+          },
+          "fio2": {
+            "type": "number"
+          },
+          "gcs_eye": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "gcs_motor": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "gcs_total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "gcs_verbal": {
             "format": "int64",
             "type": "integer"
           },
@@ -481,6 +512,9 @@
           "patient_id": {
             "$ref": "#/components/schemas/uuid.UUID"
           },
+          "peep": {
+            "type": "number"
+          },
           "pulse_bpm": {
             "format": "int64",
             "type": "integer"
@@ -492,6 +526,9 @@
           "respiratory_rate_bpm": {
             "format": "int64",
             "type": "integer"
+          },
+          "source": {
+            "type": "string"
           },
           "systolic_bp": {
             "format": "int64",
@@ -516,6 +553,17 @@
           "oxygen_saturation_pct",
           "respiratory_rate_bpm",
           "notes",
+          "cvp",
+          "etco2",
+          "fio2",
+          "peep",
+          "gcs_total",
+          "gcs_eye",
+          "gcs_verbal",
+          "gcs_motor",
+          "admission_id",
+          "bed_id",
+          "source",
           "created_by",
           "created_at",
           "updated_at"
@@ -1058,10 +1106,42 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "admission_id": {
+                    "type": "string"
+                  },
+                  "bed_id": {
+                    "type": "string"
+                  },
                   "blood_pressure": {
                     "type": "string"
                   },
+                  "cvp": {
+                    "title": "ICU-specific fields\n",
+                    "type": "number"
+                  },
                   "diastolic_bp": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "etco2": {
+                    "type": "number"
+                  },
+                  "fio2": {
+                    "type": "number"
+                  },
+                  "gcs_eye": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "gcs_motor": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "gcs_total": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "gcs_verbal": {
                     "format": "int64",
                     "type": "integer"
                   },
@@ -1073,6 +1153,9 @@
                   },
                   "patient_id": {
                     "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "peep": {
+                    "type": "number"
                   },
                   "pulse": {
                     "format": "int64",
@@ -1089,6 +1172,9 @@
                   "respiratory_rate_bpm": {
                     "format": "int64",
                     "type": "integer"
+                  },
+                  "source": {
+                    "type": "string"
                   },
                   "spo2": {
                     "type": "number"
@@ -1114,6 +1200,17 @@
                   "oxygen_saturation_pct",
                   "respiratory_rate_bpm",
                   "notes",
+                  "cvp",
+                  "etco2",
+                  "fio2",
+                  "peep",
+                  "gcs_total",
+                  "gcs_eye",
+                  "gcs_verbal",
+                  "gcs_motor",
+                  "admission_id",
+                  "bed_id",
+                  "source",
                   "temperature",
                   "pulse",
                   "spo2",
@@ -2000,10 +2097,42 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "admission_id": {
+                    "type": "string"
+                  },
+                  "bed_id": {
+                    "type": "string"
+                  },
                   "blood_pressure": {
                     "type": "string"
                   },
+                  "cvp": {
+                    "title": "ICU-specific fields\n",
+                    "type": "number"
+                  },
                   "diastolic_bp": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "etco2": {
+                    "type": "number"
+                  },
+                  "fio2": {
+                    "type": "number"
+                  },
+                  "gcs_eye": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "gcs_motor": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "gcs_total": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "gcs_verbal": {
                     "format": "int64",
                     "type": "integer"
                   },
@@ -2015,6 +2144,9 @@
                   },
                   "patient_id": {
                     "$ref": "#/components/schemas/uuid.UUID"
+                  },
+                  "peep": {
+                    "type": "number"
                   },
                   "pulse": {
                     "format": "int64",
@@ -2031,6 +2163,9 @@
                   "respiratory_rate_bpm": {
                     "format": "int64",
                     "type": "integer"
+                  },
+                  "source": {
+                    "type": "string"
                   },
                   "spo2": {
                     "type": "number"
@@ -2056,6 +2191,17 @@
                   "oxygen_saturation_pct",
                   "respiratory_rate_bpm",
                   "notes",
+                  "cvp",
+                  "etco2",
+                  "fio2",
+                  "peep",
+                  "gcs_total",
+                  "gcs_eye",
+                  "gcs_verbal",
+                  "gcs_motor",
+                  "admission_id",
+                  "bed_id",
+                  "source",
                   "temperature",
                   "pulse",
                   "spo2",

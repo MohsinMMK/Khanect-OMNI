@@ -99,6 +99,16 @@ func TestRequireTenantUUIDFromAuthData(t *testing.T) {
 			},
 			want: validTenantID,
 		},
+		{
+			name: "typed auth data remains fail closed",
+			data: &bauth.UserContext{
+				UserID:   "550e8400-e29b-41d4-a716-446655440001",
+				TenantID: testTenantID,
+				Role:     string(rbac.RoleAdmin),
+			},
+			want:    uuid.Nil,
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {

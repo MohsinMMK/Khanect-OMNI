@@ -5,11 +5,13 @@
  * Usage:
  *   node scripts/audit-versions.mjs          # human-readable report
  *   node scripts/audit-versions.mjs --json     # machine-readable JSON
- *   node scripts/audit-versions.mjs --strict   # exit 1 if floating :latest image tags remain
+ *   node scripts/audit-versions.mjs --strict   # exit 1 on repository-owned version drift
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
+
+import { collectVersionFindings } from './version-consistency.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const jsonMode = process.argv.includes('--json')
@@ -125,6 +127,20 @@ const workspacePackages = listPackageJsonFiles().map((filePath) => {
 
 const goMod = parseGoMod(path.join(ROOT, 'services/backend/go.mod'))
 const infra = scanInfraImages()
+const versionFindings = collectVersionFindings({
+  nodeVersion: readText(path.join(ROOT, '.nvmrc')).trim(),
+  goVersion: goMod.goVersion,
+  rootPackage: rootPkg,
+  workspaces: listPackageJsonFiles().map((filePath) => ({
+    path: path.relative(ROOT, filePath),
+    manifest: readJson(filePath),
+  })),
+  documents: {
+    README: readText(path.join(ROOT, 'README.md')),
+    AGENTS: readText(path.join(ROOT, 'AGENTS.md')),
+    onboarding: readText(path.join(ROOT, 'docs/00-start/onboarding.md')),
+  },
+})
 
 const report = {
   generatedAt: new Date().toISOString(),
@@ -146,6 +162,10 @@ const report = {
     imageCount: infra.images.length,
     images: infra.images,
     floatingLatestTags: infra.floating,
+  },
+  consistency: {
+    status: versionFindings.length === 0 ? 'pass' : 'fail',
+    findings: versionFindings,
   },
   versioningPolicy: {
     workspaceSemver: 'All workspace packages remain at 0.1.0 until a release cut.',
@@ -197,12 +217,21 @@ if (jsonMode) {
     console.log('No floating :latest container image tags found under infra/.')
   }
   console.log('')
+  if (versionFindings.length === 0) {
+    console.log('Version consistency checks passed.')
+  } else {
+    console.log('Version consistency findings')
+    for (const finding of versionFindings) {
+      console.log(`  - ${finding}`)
+    }
+  }
+  console.log('')
   console.log('Versioning policy')
   for (const [key, value] of Object.entries(report.versioningPolicy)) {
     console.log(`  ${key}: ${value}`)
   }
 }
 
-if (strictMode && infra.floating.length > 0) {
+if (strictMode && (infra.floating.length > 0 || versionFindings.length > 0)) {
   process.exit(1)
 }

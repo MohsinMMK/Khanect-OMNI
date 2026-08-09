@@ -21,8 +21,8 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 
 | Tool | Version | Install Command | Verification |
 |------|---------|-----------------|--------------|
-| **Node.js** | >=24.18.0 (Active LTS; see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
-| **pnpm** | >=10.0.0 | `npm install -g pnpm` | `pnpm --version` |
+| **Node.js** | 24.18.0 (see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
+| **pnpm** | 11.13.1 (see `packageManager`) | `corepack enable` | `pnpm --version` |
 | **Go** | 1.26 | [Download](https://go.dev/dl/) | `go version` |
 | **Encore CLI** | latest | `brew install encoredev/tap/encore` | `encore version` |
 | **Git** | any | [Download](https://git-scm.com/) | `git --version` |
@@ -130,10 +130,10 @@ docker run -d \
 
 ```bash
 # Check Node.js version
-node --version  # Should be >=24.18.0 (matches .nvmrc Active LTS)
+node --version  # Should be 24.18.0 (matches .nvmrc)
 
 # Check pnpm version
-pnpm --version  # Should be >=10.0.0
+pnpm --version  # Should be 11.13.1
 
 # Verify dependencies installed
 pnpm list nx    # Should show nx version
@@ -223,8 +223,8 @@ pnpm install
 **Fix**:
 ```bash
 # If using nvm
-nvm install 25
-nvm use 25
+nvm install 24.18.0
+nvm use 24.18.0
 
 # Or update via official installer
 # https://nodejs.org/

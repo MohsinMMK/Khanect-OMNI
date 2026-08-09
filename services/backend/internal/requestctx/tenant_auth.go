@@ -26,6 +26,8 @@ var authData = auth.Data
 // RequireTenantUUIDFromAuthData extracts tenant_id from Encore auth data.
 func RequireTenantUUIDFromAuthData(ctx context.Context) (uuid.UUID, error) {
 	_ = ctx
+	// Security invariant: keep typed Encore auth data fail-closed until every
+	// downstream database mapping and tenant predicate is verified together.
 	data, ok := authData().(map[string]interface{})
 	if !ok {
 		return uuid.Nil, &errs.Error{Code: errs.Unauthenticated, Message: "missing auth data"}

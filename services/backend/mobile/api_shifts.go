@@ -243,9 +243,11 @@ func (s *Service) ClockIn(ctx context.Context, id string) (*ClockInResponse, err
 
 	_, err = s.db.Exec(ctx,
 		`INSERT INTO shift_attendance (id, shift_id, staff_id, clock_in_at, source)
-		 VALUES ($1, $2, $3, $4, 'mobile')
+		 SELECT $1, $2, $3, $4, 'mobile'
+		 FROM shifts
+		 WHERE id = $2 AND tenant_id = $5 AND staff_id = $3
 		 ON CONFLICT (shift_id) DO UPDATE SET clock_in_at = EXCLUDED.clock_in_at, source = EXCLUDED.source`,
-		uuid.New(), shiftID, userID, now)
+		uuid.New(), shiftID, userID, now, tenantID)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to record attendance"}
 	}
@@ -317,8 +319,14 @@ func (s *Service) ClockOut(ctx context.Context, id string) (*ClockOutResponse, e
 	}
 
 	_, err = s.db.Exec(ctx,
-		`UPDATE shift_attendance SET clock_out_at = $1 WHERE shift_id = $2`,
-		now, shiftID)
+		`UPDATE shift_attendance AS attendance
+		 SET clock_out_at = $1
+		 FROM shifts AS shift
+		 WHERE attendance.shift_id = $2
+			AND shift.id = attendance.shift_id
+			AND shift.tenant_id = $3
+			AND shift.staff_id = $4`,
+		now, shiftID, tenantID, userID)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to record clock-out"}
 	}

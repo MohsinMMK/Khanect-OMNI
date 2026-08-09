@@ -26,6 +26,19 @@ func (s *Service) CreateReferral(ctx context.Context, input *CreateReferralInput
 
 	providerID := getUserID(ctx)
 
+	var patientExists int
+	err = s.db.QueryRow(ctx, `
+		SELECT 1
+		FROM patients
+		WHERE id = $1 AND tenant_id = $2
+	`, input.PatientID, tenantID).Scan(&patientExists)
+	if err == sql.ErrNoRows {
+		return nil, &errs.Error{Code: errs.NotFound, Message: "patient not found"}
+	}
+	if err != nil {
+		return nil, errs.WrapCode(err, errs.Internal, "failed to validate patient")
+	}
+
 	medicalSummaryJSON := sql.Null[string]{}
 	if len(input.MedicalSummary) > 0 {
 		medicalSummaryJSON = sql.Null[string]{V: string(input.MedicalSummary), Valid: true}
@@ -44,15 +57,15 @@ func (s *Service) CreateReferral(ctx context.Context, input *CreateReferralInput
 	var referral Referral
 	err = s.db.QueryRow(ctx, `
 		INSERT INTO referrals (
-			patient_id, from_hospital_id, to_hospital_id,
+			tenant_id, patient_id, from_hospital_id, to_hospital_id,
 			referring_provider_id, receiving_provider_id,
 			reason, priority, clinical_notes, medical_summary, status
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 		RETURNING id, patient_id, from_hospital_id, to_hospital_id,
 			referring_provider_id, receiving_provider_id,
 			reason, priority, clinical_notes, medical_summary, status,
 			rejection_reason, scheduled_appointment_id, created_at, updated_at
-	`, input.PatientID, tenantID, input.ToHospitalID,
+	`, tenantID, input.PatientID, tenantID, input.ToHospitalID,
 		providerID, receivingProviderID,
 		input.Reason, input.Priority, clinicalNotes, medicalSummaryJSON, ReferralStatusPending,
 	).Scan(
@@ -96,7 +109,7 @@ func (s *Service) ListReferrals(ctx context.Context, input *ListReferralsInput) 
 				r.rejection_reason, r.scheduled_appointment_id, r.created_at, r.updated_at,
 				p.full_name as patient_name, h.name as to_hospital_name
 			FROM referrals r
-			JOIN patients p ON r.patient_id = p.id
+			JOIN patients p ON r.patient_id = p.id AND p.tenant_id = r.from_hospital_id
 			JOIN hospitals h ON r.to_hospital_id = h.id
 			WHERE r.from_hospital_id = $1
 			ORDER BY r.created_at DESC
@@ -110,7 +123,7 @@ func (s *Service) ListReferrals(ctx context.Context, input *ListReferralsInput) 
 				r.rejection_reason, r.scheduled_appointment_id, r.created_at, r.updated_at,
 				p.full_name as patient_name, h.name as from_hospital_name
 			FROM referrals r
-			JOIN patients p ON r.patient_id = p.id
+			JOIN patients p ON r.patient_id = p.id AND p.tenant_id = r.from_hospital_id
 			JOIN hospitals h ON r.from_hospital_id = h.id
 			WHERE r.to_hospital_id = $1
 			ORDER BY r.created_at DESC
@@ -124,7 +137,7 @@ func (s *Service) ListReferrals(ctx context.Context, input *ListReferralsInput) 
 				r.rejection_reason, r.scheduled_appointment_id, r.created_at, r.updated_at,
 				p.full_name as patient_name, hf.name as from_hospital_name, ht.name as to_hospital_name
 			FROM referrals r
-			JOIN patients p ON r.patient_id = p.id
+			JOIN patients p ON r.patient_id = p.id AND p.tenant_id = r.from_hospital_id
 			JOIN hospitals hf ON r.from_hospital_id = hf.id
 			JOIN hospitals ht ON r.to_hospital_id = ht.id
 			WHERE r.from_hospital_id = $1 OR r.to_hospital_id = $1
@@ -201,7 +214,7 @@ func (s *Service) GetReferral(ctx context.Context, id string) (*ReferralDetail, 
 		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid referral ID"}
 	}
 
-	_, err = requireTenant(ctx)
+	tenantID, err := requireTenant(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -220,13 +233,14 @@ func (s *Service) GetReferral(ctx context.Context, id string) (*ReferralDetail, 
 			p.full_name as patient_name, hf.name as from_hospital_name, ht.name as to_hospital_name,
 			pr.full_name as referring_provider_name, pr2.full_name as receiving_provider_name
 		FROM referrals r
-		JOIN patients p ON r.patient_id = p.id
+		JOIN patients p ON r.patient_id = p.id AND p.tenant_id = r.from_hospital_id
 		JOIN hospitals hf ON r.from_hospital_id = hf.id
 		JOIN hospitals ht ON r.to_hospital_id = ht.id
-		LEFT JOIN profiles pr ON r.referring_provider_id = pr.id
-		LEFT JOIN profiles pr2 ON r.receiving_provider_id = pr2.id
+		LEFT JOIN profiles pr ON r.referring_provider_id = pr.id AND pr.tenant_id = r.from_hospital_id
+		LEFT JOIN profiles pr2 ON r.receiving_provider_id = pr2.id AND pr2.tenant_id = r.to_hospital_id
 		WHERE r.id = $1
-	`, referralID).Scan(
+			AND (r.from_hospital_id = $2 OR r.to_hospital_id = $2)
+	`, referralID, tenantID).Scan(
 		&rd.ID, &rd.PatientID, &rd.FromHospitalID, &rd.ToHospitalID,
 		&referringProviderID, &receivingProviderID,
 		&rd.Reason, &rd.Priority, &clinicalNotes, &medicalSummary, &rd.Status,
@@ -278,8 +292,11 @@ func (s *Service) UpdateReferralStatus(ctx context.Context, id string, input *Up
 	var currentStatus ReferralStatus
 	var toHospitalID uuid.UUID
 	err = s.db.QueryRow(ctx, `
-		SELECT status, to_hospital_id FROM referrals WHERE id = $1
-	`, referralID).Scan(&currentStatus, &toHospitalID)
+		SELECT status, to_hospital_id
+		FROM referrals
+		WHERE id = $1
+			AND (from_hospital_id = $2 OR to_hospital_id = $2)
+	`, referralID, tenantID).Scan(&currentStatus, &toHospitalID)
 	if err != nil {
 		return nil, &errs.Error{Code: errs.NotFound, Message: "referral not found"}
 	}
@@ -299,16 +316,20 @@ func (s *Service) UpdateReferralStatus(ctx context.Context, id string, input *Up
 		UPDATE referrals
 		SET status = $1, rejection_reason = $2, updated_at = NOW()
 		WHERE id = $3
+			AND (from_hospital_id = $4 OR to_hospital_id = $4)
 		RETURNING id, patient_id, from_hospital_id, to_hospital_id,
 			referring_provider_id, receiving_provider_id,
 			reason, priority, clinical_notes, medical_summary, status,
 			rejection_reason, scheduled_appointment_id, created_at, updated_at
-	`, input.Status, rejectionReason, referralID).Scan(
+	`, input.Status, rejectionReason, referralID, tenantID).Scan(
 		&referral.ID, &referral.PatientID, &referral.FromHospitalID, &referral.ToHospitalID,
 		&sql.Null[string]{}, &sql.Null[string]{},
 		&referral.Reason, &referral.Priority, &sql.Null[string]{}, &sql.Null[string]{}, &referral.Status,
 		&sql.Null[string]{}, &sql.Null[string]{}, &referral.CreatedAt, &referral.UpdatedAt,
 	)
+	if err == sql.ErrNoRows {
+		return nil, &errs.Error{Code: errs.NotFound, Message: "referral not found"}
+	}
 	if err != nil {
 		return nil, errs.WrapCode(err, errs.Internal, "failed to update referral")
 	}
