@@ -8,6 +8,8 @@ allowBuilds:
   nx: true
 
 overrides:
+  # Vite+ trio intentionally aligned — do not split (vite / vite-plus / vitest).
+  # Residual GHSA-fx2h-pf6j-xcff: Vite+ 0.2.4 embeds Vite 8.0.7; advisory needs Vite >=8.0.16.
   vite: npm:@voidzero-dev/vite-plus-core@0.2.4
   vitest: 4.1.10
   "@types/react": ^19.2.17
@@ -17,16 +19,28 @@ overrides:
   "@expo/log-box": "57.0.1"
   "@babel/runtime": ">=7.26.10"
   "@xmldom/xmldom": "0.8.13"
-  axios: ">=1.16.0"
-  brace-expansion: ">=5.0.6"
+  # Exact convergence (pkg@) — rewrite only edges whose range admits the target.
+  "axios@": 1.18.0
+  "brace-expansion@": 5.0.9
+  "fast-uri@": 3.1.5
+  "hono@": 4.12.34
+  "ip-address@": 10.3.1
+  "js-yaml@": 4.3.1
+  "nanoid@": 3.3.17
+  "postcss@": 8.5.23
+  "shell-quote@": 1.9.0
+  "undici@": 7.29.0
+  # Narrow selectors for exact-pinned parents that convergence cannot rewrite.
+  "axios@<1.18.0": 1.18.0
+  "brace-expansion@>=5.0.0 <5.0.9": 5.0.9
+  "ip-address@<10.3.1": 10.3.1
+  "postcss@>=8.0.0 <8.5.23": 8.5.23
   diff: ">=8.0.3"
-  fast-uri: ">=3.1.2"
-  hono: ">=4.12.18"
-  ip-address: ">=10.1.1"
-  postcss: ">=8.5.11"
   qs: ">=6.15.2"
   uuid: ">=11.1.1"
   ws: ">=8.20.1"
+  # image-size intentionally not overridden: GHSA-w3rx-r6r6-pgpr + GHSA-5p2g-fcmc-qvqq
+  # require >=2.0.3 but no such npm release exists; Metro/Expo still resolves 1.2.1.
 
 # pnpm 11 default is 1440m (1 day). Allow freshly published Expo SDK line during upgrades.
 minimumReleaseAgeExclude:

@@ -95,6 +95,31 @@ jobs:
       - name: Run version audit
         run: node scripts/audit-versions.mjs --strict
 
+  # Always-on high/critical dependency gate. Evaluates `pnpm audit --json` in
+  # process (no --ignore) so default audit stays unignored and pnpm config is
+  # never mutated. Allows only these residual unfixable/toolchain GHSAs:
+  # - GHSA-w3rx-r6r6-pgpr — image-size ICNS DoS; fix needs >=2.0.3 (unpublished)
+  # - GHSA-5p2g-fcmc-qvqq — image-size JXL/HEIF DoS; same unpublished fix
+  # - GHSA-fx2h-pf6j-xcff — Vite server.fs.deny Windows bypass; Vite+ 0.2.4 embeds 8.0.7
+  audit-deps-high:
+    name: Dependency audit (high+)
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Test audit dependency gate
+        run: pnpm run test:audit-deps
+
+      - name: Run high/critical dependency audit
+        run: pnpm run audit:deps:high
+
   # Always-on: no pnpm install. Guards authenticated UI against non-official
   # shadcn patterns (hex colors, banned palette utilities, invalid Badge variants).
   audit-official-ui:
