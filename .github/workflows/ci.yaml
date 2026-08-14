@@ -369,9 +369,10 @@ jobs:
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          # Patch for GO-2026-5856 (crypto/tls ECH) — fixed in go1.26.5
-          # https://pkg.go.dev/vuln/GO-2026-5856
-          go-version: "1.26.5"
+          # Stdlib advisories fixed in go1.26.6 (govulncheck): GO-2026-6218, 6091, 6090,
+          # 6089, 6088, 5972, 5026 (and earlier GO-2026-5856 crypto/tls ECH in 1.26.5).
+          # https://pkg.go.dev/vuln/GO-2026-6218
+          go-version: "1.26.6"
           cache-dependency-path: services/backend/go.sum
 
       - name: Install Encore CLI
