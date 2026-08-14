@@ -21,7 +21,7 @@ env:
 jobs:
   sync-env:
     name: Sync environment secrets
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment }}
 
     steps:

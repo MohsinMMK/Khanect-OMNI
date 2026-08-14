@@ -35,9 +35,16 @@ else
 fi
 echo ""
 
-# Check runner status
-echo "Runner Status:"
-gh api repos/MohsinMMK/Khanect-OMNI/actions/runners --jq '.runners[] | "  \(.name): \(if .status == "online" then "🟢" else "🔴" end) \(.status) \(if .busy then "(busy)" else "(idle)" end)"' 2>/dev/null || echo "  (Runners info unavailable)"
+# CI jobs use GitHub-hosted ubuntu-latest. Optional self-hosted registrations
+# (e.g. DOKS actions-runner) are listed only if present.
+echo "CI runners: GitHub-hosted ubuntu-latest"
+echo "Optional registered self-hosted runners:"
+RUNNER_LIST=$(gh api repos/MohsinMMK/Khanect-OMNI/actions/runners --jq '.runners[] | "  \(.name): \(if .status == "online" then "🟢" else "🔴" end) \(.status) \(if .busy then "(busy)" else "(idle)" end)"' 2>/dev/null || true)
+if [ -n "$RUNNER_LIST" ]; then
+  echo "$RUNNER_LIST"
+else
+  echo "  (none registered or info unavailable)"
+fi
 echo ""
 
 # Show link

@@ -84,7 +84,7 @@ git rev-parse HEAD   # compare to graphify-out/GRAPH_REPORT.md "Built from commi
 | # | Optimization | Graphify command | Repo paths | Official doc |
 |---|--------------|------------------|------------|--------------|
 | 1 | **Nx affected CI** | `graphify explain "nx-base.sh script"` | `.github/workflows/ci.yaml`, `scripts/ci/nx-base.sh`, `scripts/ci/verify-nx-affected.sh`, `nx.json` | [Nx — affected](https://nx.dev/ci/features/affected) |
-| 2 | **Persistent Nx cache** | `graphify explain "nx-cache-dir.sh script"` | `scripts/ci/nx-cache-dir.sh`, `.github/workflows/ci.yaml` | [Nx — Remote cache](https://nx.dev/docs/features/ci-features/remote-cache) |
+| 2 | **Nx cache (Actions restore)** | `graphify explain "nx-cache-dir.sh script"` | `scripts/ci/nx-cache-dir.sh`, `.github/workflows/ci.yaml` (`actions/cache`) | [GitHub Actions — Caching](https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows) |
 | 3 | **RLS `(select auth.uid())`** | `node scripts/audit-rls-performance.mjs` | `supabase/migrations/20260619000001_rls_performance_wrappers.sql`, `20260619000002_*`, `scripts/audit-rls-performance.mjs` | [Supabase — RLS perf (Call functions with select)](https://supabase.com/docs/guides/database/postgres/row-level-security#call-functions-with-select) |
 | 4 | **Tenant filter audit** | `node scripts/audit-tenant-filters.mjs` | `scripts/audit-tenant-filters.mjs`, `apps/web-vite/app/lib/server/**/*-data.ts` | [Supabase — Add filters to every query](https://supabase.com/docs/guides/database/postgres/row-level-security#add-filters-to-every-query) |
 | 5 | **Admin `ssr: "data-only"` + prefetch** | `graphify explain "prefetchAdminDashboardStats()"` | `apps/web-vite/app/lib/admin-route-prefetch.ts`, `app/routes/_authenticated._admin.*.tsx` | [TanStack Start — Selective SSR](https://tanstack.com/start/latest/docs/framework/react/guide/selective-ssr) |
@@ -94,7 +94,7 @@ git rev-parse HEAD   # compare to graphify-out/GRAPH_REPORT.md "Built from commi
 | 9 | **`keepPreviousData` pagination** | Read `staff-table.tsx` | `apps/web-vite/app/components/tables/staff-table.tsx`, `facilities-history-table.tsx`, `fulfillment-inventory-table.tsx` | [TanStack Query — Paginated queries](https://tanstack.com/query/latest/docs/framework/react/guides/paginated-queries) |
 | 10 | **React `<Activity>` panels** | `graphify explain "RightSidebarDrawer()"` | `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx` | [react.dev — `<Activity>`](https://react.dev/reference/react/Activity) |
 | 11 | **Lint/typecheck `^build`** | Grep `nx.json` for `"dependsOn": ["^build"]` | `nx.json`, `packages/shared/package.json` | [Nx — `dependsOn`](https://nx.dev/reference/project-configuration#dependson) |
-| 12 | **Persistent pnpm store** | `graphify explain "pnpm-store-dir.sh script"` | `scripts/ci/pnpm-store-dir.sh`, `.github/workflows/ci.yaml` | [pnpm — settings](https://pnpm.io/settings) |
+| 12 | **pnpm cache (setup-node)** | Grep `cache: pnpm` in `ci.yaml` | `.github/workflows/ci.yaml` (`setup-node` + `cache-dependency-path: pnpm-lock.yaml`) | [setup-node — caching](https://github.com/actions/setup-node#caching-global-packages-data) |
 | 13 | **Vitest 2-shard CI** | Read `ci.yaml` matrix `shard: [1, 2]` | `.github/workflows/ci.yaml`, `apps/web-vite/vite.config.ts` | [Vitest — `--shard`](https://vitest.dev/guide/cli.html) |
 | 14 | **Matrix `max-parallel: 2`** | Grep `max-parallel` in `ci.yaml` | `.github/workflows/ci.yaml` | [GitHub Actions — `max-parallel`](https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/running-variations-of-jobs-in-a-workflow#defining-the-maximum-number-of-concurrent-jobs) |
 
@@ -102,9 +102,9 @@ git rev-parse HEAD   # compare to graphify-out/GRAPH_REPORT.md "Built from commi
 
 | Verifiable via official docs? | Items |
 |-----------------------------|--------|
-| **Yes — pattern matches docs** | Rows 1, 3–6, 8–10, 11, 13–14 |
-| **Yes — operational best practice** | Row 4 (tenant filters + RLS), Row 12 (per-runner store path) |
-| **Partial — project-specific tuning** | Row 2 (persistent Nx path on VPS), Row 7 (15min TTL) |
+| **Yes — pattern matches docs** | Rows 1–2, 3–6, 8–10, 11–14 |
+| **Yes — operational best practice** | Row 4 (tenant filters + RLS), Row 12 (setup-node pnpm cache) |
+| **Partial — project-specific tuning** | Row 2 (Nx path under `RUNNER_TEMP` + lockfile/SHA keys), Row 7 (15min TTL) |
 | **No — graphify/internal only** | INFERRED edges, community names, god-node rankings |
 
 ### Caveats

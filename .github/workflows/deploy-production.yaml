@@ -40,7 +40,7 @@ jobs:
   # ── Gate: require explicit confirmation ──
   confirm-gate:
     name: Confirm deployment
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
       - name: Validate confirmation input
         run: |
@@ -61,7 +61,7 @@ jobs:
   # ── Gate: check required secrets ──
   deploy-prereq:
     name: Check production deploy secrets
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
       build_fresh: ${{ steps.mode.outputs.build_fresh }}
@@ -93,7 +93,7 @@ jobs:
   # ── Build & deploy ──
   build-and-deploy:
     name: Build & deploy to production
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     if: ${{ always() && needs.deploy-prereq.outputs.can_deploy == 'true' && (needs.deploy-prereq.outputs.build_fresh == 'false' || needs.ci-gate.result == 'success') }}
     needs: [ci-gate, deploy-prereq]
     environment: production
