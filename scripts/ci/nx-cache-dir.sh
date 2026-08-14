@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Resolve a persistent Nx cache directory for self-hosted CI runners.
+# Resolve an Nx cache directory for CI (GitHub-hosted ephemeral runners).
+# Prefer RUNNER_TEMP so the path is always writable; actions/cache restores into it.
 # Override with NX_CACHE_DIRECTORY when needed.
 
 set -euo pipefail
@@ -9,17 +10,13 @@ if [[ -n "${NX_CACHE_DIRECTORY:-}" ]]; then
   exit 0
 fi
 
-if [[ -n "${RUNNER_TOOL_CACHE:-}" ]]; then
-  printf '%s/nx-khanect\n' "$RUNNER_TOOL_CACHE"
+if [[ -n "${RUNNER_TEMP:-}" ]]; then
+  printf '%s/nx-khanect\n' "$RUNNER_TEMP"
   exit 0
 fi
 
-if [[ -d /home/runner ]]; then
-  if [[ -n "${RUNNER_NAME:-}" ]]; then
-    printf '%s\n' "/home/runner/.cache/nx-khanect/${RUNNER_NAME}"
-  else
-    printf '%s\n' "/home/runner/.cache/nx-khanect"
-  fi
+if [[ -n "${RUNNER_TOOL_CACHE:-}" ]]; then
+  printf '%s/nx-khanect\n' "$RUNNER_TOOL_CACHE"
   exit 0
 fi
 

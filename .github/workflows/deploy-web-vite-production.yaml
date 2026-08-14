@@ -25,7 +25,7 @@ env:
 jobs:
   deploy-prereq:
     name: Check deploy prerequisites
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
       image_exists: ${{ steps.verify.outputs.exists }}
@@ -67,7 +67,7 @@ jobs:
 
   deploy:
     name: Deploy to production
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     if: ${{ needs.deploy-prereq.outputs.can_deploy == 'true' && needs.deploy-prereq.outputs.image_exists == 'true' }}
     needs: [deploy-prereq]
     environment: production
@@ -99,6 +99,18 @@ jobs:
 
       - name: Verify production overlay render
         run: kubectl kustomize infra/k8s/web-vite/overlays/production > /tmp/web-vite-production-manifests.yaml
+
+      # OpenFGA drift check imports @supabase/supabase-js — install deps on ephemeral runners.
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: OpenFGA drift check
         env:

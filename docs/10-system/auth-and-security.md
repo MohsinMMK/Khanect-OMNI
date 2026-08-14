@@ -1082,11 +1082,10 @@ We use a split secret model:
 | Environment | Method | Location |
 |-------------|--------|----------|
 | **Local Development** | `.env.local` file | Developer machine (gitignored) |
-| **CI/CD** | GitHub Secrets | Repository settings |
+| **CI/CD** | GitHub Secrets | Repository settings (ephemeral GitHub-hosted `ubuntu-latest` runners) |
 | **Runtime (DOKS)** | Kubernetes Secrets | DOKS cluster namespaces |
-| **Self-hosted Runner Host** | Runner-local credentials | Hostinger VPS |
 
-The Hostinger VPS is only the GitHub Actions runner host. It is not the live web app runtime secret store. The web and backend runtimes consume Kubernetes secrets on DOKS.
+CI runners are ephemeral GitHub-hosted VMs. They receive secrets only via GitHub Actions secrets/environments for the duration of a job; they are not a durable secret store. The web and backend runtimes consume Kubernetes secrets on DOKS.
 
 ### Quick Start
 

@@ -137,7 +137,7 @@ Use the `shadcn` skill before adding or fixing components.
 ### Recent performance work (Jun 2026)
 | Area | What |
 |------|------|
-| CI | `nx affected` for lint/typecheck/test/build; persistent cache via `scripts/ci/nx-cache-dir.sh` |
+| CI | `nx affected` for lint/typecheck/test/build; Nx cache via `actions/cache` + `scripts/ci/nx-cache-dir.sh` |
 | RLS | `(select auth.uid())` wrappers + `scripts/audit-rls-performance.mjs`, `scripts/audit-tenant-filters.mjs` |
 | Web SSR | Admin routes: `ssr: "data-only"` + `admin-route-prefetch.ts` loaders |
 | Web build | React Compiler (`babel-plugin-react-compiler`, disabled in test mode) |
@@ -153,7 +153,7 @@ Use the `shadcn` skill before adding or fixing components.
 ### Production (live)
 - Web: `omni.khanect.com` (2 replicas, `apps-production`)
 - LiveKit: `voice` namespace, TURN LB `209.38.127.32`
-- Supabase: `db.khanect.com` · Runners: Hostinger VPS `194.164.149.3`
+- Supabase: `db.khanect.com` · CI: GitHub-hosted `ubuntu-latest`
 
 ### Tests
 - Web: ~101 Vitest files, ~379 tests (2-shard CI) · 12 Playwright specs (local)
@@ -216,8 +216,8 @@ export const Route = createFileRoute('/_authenticated/_admin/dashboard')({
 
 ## CI/CD
 
-- **Runners:** 2× self-hosted on Hostinger VPS
-- **Nx:** `scripts/ci/nx-base.sh` affected base; `nx-cache-dir.sh` + `pnpm-store-dir.sh` (per `RUNNER_NAME`)
+- **Runners:** GitHub-hosted `ubuntu-latest` (all workflow jobs)
+- **Nx / pnpm:** `scripts/ci/nx-base.sh` affected base; `nx-cache-dir.sh` + `actions/cache` for Nx; setup-node `cache: pnpm` + `cache-dependency-path: pnpm-lock.yaml` for installs
 - **Version audit:** Always-on `audit-versions` job — `node scripts/audit-versions.mjs --strict` (no pnpm install)
 - **Official UI audit:** Always-on `audit-official-ui` job — `node scripts/audit-official-ui.mjs --strict` (no pnpm install; authenticated web UI only)
 - **Skip logic:** TS skipped for graphify/docs-only or infra-only; backend job when `services/backend/` changes
