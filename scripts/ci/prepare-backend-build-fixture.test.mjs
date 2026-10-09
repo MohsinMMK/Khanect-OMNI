@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import { makeBuildFixture } from './prepare-backend-build-fixture.mjs'
 
 const template = JSON.parse(readFileSync('services/backend/infra-config.production.json', 'utf8'))
+
+test('production template declares every database and secret required by current backend source', () => {
+  const result = spawnSync('node', ['scripts/verify-encore-infra.cjs'], { encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+})
 
 test('fixture preserves actual production config shape and compiler environment without live addresses', () => {
   const original = structuredClone(template)

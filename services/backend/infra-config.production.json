@@ -85,6 +85,41 @@
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
+        },
+        "compliance": {
+          "database": "compliance",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "engagement": {
+          "database": "engagement",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "fulfillment": {
+          "database": "fulfillment",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "mobile": {
+          "database": "mobile",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
+        },
+        "referrals": {
+          "database": "referrals",
+          "username": "encore_backend",
+          "password": "${MANAGED_PG_PASSWORD}",
+          "max_connections": 20,
+          "min_connections": 5
         }
       }
     }
