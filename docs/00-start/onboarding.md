@@ -23,7 +23,7 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 |------|---------|-----------------|--------------|
 | **Node.js** | 24.18.0 (see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
 | **pnpm** | 11.13.1 (see `packageManager`) | `corepack enable` | `pnpm --version` |
-| **Go** | 1.26 | [Download](https://go.dev/dl/) | `go version` |
+| **Go** | 1.26.0 | [Download](https://go.dev/dl/) | `go version` |
 | **Encore CLI** | latest | `brew install encoredev/tap/encore` | `encore version` |
 | **Git** | any | [Download](https://git-scm.com/) | `git --version` |
 

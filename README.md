@@ -23,7 +23,7 @@ Core platform characteristics:
 | Web dashboard | `apps/web-vite/` | TanStack Start, React 19, Tailwind CSS 4, Base UI |
 | Patient mobile app | `apps/mobile-patient/` | Expo SDK 57, React Native 0.86.2 |
 | Staff mobile app | `apps/mobile-staff/` | Expo SDK 57, React Native 0.86.2 |
-| Backend | `services/backend/` | Go 1.26 modular monolith using Encore.go |
+| Backend | `services/backend/` | Go 1.26.0 modular monolith using Encore.go |
 | AI service | `services/backend/agent/` | Retell-compatible and agent-facing `/api/ai/*` endpoints |
 | Shared API package | `packages/api-client/` | Zod schemas, shared mobile tRPC contract, and client helpers |
 | Data layer | `packages/data-layer/` | TanStack Query hooks, Valibot contracts |
@@ -35,7 +35,7 @@ Core platform characteristics:
 ### Prerequisites
 
 - Node.js 24.18.0 and `pnpm` 11.13.1
-- Go 1.26
+- Go 1.26.0
 - Encore CLI for backend development
 - Access to the required Supabase and project environment variables
 

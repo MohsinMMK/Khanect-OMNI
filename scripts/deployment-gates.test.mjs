@@ -46,3 +46,20 @@ test('failed prerequisites, missing secrets and cancellation block deployment', 
   assert.equal(canDeploy({ secrets: 'false' }), false)
   assert.equal(canDeploy({ cancelled: true }), false)
 })
+
+// Verify source ordering in every compiler entry point; these tests never deploy.
+test('fresh production backend builds select the same patched fork as CI before Encore starts', () => {
+  const steps = workflow.split('      - name: ')
+  const fork = steps.find(step => step.startsWith('Install patched Encore Go toolchain\n'))
+  assert.ok(fork)
+  assert.match(fork, /if: \$\{\{ needs\.deploy-prereq\.outputs\.build_fresh == 'true' && inputs\.deploy_backend \}\}/)
+  assert.match(fork, /working-directory: \./)
+  assert.match(fork, /run: bash scripts\/ci\/prepare-encore-go\.sh/)
+  assert.ok(workflow.indexOf('Install patched Encore Go toolchain') < workflow.indexOf('Authenticate Encore CLI'))
+  for (const file of ['ci.yaml', 'openapi-check.yml']) {
+    const source = readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8')
+    assert.match(source, /run: bash scripts\/ci\/prepare-encore-go\.sh/)
+    const firstDaemon = file === 'ci.yaml' ? 'Run Encore schema checks' : 'Generate OpenAPI spec'
+    assert.ok(source.indexOf('Install patched Encore Go toolchain') < source.indexOf(firstDaemon))
+  }
+})

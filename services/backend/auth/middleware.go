@@ -11,7 +11,9 @@ import (
 	"time"
 
 	"encore.dev/beta/auth"
+	"encore.dev/beta/errs"
 	"encore.dev/middleware"
+	"encore.dev/rlog"
 )
 
 // secrets holds the JWT secrets injected by Encore.
@@ -199,9 +201,10 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 	// even if they hold a cryptographically valid JWT.
 	status, err := getProfileStatus(ctx, userCtx.UserID)
 	if err != nil {
-		// Log but don't fail open on DB errors — the frontend also checks status,
-		// so we default to active to avoid a DB outage locking out all users.
-		status = "active"
+		// A valid JWT does not establish that access has not been revoked.
+		// Fail closed with a retryable status when that check is unavailable.
+		rlog.Error("Authentication status lookup failed")
+		return "", nil, &errs.Error{Code: errs.Unavailable, Message: "Authentication status temporarily unavailable"}
 	}
 	userCtx.Status = status
 

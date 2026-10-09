@@ -94,16 +94,12 @@ jobs:
 
       - name: Run version audit
         run: |
-          node --test scripts/deployment-gates.test.mjs
+          node --test scripts/deployment-gates.test.mjs scripts/ci/nx-base.test.mjs scripts/ci/prepare-encore.test.mjs
           node --test scripts/version-consistency.test.mjs
           node scripts/audit-versions.mjs --strict
 
-  # Always-on high/critical dependency gate. Evaluates `pnpm audit --json` in
-  # process (no --ignore) so default audit stays unignored and pnpm config is
-  # never mutated. Allows only these residual API/toolchain migration GHSAs:
-  # - GHSA-w3rx-r6r6-pgpr — image-size ICNS DoS; Metro 1.x -> patched 2.x needs API validation
-  # - GHSA-5p2g-fcmc-qvqq — image-size JXL/HEIF DoS; same major API migration
-  # - GHSA-fx2h-pf6j-xcff — Vite server.fs.deny Windows bypass; Vite+ 0.2.4 embeds 8.0.7
+  # Always-on high/critical dependency gate; no advisory exceptions.
+  # Evaluate the unignored audit without mutating workspace audit policy.
   audit-deps-high:
     name: Dependency audit (high+)
     runs-on: ubuntu-latest
@@ -357,6 +353,7 @@ jobs:
 
   backend:
     name: Backend (Encore)
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     needs: changes
     if: ${{ needs.changes.outputs.backend == 'true' }}
@@ -365,15 +362,16 @@ jobs:
         working-directory: services/backend
     env:
       ENCORE_AUTH_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
+      GOMAXPROCS: "2"
+      GOFLAGS: "-p=1"
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          # Stdlib advisories fixed in go1.26.6 (govulncheck): GO-2026-6218, 6091, 6090,
-          # 6089, 6088, 5972, 5026 (and earlier GO-2026-5856 crypto/tls ECH in 1.26.5).
-          # https://pkg.go.dev/vuln/GO-2026-6218
-          go-version: "1.26.6"
+          # October stdlib fixes, including HTTP/2 DoS and template escaping.
+          # https://pkg.go.dev/vuln/GO-2026-6603
+          go-version: "1.26.9"
           cache-dependency-path: services/backend/go.sum
 
       - name: Install Encore CLI
@@ -383,6 +381,10 @@ jobs:
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
           "$HOME/.encore/bin/encore" version
 
+      - name: Install patched Encore Go toolchain
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-go.sh
+
       - name: Authenticate Encore CLI
         run: |
           if [ -n "$ENCORE_AUTH_KEY" ]; then
@@ -391,24 +393,17 @@ jobs:
             echo "::notice::Skipping Encore auth because ENCORE_AUTH_KEY is not configured."
           fi
 
+      - name: Prepare Encore PostgreSQL image
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-postgres.sh
+
       - name: Run Encore schema checks
         run: encore check
 
-      - name: Verify Docker (required for Encore tests)
-        run: |
-          if ! docker info &> /dev/null; then
-            echo "::error::Docker daemon is not available. Encore tests require Docker."
-            echo ""
-            echo "GitHub-hosted ubuntu-latest normally provides Docker. Check runner health or service containers."
-            echo "Optional DOKS actions-runner (infra/k8s/ci/actions-runner.yaml) is not used by this job."
-            exit 1
-          fi
-          echo "Docker available: $(docker --version)"
-
       - name: Run Encore tests
-        run: encore test ./...
+        run: encore test ./... -timeout 5m
 
       - name: Run Go vulnerability scan
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.3.0
+          go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
           govulncheck ./...

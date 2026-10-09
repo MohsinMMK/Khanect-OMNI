@@ -13,7 +13,7 @@
 |-----------|------|----------|
 | Web | TanStack Start + Vite+ (`vp`) + React 19 | `apps/web-vite/` |
 | Patient / Staff Mobile | Expo 57 / RN 0.86.2 (React 19.2.3) | `apps/mobile-patient/`, `apps/mobile-staff/` |
-| Backend | Go 1.26 + Encore.go v1.57.5 | `services/backend/` |
+| Backend | Go 1.26.0 + Encore.go v1.57.5 | `services/backend/` |
 | AI / Voice | Genkit Go v1.9.0 + LiveKit | `services/backend/agent/` |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS BLR1 |
 
