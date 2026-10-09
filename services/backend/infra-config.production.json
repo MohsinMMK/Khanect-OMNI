@@ -10,112 +10,112 @@
       "host": "khanect-pg-rw.supabase.svc.cluster.local:5432",
       "databases": {
         "agent": {
-          "database": "agent",
+          "name": "agent",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "abdm": {
-          "database": "abdm",
+          "name": "abdm",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "appointments": {
-          "database": "appointments",
+          "name": "appointments",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "billing": {
-          "database": "billing",
+          "name": "billing",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "inventory": {
-          "database": "inventory",
+          "name": "inventory",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "idempotency": {
-          "database": "idempotency",
+          "name": "idempotency",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "inpatient": {
-          "database": "inpatient",
+          "name": "inpatient",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "jobs": {
-          "database": "jobs",
+          "name": "jobs",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "patients": {
-          "database": "patients",
+          "name": "patients",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "reports": {
-          "database": "reports",
+          "name": "reports",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 10,
           "min_connections": 2
         },
         "auth": {
-          "database": "auth",
+          "name": "auth",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "compliance": {
-          "database": "compliance",
+          "name": "compliance",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "engagement": {
-          "database": "engagement",
+          "name": "engagement",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "fulfillment": {
-          "database": "fulfillment",
+          "name": "fulfillment",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "mobile": {
-          "database": "mobile",
+          "name": "mobile",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
           "min_connections": 5
         },
         "referrals": {
-          "database": "referrals",
+          "name": "referrals",
           "username": "encore_backend",
           "password": "${MANAGED_PG_PASSWORD}",
           "max_connections": 20,
