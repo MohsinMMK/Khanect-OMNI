@@ -2907,5 +2907,68 @@
       "remaining": false,
       "official_advisory": "https://github.com/advisories/GHSA-6qxp-vccf-f47h"
     }
-  ]
+  ],
+  "go_residual_review": {
+    "basis_head": "2a6b6c97ff27af977b114c322801f5427113d605",
+    "basis_ci": 37997706472,
+    "called_vulnerabilities": 0,
+    "package_inventory_complete": true,
+    "package_inventory_go": "go1.26.9",
+    "package_inventory_exit": 0,
+    "records": [
+      {
+        "id": "GO-2026-5841",
+        "module": "github.com/klauspost/compress",
+        "version": "v1.18.6",
+        "affected_package": "github.com/klauspost/compress/s2",
+        "exposure": "required module; affected package not imported",
+        "fix": "v1.18.7",
+        "status": "patched",
+        "source": "https://pkg.go.dev/vuln/GO-2026-5841"
+      },
+      {
+        "id": "GO-2026-6443",
+        "module": "google.golang.org/grpc",
+        "version": "v1.83.1",
+        "affected_package": "google.golang.org/grpc/internal/transport",
+        "exposure": "imported package; vulnerable symbols not called in completed cloud scan",
+        "fix": "v1.83.2",
+        "status": "patched",
+        "source": "https://pkg.go.dev/vuln/GO-2026-6443"
+      },
+      {
+        "id": "GO-2026-6094",
+        "module": "github.com/google/cel-go",
+        "version": "v0.28.1",
+        "affected_package": "github.com/google/cel-go/ext",
+        "exposure": "imported package; NativeTypes/ParseStructTag not called in completed cloud scan",
+        "fix": "v0.30.0 with maintained buf.build/go/protovalidate v1.3.0",
+        "status": "patched supported pair, CI pending",
+        "source": "https://pkg.go.dev/vuln/GO-2026-6094"
+      },
+      {
+        "id": "GO-2026-5932",
+        "module": "golang.org/x/crypto",
+        "version": "v0.57.0",
+        "affected_package": "golang.org/x/crypto/openpgp and subpackages",
+        "exposure": "required module; all affected OpenPGP packages unimported",
+        "fix": null,
+        "status": "residual unimported module; no patched release",
+        "source": "https://pkg.go.dev/vuln/GO-2026-5932"
+      }
+    ],
+    "final_package_findings": [
+      {
+        "osv": "GO-2026-5932",
+        "trace": [
+          {
+            "module": "golang.org/x/crypto",
+            "version": "v0.57.0"
+          }
+        ]
+      }
+    ],
+    "final_package_exit": 0,
+    "native_validator_compatibility_passed": true
+  }
 }
