@@ -73,8 +73,8 @@ jobs:
             echo "typescript=false" >> "$GITHUB_OUTPUT"
           fi
 
-          # Backend: services/backend/ changed
-          if echo "$CHANGED" | grep -qE '^services/backend/' || echo "$CHANGED" | grep -q "force-all"; then
+          # Backend source, compiler/build helpers or its CI orchestration changed.
+          if echo "$CHANGED" | grep -qE '^(services/backend/|scripts/ci/.*(encore|backend).*|scripts/verify-encore-infra\.cjs|\.github/workflows/ci\.yaml)' || echo "$CHANGED" | grep -q "force-all"; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
@@ -94,7 +94,7 @@ jobs:
 
       - name: Run version audit
         run: |
-          node --test scripts/deployment-gates.test.mjs scripts/ci/nx-base.test.mjs scripts/ci/prepare-encore.test.mjs
+          node --test scripts/deployment-gates.test.mjs scripts/ci/nx-base.test.mjs scripts/ci/prepare-encore.test.mjs scripts/ci/prepare-backend-build-fixture.test.mjs scripts/ci/verify-backend-artifact.test.mjs
           node --test scripts/version-consistency.test.mjs
           node scripts/audit-versions.mjs --strict
 
@@ -407,3 +407,59 @@ jobs:
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
           govulncheck ./...
+
+  # Build-only production path. No deployment environment, secret references,
+  # Encore login, registry credentials, push or application/container startup.
+  backend-artifact:
+    name: Backend production-shape artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [changes, backend]
+    if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.backend == 'true' }}
+    defaults:
+      run:
+        working-directory: services/backend
+    env:
+      GOMAXPROCS: "2"
+      GOFLAGS: "-p=1"
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          # Artifact evidence must name the reviewed PR head, not a merge ref.
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.9"
+          cache-dependency-path: services/backend/go.sum
+
+      - name: Install Encore CLI
+        run: |
+          curl -fLsS https://encore.dev/install.sh | bash -s -- 1.57.5
+          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+          "$HOME/.encore/bin/encore" version
+
+      - name: Install patched Encore Go toolchain
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-go.sh
+
+      - name: Prepare nonsecret production-shape config
+        run: |
+          node ../../scripts/verify-encore-infra.cjs infra-config.production.json
+          node ../../scripts/ci/prepare-backend-build-fixture.mjs infra-config.production.json "$RUNNER_TEMP/backend-build-fixture.json"
+          node ../../scripts/verify-encore-infra.cjs "$RUNNER_TEMP/backend-build-fixture.json"
+
+      - name: Build local Docker artifact without authentication or push
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PR_HEAD"
+          docker info > /dev/null
+          timeout 15m encore build docker --config "$RUNNER_TEMP/backend-build-fixture.json" "khanect-backend-build-fixture:$PR_HEAD"
+
+      - name: Inspect compiler and embedded config without starting artifact
+        working-directory: .
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/ci/verify-backend-artifact.mjs "khanect-backend-build-fixture:$PR_HEAD" "$RUNNER_TEMP/backend-build-fixture.json" "$RUNNER_TEMP"
