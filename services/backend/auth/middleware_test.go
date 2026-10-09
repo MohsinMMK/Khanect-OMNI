@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -906,6 +907,45 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 	}
 	if uc.Status != "active" {
 		t.Errorf("uc.Status = %v, want %v", uc.Status, "active")
+	}
+}
+
+func TestEncoreAuthHandler_TrustedIdentityMetadata(t *testing.T) {
+	secret := "test-identity-secret"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "active"}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	for _, hasTrustedBindings := range []bool{false, true} {
+		t.Run(fmt.Sprintf("trusted_bindings_%t", hasTrustedBindings), func(t *testing.T) {
+			claims := jwt.MapClaims{
+				"sub":           "identity-user",
+				"iss":           "https://test.supabase.co",
+				"aud":           "test-audience",
+				"exp":           time.Now().Add(time.Hour).Unix(),
+				"iat":           time.Now().Unix(),
+				"role":          "admin",
+				"tenant_id":     "tenant-123",
+				"user_metadata": map[string]any{"patient_id": "victim-patient", "staff_id": "victim-staff"},
+			}
+			wantPatient, wantStaff := "", "identity-user"
+			if hasTrustedBindings {
+				claims["app_metadata"] = map[string]any{"patient_id": "owned-patient", "staff_id": "owned-staff"}
+				wantPatient, wantStaff = "owned-patient", "owned-staff"
+			}
+			token, err := generateTestHMACToken(secret, claims)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, uc, err := EncoreAuthHandler(context.Background(), token)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if uc.PatientID != wantPatient || uc.StaffID != wantStaff {
+				t.Fatalf("identities = (%q, %q), want (%q, %q)", uc.PatientID, uc.StaffID, wantPatient, wantStaff)
+			}
+		})
 	}
 }
 

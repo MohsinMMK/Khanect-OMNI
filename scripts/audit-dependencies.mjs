@@ -14,10 +14,10 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Residual allowlist: image-size unpublished fix + Vite+ embedded Vite. */
+/** Residual allowlist: image-size major API migration + Vite+ embedded Vite. */
 export const ALLOWED_HIGH_CRITICAL_GHSAS = Object.freeze([
-  'GHSA-w3rx-r6r6-pgpr', // image-size ICNS DoS; fix needs >=2.0.3 (unpublished)
-  'GHSA-5p2g-fcmc-qvqq', // image-size JXL/HEIF DoS; same unpublished fix
+  'GHSA-w3rx-r6r6-pgpr', // image-size ICNS DoS; Metro 1.x -> patched 2.x needs API validation
+  'GHSA-5p2g-fcmc-qvqq', // image-size JXL/HEIF DoS; same major API migration
   'GHSA-fx2h-pf6j-xcff', // Vite server.fs.deny Windows bypass; Vite+ 0.2.4 embeds 8.0.7
 ])
 

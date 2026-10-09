@@ -139,32 +139,8 @@ func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
 			}
 		}
 
-		// Extract patient_id from user_metadata or app_metadata
-		if claims.UserMetadata != nil {
-			if pid, ok := claims.UserMetadata["patient_id"].(string); ok {
-				userCtx.PatientID = pid
-			}
-		}
-		if userCtx.PatientID == "" && claims.AppMetadata != nil {
-			if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
-				userCtx.PatientID = pid
-			}
-		}
-
-		// Extract staff_id from user_metadata or app_metadata, fallback to user_id
-		if claims.UserMetadata != nil {
-			if sid, ok := claims.UserMetadata["staff_id"].(string); ok {
-				userCtx.StaffID = sid
-			}
-		}
-		if userCtx.StaffID == "" && claims.AppMetadata != nil {
-			if sid, ok := claims.AppMetadata["staff_id"].(string); ok {
-				userCtx.StaffID = sid
-			}
-		}
-		if userCtx.StaffID == "" {
-			userCtx.StaffID = userCtx.UserID
-		}
+		// Authorization identities come only from administrator-controlled metadata.
+		userCtx.PatientID, userCtx.StaffID = trustedIdentityIDs(claims.Sub, claims.AppMetadata)
 
 		// Inject user context into request context
 		newCtx := WithUserContext(ctx, userCtx)
@@ -216,32 +192,8 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 		}
 	}
 
-	// Extract patient_id from user_metadata or app_metadata
-	if claims.UserMetadata != nil {
-		if pid, ok := claims.UserMetadata["patient_id"].(string); ok {
-			userCtx.PatientID = pid
-		}
-	}
-	if userCtx.PatientID == "" && claims.AppMetadata != nil {
-		if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
-			userCtx.PatientID = pid
-		}
-	}
-
-	// Extract staff_id from user_metadata or app_metadata, fallback to user_id
-	if claims.UserMetadata != nil {
-		if sid, ok := claims.UserMetadata["staff_id"].(string); ok {
-			userCtx.StaffID = sid
-		}
-	}
-	if userCtx.StaffID == "" && claims.AppMetadata != nil {
-		if sid, ok := claims.AppMetadata["staff_id"].(string); ok {
-			userCtx.StaffID = sid
-		}
-	}
-	if userCtx.StaffID == "" {
-		userCtx.StaffID = userCtx.UserID
-	}
+	// Authorization identities come only from administrator-controlled metadata.
+	userCtx.PatientID, userCtx.StaffID = trustedIdentityIDs(claims.Sub, claims.AppMetadata)
 
 	// Check profile status — revoked/suspended/inactive users must be blocked
 	// even if they hold a cryptographically valid JWT.
