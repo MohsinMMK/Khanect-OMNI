@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const appRoot = join(__dirname, "..", "..");
 const routesRoot = join(appRoot, "routes");
+
+// Separator-agnostic so offenders print as bare file names on Windows too.
+function routeName(file: string) {
+  return relative(routesRoot, file);
+}
 
 function read(relativePath: string) {
   return readFileSync(join(appRoot, relativePath), "utf8");
@@ -83,7 +88,7 @@ describe("authenticated page layout contract", () => {
   it("keeps authenticated route files from owning raw page h1 elements", () => {
     const offenders = routeFiles().filter((file) => readFileSync(file, "utf8").includes("<h1"));
 
-    expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
+    expect(offenders.map(routeName)).toEqual([]);
   });
 
   it("uses PageSurface whenever a route owns a PageHeader", () => {
@@ -92,7 +97,7 @@ describe("authenticated page layout contract", () => {
       return source.includes("<PageHeader") && !source.includes("<PageSurface");
     });
 
-    expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
+    expect(offenders.map(routeName)).toEqual([]);
   });
 
   it("keeps PageSurface-only routes limited to explicit detail workflow exceptions", () => {
@@ -102,7 +107,7 @@ describe("authenticated page layout contract", () => {
         const source = readFileSync(file, "utf8");
         return source.includes("<PageSurface") && !source.includes("<PageHeader");
       })
-      .map((file) => file.replace(`${routesRoot}/`, ""));
+      .map(routeName);
 
     expect(offenders).toEqual(allowed);
   });
@@ -135,7 +140,7 @@ describe("authenticated page layout contract", () => {
       return source.includes("PageHeader") && (paddingPattern.test(source) || divPaddingPattern.test(source));
     });
 
-    expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
+    expect(offenders.map(routeName)).toEqual([]);
   });
 
   it("keeps the admin schedule timeline title owned by the route header", () => {

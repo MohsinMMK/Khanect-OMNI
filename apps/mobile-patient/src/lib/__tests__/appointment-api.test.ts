@@ -14,6 +14,12 @@ import {
   type AvailabilityResponse,
 } from '../appointment-api'
 
+// API_BASE is resolved at import time; clear any EXPO_PUBLIC_API_URL leaked from
+// a local .env (Nx loads it into tasks) so these assertions exercise the default.
+vi.hoisted(() => {
+  delete process.env.EXPO_PUBLIC_API_URL
+})
+
 vi.mock('../auth/token', () => ({
   buildAuthHeaders: vi.fn(() => Promise.resolve({ Authorization: 'Bearer test-token' })),
 }))
