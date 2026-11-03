@@ -97,7 +97,7 @@ export const exportStatisticsReportServerFn = createServerFn({ method: "POST" })
     }),
     auditMutationMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(StatisticsExportInputSchema, input))
+  .validator((input: unknown) => v.parse(StatisticsExportInputSchema, input))
   .handler(async ({ context, data }): Promise<StatisticsExportResult> => {
     const ctx = context as TenantFunctionContext;
     return generateStatisticsExport({

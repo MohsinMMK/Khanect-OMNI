@@ -35,7 +35,7 @@ export type RouteAuthorizationOptions = RouteAuthorizationInput;
 
 const checkRouteAuthorizationServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((data: RouteAuthorizationInput) => data)
+  .validator((data: RouteAuthorizationInput) => data)
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as TenantFunctionContext;
 

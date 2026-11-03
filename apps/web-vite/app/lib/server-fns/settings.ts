@@ -33,7 +33,7 @@ import {
 
 /**
  * Server function to update the current user's profile (name + avatar).
- * Defense-in-depth: .inputValidator() gates with same schema used on client.
+ * Defense-in-depth: .validator() gates with same schema used on client.
  */
 export const updateProfileServerFn = createServerFn({ method: "POST" })
   .middleware([
@@ -44,7 +44,7 @@ export const updateProfileServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateProfileInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateProfileInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: UpdateProfileInput }) => {
       const ctx = context as TenantFunctionContext;
@@ -81,7 +81,7 @@ export const uploadAvatarServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(
       v.object({
         fileBase64: v.pipe(v.string(), v.minLength(1)),
@@ -120,7 +120,7 @@ export const updateReminderSettingsServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateReminderSettingsInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateReminderSettingsInputSchema, input))
   .handler(
     async ({
       context,
@@ -163,7 +163,7 @@ export const updateIntegrationSettingsServerFn = createServerFn({ method: "POST"
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateIntegrationSettingsInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateIntegrationSettingsInputSchema, input))
   .handler(
     async ({
       context,

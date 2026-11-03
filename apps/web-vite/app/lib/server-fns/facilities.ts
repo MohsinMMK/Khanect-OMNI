@@ -107,7 +107,7 @@ export const listFacilitiesJobsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FacilitiesJobListInputSchema, input))
+  .validator((input: unknown) => v.parse(FacilitiesJobListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesJobListResult> => {
     const ctx = context as TenantFunctionContext;
     const result = await fetchTenantFacilitiesJobs({
@@ -131,7 +131,7 @@ export const listFacilitiesAlertsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FacilitiesAlertListInputSchema, input))
+  .validator((input: unknown) => v.parse(FacilitiesAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesAlertListResult> => {
     const ctx = context as TenantFunctionContext;
     const result = await fetchTenantFacilitiesAlerts({
@@ -153,7 +153,7 @@ export const listFacilitiesHistoryServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FacilitiesHistoryListInputSchema, input))
+  .validator((input: unknown) => v.parse(FacilitiesHistoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FacilitiesHistoryListResult> => {
     const ctx = context as TenantFunctionContext;
     const result = await fetchTenantFacilitiesHistory({

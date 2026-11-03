@@ -50,7 +50,7 @@ export const listWardsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(WardsListInputSchema, input))
+  .validator((input: unknown) => v.parse(WardsListInputSchema, input))
   .handler(async ({ context, data }): Promise<WardsListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchWards(

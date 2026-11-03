@@ -23,7 +23,7 @@ export const listTasksServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(TaskListInputSchema, input))
+  .validator((input: unknown) => v.parse(TaskListInputSchema, input))
   .handler(async ({ context, data }): Promise<TaskListResponse> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantProviderTasks({

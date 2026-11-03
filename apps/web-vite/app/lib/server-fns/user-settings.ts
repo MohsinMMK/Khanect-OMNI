@@ -19,7 +19,7 @@ import { fetchUserSettings, updateUserSettings } from "../server/user-settings-d
 
 /**
  * Server function to update the current user's general settings.
- * Defense-in-depth: .inputValidator() gates with same schema used on client.
+ * Defense-in-depth: .validator() gates with same schema used on client.
  */
 export const updateUserSettingsServerFn = createServerFn({ method: "POST" })
   .middleware([
@@ -30,7 +30,7 @@ export const updateUserSettingsServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateUserSettingsInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateUserSettingsInputSchema, input))
   .handler(
     async ({
       context,

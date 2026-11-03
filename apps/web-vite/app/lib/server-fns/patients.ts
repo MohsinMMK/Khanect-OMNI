@@ -79,7 +79,7 @@ export const listPatientsServerFn = createServerFn({ method: "GET" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(PatientListInputSchema, input))
+  .validator((input: unknown) => v.parse(PatientListInputSchema, input))
   .handler(async ({ context, data }): Promise<PatientListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantPatients({
@@ -94,7 +94,7 @@ export const listPatientsServerFn = createServerFn({ method: "GET" })
  */
 export const getPatientByIdServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(PatientByIdInputSchema, input))
+  .validator((input: unknown) => v.parse(PatientByIdInputSchema, input))
   .handler(
     async ({
       context,
@@ -133,7 +133,7 @@ export const getPatientByIdServerFn = createServerFn({ method: "GET" })
 
 export const getPatientRecordByIdServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(PatientByIdInputSchema, input))
+  .validator((input: unknown) => v.parse(PatientByIdInputSchema, input))
   .handler(
     async ({
       context,
@@ -186,7 +186,7 @@ export const getPatientRecordByIdServerFn = createServerFn({ method: "GET" })
 
 /**
  * Server function to create a new patient.
- * Defense-in-depth: .inputValidator() gates with same schema used on client.
+ * Defense-in-depth: .validator() gates with same schema used on client.
  * Requires patient.write permission at tenant level.
  */
 export const createPatientServerFn = createServerFn({ method: "POST" })
@@ -198,7 +198,7 @@ export const createPatientServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreatePatientInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePatientInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: CreatePatientInput }) => {
       const ctx = context as TenantFunctionContext;
@@ -208,7 +208,7 @@ export const createPatientServerFn = createServerFn({ method: "POST" })
 
 export const listPatientMedicationsServerFn = createServerFn({ method: "GET" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(PatientByIdInputSchema, input))
+  .validator((input: unknown) => v.parse(PatientByIdInputSchema, input))
   .handler(async ({ context, data }): Promise<PatientMedicationsListResult> => {
     const ctx = context as TenantFunctionContext;
     const decision = await checkAuthorization({
@@ -226,7 +226,7 @@ export const listPatientMedicationsServerFn = createServerFn({ method: "GET" })
 
 export const recordPatientVitalServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(CreatePatientVitalInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePatientVitalInputSchema, input))
   .handler(
     async ({
       context,
@@ -271,7 +271,7 @@ export const recordPatientVitalServerFn = createServerFn({ method: "POST" })
 
 export const addPatientClinicalNoteServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(CreatePatientClinicalNoteInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePatientClinicalNoteInputSchema, input))
   .handler(
     async ({
       context,
@@ -316,7 +316,7 @@ export const addPatientClinicalNoteServerFn = createServerFn({ method: "POST" })
 
 export const updatePatientClinicalNoteServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(UpdatePatientClinicalNoteInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdatePatientClinicalNoteInputSchema, input))
   .handler(
     async ({
       context,
@@ -362,7 +362,7 @@ export const updatePatientClinicalNoteServerFn = createServerFn({ method: "POST"
 
 export const addPatientDiagnosisServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(CreatePatientDiagnosisInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePatientDiagnosisInputSchema, input))
   .handler(
     async ({
       context,
@@ -407,7 +407,7 @@ export const addPatientDiagnosisServerFn = createServerFn({ method: "POST" })
 
 export const updatePatientDiagnosisServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(UpdatePatientDiagnosisInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdatePatientDiagnosisInputSchema, input))
   .handler(
     async ({
       context,
@@ -439,7 +439,7 @@ export const updatePatientDiagnosisServerFn = createServerFn({ method: "POST" })
 
 export const prescribeMedicationServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(CreatePatientMedicationInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePatientMedicationInputSchema, input))
   .handler(
     async ({
       context,
@@ -484,7 +484,7 @@ export const prescribeMedicationServerFn = createServerFn({ method: "POST" })
 
 export const updatePatientServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(UpdatePatientInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdatePatientInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: UpdatePatientInput }) => {
       const ctx = context as TenantFunctionContext;
@@ -525,7 +525,7 @@ export const updatePatientServerFn = createServerFn({ method: "POST" })
 
 export const uploadPatientDocumentServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(CreatePatientDocumentInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePatientDocumentInputSchema, input))
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
     const decision = await checkAuthorization({
@@ -565,7 +565,7 @@ const GetDocumentSignedUrlInputSchema = v.object({
 
 export const getPatientDocumentSignedUrlServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(GetDocumentSignedUrlInputSchema, input))
+  .validator((input: unknown) => v.parse(GetDocumentSignedUrlInputSchema, input))
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
     const supabase = createRequestSupabaseServerClient();
@@ -619,7 +619,7 @@ export const getPatientDocumentSignedUrlServerFn = createServerFn({ method: "POS
 
 export const deletePatientServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(DeletePatientInputSchema, input))
+  .validator((input: unknown) => v.parse(DeletePatientInputSchema, input))
   .handler(
     async ({
       context,

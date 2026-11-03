@@ -39,7 +39,7 @@ export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
     }
@@ -63,7 +63,7 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
     }
@@ -105,7 +105,7 @@ export const createReminderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateReminderInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateReminderInputSchema, input))
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     const reminder = await createReminder(data, {
@@ -125,7 +125,7 @@ export const updateReminderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const obj = input as Record<string, unknown>;
     if (!obj.id) throw new Error("id is required");
     v.parse(UpdateReminderInputSchema, obj.input);
@@ -150,7 +150,7 @@ export const deleteReminderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("id" in input)) {
       throw new Error("id is required");
     }
@@ -175,7 +175,7 @@ export const getHealthEducationServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     return v.parse(HealthEducationListInputSchema, input ?? {});
   })
   .handler(async ({ context, data }): Promise<any> => {

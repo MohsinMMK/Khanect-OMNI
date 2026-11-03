@@ -90,7 +90,7 @@ export const getPaymentLedgerServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(v.object({ page: v.optional(v.number()), limit: v.optional(v.number()) }), input),
   )
   .handler(async ({ context, data }): Promise<PaymentLedgerResult> => {
@@ -118,7 +118,7 @@ export const getPatientBillingSummaryServerFn = createServerFn({ method: "GET" }
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(v.object({ patientId: v.string() }), input))
+  .validator((input: unknown) => v.parse(v.object({ patientId: v.string() }), input))
   .handler(async ({ context, data }): Promise<PatientBillingSummaryResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchPatientBillingSummary(
@@ -153,7 +153,7 @@ export const recordPaymentServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(RecordPaymentInputSchema, input))
+  .validator((input: unknown) => v.parse(RecordPaymentInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean; error?: string }> => {
     const ctx = context as TenantFunctionContext;
     return recordPayment(

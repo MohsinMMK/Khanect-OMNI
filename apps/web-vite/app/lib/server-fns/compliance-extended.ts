@@ -43,7 +43,7 @@ export const getPatientConsentsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
     }
@@ -85,7 +85,7 @@ export const getAuditLogsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AuditLogListInputSchema, input ?? {}))
+  .validator((input: unknown) => v.parse(AuditLogListInputSchema, input ?? {}))
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     return fetchAuditLogs(data as any, {
@@ -140,7 +140,7 @@ export const createConsentServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateConsentInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateConsentInputSchema, input))
   .handler(async (): Promise<any> => {
     // TODO(v0.8): Create consent via ABDM service
     throw new Error("Not yet implemented — use ABDM consent endpoints");
@@ -155,7 +155,7 @@ export const updateConsentServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const obj = input as Record<string, unknown>;
     if (!obj.id) throw new Error("id is required");
     v.parse(UpdateConsentInputSchema, obj.input);
@@ -180,7 +180,7 @@ export const generateReportServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(GenerateReportInputSchema, input))
+  .validator((input: unknown) => v.parse(GenerateReportInputSchema, input))
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     const report = await createComplianceReport(data, {
@@ -200,7 +200,7 @@ export const createAnonymizationJobServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateAnonymizationJobInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateAnonymizationJobInputSchema, input))
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     const job = await createAnonymizationJob(data, {
@@ -220,7 +220,7 @@ export const updateAnonymizationJobServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const obj = input as Record<string, unknown>;
     if (!obj.id) throw new Error("id is required");
     if (!obj.status) throw new Error("status is required");

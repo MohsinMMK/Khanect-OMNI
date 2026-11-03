@@ -292,7 +292,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: "GET" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
+  .validator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospitalListResult> => {
     const { supabase } = context as PlatformAdminContext;
     const limit = data.limit ?? 50;
@@ -389,7 +389,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: "GET" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(v.object({ id: v.pipe(v.string(), v.uuid()) }), input),
   )
   .handler(async ({ data, context }): Promise<PlatformHospitalDetail> => {
@@ -443,7 +443,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
+  .validator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformUserListResult> => {
     const { supabase } = context as PlatformAdminContext;
     const limit = data.limit ?? 50;
@@ -752,7 +752,7 @@ export const updatePlatformHospitalServerFn = createServerFn({ method: "POST" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(UpdatePlatformHospitalInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdatePlatformHospitalInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospital> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -801,7 +801,7 @@ export const toggleHospitalStatusServerFn = createServerFn({ method: "POST" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(ToggleHospitalStatusInputSchema, input))
+  .validator((input: unknown) => v.parse(ToggleHospitalStatusInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospital> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -852,7 +852,7 @@ export const createPlatformHospitalServerFn = createServerFn({ method: "POST" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePlatformHospitalInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospital> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -889,7 +889,7 @@ export const createPlatformHospitalUserServerFn = createServerFn({ method: "POST
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalUserInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePlatformHospitalUserInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformUser> => {
     const { supabase } = context as PlatformAdminContext;
 

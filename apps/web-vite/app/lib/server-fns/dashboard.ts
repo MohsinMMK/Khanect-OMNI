@@ -35,7 +35,7 @@ export const saveDashboardLayoutServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateDashboardLayoutInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateDashboardLayoutInputSchema, input))
   .handler(
     async ({
       context,

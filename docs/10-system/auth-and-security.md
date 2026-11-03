@@ -364,7 +364,7 @@ export const createPatientServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input) => v.parse(CreatePatientSchema, input))
+  .validator((input) => v.parse(CreatePatientSchema, input))
   .handler(async ({ context, data }) => {
     return insertPatient({ tenantId: context.tenantId, data });
   });

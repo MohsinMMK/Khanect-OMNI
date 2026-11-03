@@ -35,7 +35,7 @@ export const queryAiServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
+  .validator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<AiQueryResponse> => {
     const ctx = context as TenantFunctionContext;
 
@@ -67,7 +67,7 @@ export const streamAiServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
+  .validator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<Response> => {
     const ctx = context as TenantFunctionContext;
     const authHeader = getRequestHeader("authorization");

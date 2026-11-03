@@ -49,7 +49,7 @@ export const listPatientLabResultsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(PatientLabResultsInputSchema, input))
+  .validator((input: unknown) => v.parse(PatientLabResultsInputSchema, input))
   .handler(async ({ data }): Promise<PatientLabResultsResponse> => {
     return encoreFetch<PatientLabResultsResponse>(
       `/patients/${encodeURIComponent(data.patientId)}/lab-results`,
@@ -65,7 +65,7 @@ export const createLabOrderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateLabOrderInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateLabOrderInputSchema, input))
   .handler(async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
     return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
       "/fulfillment-queue/lab",
@@ -82,7 +82,7 @@ export const enterLabResultServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(EnterLabResultInputSchema, input))
+  .validator((input: unknown) => v.parse(EnterLabResultInputSchema, input))
   .handler(async ({ data }): Promise<LabResult> => {
     return encoreFetch<LabResult>(
       `/lab-results/${encodeURIComponent(data.resultId)}`,
@@ -108,7 +108,7 @@ export const approveLabResultsServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(ApproveLabResultsInputSchema, input))
+  .validator((input: unknown) => v.parse(ApproveLabResultsInputSchema, input))
   .handler(async ({ data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
     return encoreFetch<import("@khanect/data-layer").FulfillmentQueueItem>(
       `/fulfillment-queue/lab/${encodeURIComponent(data.fulfillmentItemId)}/approve`,
@@ -125,7 +125,7 @@ export const getLabOrderResultsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(v.object({ fulfillmentItemId: v.string() }), input))
+  .validator((input: unknown) => v.parse(v.object({ fulfillmentItemId: v.string() }), input))
   .handler(async ({ data }): Promise<LabResult[]> => {
     const response = await encoreFetch<{ results: LabResult[] }>(
       `/lab-results/by-order/${encodeURIComponent(data.fulfillmentItemId)}`,

@@ -36,7 +36,7 @@ export const listClaimsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(v.optional(ClaimListCriteriaSchema, {}), input))
+  .validator((input: unknown) => v.parse(v.optional(ClaimListCriteriaSchema, {}), input))
   .handler(async ({ data }): Promise<ClaimListResponse> => {
     const params = new URLSearchParams();
     if (data.patient_id) params.set("patient_id", data.patient_id);
@@ -59,7 +59,7 @@ export const getClaimServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
+  .validator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
   .handler(async ({ data }): Promise<InsuranceClaim> => {
     return encoreFetch<InsuranceClaim>(
       `/billing/insurance-claims/${encodeURIComponent(data.id)}`,
@@ -75,7 +75,7 @@ export const createClaimServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateInsuranceClaimInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateInsuranceClaimInputSchema, input))
   .handler(async ({ data }): Promise<InsuranceClaim> => {
     return encoreFetch<InsuranceClaim>("/billing/insurance-claims", {
       method: "POST",
@@ -92,7 +92,7 @@ export const updateClaimServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(
       v.object({
         id: v.string(),
@@ -120,7 +120,7 @@ export const updateClaimStatusServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(
       v.object({
         id: v.string(),
@@ -148,7 +148,7 @@ export const uploadClaimDocumentServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(
       v.object({
         id: v.string(),

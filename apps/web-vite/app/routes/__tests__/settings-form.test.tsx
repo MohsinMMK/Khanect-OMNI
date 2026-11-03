@@ -91,9 +91,9 @@ describe("updateProfileServerFn source contracts", () => {
     expect(source).toContain("export const uploadAvatarServerFn");
   });
 
-  it("uses inputValidator with UpdateProfileInputSchema for defense-in-depth", () => {
+  it("uses validator with UpdateProfileInputSchema for defense-in-depth", () => {
     const source = readServerFnSource("settings.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("UpdateProfileInputSchema");
   });
 
@@ -109,9 +109,9 @@ describe("updateReminderSettingsServerFn source contracts", () => {
     expect(source).toContain("export const updateReminderSettingsServerFn");
   });
 
-  it("uses inputValidator with UpdateReminderSettingsInputSchema", () => {
+  it("uses validator with UpdateReminderSettingsInputSchema", () => {
     const source = readServerFnSource("settings.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("UpdateReminderSettingsInputSchema");
   });
 

@@ -194,7 +194,7 @@ export const acknowledgeAlarmServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null) throw new Error("Invalid input");
     const data = input as { id?: string; notes?: string };
     if (!data.id) throw new Error("Alarm ID required");

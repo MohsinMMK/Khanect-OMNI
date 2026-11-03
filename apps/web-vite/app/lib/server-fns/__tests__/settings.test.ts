@@ -117,10 +117,10 @@ describe("settings server function source contracts", () => {
     expect(source).toContain("export const uploadAvatarServerFn");
   });
 
-  it("uses inputValidator with UpdateIntegrationSettingsInputSchema", () => {
+  it("uses validator with UpdateIntegrationSettingsInputSchema", () => {
     const source = readServerFnSource("settings.ts");
     expect(source).toContain("UpdateIntegrationSettingsInputSchema");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
   });
 
   it("uses tenantFunctionMiddleware for integration settings", () => {

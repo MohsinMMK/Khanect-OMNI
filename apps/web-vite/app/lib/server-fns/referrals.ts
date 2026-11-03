@@ -35,7 +35,7 @@ export const listReferralsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(v.object({ direction: v.optional(v.string()) }), input),
   )
   .handler(async ({ data }): Promise<ReferralListResponse> => {
@@ -53,7 +53,7 @@ export const getReferralServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
+  .validator((input: unknown) => v.parse(v.object({ id: v.string() }), input))
   .handler(async ({ data }): Promise<ReferralDetail> => {
     return encoreFetch<ReferralDetail>(
       `/referrals/by-id/${encodeURIComponent(data.id)}`,
@@ -69,7 +69,7 @@ export const createReferralServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateReferralInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateReferralInputSchema, input))
   .handler(async ({ data }): Promise<Referral> => {
     return encoreFetch<Referral>("/referrals", {
       method: "POST",
@@ -86,7 +86,7 @@ export const updateReferralStatusServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(
       v.object({
         id: v.string(),

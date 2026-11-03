@@ -105,9 +105,9 @@ describe("ai server-fns source contracts", () => {
     expect(source).toContain("export const queryAiServerFn");
   });
 
-  it("uses inputValidator with AiQueryRequestSchema", () => {
+  it("uses validator with AiQueryRequestSchema", () => {
     const source = readServerFnSource("ai.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("AiQueryRequestSchema");
   });
 
