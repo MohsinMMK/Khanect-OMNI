@@ -54,6 +54,8 @@
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
+    /* coss use-media-query treats md as 800px; keep Tailwind md: in step with it. */
+    --breakpoint-md: 800px;
 }
 
 :root {

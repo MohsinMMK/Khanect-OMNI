@@ -20,6 +20,22 @@ describe("app theme source", () => {
     expect(fontsAt).toBeLessThan(client.indexOf('import "./globals.css";'));
   });
 
+  it("root document has Base UI's portal stacking setup", () => {
+    // coss styling docs: `relative` on <body> (iOS Safari 26+) and `isolate` on the app root wrapper.
+    const rootRoute = readFileSync(resolve(appDir, "routes/__root.tsx"), "utf8");
+    const bodies = rootRoute.match(/<body[^>]*>/g) ?? [];
+
+    expect(bodies.length).toBeGreaterThan(0);
+    for (const body of bodies) {
+      expect(body).toMatch(/className="[^"]*\brelative\b[^"]*"/);
+    }
+    expect(rootRoute).toMatch(/<div className="[^"]*\bisolate\b[^"]*min-h-screen|<div className="[^"]*min-h-screen[^"]*\bisolate\b/);
+  });
+
+  it("app css has no hard-coded md breakpoint (use @variant md so it follows --breakpoint-md)", () => {
+    expect(appCss).not.toMatch(/@media[^{]*(768px|48rem)/);
+  });
+
   it("app imports the ui theme instead of copying it", () => {
     const specifier = appCss.match(/^@import "(@khanect\/ui\/[^"]+)";/m)?.[1];
 

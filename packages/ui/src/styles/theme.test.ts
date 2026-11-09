@@ -113,6 +113,10 @@ describe("coss theme tokens", () => {
     expect(fontCss).toContain("font-display: swap");
   });
 
+  it("md breakpoint matches coss use-media-query", () => {
+    expect(block("@theme inline")).toContain("--breakpoint-md: 800px");
+  });
+
   it("no taupe preset colors or radius remain", () => {
     expect(css).not.toContain("oklch(0.147 0.004 49.3)");
     expect(css).not.toContain("--radius: 0.45rem");

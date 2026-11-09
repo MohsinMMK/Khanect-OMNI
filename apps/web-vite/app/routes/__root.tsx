@@ -89,7 +89,7 @@ function RootComponent() {
         <head>
           <HeadContent />
         </head>
-        <body>
+        <body className="relative">
           <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
             <div className="max-w-md">
               <h1 className="text-xl font-semibold">Configuration Error</h1>
@@ -112,9 +112,9 @@ function RootComponent() {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="relative">
         <ThemeProvider>
-          <div className="min-h-screen bg-background text-foreground">
+          <div className="isolate min-h-screen bg-background text-foreground">
             <ErrorBoundary>
               <QueryClientProvider client={queryClient}>
                 {!hasConfig ? <RuntimeConfigWarning /> : null}

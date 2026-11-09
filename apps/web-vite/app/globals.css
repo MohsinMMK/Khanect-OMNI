@@ -83,7 +83,7 @@
    Only override display — never width. The sidebar gap width is state-managed by
    Tailwind group-data-[collapsible=icon]:w-(...) classes on the component.
    Adding !important to width would break collapsed-rail layouts per shadcn/ui pattern. */
-@media (min-width: 768px) {
+@variant md {
   [data-slot="sidebar"] {
     display: block !important;
   }

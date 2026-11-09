@@ -1,6 +1,7 @@
 import * as React from "react"
 
-const MOBILE_BREAKPOINT = 768
+// Matches coss ui use-media-query `md` (800px) and the `--breakpoint-md` theme token.
+const MOBILE_BREAKPOINT = 800
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)
