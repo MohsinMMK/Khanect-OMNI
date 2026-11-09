@@ -1,0 +1,325 @@
+# coss Migration Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Make coss (coss ui, particles and kloq) the single source of truth for the Khanect OMNI web app's components, theme, fonts, icons and patterns, in eight independently mergeable stages.
+
+**Architecture:** The coss registry (`@coss/*`) installs into `packages/ui` (`@khanect/ui`) through the shadcn CLI. `packages/ui/src/styles/globals.css` becomes the only place theme tokens are defined, and `apps/web-vite` imports it instead of keeping its own copy. Each stage is its own PR to `master`, with CI green at the end of every stage. Production deploys once, after Stage 8.
+
+**Tech Stack:** TanStack Start + Vite+ (`vp`), React 19.2.7, Tailwind CSS v4.3, `@base-ui/react` 1.9.0, shadcn CLI 4.x, coss ui, kloq, Cal Sans, Paper Mono, lucide-react.
+
+**Spec:** [`docs/superpowers/specs/2026-11-09-coss-migration-design.md`](../superpowers/specs/2026-11-09-coss-migration-design.md). Research: [`docs/20-design/coss-research-2026-11-09.md`](../20-design/coss-research-2026-11-09.md).
+
+## Global Constraints
+
+- **Install sources:** only `https://coss.com/ui/r/{name}.json`, `https://coss.com/kloq/r/{name}.json` and `https://coss.com/qnot/r/{name}.json`. Never copy anything from `cosscom/coss` `packages/ui` or `apps/site` (AGPL).
+- **Never run** `shadcn init @coss/style` or `shadcn add @coss/style`. Its font step breaks on Vite.
+- **Base UI:** `@base-ui/react` is exactly `1.9.0` across the workspace.
+- **Fonts:** Cal Sans for sans and headings, and Paper Mono for mono.
+  - Cal Sans typography guide: Bold headings at 64/40/32/24 px; body at 20/16/14 px with 150% line height; no letter-spacing; `font-synthesis: none`; `font-optical-sizing: auto`.
+- **Theme:** coss tokens copied verbatim from `https://coss.com/ui/r/style.json` (`cssVars.light`, `cssVars.dark`, `cssVars.theme`).
+  - Radius is `0.625rem`.
+  - Light and dark only, through the `.dark` class.
+- **Breakpoint:** `md` is 800px, which is coss's `use-media-query` value.
+- **Icons:** `lucide-react` (Stage 2 onward). No other icon library.
+- **Rules that stay:** semantic tokens only (no hex in authenticated UI), `gap-*` over `space-*`, `render={...}` not `asChild`, tenant isolation untouched, SafeMessage errors.
+- **kloq:** every instance is a viewer. Set `storage={false}`, `defaultEvents={[]}` and `designMode={false}`; turn off drag-create, move, resize, quick-add, the command palette, ICS export and Reset; set `displayTimeZone="Asia/Kolkata"` and `locale="en-IN"`.
+- **Clinical status colors:** map one-for-one onto coss variants. Only what is red today becomes `destructive`/`error`. No new amber or green meanings.
+- **Commits:** conventional style (`feat(ui):`, `refactor(web):`, and so on), ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Verify before claiming a stage done:**
+  - `pnpm exec nx affected -t lint,typecheck,test,build --base=master`
+  - `pnpm audit:official-ui:strict`
+  - `node scripts/audit-versions.mjs --strict`
+  - a browser check of login, dashboard, patients and schedule in light and dark
+
+## Review Focus
+
+1. **Dark mode.** The new translucent tokens (`--alpha(var(--color-white) / 6%)` borders and the `color-mix` backgrounds) must keep visible borders, inputs and focus rings on the dark canvas. Expected: cards, inputs and the sidebar are still distinguishable in dark mode. → Task 1.5 browser check, and Task 1.1 asserts that the dark tokens exist.
+2. **Fonts missing from the production build.** If Cal Sans or Paper Mono are not emitted as assets, or the SSR HTML loads them late, every screen falls back to system-ui unnoticed. Expected: the built `dist` contains both woff2 files and the computed `font-family` on `body` starts with "Cal Sans". → Task 1.3.
+3. **Viewports from 768 to 799px.** Moving `md` to 800px moves every `md:` layout switch and the sidebar's mobile/desktop switch together. Expected: no width where the sidebar is in desktop mode while the layout is in mobile mode. → Task 1.4 test.
+4. **Base UI 1.6 → 1.9 behaviour changes** in Field validation, Select unmount and Form focus. Expected: existing forms still validate, show errors and keep focus where they do today. → Task 1.2 runs the full web suite plus the form-heavy specs.
+5. **App CSS that depended on the old token values.** For example, the dashboard hairline `color-mix(... var(--muted-foreground) 5%, var(--background))` and the sheet overlay rules. Expected: they still render, because the token names are unchanged; only the values move. → Task 1.5 browser check of the dashboard.
+
+---
+
+## Roadmap
+
+Each stage is one PR to `master`, merged when CI is green. Stages 2–8 each get a detailed task plan, appended to this file, right before they start. That plan is written against the code as it is after the previous stage merges.
+
+| Stage | Deliverable | Visible change |
+|---|---|---|
+| **1. Foundation** (detailed below) | coss tokens, Cal Sans + Paper Mono, Base UI 1.9.0, `components.json` registries, 800px breakpoint, one theme source | Whole app turns neutral coss with the new fonts |
+| **2. Icons** | All 169 Hugeicons files move to lucide-react; `app/components/icons/hugeicons.tsx` and `@hugeicons/*` are deleted; the audit stops banning lucide and starts banning `@hugeicons` | Icons only |
+| **3. Primitives** | Every `packages/ui` component is replaced by `shadcn add @coss/<name>`. Renames: menu, preview-card, group, otp-field, drawer, toast. The 23 unused components and those with no coss counterpart are removed. Toast moves to `toastManager` (36 files, about 67 calls), cmdk to coss Command, react-day-picker to `@daypicker/react`. Badge and Alert variants are mapped per the clinical-colour rule, and the audit is updated to the coss variants. | Component shapes and density |
+| **4. Shell and page kit** | `Sidebar variant="inset"` from `@coss/sidebar`. `page-kit.tsx` is rebuilt from coss Card, CardFrame, Frame and Table `variant="card"`. The Cal Sans typography guide is applied to page headings and body. The dashboard hairline CSS is replaced by coss Card. The global `p { color }` rule is dropped. | Layout chrome |
+| **5. Screens** | Each area (admin, provider, facilities, fulfillment, platform, voice) moves to coss particles wherever one fits. Tables follow the TanStack Table decision (upgrade to v9, or adapt the particles to v8). | Per screen |
+| **6. Scheduling on kloq** | `@kloq/kloq` sits in front of the existing schedule data as a read-only viewer. The custom Day/Week/Month timeline views and the dead `ShiftCalendar.tsx` are deleted. | Schedule screens |
+| **7. Auth and marketing** | Auth screens use the auth-card and OTP particles. The landing pages are rebuilt as neutral coss (brand hex palette removed), and the audit covers `landing/`. | Login and website |
+| **8. Rules and docs** | The `AGENTS.md` Design System section, `docs/20-design/*` and the final `audit-official-ui` rules all enforce coss. Then the production deploy. | None |
+
+The audit rules change in the stage that needs them (Stages 2, 3 and 7), so CI stays green throughout. Stage 8 is the final consolidation.
+
+---
+
+## Stage 1: Foundation
+
+Branch: `feat/coss-foundation`, cut from `master`. The spec, the research file and this plan go in as the branch's first commit.
+
+### Task 1.1: The coss theme is the single token source
+
+**Files:**
+- Modify: `packages/ui/src/styles/globals.css`, replacing the whole token section (lines 1–120: imports, `@theme inline`, `:root` and `.dark`)
+- Modify: `apps/web-vite/app/globals.css`, replacing lines 1–122 (imports through the `.dark` block); keep everything from line 124 onward
+- Create: `packages/ui/src/styles/theme.test.ts`
+- Create: `apps/web-vite/app/test/theme-single-source.test.ts`
+
+**Interfaces:**
+- **Produces:**
+  - The token names every later stage uses. These are all existing shadcn names, plus `--destructive-foreground`, `--info`, `--info-foreground`, `--success`, `--success-foreground`, `--warning`, `--warning-foreground`, `--code`, `--code-foreground` and `--code-highlight`.
+  - Each of those is exposed in `@theme inline` as `--color-<name>`.
+  - `@khanect/ui/globals.css` is the one CSS entry the app imports.
+
+- [ ] **Step 1: Write the failing tests**
+
+`packages/ui/src/styles/theme.test.ts`, which reads `globals.css` as text with `fs` and splits it into the `:root { }` block and the `.dark { }` block:
+- `test("light tokens are coss neutral")`:
+  - `:root` contains `--primary: var(--color-neutral-800)`, `--background: var(--color-white)`, `--border: --alpha(var(--color-black) / 8%)`, `--info: var(--color-blue-500)`, `--success: var(--color-emerald-500)`, `--warning: var(--color-amber-500)`, `--destructive-foreground: var(--color-red-700)`, `--chart-1: var(--color-orange-600)`, `--sidebar: var(--color-neutral-50)`, `--code: var(--color-white)` and `--radius: 0.625rem`.
+- `test("dark tokens are coss neutral")`:
+  - `.dark` contains `--primary: var(--color-neutral-100)`, `--border: --alpha(var(--color-white) / 6%)`, `--background: color-mix(in srgb, var(--color-neutral-950) 95%, var(--color-white))` and `--chart-1: var(--color-blue-700)`.
+- `test("theme exposes coss color utilities")`:
+  - `@theme inline` contains `--color-info: var(--info)`, `--color-success: var(--success)`, `--color-warning: var(--warning)`, `--color-destructive-foreground: var(--destructive-foreground)` and `--color-code: var(--code)`.
+- `test("no taupe preset remains")`:
+  - The file does not contain `oklch(0.147 0.004 49.3)`, `Raleway`, `IBM Plex`, `JetBrains` or `--radius: 0.45rem`.
+
+`apps/web-vite/app/test/theme-single-source.test.ts`, which reads `app/globals.css`:
+- `test("app imports the ui theme instead of copying it")`: the file contains `@import "@khanect/ui/globals.css";` and contains none of `--background:`, `--primary:`, `@import "tailwindcss"` or `@theme inline`.
+
+- [ ] **Step 2: Run the tests and confirm they fail**
+
+Run: `pnpm --dir packages/ui exec vp test run src/styles/theme.test.ts`
+Expected: FAIL. `:root` still has the taupe `oklch` values.
+
+Run: `cd apps/web-vite && pnpm exec vp test run app/test/theme-single-source.test.ts`
+Expected: FAIL. There is no `@import "@khanect/ui/globals.css"`.
+
+- [ ] **Step 3: Rewrite the token section of `packages/ui/src/styles/globals.css`**
+
+- **Imports:** keep `@import "tailwindcss";`, `@import "tw-animate-css";` and `@import "shadcn/tailwind.css";`. Font imports come in Task 1.3.
+- **Dark variant:** keep `@custom-variant dark (&:is(.dark *));`.
+- **`:root`, `.dark` and radius:** copy the `:root` and `.dark` values verbatim from `https://coss.com/ui/r/style.json` (`cssVars.light` and `cssVars.dark`; `radius` sits in `light`).
+- **`@theme inline`:** map every token to `--color-<name>`, exactly as the existing block does for shadcn names, adding the ten new names listed under Produces.
+- **Radius scale:** use coss's subtractive scale from MIT `https://github.com/cosscom/ui/blob/main/packages/ui/src/styles/globals.css`: `--radius-sm: calc(var(--radius) - 4px)`, `--radius-md: calc(var(--radius) - 2px)`, `--radius-lg: var(--radius)`, `--radius-xl: calc(var(--radius) + 4px)`. Take `2xl` and larger exactly as that file defines them.
+- **Font tokens:** keep the `--font-*` lines as they are; Task 1.3 replaces them.
+- **Base layer:** keep it as is.
+
+- [ ] **Step 4: Point the app at the shared theme**
+
+In `apps/web-vite/app/globals.css`:
+- Replace lines 1–122 with:
+  ```css
+  @import "@khanect/ui/globals.css";
+  @source "../../../packages/ui/src";
+  ```
+- Keep the app-only `@layer base` rules from line 124 onward. Delete the `h1`–`h6` rule (`font-normal tracking-tight`), because it contradicts the Cal Sans guide (Bold, no letter-spacing).
+- Keep the `p { color: var(--muted-foreground) }` rule until Stage 4.
+
+- [ ] **Step 5: Run both tests and confirm they pass**
+
+Run the two commands from Step 2. Expected: PASS.
+
+- [ ] **Step 6: Run the full web suite and build**
+
+Run: `pnpm --filter @khanect/web-vite run test:run && cd apps/web-vite && pnpm exec vp build`
+Expected: all tests pass, and the build succeeds with no unresolved CSS import.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add packages/ui/src/styles apps/web-vite/app/globals.css apps/web-vite/app/test/theme-single-source.test.ts
+git commit -m "feat(ui): adopt coss neutral theme as the single token source"
+```
+
+### Task 1.2: Base UI 1.9.0 and coss/kloq registries
+
+**Files:**
+- Modify: `packages/ui/package.json` (`@base-ui/react` set to `1.9.0`)
+- Modify: root `package.json` (add `pnpm.overrides` entry `"@base-ui/react": "1.9.0"`)
+- Modify: `packages/ui/components.json` and `apps/web-vite/components.json`
+- Create: `apps/web-vite/app/test/components-json.test.ts`
+
+**Interfaces:**
+- **Produces:** the `@coss/<name>` and `@kloq/<name>` namespaces that the `shadcn add` commands in Stages 3–7 use.
+
+- [ ] **Step 1: Write the failing test**
+
+`components-json.test.ts` loads both `components.json` files with `fs` and asserts:
+- `test("both configs register coss and kloq")`: in each file, `registries["@coss"] === "https://coss.com/ui/r/{name}.json"`, `registries["@kloq"] === "https://coss.com/kloq/r/{name}.json"`, and `@magicui` is absent.
+- `test("both configs agree for the monorepo CLI")`: `style`, `iconLibrary` and `tailwind.baseColor` are equal across the two files, `iconLibrary === "lucide"` and `tailwind.baseColor === "neutral"`.
+
+- [ ] **Step 2: Run the test and confirm it fails**
+
+Run: `cd apps/web-vite && pnpm exec vp test run app/test/components-json.test.ts`
+Expected: FAIL. `@coss` is missing and `iconLibrary` is `"hugeicons"`.
+
+- [ ] **Step 3: Edit both `components.json` files**
+
+- Set `iconLibrary: "lucide"` and `tailwind.baseColor: "neutral"`.
+- Set `registries` to exactly the two entries above.
+- Leave `style`, `aliases`, `menuColor` and `menuAccent` unchanged. `@coss/*` items resolve by namespace, not by `style`.
+
+- [ ] **Step 4: Pin Base UI and install**
+
+- Set `@base-ui/react` to `1.9.0` in `packages/ui/package.json`.
+- Add the `pnpm.overrides` entry in the root `package.json`.
+- Run `pnpm install`.
+
+- [ ] **Step 5: Confirm a single Base UI version**
+
+Run: `pnpm why @base-ui/react --recursive`
+Expected: only `1.9.0` appears.
+
+- [ ] **Step 6: Run the test, the full web suite and the ui suite**
+
+Run: `cd apps/web-vite && pnpm exec vp test run app/test/components-json.test.ts && cd ../.. && pnpm --filter @khanect/web-vite run test:run && pnpm --dir packages/ui run test`
+Expected: PASS. Any form, select or field failure here is a Base UI 1.6 → 1.9 behaviour change (Review Focus 4). Fix the call site to the 1.9 API; do not loosen the test.
+
+- [ ] **Step 7: Commit**
+
+```bash
+git add package.json pnpm-lock.yaml packages/ui/package.json packages/ui/components.json apps/web-vite/components.json apps/web-vite/app/test/components-json.test.ts
+git commit -m "build(ui): pin Base UI 1.9.0 and register coss and kloq registries"
+```
+
+### Task 1.3: Cal Sans and Paper Mono
+
+**Files:**
+- Modify: `packages/ui/package.json`: add `cal-sans` `2.1.1` (exact); remove `@fontsource-variable/ibm-plex-sans` and `@fontsource-variable/raleway`
+- Modify: `apps/web-vite/package.json`: remove all three `@fontsource-variable/*` packages
+- Create: `packages/ui/src/fonts/paper-mono/PaperMono[wght].woff2` and `packages/ui/src/fonts/paper-mono/OFL.txt`, both downloaded from `https://github.com/paper-design/paper-mono` (`fonts/webfonts/PaperMono[wght].woff2` and `OFL.txt`)
+- Create: `packages/ui/src/fonts/paper-mono.css`
+- Modify: `packages/ui/src/styles/globals.css` (font imports, `--font-*` tokens, base layer)
+- Delete: `apps/web-vite/app/fonts.ts`, and its `import "./fonts";` in `apps/web-vite/app/client.tsx`
+- Modify: `packages/ui/src/styles/theme.test.ts` (add font tests)
+
+**Interfaces:**
+- **Produces:**
+  - Font families `"Cal Sans"` and `"Paper Mono"`.
+  - Utilities `font-sans`, `font-heading` and `font-mono`. `font-heading` stays as an alias of sans, so existing `font-heading` classes keep working.
+
+- [ ] **Step 1: Write the failing tests** (in `theme.test.ts`)
+
+- `test("fonts are Cal Sans and Paper Mono")`:
+  - `@theme inline` contains `--font-sans: "Cal Sans", ui-sans-serif, system-ui, sans-serif`, `--font-heading: var(--font-sans)` and `--font-mono: "Paper Mono", ui-monospace, monospace`.
+  - The file contains `@import "cal-sans";` and `@import "../fonts/paper-mono.css";`.
+- `test("base layer follows the Cal Sans guide")`:
+  - The base layer contains `font-synthesis: none` and `font-optical-sizing: auto`.
+  - It contains a `code, kbd, samp, pre` rule using `var(--font-mono)`.
+- `test("paper mono is self-hosted with its license")`:
+  - `fs.existsSync` is true for both files under `src/fonts/paper-mono/`.
+  - `paper-mono.css` declares `font-family: "Paper Mono"` with `font-weight: 100 800` and `font-display: swap`.
+
+- [ ] **Step 2: Run the tests and confirm they fail**
+
+Run: `pnpm --dir packages/ui exec vp test run src/styles/theme.test.ts`
+Expected: the three new tests FAIL.
+
+- [ ] **Step 3: Add the fonts**
+
+- Download the two Paper Mono files into `packages/ui/src/fonts/paper-mono/`.
+- Write `paper-mono.css`: one `@font-face`, upright, with `src: url("./paper-mono/PaperMono[wght].woff2") format("woff2")`. Paper Mono ships no italic, so there is no italic face.
+- In `globals.css`:
+  - Add the two `@import` lines after `shadcn/tailwind.css`.
+  - Set the three `--font-*` tokens to the values in Step 1.
+  - Add `font-synthesis: none; font-optical-sizing: auto;` to `html`.
+  - Add the `code, kbd, samp, pre { font-family: var(--font-mono); }` rule, which is coss `style.json`'s base css.
+- Update the dependencies and delete `app/fonts.ts` and its import.
+- Run `pnpm install`.
+
+- [ ] **Step 4: Run the tests and confirm they pass**
+
+Run: `pnpm --dir packages/ui exec vp test run src/styles/theme.test.ts`
+Expected: PASS.
+
+- [ ] **Step 5: Confirm the fonts ship in the build** (Review Focus 2)
+
+Run: `cd apps/web-vite && pnpm exec vp build && ls -R dist | grep -E "CalSansVF.*\.woff2|PaperMono.*\.woff2"`
+Expected: both woff2 files are listed.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add packages/ui apps/web-vite/package.json apps/web-vite/app/client.tsx pnpm-lock.yaml
+git rm apps/web-vite/app/fonts.ts
+git commit -m "feat(ui): switch fonts to Cal Sans and Paper Mono"
+```
+
+### Task 1.4: 800px breakpoint and Base UI root setup
+
+**Files:**
+- Modify: `packages/ui/src/styles/globals.css` (`@theme inline`: `--breakpoint-md: 800px`)
+- Modify: `packages/ui/src/hooks/use-mobile.ts` (`MOBILE_BREAKPOINT = 800`; replaced by coss `use-media-query` in Stage 3)
+- Create: `packages/ui/src/hooks/use-mobile.test.ts`
+- Modify: `apps/web-vite/app/routes/__root.tsx`:
+  - `<body className="relative">` in both `<html>` branches (lines 92 and 115)
+  - add `isolate` to the root wrapper `div` on line 117
+- Modify: `packages/ui/src/styles/theme.test.ts`
+
+**Interfaces:**
+- **Produces:** `useIsMobile(): boolean` returns true below 800px. This is the same signature as today, so the sidebar keeps working.
+
+- [ ] **Step 1: Write the failing tests**
+
+`use-mobile.test.ts`, run under jsdom:
+- Set `window.innerWidth` and stub `window.matchMedia`.
+- Render a tiny probe component with `createRoot` inside `act` from `react`. `packages/ui` has no Testing Library, and adding it just for this test isn't worth it.
+
+The tests:
+- `test("799px is mobile")`: expect `true`.
+- `test("800px is desktop")`: expect `false`.
+
+Add to `theme.test.ts`:
+- `test("md breakpoint matches coss use-media-query")`: `@theme inline` contains `--breakpoint-md: 800px`.
+
+- [ ] **Step 2: Run the tests and confirm they fail**
+
+Run: `pnpm --dir packages/ui exec vp test run src/hooks/use-mobile.test.ts src/styles/theme.test.ts`
+Expected: FAIL. 799 is treated as desktop, and the breakpoint token is missing.
+
+- [ ] **Step 3: Implement**
+
+- Set the breakpoint token and `MOBILE_BREAKPOINT = 800`.
+- Add `relative` to `<body>` and `isolate` to the wrapper. coss styling docs require both for Base UI popups on iOS Safari 26 and later.
+
+- [ ] **Step 4: Run the tests and confirm they pass**
+
+Same command as Step 2. Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add packages/ui/src apps/web-vite/app/routes/__root.tsx
+git commit -m "feat(ui): align md breakpoint to coss 800px and add Base UI root setup"
+```
+
+### Task 1.5: Stage 1 verification and PR
+
+**Files:** none new.
+
+- [ ] **Step 1: Full verification**
+
+Run: `pnpm exec nx affected -t lint,typecheck,test,build --base=master && pnpm audit:official-ui:strict && node scripts/audit-versions.mjs --strict`
+Expected: everything passes. `audit-official-ui` does not flag token-only changes.
+
+- [ ] **Step 2: Browser check** (Review Focus 1, 2, 3, 5)
+
+- Start the `web-vite` preview and sign in.
+- Visit `/dashboard`, `/patients` and `/schedule` in light and dark mode. Check that:
+  - borders, inputs, focus rings and the sidebar edge are visible in dark mode;
+  - `getComputedStyle(document.body).fontFamily` starts with `"Cal Sans"`;
+  - `code`/`kbd` elements render in Paper Mono.
+- Resize to 790px and 810px. Check that the sidebar switches between mobile and desktop exactly at 800px, together with the page layout.
+- Screenshot each screen for the PR.
+
+- [ ] **Step 3: Open the PR**
+
+Push `feat/coss-foundation` and open a PR to `master` titled `feat(ui): coss foundation — theme, fonts, Base UI 1.9, registries`. In the body, link the spec and this plan, include the screenshots, and end with the attribution line. Bind the PR with the ccd_pr tools.
