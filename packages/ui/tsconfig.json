@@ -13,9 +13,18 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@khanect/ui": ["./src/index.ts"],
-      "@khanect/ui/*": ["./src/*"]
-    }
+      "@khanect/ui": [
+        "./src/index.ts"
+      ],
+      "@khanect/ui/*": [
+        "./src/*"
+      ]
+    },
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/**/*"]
+  "include": [
+    "src/**/*"
+  ]
 }

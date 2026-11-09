@@ -6,11 +6,11 @@
   "tailwind": {
     "config": "",
     "css": "src/styles/globals.css",
-    "baseColor": "taupe",
+    "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
   },
-  "iconLibrary": "hugeicons",
+  "iconLibrary": "lucide",
   "rtl": false,
   "menuColor": "default-translucent",
   "menuAccent": "subtle",
@@ -22,6 +22,7 @@
     "ui": "@khanect/ui/components"
   },
   "registries": {
-    "@magicui": "https://magicui.design/r/{name}"
+    "@coss": "https://coss.com/ui/r/{name}.json",
+    "@kloq": "https://coss.com/kloq/r/{name}.json"
   }
 }

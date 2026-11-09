@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 
-const css = readFileSync(resolve(import.meta.dirname, "globals.css"), "utf8");
+const here = dirname(fileURLToPath(import.meta.url));
+const css = readFileSync(resolve(here, "globals.css"), "utf8");
 
 /** Returns the body of the first top-level `<selector> { ... }` block (blocks here never nest braces). */
 function block(selector: string): string {
@@ -58,7 +60,7 @@ describe("coss theme tokens", () => {
   });
 
   it("every package the theme imports is installed for @khanect/ui", () => {
-    const packageRoot = resolve(import.meta.dirname, "../..");
+    const packageRoot = resolve(here, "../..");
     const bareImports = [...css.matchAll(/^@import "([^."][^"]*)";/gm)].map((m) => m[1]!);
     expect(bareImports.length).toBeGreaterThan(0);
     for (const specifier of bareImports) {
