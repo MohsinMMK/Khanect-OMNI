@@ -12,6 +12,14 @@ function resolveUiImport(specifier: string): string {
 }
 
 describe("app theme source", () => {
+  it("client entry loads the ui fonts before the stylesheet", () => {
+    const client = readFileSync(resolve(appDir, "client.tsx"), "utf8");
+    const fontsAt = client.indexOf('import "@khanect/ui/fonts";');
+
+    expect(fontsAt).toBeGreaterThan(-1);
+    expect(fontsAt).toBeLessThan(client.indexOf('import "./globals.css";'));
+  });
+
   it("app imports the ui theme instead of copying it", () => {
     const specifier = appCss.match(/^@import "(@khanect\/ui\/[^"]+)";/m)?.[1];
 

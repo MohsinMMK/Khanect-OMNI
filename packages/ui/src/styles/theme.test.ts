@@ -71,6 +71,48 @@ describe("coss theme tokens", () => {
     }
   });
 
+  it("fonts are Cal Sans and Paper Mono", () => {
+    const theme = block("@theme inline");
+
+    expect(theme).toContain('--font-sans: "Cal Sans", ui-sans-serif, system-ui, sans-serif');
+    expect(theme).toContain("--font-heading: var(--font-sans)");
+    expect(theme).toContain('--font-mono: "Paper Mono", ui-monospace, monospace');
+    for (const oldFont of ["Raleway", "IBM Plex", "JetBrains"]) {
+      expect(css).not.toContain(oldFont);
+    }
+  });
+
+  it("font faces load through the JS fonts entry, not CSS @import", () => {
+    // Tailwind inlines CSS @imports itself, so Vite never rebases their url()s and the
+    // woff2 files are not emitted. Importing the font CSS from JS lets Vite process it.
+    const fontsEntry = readFileSync(resolve(here, "../fonts/index.ts"), "utf8");
+
+    expect(css).not.toMatch(/@import "(cal-sans|[^"]*paper-mono[^"]*)"/);
+    expect(fontsEntry).toContain('import "cal-sans/index.css";');
+    expect(fontsEntry).toContain('import "./paper-mono.css";');
+  });
+
+  it("base layer follows the Cal Sans guide", () => {
+    const base = css.slice(css.indexOf("@layer base"));
+
+    expect(base).toContain("font-synthesis: none");
+    expect(base).toContain("font-optical-sizing: auto");
+    expect(base).toMatch(/code,\s*kbd,\s*samp,\s*pre\s*\{\s*font-family: var\(--font-mono\);/);
+  });
+
+  it("paper mono is self-hosted with its license", () => {
+    const fontsDir = resolve(here, "../fonts");
+    const fontCss = existsSync(resolve(fontsDir, "paper-mono.css"))
+      ? readFileSync(resolve(fontsDir, "paper-mono.css"), "utf8")
+      : "";
+
+    expect(existsSync(resolve(fontsDir, "paper-mono/PaperMono[wght].woff2"))).toBe(true);
+    expect(existsSync(resolve(fontsDir, "paper-mono/OFL.txt"))).toBe(true);
+    expect(fontCss).toContain('font-family: "Paper Mono"');
+    expect(fontCss).toContain("font-weight: 100 800");
+    expect(fontCss).toContain("font-display: swap");
+  });
+
   it("no taupe preset colors or radius remain", () => {
     expect(css).not.toContain("oklch(0.147 0.004 49.3)");
     expect(css).not.toContain("--radius: 0.45rem");

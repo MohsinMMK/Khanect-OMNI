@@ -1,16 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/ibm-plex-sans";
-@import "@fontsource-variable/raleway";
 
 @custom-variant dark (&:is(.dark *));
 
 /* coss ui theme — tokens copied verbatim from https://coss.com/ui/r/style.json (cssVars). */
 @theme inline {
-    --font-heading: 'Raleway Variable', sans-serif;
-    --font-sans: 'IBM Plex Sans Variable', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-sans: "Cal Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    --font-mono: "Paper Mono", ui-monospace, monospace;
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
     --color-background: var(--background);
@@ -156,5 +154,14 @@
   }
   html {
     @apply font-sans;
+    /* Cal Sans typography guide */
+    font-synthesis: none;
+    font-optical-sizing: auto;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
   }
 }

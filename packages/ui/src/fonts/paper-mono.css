@@ -1,0 +1,11 @@
+/*
+ * Paper Mono — https://github.com/paper-design/paper-mono
+ * SIL Open Font License 1.1 (see ./paper-mono/OFL.txt). Variable weight axis 100–800; no italic is published.
+ */
+@font-face {
+  font-family: "Paper Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./paper-mono/PaperMono[wght].woff2") format("woff2");
+}
