@@ -114,7 +114,7 @@ function RootComponent() {
       </head>
       <body className="relative">
         <ThemeProvider>
-          <div className="isolate min-h-screen bg-background text-foreground">
+          <div className="min-h-screen bg-background text-foreground">
             <ErrorBoundary>
               <QueryClientProvider client={queryClient}>
                 {!hasConfig ? <RuntimeConfigWarning /> : null}

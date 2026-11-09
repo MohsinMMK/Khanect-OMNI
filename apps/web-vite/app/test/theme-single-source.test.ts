@@ -20,8 +20,8 @@ describe("app theme source", () => {
     expect(fontsAt).toBeLessThan(client.indexOf('import "./globals.css";'));
   });
 
-  it("root document has Base UI's portal stacking setup", () => {
-    // coss styling docs: `relative` on <body> (iOS Safari 26+) and `isolate` on the app root wrapper.
+  it("root document body is relative for Base UI popups", () => {
+    // coss styling docs: `relative` on <body> (iOS Safari 26+).
     const rootRoute = readFileSync(resolve(appDir, "routes/__root.tsx"), "utf8");
     const bodies = rootRoute.match(/<body[^>]*>/g) ?? [];
 
@@ -29,7 +29,17 @@ describe("app theme source", () => {
     for (const body of bodies) {
       expect(body).toMatch(/className="[^"]*\brelative\b[^"]*"/);
     }
-    expect(rootRoute).toMatch(/<div className="[^"]*\bisolate\b[^"]*min-h-screen|<div className="[^"]*min-h-screen[^"]*\bisolate\b/);
+  });
+
+  it("root wrapper is not isolated while sonner's in-tree Toaster is mounted", () => {
+    // `isolate` (coss styling docs) traps sonner's Toaster, which renders inside the app tree,
+    // beneath every portaled Dialog/Sheet backdrop. Add `isolate` in Stage 3 once toasts move
+    // to coss toastManager (portaled).
+    const rootRoute = readFileSync(resolve(appDir, "routes/__root.tsx"), "utf8");
+    const appShell = readFileSync(resolve(appDir, "components/shell/AppShell.tsx"), "utf8");
+    const mountsSonnerToaster = /import\s*\{[^}]*\bToaster\b[^}]*\}\s*from\s*"sonner"/.test(appShell);
+
+    expect(mountsSonnerToaster && /className="[^"]*\bisolate\b/.test(rootRoute)).toBe(false);
   });
 
   it("app css has no hard-coded md breakpoint (use @variant md so it follows --breakpoint-md)", () => {

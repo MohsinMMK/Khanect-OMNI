@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compile } from "tailwindcss";
 import { describe, expect, it } from "vite-plus/test";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -113,8 +114,29 @@ describe("coss theme tokens", () => {
     expect(fontCss).toContain("font-display: swap");
   });
 
-  it("md breakpoint matches coss use-media-query", () => {
-    expect(block("@theme inline")).toContain("--breakpoint-md: 800px");
+  it("md breakpoint matches coss use-media-query (800px, in rem like the other breakpoints)", () => {
+    expect(block("@theme inline")).toContain("--breakpoint-md: 50rem");
+  });
+
+  it("md: utilities cascade after sm: utilities with the configured breakpoint", async () => {
+    // Tailwind sorts breakpoints by unit before value; a px md mixed with rem defaults
+    // would emit md: before sm: and let sm: win at >= md widths.
+    const breakpointMd = block("@theme inline").match(/--breakpoint-md:\s*([^;]+);/)?.[1];
+    const tailwindDir = resolve(here, "../../node_modules/tailwindcss");
+    const compiler = await compile(
+      `@import "tailwindcss/theme.css" layer(theme);\n@import "tailwindcss/utilities.css" layer(utilities);\n@theme { --breakpoint-md: ${breakpointMd}; }`,
+      {
+        base: here,
+        loadStylesheet: async (id: string) => {
+          const path = resolve(tailwindDir, id.replace(/^tailwindcss\//, ""));
+          return { path, base: dirname(path), content: readFileSync(path, "utf8") };
+        },
+      },
+    );
+    const output = compiler.build(["sm:grid-cols-3", "md:grid-cols-4"]);
+
+    expect(breakpointMd).toBeDefined();
+    expect(output.indexOf(".md\\:grid-cols-4")).toBeGreaterThan(output.indexOf(".sm\\:grid-cols-3"));
   });
 
   it("no taupe preset colors or radius remain", () => {
