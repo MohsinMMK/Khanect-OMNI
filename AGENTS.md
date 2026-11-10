@@ -95,7 +95,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Spacing:** `gap-*` only (not `space-y-*` / `space-x-*`).
 - **Tokens:** Semantic only (`bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `text-destructive`, `chart-*`). No hex colors in authenticated routes/components.
 - **Badges:** Stock variants only — `default | secondary | outline | destructive | ghost | link`.
-- **Icons:** Hugeicons only via `app/components/icons/hugeicons.tsx` — no Lucide, Phosphor, Radix icons.
+- **Icons:** `lucide-react` only (coss ui convention), imported directly as `…Icon` names (`import { BellIcon } from "lucide-react"`) — no Hugeicons, Phosphor or Radix icons, no app-level icon wrapper. Gated by `audit-official-ui`.
 - **Fonts:** IBM Plex Sans, Raleway headings, JetBrains Mono.
 - **UI package:** `packages/ui/` → `@khanect/ui`. Use `render={...}` not Radix `asChild`. Button icons: `data-icon="inline-start|inline-end"`.
 - **Auth:** Stock semantic tokens + Card/Button (gated by `audit-official-ui`).

@@ -1,6 +1,6 @@
 # Design docs map
 
-Normative **tokens / shell / icons** live in root **`AGENTS.md`** (shadcn base-luma, Hugeicons on web, page kit). This folder holds UX contracts and data-fetching patterns.
+Normative **tokens / shell / icons** live in root **`AGENTS.md`** (coss ui theme, lucide-react icons on web, page kit). This folder holds UX contracts and data-fetching patterns.
 
 | Doc | Purpose |
 |-----|---------|

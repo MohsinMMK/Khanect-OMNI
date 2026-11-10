@@ -74,8 +74,8 @@ AppShell
 ## Visual Treatment
 
 - Uses sidebar semantic tokens: `bg-sidebar`, `text-sidebar-foreground`, `bg-sidebar-accent`, `border-sidebar-border`
-- Icons from `app/components/icons/hugeicons.tsx` (Hugeicons only; no Lucide, Phosphor, or Radix icons)
-- Use Hugeicons via the shared icon map; do not import icon packs ad hoc
+- Icons from `lucide-react`, imported directly as `…Icon` names (coss ui convention; no Hugeicons, Phosphor, or Radix icons)
+- Nav configs pass the lucide component as `icon` (for example `icon: BellIcon`); do not import other icon packs
 - Collapsed state swaps full brand row for compact branded toggle
 - Mobile header: `bg-background/80 backdrop-blur-sm sticky top-0 z-30`
 
