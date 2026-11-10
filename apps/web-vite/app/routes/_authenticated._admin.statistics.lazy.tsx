@@ -22,7 +22,7 @@ import {
   CreditCardIcon,
   DownloadIcon,
   RefreshCwIcon,
-  ShieldCheckIcon,
+  ShieldAlertIcon,
 } from "lucide-react";
 import {
   StatisticsReportsDashboard,
@@ -67,7 +67,7 @@ const insightCardDefs: InsightCardDef[] = [
   {
     key: "risk",
     label: "Operational risk",
-    icon: ShieldCheckIcon,
+    icon: ShieldAlertIcon,
     sparklineColor: "var(--chart-2)",
   },
   {

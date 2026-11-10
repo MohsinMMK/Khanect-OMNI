@@ -8,7 +8,12 @@ import {
   useTenantSessionQuery,
   useAcknowledgeAlertMutation,
 } from "@khanect/data-layer";
-import { CircleCheckIcon, OctagonAlertIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  CircleCheckIcon,
+  OctagonAlertIcon,
+  TrendingDownIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
@@ -77,7 +82,7 @@ function FulfillmentAlertsContent() {
                 <p className="text-sm font-medium text-muted-foreground">Low Stock</p>
                 <p className="text-2xl font-bold">{lowStockCount}</p>
               </div>
-              <TrendingUpIcon className="h-8 w-8 text-muted-foreground" />
+              <TrendingDownIcon className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Below reorder point</p>
           </CardContent>
@@ -138,7 +143,7 @@ function FulfillmentAlertsContent() {
                   >
                     <div className="flex items-center gap-3">
                       {alert.type === "low_stock" && (
-                        <TrendingUpIcon className="h-5 w-5 text-muted-foreground" />
+                        <TrendingDownIcon className="h-5 w-5 text-muted-foreground" />
                       )}
                       {alert.type === "expiring_soon" && (
                         <TriangleAlertIcon className="h-5 w-5 text-muted-foreground" />

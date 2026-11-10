@@ -35,9 +35,9 @@ import {
   FieldSet,
 } from "@khanect/ui";
 import {
+  ArrowUpDownIcon,
   CalendarIcon,
   ChevronDownIcon,
-  ChevronsUpDownIcon,
   IdCardIcon,
   type LucideIcon,
   MailIcon,
@@ -289,7 +289,7 @@ export function PatientFilterSheet({
             </FieldDescription>
             <Field>
               <FieldLabel htmlFor="filter-sort" className="flex items-center gap-2">
-                <ChevronsUpDownIcon className="text-muted-foreground" />
+                <ArrowUpDownIcon className="text-muted-foreground" />
                 Sort by
               </FieldLabel>
               <Select

@@ -10,7 +10,7 @@ import {
   CardContent,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { ActivityIcon, CircleCheckIcon, GaugeIcon, HeartIcon, RefreshCwIcon } from "lucide-react";
+import { ActivityIcon, GaugeIcon, HeartIcon, RefreshCwIcon, WindIcon } from "lucide-react";
 import { listIcuBedsServerFn } from "@/lib/server-fns/icu";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -132,7 +132,7 @@ function BedCard({ bed }: { bed: BedData }) {
               value={bed.vitals.spo2 !== null ? `${bed.vitals.spo2}%` : "--"}
             />
             <VitalItem
-              icon={<CircleCheckIcon className="size-4 text-muted-foreground" />}
+              icon={<WindIcon className="size-4 text-muted-foreground" />}
               label="RR"
               value={bed.vitals.rr !== null ? `${bed.vitals.rr}` : "--"}
             />

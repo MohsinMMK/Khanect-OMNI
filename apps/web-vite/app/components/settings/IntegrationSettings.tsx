@@ -16,7 +16,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@khanect/ui";
-import { DatabaseIcon, FlaskConicalIcon, RefreshCwIcon } from "lucide-react";
+import { DatabaseIcon, KeyRoundIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   getIntegrationSettingsServerFn,
@@ -191,7 +191,7 @@ export function IntegrationSettings() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <FlaskConicalIcon className="size-4 text-muted-foreground" />
+            <KeyRoundIcon className="size-4 text-muted-foreground" />
             <CardTitle>API Key</CardTitle>
           </div>
           <CardDescription>For external service authentication</CardDescription>

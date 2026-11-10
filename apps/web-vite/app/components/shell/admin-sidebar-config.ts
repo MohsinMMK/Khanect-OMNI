@@ -10,6 +10,7 @@ import {
   CreditCardIcon,
   EyeOffIcon,
   HandshakeIcon,
+  HeartHandshakeIcon,
   HouseIcon,
   IdCardLanyardIcon,
   ShieldCheckIcon,
@@ -44,7 +45,7 @@ export const adminSidebarConfig: SharedSidebarConfig = {
         {
           type: "dropdown",
           label: "Engagement",
-          icon: IdCardLanyardIcon,
+          icon: HeartHandshakeIcon,
           items: [
             { to: "/engagement/timeline", label: "Health Timeline", icon: CalendarDaysIcon },
             { to: "/engagement/reminders", label: "Reminders", icon: BellIcon },

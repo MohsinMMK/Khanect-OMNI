@@ -44,6 +44,7 @@ import {
   MailIcon,
   PhoneIcon,
   ShieldCheckIcon,
+  ShieldOffIcon,
   StethoscopeIcon,
 } from "lucide-react";
 
@@ -261,7 +262,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
             <div className="rounded-2xl border bg-background p-3">
               <div className="text-xs uppercase text-muted-foreground">ABDM</div>
               <div className="mt-1 flex items-center gap-2 font-medium">
-                <ShieldCheckIcon />
+                {record.abdm.linked ? <ShieldCheckIcon /> : <ShieldOffIcon />}
                 {record.abdm.linked ? "Linked" : "Not linked"}
               </div>
             </div>

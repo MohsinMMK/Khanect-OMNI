@@ -9,11 +9,11 @@ import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
-  ArrowLeftIcon,
   BellIcon,
   CheckIcon,
   MoonIcon,
   PaletteIcon,
+  RotateCcwIcon,
   SettingsIcon,
   ShieldIcon,
   SunIcon,
@@ -339,7 +339,7 @@ function PlatformSettingsPage() {
               size="sm"
               className="text-muted-foreground hover:text-destructive"
             >
-              <ArrowLeftIcon data-icon="inline-start" />
+              <RotateCcwIcon data-icon="inline-start" />
               Reset to defaults
             </Button>
           </DialogTrigger>

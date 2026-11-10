@@ -16,7 +16,7 @@ import {
   CalendarIcon,
   DownloadIcon,
   IndianRupeeIcon,
-  RotateCcwIcon,
+  LockIcon,
   SearchIcon,
   XIcon,
 } from "lucide-react";
@@ -228,7 +228,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
           Showing {filteredEntries.length} of {entries.length} entries
         </p>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <RotateCcwIcon className="size-4" />
+          <LockIcon className="size-4" />
           <span>Immutable audit trail</span>
         </div>
       </div>

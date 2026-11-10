@@ -55,6 +55,7 @@ import {
   ClipboardListIcon,
   ClockIcon,
   InfoIcon,
+  SettingsIcon,
   ShieldCheckIcon,
   SparklesIcon,
   StethoscopeIcon,
@@ -455,7 +456,7 @@ function QuickActions() {
       to: "/provider/settings",
       label: "Settings",
       description: "Configure provider preferences",
-      icon: ShieldCheckIcon,
+      icon: SettingsIcon,
     },
   ] as const;
 

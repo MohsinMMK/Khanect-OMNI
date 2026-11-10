@@ -126,7 +126,7 @@ export function DashboardGridItem({
         <>
           <div className="pointer-events-none absolute inset-0 z-10 rounded-4xl bg-transparent" />
           <div className="react-resizable-handle absolute bottom-1 right-1 z-20 flex size-5 cursor-se-resize items-center justify-center rounded-sm bg-primary/10 text-primary opacity-80 hover:opacity-100">
-            <MoveDiagonal2Icon className="size-3" />
+            <MoveDiagonal2Icon className="size-4" />
           </div>
         </>
       )}

@@ -19,6 +19,7 @@ import {
   EyeIcon,
   EyeOffIcon,
   Loader2Icon,
+  PlusIcon,
   UserIcon,
 } from "lucide-react";
 import {
@@ -193,7 +194,7 @@ export function AnonymizationManager() {
               {createJob.isPending ? (
                 <Loader2Icon className="mr-1 animate-spin" data-icon="inline-end" />
               ) : (
-                <CircleCheckIcon className="mr-1" data-icon="inline-end" />
+                <PlusIcon className="mr-1" data-icon="inline-end" />
               )}
               New Request
             </Button>
