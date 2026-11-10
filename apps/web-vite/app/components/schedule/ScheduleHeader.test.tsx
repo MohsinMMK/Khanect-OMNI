@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { ScheduleHeader } from "./ScheduleHeader";
-import { formatRangeForView } from "./schedule-utils";
 
 function renderHeader(overrides: Partial<React.ComponentProps<typeof ScheduleHeader>> = {}) {
   return render(
@@ -70,7 +69,7 @@ describe("ScheduleHeader navigation", () => {
     const onAnchorChange = vi.fn();
     renderHeader({ onAnchorChange });
 
-    expect(screen.getByText(formatRangeForView("week", new Date("2026-11-10T09:00:00")))).toBeInTheDocument();
+    expect(screen.getByText("8 – 14 Nov 2026")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Next week" }));
     expect(onAnchorChange).toHaveBeenLastCalledWith(new Date("2026-11-17T09:00:00"));
     await user.click(screen.getByRole("button", { name: "Previous week" }));

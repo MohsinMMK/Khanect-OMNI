@@ -146,6 +146,16 @@ export function patchKloq(dir = KLOQ_DIR) {
 
   // 2. kloq.css inherits the coss tokens.
   edit("styles/kloq.css", (css, file) => {
+    // 2.0 kloq's `@theme inline reference` block re-declares --font-* and --shadow-* as runtime
+    //     fallbacks; after the app theme it wipes Cal Sans / Paper Mono and breaks `shadow-*/5`.
+    const ref = css.indexOf("@theme inline reference {");
+    if (ref !== -1) {
+      const end = css.indexOf("\n}\n", ref);
+      if (end === -1) throw new Error(`patch-kloq: unterminated @theme inline reference block in ${file}`);
+      const commentStart = css.lastIndexOf("/*", ref);
+      const from = commentStart !== -1 && css.slice(commentStart, ref).includes("*/") ? commentStart : ref;
+      css = css.slice(0, from) + css.slice(end + 3);
+    }
     // 2a. the global @theme block must not redefine the app's radius scale
     css = css.replace(/^ {2}--radius-(xs|sm|md|lg|xl|2xl|3xl|4xl): calc\(var\(--radius\) \* [\d.]+\);\n|^ {2}--radius-lg: var\(--radius\);\n/gm, (line, _k, offset) => {
       // only inside the `@theme inline {` block, which ends before the first [data-kloq-root] rule

@@ -115,6 +115,17 @@ describe("OT schedule page", () => {
     expect(state.calendar?.timelineWindow?.end).toEqual(new Date("2026-11-20T14:30:00.000Z"));
   });
 
+  it("hands kloq today's IST date as its anchor and titles it, in any zone", () => {
+    // 20:00Z on Wed 11 Nov is 01:30 on Thu 12 Nov in Kolkata.
+    vi.setSystemTime(new Date("2026-11-11T20:00:00.000Z"));
+    renderPage();
+
+    const date = state.calendar!.date;
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 10, 12]);
+    expect(state.calendar?.timelineWindow?.start).toEqual(new Date("2026-11-12T02:30:00.000Z"));
+    expect(screen.getByText("Thursday, 12 November 2026")).toBeInTheDocument();
+  });
+
   it("has no raw date input and no dead Book or Staff buttons", () => {
     const { container } = render(<div />);
     renderPage();

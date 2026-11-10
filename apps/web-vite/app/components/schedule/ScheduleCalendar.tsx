@@ -3,6 +3,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { Skeleton } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { useTheme } from "@/lib/theme/theme-provider";
+import { WEEK_STARTS_ON } from "./schedule-utils";
 import { Kloq, type CalEvent, type EventPanelProps, type KloqView, type TimelineWindowConfig } from "../kloq";
 
 /**
@@ -110,17 +111,45 @@ function onContextMenu(event: React.SyntheticEvent) {
   event.stopPropagation();
 }
 
-function onEditKeys(event: React.KeyboardEvent) {
+function isEditKey(event: KeyboardEvent) {
   const key = event.key.toLowerCase();
   const editChord = (event.metaKey || event.ctrlKey) && EDIT_KEYS.has(key);
   const removal = event.key === "Delete" || event.key === "Backspace";
   const altMove = event.altKey && event.key.startsWith("Arrow");
   const designMode = event.altKey && event.code === "KeyD";
-  if (editChord || removal || altMove || designMode) {
-    // kloq's own key handler gives up on a prevented event.
-    event.preventDefault();
-    event.stopPropagation();
-  }
+  return editChord || removal || altMove || designMode;
+}
+
+/**
+ * kloq's key layers listen on `document` and also act when focus has fallen back to <body> after a
+ * press inside the calendar (lib/keyboard-scope.ts). A `window` capture listener runs before all of
+ * them, so the edit and copy keys are stopped with the same scope rule.
+ */
+function useEditKeyGuard(rootRef: React.RefObject<HTMLDivElement | null>) {
+  React.useEffect(() => {
+    let lastPressInside = false;
+    const onPointerDown = (event: PointerEvent) => {
+      lastPressInside = Boolean(rootRef.current?.contains(event.target as Node));
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const root = rootRef.current;
+      if (!root || !isEditKey(event)) return;
+      const active = document.activeElement;
+      const scoped =
+        root.contains(event.target as Node) ||
+        (active !== null && root.contains(active)) ||
+        ((active === null || active === document.body) && lastPressInside);
+      if (!scoped) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [rootRef]);
 }
 
 export function ScheduleCalendar({
@@ -135,6 +164,8 @@ export function ScheduleCalendar({
   className,
 }: ScheduleCalendarProps) {
   const { isDark } = useTheme();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  useEditKeyGuard(rootRef);
   const events = React.useMemo(() => toKloqEvents(items), [items]);
   const handleViewChange = React.useCallback(
     (next: KloqView) => {
@@ -145,12 +176,12 @@ export function ScheduleCalendar({
 
   return (
     <div
+      ref={rootRef}
       data-slot="schedule-calendar"
       className={cn("h-full min-h-0", className)}
       onPointerDownCapture={onGridPointer}
       onDoubleClickCapture={onGridDoubleClick}
       onContextMenuCapture={onContextMenu}
-      onKeyDownCapture={onEditKeys}
     >
       <ClientOnly fallback={<Skeleton className="h-full min-h-96 w-full" />}>
         <OpenItemContext.Provider value={onOpenItem}>
@@ -166,6 +197,7 @@ export function ScheduleCalendar({
             scheme={isDark ? "dark" : "light"}
             view={view}
             onViewChange={handleViewChange}
+            weekStartsOn={WEEK_STARTS_ON}
             date={date}
             onDateChange={onDateChange}
             components={SLOTS}

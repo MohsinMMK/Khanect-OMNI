@@ -232,6 +232,13 @@ describe("SchedulePageContent", () => {
     expect(screen.getByTestId("schedule-header")).toHaveAttribute("data-view", "day");
   });
 
+  it("gives the calendar a fixed height of its own, since the page scrolls to it", () => {
+    render(<SchedulePageContent surface="admin" />);
+
+    const box = screen.getByTestId("schedule-calendar").parentElement!;
+    expect(box).toHaveClass("h-[32rem]", "sm:h-[44rem]");
+  });
+
   it("renders ScheduleStats", () => {
     render(<SchedulePageContent surface="admin" />);
 

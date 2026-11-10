@@ -18,11 +18,11 @@ test.describe("Schedule / Appointment Booking", () => {
       .first();
     const isHeadingVisible = await heading.isVisible().catch(() => false);
 
-    // Look for view switcher buttons (day/week/month)
+    // Look for the view switcher tabs (day/week/month)
     const viewButtons = ["Day", "Week", "Month"];
     let viewButtonCount = 0;
     for (const label of viewButtons) {
-      const btn = authenticatedPage.getByRole("button", { name: new RegExp(label, "i") });
+      const btn = authenticatedPage.getByRole("tab", { name: new RegExp(`^${label}$`, "i") });
       const visible = await btn.isVisible().catch(() => false);
       if (visible) viewButtonCount++;
     }
@@ -35,39 +35,19 @@ test.describe("Schedule / Appointment Booking", () => {
     await authenticatedPage.goto("/schedule");
     await authenticatedPage.waitForLoadState("networkidle");
 
-    const viewButtons = ["Day", "Week", "Month"];
-    for (const label of viewButtons) {
-      const btn = authenticatedPage.getByRole("button", { name: new RegExp(`^${label}$`, "i") });
-      const visible = await btn.isVisible().catch(() => false);
-      if (!visible) {
-        test.skip(true, `View button '${label}' not found — skipping view switch test`);
-        return;
-      }
+    // The view switcher is a coss Tabs list: Day / Week / Month are tabs, not buttons.
+    const viewTabs = ["Day", "Week", "Month"];
+    for (const label of viewTabs) {
+      await expect(
+        authenticatedPage.getByRole("tab", { name: new RegExp(`^${label}$`, "i") }),
+      ).toBeVisible();
     }
 
-    // Click through each view
-    for (const label of viewButtons) {
-      const btn = authenticatedPage.getByRole("button", { name: new RegExp(`^${label}$`, "i") });
+    // Click through each view: the clicked tab becomes the selected one.
+    for (const label of viewTabs) {
+      const btn = authenticatedPage.getByRole("tab", { name: new RegExp(`^${label}$`, "i") });
       await btn.click();
-      await authenticatedPage.waitForTimeout(500);
-
-      // After clicking, verify the button appears active/pressed or page content updated
-      const isActive = await btn
-        .evaluate((el) => {
-          const classes = (el as HTMLElement).className || "";
-          return (
-            classes.includes("active") ||
-            classes.includes("pressed") ||
-            classes.includes("selected") ||
-            (el as HTMLElement).getAttribute("aria-pressed") === "true"
-          );
-        })
-        .catch(() => false);
-
-      // Soft assertion — some UIs don't use explicit active states
-      if (!isActive) {
-        // Active state not detected for this UI pattern — acceptable
-      }
+      await expect(btn).toHaveAttribute("aria-selected", "true");
     }
   });
 

@@ -1,15 +1,10 @@
-import type { ScheduleEvent, ScheduleEventStatus } from "@khanect/data-layer";
+import type { ScheduleEvent, ScheduleEventStatus, ScheduleWindowInput } from "@khanect/data-layer";
 import type { ScheduleCalendarItem } from "./ScheduleCalendar";
 
 export type ScheduleViewMode = "day" | "week" | "month";
 
-export const HOUR_HEIGHT = 72;
-export const DAY_START_HOUR = 7;
-export const DAY_END_HOUR = 20;
-export const DAY_HOURS = DAY_END_HOUR - DAY_START_HOUR;
-
 /** A status as a label and a stock coss Badge variant. Only cancelled is red, as before. */
-export interface StatusMeta {
+interface StatusMeta {
   label: string;
   badge: "default" | "secondary" | "outline" | "destructive";
 }
@@ -47,15 +42,19 @@ export const STATUS_ORDER: ScheduleEventStatus[] = [
   "no_show",
 ];
 
-export function startOfDay(date: Date): Date {
+/*
+ * Dates on the schedule. The hospitals are in India and kloq draws Asia/Kolkata, so every surface
+ * works in IST whatever the browser's (or the SSR server's) zone:
+ * - a calendar *anchor* is a local Date whose own year/month/day is the IST day to show (that is
+ *   how kloq reads its `date` prop, and how the date picker and `?date=` deep links hand dates over);
+ * - "today" is today's IST date (`istToday`);
+ * - a query window runs from IST 00:00 of the first day shown to IST 00:00 after the last
+ *   (`scheduleWindow`), as UTC instants; the server treats `to` as exclusive.
+ */
+
+function startOfDay(date: Date): Date {
   const next = new Date(date);
   next.setHours(0, 0, 0, 0);
-  return next;
-}
-
-export function endOfDay(date: Date): Date {
-  const next = new Date(date);
-  next.setHours(23, 59, 59, 999);
   return next;
 }
 
@@ -65,54 +64,24 @@ export function addDays(date: Date, amount: number): Date {
   return next;
 }
 
-export function addMonths(date: Date, amount: number): Date {
+function addMonths(date: Date, amount: number): Date {
   const next = new Date(date);
   next.setMonth(next.getMonth() + amount);
   return next;
 }
 
+/** Weeks start on Sunday across the app; ScheduleCalendar passes the same value to kloq. */
+export const WEEK_STARTS_ON = 0;
+
+/** kloq's month view is always six weeks, from the week start on or before the 1st. */
+const MONTH_GRID_DAYS = 42;
+
+/** The first day (an anchor at local midnight) of the week that holds `date`. */
 export function startOfWeek(date: Date): Date {
   const next = startOfDay(date);
-  const day = next.getDay();
+  const day = (next.getDay() - WEEK_STARTS_ON + 7) % 7;
   next.setDate(next.getDate() - day);
   return next;
-}
-
-export function endOfWeek(date: Date): Date {
-  const next = startOfWeek(date);
-  return endOfDay(addDays(next, 6));
-}
-
-export function startOfMonth(date: Date): Date {
-  const next = startOfDay(date);
-  next.setDate(1);
-  return next;
-}
-
-export function endOfMonth(date: Date): Date {
-  const next = startOfMonth(date);
-  next.setMonth(next.getMonth() + 1);
-  next.setDate(0);
-  return endOfDay(next);
-}
-
-export function isSameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-export function eventsForDay(events: ReadonlyArray<ScheduleEvent>, date: Date): ScheduleEvent[] {
-  return events
-    .filter((event) => isSameDay(new Date(event.scheduledAt), date))
-    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
-}
-
-export function formatTime(iso: string | Date): string {
-  const date = typeof iso === "string" ? new Date(iso) : iso;
-  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
 /** IST has no daylight saving: every Kolkata wall-clock time is UTC+05:30. */
@@ -127,6 +96,13 @@ const IST_TIME = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
   hour: "numeric",
   minute: "2-digit",
+});
+const IST_DATE_LONG = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
 });
 
 /** The Asia/Kolkata calendar day of an instant, as `YYYY-MM-DD`. */
@@ -146,125 +122,138 @@ export function formatIstTime(date: Date): string {
   return IST_TIME.format(date);
 }
 
-/** One step of the calendar nav: a day, a week or a month, on the local calendar. */
+/** The IST date of an instant, e.g. "Thursday, 12 November 2026". */
+export function formatIstDate(date: Date): string {
+  return IST_DATE_LONG.format(date);
+}
+
+/** An anchor's own calendar day (its local year/month/day) as `YYYY-MM-DD`. */
+export function dayKeyOf(anchor: Date): string {
+  const yyyy = String(anchor.getFullYear()).padStart(4, "0");
+  const mm = String(anchor.getMonth() + 1).padStart(2, "0");
+  const dd = String(anchor.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+/** The anchor (local midnight) of a `YYYY-MM-DD` day. */
+export function anchorFromDayKey(dayKey: string): Date {
+  const [year, month, day] = dayKey.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/** Today's IST date as an anchor, so "Today" means the same day in every zone. */
+export function istToday(now: Date = new Date()): Date {
+  return anchorFromDayKey(istDayKey(now));
+}
+
+/** The events on an anchor's IST day, in time order. */
+export function eventsForDay(events: ReadonlyArray<ScheduleEvent>, anchor: Date): ScheduleEvent[] {
+  const dayKey = dayKeyOf(anchor);
+  return events
+    .filter((event) => istDayKey(new Date(event.scheduledAt)) === dayKey)
+    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
+}
+
+/** One step of the calendar nav: a day, a week or a month, on the anchor's calendar. */
 export function stepDate(unit: ScheduleViewMode, date: Date, direction: -1 | 1): Date {
   return unit === "month" ? addMonths(date, direction) : addDays(date, direction * (unit === "week" ? 7 : 1));
 }
 
+/** The days kloq shows for a view around an anchor: the first one and how many. */
+function visibleDays(view: ScheduleViewMode, anchor: Date): { first: Date; count: number } {
+  switch (view) {
+    case "day":
+      return { first: startOfDay(anchor), count: 1 };
+    case "week":
+      return { first: startOfWeek(anchor), count: 7 };
+    case "month":
+      return {
+        first: startOfWeek(new Date(anchor.getFullYear(), anchor.getMonth(), 1)),
+        count: MONTH_GRID_DAYS,
+      };
+  }
+}
+
+/** The query window of what a view shows: IST 00:00 of its first day to IST 00:00 after its last. */
+export function scheduleWindow(view: ScheduleViewMode, anchor: Date): { from: string; to: string } {
+  const { first, count } = visibleDays(view, anchor);
+  return {
+    from: istDateAt(dayKeyOf(first), 0).toISOString(),
+    to: istDateAt(dayKeyOf(addDays(first, count)), 0).toISOString(),
+  };
+}
+
 /**
- * The query window of the week that holds `date`: its first local midnight up to the next week's.
- * Route loaders prefetch `weekWindow(new Date())`, so the page's first query hits that cache.
+ * The query window of the week that holds `date`.
+ * Route loaders prefetch `weekWindow(istToday())`, so the page's first query hits that cache.
  */
 export function weekWindow(date: Date): { from: string; to: string } {
-  const start = startOfWeek(date);
-  return { from: start.toISOString(), to: addDays(start, 7).toISOString() };
+  return scheduleWindow("week", date);
 }
 
-export function formatHourLabel(hour: number): string {
-  const date = new Date();
-  date.setHours(hour, 0, 0, 0);
-  return date.toLocaleTimeString([], { hour: "numeric" });
-}
+const SCHEDULE_PAGE_SIZE = 200;
 
-export function formatRangeForView(view: ScheduleViewMode, anchor: Date): string {
-  if (view === "day") {
-    return anchor.toLocaleDateString([], {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
-  }
-  if (view === "week") {
-    const start = startOfWeek(anchor);
-    const end = addDays(start, 6);
-    const sameMonth = start.getMonth() === end.getMonth();
-    const startStr = start.toLocaleDateString([], {
-      month: "short",
-      day: "numeric",
-    });
-    const endStr = end.toLocaleDateString([], {
-      month: sameMonth ? undefined : "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    return `${startStr} – ${endStr}`;
-  }
-  return anchor.toLocaleDateString([], { month: "long", year: "numeric" });
-}
-
-export interface PositionedEvent {
-  event: ScheduleEvent;
-  start: Date;
-  endMinutes: number;
-  startMinutes: number;
-  top: number;
-  height: number;
-  column: number;
-  columnCount: number;
+export interface ScheduleFilters {
+  search?: string;
+  status?: ScheduleEventStatus | "all";
+  providerId?: string;
+  patientId?: string;
 }
 
 /**
- * Lay out events for a single day in collision-free columns.
- * Events that overlap in time get assigned to side-by-side columns.
+ * The admin and provider schedule's whole query input. Route loaders build theirs with the same
+ * function so the first page query hits the prefetched cache entry.
  */
-export function layoutDayEvents(
-  events: ReadonlyArray<ScheduleEvent>,
-  options: { hourHeight?: number; startHour?: number } = {},
-): PositionedEvent[] {
-  const hourHeight = options.hourHeight ?? HOUR_HEIGHT;
-  const startHour = options.startHour ?? DAY_START_HOUR;
+export function scheduleWindowInput(
+  view: ScheduleViewMode,
+  anchor: Date,
+  filters: ScheduleFilters = {},
+): ScheduleWindowInput {
+  const { from, to } = scheduleWindow(view, anchor);
+  return {
+    from,
+    to,
+    search: filters.search?.trim() || undefined,
+    status: !filters.status || filters.status === "all" ? undefined : [filters.status],
+    providerId: filters.providerId?.trim() || undefined,
+    patientId: filters.patientId?.trim() || undefined,
+    sortBy: "scheduledAt",
+    sortDirection: "asc",
+    limit: SCHEDULE_PAGE_SIZE,
+    offset: 0,
+  };
+}
 
-  const sorted = [...events].sort((a, b) => {
-    const aStart = new Date(a.scheduledAt).getTime();
-    const bStart = new Date(b.scheduledAt).getTime();
-    if (aStart !== bStart) return aStart - bStart;
-    return b.durationMinutes - a.durationMinutes;
-  });
+/*
+ * Titles read the anchor's own year/month/day: the day is put at UTC midnight and formatted in
+ * UTC, so the browser's zone cannot shift it. Every format names the month.
+ */
+const titleFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", ...options });
+const DAY_TITLE = titleFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const MONTH_TITLE = titleFormat({ month: "long", year: "numeric" });
+const DAY_NUMBER = titleFormat({ day: "numeric" });
+const DAY_MONTH = titleFormat({ day: "numeric", month: "short" });
+const DAY_MONTH_YEAR = titleFormat({ day: "numeric", month: "short", year: "numeric" });
 
-  type Cluster = { items: PositionedEvent[]; endMinutes: number };
-  const clusters: Cluster[] = [];
+function calendarDayUtc(anchor: Date): Date {
+  return new Date(Date.UTC(anchor.getFullYear(), anchor.getMonth(), anchor.getDate()));
+}
 
-  for (const event of sorted) {
-    const start = new Date(event.scheduledAt);
-    const startMinutes = start.getHours() * 60 + start.getMinutes();
-    const endMinutes = startMinutes + event.durationMinutes;
-    const top = ((startMinutes - startHour * 60) / 60) * hourHeight;
-    const height = (event.durationMinutes / 60) * hourHeight;
+/** "Wednesday, 11 November 2026", "8 – 14 Nov 2026", "29 Nov – 5 Dec 2026", "November 2026". */
+export function formatRangeForView(view: ScheduleViewMode, anchor: Date): string {
+  if (view === "day") return DAY_TITLE.format(calendarDayUtc(anchor));
+  if (view === "month") return MONTH_TITLE.format(calendarDayUtc(anchor));
 
-    let cluster = clusters[clusters.length - 1];
-    if (!cluster || startMinutes >= cluster.endMinutes) {
-      cluster = { items: [], endMinutes };
-      clusters.push(cluster);
-    }
-
-    // Find the lowest free column index inside the active cluster
-    const usedColumns = new Set(
-      cluster.items.filter((item) => item.endMinutes > startMinutes).map((item) => item.column),
-    );
-    let column = 0;
-    while (usedColumns.has(column)) column++;
-
-    cluster.items.push({
-      event,
-      start,
-      startMinutes,
-      endMinutes,
-      top,
-      height,
-      column,
-      columnCount: 1,
-    });
-    cluster.endMinutes = Math.max(cluster.endMinutes, endMinutes);
+  const start = startOfWeek(anchor);
+  const end = addDays(start, 6);
+  const endTitle = DAY_MONTH_YEAR.format(calendarDayUtc(end));
+  if (start.getFullYear() !== end.getFullYear()) {
+    return `${DAY_MONTH_YEAR.format(calendarDayUtc(start))} – ${endTitle}`;
   }
-
-  // Normalise columnCount per cluster
-  for (const cluster of clusters) {
-    const max = cluster.items.reduce((acc, item) => Math.max(acc, item.column + 1), 1);
-    for (const item of cluster.items) {
-      item.columnCount = max;
-    }
-  }
-
-  return clusters.flatMap((cluster) => cluster.items);
+  const startTitle =
+    start.getMonth() === end.getMonth()
+      ? DAY_NUMBER.format(calendarDayUtc(start))
+      : DAY_MONTH.format(calendarDayUtc(start));
+  return `${startTitle} – ${endTitle}`;
 }

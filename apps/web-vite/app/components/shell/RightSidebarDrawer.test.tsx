@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,7 +83,7 @@ describe("RightSidebarDrawer calendar source contracts", () => {
   it("reuses schedule utilities instead of drawer-local timeline models", () => {
     expect(source).toContain("STATUS_META");
     expect(source).toContain("eventsForDay");
-    expect(source).toContain("formatTime");
+    expect(source).toContain("formatIstTime");
     expect(source).toContain("scheduleItems");
     expect(source).not.toContain("layoutDayEvents");
     expect(source).not.toContain("ScheduleMiniTimeGrid");
@@ -130,10 +130,21 @@ function verticalEdge(classes: string[]): string | undefined {
   return classes.find((cls) => /^(top|bottom)-/.test(cls))?.split("-")[0];
 }
 
+/** 20:00Z on Wed 11 Nov is 01:30 on Thu 12 Nov in Kolkata: "today" is the 12th, in every zone. */
+const NOW = new Date("2026-11-11T20:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  vi.mocked(useQuery).mockReset();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("RightSidebarDrawer calendar event markers", () => {
   it("draws today's event marker apart from the coss today dot", () => {
-    const today = new Date();
-    today.setHours(10, 0, 0, 0);
+    const today = NOW;
     vi.mocked(useQuery).mockReturnValue({
       data: {
         events: [
@@ -159,6 +170,8 @@ describe("RightSidebarDrawer calendar event markers", () => {
 
     const todayCell = container.querySelector('[data-today="true"]');
     expect(todayCell).not.toBeNull();
+    // Today is the IST date, and the event (01:30 IST on the 12th) marks it.
+    expect(todayCell).toHaveAttribute("data-day", "2026-11-12");
 
     const todayDot = pseudoClasses(todayCell!, "after");
     const eventMarker = pseudoClasses(todayCell!, "before");
@@ -175,11 +188,7 @@ describe("RightSidebarDrawer calendar event markers", () => {
 const EVENT = {
   id: "evt-9",
   status: "scheduled",
-  scheduledAt: (() => {
-    const at = new Date();
-    at.setHours(10, 0, 0, 0);
-    return at.toISOString();
-  })(),
+  scheduledAt: "2026-11-11T20:00:00.000Z", // 12 Nov, 01:30 IST
   durationMinutes: 30,
   reason: "Follow-up",
   patientId: "pat-12345678",
@@ -303,6 +312,43 @@ describe("RightSidebarDrawer agenda", () => {
     row.focus();
     await user.keyboard("{Enter}");
     expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists the selected IST day's events at their IST times", () => {
+    renderDrawerWith([
+      EVENT,
+      // 23:59 IST on 11 Nov: the day before the one shown.
+      { ...EVENT, id: "evt-prev", patientId: "pat-prevday1", scheduledAt: "2026-11-11T18:29:00.000Z" },
+    ]);
+
+    const row = screen.getByRole("button", { name: /Patient pat-1234/, hidden: true });
+    expect(within(row).getByText("1:30 am")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Patient pat-prev/, hidden: true })).toBeNull();
+    expect(screen.getByText("1 event")).toBeInTheDocument();
+  });
+
+  it("deep-links an event to its IST day", async () => {
+    const user = userEvent.setup();
+    navigate.mockClear();
+    renderDrawerWithEvent();
+
+    await user.click(screen.getByRole("button", { name: /Patient pat-1234/, hidden: true }));
+    expect(navigate).toHaveBeenLastCalledWith({
+      to: "/schedule",
+      search: { date: "2026-11-12", view: "day", eventId: "evt-9" },
+    });
+  });
+
+  it("fetches the selected IST day and the whole month grid around it", () => {
+    renderDrawerWithEvent();
+
+    const windows = vi
+      .mocked(useQuery)
+      .mock.calls.map(([options]) => (options as unknown as { queryKey: [{ from: string; to: string }] }).queryKey[0])
+      .map(({ from, to }) => ({ from, to }));
+    // Thu 12 Nov IST, and Sun 1 Nov – Sat 12 Dec (six weeks from the Sunday on or before the 1st).
+    expect(windows).toContainEqual({ from: "2026-11-11T18:30:00.000Z", to: "2026-11-12T18:30:00.000Z" });
+    expect(windows).toContainEqual({ from: "2026-10-31T18:30:00.000Z", to: "2026-12-12T18:30:00.000Z" });
   });
 
   it("shows a coss Empty when the day has no events", () => {

@@ -1,9 +1,8 @@
 import * as React from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   type ScheduleEvent,
   type ScheduleEventStatus,
-  type ScheduleWindowInput,
   scheduleFormOptionsQueryOptions,
   scheduleWindowQueryOptions,
   useSetScheduleEventStatusMutation,
@@ -17,17 +16,12 @@ import { ScheduleCalendar, type ScheduleCalendarView } from "./ScheduleCalendar"
 import { AppointmentDetailSheet } from "./AppointmentDetailSheet";
 import {
   type ScheduleViewMode,
-  endOfDay,
-  endOfMonth,
-  endOfWeek,
-  startOfDay,
-  startOfMonth,
+  istToday,
   scheduleItems,
-  startOfWeek,
+  scheduleWindowInput,
 } from "./schedule-utils";
 
 const webRuntime = createWebRuntime();
-const PAGE_SIZE = 200;
 
 /** kloq also has a timeline view; the admin and provider schedule offer day, week and month only. */
 function isScheduleViewMode(view: ScheduleCalendarView): view is ScheduleViewMode {
@@ -44,21 +38,6 @@ interface SchedulePageContentProps {
   initialSelectedEventId?: string | null;
 }
 
-function getWindowInput(view: ScheduleViewMode, anchor: Date): { from: string; to: string } {
-  switch (view) {
-    case "day":
-      return { from: startOfDay(anchor).toISOString(), to: endOfDay(anchor).toISOString() };
-    case "week":
-      return { from: startOfWeek(anchor).toISOString(), to: endOfWeek(anchor).toISOString() };
-    case "month":
-      // Pad month query a week on each side so the calendar grid surfaces overflow days too.
-      return {
-        from: startOfWeek(startOfMonth(anchor)).toISOString(),
-        to: endOfWeek(endOfMonth(anchor)).toISOString(),
-      };
-  }
-}
-
 export function SchedulePageContent({
   surface = "admin",
   defaultView = surface === "provider" ? "week" : "day",
@@ -68,7 +47,7 @@ export function SchedulePageContent({
 }: SchedulePageContentProps) {
   const isProviderSurface = surface === "provider";
   const [view, setView] = React.useState<ScheduleViewMode>(initialView ?? defaultView);
-  const [anchor, setAnchor] = React.useState<Date>(() => initialDate ?? new Date());
+  const [anchor, setAnchor] = React.useState<Date>(() => initialDate ?? istToday());
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<ScheduleEventStatus | "all">("all");
   const [providerFilter, setProviderFilter] = React.useState("");
@@ -117,23 +96,23 @@ export function SchedulePageContent({
     enabled: Boolean(tenantId),
   });
 
-  const queryInput = React.useMemo<ScheduleWindowInput>(() => {
-    const window = getWindowInput(view, anchor);
-    return {
-      from: window.from,
-      to: window.to,
-      search: search.trim() || undefined,
-      status: statusFilter === "all" ? undefined : [statusFilter],
-      providerId: providerFilter.trim() || undefined,
-      patientId: patientFilter.trim() || undefined,
-      sortBy: "scheduledAt",
-      sortDirection: "asc",
-      limit: PAGE_SIZE,
-      offset: 0,
-    };
-  }, [anchor, patientFilter, providerFilter, search, statusFilter, view]);
+  // The window is exactly the days kloq draws for the view (its whole six-week month grid), in IST.
+  const queryInput = React.useMemo(
+    () =>
+      scheduleWindowInput(view, anchor, {
+        search,
+        status: statusFilter,
+        providerId: providerFilter,
+        patientId: patientFilter,
+      }),
+    [anchor, patientFilter, providerFilter, search, statusFilter, view],
+  );
 
-  const scheduleQuery = useQuery(scheduleWindowQueryOptions(webRuntime, queryInput));
+  // Stepping or filtering keeps the current events (and kloq) on screen while the next window loads.
+  const scheduleQuery = useQuery({
+    ...scheduleWindowQueryOptions(webRuntime, queryInput),
+    placeholderData: keepPreviousData,
+  });
   const events = scheduleQuery.data?.events ?? [];
 
   const resolvePatient = React.useCallback(
@@ -204,7 +183,7 @@ export function SchedulePageContent({
 
       <ScheduleStats events={events} />
 
-      <div className="h-[40rem]">
+      <div className="h-[32rem] sm:h-[44rem]">
         {isInitialLoading ? (
           <Skeleton className="h-full w-full" />
         ) : (

@@ -2,7 +2,6 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { ScheduleEvent, ScheduleWindowInput } from "@khanect/data-layer";
-import { weekWindow } from "./schedule-utils";
 
 const state = vi.hoisted(() => ({
   inputs: [] as Array<{ from: string; to: string }>,
@@ -53,7 +52,16 @@ vi.mock("./ScheduleCalendar", () => ({
 
 import { WeekSchedulePage } from "./WeekSchedulePage";
 
-const NOW = new Date(2026, 10, 11, 10, 0);
+// Sat 14 Nov 20:00Z is already Sun 15 Nov 01:30 in Kolkata: the IST week is 15–21 Nov.
+const NOW = new Date("2026-11-14T20:00:00.000Z");
+
+/** IST midnight of day D is 18:30Z on D-1. Written out by hand, not from the helper under test. */
+const WEEK_15_NOV = { from: "2026-11-14T18:30:00.000Z", to: "2026-11-21T18:30:00.000Z" };
+const WEEK_22_NOV = { from: "2026-11-21T18:30:00.000Z", to: "2026-11-28T18:30:00.000Z" };
+const WEEK_8_NOV = { from: "2026-11-07T18:30:00.000Z", to: "2026-11-14T18:30:00.000Z" };
+const WEEK_29_NOV = { from: "2026-11-28T18:30:00.000Z", to: "2026-12-05T18:30:00.000Z" };
+
+const ymd = (date: Date | undefined) => date && [date.getFullYear(), date.getMonth(), date.getDate()];
 
 const EVENTS: ScheduleEvent[] = [
   {
@@ -101,7 +109,9 @@ describe("WeekSchedulePage", () => {
     expect(screen.getByRole("heading", { name: "Schedule" })).toBeInTheDocument();
     const calendar = screen.getByTestId("schedule-calendar");
     expect(calendar).toHaveAttribute("data-view", "week");
-    expect(state.inputs.at(-1)).toEqual(weekWindow(NOW));
+    expect(state.inputs.at(-1)).toEqual(WEEK_15_NOV);
+    expect(ymd(state.calendar?.date)).toEqual([2026, 10, 15]);
+    expect(screen.getByText("15 – 21 Nov 2026")).toBeInTheDocument();
     expect(state.calendar?.items).toEqual([
       expect.objectContaining({ id: "appt-1", title: "Boiler inspection", red: false }),
       expect.objectContaining({ id: "appt-2", title: "Appointment", red: true }),
@@ -112,20 +122,20 @@ describe("WeekSchedulePage", () => {
     const user = renderPage();
 
     await user.click(screen.getByRole("button", { name: "Next week" }));
-    const nextWeek = new Date(2026, 10, 18, 10, 0);
-    expect(state.inputs.at(-1)).toEqual(weekWindow(nextWeek));
-    expect(screen.getByTestId("schedule-calendar")).toHaveAttribute("data-date", nextWeek.toISOString());
+    expect(state.inputs.at(-1)).toEqual(WEEK_22_NOV);
+    expect(ymd(state.calendar?.date)).toEqual([2026, 10, 22]);
 
     await user.click(screen.getByRole("button", { name: "Previous week" }));
     await user.click(screen.getByRole("button", { name: "Previous week" }));
-    expect(state.inputs.at(-1)).toEqual(weekWindow(new Date(2026, 10, 4, 10, 0)));
+    expect(state.inputs.at(-1)).toEqual(WEEK_8_NOV);
+    expect(screen.getByText("8 – 14 Nov 2026")).toBeInTheDocument();
   });
 
   it("follows date changes made inside the calendar", () => {
     renderPage();
 
     act(() => state.calendar?.onDateChange?.(new Date(2026, 11, 2, 9, 0)));
-    expect(state.inputs.at(-1)).toEqual(weekWindow(new Date(2026, 11, 2, 9, 0)));
+    expect(state.inputs.at(-1)).toEqual(WEEK_29_NOV);
   });
 
   it("opens a read-only drawer with the item's time, status and reason", async () => {

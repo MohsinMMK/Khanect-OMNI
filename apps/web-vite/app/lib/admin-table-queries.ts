@@ -4,6 +4,7 @@ import {
   staffListQueryOptions,
   tasksListQueryOptions,
 } from "@khanect/data-layer";
+import { istToday, scheduleWindowInput } from "@/components/schedule/schedule-utils";
 import { createWebRuntime } from "./data-layer/runtime";
 
 export const adminTableRuntime = createWebRuntime();
@@ -22,13 +23,9 @@ export const adminStaffTableInput = {
   offset: 0,
 };
 
+/** The admin schedule opens on today's IST day; this is the exact query it asks for first. */
 export function getAdminScheduleTodayWindow() {
-  const now = new Date();
-  const dayStart = new Date(now);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(now);
-  dayEnd.setHours(23, 59, 59, 999);
-  return { from: dayStart.toISOString(), to: dayEnd.toISOString() };
+  return scheduleWindowInput("day", istToday());
 }
 
 export function adminPatientsListQuery() {

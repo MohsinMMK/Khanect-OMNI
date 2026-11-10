@@ -25,7 +25,7 @@ import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { PageHeader, PageSurface } from "../shell/PageSurface";
 import { CalendarNav } from "./CalendarNav";
 import { ScheduleCalendar } from "./ScheduleCalendar";
-import { STATUS_META, formatIstTime, scheduleItems, weekWindow } from "./schedule-utils";
+import { STATUS_META, formatIstTime, istToday, scheduleItems, weekWindow } from "./schedule-utils";
 
 const webRuntime = createWebRuntime();
 
@@ -37,11 +37,12 @@ interface WeekSchedulePageProps {
 }
 
 /**
- * A read-only week of the tenant's schedule on kloq (facilities and fulfillment). The query window
- * follows the week shown; route loaders prefetch `weekWindow(new Date())` for the first render.
+ * A read-only week of the tenant's schedule on kloq (facilities and fulfillment). It opens on the
+ * IST week of today; the query window follows the week shown, and route loaders prefetch
+ * `weekWindow(istToday())` for the first render.
  */
 export function WeekSchedulePage({ title, description }: WeekSchedulePageProps) {
-  const [anchor, setAnchor] = React.useState(() => new Date());
+  const [anchor, setAnchor] = React.useState(istToday);
   const [openId, setOpenId] = React.useState<string | null>(null);
   // A new week suspends on its query; the transition keeps the current week on screen meanwhile.
   const [, startTransition] = React.useTransition();

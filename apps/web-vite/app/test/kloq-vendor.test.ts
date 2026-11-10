@@ -51,6 +51,22 @@ describe("vendored kloq patches", () => {
     }
   });
 
+  it("does not redefine the app's fonts or shadows in a @theme block (patch 2)", () => {
+    // kloq's `@theme inline reference` block set `--font-sans: var(--font-sans)` and the shadow scale
+    // to runtime fallbacks; imported after the app theme it wiped Cal Sans and broke `shadow-*/5`.
+    const css = read("styles/kloq.css");
+    for (const block of blocks(css, /^@theme\b/)) {
+      expect(block).not.toMatch(/--(font|shadow)-[\w-]*\s*:/);
+    }
+  });
+
+  it("calls watchSystemScheme nowhere in kloq (patch 1)", () => {
+    const callers = [...files(kloqDir)]
+      .filter((file) => /(?<!function )\bwatchSystemScheme\(\)/.test(readFileSync(file, "utf8")))
+      .map((file) => relative(kloqDir, file).replaceAll("\\", "/"));
+    expect(callers).toEqual([]);
+  });
+
   it("inherits the coss tokens instead of redefining them on its root (patch 2)", () => {
     const css = read("styles/kloq.css");
     const COSS_TOKENS =

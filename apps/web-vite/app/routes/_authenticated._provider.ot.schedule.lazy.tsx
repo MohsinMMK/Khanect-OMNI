@@ -8,7 +8,7 @@ import {
   type ScheduleCalendarLane,
   type ScheduleCalendarProps,
 } from "../components/schedule/ScheduleCalendar";
-import { istDateAt, istDayKey } from "../components/schedule/schedule-utils";
+import { dayKeyOf, istDateAt, istToday } from "../components/schedule/schedule-utils";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/ot/schedule")({
   component: OTSchedulePage,
@@ -35,14 +35,6 @@ const STATUS_LABEL: Record<OTStatus, string> = {
 const DAY_START_HOUR = 8;
 const DAY_END_HOUR = 20;
 const SLOT_MINUTES = 30;
-
-const IST_DAY_TITLE = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
 
 // TODO: wire to server function. Placeholder bookings, the same for every day.
 const PLACEHOLDER_SCHEDULES: readonly OTSchedule[] = [
@@ -78,8 +70,9 @@ function theatreItems(schedules: readonly OTSchedule[], dayKey: string): Schedul
 function noop() {}
 
 function OTSchedulePage() {
-  const [date, setDate] = React.useState(() => new Date());
-  const dayKey = istDayKey(date);
+  // `date` is an anchor for the IST day shown (see schedule-utils), as kloq and CalendarNav read it.
+  const [date, setDate] = React.useState(istToday);
+  const dayKey = dayKeyOf(date);
   const schedules = PLACEHOLDER_SCHEDULES;
 
   const lanes = React.useMemo(() => theatreLanes(schedules), [schedules]);
@@ -97,7 +90,7 @@ function OTSchedulePage() {
     <PageSurface>
       <PageHeader title="OT Schedule" description="Operating theatre daily schedule" />
 
-      <CalendarNav unit="day" date={date} onDateChange={setDate} title={IST_DAY_TITLE.format(date)} />
+      <CalendarNav unit="day" date={date} onDateChange={setDate} />
 
       <div className="h-96">
         {/* Bookings have no detail view yet, so choosing one opens nothing. */}

@@ -40,7 +40,7 @@ import {
   Trash2Icon,
   UserIcon,
 } from "lucide-react";
-import { STATUS_META, STATUS_ORDER, formatTime } from "./schedule-utils";
+import { STATUS_META, STATUS_ORDER, formatIstDate, formatIstTime } from "./schedule-utils";
 
 interface AppointmentDetailSheetProps {
   event: ScheduleEvent | null;
@@ -101,12 +101,8 @@ export function AppointmentDetailSheet({
   const providerName = resolveProvider ? resolveProvider(event.providerId) : event.providerId;
   const start = new Date(event.scheduledAt);
   const end = new Date(start.getTime() + event.durationMinutes * 60 * 1000);
-  const dateLabel = start.toLocaleDateString([], {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  // The calendar shows Asia/Kolkata; the sheet names the same day and times.
+  const dateLabel = formatIstDate(start);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
@@ -163,7 +159,7 @@ export function AppointmentDetailSheet({
             <FramePanel className="flex flex-col gap-1">
               <FrameDescription>Time slot</FrameDescription>
               <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
-                {formatTime(start)} → {formatTime(end)}
+                {formatIstTime(start)} → {formatIstTime(end)}
               </p>
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <ClockIcon className="size-3.5" aria-hidden="true" />

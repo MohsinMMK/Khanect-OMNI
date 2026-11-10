@@ -73,13 +73,10 @@ export function AppShell({ persona }: AppShellProps) {
   }, []);
 
   const pathname = useRouterState().location.pathname;
-  const isScheduleRoute =
-    pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
+  // Fill-height routes lay out to the viewport and never scroll. The schedules are not among
+  // them: their calendar sits below the header and stats, so the page scrolls to reach it.
   const isFillHeightRoute =
-    pathname === "/dashboard" ||
-    pathname === "/tasks" ||
-    isScheduleRoute ||
-    pathname.endsWith("/facilities/map");
+    pathname === "/dashboard" || pathname === "/tasks" || pathname.endsWith("/facilities/map");
 
   return (
     <CommandPaletteProvider>

@@ -33,15 +33,13 @@ import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { AIChatPanel } from "../ai";
 import {
   STATUS_META,
-  endOfDay,
-  endOfMonth,
+  dayKeyOf,
   eventsForDay,
-  formatTime,
+  formatIstTime,
+  istDayKey,
+  istToday,
   scheduleItems,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
-  endOfWeek,
+  scheduleWindow,
 } from "../schedule/schedule-utils";
 
 /**
@@ -156,11 +154,10 @@ export function RightSidebarDrawer() {
   );
 }
 
-const toDateKey = (date: Date) => format(date, "yyyy-MM-dd");
-
+/** The IST days that hold an event, matched against the date picker's days (anchors). */
 function useEventDateKeys(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
   return useMemo<Set<string>>(
-    () => new Set((monthData?.events ?? []).map((event) => toDateKey(new Date(event.scheduledAt)))),
+    () => new Set((monthData?.events ?? []).map((event) => istDayKey(new Date(event.scheduledAt)))),
     [monthData],
   );
 }
@@ -175,19 +172,24 @@ const HAS_EVENTS_DAY_CLASS =
 
 type CalendarDrawerView = "agenda" | "time";
 
+/**
+ * Dates here follow schedule-utils: the picker's days are anchors for IST days, "today" is the IST
+ * date, and events land on (and deep-link to) their IST day.
+ */
 function CalendarPanel() {
   const navigate = useNavigate();
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [today] = useState(istToday);
+  const [date, setDate] = useState<Date | undefined>(today);
   const [view, setView] = useState<CalendarDrawerView>("agenda");
 
-  const anchor = date ?? new Date();
-  const selectedDateKey = toDateKey(anchor);
+  const anchor = date ?? today;
+  const selectedDateKey = dayKeyOf(anchor);
 
   const openScheduleEvent = (event: ScheduleEvent) => {
     navigate({
       to: "/schedule",
       search: {
-        date: format(new Date(event.scheduledAt), "yyyy-MM-dd"),
+        date: istDayKey(new Date(event.scheduledAt)),
         view: "day",
         eventId: event.id,
       } as never,
@@ -196,8 +198,7 @@ function CalendarPanel() {
 
   const { data: dayData, isLoading: dayLoading } = useQuery(
     scheduleWindowQueryOptions(sidebarRuntime, {
-      from: startOfDay(anchor).toISOString(),
-      to: endOfDay(anchor).toISOString(),
+      ...scheduleWindow("day", anchor),
       sortBy: "scheduledAt",
       sortDirection: "asc",
       limit: 200,
@@ -206,9 +207,9 @@ function CalendarPanel() {
   );
 
   const { data: monthData } = useQuery(
+    // Six weeks from the Sunday on or before the 1st: covers every day the picker shows.
     scheduleWindowQueryOptions(sidebarRuntime, {
-      from: startOfWeek(startOfMonth(anchor)).toISOString(),
-      to: endOfWeek(endOfMonth(anchor)).toISOString(),
+      ...scheduleWindow("month", anchor),
       sortBy: "scheduledAt",
       sortDirection: "asc",
       limit: 500,
@@ -236,11 +237,12 @@ function CalendarPanel() {
             captionLayout="label"
             selected={date}
             onSelect={setDate}
+            today={today}
             className="w-full bg-transparent p-0 [--cell-size:2.65rem]"
             classNames={{
               today: "text-foreground data-[selected=true]:bg-transparent",
             }}
-            modifiers={{ hasEvents: (day: Date) => eventDateKeys.has(toDateKey(day)) }}
+            modifiers={{ hasEvents: (day: Date) => eventDateKeys.has(dayKeyOf(day)) }}
             modifiersClassNames={{ hasEvents: HAS_EVENTS_DAY_CLASS }}
           />
         </CardPanel>
@@ -331,7 +333,7 @@ function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleA
                   {eventTitle(event)}
                 </span>
                 <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  {formatTime(event.scheduledAt)}
+                  {formatIstTime(new Date(event.scheduledAt))}
                 </span>
               </span>
               <span className="truncate text-xs font-normal text-muted-foreground">

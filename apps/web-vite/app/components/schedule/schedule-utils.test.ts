@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ScheduleEvent } from "@khanect/data-layer";
+import { afterEach, beforeEach, vi } from "vite-plus/test";
 import {
   STATUS_META,
   STATUS_ORDER,
+  dayKeyOf,
+  eventsForDay,
+  formatRangeForView,
   istDateAt,
   istDayKey,
+  istToday,
   scheduleItems,
-  startOfWeek,
+  scheduleWindow,
+  scheduleWindowInput,
   stepDate,
   weekWindow,
 } from "./schedule-utils";
@@ -77,21 +83,149 @@ describe("stepDate", () => {
   });
 });
 
-describe("weekWindow", () => {
-  it("spans the shown week from its first local midnight to the next week's", () => {
-    const anchor = new Date(2026, 10, 12, 15, 0);
-    const start = startOfWeek(anchor);
-    const next = new Date(start);
-    next.setDate(start.getDate() + 7);
-    expect(weekWindow(anchor)).toEqual({ from: start.toISOString(), to: next.toISOString() });
+/**
+ * Expected windows are written out by hand: IST is UTC+05:30, so IST midnight of day D is
+ * 18:30Z on D-1. Nov 2026 starts on a Sunday; kloq's month grid is 42 days from that Sunday.
+ */
+describe("scheduleWindow (what kloq shows, fetched as IST midnights)", () => {
+  // Wed 11 Nov 2026, as a calendar anchor (local Y/M/D), at an odd time of day.
+  const anchor = new Date(2026, 10, 11, 15, 45);
+
+  it("day: IST 00:00 of the day up to IST 00:00 of the next", () => {
+    expect(scheduleWindow("day", anchor)).toEqual({
+      from: "2026-11-10T18:30:00.000Z",
+      to: "2026-11-11T18:30:00.000Z",
+    });
   });
 
-  it("is the same window for every day of one week (one cache entry per week)", () => {
-    const sunday = startOfWeek(new Date(2026, 10, 12));
-    const saturday = new Date(sunday);
-    saturday.setDate(sunday.getDate() + 6);
-    saturday.setHours(23, 59);
-    expect(weekWindow(saturday)).toEqual(weekWindow(sunday));
+  it("week: Sun 8 – Sat 14 Nov, the week kloq draws with weekStartsOn Sunday", () => {
+    expect(scheduleWindow("week", anchor)).toEqual({
+      from: "2026-11-07T18:30:00.000Z",
+      to: "2026-11-14T18:30:00.000Z",
+    });
+    expect(weekWindow(anchor)).toEqual(scheduleWindow("week", anchor));
+  });
+
+  it("week: a Sunday and a Saturday anchor stay in their own week", () => {
+    expect(weekWindow(new Date(2026, 10, 8))).toEqual({
+      from: "2026-11-07T18:30:00.000Z",
+      to: "2026-11-14T18:30:00.000Z",
+    });
+    expect(weekWindow(new Date(2026, 10, 14, 23, 59))).toEqual({
+      from: "2026-11-07T18:30:00.000Z",
+      to: "2026-11-14T18:30:00.000Z",
+    });
+    expect(weekWindow(new Date(2026, 10, 15))).toEqual({
+      from: "2026-11-14T18:30:00.000Z",
+      to: "2026-11-21T18:30:00.000Z",
+    });
+  });
+
+  it("month: kloq's 42-day grid, Sun 1 Nov – Sat 12 Dec 2026", () => {
+    const window = scheduleWindow("month", anchor);
+    expect(window).toEqual({
+      from: "2026-10-31T18:30:00.000Z",
+      to: "2026-12-12T18:30:00.000Z",
+    });
+    expect((Date.parse(window.to) - Date.parse(window.from)) / 86_400_000).toBe(42);
+  });
+
+  it("month: a month that does not start on Sunday starts the grid on the Sunday before", () => {
+    // 1 Dec 2026 is a Tuesday: the grid runs Sun 29 Nov – Sat 9 Jan 2027.
+    expect(scheduleWindow("month", new Date(2026, 11, 31))).toEqual({
+      from: "2026-11-28T18:30:00.000Z",
+      to: "2027-01-09T18:30:00.000Z",
+    });
+  });
+});
+
+describe("scheduleWindowInput", () => {
+  it("is the page's whole query input: the window, the filters, ascending by time", () => {
+    expect(scheduleWindowInput("week", new Date(2026, 10, 11))).toEqual({
+      from: "2026-11-07T18:30:00.000Z",
+      to: "2026-11-14T18:30:00.000Z",
+      search: undefined,
+      status: undefined,
+      providerId: undefined,
+      patientId: undefined,
+      sortBy: "scheduledAt",
+      sortDirection: "asc",
+      limit: 200,
+      offset: 0,
+    });
+    expect(
+      scheduleWindowInput("day", new Date(2026, 10, 11), {
+        search: "  asha ",
+        status: "cancelled",
+        providerId: " p-1 ",
+        patientId: "",
+      }),
+    ).toMatchObject({ search: "asha", status: ["cancelled"], providerId: "p-1", patientId: undefined });
+  });
+});
+
+describe("IST today and anchors", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("today is the IST calendar day, whatever the machine's zone (20:00Z on 11 Nov is 12 Nov IST)", () => {
+    vi.setSystemTime(new Date("2026-11-11T20:00:00.000Z"));
+    const today = istToday();
+    expect([today.getFullYear(), today.getMonth(), today.getDate()]).toEqual([2026, 10, 12]);
+    expect(dayKeyOf(today)).toBe("2026-11-12");
+    expect(scheduleWindow("day", today)).toEqual({
+      from: "2026-11-11T18:30:00.000Z",
+      to: "2026-11-12T18:30:00.000Z",
+    });
+    expect(weekWindow(today)).toEqual({
+      from: "2026-11-07T18:30:00.000Z",
+      to: "2026-11-14T18:30:00.000Z",
+    });
+  });
+
+  it("names an anchor's own calendar day", () => {
+    expect(dayKeyOf(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+  });
+});
+
+describe("eventsForDay", () => {
+  it("keeps the events on the anchor's IST day, in time order", () => {
+    const late = { ...EVENT, id: "late", scheduledAt: "2026-11-11T20:00:00.000Z" }; // 12 Nov 01:30 IST
+    const early = { ...EVENT, id: "early", scheduledAt: "2026-11-11T18:30:00.000Z" }; // 12 Nov 00:00 IST
+    const before = { ...EVENT, id: "before", scheduledAt: "2026-11-11T18:29:00.000Z" }; // 11 Nov 23:59 IST
+    expect(eventsForDay([late, before, early], new Date(2026, 10, 12)).map((e) => e.id)).toEqual([
+      "early",
+      "late",
+    ]);
+    expect(eventsForDay([late, before, early], new Date(2026, 10, 11)).map((e) => e.id)).toEqual([
+      "before",
+    ]);
+  });
+});
+
+describe("formatRangeForView", () => {
+  it("titles a day with its weekday, day, month and year", () => {
+    expect(formatRangeForView("day", new Date(2026, 10, 11, 23, 30))).toBe("Wednesday, 11 November 2026");
+  });
+
+  it("titles a week inside one month with the month once", () => {
+    expect(formatRangeForView("week", new Date(2026, 10, 11))).toBe("8 – 14 Nov 2026");
+  });
+
+  it("titles a week across two months with both months", () => {
+    expect(formatRangeForView("week", new Date(2026, 11, 2))).toBe("29 Nov – 5 Dec 2026");
+  });
+
+  it("titles a week across two years with both years", () => {
+    expect(formatRangeForView("week", new Date(2026, 11, 30))).toBe("27 Dec 2026 – 2 Jan 2027");
+  });
+
+  it("titles a month with its name and year", () => {
+    expect(formatRangeForView("month", new Date(2026, 10, 30, 23, 0))).toBe("November 2026");
   });
 });
 

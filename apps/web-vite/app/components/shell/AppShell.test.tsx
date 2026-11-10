@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from "vite-plus/test";
+import { beforeEach, describe, it, expect, vi } from "vite-plus/test";
 import { screen } from "@testing-library/react";
 import type React from "react";
 import { renderWithProviders } from "@/test/utils";
 import { AppShell } from "./AppShell";
+
+const router = vi.hoisted(() => ({ pathname: "/dashboard" }));
 
 // Mock the router hooks/components that AppShell and TopNav depend on
 vi.mock("@tanstack/react-router", async () => {
@@ -11,7 +13,7 @@ vi.mock("@tanstack/react-router", async () => {
   return {
     ...actual,
     useRouterState: () => ({
-      location: { pathname: "/dashboard" },
+      location: { pathname: router.pathname },
       matches: [{ routeId: "/_authenticated/_admin/dashboard" }],
     }),
     Link: ({
@@ -106,6 +108,10 @@ vi.mock("@/components/notifications", () => ({
 }));
 
 describe("AppShell", () => {
+  beforeEach(() => {
+    router.pathname = "/dashboard";
+  });
+
   it("renders with admin persona", () => {
     renderWithProviders(<AppShell persona="admin" />);
 
@@ -152,4 +158,29 @@ describe("AppShell", () => {
     expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("app-main-canvas-shadow");
     expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("md:shadow-xl");
   });
+
+  /** The scrolling column under the header that holds the routed page. */
+  const contentColumn = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('[class*="@container/main"]')!;
+
+  it.each(["/dashboard", "/tasks", "/facilities/map"])(
+    "keeps %s a fill-height route that does not scroll",
+    (pathname) => {
+      router.pathname = pathname;
+      const { container } = renderWithProviders(<AppShell persona="admin" />);
+      expect(contentColumn(container)).toHaveClass("overflow-hidden");
+      expect(contentColumn(container)).not.toHaveClass("overflow-y-auto");
+    },
+  );
+
+  it.each(["/schedule", "/provider/schedule"])(
+    "lets %s scroll, so the calendar below the header and stats stays reachable",
+    (pathname) => {
+      router.pathname = pathname;
+      const { container } = renderWithProviders(<AppShell persona="admin" />);
+      expect(contentColumn(container)).toHaveClass("overflow-y-auto");
+      expect(contentColumn(container)).not.toHaveClass("overflow-hidden");
+      expect(screen.getByTestId("outlet").parentElement).not.toHaveClass("overflow-hidden");
+    },
+  );
 });

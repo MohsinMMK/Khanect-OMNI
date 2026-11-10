@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { ThemeProvider } from "@/lib/theme/theme-provider";
 import { ScheduleCalendar, toKloqEvents, type ScheduleCalendarItem } from "./ScheduleCalendar";
 
-const DAY = new Date("2026-11-10T00:00:00+05:30");
+/** kloq reads the anchor's local year/month/day as the IST calendar day, in any browser zone. */
+const DAY = new Date(2026, 10, 10);
 
 const ITEMS: ScheduleCalendarItem[] = [
   { id: "appt-1", title: "Consultation — Asha Rao", start: "2026-11-10T04:30:00.000Z", end: "2026-11-10T05:00:00.000Z" },
@@ -101,6 +102,38 @@ describe("ScheduleCalendar", () => {
     }
     // Navigation keys still work.
     expect(fireEvent.keyDown(block, { key: "ArrowRight" })).toBe(true);
+  });
+
+  it("blocks ⌘C/Ctrl+C after a click even when focus has fallen back to <body> (kloq listens on document)", async () => {
+    const write = vi.fn(() => Promise.resolve());
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { write, writeText }, configurable: true });
+    renderCalendar();
+    const block = await eventBlock("Consultation — Asha Rao");
+    fireEvent.pointerDown(block, { button: 0, pointerId: 1 });
+    fireEvent.pointerUp(block, { button: 0, pointerId: 1 });
+    fireEvent.click(block);
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(document.activeElement).toBe(document.body);
+
+    for (const init of [{ key: "c", ctrlKey: true }, { key: "c", metaKey: true }, { key: "d", code: "KeyD", altKey: true }]) {
+      expect(fireEvent.keyDown(document.body, init), JSON.stringify(init)).toBe(false);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(write).not.toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
+    expect(document.documentElement).not.toHaveAttribute("data-design-mode");
+  });
+
+  it("leaves copy alone when the last click was outside the calendar", async () => {
+    renderCalendar();
+    await eventBlock("Consultation — Asha Rao");
+    const outside = document.createElement("input");
+    document.body.append(outside);
+    fireEvent.pointerDown(outside, { button: 0, pointerId: 1 });
+    outside.focus();
+    expect(fireEvent.keyDown(outside, { key: "c", ctrlKey: true })).toBe(true);
+    outside.remove();
   });
 
   it("blocks the context menu", async () => {

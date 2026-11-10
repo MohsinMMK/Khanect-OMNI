@@ -129,6 +129,21 @@ describe("AppointmentDetailSheet", () => {
     expect(onCancel).toHaveBeenCalledWith(event);
   });
 
+  it("shows the date and time slot in IST, whatever the machine's zone", () => {
+    // 20:00Z on 11 Nov is 01:30 on Thursday 12 Nov in Kolkata.
+    render(
+      <AppointmentDetailSheet
+        event={{ ...event, scheduledAt: "2026-11-11T20:00:00.000Z" }}
+        open
+        onOpenChange={vi.fn()}
+        canUpdateStatus={false}
+      />,
+    );
+
+    expect(screen.getByText("Thursday, 12 November 2026")).toBeInTheDocument();
+    expect(screen.getByText("1:30 am → 2:00 am")).toBeInTheDocument();
+  });
+
   it("hides the status actions for tasks", () => {
     render(
       <AppointmentDetailSheet
