@@ -323,3 +323,125 @@ Expected: everything passes. `audit-official-ui` does not flag token-only change
 - [ ] **Step 3: Open the PR**
 
 Push `feat/coss-foundation` and open a PR to `master` titled `feat(ui): coss foundation — theme, fonts, Base UI 1.9, registries`. In the body, link the spec and this plan, include the screenshots, and end with the attribution line. Bind the PR with the ccd_pr tools.
+
+---
+
+## Stage 2: Icons (Hugeicons → lucide-react)
+
+Branch: `feat/coss-icons`, cut from `feat/coss-foundation`. The PR is stacked on #13 and is retargeted once #13 merges.
+
+**Icon map:** [`scripts/codemods/hugeicons-to-lucide.map.json`](../../scripts/codemods/hugeicons-to-lucide.map.json), committed in Task 2.2. It was produced by a mapping workflow (one mapper per chunk reading real call sites, plus a skeptic per chunk), and every value was then checked against the `lucide-react@1.70.0` exports.
+- `wrapper`: the 148 exports of `app/components/icons/hugeicons.tsx`, each mapped to a lucide `…Icon` name.
+- `ui`: the 20 Hugeicons that `packages/ui` imports directly.
+- `callSiteOverrides`: three per-file splits where one wrapper name carries two meanings:
+  - `ClipboardText` becomes `CopyIcon` on copy buttons.
+  - `ChatCircle` becomes `BellIcon` on the Alerts nav items.
+  - `CaretUpDown` becomes `ArrowUpDownIcon` on table sort indicators.
+- **12 deliberate meaning fixes**, where today's glyph was a stand-in: Bell→`BellIcon`, BookOpen→`BookOpenIcon`, Brain→`BrainIcon`, Briefcase→`BriefcaseIcon`, Fingerprint→`FingerprintIcon`, Heart→`HeartIcon`, Heartbeat→`HeartPulseIcon`, Hospital→`HospitalIcon`, Info→`InfoIcon`, PhoneDisconnect→`PhoneOffIcon`, Play→`PlayIcon`, ShieldCheck→`ShieldCheckIcon`.
+
+**Stage 2 global constraints (in addition to the plan's Global Constraints):**
+- **Imports:** `import { XIcon } from "lucide-react"` directly, using the `…Icon` export names (the coss convention). No app-level icon wrapper.
+- **Version:** `lucide-react` is exactly `1.70.0` in both `@khanect/ui` and `apps/web-vite`.
+- **Removed props:** `weight` props are deleted. The wrapper already ignored them and lucide has no equivalent. `strokeWidth={2}` is lucide's default and may be dropped.
+- **End state:** no `@hugeicons/*` dependency, import or file remains anywhere in `apps/web-vite` or `packages/ui`.
+
+**Stage 2 review focus:**
+1. **One name, two meanings.** The three known splits are handled. Any other call site where the mapped icon misleads in context, for example a warning shown as a bell, is a bug.
+2. **Icons passed as values,** such as `icon: Bell` in nav configs, widget registries and the command palette. They must be renamed, not only the JSX tags. → Task 2.2's codemod tests.
+3. **Visual size.** Lucide glyphs fill their 24px box differently from Hugeicons. The browser check compares the sidebar, dashboard and patients toolbar for icons that are visibly too large or too small.
+
+### Task 2.1: The UI audit enforces Lucide
+
+**Files:**
+- Modify: `scripts/audit-official-ui.mjs`. Export `RULES` and `findViolations(text: string): { id: string }[]`, and keep the CLI behaviour. Remove the `lucide` rule. Add these rules:
+  - `hugeicons-import`, matching `/from ["']@hugeicons\//`
+  - `icon-wrapper-import`, matching `/from ["'][^"']*components\/icons\/hugeicons["']/`
+- Create: `scripts/audit-official-ui.test.mjs` (`node:test`)
+- Modify: `.github/workflows/ci.yaml` line 97, to also run `node --test scripts/audit-official-ui.test.mjs`
+
+- [ ] **Step 1: Write the failing tests**
+  - `test("lucide imports are allowed")`: `findViolations('import { XIcon } from "lucide-react"')` returns `[]`.
+  - `test("hugeicons imports are banned")`: `from "@hugeicons/react"` and `from "@hugeicons/core-free-icons"` each yield `hugeicons-import`.
+  - `test("the old icon wrapper is banned")`: `from "@/components/icons/hugeicons"` yields `icon-wrapper-import`.
+  - `test("existing token rules still apply")`: `"bg-emerald-500"` still yields a violation.
+- [ ] **Step 2:** Run `node --test scripts/audit-official-ui.test.mjs`. Expected: FAIL, because `findViolations` is not exported.
+- [ ] **Step 3:** Implement as described under Files.
+- [ ] **Step 4:** Run the same command. Expected: PASS.
+- [ ] **Step 5:** Commit: `ci(ui): audit enforces lucide icons instead of banning them`.
+
+### Task 2.2: Codemod `scripts/codemods/hugeicons-to-lucide.mjs`
+
+**Files:**
+- Create: `scripts/codemods/hugeicons-to-lucide.mjs`. CLI: `node scripts/codemods/hugeicons-to-lucide.mjs <dir>...`. It exports `transformSource(fileName: string, text: string, map): string` and throws on conflicts.
+- Create: `scripts/codemods/hugeicons-to-lucide.test.mjs` (`node:test`)
+- Commit: `scripts/codemods/hugeicons-to-lucide.map.json`, already generated.
+
+**Interfaces:**
+- **Produces:** `transformSource`. Task 2.3 runs the CLI over `apps/web-vite/app` and Task 2.4 over `packages/ui/src`.
+
+**Approach:**
+- Use the TypeScript compiler API, from the `typescript` the repo already has. For each import specifier taken from the wrapper module, call a `LanguageService`'s `findRenameLocations` on its local name, with `providePrefixAndSuffixTextForRename: true`. This renames every reference, including shorthand properties and values such as `icon: Bell`, without touching unrelated identifiers.
+- Then rewrite the import into `lucide-react`, merging it into any existing `lucide-react` import in the file.
+- Apply `callSiteOverrides` by file path.
+- For `packages/ui`, rewrite `<HugeiconsIcon icon={Name} …rest />` to `<LucideName …rest />`, drop `strokeWidth={2}`, and remove the `@hugeicons/*` imports.
+- In both modes, remove `weight` JSX attributes from renamed icons.
+- Map the wrapper's type exports `Icon` and `HugeiconsCompatibilityIcon` to `LucideIcon`, and `IconProps` and `HugeiconsCompatibilityProps` to `LucideProps`.
+
+- [ ] **Step 1: Write the failing tests.** Each test feeds an input string and checks the exact output string.
+  - `test("renames JSX usage and rewrites the import")`: `import { Bell } from "@/components/icons/hugeicons"` together with `<Bell className="size-4" />` becomes `import { BellIcon } from "lucide-react"` with `<BellIcon className="size-4" />`.
+  - `test("renames icons passed as values")`: `{ label: "Alerts", icon: Bell }` becomes `icon: BellIcon`.
+  - `test("keeps object keys stable for shorthand properties")`: `({ Bell })` becomes `({ Bell: BellIcon })`.
+  - `test("merges into an existing lucide-react import")`.
+  - `test("drops weight props")`: `<Check weight="bold" />` becomes `<CheckIcon />`.
+  - `test("maps wrapper type exports")`: `import type { Icon }` becomes `import type { LucideIcon } from "lucide-react"`.
+  - `test("applies call-site overrides by file")`: in `.../components/ai/AIChatPanel.tsx`, `ClipboardText` becomes `CopyIcon`.
+  - `test("rewrites HugeiconsIcon elements in ui components")`: `<HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-4" />` becomes `<CheckIcon className="size-4" />`.
+  - `test("throws on a local name collision")`: a file that already declares `BellIcon` throws `/collision.*BellIcon/`.
+  - `test("throws on an unmapped icon")`: an unmapped name throws `/unmapped/`.
+- [ ] **Step 2:** Run `node --test scripts/codemods/hugeicons-to-lucide.test.mjs`. Expected: FAIL, module not found.
+- [ ] **Step 3:** Implement `transformSource` and the CLI. The CLI must report counts per file and exit non-zero if any file throws.
+- [ ] **Step 4:** Run the same command. Expected: PASS, 10/10.
+- [ ] **Step 5:** Commit: `build(web): add hugeicons-to-lucide codemod and verified icon map`.
+
+### Task 2.3: Move the web app to Lucide
+
+**Files:**
+- Modify: the ~160 files under `apps/web-vite/app` that import the wrapper (codemod output).
+- Modify by hand: `components/shell/LogoutButton.test.tsx:12` and `components/staff/StaffCard.test.tsx:59`. Their `vi.mock("@/components/icons/hugeicons", …)` becomes `vi.mock("lucide-react", …)` with the new `…Icon` keys.
+- Delete: `app/components/icons/hugeicons.tsx` and `app/test/hugeicons.test.ts`.
+- Modify: `apps/web-vite/package.json`. Add `lucide-react` `1.70.0` (exact). Remove `@hugeicons/react` and `@hugeicons/core-free-icons`.
+- Create: `apps/web-vite/app/test/icons-lucide-only.test.ts`
+
+- [ ] **Step 1: Write the failing test.**
+  - `test("no app file imports Hugeicons or the old wrapper")`: walk `app/**/*.{ts,tsx}` and assert that no file matches `/from ["']@hugeicons\//` or `/components\/icons\/hugeicons["']/`.
+  - `test("web app depends on lucide-react 1.70.0 and not hugeicons")`: read `package.json`.
+- [ ] **Step 2:** Run `cd apps/web-vite && pnpm exec vp test run app/test/icons-lucide-only.test.ts`. Expected: FAIL, about 160 files.
+- [ ] **Step 3:** Run `node scripts/codemods/hugeicons-to-lucide.mjs apps/web-vite/app`, then make the hand edits, deletions and dependency changes, then `pnpm install`.
+- [ ] **Step 4:** Run the test (expected PASS), then `cd apps/web-vite && pnpm exec tsc --noEmit`, `pnpm exec vp lint` and `pnpm --filter @khanect/web-vite run test:run`. Expected: all green.
+- [ ] **Step 5:** Commit: `refactor(web): replace Hugeicons with lucide-react`.
+
+### Task 2.4: Move `packages/ui` to Lucide
+
+**Files:**
+- Modify: the 22 `packages/ui/src/components/*.tsx` files that import `@hugeicons/*` (codemod in ui mode).
+- Modify: `packages/ui/package.json`. Add `lucide-react` `1.70.0` (exact). Remove both `@hugeicons/*` packages.
+- Create: `packages/ui/src/components/icons-lucide-only.test.ts`, the same scan as Task 2.3 over `packages/ui/src`.
+
+- [ ] **Step 1:** Write the test.
+- [ ] **Step 2:** Run `pnpm --dir packages/ui exec vp test run src/components/icons-lucide-only.test.ts`. Expected: FAIL, 22 files.
+- [ ] **Step 3:** Run `node scripts/codemods/hugeicons-to-lucide.mjs packages/ui/src`, then update the dependencies and run `pnpm install`.
+- [ ] **Step 4:** Run `pnpm --dir packages/ui run test`, `typecheck` and `lint`, and the full web suite. Expected: all green.
+- [ ] **Step 5:** Commit: `refactor(ui): replace Hugeicons with lucide-react`.
+
+### Task 2.5: Rules, verification and PR
+
+**Files:**
+- Modify: the `AGENTS.md` Design System section. Change the Icons bullet to: "lucide-react only (coss ui convention), imported directly as `…Icon` names — no Hugeicons, Phosphor or Radix icons." Change the Key Folders and Design System references to the icon wrapper accordingly.
+- Modify: every `docs/20-design/*.md` mention of Hugeicons (`grep -rln -i hugeicons docs/20-design`).
+
+- [ ] **Step 1:** Make the doc edits.
+- [ ] **Step 2: Full verification.**
+  - Run `pnpm exec nx affected -t lint,typecheck,test,build --base=master`, `pnpm audit:official-ui:strict`, `node --test scripts/audit-official-ui.test.mjs scripts/codemods/hugeicons-to-lucide.test.mjs`, and `grep -rn "@hugeicons" apps/web-vite packages/ui --include=*.ts --include=*.tsx --include=package.json`.
+  - Expected: everything green and the grep empty.
+- [ ] **Step 3: Browser check** of `/dashboard`, `/patients`, `/schedule`, the sidebar and the command palette, in light and dark mode, against Stage 2 review focus 1–3. Take screenshots for the PR.
+- [ ] **Step 4:** Push `feat/coss-icons` and open a PR with base `feat/coss-foundation`, titled `refactor(ui): coss icons — Hugeicons → lucide-react`. List the 12 meaning fixes and the 3 call-site splits in the body.
