@@ -1,19 +1,8 @@
-import type * as React from "react";
 import { createLazyFileRoute } from "@tanstack/react-router";
-import {
-  Button,
-  Checkbox,
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-  Input,
-  Label,
-} from "@khanect/ui";
+import { Button, Checkbox, Input, Label } from "@khanect/ui";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { Field, FieldLabel } from "../components/forms/field";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface, SettingsSection } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/settings")({
   component: ProviderSettingsPage,
@@ -29,29 +18,6 @@ const NOTIFICATION_OPTIONS = [
   { id: "notify-urgent-updates", label: "SMS alerts for urgent patient updates", defaultChecked: true },
   { id: "notify-daily-summary", label: "Daily schedule summary", defaultChecked: false },
 ] as const;
-
-/** coss settings section (p-frame-1): frame header above one frame panel. */
-function SettingsSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Frame>
-      <FrameHeader>
-        <FrameTitle role="heading" aria-level={2}>
-          {title}
-        </FrameTitle>
-        <FrameDescription>{description}</FrameDescription>
-      </FrameHeader>
-      <FramePanel>{children}</FramePanel>
-    </Frame>
-  );
-}
 
 function ProviderSettingsPage() {
   const { session } = Route.useLoaderData() as {

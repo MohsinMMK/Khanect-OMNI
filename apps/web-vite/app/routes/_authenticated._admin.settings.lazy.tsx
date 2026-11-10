@@ -3,7 +3,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type * as React from "react";
 import {
   BellIcon,
   CheckIcon,
@@ -28,11 +27,6 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
   Label,
   Button,
   Radio,
@@ -54,7 +48,7 @@ import { NotificationSettings } from "../components/settings/NotificationSetting
 import { IntegrationSettings } from "../components/settings/IntegrationSettings";
 import { AccountSettings } from "../components/settings/AccountSettings";
 import { useTheme, type ThemeMode } from "../lib/theme";
-import { PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface, SettingsSection } from "../components/shell/page-kit";
 export const Route = createLazyFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
 });
@@ -160,29 +154,6 @@ function SettingsPage() {
   );
 }
 
-/** One settings block: coss Frame with a header above a single panel (particle p-frame-1). */
-function SettingsFrame({
-  title,
-  description,
-  children,
-  className,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <Frame>
-      <FrameHeader>
-        <FrameTitle>{title}</FrameTitle>
-        <FrameDescription>{description}</FrameDescription>
-      </FrameHeader>
-      <FramePanel className={className}>{children}</FramePanel>
-    </Frame>
-  );
-}
-
 // Appearance Settings Section
 function AppearanceSettings() {
   const { themeMode, setThemeMode } = useTheme();
@@ -194,13 +165,13 @@ function AppearanceSettings() {
       description="Official taupe preset — light, dark, or system. No custom accent palettes."
     >
       <div className="flex flex-col gap-6">
-        <SettingsFrame title="Theme" description="Choose light, dark, or system">
+        <SettingsSection title="Theme" description="Choose light, dark, or system" headingLevel={3}>
           <ThemeRadioGroup themeMode={themeMode} setThemeMode={setThemeMode} />
-        </SettingsFrame>
+        </SettingsSection>
 
-        <SettingsFrame title="Font Style" description="Choose your preferred font style">
+        <SettingsSection title="Font Style" description="Choose your preferred font style" headingLevel={3}>
           <FontRadioGroup selectedFont={selectedFont} setSelectedFont={setSelectedFont} />
-        </SettingsFrame>
+        </SettingsSection>
       </div>
     </PageSection>
   );
@@ -370,50 +341,50 @@ function GeneralSettings() {
 
   return (
     <PageSection title="General" description="General application settings">
-      <SettingsFrame
+      <SettingsSection
         title="Regional"
         description="Language and timezone preferences"
-        className="flex flex-col gap-4"
+        headingLevel={3}
       >
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="lang">Language</Label>
-            <Select
-              items={LANGUAGE_OPTIONS}
-              value={language}
-              onValueChange={(value) => value != null && setLanguage(value)}
-            >
-              <SelectTrigger id="lang">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectPopup>
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tz">Timezone</Label>
-            <Select
-              items={TIMEZONE_OPTIONS}
-              value={timezone}
-              onValueChange={(value) => value != null && setTimezone(value)}
-            >
-              <SelectTrigger id="tz">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectPopup>
-                {TIMEZONE_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          </div>
-      </SettingsFrame>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="lang">Language</Label>
+          <Select
+            items={LANGUAGE_OPTIONS}
+            value={language}
+            onValueChange={(value) => value != null && setLanguage(value)}
+          >
+            <SelectTrigger id="lang">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {LANGUAGE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="tz">Timezone</Label>
+          <Select
+            items={TIMEZONE_OPTIONS}
+            value={timezone}
+            onValueChange={(value) => value != null && setTimezone(value)}
+          >
+            <SelectTrigger id="tz">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {TIMEZONE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+      </SettingsSection>
     </PageSection>
   );
 }

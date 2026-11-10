@@ -5,9 +5,13 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   Button,
   Card,
+  CardDescription,
+  CardHeader,
   CardPanel,
+  CardTitle,
+  Field,
+  FieldLabel,
   Input,
-  Label,
   Select,
   SelectItem,
   SelectPopup,
@@ -67,27 +71,27 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
   const bedItems = availableBeds.map((b) => ({ value: b.id, label: `Bed ${b.bed_number}` }));
 
   return (
-    <Card className="max-w-2xl mx-auto">
-      <CardPanel className="p-6 gap-y-6">
-        <div>
-          <h2 className="text-lg font-semibold">Admit Patient</h2>
-          <p className="text-sm text-muted-foreground">Assign the patient to a ward and bed</p>
-        </div>
+    <Card className="mx-auto w-full max-w-2xl">
+      <CardHeader>
+        <CardTitle render={<h2 />}>Admit Patient</CardTitle>
+        <CardDescription>Assign the patient to a ward and bed</CardDescription>
+      </CardHeader>
+      <CardPanel>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-5"
+          className="flex flex-col gap-5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <form.Field name="wardId">
               {(f) => (
-                <div className="gap-y-1.5">
-                  <Label htmlFor="ward-select" className="text-sm">
+                <Field className="items-stretch">
+                  <FieldLabel htmlFor="ward-select">
                     Ward
-                  </Label>
+                  </FieldLabel>
                   <Select
                     items={wardItems}
                     value={f.state.value}
@@ -108,16 +112,16 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                       ))}
                     </SelectPopup>
                   </Select>
-                </div>
+                </Field>
               )}
             </form.Field>
 
             <form.Field name="bedId">
               {(f) => (
-                <div className="gap-y-1.5">
-                  <Label htmlFor="bed-select" className="text-sm">
+                <Field className="items-stretch">
+                  <FieldLabel htmlFor="bed-select">
                     Bed
-                  </Label>
+                  </FieldLabel>
                   <Select
                     items={bedItems}
                     value={f.state.value}
@@ -138,17 +142,17 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                       ))}
                     </SelectPopup>
                   </Select>
-                </div>
+                </Field>
               )}
             </form.Field>
           </div>
 
           <form.Field name="admissionDiagnosis">
             {(f) => (
-              <div className="gap-y-1.5">
-                <Label htmlFor="admission-diagnosis" className="text-sm">
+              <Field className="items-stretch">
+                <FieldLabel htmlFor="admission-diagnosis">
                   Admission Diagnosis
-                </Label>
+                </FieldLabel>
                 <Textarea
                   id="admission-diagnosis"
                   rows={4}
@@ -157,16 +161,16 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                   onChange={(e) => f.handleChange(e.target.value)}
                   required
                 />
-              </div>
+              </Field>
             )}
           </form.Field>
 
           <form.Field name="expectedStayDays">
             {(f) => (
-              <div className="gap-y-1.5">
-                <Label htmlFor="expected-stay" className="text-sm">
+              <Field className="items-stretch">
+                <FieldLabel htmlFor="expected-stay">
                   Expected Stay (days)
-                </Label>
+                </FieldLabel>
                 <Input
                   id="expected-stay"
                   type="number"
@@ -175,7 +179,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                   onChange={(e) => f.handleChange(Number(e.target.value))}
                   required
                 />
-              </div>
+              </Field>
             )}
           </form.Field>
 

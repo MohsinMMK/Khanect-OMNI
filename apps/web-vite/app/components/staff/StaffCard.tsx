@@ -12,7 +12,7 @@ import {
 } from "@khanect/ui";
 import { ClockIcon, EllipsisIcon, MailIcon, PencilIcon, PhoneIcon, Trash2Icon } from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
-import { StaffRoleBadge } from "./StaffViewSheet";
+import { StaffRoleBadge } from "./staff-badges";
 
 interface StaffCardProps {
   staff: StaffMember;

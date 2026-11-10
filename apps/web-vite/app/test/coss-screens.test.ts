@@ -21,7 +21,7 @@ function* sourceFiles(dir: string): Generator<string> {
     if (["node_modules", "__tests__", "test", "e2e"].includes(entry.name) || entry.name.startsWith(".")) continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) yield* sourceFiles(full);
-    else if (/\.tsx$/.test(entry.name) && !/\.test\.tsx$/.test(entry.name)) yield full;
+    else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx")) yield full;
   }
 }
 
@@ -58,5 +58,11 @@ describe("authenticated screens use coss parts (Stage 5)", () => {
 
   it("no custom shadows (coss components bring their own)", () => {
     expect(offenders(/\bshadow-(sm|md|lg|xl|2xl)\b/)).toEqual([]);
+  });
+
+  it("Badges use only default, secondary, outline or destructive (red stays destructive)", () => {
+    expect(offenders(/<Badge\b[^>]*\bvariant=["'](error|success|warning|info)["']/)).toEqual([]);
+    // Badge config maps ({ label, variant: "error" }) and their variant unions.
+    expect(offenders(/\bvariant:\s*["'](error|success|warning|info)["']|variant:\s*["']error["']\s*\|/)).toEqual([]);
   });
 });

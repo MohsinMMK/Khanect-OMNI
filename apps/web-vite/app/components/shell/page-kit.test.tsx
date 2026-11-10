@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import { Table, TableBody, TableCell, TableRow } from "@khanect/ui";
@@ -8,6 +8,7 @@ import {
   PageHeader,
   PageSection,
   PageSurface,
+  SettingsSection,
   StatCard,
   StatCardGrid,
 } from "./page-kit";
@@ -127,6 +128,85 @@ describe("page kit (coss compositions)", () => {
       );
       expect(html).not.toMatch(/bg-linear-to-t|from-primary\/5|data-appearance|(^|\s)shadow-xs(\s|")|shadow-none/);
       expect(html).toContain("tabular-nums");
+    });
+  });
+
+  describe("SettingsSection (coss Frame, particle p-frame-1)", () => {
+    it("is a coss Frame identified by data-kind, not data-slot", () => {
+      const { container } = render(<SettingsSection title="General">body</SettingsSection>);
+      const frame = container.firstElementChild as HTMLElement;
+      expect(frame).toHaveAttribute("data-slot", "frame");
+      expect(frame).toHaveAttribute("data-kind", "settings-section");
+    });
+
+    it("renders the title as a level-2 heading in the frame header by default", () => {
+      render(<SettingsSection title="Notifications">body</SettingsSection>);
+      const heading = screen.getByRole("heading", { name: "Notifications", level: 2 });
+      expect(heading).toHaveAttribute("data-slot", "frame-panel-title");
+      expect(heading.closest('[data-slot="frame-panel-header"]')).not.toBeNull();
+    });
+
+    it("takes a heading level for sections nested under a page section heading", () => {
+      render(
+        <SettingsSection title="Theme" headingLevel={3}>
+          body
+        </SettingsSection>,
+      );
+      expect(screen.getByRole("heading", { name: "Theme", level: 3 })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { level: 2 })).toBeNull();
+    });
+
+    it("renders the description in the frame header when given", () => {
+      render(
+        <SettingsSection title="Security" description="Security and access settings">
+          body
+        </SettingsSection>,
+      );
+      const description = screen.getByText("Security and access settings");
+      expect(description).toHaveAttribute("data-slot", "frame-panel-description");
+      expect(description.closest('[data-slot="frame-panel-header"]')).not.toBeNull();
+    });
+
+    it("renders no description slot without a description", () => {
+      const { container } = render(<SettingsSection title="Account">body</SettingsSection>);
+      expect(container.querySelector('[data-slot="frame-panel-description"]')).toBeNull();
+    });
+
+    it("puts the icon inside the heading, before the title, without changing its name", () => {
+      render(
+        <SettingsSection title="Appearance" icon={<svg data-testid="section-icon" aria-hidden="true" />}>
+          body
+        </SettingsSection>,
+      );
+      const heading = screen.getByRole("heading", { name: "Appearance" });
+      const icon = screen.getByTestId("section-icon");
+      expect(heading.firstElementChild).toBe(icon);
+      expect(heading.className.split(/\s+/)).toEqual(expect.arrayContaining(["flex", "items-center", "gap-2"]));
+    });
+
+    it("stacks the children in one frame panel with gap spacing", () => {
+      const { container } = render(
+        <SettingsSection title="General">
+          <p>first</p>
+          <p>second</p>
+        </SettingsSection>,
+      );
+      const panels = container.querySelectorAll('[data-slot="frame-panel"]');
+      expect(panels).toHaveLength(1);
+      const panel = panels[0] as HTMLElement;
+      expect(panel.parentElement).toBe(container.firstElementChild);
+      expect(panel.textContent).toBe("firstsecond");
+      expect(panel.className.split(/\s+/)).toEqual(expect.arrayContaining(["flex", "flex-col", "gap-4"]));
+      expect(panel.className).not.toMatch(/\bspace-[xy]-/);
+    });
+
+    it("merges className onto the frame root", () => {
+      const { container } = render(
+        <SettingsSection title="General" className="max-w-2xl">
+          body
+        </SettingsSection>,
+      );
+      expect((container.firstElementChild as HTMLElement).className.split(/\s+/)).toContain("max-w-2xl");
     });
   });
 

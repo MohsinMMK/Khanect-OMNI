@@ -85,7 +85,7 @@ describe("ReferralDetailSheet coss badges", () => {
     const rejected = screen.getByText("Rejected");
     for (const badge of [emergency, rejected]) {
       expect(badge).toHaveAttribute("data-slot", "badge");
-      expect(badge).toHaveClass("text-destructive-foreground");
+      expect(badge).toHaveClass("bg-destructive");
       expect(badge.className).not.toMatch(/bg-destructive\/10/);
     }
   });

@@ -42,7 +42,7 @@ type ResultFlag = "normal" | "low" | "high" | "critical";
 function FlagBadge({ flag }: { flag: string | null | undefined }) {
   switch (flag) {
     case "critical":
-      return <Badge variant="error">critical</Badge>;
+      return <Badge variant="destructive">critical</Badge>;
     case "high":
     case "low":
       return <Badge variant="secondary">{flag}</Badge>;

@@ -134,7 +134,7 @@ export function ConsentManager() {
     return (
       <Alert variant="error">
         <CircleAlertIcon />
-        <AlertDescription>Failed to load consents: {error.message}</AlertDescription>
+        <AlertDescription>Failed to load consents. Refresh the page or try again later.</AlertDescription>
       </Alert>
     );
   }

@@ -7,6 +7,7 @@ import { ConsentManager } from "./ConsentManager";
 const { updateConsent, consents } = vi.hoisted(() => ({
   updateConsent: vi.fn(() => Promise.resolve({})),
   consents: {
+    error: null as Error | null,
     value: [
       {
         id: "consent-1",
@@ -29,13 +30,25 @@ const { updateConsent, consents } = vi.hoisted(() => ({
 vi.mock("@/lib/server-fns/compliance-extended", () => ({
   allConsentsQueryOptions: () => ({
     queryKey: ["compliance", "consents"],
-    queryFn: () => Promise.resolve({ consents: consents.value }),
+    queryFn: () =>
+      consents.error ? Promise.reject(consents.error) : Promise.resolve({ consents: consents.value }),
   }),
   updateConsentServerFn: updateConsent,
 }));
 
 describe("ConsentManager", () => {
-  beforeEach(() => updateConsent.mockClear());
+  beforeEach(() => {
+    updateConsent.mockClear();
+    consents.error = null;
+  });
+
+  it("shows a safe load-error message, never the raw error (SafeMessage)", async () => {
+    consents.error = new Error("relation consents does not exist (SQLSTATE 42P01)");
+    renderWithProviders(<ConsentManager />);
+
+    expect(await screen.findByText("Failed to load consents. Refresh the page or try again later.")).toBeInTheDocument();
+    expect(screen.queryByText(/SQLSTATE/)).toBeNull();
+  });
 
   it("shows consents in a coss card table inside a CardFrame", async () => {
     renderWithProviders(<ConsentManager />);

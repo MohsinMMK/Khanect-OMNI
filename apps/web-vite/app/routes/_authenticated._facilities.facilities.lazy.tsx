@@ -220,19 +220,19 @@ function categoryIconClass(title: string): string {
   return inferCategory(title) === "housekeeping" ? "text-primary" : "text-muted-foreground";
 }
 
-type JobBadge = { label: string; variant: "error" | "outline" | "secondary" };
+type JobBadge = { label: string; variant: "destructive" | "outline" | "secondary" };
 
 /** Status badge: only overdue is red (error); in progress and completed were primary tints. */
 const STATUS_BADGE: Record<FacilitiesJob["status"], JobBadge> = {
   pending: { label: "Pending", variant: "secondary" },
   in_progress: { label: "In Progress", variant: "outline" },
   completed: { label: "Completed", variant: "outline" },
-  overdue: { label: "Overdue", variant: "error" },
+  overdue: { label: "Overdue", variant: "destructive" },
 };
 
 /** Priority badge: only urgent is red (error); medium was a primary tint. */
 const PRIORITY_BADGE: Record<FacilitiesJob["priority"], JobBadge> = {
-  urgent: { label: "Urgent", variant: "error" },
+  urgent: { label: "Urgent", variant: "destructive" },
   high: { label: "High", variant: "secondary" },
   medium: { label: "Medium", variant: "outline" },
   low: { label: "Low", variant: "secondary" },

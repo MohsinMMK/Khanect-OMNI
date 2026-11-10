@@ -9,11 +9,6 @@ import {
   Field,
   FieldError,
   FieldLabel,
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
   Input,
   Label,
   Separator,
@@ -43,7 +38,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface, SettingsSection } from "../components/shell/page-kit";
 
 const STORAGE_KEY = "khanect-platform-settings-v2";
 
@@ -87,30 +82,9 @@ function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
-/** coss settings section (p-frame-1): frame header with icon and description above its panel. */
-function SettingsSection({
-  icon: Icon,
-  title,
-  description,
-  children,
-}: {
-  icon: typeof SettingsIcon;
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <Frame>
-      <FrameHeader>
-        <FrameTitle role="heading" aria-level={2} className="flex items-center gap-2">
-          <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
-          {title}
-        </FrameTitle>
-        <FrameDescription>{description}</FrameDescription>
-      </FrameHeader>
-      <FramePanel className="flex flex-col gap-4">{children}</FramePanel>
-    </Frame>
-  );
+/** Section icon: muted, decorative (the heading is named by its title). */
+function sectionIcon(Icon: typeof SettingsIcon) {
+  return <Icon className="size-4 text-muted-foreground" aria-hidden="true" />;
 }
 
 /** Label and description on the left, the control on the right (coss switch with description). */
@@ -193,7 +167,7 @@ function PlatformSettingsPage() {
     <PageSurface className="max-w-2xl">
       <PageHeader title="Platform Settings" description="Manage global platform configuration" />
 
-      <SettingsSection icon={SettingsIcon} title="General" description="Basic platform configuration">
+      <SettingsSection icon={sectionIcon(SettingsIcon)} title="General" description="Basic platform configuration">
         <Field>
           <FieldLabel>Platform Name</FieldLabel>
           <Input
@@ -223,7 +197,7 @@ function PlatformSettingsPage() {
         </Field>
       </SettingsSection>
 
-      <SettingsSection icon={BellIcon} title="Notifications" description="Global notification settings">
+      <SettingsSection icon={sectionIcon(BellIcon)} title="Notifications" description="Global notification settings">
         <SettingRow
           id="email-notifications"
           label="Email Notifications"
@@ -251,7 +225,7 @@ function PlatformSettingsPage() {
         </SettingRow>
       </SettingsSection>
 
-      <SettingsSection icon={ShieldIcon} title="Security" description="Security and access settings">
+      <SettingsSection icon={sectionIcon(ShieldIcon)} title="Security" description="Security and access settings">
         <SettingRow
           id="require-mfa"
           label="Require MFA"
@@ -279,7 +253,7 @@ function PlatformSettingsPage() {
         </SettingRow>
       </SettingsSection>
 
-      <SettingsSection icon={PaletteIcon} title="Appearance" description="Customize platform appearance">
+      <SettingsSection icon={sectionIcon(PaletteIcon)} title="Appearance" description="Customize platform appearance">
         <SettingRow
           id="dark-mode"
           label="Dark Mode"

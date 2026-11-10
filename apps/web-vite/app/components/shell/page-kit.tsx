@@ -2,8 +2,9 @@
  * Page kit — thin compositions of coss ui parts for authenticated pages.
  *
  * coss ships no page-level blocks, so these follow coss's own Cal.com example app
- * (cosscom/ui apps/examples/calcom, MIT): its `AppHeader` page header, and a `CardFrame`
- * around `Table variant="card"` for data tables. They add layout classes only; every
+ * (cosscom/ui apps/examples/calcom, MIT): its `AppHeader` page header, a `CardFrame`
+ * around `Table variant="card"` for data tables, and the p-frame-1 `Frame` for settings
+ * sections. They add layout classes only; every
  * surface, border and shadow comes from the coss components.
  *
  * Typography (Cal Sans guide): page titles are Bold 24px with no letter-spacing; body copy is
@@ -24,6 +25,11 @@ import {
   CardHeader,
   CardPanel,
   CardTitle,
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
   cn,
 } from "@khanect/ui";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
@@ -258,5 +264,44 @@ export function DataCard({
         </Card>
       )}
     </CardFrame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Settings sections                                                          */
+/* -------------------------------------------------------------------------- */
+
+interface SettingsSectionProps {
+  title: string;
+  description?: React.ReactNode;
+  /** Decorative icon before the title; pass it `aria-hidden` so the heading name stays the title. */
+  icon?: React.ReactNode;
+  /** Outline level of the title: 2 under the page `h1`, 3 inside a `PageSection`. */
+  headingLevel?: 2 | 3;
+  children: React.ReactNode;
+  className?: string;
+}
+
+/** coss settings section (particle p-frame-1): a Frame header above one panel of stacked rows. */
+export function SettingsSection({
+  title,
+  description,
+  icon,
+  headingLevel = 2,
+  children,
+  className,
+}: SettingsSectionProps) {
+  return (
+    <Frame data-kind="settings-section" className={className}>
+      <FrameHeader>
+        {/* FrameTitle is a div: give it heading semantics for the page outline. */}
+        <FrameTitle role="heading" aria-level={headingLevel} className="flex items-center gap-2">
+          {icon}
+          {title}
+        </FrameTitle>
+        {description ? <FrameDescription>{description}</FrameDescription> : null}
+      </FrameHeader>
+      <FramePanel className="flex flex-col gap-4">{children}</FramePanel>
+    </Frame>
   );
 }

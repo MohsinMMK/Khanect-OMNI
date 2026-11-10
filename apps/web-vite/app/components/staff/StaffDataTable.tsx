@@ -21,7 +21,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
-import { StaffStatusBadge, nationalityFlag } from "./StaffViewSheet";
+import { StaffStatusBadge, nationalityFlag } from "./staff-badges";
 
 // Extended staff type with UI-specific fields
 interface StaffMemberWithUI extends StaffMember {

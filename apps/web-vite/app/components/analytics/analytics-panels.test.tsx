@@ -99,7 +99,7 @@ describe("RevenueLeakagePanel", () => {
 
     const critical = screen.getByText("Critical");
     expect(critical).toHaveAttribute("data-slot", "badge");
-    expect(critical).toHaveClass("text-destructive-foreground");
+    expect(critical).toHaveClass("bg-destructive");
 
     const warning = screen.getByText("Warning");
     expect(warning).toHaveClass("bg-secondary");

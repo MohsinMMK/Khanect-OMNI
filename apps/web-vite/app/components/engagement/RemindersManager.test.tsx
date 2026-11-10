@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { renderWithProviders } from "@/test/utils";
 import { RemindersManager } from "./RemindersManager";
 
-const { deleteReminder, createReminder } = vi.hoisted(() => ({
+const { deleteReminder, createReminder, loadError } = vi.hoisted(() => ({
+  loadError: { value: null as Error | null },
   deleteReminder: vi.fn(() => Promise.resolve({})),
   createReminder: vi.fn(() => Promise.resolve({})),
 }));
@@ -13,7 +14,7 @@ vi.mock("@/lib/server-fns/engagement", () => ({
   allRemindersQueryOptions: () => ({
     queryKey: ["engagement", "reminders"],
     queryFn: () =>
-      Promise.resolve({
+      loadError.value ? Promise.reject(loadError.value) : Promise.resolve({
         reminders: [
           {
             id: "rem-1",
@@ -46,6 +47,15 @@ describe("RemindersManager", () => {
   beforeEach(() => {
     deleteReminder.mockClear();
     createReminder.mockClear();
+    loadError.value = null;
+  });
+
+  it("shows a safe load-error message, never the raw error (SafeMessage)", async () => {
+    loadError.value = new Error("connect ECONNREFUSED 10.0.0.12:5432");
+    renderWithProviders(<RemindersManager />);
+
+    expect(await screen.findByText("Failed to load reminders. Refresh the page or try again later.")).toBeInTheDocument();
+    expect(screen.queryByText(/ECONNREFUSED/)).toBeNull();
   });
 
   it("lists upcoming reminders as coss Frame panels with a labelled delete action", async () => {
@@ -74,7 +84,7 @@ describe("RemindersManager", () => {
 
     const failed = within(table).getByText("Failed");
     expect(failed).toHaveAttribute("data-slot", "badge");
-    expect(failed).toHaveClass("text-destructive-foreground");
+    expect(failed).toHaveClass("bg-destructive");
 
     const pending = within(table).getByText("Pending");
     expect(pending.className).not.toMatch(/bg-primary\/10|destructive/);

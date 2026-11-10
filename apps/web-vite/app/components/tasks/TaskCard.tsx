@@ -19,10 +19,10 @@ interface TaskCardProps extends TaskItem {
 }
 
 /** Only high priority is red today; it maps to the coss `error` Badge. */
-const PRIORITY_CONFIG: Record<Priority, { label: string; variant: "outline" | "secondary" | "error" }> = {
+const PRIORITY_CONFIG: Record<Priority, { label: string; variant: "outline" | "secondary" | "destructive" }> = {
   low: { label: "Low", variant: "outline" },
   medium: { label: "Medium", variant: "secondary" },
-  high: { label: "High", variant: "error" },
+  high: { label: "High", variant: "destructive" },
 };
 
 function formatDueDate(date: Date): string {

@@ -39,12 +39,12 @@ describe("PatientCard", () => {
     expect(screen.getByText("Unknown").closest('[data-slot="badge"]')).not.toBeNull();
   });
 
-  it("keeps the critical status red (coss error Badge)", () => {
+  it("keeps the critical status red (destructive Badge)", () => {
     render(<PatientCard patient={{ ...basePatient, status: "critical" }} />);
 
     const badge = screen.getByText("Critical");
     expect(badge).toHaveAttribute("data-slot", "badge");
-    expect(badge.className).toContain("text-destructive-foreground");
+    expect(badge).toHaveClass("bg-destructive");
   });
 
   it("navigates on click, or views when there is no navigate handler", async () => {

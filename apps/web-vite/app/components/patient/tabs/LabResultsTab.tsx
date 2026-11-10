@@ -41,7 +41,7 @@ function FlagBadge({ flag }: { flag?: LabResult["flag"] }) {
     case "high":
       return <Badge variant="secondary">High</Badge>;
     case "critical":
-      return <Badge variant="error">Critical</Badge>;
+      return <Badge variant="destructive">Critical</Badge>;
     default:
       return <Badge variant="outline">Normal</Badge>;
   }

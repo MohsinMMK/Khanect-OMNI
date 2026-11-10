@@ -30,9 +30,9 @@ interface NextTreatmentTabProps {
 /** Only high priority is red, as before; the other priorities stay neutral. */
 const PRIORITY_CONFIG: Record<
   string,
-  { label: string; variant: "error" | "secondary"; icon: typeof CircleAlertIcon }
+  { label: string; variant: "destructive" | "secondary"; icon: typeof CircleAlertIcon }
 > = {
-  high: { label: "High Priority", variant: "error", icon: CircleAlertIcon },
+  high: { label: "High Priority", variant: "destructive", icon: CircleAlertIcon },
   medium: { label: "Medium Priority", variant: "secondary", icon: CircleAlertIcon },
   low: { label: "Low Priority", variant: "secondary", icon: CircleCheckIcon },
 };

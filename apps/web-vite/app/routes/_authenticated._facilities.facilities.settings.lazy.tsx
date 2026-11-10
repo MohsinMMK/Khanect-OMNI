@@ -9,29 +9,14 @@ import {
   SmartphoneIcon,
   UserIcon,
 } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
-import { Button, Frame, FrameHeader, FramePanel, FrameTitle, Label, Switch } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { useId, useState } from "react";
+import { Button, Label, Switch } from "@khanect/ui";
+import { PageHeader, PageSurface, SettingsSection } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/settings")({
   component: FacilitiesSettingsPage,
   pendingComponent: ContentSkeleton,
 });
-
-/** Settings section: coss Frame with a header and one panel (p-frame-1). */
-function SettingsSection({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <Frame>
-      <FrameHeader>
-        <FrameTitle className="flex items-center gap-2">
-          {icon}
-          {title}
-        </FrameTitle>
-      </FrameHeader>
-      <FramePanel className="flex flex-col gap-4">{children}</FramePanel>
-    </Frame>
-  );
-}
 
 /** Settings toggle: a coss Label and Switch on one row (p-switch-3). */
 function SettingsSwitch({

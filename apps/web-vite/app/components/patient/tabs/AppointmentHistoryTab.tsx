@@ -21,9 +21,9 @@ interface AppointmentHistoryTabProps {
 }
 
 /** Only cancelled visits are red, as before; the other statuses stay neutral. */
-const STATUS_CONFIG: Record<string, { label: string; variant: "default" | "secondary" | "error" }> = {
+const STATUS_CONFIG: Record<string, { label: string; variant: "default" | "secondary" | "destructive" }> = {
   completed: { label: "Completed", variant: "default" },
-  cancelled: { label: "Cancelled", variant: "error" },
+  cancelled: { label: "Cancelled", variant: "destructive" },
   no_show: { label: "No Show", variant: "secondary" },
   scheduled: { label: "Scheduled", variant: "secondary" },
 };

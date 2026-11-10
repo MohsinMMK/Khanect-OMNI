@@ -108,7 +108,7 @@ describe("LabResultsModal coss composition", () => {
 
     const critical = screen.getByText("critical");
     expect(critical).toHaveAttribute("data-slot", "badge");
-    expect(critical).toHaveClass("text-destructive-foreground");
+    expect(critical).toHaveClass("bg-destructive");
 
     const high = screen.getByText("high");
     expect(high).toHaveClass("bg-secondary");

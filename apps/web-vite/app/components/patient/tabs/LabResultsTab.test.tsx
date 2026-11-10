@@ -109,7 +109,7 @@ describe("LabResultsTab", () => {
       { queryClient },
     );
 
-    expect(screen.getByText("Critical").className).toContain("text-destructive");
+    expect(screen.getByText("Critical")).toHaveClass("bg-destructive");
     expect(screen.getByText("Normal").className).not.toMatch(/success|warning|info/);
   });
 

@@ -116,7 +116,7 @@ function StatusBadge({ status }: { status: string }) {
     case "sent":
       return <Badge>Delivered</Badge>;
     case "failed":
-      return <Badge variant="error">Failed</Badge>;
+      return <Badge variant="destructive">Failed</Badge>;
     case "scheduled":
       return <Badge>Pending</Badge>;
     default:
@@ -253,7 +253,7 @@ export function RemindersManager() {
     return (
       <Alert variant="error">
         <CircleAlertIcon />
-        <AlertDescription>Failed to load reminders: {error.message}</AlertDescription>
+        <AlertDescription>Failed to load reminders. Refresh the page or try again later.</AlertDescription>
       </Alert>
     );
   }

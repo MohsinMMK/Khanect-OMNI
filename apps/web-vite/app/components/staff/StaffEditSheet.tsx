@@ -27,7 +27,7 @@ import {
   XIcon,
 } from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
-import { StaffRoleBadge } from "./StaffViewSheet";
+import { StaffRoleBadge } from "./staff-badges";
 
 interface StaffMemberWithUI extends StaffMember {
   job_title?: string;

@@ -49,7 +49,7 @@ function SeverityIcon({ severity }: { severity: string }) {
 function SeverityBadge({ severity }: { severity: string }) {
   switch (severity) {
     case "critical":
-      return <Badge variant="error">Critical</Badge>;
+      return <Badge variant="destructive">Critical</Badge>;
     case "warning":
       return <Badge variant="secondary">Warning</Badge>;
     default:

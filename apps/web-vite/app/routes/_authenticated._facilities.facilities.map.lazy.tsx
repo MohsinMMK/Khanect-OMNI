@@ -27,7 +27,7 @@ const MARKERS: Record<number, { label: string; icon: LucideIcon; iconClass: stri
 };
 
 const LEGEND = [
-  { label: "Critical Alert", icon: CircleAlertIcon, variant: "error" },
+  { label: "Critical Alert", icon: CircleAlertIcon, variant: "destructive" },
   { label: "In Progress", icon: CompassIcon, variant: "secondary" },
   { label: "Staff Location", icon: MapPinIcon, variant: "outline" },
   { label: "Available", icon: null, variant: "outline" },

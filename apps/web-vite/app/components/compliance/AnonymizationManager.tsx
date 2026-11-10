@@ -1,6 +1,8 @@
 import { useState, type ComponentProps } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Card,
@@ -37,6 +39,7 @@ import {
   Loader2Icon,
   PlusIcon,
   UserIcon,
+  CircleAlertIcon,
 } from "lucide-react";
 import {
   anonymizationJobsQueryOptions,
@@ -176,11 +179,10 @@ export function AnonymizationManager() {
 
   if (error) {
     return (
-      <Card>
-        <CardPanel className="py-10 text-center text-sm text-destructive">
-          Failed to load anonymization jobs: {error.message}
-        </CardPanel>
-      </Card>
+      <Alert variant="error">
+        <CircleAlertIcon />
+        <AlertDescription>Failed to load anonymization jobs. Refresh the page or try again later.</AlertDescription>
+      </Alert>
     );
   }
 

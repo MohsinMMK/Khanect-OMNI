@@ -35,7 +35,7 @@ export function ReferralStatusBadge({ status }: { status: string }) {
     case "accepted":
       return <Badge>Accepted</Badge>;
     case "rejected":
-      return <Badge variant="error">Rejected</Badge>;
+      return <Badge variant="destructive">Rejected</Badge>;
     case "completed":
       return <Badge>Completed</Badge>;
     case "cancelled":
@@ -49,7 +49,7 @@ export function ReferralStatusBadge({ status }: { status: string }) {
 export function ReferralPriorityBadge({ priority }: { priority: string }) {
   switch (priority) {
     case "emergency":
-      return <Badge variant="error">EMERGENCY</Badge>;
+      return <Badge variant="destructive">EMERGENCY</Badge>;
     case "urgent":
       return <Badge variant="secondary">URGENT</Badge>;
     default:

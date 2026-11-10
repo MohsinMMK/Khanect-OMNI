@@ -4,13 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { renderWithProviders } from "@/test/utils";
 import { AnonymizationManager } from "./AnonymizationManager";
 
-const { updateJob } = vi.hoisted(() => ({ updateJob: vi.fn(() => Promise.resolve({})) }));
+const { updateJob, loadError } = vi.hoisted(() => ({
+  updateJob: vi.fn(() => Promise.resolve({})),
+  loadError: { value: null as Error | null },
+}));
 
 vi.mock("@/lib/server-fns/compliance-extended", () => ({
   anonymizationJobsQueryOptions: () => ({
     queryKey: ["compliance", "anonymization"],
     queryFn: () =>
-      Promise.resolve({
+      loadError.value ? Promise.reject(loadError.value) : Promise.resolve({
         jobs: [
           {
             id: "job-1",
@@ -79,5 +82,22 @@ describe("AnonymizationManager coss composition", () => {
     expect(badge).toHaveAttribute("data-slot", "badge");
     expect(badge).toHaveClass("bg-secondary");
     expect(badge.className).not.toMatch(/border-border\/20/);
+  });
+});
+
+describe("AnonymizationManager load error", () => {
+  beforeEach(() => {
+    loadError.value = null;
+  });
+
+  it("shows a safe message in a coss error Alert, never the raw error (SafeMessage)", async () => {
+    loadError.value = new Error("permission denied for table anonymization_jobs");
+    renderWithProviders(<AnonymizationManager />);
+
+    const message = await screen.findByText(
+      "Failed to load anonymization jobs. Refresh the page or try again later.",
+    );
+    expect(message.closest('[data-slot="alert"]')).not.toBeNull();
+    expect(screen.queryByText(/permission denied/)).toBeNull();
   });
 });

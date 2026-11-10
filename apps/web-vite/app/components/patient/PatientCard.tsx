@@ -34,11 +34,11 @@ interface PatientCardProps {
 }
 
 /** Only a critical patient is red (coss error Badge); every other status is a neutral Badge. */
-const STATUS_CONFIG: Record<string, { variant: "secondary" | "error"; label: string }> = {
+const STATUS_CONFIG: Record<string, { variant: "secondary" | "destructive"; label: string }> = {
   active: { variant: "secondary", label: "Active" },
   admitted: { variant: "secondary", label: "Admitted" },
   discharged: { variant: "secondary", label: "Discharged" },
-  critical: { variant: "error", label: "Critical" },
+  critical: { variant: "destructive", label: "Critical" },
 };
 
 const KNOWN_BLOOD_GROUPS = new Set(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]);
