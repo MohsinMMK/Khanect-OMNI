@@ -23,7 +23,8 @@ const SCAN_DIRS = [
   path.join(APP, "lib"),
 ];
 
-const EXCLUDE_DIR_NAMES = new Set(["landing", "node_modules", "__tests__", "e2e"]);
+/** `kloq` is vendored (shadcn add @kloq/kloq); apps/web-vite/app/test/kloq-vendor.test.ts guards it. */
+const EXCLUDE_DIR_NAMES = new Set(["landing", "kloq", "node_modules", "__tests__", "e2e"]);
 const EXCLUDE_FILE_RE = /\.(test|spec)\.(tsx?|jsx?)$/;
 /** Marketing/landing stays out of scope; auth routes are now stock-token gated. */
 const EXCLUDE_PATH_RE = null;
@@ -96,14 +97,15 @@ export function findViolations(text) {
 
 const EXT = new Set([".tsx", ".ts", ".css"]);
 
-function* walk(dir) {
+/** Every file the audit reads under `dir`. */
+export function* auditedFiles(dir) {
   if (!fs.existsSync(dir)) return;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     if (ent.name.startsWith(".")) continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) {
       if (EXCLUDE_DIR_NAMES.has(ent.name)) continue;
-      yield* walk(full);
+      yield* auditedFiles(full);
     } else if (EXT.has(path.extname(ent.name)) && !EXCLUDE_FILE_RE.test(ent.name)) {
       yield full;
     }
@@ -127,7 +129,7 @@ function main() {
   const findings = [];
 
   for (const dir of SCAN_DIRS) {
-    for (const file of walk(dir)) {
+    for (const file of auditedFiles(dir)) {
       // Skip marketing landing components (separate surface)
       if (file.includes(`${path.sep}landing${path.sep}`)) continue;
       if (EXCLUDE_PATH_RE && EXCLUDE_PATH_RE.test(file)) continue;

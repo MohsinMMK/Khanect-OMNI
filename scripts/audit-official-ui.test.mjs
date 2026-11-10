@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { RULES, findViolations } from "./audit-official-ui.mjs";
+import { RULES, auditedFiles, findViolations } from "./audit-official-ui.mjs";
 
 const ruleIds = (text) => findViolations(text).map((v) => v.id);
 
@@ -46,6 +46,19 @@ test("negative letter-spacing is banned (Cal Sans typography guide: no letter-sp
 test("existing token rules still apply", () => {
   assert.deepEqual(ruleIds('<div className="bg-emerald-500" />'), ["bg-emerald"]);
   assert.deepEqual(ruleIds('<Badge variant="success" />'), ["variant-success"]);
+});
+
+test("vendored kloq source is not audited (kloq-vendor.test.ts guards it)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "audit-ui-"));
+  try {
+    mkdirSync(join(dir, "kloq", "calendar"), { recursive: true });
+    writeFileSync(join(dir, "kloq", "calendar", "month-view.tsx"), "x");
+    writeFileSync(join(dir, "screen.tsx"), "x");
+    const scanned = [...auditedFiles(dir)].map((file) => file.slice(dir.length + 1).replaceAll("\\", "/"));
+    assert.deepEqual(scanned, ["screen.tsx"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("every rule has a unique id", () => {

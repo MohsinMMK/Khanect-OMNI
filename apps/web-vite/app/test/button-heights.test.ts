@@ -14,7 +14,7 @@ const appDir = resolve(import.meta.dirname, "..");
 /** Surfaces outside the authenticated coss app, or owned elsewhere. */
 const EXCLUDED = [
   /(^|\/)NotesTab\.tsx$/,
-  /^components\/schedule\//,
+  /^components\/kloq\//,
   /^components\/landing\//,
   /^routes\/_auth\./,
 ];

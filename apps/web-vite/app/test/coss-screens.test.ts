@@ -3,17 +3,16 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 /**
- * Stage 5 hard bans: authenticated screens are built from coss parts, never hand-built controls or
- * surfaces. Out of scope: the schedule screens (Stage 6 replaces them with kloq) and the auth and
- * landing pages (Stage 7).
+ * Stage 5 hard bans (widened to the schedule screens in Stage 6): authenticated screens are built
+ * from coss parts, never hand-built controls or surfaces. Out of scope: the vendored kloq source
+ * (guarded by kloq-vendor.test.ts) and the auth and landing pages (Stage 7).
  */
 const appDir = resolve(import.meta.dirname, "..");
 const OUT_OF_SCOPE = [
-  /^components\/schedule\//,
+  /^components\/kloq\//,
   /^components\/landing\//,
   /^routes\/_auth\./,
   /^routes\/(index|website)/,
-  /schedule/,
 ];
 
 function* sourceFiles(dir: string): Generator<string> {

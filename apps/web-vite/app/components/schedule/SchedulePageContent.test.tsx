@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { ScheduleEvent } from "@khanect/data-layer";
 
@@ -20,20 +20,28 @@ vi.mock("./ScheduleStats", () => ({
   ScheduleStats: () => <div data-testid="schedule-stats">ScheduleStats</div>,
 }));
 
-vi.mock("./DayTimelineView", () => ({
-  DayTimelineView: (props: Record<string, unknown>) => (
-    <div data-testid="day-view" data-selected-id={props.selectedId as string | undefined}>
-      DayTimelineView
-    </div>
-  ),
+const calendar = vi.hoisted(() => ({
+  props: null as null | {
+    items: Array<{ id: string; title: string; start: string; end: string; red?: boolean }>;
+    view: string;
+    date: Date;
+    onOpenItem: (id: string) => void;
+    onViewChange?: (view: string) => void;
+    onDateChange?: (date: Date) => void;
+  },
 }));
 
-vi.mock("./WeekTimelineView", () => ({
-  WeekTimelineView: () => <div data-testid="week-view">WeekTimelineView</div>,
-}));
-
-vi.mock("./MonthTimelineView", () => ({
-  MonthTimelineView: () => <div data-testid="month-view">MonthTimelineView</div>,
+vi.mock("./ScheduleCalendar", () => ({
+  ScheduleCalendar: (props: NonNullable<typeof calendar.props>) => {
+    calendar.props = props;
+    return (
+      <div data-testid="schedule-calendar" data-view={props.view} data-date={props.date.toISOString()}>
+        {props.items.map((item) => (
+          <span key={item.id}>{item.title}</span>
+        ))}
+      </div>
+    );
+  },
 }));
 
 vi.mock("./AppointmentDetailSheet", () => ({
@@ -69,8 +77,8 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
     }),
     scheduleFormOptionsQueryOptions: () => ({
       queryKey: ["schedule-form-options"],
-      queryFn: async () => ({
-        patients: [],
+      queryFn: () => ({
+        patients: [{ id: "patient-1", label: "Asha Rao" }],
         providers: [],
       }),
     }),
@@ -87,6 +95,24 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
             status: "scheduled",
             kind: "appointment",
             reason: "Follow up",
+          },
+          {
+            id: "appt-2",
+            patientId: "patient-2",
+            providerId: "provider-1",
+            scheduledAt: "2026-06-21T10:00:00.000Z",
+            durationMinutes: 45,
+            status: "cancelled",
+            kind: "appointment",
+          },
+          {
+            id: "task-1",
+            providerId: "provider-1",
+            scheduledAt: "2026-06-21T11:00:00.000Z",
+            durationMinutes: 15,
+            status: "scheduled",
+            kind: "task",
+            reason: "Review labs",
           },
         ] as ScheduleEvent[],
         warning: undefined,
@@ -139,12 +165,71 @@ describe("SchedulePageContent", () => {
     expect(header).toHaveAttribute("data-surface", "provider");
   });
 
-  it("renders day timeline view by default", () => {
+  it("drives the kloq calendar with the header's view and date", () => {
+    render(<SchedulePageContent surface="admin" initialDate={new Date("2026-06-21T00:00:00.000Z")} />);
+
+    const view = screen.getByTestId("schedule-calendar");
+    expect(view).toHaveAttribute("data-view", "day");
+    expect(view).toHaveAttribute("data-date", "2026-06-21T00:00:00.000Z");
+  });
+
+  it("titles appointments by reason and patient, tasks by their reason, red only for cancelled", () => {
     render(<SchedulePageContent surface="admin" />);
 
-    expect(screen.getByTestId("day-view")).toBeInTheDocument();
-    expect(screen.queryByTestId("week-view")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("month-view")).not.toBeInTheDocument();
+    expect(calendar.props?.items).toEqual([
+      {
+        id: "appt-1",
+        title: "Follow up · Asha Rao",
+        start: "2026-06-21T09:00:00.000Z",
+        end: "2026-06-21T09:30:00.000Z",
+        red: false,
+      },
+      {
+        id: "appt-2",
+        title: "Appointment · patient-2",
+        start: "2026-06-21T10:00:00.000Z",
+        end: "2026-06-21T10:45:00.000Z",
+        red: true,
+      },
+      {
+        id: "task-1",
+        title: "Review labs · Unassigned",
+        start: "2026-06-21T11:00:00.000Z",
+        end: "2026-06-21T11:15:00.000Z",
+        red: false,
+      },
+    ]);
+  });
+
+  it("opens the appointment sheet for the item the calendar hands over", () => {
+    render(<SchedulePageContent surface="admin" />);
+    expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-open", "false");
+
+    act(() => calendar.props?.onOpenItem("appt-2"));
+
+    expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-open", "true");
+    expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-event-id", "appt-2");
+  });
+
+  it("follows the calendar's own view and date changes back into the header", () => {
+    render(<SchedulePageContent surface="admin" />);
+
+    act(() => calendar.props?.onViewChange?.("month"));
+    expect(screen.getByTestId("schedule-header")).toHaveAttribute("data-view", "month");
+    expect(screen.getByTestId("schedule-calendar")).toHaveAttribute("data-view", "month");
+
+    act(() => calendar.props?.onDateChange?.(new Date("2026-07-01T00:00:00.000Z")));
+    expect(screen.getByTestId("schedule-header")).toHaveAttribute(
+      "data-anchor",
+      "2026-07-01T00:00:00.000Z",
+    );
+  });
+
+  it("ignores the timeline view, which the admin schedule does not offer", () => {
+    render(<SchedulePageContent surface="admin" />);
+
+    act(() => calendar.props?.onViewChange?.("timeline"));
+    expect(screen.getByTestId("schedule-header")).toHaveAttribute("data-view", "day");
   });
 
   it("renders ScheduleStats", () => {
@@ -164,7 +249,7 @@ describe("SchedulePageContent", () => {
 
     const header = screen.getByTestId("schedule-header");
     expect(header).toHaveAttribute("data-view", "month");
-    expect(screen.getByTestId("month-view")).toBeInTheDocument();
+    expect(screen.getByTestId("schedule-calendar")).toHaveAttribute("data-view", "month");
   });
 
   it("initializes from route search state for deep-linked schedule events", () => {
@@ -181,7 +266,7 @@ describe("SchedulePageContent", () => {
       "data-anchor",
       "2026-06-21T00:00:00.000Z",
     );
-    expect(screen.getByTestId("day-view")).toHaveAttribute("data-selected-id", "appt-1");
+    expect(screen.getByTestId("schedule-calendar")).toHaveAttribute("data-view", "day");
     expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-open", "true");
     expect(screen.getByTestId("appointment-sheet")).toHaveAttribute("data-event-id", "appt-1");
   });

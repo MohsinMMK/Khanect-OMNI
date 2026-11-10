@@ -218,8 +218,15 @@ describe("Cmd/Ctrl+K has a single binding in the app", () => {
   it("only CommandPaletteProvider listens for it", () => {
     const binders = sources(appDir)
       .filter((file) => bindsCmdK(readFileSync(file, "utf8")))
-      .map((file) => relative(appDir, file).replaceAll("\\", "/"));
+      .map((file) => relative(appDir, file).replaceAll("\\", "/"))
+      // Vendored kloq has its own ⌘K; ScheduleCalendar, its only door, switches it off (next test).
+      .filter((rel) => !rel.startsWith("components/kloq/"));
 
     expect(binders).toEqual(["components/command-palette/CommandPaletteProvider.tsx"]);
+  });
+
+  it("the kloq calendar never binds it: ScheduleCalendar turns kloq's command palette off", () => {
+    const wrapper = readFileSync(join(appDir, "components/schedule/ScheduleCalendar.tsx"), "utf8");
+    expect(wrapper).toMatch(/<Kloq\b[\s\S]*?commandPalette=\{false\}/);
   });
 });

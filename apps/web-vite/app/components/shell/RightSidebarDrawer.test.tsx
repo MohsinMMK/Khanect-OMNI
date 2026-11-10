@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const navigate = vi.hoisted(() => vi.fn());
@@ -25,6 +25,29 @@ vi.mock("@khanect/data-layer", () => ({
 
 vi.mock("../../lib/data-layer/runtime", () => ({ createWebRuntime: () => ({}) }));
 vi.mock("../ai", () => ({ AIChatPanel: () => null }));
+
+/** Stand-in for the kloq-backed calendar: records its props and opens items like kloq's hand-off. */
+const calendarProps = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }));
+vi.mock("../schedule/ScheduleCalendar", () => ({
+  ScheduleCalendar: (props: {
+    items: Array<{ id: string; title: string; red?: boolean }>;
+    view: string;
+    date: Date;
+    onOpenItem: (id: string) => void;
+    className?: string;
+  }) => {
+    calendarProps.current = props as unknown as Record<string, unknown>;
+    return (
+      <div data-testid="schedule-calendar" data-view={props.view}>
+        {props.items.map((item) => (
+          <span key={item.id} onClick={() => props.onOpenItem(item.id)}>
+            {item.title}
+          </span>
+        ))}
+      </div>
+    );
+  },
+}));
 
 import { useQuery } from "@tanstack/react-query";
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
@@ -57,14 +80,32 @@ describe("RightSidebarDrawer calendar source contracts", () => {
     expect(source).not.toContain("rounded-4xl bg-sidebar");
   });
 
-  it("reuses schedule timeline utilities instead of drawer-local timeline models", () => {
+  it("reuses schedule utilities instead of drawer-local timeline models", () => {
     expect(source).toContain("STATUS_META");
     expect(source).toContain("eventsForDay");
     expect(source).toContain("formatTime");
-    expect(source).toContain("layoutDayEvents");
+    expect(source).toContain("scheduleItems");
+    expect(source).not.toContain("layoutDayEvents");
+    expect(source).not.toContain("ScheduleMiniTimeGrid");
     expect(source).not.toContain("interface TimelineEvent");
     expect(source).not.toContain("function DailyTimeline");
     expect(source).not.toContain("function toTimelineEvent");
+  });
+
+  it("loads ScheduleCalendar lazily so kloq stays out of the shell bundle", () => {
+    expect(source).toMatch(/lazy\(\s*\(\)\s*=>\s*import\("\.\.\/schedule\/ScheduleCalendar"\)/);
+    expect(source).toContain("<Suspense");
+    expect(source).not.toMatch(/^import[^;]*from "\.\.\/schedule\/ScheduleCalendar"/m);
+    expect(source).not.toContain("kloq\"");
+    expect(source).not.toMatch(/from "[^"]*kloq[^"]*"/);
+  });
+
+  it("builds the agenda from coss parts, not hand-built washes", () => {
+    expect(source).not.toMatch(/\b(bg|border|ring)-[a-z-]+\/\d+/);
+    expect(source).not.toMatch(/\btext-\[/);
+    expect(source).not.toContain("meta.card");
+    expect(source).not.toContain("meta.bar");
+    expect(source).toContain("variant={meta.badge}");
   });
 
   it("deep-links appointment clicks to the admin schedule day view", () => {
@@ -145,9 +186,9 @@ const EVENT = {
   providerId: "prov-1",
 };
 
-function renderDrawerWithEvent() {
+function renderDrawerWith(events: Array<typeof EVENT>) {
   vi.mocked(useQuery).mockReturnValue({
-    data: { events: [EVENT] },
+    data: { events },
     isLoading: false,
   } as unknown as ReturnType<typeof useQuery>);
   return render(
@@ -155,6 +196,10 @@ function renderDrawerWithEvent() {
       <RightSidebarDrawer />
     </RightSidebarDrawerProvider>,
   );
+}
+
+function renderDrawerWithEvent() {
+  return renderDrawerWith([EVENT]);
 }
 
 describe("RightSidebarDrawer panel", () => {
@@ -171,19 +216,98 @@ describe("RightSidebarDrawer panel", () => {
     expect(panel.className).not.toMatch(/\bshadow-sm\b/);
   });
 
-  it("opens an event from the time grid through a coss Button", async () => {
+  it("shows the day on the lazily loaded ScheduleCalendar and opens events from it", async () => {
     const user = userEvent.setup();
     navigate.mockClear();
     renderDrawerWithEvent();
     await user.click(screen.getByRole("button", { name: "Time", hidden: true }));
 
-    const block = screen.getByRole("button", { name: /Patient pat-12/, hidden: true });
-    expect(block).toHaveAttribute("data-slot", "button");
-    expect(block).toHaveAttribute("type", "button");
-    await user.click(block);
+    const calendar = await screen.findByTestId("schedule-calendar");
+    expect(calendar).toHaveAttribute("data-view", "day");
+    const props = calendarProps.current!;
+    expect(props.date).toBeInstanceOf(Date);
+    expect(props.items).toEqual([
+      expect.objectContaining({ id: "evt-9", title: "Patient pat-1234", red: false }),
+    ]);
+
+    await user.click(within(calendar).getByText("Patient pat-1234"));
     expect(navigate).toHaveBeenCalledWith({
       to: "/schedule",
       search: expect.objectContaining({ view: "day", eventId: "evt-9" }),
     });
+  });
+
+  it("ignores calendar ids that are not in the loaded day", async () => {
+    const user = userEvent.setup();
+    navigate.mockClear();
+    renderDrawerWithEvent();
+    await user.click(screen.getByRole("button", { name: "Time", hidden: true }));
+    await screen.findByTestId("schedule-calendar");
+    (calendarProps.current!.onOpenItem as (id: string) => void)("missing");
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("marks only cancelled events red on the calendar", async () => {
+    const user = userEvent.setup();
+    renderDrawerWith([EVENT, { ...EVENT, id: "evt-c", status: "cancelled" }]);
+    await user.click(screen.getByRole("button", { name: "Time", hidden: true }));
+    await screen.findByTestId("schedule-calendar");
+    const items = calendarProps.current!.items as Array<{ id: string; red: boolean }>;
+    expect(items.map(({ id, red }) => [id, red])).toEqual([
+      ["evt-9", false],
+      ["evt-c", true],
+    ]);
+  });
+});
+
+describe("RightSidebarDrawer agenda", () => {
+  it("lists events as coss Buttons with STATUS_META Badges, red only for cancelled", () => {
+    renderDrawerWith([
+      EVENT,
+      { ...EVENT, id: "evt-c", status: "cancelled", patientId: "pat-cancel1" },
+      { ...EVENT, id: "evt-d", status: "completed", patientId: "pat-done001" },
+    ]);
+
+    const scheduled = screen.getByRole("button", { name: /Patient pat-1234/, hidden: true });
+    const cancelled = screen.getByRole("button", { name: /Patient pat-canc/, hidden: true });
+    const completed = screen.getByRole("button", { name: /Patient pat-done/, hidden: true });
+    for (const row of [scheduled, cancelled, completed]) {
+      expect(row).toHaveAttribute("data-slot", "button");
+      expect(row).toHaveAttribute("type", "button");
+    }
+
+    const badge = (row: HTMLElement, label: string) => {
+      const el = within(row).getByText(label);
+      expect(el).toHaveAttribute("data-slot", "badge");
+      return el;
+    };
+    expect(badge(cancelled, "Cancelled").className).toMatch(/\bbg-destructive\b/);
+    expect(badge(scheduled, "Scheduled").className).not.toMatch(/destructive/);
+    expect(badge(completed, "Completed").className).toMatch(/\bbg-secondary\b/);
+    expect(badge(completed, "Completed").className).not.toMatch(/destructive/);
+  });
+
+  it("opens an agenda event by click and by keyboard", async () => {
+    const user = userEvent.setup();
+    navigate.mockClear();
+    renderDrawerWithEvent();
+    const row = screen.getByRole("button", { name: /Patient pat-1234/, hidden: true });
+
+    await user.click(row);
+    expect(navigate).toHaveBeenLastCalledWith({
+      to: "/schedule",
+      search: expect.objectContaining({ view: "day", eventId: "evt-9" }),
+    });
+
+    navigate.mockClear();
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a coss Empty when the day has no events", () => {
+    const { container } = renderDrawerWith([]);
+    expect(screen.getByText("No appointments")).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="empty"]')).not.toBeNull();
   });
 });

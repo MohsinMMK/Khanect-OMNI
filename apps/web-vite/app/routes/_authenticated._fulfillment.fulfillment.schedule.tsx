@@ -1,22 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { weekWindow } from "../components/schedule/schedule-utils";
 
 const webRuntime = createWebRuntime();
 
 export const Route = createFileRoute("/_authenticated/_fulfillment/fulfillment/schedule")({
+  // The page opens on the current week; prefetch the exact window it asks for first.
   loader: async ({ context }) => {
-    const now = new Date();
-    const dayStart = new Date(now);
-    dayStart.setHours(0, 0, 0, 0);
-    const dayEnd = new Date(now);
-    dayEnd.setHours(23, 59, 59, 999);
-
     await context.queryClient.ensureQueryData(
-      scheduleWindowQueryOptions(webRuntime, {
-        from: dayStart.toISOString(),
-        to: dayEnd.toISOString(),
-      }),
+      scheduleWindowQueryOptions(webRuntime, weekWindow(new Date())),
     );
   },
   component: () => null,

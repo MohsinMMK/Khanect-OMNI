@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { ScheduleEvent, ScheduleEventStatus } from "@khanect/data-layer";
 import {
   Alert,
@@ -9,6 +9,7 @@ import {
   Badge,
   Button,
   Group,
+  GroupSeparator,
   Drawer,
   DrawerContent,
   DrawerDescription,
@@ -23,7 +24,6 @@ import {
   FrameTitle,
   Separator,
   Spinner,
-  cn,
 } from "@khanect/ui";
 import {
   CalendarCheckIcon,
@@ -82,6 +82,7 @@ export function AppointmentDetailSheet({
   error = null,
   canUpdateStatus = true,
 }: AppointmentDetailSheetProps) {
+  const statusHeadingId = useId();
   if (!event) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange} position="right">
@@ -110,182 +111,133 @@ export function AppointmentDetailSheet({
   return (
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup showCloseButton className="w-full sm:max-w-md">
-        {/* Hero with status accent. DrawerContent exempts it from swipe-to-dismiss so the
-            patient name and identifiers stay selectable with the mouse. */}
-        <DrawerContent className="relative overflow-hidden border-b border-border/60 bg-card p-6">
-          <div
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute -top-20 -right-16 size-56 rounded-full opacity-30 blur-3xl",
-              meta.bar,
-            )}
-          />
-          <div className="relative gap-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <Badge className={cn("uppercase tracking-wider", meta.badge)}>
-                <span className={cn("mr-1.5 size-1.5 rounded-full", meta.bar)} />
-                {meta.label}
-              </Badge>
-              <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                ID · {event.id.slice(0, 8)}
-              </span>
-            </div>
+        {/* DrawerContent exempts the hero from swipe-to-dismiss so the patient name and
+            identifiers stay selectable with the mouse. */}
+        <DrawerContent className="flex flex-col gap-4 border-b p-6">
+          <div className="flex items-center justify-between gap-3">
+            <Badge variant={meta.badge}>{meta.label}</Badge>
+            <span className="text-xs text-muted-foreground">ID · {event.id.slice(0, 8)}</span>
+          </div>
 
-            <div className="flex flex-col gap-2">
-              <DrawerTitle className="font-heading text-2xl font-semibold leading-tight text-foreground">
-                {event.reason ?? "General consultation"}
-              </DrawerTitle>
-              <DrawerDescription className="text-sm text-muted-foreground">
-                {dateLabel}
-              </DrawerDescription>
-            </div>
+          <div className="flex flex-col gap-2">
+            <DrawerTitle className="font-heading text-2xl font-semibold leading-tight text-foreground">
+              {event.reason ?? "General consultation"}
+            </DrawerTitle>
+            <DrawerDescription className="text-sm text-muted-foreground">
+              {dateLabel}
+            </DrawerDescription>
+          </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 p-3">
-              <Avatar className="size-11 ring-2 ring-primary/20">
-                <AvatarFallback className="bg-primary/10 font-heading text-sm font-semibold text-primary">
-                  {initials(patientName)}
-                </AvatarFallback>
+          <Frame>
+            <FramePanel className="flex items-center gap-3">
+              <Avatar className="size-10">
+                <AvatarFallback>{initials(patientName)}</AvatarFallback>
               </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-heading text-sm font-semibold text-foreground">
-                  {patientName}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Patient · {event.patientId?.slice(0, 8) ?? "—"}
-                </p>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <FrameTitle className="truncate">{patientName}</FrameTitle>
+                <FrameDescription>Patient · {event.patientId?.slice(0, 8) ?? "—"}</FrameDescription>
               </div>
               <Group>
                 <Button variant="outline" size="icon-sm" aria-label="Message">
-                  <MessageCircleIcon data-icon="inline-start" />
+                  <MessageCircleIcon />
                 </Button>
+                <GroupSeparator />
                 <Button variant="outline" size="icon-sm" aria-label="Call">
-                  <PhoneIcon data-icon="inline-start" />
+                  <PhoneIcon />
                 </Button>
               </Group>
-            </div>
-          </div>
+            </FramePanel>
+          </Frame>
         </DrawerContent>
 
-        {/* Body details */}
-        <DrawerPanel className="py-5">
-          <div className="gap-y-5">
-            {error ? (
-              <Alert variant="error">
-                <CircleAlertIcon />
-                <AlertTitle>Couldn't update appointment</AlertTitle>
-                <AlertDescription>The change wasn&apos;t saved. Try again.</AlertDescription>
-              </Alert>
-            ) : null}
+        <DrawerPanel className="flex flex-col gap-5 py-5">
+          {error ? (
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertTitle>Couldn't update appointment</AlertTitle>
+              <AlertDescription>The change wasn&apos;t saved. Try again.</AlertDescription>
+            </Alert>
+          ) : null}
 
-            {/* Time block */}
-            <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
-              <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Time slot
+          <Frame>
+            <FramePanel className="flex flex-col gap-1">
+              <FrameDescription>Time slot</FrameDescription>
+              <p className="font-heading text-2xl font-semibold tabular-nums text-foreground">
+                {formatTime(start)} → {formatTime(end)}
               </p>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-heading text-2xl font-semibold tabular-nums text-foreground">
-                  {formatTime(start)}
-                </span>
-                <span className="text-sm text-muted-foreground">→</span>
-                <span className="font-heading text-2xl font-semibold tabular-nums text-foreground">
-                  {formatTime(end)}
-                </span>
-              </div>
-              <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                <ClockIcon />
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <ClockIcon className="size-3.5" aria-hidden="true" />
                 {event.durationMinutes} minute block
-              </div>
-            </div>
+              </p>
+            </FramePanel>
+          </Frame>
 
-            {/* Care team */}
-            <Frame>
+          <Frame>
+            <CareTeamItem
+              icon={<StethoscopeIcon />}
+              title={providerName}
+              description="Attending provider"
+            />
+            <CareTeamItem
+              icon={<IdCardIcon />}
+              title="Department routing"
+              description="Auto-assigned by persona policy"
+            />
+            {event.notes ? (
               <CareTeamItem
-                icon={
-                  <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                    <StethoscopeIcon size={16} />
-                  </span>
-                }
-                title={providerName}
-                description="Attending provider"
+                icon={<MessageCircleIcon />}
+                title="Notes"
+                description={event.notes}
+                descriptionClassName="line-clamp-3"
               />
-              <CareTeamItem
-                icon={
-                  <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-info/20">
-                    <IdCardIcon size={16} />
-                  </span>
-                }
-                title="Department routing"
-                description="Auto-assigned by persona policy"
-              />
-              {event.notes ? (
-                <CareTeamItem
-                  icon={
-                    <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-                      <MessageCircleIcon size={16} />
-                    </span>
-                  }
-                  title="Notes"
-                  description={event.notes}
-                  descriptionClassName="line-clamp-3"
-                />
-              ) : null}
-            </Frame>
+            ) : null}
+          </Frame>
 
-            <Separator />
-
-            {canUpdateStatus ? (
-              <div className="gap-y-2">
-                <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          {canUpdateStatus ? (
+            <>
+              <Separator />
+              <div className="flex flex-col gap-2">
+                <p id={statusHeadingId} className="text-sm font-medium text-muted-foreground">
                   Update status
                 </p>
-                <div className="grid grid-cols-2 gap-2">
+                <div role="group" aria-labelledby={statusHeadingId} className="grid grid-cols-2 gap-2">
                   {STATUS_ORDER.map((status) => {
-                    const sm = STATUS_META[status];
                     const Icon = STATUS_ICONS[status];
                     const active = event.status === status;
                     const inFlight = isPending && pendingStatus === status;
                     return (
-                      <button
+                      <Button
                         key={status}
-                        type="button"
+                        variant={active ? "secondary" : "outline"}
+                        size="sm"
+                        className="justify-start"
                         disabled={isPending || active}
-                        onClick={() => onStatusChange?.(event, status)}
-                        className={cn(
-                          "flex items-center gap-2 rounded-3xl border border-border/60 px-3 py-2 text-left transition-all",
-                          "disabled:cursor-not-allowed",
-                          active
-                            ? cn("ring-2", sm.ring, sm.card)
-                            : "bg-background/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                          isPending && !active && "opacity-60",
-                        )}
+                        aria-pressed={active}
                         aria-busy={inFlight || undefined}
+                        onClick={() => onStatusChange?.(event, status)}
                       >
-                        <span
-                          className={cn(
-                            "inline-flex size-7 items-center justify-center rounded-2xl",
-                            active ? sm.card : "bg-muted/40",
-                          )}
-                        >
-                          {inFlight ? <Spinner className="size-3.5" /> : <Icon size={14} />}
-                        </span>
-                        <span className="text-xs font-medium">{sm.label}</span>
-                      </button>
+                        {inFlight ? (
+                          <Spinner data-icon="inline-start" aria-hidden="true" />
+                        ) : (
+                          <Icon data-icon="inline-start" />
+                        )}
+                        {STATUS_META[status].label}
+                      </Button>
                     );
                   })}
                 </div>
               </div>
-            ) : null}
-          </div>
+            </>
+          ) : null}
         </DrawerPanel>
 
         <DrawerFooter className="flex-row items-center justify-between sm:justify-between">
           {canUpdateStatus ? (
             <Button
-              variant="ghost"
+              variant="destructive-outline"
               size="sm"
               disabled={isPending || event.status === "cancelled"}
               onClick={() => onCancel?.(event)}
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               {isPending && pendingStatus === "cancelled" ? (
                 <Spinner data-icon="inline-start" />
@@ -317,7 +269,9 @@ interface CareTeamItemProps {
 function CareTeamItem({ icon, title, description, descriptionClassName }: CareTeamItemProps) {
   return (
     <FramePanel className="flex items-center gap-3">
-      {icon}
+      <span className="text-muted-foreground [&_svg]:size-4" aria-hidden="true">
+        {icon}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <FrameTitle>{title}</FrameTitle>
         <FrameDescription className={descriptionClassName}>{description}</FrameDescription>

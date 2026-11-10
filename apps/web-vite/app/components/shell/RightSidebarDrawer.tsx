@@ -1,6 +1,8 @@
 import {
   Activity,
+  Suspense,
   createContext,
+  lazy,
   useContext,
   useState,
   useMemo,
@@ -30,21 +32,25 @@ import { format } from "date-fns";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { AIChatPanel } from "../ai";
 import {
-  DAY_HOURS,
-  DAY_START_HOUR,
   STATUS_META,
   endOfDay,
   endOfMonth,
   eventsForDay,
-  formatHourLabel,
   formatTime,
-  isSameDay,
-  layoutDayEvents,
+  scheduleItems,
   startOfDay,
   startOfMonth,
   startOfWeek,
   endOfWeek,
 } from "../schedule/schedule-utils";
+
+/**
+ * The sidebar is part of the app shell, so the kloq-backed calendar (~147 KB gzipped) loads only
+ * when the Time view is first shown, never with the shell bundle.
+ */
+const ScheduleCalendar = lazy(() =>
+  import("../schedule/ScheduleCalendar").then((m) => ({ default: m.ScheduleCalendar })),
+);
 
 // Module-level singleton runtime for the sidebar — reuses the same transport as the rest of the app.
 const sidebarRuntime = createWebRuntime();
@@ -270,7 +276,7 @@ function CalendarPanel() {
               onSelectEvent={openScheduleEvent}
             />
           ) : (
-            <ScheduleMiniTimeGrid
+            <ScheduleDayCalendar
               events={dayEvents}
               isLoading={dayLoading}
               selectedDate={anchor}
@@ -293,6 +299,11 @@ interface ScheduleAgendaProps extends SchedulePreviewProps {
   dateKey: string;
 }
 
+/** The one label for an event, shared by the agenda rows and the calendar items. */
+function eventTitle(event: ScheduleEvent): string {
+  return event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned";
+}
+
 function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleAgendaProps) {
   if (isLoading) {
     return <SchedulePreviewSkeleton />;
@@ -311,35 +322,27 @@ function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleA
             <Button
               key={event.id}
               type="button"
-              variant="ghost"
-              className={cn(
-                "h-auto w-full justify-start rounded-3xl px-3 py-3 text-left ring-1 sm:h-auto",
-                meta.card,
-              )}
+              variant="outline"
+              className="h-auto w-full flex-col items-stretch justify-start gap-1 px-3 py-3 text-left sm:h-auto"
               onClick={() => onSelectEvent(event)}
             >
-              <div className="flex w-full min-w-0 items-start gap-3">
-                <span className={cn("mt-1 size-2 shrink-0 rounded-full", meta.bar)} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-heading text-sm font-semibold">
-                      {event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned"}
-                    </span>
-                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {formatTime(event.scheduledAt)}
-                    </span>
-                  </div>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {event.reason ?? "No reason recorded"}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <Badge className={cn("shrink-0", meta.badge)}>{meta.label}</Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {event.durationMinutes} min
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <span className="flex items-center justify-between gap-2">
+                <span className="truncate font-heading text-sm font-semibold">
+                  {eventTitle(event)}
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {formatTime(event.scheduledAt)}
+                </span>
+              </span>
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {event.reason ?? "No reason recorded"}
+              </span>
+              <span className="flex items-center justify-between gap-2">
+                <Badge variant={meta.badge}>{meta.label}</Badge>
+                <span className="text-xs font-normal text-muted-foreground">
+                  {event.durationMinutes} min
+                </span>
+              </span>
             </Button>
           );
         })}
@@ -348,101 +351,42 @@ function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleA
   );
 }
 
-const DRAWER_HOUR_HEIGHT = 44;
-const DRAWER_HOURS = Array.from({ length: DAY_HOURS + 1 }, (_, i) => DAY_START_HOUR + i);
-
-function ScheduleMiniTimeGrid({
+/**
+ * The selected day on the shared, read-only ScheduleCalendar (kloq). The calendar needs a definite
+ * height, so it fills an absolutely positioned box inside a container with a minimum height.
+ */
+function ScheduleDayCalendar({
   events,
   isLoading,
   selectedDate,
   onSelectEvent,
 }: SchedulePreviewProps & { selectedDate: Date }) {
+  const items = useMemo(() => scheduleItems(events, eventTitle), [events]);
+
   if (isLoading) {
     return <SchedulePreviewSkeleton />;
   }
 
-  if (events.length === 0) {
-    return <ScheduleEmptyState label={toDateKey(selectedDate)} />;
-  }
-
-  const positioned = layoutDayEvents(events, {
-    hourHeight: DRAWER_HOUR_HEIGHT,
-    startHour: DAY_START_HOUR,
-  });
-  const today = new Date();
-  const showToday = isSameDay(selectedDate, today);
+  // kloq hands back only an id: open it only if it is one of the day's loaded events.
+  const openItem = (id: string) => {
+    const event = events.find((candidate) => candidate.id === id);
+    if (event) onSelectEvent(event);
+  };
 
   return (
-    <ScrollArea className="h-full">
-      <div
-        className="relative grid rounded-3xl bg-transparent"
-        style={{
-          gridTemplateColumns: "3.25rem 1fr",
-          height: `${DRAWER_HOUR_HEIGHT * DAY_HOURS}px`,
-        }}
-      >
-        <div className="relative border-r bg-muted/20">
-          {DRAWER_HOURS.slice(0, -1).map((hour, idx) => (
-            <div
-              key={hour}
-              className="absolute right-2 text-[0.625rem] font-semibold text-muted-foreground"
-              style={{ top: `${idx * DRAWER_HOUR_HEIGHT - 6}px` }}
-            >
-              {formatHourLabel(hour)}
-            </div>
-          ))}
-        </div>
-
-        <div className="relative">
-          {DRAWER_HOURS.slice(0, -1).map((hour, idx) => (
-            <div
-              key={hour}
-              className={cn(
-                "absolute inset-x-0 border-t border-dashed border-border/40",
-                idx % 2 === 0 && "bg-muted/10",
-              )}
-              style={{ top: `${idx * DRAWER_HOUR_HEIGHT}px`, height: `${DRAWER_HOUR_HEIGHT}px` }}
-            />
-          ))}
-
-          {showToday ? <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary" /> : null}
-
-          <div className="relative h-full">
-            {positioned.map((item) => {
-              const meta = STATUS_META[item.event.status];
-              const widthPercent = 100 / item.columnCount;
-              const leftPercent = widthPercent * item.column;
-              return (
-                <Button
-                  key={item.event.id}
-                  variant="ghost"
-                  onClick={() => onSelectEvent(item.event)}
-                  className={cn(
-                    "absolute z-10 h-auto flex-col items-stretch justify-start gap-0 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 hover:z-20 sm:h-auto",
-                    meta.card,
-                  )}
-                  style={{
-                    top: `${item.top + 2}px`,
-                    height: `${Math.max(item.height - 4, 28)}px`,
-                    left: `calc(${leftPercent}% + 0.35rem)`,
-                    width: `calc(${widthPercent}% - 0.7rem)`,
-                  }}
-                >
-                  <span className="block truncate text-[0.625rem] font-semibold">
-                    {item.event.patientId
-                      ? `Patient ${item.event.patientId.slice(0, 6)}`
-                      : "Unassigned"}
-                  </span>
-                  <span className="block truncate text-[0.55rem] text-muted-foreground">
-                    {formatTime(item.event.scheduledAt)}
-                  </span>
-                </Button>
-              );
-            })}
-          </div>
-        </div>
+    <div className="relative h-full min-h-72">
+      <div className="absolute inset-0">
+        <Suspense fallback={<Skeleton className="h-full w-full" />}>
+          <ScheduleCalendar
+            view="day"
+            date={selectedDate}
+            items={items}
+            onOpenItem={openItem}
+            className="h-full"
+          />
+        </Suspense>
       </div>
-    </ScrollArea>
+    </div>
   );
 }
 
@@ -450,7 +394,7 @@ function SchedulePreviewSkeleton() {
   return (
     <div className="flex flex-col gap-2">
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-16 rounded-3xl" />
+        <Skeleton key={i} className="h-16" />
       ))}
     </div>
   );
@@ -458,7 +402,7 @@ function SchedulePreviewSkeleton() {
 
 function ScheduleEmptyState({ label }: { label: string }) {
   return (
-    <Empty className="h-full min-h-60 border border-dashed border-border/80 bg-transparent p-6 shadow-none">
+    <Empty className="h-full min-h-60 rounded-xl border border-dashed p-6">
       <EmptyMedia variant="icon">
         <CalendarDaysIcon />
       </EmptyMedia>

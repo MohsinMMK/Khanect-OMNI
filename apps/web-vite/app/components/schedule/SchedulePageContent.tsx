@@ -13,9 +13,7 @@ import { Alert, AlertDescription, Skeleton } from "@khanect/ui";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { ScheduleHeader } from "./ScheduleHeader";
 import { ScheduleStats } from "./ScheduleStats";
-import { DayTimelineView } from "./DayTimelineView";
-import { WeekTimelineView } from "./WeekTimelineView";
-import { MonthTimelineView } from "./MonthTimelineView";
+import { ScheduleCalendar, type ScheduleCalendarView } from "./ScheduleCalendar";
 import { AppointmentDetailSheet } from "./AppointmentDetailSheet";
 import {
   type ScheduleViewMode,
@@ -24,11 +22,17 @@ import {
   endOfWeek,
   startOfDay,
   startOfMonth,
+  scheduleItems,
   startOfWeek,
 } from "./schedule-utils";
 
 const webRuntime = createWebRuntime();
 const PAGE_SIZE = 200;
+
+/** kloq also has a timeline view; the admin and provider schedule offer day, week and month only. */
+function isScheduleViewMode(view: ScheduleCalendarView): view is ScheduleViewMode {
+  return view === "day" || view === "week" || view === "month";
+}
 
 type ScheduleSurface = "admin" | "provider";
 
@@ -148,6 +152,20 @@ export function SchedulePageContent({
     [formOptionsQuery.data?.providers],
   );
 
+  const items = React.useMemo(
+    () =>
+      scheduleItems(
+        events,
+        (event) =>
+          `${event.reason ?? (event.kind === "task" ? "Task" : "Appointment")} · ${resolvePatient(event)}`,
+      ),
+    [events, resolvePatient],
+  );
+
+  const handleCalendarViewChange = React.useCallback((next: ScheduleCalendarView) => {
+    if (isScheduleViewMode(next)) setView(next);
+  }, []);
+
   const selectedEvent = React.useMemo<ScheduleEvent | null>(() => {
     if (!selectedEventId) return null;
     return events.find((event) => event.id === selectedEventId) ?? null;
@@ -162,7 +180,6 @@ export function SchedulePageContent({
         onViewChange={setView}
         anchor={anchor}
         onAnchorChange={setAnchor}
-        onTodayClick={() => setAnchor(new Date())}
         search={search}
         onSearchChange={setSearch}
         statusFilter={statusFilter}
@@ -185,43 +202,19 @@ export function SchedulePageContent({
         </Alert>
       ) : null}
 
-      <ScheduleStats events={events} anchor={anchor} />
+      <ScheduleStats events={events} />
 
-      <div className="relative">
+      <div className="h-[40rem]">
         {isInitialLoading ? (
-          <Skeleton className="h-[40rem] rounded-3xl" />
-        ) : view === "day" ? (
-          <DayTimelineView
-            events={events}
-            date={anchor}
-            onSelectEvent={(event) => setSelectedEventId(event.id)}
-            selectedId={selectedEventId}
-            resolvePatient={resolvePatient}
-            resolveProvider={resolveProvider}
-          />
-        ) : view === "week" ? (
-          <WeekTimelineView
-            events={events}
-            anchor={anchor}
-            onSelectEvent={(event) => setSelectedEventId(event.id)}
-            onSelectDay={(date) => {
-              setAnchor(date);
-              setView("day");
-            }}
-            selectedId={selectedEventId}
-            resolvePatient={resolvePatient}
-          />
+          <Skeleton className="h-full w-full" />
         ) : (
-          <MonthTimelineView
-            events={events}
-            anchor={anchor}
-            onSelectEvent={(event) => setSelectedEventId(event.id)}
-            onSelectDay={(date) => {
-              setAnchor(date);
-              setView("day");
-            }}
-            selectedId={selectedEventId}
-            resolvePatient={resolvePatient}
+          <ScheduleCalendar
+            items={items}
+            view={view}
+            date={anchor}
+            onOpenItem={setSelectedEventId}
+            onViewChange={handleCalendarViewChange}
+            onDateChange={setAnchor}
           />
         )}
       </div>

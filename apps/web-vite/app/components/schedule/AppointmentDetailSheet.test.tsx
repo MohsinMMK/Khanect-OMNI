@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { ScheduleEvent } from "@khanect/data-layer";
 import { AppointmentDetailSheet } from "./AppointmentDetailSheet";
@@ -61,5 +62,85 @@ describe("AppointmentDetailSheet", () => {
     expect(alert).toHaveTextContent("Couldn't update appointment");
     expect(alert).toHaveTextContent("The change wasn't saved. Try again.");
     expect(alert).not.toHaveTextContent("appointments_status_check");
+  });
+
+  it("shows the status as a stock Badge, red only when cancelled", () => {
+    const { rerender } = render(
+      <AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} canUpdateStatus={false} />,
+    );
+    const scheduled = screen.getByText("Scheduled");
+    expect(scheduled).toHaveAttribute("data-slot", "badge");
+    expect(scheduled.className).not.toMatch(/destructive/);
+
+    rerender(
+      <AppointmentDetailSheet
+        event={{ ...event, status: "cancelled" }}
+        open
+        onOpenChange={vi.fn()}
+        canUpdateStatus={false}
+      />,
+    );
+    expect(screen.getByText("Cancelled").className).toMatch(/destructive/);
+  });
+
+  it("offers each status as a coss Button, the current one pressed and disabled", async () => {
+    const user = userEvent.setup();
+    const onStatusChange = vi.fn();
+    render(
+      <AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} onStatusChange={onStatusChange} />,
+    );
+
+    const group = screen.getByRole("group", { name: "Update status" });
+    const current = screen.getByRole("button", { name: "Scheduled" });
+    expect(group.contains(current)).toBe(true);
+    expect(current).toHaveAttribute("data-slot", "button");
+    expect(current).toHaveAttribute("aria-pressed", "true");
+    expect(current).toBeDisabled();
+
+    const confirmed = screen.getByRole("button", { name: "Confirmed" });
+    expect(confirmed).toHaveAttribute("aria-pressed", "false");
+    await user.click(confirmed);
+    expect(onStatusChange).toHaveBeenCalledWith(event, "confirmed");
+  });
+
+  it("marks the in-flight status busy and blocks the others while it saves", () => {
+    render(
+      <AppointmentDetailSheet
+        event={event}
+        open
+        onOpenChange={vi.fn()}
+        isPending
+        pendingStatus="completed"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Completed" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Confirmed" })).toBeDisabled();
+  });
+
+  it("cancels through a destructive-outline coss Button", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(<AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} onCancel={onCancel} />);
+
+    const cancel = screen.getByRole("button", { name: "Cancel appointment" });
+    expect(cancel.className).toMatch(/text-destructive-foreground/);
+    await user.click(cancel);
+    expect(onCancel).toHaveBeenCalledWith(event);
+  });
+
+  it("hides the status actions for tasks", () => {
+    render(
+      <AppointmentDetailSheet
+        event={{ ...event, kind: "task" }}
+        open
+        onOpenChange={vi.fn()}
+        canUpdateStatus={false}
+      />,
+    );
+
+    expect(screen.queryByRole("group", { name: "Update status" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel appointment" })).toBeNull();
+    expect(screen.getByText("Task event")).toBeInTheDocument();
   });
 });

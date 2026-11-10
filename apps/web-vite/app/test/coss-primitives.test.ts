@@ -36,11 +36,14 @@ function* sourceFiles(dir: string): Generator<string> {
   }
 }
 
-const files = [...sourceFiles(appDir)].map((file) => ({
-  rel: relative(appDir, file).replaceAll("\\", "/"),
-  text: readFileSync(file, "utf8"),
-  file,
-}));
+/** Vendored kloq ships its own copies of the coss parts; kloq-vendor.test.ts guards it instead. */
+const files = [...sourceFiles(appDir)]
+  .map((file) => ({
+    rel: relative(appDir, file).replaceAll("\\", "/"),
+    text: readFileSync(file, "utf8"),
+    file,
+  }))
+  .filter(({ rel }) => !rel.startsWith("components/kloq/"));
 const sourceOnly = files.filter(({ rel }) => !/\.test\.tsx?$/.test(rel));
 
 function parse(file: string, text: string) {

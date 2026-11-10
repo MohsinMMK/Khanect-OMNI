@@ -7,7 +7,7 @@
     "dev": "vp dev --host 127.0.0.1 --port 3000",
     "build": "tsc --noEmit && vp build",
     "preview": "vp preview",
-    "lint": "vp lint app vite.config.ts postcss.config.mjs",
+    "lint": "vp lint app vite.config.ts postcss.config.mjs --ignore-pattern \"app/components/kloq/**\"",
     "check": "vp check --no-fmt app vite.config.ts package.json tsconfig.json postcss.config.mjs",
     "test": "vp test",
     "test:run": "vp test --run",
@@ -18,6 +18,7 @@
     "analyze": "vp build --mode analyze"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@khanect/data-layer": "workspace:*",
     "@khanect/ui": "workspace:*",
     "@livekit/components-react": "2.9.23",
@@ -31,6 +32,7 @@
     "@tanstack/react-start": "1.168.28",
     "@tanstack/react-table": "9.3.1",
     "@tanstack/react-virtual": "3.14.6",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "gsap": "^3.15.0",

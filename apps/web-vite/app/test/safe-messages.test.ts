@@ -23,7 +23,7 @@ const LOGGING = /console\.|captureException|logger\.|reportError|throw new /;
 /** An Error variable (e, err, error, mutation.error, updateError…) reaching `.message`. */
 const RAW_MESSAGE = /\b(e|ex|err|\w*[eE]rror)\??\.message\b/;
 /** Sign-in and sign-up pages are rebuilt in Stage 7, which owns their error copy. */
-const LATER_STAGE = /^routes\/_auth\./;
+const LATER_STAGE = /^routes\/_auth\.|^components\/kloq\//;
 
 describe("SafeMessage in the UI", () => {
   it("no screen renders, toasts or stores an Error's raw message", () => {

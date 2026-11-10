@@ -1,4 +1,6 @@
 @import "@khanect/ui/styles/globals.css";
+/* kloq calendar (vendored, patched by scripts/kloq/patch-kloq.mjs): the coss tokens come from above */
+@import "./components/kloq/styles/kloq.css";
 
 /* Tell Tailwind v4 to scan monorepo packages for class names */
 @source "../../../packages/ui/src";

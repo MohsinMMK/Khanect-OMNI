@@ -1,4 +1,5 @@
 import type { ScheduleEvent, ScheduleEventStatus } from "@khanect/data-layer";
+import type { ScheduleCalendarItem } from "./ScheduleCalendar";
 
 export type ScheduleViewMode = "day" | "week" | "month";
 
@@ -7,57 +8,36 @@ export const DAY_START_HOUR = 7;
 export const DAY_END_HOUR = 20;
 export const DAY_HOURS = DAY_END_HOUR - DAY_START_HOUR;
 
+/** A status as a label and a stock coss Badge variant. Only cancelled is red, as before. */
 export interface StatusMeta {
   label: string;
-  badge: string;
-  card: string;
-  bar: string;
-  dot: string;
-  ring: string;
+  badge: "default" | "secondary" | "outline" | "destructive";
 }
 
 export const STATUS_META: Record<ScheduleEventStatus, StatusMeta> = {
-  confirmed: {
-    label: "Confirmed",
-    badge: "border-transparent bg-primary/15 text-primary",
-    card: "bg-primary/10 hover:bg-primary/15 ring-success/20",
-    bar: "bg-primary",
-    dot: "bg-primary ring-2 ring-primary/20",
-    ring: "ring-success/30",
-  },
-  scheduled: {
-    label: "Scheduled",
-    badge: "border-transparent bg-secondary/15 text-muted-foreground",
-    card: "bg-muted hover:bg-secondary/15 ring-info/20",
-    bar: "bg-secondary",
-    dot: "bg-secondary ring-2 ring-border",
-    ring: "ring-info/30",
-  },
-  completed: {
-    label: "Completed",
-    badge: "border-transparent bg-secondary text-secondary-foreground",
-    card: "bg-muted/60 hover:bg-muted ring-muted-foreground/15",
-    bar: "bg-muted-foreground/60",
-    dot: "bg-muted-foreground/60",
-    ring: "ring-muted-foreground/20",
-  },
-  cancelled: {
-    label: "Cancelled",
-    badge: "border-transparent bg-destructive/15 text-destructive",
-    card: "bg-destructive/10 hover:bg-destructive/15 ring-destructive/20 line-through decoration-destructive/40",
-    bar: "bg-destructive",
-    dot: "bg-destructive",
-    ring: "ring-destructive/30",
-  },
-  no_show: {
-    label: "No show",
-    badge: "border-transparent bg-secondary/15 text-muted-foreground",
-    card: "bg-muted hover:bg-secondary/15 ring-warning/20",
-    bar: "bg-secondary",
-    dot: "bg-secondary",
-    ring: "ring-warning/30",
-  },
+  confirmed: { label: "Confirmed", badge: "default" },
+  scheduled: { label: "Scheduled", badge: "outline" },
+  completed: { label: "Completed", badge: "secondary" },
+  cancelled: { label: "Cancelled", badge: "destructive" },
+  no_show: { label: "No show", badge: "outline" },
 };
+
+/** Schedule events as ScheduleCalendar items: the end comes from the duration, red only when cancelled. */
+export function scheduleItems(
+  events: ReadonlyArray<ScheduleEvent>,
+  titleFor: (event: ScheduleEvent) => string,
+): ScheduleCalendarItem[] {
+  return events.map((event) => {
+    const start = new Date(event.scheduledAt);
+    return {
+      id: event.id,
+      title: titleFor(event),
+      start: start.toISOString(),
+      end: new Date(start.getTime() + event.durationMinutes * 60_000).toISOString(),
+      red: event.status === "cancelled",
+    };
+  });
+}
 
 export const STATUS_ORDER: ScheduleEventStatus[] = [
   "scheduled",
@@ -124,37 +104,6 @@ export function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
-export function isSameMonth(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
-}
-
-export function getWindow(view: ScheduleViewMode, anchor: Date): { from: string; to: string } {
-  switch (view) {
-    case "day":
-      return { from: startOfDay(anchor).toISOString(), to: endOfDay(anchor).toISOString() };
-    case "week":
-      return { from: startOfWeek(anchor).toISOString(), to: endOfWeek(anchor).toISOString() };
-    case "month": {
-      // Pad month grid by 6 days on each side so the calendar grid is complete
-      const padStart = addDays(startOfMonth(anchor), -6);
-      const padEnd = addDays(endOfMonth(anchor), 6);
-      return { from: padStart.toISOString(), to: padEnd.toISOString() };
-    }
-  }
-}
-
-export function getMonthGridDays(anchor: Date): Date[] {
-  const first = startOfMonth(anchor);
-  const offset = first.getDay();
-  const gridStart = addDays(first, -offset);
-  return Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
-}
-
-export function getWeekDays(anchor: Date): Date[] {
-  const start = startOfWeek(anchor);
-  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
-}
-
 export function eventsForDay(events: ReadonlyArray<ScheduleEvent>, date: Date): ScheduleEvent[] {
   return events
     .filter((event) => isSameDay(new Date(event.scheduledAt), date))
@@ -164,6 +113,51 @@ export function eventsForDay(events: ReadonlyArray<ScheduleEvent>, date: Date): 
 export function formatTime(iso: string | Date): string {
   const date = typeof iso === "string" ? new Date(iso) : iso;
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+/** IST has no daylight saving: every Kolkata wall-clock time is UTC+05:30. */
+const IST_OFFSET = "+05:30";
+const IST_DAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const IST_TIME = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** The Asia/Kolkata calendar day of an instant, as `YYYY-MM-DD`. */
+export function istDayKey(date: Date): string {
+  return IST_DAY.format(date);
+}
+
+/** The instant of a wall-clock time on an Asia/Kolkata day (`YYYY-MM-DD`). */
+export function istDateAt(dayKey: string, hours: number, minutes = 0): Date {
+  const hh = String(hours).padStart(2, "0");
+  const mm = String(minutes).padStart(2, "0");
+  return new Date(`${dayKey}T${hh}:${mm}:00${IST_OFFSET}`);
+}
+
+/** A time of day as the calendar shows it: Asia/Kolkata, en-IN. */
+export function formatIstTime(date: Date): string {
+  return IST_TIME.format(date);
+}
+
+/** One step of the calendar nav: a day, a week or a month, on the local calendar. */
+export function stepDate(unit: ScheduleViewMode, date: Date, direction: -1 | 1): Date {
+  return unit === "month" ? addMonths(date, direction) : addDays(date, direction * (unit === "week" ? 7 : 1));
+}
+
+/**
+ * The query window of the week that holds `date`: its first local midnight up to the next week's.
+ * Route loaders prefetch `weekWindow(new Date())`, so the page's first query hits that cache.
+ */
+export function weekWindow(date: Date): { from: string; to: string } {
+  const start = startOfWeek(date);
+  return { from: start.toISOString(), to: addDays(start, 7).toISOString() };
 }
 
 export function formatHourLabel(hour: number): string {
@@ -273,18 +267,4 @@ export function layoutDayEvents(
   }
 
   return clusters.flatMap((cluster) => cluster.items);
-}
-
-export function getCurrentTimeOffset(
-  hourHeight: number = HOUR_HEIGHT,
-  startHour: number = DAY_START_HOUR,
-): number {
-  const now = new Date();
-  const minutes = now.getHours() * 60 + now.getMinutes() - startHour * 60;
-  return (minutes / 60) * hourHeight;
-}
-
-export function isWithinViewportHours(now: Date = new Date()): boolean {
-  const hour = now.getHours();
-  return hour >= DAY_START_HOUR && hour < DAY_END_HOUR;
 }
