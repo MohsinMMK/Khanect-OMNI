@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { ThemeProvider } from "@/lib/theme/theme-provider";
+import { ThemeProvider, useTheme } from "@/lib/theme/theme-provider";
 import { ScheduleCalendar, toKloqEvents, type ScheduleCalendarItem } from "./ScheduleCalendar";
 
 /** kloq reads the anchor's local year/month/day as the IST calendar day, in any browser zone. */
@@ -163,6 +163,35 @@ describe("ScheduleCalendar", () => {
     block.addEventListener("pointerdown", reached);
     fireEvent.pointerDown(block, { button: 0, pointerId: 1 });
     expect(reached).toHaveBeenCalled();
+  });
+
+  it("follows the app's light/dark setting, never the OS scheme", async () => {
+    function DarkToggle() {
+      const { isDark, setIsDark } = useTheme();
+      return (
+        <button type="button" onClick={() => setIsDark(!isDark)}>
+          toggle
+        </button>
+      );
+    }
+    const { container } = render(
+      <ThemeProvider>
+        <DarkToggle />
+        <div style={{ height: 800, width: 1200 }}>
+          <ScheduleCalendar items={ITEMS} view="day" date={DAY} onOpenItem={() => {}} />
+        </div>
+      </ThemeProvider>,
+    );
+    const root = await waitFor(() => {
+      const el = container.querySelector<HTMLElement>("[data-kloq-root]");
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const darkBefore = root.classList.contains("dark");
+    fireEvent.click(screen.getByRole("button", { name: "toggle" }));
+    await waitFor(() => expect(root.classList.contains("dark")).toBe(!darkBefore));
+    fireEvent.click(screen.getByRole("button", { name: "toggle" }));
+    await waitFor(() => expect(root.classList.contains("dark")).toBe(darkBefore));
   });
 
   it("passes the viewer configuration to kloq", () => {
