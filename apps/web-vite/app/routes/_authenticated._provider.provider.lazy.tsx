@@ -447,10 +447,10 @@ function SmartAlertItem({ alert }: { alert: MobileAlert }) {
 
 function MetricPill({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-4xl border border-border bg-background/70 p-3">
+    <Card className="gap-1 p-3">
       <span className="text-lg font-semibold tabular-nums">{value}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
+    </Card>
   );
 }
 

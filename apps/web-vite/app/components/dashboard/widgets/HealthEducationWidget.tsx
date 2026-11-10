@@ -1,6 +1,15 @@
 import { useState, useMemo } from "react";
 import { ArrowRightIcon, BookOpenIcon, ClockIcon, SearchIcon } from "lucide-react";
-import { Badge, cn } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardPanel,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  cn,
+} from "@khanect/ui";
 import {
   DashboardCardShell,
   dashboardControlClass,
@@ -120,34 +129,33 @@ export function HealthEducationWidget({ href }: { href?: string }) {
   return (
     <DashboardCardShell title="Health Education" href={href} contentClassName="gap-3 p-3">
         {/* Search */}
-        <div className={`${dashboardControlClass} relative flex-none`}>
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <input
+        <InputGroup className={`${dashboardControlClass} flex-none`}>
+          <InputGroupAddon>
+            <SearchIcon aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search articles..."
-            className="w-full rounded-2xl border border-border/50 bg-card/50 py-2 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           />
-        </div>
+        </InputGroup>
 
         {/* Category chips */}
         <div className={`${dashboardControlClass} flex flex-none flex-wrap gap-1.5`}>
           {CATEGORIES.map((category) => {
             const isActive = activeCategory === category;
             return (
-              <button
+              <Button
                 key={category}
+                type="button"
+                size="xs"
+                variant={isActive ? "default" : "secondary"}
+                aria-pressed={isActive}
                 onClick={() => setActiveCategory(category)}
-                className={cn(
-                  "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80",
-                )}
               >
                 {category}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -159,34 +167,33 @@ export function HealthEducationWidget({ href }: { href?: string }) {
         >
           {filteredArticles.length > 0 ? (
             filteredArticles.map((article) => (
-              <div
-                key={article.id}
-                className="flex flex-col gap-1.5 rounded-lg border border-border/40 bg-card/50 p-3 shadow-none transition-colors hover:bg-muted/50 dark:border-border/50"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold leading-snug">{article.title}</h3>
-                  <Badge
-                    variant="secondary"
-                    className={cn(
-                      "shrink-0 text-[10px] px-1.5 py-0 font-medium",
-                      CATEGORY_STYLES[article.category],
-                    )}
-                  >
-                    {article.category}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground line-clamp-2">{article.description}</p>
-                <div className="flex items-center justify-between gap-2 mt-0.5">
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <ClockIcon className="size-3" />
-                    {article.readTime}
+              <Card key={article.id} className="shrink-0">
+                <CardPanel className="flex flex-col gap-1.5 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="text-sm font-semibold leading-snug">{article.title}</h3>
+                    <Badge
+                      variant="secondary"
+                      className={cn(
+                        "shrink-0 text-[10px] px-1.5 py-0 font-medium",
+                        CATEGORY_STYLES[article.category],
+                      )}
+                    >
+                      {article.category}
+                    </Badge>
                   </div>
-                  <button className="flex items-center gap-0.5 text-xs text-primary font-medium hover:underline">
-                    Read more
-                    <ArrowRightIcon className="size-3" />
-                  </button>
-                </div>
-              </div>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{article.description}</p>
+                  <div className="flex items-center justify-between gap-2 mt-0.5">
+                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <ClockIcon className="size-3" />
+                      {article.readTime}
+                    </div>
+                    <button className="flex items-center gap-0.5 text-xs text-primary font-medium hover:underline">
+                      Read more
+                      <ArrowRightIcon className="size-3" />
+                    </button>
+                  </div>
+                </CardPanel>
+              </Card>
             ))
           ) : (
             <DashboardEmptyState

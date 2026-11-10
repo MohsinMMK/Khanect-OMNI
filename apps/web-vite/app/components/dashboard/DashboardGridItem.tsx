@@ -7,6 +7,8 @@ import {
   MenuGroup,
   MenuItem,
   MenuTrigger,
+  Toolbar,
+  ToolbarButton,
 } from "@khanect/ui";
 import { WidgetDragHandle } from "./WidgetDragHandle";
 
@@ -45,14 +47,14 @@ export function DashboardGridItem({
     <div
       className={cn(
         "relative h-full min-h-0",
-        // Surface treatment lives on Card appearance="outline" (widgets/KpiMetricCard).
-        // Keep edit-mode focus ring on the wrapper only.
-        isEditing && "ring-2 ring-primary/25 ring-offset-2 ring-offset-background rounded-4xl",
+        // Surfaces come from the widget's coss CardFrame; the wrapper only adds the
+        // edit-mode ring, at the CardFrame radius (rounded-2xl).
+        isEditing && "rounded-2xl ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
       )}
     >
       {!isEditing && showOverflowMenu ? (
-        // 14px from card right edge (right-3.5); keep top-1.5 vertical placement.
-        <div className="absolute right-3.5 top-1.5 z-20" data-slot="dashboard-card-overflow">
+        // Centred in the shell's 36px CardFrameHeader, aligned to its px-4 content edge.
+        <div className="absolute right-2.5 top-1.5 z-20" data-slot="dashboard-card-overflow">
           <Menu>
             <MenuTrigger
               render={
@@ -79,11 +81,14 @@ export function DashboardGridItem({
       ) : null}
 
       {isEditing && (
-        <div className="absolute left-1.5 right-1.5 top-1.5 z-20 flex items-center justify-between gap-2 rounded-md border border-border bg-card/95 px-2 py-1">
+        <Toolbar
+          aria-label={`${title} layout`}
+          className="absolute inset-x-1.5 top-1.5 z-20 items-center justify-between gap-2 px-2 py-1"
+        >
           <div className="flex min-w-0 items-center gap-2">
             <WidgetDragHandle title={title} disabled={false} />
             {lastUpdated && (
-              <span className="truncate text-[10px] text-muted-foreground tabular-nums">
+              <span className="truncate text-xs text-muted-foreground tabular-nums">
                 {timeAgo(lastUpdated)}
               </span>
             )}
@@ -106,25 +111,28 @@ export function DashboardGridItem({
                 </NudgeButton>
               </>
             )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7 text-muted-foreground hover:text-destructive"
-              onClick={onRemove}
-              aria-label={`Remove ${title}`}
+            <ToolbarButton
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-7 text-muted-foreground hover:text-destructive"
+                  onClick={onRemove}
+                  aria-label={`Remove ${title}`}
+                />
+              }
             >
               <XIcon data-icon="inline-start" />
-            </Button>
+            </ToolbarButton>
           </div>
-        </div>
+        </Toolbar>
       )}
 
       <div className="h-full min-h-0">{children}</div>
 
       {isEditing && (
         <>
-          <div className="pointer-events-none absolute inset-0 z-10 rounded-4xl bg-transparent" />
           <div className="react-resizable-handle absolute bottom-1 right-1 z-20 flex size-5 cursor-se-resize items-center justify-center rounded-sm bg-primary/10 text-primary opacity-80 hover:opacity-100">
             <MoveDiagonal2Icon className="size-4" />
           </div>
@@ -144,15 +152,19 @@ function NudgeButton({
   children: React.ReactNode;
 }) {
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      className="size-7 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
-      onClick={onClick}
-      aria-label={label}
+    <ToolbarButton
+      render={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-7 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          onClick={onClick}
+          aria-label={label}
+        />
+      }
     >
       {children}
-    </Button>
+    </ToolbarButton>
   );
 }

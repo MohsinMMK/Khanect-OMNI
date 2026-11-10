@@ -164,7 +164,8 @@ describe("DashboardGrid", () => {
     const kpi = readFileSync(new URL(kpiFile, import.meta.url), "utf8");
     expect(kpiFile).toBe("./widgets/KpiMetricCard.tsx");
     expect(kpi).toContain("KpiMiniBars");
-    expect(kpi).toContain("dashboard-kpi-card");
+    expect(kpi).toContain('data-kind="dashboard-kpi-card"');
+    expect(kpi).toContain("<CardFrame");
 
     // Non-KPI widgets use DashboardCardShell (Card slots live inside the shell).
     for (const file of DASHBOARD_WIDGET_SHELL_FILES.slice(1)) {
@@ -261,22 +262,98 @@ describe("DashboardGrid", () => {
     expect(primary).not.toMatch(/return \(\s*<a /);
   });
 
-  it("default Card and StatCard keep the coss Card shadow outside dashboard opt-in", () => {
+  it("default Card and StatCard keep the coss Card shadow outside the dashboard", () => {
     const defaultCard = renderToStaticMarkup(<Card>Default</Card>);
     expect(defaultCard).toContain("shadow-xs/5");
     expect(defaultCard).not.toContain("shadow-none");
 
     const defaultStat = renderToStaticMarkup(<StatCard title="KPI" value="10" />);
-    expect(defaultStat).toContain('data-appearance="default"');
+    expect(defaultStat).toContain('data-slot="card"');
     expect(defaultStat).toContain("shadow-xs/5");
     expect(defaultStat).not.toContain("shadow-none");
   });
 
-  it("DashboardGridItem keeps edit focus ring and no longer uses wrapper card overrides", () => {
+  it("renders panel widgets and KPIs as coss CardFrames inside their grid cells", () => {
+    const { container } = renderDashboard(
+      <DashboardGrid
+        layout={{
+          version: 1,
+          layouts: { lg: [{ i: "patient-count", x: 0, y: 0, w: 1, h: 1 }] },
+          visibleWidgets: ["patient-count"],
+        }}
+        isEditing={false}
+        onLayoutChange={vi.fn()}
+        widgetProps={WIDGET_PROPS}
+      />,
+    );
+    const frame = container.querySelector('[data-kind="dashboard-kpi-card"]');
+    expect(frame?.getAttribute("data-slot")).toBe("card-frame");
+    expect(frame?.querySelector(':scope > [data-slot="card-frame-header"]')).not.toBeNull();
+    expect(frame?.querySelector(':scope > [data-slot="card"]')).not.toBeNull();
+    // The grid item wrapper and its child both fill the cell so the frame can be h-full.
+    expect(frame?.parentElement?.className).toContain("h-full min-h-0");
+  });
+
+  it("DashboardGridItem keeps the edit focus ring at the CardFrame radius", () => {
     const gridItem = readFileSync(path.resolve(__dirname, "DashboardGridItem.tsx"), "utf8");
     expect(gridItem).toContain("ring-2 ring-primary/25");
+    expect(gridItem).toContain("rounded-2xl");
+    expect(gridItem).not.toMatch(/rounded-4xl/);
     expect(gridItem).not.toContain("*:data-[slot=card]");
     expect(gridItem).not.toContain("bg-linear-to-t");
     expect(gridItem).not.toContain("from-primary/5");
+  });
+
+  it("puts the edit controls in a coss Toolbar while editing, the overflow menu otherwise", async () => {
+    const editing = renderDashboard(
+      <DashboardGrid
+        layout={MOCK_LAYOUT}
+        isEditing={true}
+        onLayoutChange={vi.fn()}
+        widgetProps={WIDGET_PROPS}
+      />,
+    );
+    const toolbars = editing.container.querySelectorAll('[data-slot="toolbar"]');
+    expect(toolbars.length).toBe(2);
+    for (const toolbar of toolbars) {
+      expect(toolbar.querySelector(".drag-handle")).not.toBeNull();
+      expect(toolbar.querySelector('[aria-label^="Remove "]')).not.toBeNull();
+      expect(toolbar.querySelector('[aria-label="Move left"]')).not.toBeNull();
+    }
+    expect(editing.container.querySelectorAll(".react-resizable-handle").length).toBe(2);
+    expect(editing.container.querySelector('[data-slot="dashboard-card-overflow"]')).toBeNull();
+    editing.unmount();
+
+    const viewing = renderDashboard(
+      <DashboardGrid
+        layout={{
+          version: 1,
+          layouts: { lg: [{ i: "recent-activity", x: 0, y: 0, w: 1, h: 2 }] },
+          visibleWidgets: ["recent-activity"],
+        }}
+        isEditing={false}
+        onLayoutChange={vi.fn()}
+        widgetProps={WIDGET_PROPS}
+      />,
+    );
+    expect(viewing.container.querySelector('[data-slot="toolbar"]')).toBeNull();
+    expect(viewing.container.querySelector(".react-resizable-handle")).toBeNull();
+    expect(screen.getByRole("button", { name: "Recent Activity options" })).toBeInTheDocument();
+  });
+
+  it("removes a widget from the edit toolbar", async () => {
+    const onLayoutChange = vi.fn();
+    renderDashboard(
+      <DashboardGrid
+        layout={MOCK_LAYOUT}
+        isEditing={true}
+        onLayoutChange={onLayoutChange}
+        widgetProps={WIDGET_PROPS}
+      />,
+    );
+    screen.getByRole("button", { name: "Remove Total Patients" }).click();
+    expect(onLayoutChange).toHaveBeenCalledWith(
+      expect.objectContaining({ visibleWidgets: ["average-wait-time"] }),
+    );
   });
 });

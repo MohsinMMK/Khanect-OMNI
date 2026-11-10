@@ -24,6 +24,11 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
   Table,
   TableBody,
   TableCell,
@@ -41,6 +46,12 @@ const DEFAULT_PAGE_SIZE = 25;
 const SUMMARY_PAGE_SIZE = 5;
 
 type ActiveFilter = "all" | "active" | "inactive";
+
+const ACTIVE_FILTER_ITEMS: { label: string; value: ActiveFilter }[] = [
+  { label: "All statuses", value: "all" },
+  { label: "Active only", value: "active" },
+  { label: "Inactive only", value: "inactive" },
+];
 
 export interface PlatformHospitalsTableProps {
   variant?: "full" | "summary";
@@ -351,16 +362,25 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
                 </button>
               )}
             </div>
-            <select
-              aria-label="Filter hospitals by active state"
+            <Select
+              items={ACTIVE_FILTER_ITEMS}
               value={activeFilter}
-              onChange={(event) => setActiveFilter(event.target.value as ActiveFilter)}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              onValueChange={(value) => value != null && setActiveFilter(value)}
             >
-              <option value="all">All statuses</option>
-              <option value="active">Active only</option>
-              <option value="inactive">Inactive only</option>
-            </select>
+              <SelectTrigger
+                aria-label="Filter hospitals by active state"
+                className="h-10 md:w-auto"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {ACTIVE_FILTER_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
             <button
               type="button"
               onClick={() => setCreateOpen(true)}

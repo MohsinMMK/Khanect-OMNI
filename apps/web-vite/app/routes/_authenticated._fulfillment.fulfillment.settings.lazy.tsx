@@ -1,5 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
+import { Card, CardPanel } from "@khanect/ui";
 import { BellIcon, SettingsIcon, ShieldIcon, UsersIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -52,23 +53,25 @@ function FulfillmentSettingsPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {settingsGroups.map((group) => (
-          <div key={group.title} className="rounded-4xl border bg-card p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <group.icon className="h-5 w-5 text-muted-foreground" />
-              <h2 className="text-lg font-semibold">{group.title}</h2>
-            </div>
-            <div className="gap-y-3">
-              {group.settings.map((setting) => (
-                <div
-                  key={setting.name}
-                  className="flex items-center justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-sm text-muted-foreground">{setting.name}</span>
-                  <span className="text-sm font-medium">{setting.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Card key={group.title}>
+            <CardPanel>
+              <div className="flex items-center gap-2 mb-4">
+                <group.icon className="h-5 w-5 text-muted-foreground" />
+                <h2 className="text-lg font-semibold">{group.title}</h2>
+              </div>
+              <div className="gap-y-3">
+                {group.settings.map((setting) => (
+                  <div
+                    key={setting.name}
+                    className="flex items-center justify-between py-2 border-b last:border-0"
+                  >
+                    <span className="text-sm text-muted-foreground">{setting.name}</span>
+                    <span className="text-sm font-medium">{setting.value}</span>
+                  </div>
+                ))}
+              </div>
+            </CardPanel>
+          </Card>
         ))}
       </div>
     </PageSurface>

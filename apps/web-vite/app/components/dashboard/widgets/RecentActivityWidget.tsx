@@ -139,7 +139,7 @@ export function RecentActivityWidget({ href }: { href?: string }) {
             return (
               <div
                 key={activity.id}
-                className="flex items-start gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
+                className="flex items-start gap-3 border-b px-1 py-3 last:border-b-0"
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                   <Icon className="size-4" />

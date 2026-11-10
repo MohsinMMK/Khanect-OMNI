@@ -172,7 +172,7 @@ export function DepartmentOccupancyCard({
         {filteredDepartments.length > 0 ? (
           <>
             <div className="flex flex-none items-center justify-between">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <h3 className="text-sm font-semibold text-muted-foreground">
                 Departments
               </h3>
               <span className="text-xs text-muted-foreground">Occupancy</span>
@@ -185,7 +185,7 @@ export function DepartmentOccupancyCard({
               {filteredDepartments.map((department) => (
                 <div
                   key={department.name}
-                  className="flex items-center border-b border-border/60 px-1 py-2 last:border-b-0"
+                  className="flex items-center border-b px-1 py-2 last:border-b-0"
                 >
                   <div className="flex w-full items-start justify-between gap-3">
                     <div className="gap-y-0.5">

@@ -102,7 +102,7 @@ export function PatientViewSheet({
         showCloseButton
         portalProps={{ render: <div data-drawer-stack={editOpen ? "behind" : undefined} /> }}
         className={cn(
-          "!w-[800px] !max-w-[800px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl transition-all",
+          "!w-[800px] !max-w-[800px] sm:max-w-none p-0 overflow-hidden flex-col rounded-2xl transition-all",
           editOpen && "translate-x-[84%]",
         )}
         style={{

@@ -1,10 +1,19 @@
-import { Card, cn } from "@khanect/ui";
+import {
+  Card,
+  CardFrame,
+  CardFrameFooter,
+  CardFrameHeader,
+  CardFrameTitle,
+  CardPanel,
+  cn,
+} from "@khanect/ui";
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import type { StatTrendTone } from "@/components/shell/page-kit";
 import {
-  dashboardInsetSurfaceClass,
-  dashboardOuterSurfaceClass,
-} from "../dashboard-surface";
+  dashboardFrameHeaderClass,
+  dashboardFrameLayerClass,
+  dashboardPrimaryLinkClass,
+} from "../DashboardCardShell";
 import { useDashboardMode } from "../dashboard-mode-context";
 import { DashboardPrimaryLink } from "../DashboardPrimaryLink";
 import { KpiMiniBars } from "../KpiMiniBars";
@@ -24,9 +33,9 @@ interface KpiMetricCardProps {
 }
 
 /**
- * Reference-fidelity KPI (Spark Pixel hybrid):
- * muted outer shell → inset solid metric panel → compact fixed 24px footer row.
- * Footer: muted circular direction icon (left) · trend + period (right).
+ * KPI on the coss CardFrame, in the same language as DashboardCardShell:
+ * label in the CardFrameHeader → value + decorative mini bars in the inner Card
+ * → CardFrameFooter with the direction icon (left) and trend + period (right).
  */
 export function KpiMetricCard({
   title,
@@ -77,102 +86,65 @@ export function KpiMetricCard({
         : "text-foreground";
 
   return (
-    <Card
-      data-slot="dashboard-kpi-card"
+    <CardFrame
+      data-kind="dashboard-kpi-card"
       title={accessibleDetail}
-      className={cn(
-        // Kill inherited Card py-(--card-spacing)/gap-(--card-spacing) (default 24px):
-        // zero the token + explicit pb-0 so the fixed 24px footer is not padded underneath.
-        // Keep 2px top/left/right inset gap only.
-        // Outer: shell-canvas 1px hairline (globals.css), no shadow/lift; hover tint only.
-        // Stock coss Card border; dashboardOuterSurfaceClass drops the elevation (shadow-none).
-        "group/kpi relative @container/card flex h-full min-h-0 flex-col gap-0 [--card-spacing:0px] px-0.5 pt-0.5 pb-0",
-        "rounded-4xl *:[img:first-child]:rounded-t-4xl *:[img:last-child]:rounded-b-4xl",
-        dashboardOuterSurfaceClass,
-        "bg-muted/40 transition-colors hover:bg-muted/50",
-      )}
+      className="@container/card h-full min-h-0"
     >
       {navEnabled ? (
         <DashboardPrimaryLink
           href={href!}
           aria-label={`Open ${title}. ${accessibleDetail}`}
-          className={cn(
-            "absolute inset-0 z-[1] rounded-[inherit]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
+          className={dashboardPrimaryLinkClass}
         />
       ) : null}
 
-      {/* Inset solid metric surface — light 1px semantic hairline, no shadow */}
-      <div
-        className={cn(
-          "pointer-events-none relative z-[2] flex min-h-0 flex-1 items-center justify-between gap-2",
-          // Stock base-luma radius via dashboardInsetSurfaceClass (rounded-4xl).
-          "bg-card px-2.5 py-2",
-          dashboardInsetSurfaceClass,
-        )}
-      >
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
-            {title}
-          </p>
-          <p className="mt-0.5 font-mono text-xl font-semibold leading-none tabular-nums text-foreground @[200px]/card:text-2xl">
-            {value}
-          </p>
-        </div>
-        <KpiMiniBars className="shrink-0 self-end" />
-      </div>
+      <CardFrameHeader className={dashboardFrameHeaderClass}>
+        <CardFrameTitle className="min-w-0 truncate">{title}</CardFrameTitle>
+      </CardFrameHeader>
 
-      {/* Fixed 24px footer: circular direction (left) · trend + period (right). No divider. */}
-      <div
-        data-slot="dashboard-kpi-footer"
-        className={cn(
-          // 14px horizontal inset both sides (px-3.5) so icon/meta align to header content edges.
-          "pointer-events-none relative z-[2] flex h-6 max-h-6 min-h-6 flex-none items-stretch justify-between gap-2 overflow-hidden px-3.5",
-        )}
-      >
-        {/* Full-height left rail — icon center equals footer vertical center */}
-        <div
-          data-slot="dashboard-kpi-footer-start"
-          className="flex h-full shrink-0 items-center justify-center"
-        >
-          <span
-            data-slot="dashboard-kpi-trend-icon"
-            className={cn(
-              "flex size-4 shrink-0 items-center justify-center rounded-full bg-muted",
-              trendTone === "negative" ? "text-destructive" : "text-muted-foreground",
-            )}
-            aria-hidden="true"
+      <Card className={cn(dashboardFrameLayerClass, "min-h-0 flex-1")}>
+        <CardPanel className="flex min-h-0 items-center justify-between gap-2 px-4 py-3">
+          <div
+            data-slot="dashboard-kpi-value"
+            className="min-w-0 truncate font-heading text-xl font-semibold leading-none tabular-nums text-foreground @[200px]/card:text-2xl"
           >
-            {trendTone !== "neutral" ? <TrendIcon className="size-2.5" /> : null}
-          </span>
-        </div>
+            {value}
+          </div>
+          <KpiMiniBars className="shrink-0 self-end" />
+        </CardPanel>
+      </Card>
+
+      <CardFrameFooter
+        className={cn(dashboardFrameLayerClass, "flex flex-none items-center justify-between gap-2 px-4 py-2")}
+      >
+        <span
+          data-slot="dashboard-kpi-trend-icon"
+          className={cn(
+            "flex size-4 shrink-0 items-center justify-center rounded-full bg-muted",
+            trendTone === "negative" ? "text-destructive" : "text-muted-foreground",
+          )}
+          aria-hidden="true"
+        >
+          {trendTone !== "neutral" ? <TrendIcon className="size-2.5" /> : null}
+        </span>
 
         <span className="sr-only">
           {trendTone === "negative" ? "Down" : trendTone === "positive" ? "Up" : "Change"}{" "}
           {accessibleDetail}
         </span>
 
-        {/* Full-height right rail — meta group center equals footer vertical center, flush-right */}
         <div
-          data-slot="dashboard-kpi-footer-end"
-          className="flex h-full min-w-0 flex-1 items-center justify-end"
+          data-slot="dashboard-kpi-trend-meta"
+          className={cn(
+            "flex min-w-0 items-center justify-end gap-1 text-right text-xs tabular-nums",
+            trendToneClass,
+          )}
         >
-          <div
-            data-slot="dashboard-kpi-trend-meta"
-            className={cn(
-              "flex min-w-0 max-w-full items-center justify-end gap-1 overflow-hidden text-right font-mono tabular-nums",
-              "text-[11px] leading-4",
-              trendToneClass,
-            )}
-          >
-            <span className="shrink-0 whitespace-nowrap font-medium">{trendLabel}</span>
-            <span className="min-w-0 truncate whitespace-nowrap font-normal text-muted-foreground">
-              {shortPeriod}
-            </span>
-          </div>
+          <span className="shrink-0 whitespace-nowrap font-medium">{trendLabel}</span>
+          <span className="min-w-0 truncate whitespace-nowrap text-muted-foreground">{shortPeriod}</span>
         </div>
-      </div>
-    </Card>
+      </CardFrameFooter>
+    </CardFrame>
   );
 }

@@ -40,52 +40,68 @@ export function InsuranceTPAWorklist<T>({
     <PageSurface>
       <PageHeader eyebrow="Insurance / TPA" title={title} description={description} />
 
-      <DataCard contentClassName="px-0">
-        {isLoading ? (
-          <div className="text-muted-foreground px-6 py-6 text-sm">Loading TPA worklist...</div>
-        ) : error ? (
-          <div className="px-6 py-6">
-            <p className="text-destructive text-sm font-medium">Failed to load TPA worklist.</p>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Refresh the page or check backend availability.
-            </p>
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="text-muted-foreground px-6 py-6 text-sm">{emptyText}</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table className="min-w-[760px]">
-              <TableHeader>
-                <TableRow>
+      <DataCard layout="table">
+        <Table variant="card" className="min-w-[760px]">
+          <TableHeader>
+            <TableRow>
+              {columns.map((column) => (
+                <TableHead
+                  key={column.key}
+                  className={column.align === "right" ? "text-right" : undefined}
+                >
+                  {column.label}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  Loading TPA worklist...
+                </TableCell>
+              </TableRow>
+            ) : error ? (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-24 text-center">
+                  <div className="flex flex-col items-center gap-1">
+                    <p className="text-destructive text-sm font-medium">
+                      Failed to load TPA worklist.
+                    </p>
+                    <p className="text-muted-foreground text-sm">
+                      Refresh the page or check backend availability.
+                    </p>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  {emptyText}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row, index) => (
+                <TableRow key={getStableRowKey(row, index)}>
                   {columns.map((column) => (
-                    <TableHead
+                    <TableCell
                       key={column.key}
-                      className={column.align === "right" ? "text-right" : undefined}
+                      className={column.align === "right" ? "text-right align-top" : "align-top"}
                     >
-                      {column.label}
-                    </TableHead>
+                      {column.render(row)}
+                    </TableCell>
                   ))}
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row, index) => (
-                  <TableRow key={getStableRowKey(row, index)}>
-                    {columns.map((column) => (
-                      <TableCell
-                        key={column.key}
-                        className={
-                          column.align === "right" ? "text-right align-top" : "align-top"
-                        }
-                      >
-                        {column.render(row)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+              ))
+            )}
+          </TableBody>
+        </Table>
       </DataCard>
     </PageSurface>
   );

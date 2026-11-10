@@ -124,7 +124,7 @@ export function InventoryAlertWidget({ href }: { href?: string }) {
             return (
               <div
                 key={alert.id}
-                className="flex items-center gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
+                className="flex items-center gap-3 border-b px-1 py-3 last:border-b-0"
               >
                 <div
                   className={cn(

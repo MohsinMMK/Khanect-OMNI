@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { cn } from "@khanect/ui";
+import { Card, CardPanel, cn } from "@khanect/ui";
 import {
   DashboardCardShell,
   DashboardInsetToolbar,
   dashboardControlClass,
 } from "../DashboardCardShell";
+import { DashboardSelect } from "../DashboardSelect";
 import {
-  ChevronDownIcon,
   DropletIcon,
   HeartIcon,
   HeartPulseIcon,
@@ -125,6 +125,8 @@ const patients: PatientVitals[] = [
   },
 ];
 
+const PATIENT_OPTIONS = patients.map((p) => ({ value: p.id, label: p.name }));
+
 function Sparkline({ data, normal }: { data: number[]; normal: boolean }) {
   const max = Math.max(...data);
   const min = Math.min(...data);
@@ -159,86 +161,50 @@ interface MetricCardProps {
 
 function MetricCard({ label, value, unit, normal, icon, sparklineData }: MetricCardProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-1.5 rounded-2xl border p-2.5 shadow-none",
-        normal
-          ? "border-border/40 bg-muted/40 dark:border-border/50"
-          : "border-destructive/25 bg-destructive/10",
-      )}
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <span className={cn("size-4", normal ? "text-muted-foreground" : "text-destructive")}>
-            {icon}
+    <Card className={cn(!normal && "border-destructive/25 bg-destructive/10")}>
+      <CardPanel className="flex flex-col gap-1.5 p-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <span className={cn("size-4", normal ? "text-muted-foreground" : "text-destructive")}>
+              {icon}
+            </span>
+            <span
+              className={cn(
+                "text-xs font-medium",
+                normal ? "text-muted-foreground" : "text-destructive",
+              )}
+            >
+              {label}
+            </span>
+          </div>
+          <Sparkline data={sparklineData} normal={normal} />
+        </div>
+        <div className="flex items-baseline gap-1">
+          <span className={cn("text-lg font-bold", normal ? "text-foreground" : "text-destructive")}>
+            {value}
           </span>
-          <span
-            className={cn(
-              "text-xs font-medium",
-              normal ? "text-muted-foreground" : "text-destructive",
-            )}
-          >
-            {label}
+          <span className={cn("text-xs", normal ? "text-muted-foreground" : "text-destructive/80")}>
+            {unit}
           </span>
         </div>
-        <Sparkline data={sparklineData} normal={normal} />
-      </div>
-      <div className="flex items-baseline gap-1">
-        <span className={cn("text-lg font-bold", normal ? "text-foreground" : "text-destructive")}>
-          {value}
-        </span>
-        <span className={cn("text-xs", normal ? "text-muted-foreground" : "text-destructive/80")}>
-          {unit}
-        </span>
-      </div>
-    </div>
+      </CardPanel>
+    </Card>
   );
 }
 
 export function PatientVitalsWidget({ href }: { href?: string }) {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [open, setOpen] = useState(false);
-  const patient = patients[selectedIndex];
+  const [selectedId, setSelectedId] = useState(patients[0].id);
+  const patient = patients.find((p) => p.id === selectedId) ?? patients[0];
 
   return (
     <DashboardCardShell title="Patient Vitals" href={href} contentClassName="gap-2 p-3">
       <DashboardInsetToolbar>
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpen(!open)}
-            className="flex max-w-full items-center gap-1 rounded-3xl bg-muted px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted/80"
-            aria-label="Select patient"
-            aria-expanded={open}
-          >
-            <HeartPulseIcon className="size-3.5 shrink-0" />
-            <span className="max-w-[80px] truncate">{patient.name}</span>
-            <ChevronDownIcon className="size-3 shrink-0" />
-          </button>
-          {open && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-              <div className="absolute right-0 z-20 mt-1 w-40 rounded-3xl border bg-popover shadow-md">
-                {patients.map((p, i) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedIndex(i);
-                      setOpen(false);
-                    }}
-                    className={cn(
-                      "flex w-full items-center px-2.5 py-1.5 text-left text-xs hover:bg-accent",
-                      i === selectedIndex && "bg-accent font-medium",
-                    )}
-                  >
-                    {p.name}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
+        <DashboardSelect
+          value={selectedId}
+          onValueChange={setSelectedId}
+          options={PATIENT_OPTIONS}
+          aria-label="Select patient"
+        />
       </DashboardInsetToolbar>
       <div className={`${dashboardControlClass} grid min-h-0 flex-1 grid-cols-2 content-start gap-2`}>
         <MetricCard

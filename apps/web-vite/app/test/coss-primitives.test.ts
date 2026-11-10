@@ -155,4 +155,13 @@ describe("app uses the coss primitives", () => {
 
     expect(offenders).toEqual([]);
   });
+
+  it("authenticated UI uses the coss Select, never a raw <select>", () => {
+    const offenders = sourceOnly
+      .filter(({ rel }) => !rel.includes("/landing/"))
+      .filter(({ text }) => /<select\b/.test(text))
+      .map(({ rel }) => rel);
+
+    expect(offenders).toEqual([]);
+  });
 });

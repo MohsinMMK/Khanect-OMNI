@@ -76,4 +76,17 @@ describe("provider dashboard shift progress", () => {
 
     expect(screen.getByRole("progressbar", { name: "Tasks completed" })).toBeInTheDocument();
   });
+
+  it.each([
+    ["Open", "2"],
+    ["Done", "2"],
+    ["Urgent", "0"],
+  ])("shows the %s task metric as its own coss Card", (label, value) => {
+    renderProviderDashboard();
+
+    const metricLabel = screen.getByText(label, { selector: "span" });
+    const metric = metricLabel.parentElement;
+    expect(metric).toHaveAttribute("data-slot", "card");
+    expect(metric).toHaveTextContent(value);
+  });
 });

@@ -38,11 +38,12 @@ describe("authenticated page layout contract", () => {
     expect(barrel).toContain("PageSurface");
     expect(barrel).toContain("PageHeader");
 
-    // Implementations live in page-kit (dashboard-01 style).
+    // Implementations live in page-kit (coss AppHeader pattern; rendering is covered by page-kit.test.tsx).
     const kit = readFileSync(kitPath, "utf8");
     expect(kit).toContain("export function PageSurface");
     expect(kit).toContain("export function PageHeader");
-    expect(kit).toContain("font-heading tracking-tight text-foreground");
+    expect(kit).toContain("font-heading text-2xl font-bold");
+    expect(kit).not.toContain("tracking-");
   });
 
   it("uses the shared header primitives on core authenticated pages", () => {

@@ -111,7 +111,7 @@ export function MedicationHistoryWidget({ href }: { href?: string }) {
             return (
               <div
                 key={med.id}
-                className="flex items-center gap-2 border-b border-border/60 px-2 py-2 last:border-b-0 transition-colors hover:bg-muted/40"
+                className="flex items-center gap-2 border-b px-2 py-2 last:border-b-0"
               >
                 <span className="flex-1 text-sm font-semibold truncate">{med.name}</span>
                 <span className="w-16 text-center text-sm text-muted-foreground">{med.dosage}</span>

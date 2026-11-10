@@ -23,6 +23,11 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
   Table,
   TableBody,
   TableCell,
@@ -88,6 +93,14 @@ export function PlatformUsersTable() {
     }
     return Array.from(roles).sort((a, b) => a.localeCompare(b));
   }, [data.users]);
+
+  const roleFilterItems = React.useMemo(
+    () => [
+      { label: "All roles", value: "" },
+      ...roleOptions.map((role) => ({ label: role, value: role })),
+    ],
+    [roleOptions],
+  );
 
   const filteredRows = React.useMemo(() => {
     if (!roleFilter) return data.users;
@@ -302,19 +315,22 @@ export function PlatformUsersTable() {
               </button>
             )}
           </div>
-          <select
-            aria-label="Filter users by role"
+          <Select
+            items={roleFilterItems}
             value={roleFilter}
-            onChange={(event) => setRoleFilter(event.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            onValueChange={(value) => value != null && setRoleFilter(value)}
           >
-            <option value="">All roles</option>
-            {roleOptions.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label="Filter users by role" className="h-10">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {roleFilterItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
           <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
             {filteredRows.length} visible
           </div>

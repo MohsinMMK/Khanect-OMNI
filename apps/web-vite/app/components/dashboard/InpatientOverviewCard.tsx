@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import {
+  Card,
+  CardPanel,
   cn,
   Drawer,
   DrawerPopup,
@@ -344,23 +346,22 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
             </div>
             <div className="flex flex-col gap-3">
               {diagnoses.map((diagnosis, index) => (
-                <div
-                  key={diagnosis.name}
-                  className="flex items-center gap-4 p-3 rounded-lg border border-border/50 bg-card/50 hover:bg-muted/50 transition-colors"
-                >
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                    {index + 1}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate text-muted-foreground">{diagnosis.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {Math.round((diagnosis.count / totalValue) * 100)}% of admissions
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold tabular-nums text-muted-foreground">{diagnosis.count}</p>
-                  </div>
-                </div>
+                <Card key={diagnosis.name}>
+                  <CardPanel className="flex items-center gap-4 p-3">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                      {index + 1}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate text-muted-foreground">{diagnosis.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {Math.round((diagnosis.count / totalValue) * 100)}% of admissions
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold tabular-nums text-muted-foreground">{diagnosis.count}</p>
+                    </div>
+                  </CardPanel>
+                </Card>
               ))}
             </div>
           </div>
@@ -369,22 +370,28 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
 
           {/* Quick Stats */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-              <p className="text-2xl font-bold text-primary tabular-nums">
-                {Math.round(totalValue / 30)}
-              </p>
-              <p className="text-xs text-muted-foreground">Daily Avg</p>
-            </div>
-            <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-              <p className="text-2xl font-bold text-primary tabular-nums">
-                {Math.round((totalValue / 150) * 100)}%
-              </p>
-              <p className="text-xs text-muted-foreground">Capacity</p>
-            </div>
-            <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-              <p className="text-2xl font-bold tabular-nums text-muted-foreground">{totalValue > 100 ? "↑" : "→"}</p>
-              <p className="text-xs text-muted-foreground">Trend</p>
-            </div>
+            <Card>
+              <CardPanel className="flex flex-col items-center justify-center gap-1 p-4">
+                <p className="text-2xl font-bold text-primary tabular-nums">
+                  {Math.round(totalValue / 30)}
+                </p>
+                <p className="text-xs text-muted-foreground">Daily Avg</p>
+              </CardPanel>
+            </Card>
+            <Card>
+              <CardPanel className="flex flex-col items-center justify-center gap-1 p-4">
+                <p className="text-2xl font-bold text-primary tabular-nums">
+                  {Math.round((totalValue / 150) * 100)}%
+                </p>
+                <p className="text-xs text-muted-foreground">Capacity</p>
+              </CardPanel>
+            </Card>
+            <Card>
+              <CardPanel className="flex flex-col items-center justify-center gap-1 p-4">
+                <p className="text-2xl font-bold tabular-nums text-muted-foreground">{totalValue > 100 ? "↑" : "→"}</p>
+                <p className="text-xs text-muted-foreground">Trend</p>
+              </CardPanel>
+            </Card>
           </div>
         </DrawerPanel>
       </DrawerPopup>

@@ -234,12 +234,12 @@ export function StatisticsPage() {
           description="Operational metrics, financial summaries, and compliance reporting."
         />
         <div className="grid gap-3 md:grid-cols-3">
-          <Skeleton className="h-24 rounded-4xl" />
-          <Skeleton className="h-24 rounded-4xl" />
-          <Skeleton className="h-24 rounded-4xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
         </div>
         <Skeleton className="h-9 w-96 rounded-full" />
-        <Skeleton className="h-[400px] rounded-4xl" />
+        <Skeleton className="h-[400px] rounded-2xl" />
       </PageSurface>
     );
   }

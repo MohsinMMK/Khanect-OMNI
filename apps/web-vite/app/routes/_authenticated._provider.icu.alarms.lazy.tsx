@@ -1,6 +1,20 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { Badge, Button, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@khanect/ui";
 import { CircleCheckIcon, FunnelIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@khanect/ui/lib/utils";
 import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
@@ -22,9 +36,17 @@ interface Alarm {
   status: "active" | "acknowledged";
 }
 
+type SeverityFilter = "all" | "critical" | "warning";
+
+const SEVERITY_FILTER_OPTIONS: { value: SeverityFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "critical", label: "Critical" },
+  { value: "warning", label: "Warning" },
+];
+
 function AlarmsPage() {
   const [alarms, setAlarms] = useState<Alarm[]>([]);
-  const [filter, setFilter] = useState<"all" | "critical" | "warning">("all");
+  const [filter, setFilter] = useState<SeverityFilter>("all");
   const [loading, setLoading] = useState(true);
 
   const refreshAlarms = useCallback(async () => {
@@ -92,22 +114,29 @@ function AlarmsPage() {
             </Button>
             <div className="flex items-center gap-2">
               <FunnelIcon className="size-4 text-muted-foreground" />
-              <select
-                className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
+              <Select
+                items={SEVERITY_FILTER_OPTIONS}
                 value={filter}
-                onChange={(e) => setFilter(e.target.value as typeof filter)}
+                onValueChange={(value) => value != null && setFilter(value)}
               >
-                <option value="all">All</option>
-                <option value="critical">Critical</option>
-                <option value="warning">Warning</option>
-              </select>
+                <SelectTrigger aria-label="Filter by severity" className="w-auto">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectPopup>
+                  {SEVERITY_FILTER_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
             </div>
           </div>
         }
       />
 
-      <DataCard contentClassName="px-0">
-        <Table>
+      <DataCard layout="table">
+        <Table variant="card">
           <TableHeader>
             <TableRow>
               <TableHead>Time</TableHead>
@@ -167,7 +196,7 @@ function AlarmsPage() {
             ))}
             {filteredAlarms.length === 0 && !loading && (
               <TableRow>
-                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                   No active alarms.
                 </TableCell>
               </TableRow>

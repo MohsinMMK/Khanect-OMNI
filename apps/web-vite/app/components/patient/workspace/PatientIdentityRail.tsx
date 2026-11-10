@@ -50,8 +50,8 @@ export function PatientIdentityRail({
     <Card
       className={
         compact
-          ? "rounded-4xl"
-          : "rounded-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"
+          ? undefined
+          : "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"
       }
     >
       <CardPanel className={compact ? "p-4" : "p-5 gap-y-4"}>

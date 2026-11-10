@@ -164,7 +164,7 @@ export function StaffEditSheet({
       <DrawerPopup
         showCloseButton
         portalProps={{ render: <div data-drawer-stack={viewSheetOpen ? "front" : undefined} /> }}
-        className="!w-[620px] sm:max-w-none overflow-hidden transition-all duration-300 rounded-4xl"
+        className="!w-[620px] sm:max-w-none overflow-hidden transition-all duration-300 rounded-2xl"
         style={{
           right: isAddMode ? "8px" : viewSheetOpen ? "107px" : "0px",
           top: "16px",

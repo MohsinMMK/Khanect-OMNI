@@ -22,6 +22,11 @@ import {
   cn,
   Label,
   Button,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
 } from "@khanect/ui";
 import { getProfileServerFn } from "../lib/server-fns/settings";
 import { ReminderSettings } from "../components/settings/ReminderSettings";
@@ -383,6 +388,18 @@ function useAdminSetting<T>(key: string, defaultValue: T): [T, (v: T) => void] {
   return [value, update];
 }
 
+const LANGUAGE_OPTIONS = [
+  { value: "en", label: "English" },
+  { value: "hi", label: "Hindi" },
+  { value: "te", label: "Telugu" },
+];
+
+const TIMEZONE_OPTIONS = [
+  { value: "Asia/Kolkata", label: "India Standard Time (IST)" },
+  { value: "Asia/Dubai", label: "Gulf Standard Time (GST)" },
+  { value: "UTC", label: "UTC" },
+];
+
 function GeneralSettings() {
   const [language, setLanguage] = useAdminSetting("general.language", "en");
   const [timezone, setTimezone] = useAdminSetting("general.timezone", "Asia/Kolkata");
@@ -402,29 +419,41 @@ function GeneralSettings() {
         <CardPanel className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="lang">Language</Label>
-            <select
-              id="lang"
+            <Select
+              items={LANGUAGE_OPTIONS}
               value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              onValueChange={(value) => value != null && setLanguage(value)}
             >
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
-              <option value="te">Telugu</option>
-            </select>
+              <SelectTrigger id="lang">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="tz">Timezone</Label>
-            <select
-              id="tz"
+            <Select
+              items={TIMEZONE_OPTIONS}
               value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+              onValueChange={(value) => value != null && setTimezone(value)}
             >
-              <option value="Asia/Kolkata">India Standard Time (IST)</option>
-              <option value="Asia/Dubai">Gulf Standard Time (GST)</option>
-              <option value="UTC">UTC</option>
-            </select>
+              <SelectTrigger id="tz">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {TIMEZONE_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           </div>
         </CardPanel>
       </Card>

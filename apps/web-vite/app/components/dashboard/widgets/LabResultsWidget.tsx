@@ -114,7 +114,7 @@ export function LabResultsWidget({ href }: { href?: string }) {
             return (
               <div
                 key={order.id}
-                className="flex items-center gap-2 border-b border-border/60 px-2 py-2 last:border-b-0 transition-colors hover:bg-muted/40"
+                className="flex items-center gap-2 border-b px-2 py-2 last:border-b-0"
               >
                 <span className="flex-1 text-sm font-semibold truncate">{order.type}</span>
                 <span className="w-28 shrink-0 text-sm text-muted-foreground hidden sm:inline truncate">

@@ -496,9 +496,9 @@ export function SmartAlertRules() {
           </span>
         }
         description="Manage threshold rules and their associated actions"
-        contentClassName="px-0"
+        layout="table"
       >
-        <Table>
+        <Table variant="card">
           <TableHeader>
             <TableRow>
               <TableHead>Enabled</TableHead>
@@ -547,7 +547,7 @@ export function SmartAlertRules() {
             ))}
             {rules.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
                   No rules configured. Click &quot;Add Rule&quot; to create one.
                 </TableCell>
               </TableRow>

@@ -152,10 +152,10 @@ function PatientTextField({
 
   return (
     <Field invalid={isInvalid} className="gap-1">
-      <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
+      <InputGroup className="h-16 px-3">
         <InputGroupAddon
           align="inline-start"
-          className="h-full border-r border-border/70 px-3 text-foreground"
+          className="h-full border-e px-3 text-foreground"
         >
           <Icon />
         </InputGroupAddon>
@@ -198,10 +198,10 @@ interface PatientDateFieldProps {
 function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDateFieldProps) {
   return (
     <Field className="gap-1">
-      <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
+      <InputGroup className="h-16 px-3">
         <InputGroupAddon
           align="inline-start"
-          className="h-full border-r border-border/70 px-3 text-foreground"
+          className="h-full border-e px-3 text-foreground"
         >
           <Icon />
         </InputGroupAddon>
@@ -266,10 +266,10 @@ function PatientSelectField({
 }: PatientSelectFieldProps) {
   return (
     <Field className="gap-1">
-      <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
+      <InputGroup className="h-16 px-3">
         <InputGroupAddon
           align="inline-start"
-          className="h-full border-r border-border/70 px-3 text-foreground"
+          className="h-full border-e px-3 text-foreground"
         >
           <Icon />
         </InputGroupAddon>
@@ -405,7 +405,7 @@ export function PatientEditSheet({
       <DrawerPopup
         showCloseButton
         portalProps={{ render: <div data-drawer-stack={viewSheetOpen ? "front" : undefined} /> }}
-        className="!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl"
+        className="!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-2xl"
         style={{
           width: "1100px",
           maxWidth: "1100px",

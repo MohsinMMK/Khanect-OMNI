@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { BellIcon, CircleXIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 
-import { cn } from "@khanect/ui";
+import { Skeleton, cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
 import {
   DashboardCardShell,
@@ -49,7 +49,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
             className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-3`}
           >
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
+              <Skeleton key={i} className="h-12" />
             ))}
           </div>
         ) : alerts && alerts.length > 0 ? (
@@ -63,7 +63,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
               return (
                 <div
                   key={alert.id}
-                  className="flex items-start gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
+                  className="flex items-start gap-3 border-b px-1 py-3 last:border-b-0"
                 >
                   <div
                     className={cn(

@@ -43,6 +43,23 @@ describe("InpatientOverviewCard", () => {
     expect(screen.getByRole("combobox", { name: "Trend source" })).toBeInTheDocument();
   });
 
+  it("renders on the coss CardFrame with the filters and chart inside the inner card", () => {
+    const { container } = render(<InpatientOverviewCard data={MOCK_DATA} />);
+
+    const frame = container.querySelector('[data-kind="dashboard-card"]')!;
+    expect(frame.getAttribute("data-slot")).toBe("card-frame");
+    const header = frame.querySelector(':scope > [data-slot="card-frame-header"]')!;
+    expect(header.querySelector('[data-slot="card-frame-title"]')?.textContent).toBe("Inpatient Trend");
+    expect(header.querySelector('[data-slot="dashboard-card-info"]')).not.toBeNull();
+    expect(header.querySelector('[role="combobox"]')).toBeNull();
+
+    const card = frame.querySelector(':scope > [data-slot="card"]')!;
+    const panel = card.querySelector('[data-slot="card-panel"]')!;
+    expect(panel.querySelector('[data-slot="dashboard-inset-toolbar"]')).not.toBeNull();
+    expect(panel.querySelector('[data-slot="dashboard-chart-body"]')).not.toBeNull();
+    expect(within(panel as HTMLElement).getByRole("combobox", { name: "Sort trend" })).toBeInTheDocument();
+  });
+
   it("uses a compact empty state instead of an empty chart canvas", () => {
     const { container } = render(
       <InpatientOverviewCard
@@ -127,5 +144,21 @@ describe("InpatientOverviewCard", () => {
     const classes = total.className.split(/\s+/);
     expect(classes).toContain("text-base");
     expect(classes.some((cls) => /^\w+:(text-(xs|sm)|h-)/.test(cls))).toBe(false);
+  });
+
+  it("builds the drawer's diagnosis rows and quick stats from coss Cards", async () => {
+    const user = userEvent.setup();
+    render(<InpatientOverviewCard data={MOCK_DATA} />);
+
+    await user.click(screen.getByRole("button", { name: "View details for Jan: 118 admissions" }));
+    const drawer = await screen.findByRole("dialog", { name: "Jan 2024" });
+
+    for (const label of ["Daily Avg", "Capacity", "Trend"]) {
+      const stat = within(drawer).getByText(label);
+      expect(stat.closest('[data-slot="card"]'), label).not.toBeNull();
+    }
+    const diagnosis = within(drawer).getByText("Respiratory Infections");
+    expect(diagnosis.closest('[data-slot="card"]')).not.toBeNull();
+    expect(drawer.innerHTML).not.toMatch(/border-border\/\d+|bg-card\/\d+|hover:bg-muted\/\d+/);
   });
 });

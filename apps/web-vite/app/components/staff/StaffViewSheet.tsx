@@ -123,7 +123,7 @@ export function StaffViewSheet({
         showCloseButton
         portalProps={{ render: <div data-drawer-stack={editOpen ? "behind" : undefined} /> }}
         className={cn(
-          "!w-[620px] sm:max-w-none overflow-hidden rounded-4xl transition-all",
+          "!w-[620px] sm:max-w-none overflow-hidden rounded-2xl transition-all",
           editOpen && "translate-x-[84%]",
         )}
         style={{

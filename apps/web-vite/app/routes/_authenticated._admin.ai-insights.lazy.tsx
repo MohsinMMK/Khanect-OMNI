@@ -44,10 +44,10 @@ function AIInsightsPage() {
       <Suspense
         fallback={
           <div className="grid gap-4 lg:grid-cols-3">
-            <Skeleton className="h-80 rounded-4xl lg:col-span-2" />
+            <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
             <div className="flex flex-col gap-4">
-              <Skeleton className="h-36 rounded-4xl" />
-              <Skeleton className="h-36 rounded-4xl" />
+              <Skeleton className="h-36 rounded-2xl" />
+              <Skeleton className="h-36 rounded-2xl" />
             </div>
           </div>
         }
