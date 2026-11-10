@@ -1,6 +1,5 @@
 import { cn } from "@khanect/ui/lib/utils"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { Loading03Icon } from "@hugeicons/core-free-icons"
+import { LoaderCircleIcon } from "lucide-react"
 
 function Spinner({
   className,
@@ -8,9 +7,7 @@ function Spinner({
   ...props
 }: React.ComponentProps<"svg">) {
   return (
-    <HugeiconsIcon
-      icon={Loading03Icon}
-      strokeWidth={2}
+    <LoaderCircleIcon
       data-slot="spinner"
       role="status"
       aria-label="Loading"
