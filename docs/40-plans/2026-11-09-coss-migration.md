@@ -510,3 +510,71 @@ Per file, every applicable item:
 - [ ] Full verification per the Global Constraints, plus a browser check (light and dark) of dashboard, patients (filters drawer, edit drawer), schedule (filter Selects), the command palette, a toast, and a dialog form.
 - [ ] Update `AGENTS.md` (Badges and UI package bullets) and `docs/20-design` references to removed components.
 - [ ] Push `feat/coss-primitives`; open a PR with base `feat/coss-icons`, titled `refactor(ui): coss primitives — registry components, toast, command, drawer`.
+
+---
+
+## Stage 4: Shell and page kit
+
+Branch: `feat/coss-shell`, cut from `feat/coss-primitives`. The PR is stacked on #15.
+
+**Reference:** coss's Cal.com example app (`cosscom/ui` `apps/examples/calcom`, MIT):
+- `AppHeader`: `flex items-start justify-between gap-4`, with a bold `font-heading` title, a muted `text-sm` description and an actions row.
+- The members page puts `Table variant="card"` inside a `CardFrame`.
+- The inset content padding is `px-4 py-6 md:p-6 xl:px-10`.
+
+The coss `sidebar` primitive already landed in Stage 3 (`variant="inset"` is in use).
+
+**Inventory (2026-11-10):**
+- `PageSurface` is used in 62 files, `PageHeader` in 61, `DataCard` in 11 (7 of them wrap a table), `StatCard`/`StatCardGrid` in 5, and `PageSection` in 5.
+- 14 dashboard files use the bespoke `DashboardCardShell` / `dashboard-surface.ts`. Those are the Luma-era `rounded-4xl` and `bg-muted/30` surfaces, with the `color-mix` hairline in `globals.css`.
+- 129 of 445 `<p>` elements get their muted colour only from the global `p { color: var(--muted-foreground) }` rule.
+- 24 headings use `tracking-tight`.
+
+**Stage 4 global constraints (in addition to the plan's Global Constraints):**
+- **Page kit:** `page-kit.tsx` keeps its public API (`PageSurface`, `PageHeader`, `PageSection`, `StatCard`, `StatCardGrid`, `ContentCard`, `DataCard`) as thin compositions of coss parts, with layout classes only:
+  - `PageHeader` follows `AppHeader`. Its `h1` is Cal Sans Bold at 24px (`font-heading text-2xl font-bold`, no letter-spacing), and the description is `text-sm text-muted-foreground`.
+  - `DataCard` becomes `CardFrame` + `CardFrameHeader`/`CardFrameTitle`/`CardFrameDescription`/`CardFrameAction`. Its body is either a `Card` > `CardPanel`, or, with `layout="table"`, a `Table variant="card"` placed directly in the frame.
+  - `StatCard`/`StatCardGrid` are a plain coss `Card` (no gradient wash, no shadow override).
+  - The `appearance` prop goes away.
+- **Dashboard:** `DashboardCardShell` and `KpiMetricCard` become `CardFrame` (header, inner `Card`, footer). `dashboard-surface.ts` and the dashboard hairline CSS are deleted.
+- **Shell:** the content stack uses coss's inset padding (`px-4 py-6 md:p-6 xl:px-10`). The sidebar CSS overrides in `globals.css` (collapsed-rail tint, `display: block !important` fallback) are removed if the coss sidebar renders correctly without them.
+- **Base styles:** `p { color }` is dropped. Every `<p>` that relied on it gets an explicit `text-muted-foreground`, applied by codemod so rendering is unchanged.
+- **Typography:** no `tracking-tight`/`tracking-tighter` in authenticated UI (Cal Sans guide: no letter-spacing). The audit enforces this.
+
+**Stage 4 review focus:**
+1. **Page headings and descriptions look the same weight everywhere.** No page loses its title, description or actions on mobile.
+2. **Dashboard widgets:** drag-and-drop, resize, edit mode, the info tooltip and the stretched link still work inside the `CardFrame` version.
+3. **Tables in `DataCard`** still scroll horizontally on narrow screens, and their row actions still work.
+4. **No text changes colour** when the `p` rule goes: muted text stays muted, and coloured text stays coloured.
+
+### Task 4.1: Guards (RED)
+- `page-kit.test.tsx`:
+  - `PageHeader` renders an `h1` with `font-bold` and `font-heading` and no `tracking-*`.
+  - `DataCard` renders `data-slot="card-frame"` with a `card-frame-header`.
+  - `DataCard layout="table"` puts its child directly in the frame.
+  - `StatCard` has no `bg-linear-to-t` or `shadow-xs`.
+- `app/test/coss-shell.test.ts`:
+  - `globals.css` has no `p {` colour rule, no `dashboard-card` selectors, and no sidebar `!important` overrides.
+  - `dashboard-surface.ts` is gone.
+  - No app file uses `rounded-4xl`.
+- Audit: a `tracking-tight` rule (authenticated UI).
+
+### Task 4.2: Muted-paragraph codemod
+- `scripts/codemods/explicit-muted-paragraphs.mjs` (+ tests). For each JSX `<p>` without a text-colour utility, add `text-muted-foreground`:
+  - to the string `className`;
+  - into a `cn(...)` / template expression as the first argument;
+  - or as a new `className` attribute.
+  It runs over `apps/web-vite/app` including `landing/`, since the global rule applied there too. Then drop the `p` rule.
+
+### Task 4.3: Page kit, shell and base CSS
+- Rebuild `page-kit.tsx`, the `AppShell` padding and the `globals.css` cleanup, and remove `tracking-tight`.
+
+### Task 4.4: Dashboard and table call sites (workflow, disjoint files)
+- Move `DashboardCardShell`, `KpiMetricCard` and the widgets to `CardFrame`.
+- The 7 table `DataCard`s become `layout="table"` with `Table variant="card"`.
+- Remove the `rounded-4xl` remnants.
+
+### Task 4.5: Review, verification and PR
+- Run the review workflow and fix pass.
+- Run full verification and a browser check (light and dark) of the dashboard (including edit mode), patients, staff, billing and schedule.
+- Push `feat/coss-shell`. Open the PR with base `feat/coss-primitives`, titled `refactor(web): coss shell and page kit`.
