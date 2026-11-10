@@ -164,7 +164,7 @@ function MetricCard({
         <CardDescription>{helper}</CardDescription>
       </CardHeader>
       <CardPanel>
-        <div className="text-lg font-semibold tracking-tight text-foreground">{value}</div>
+        <div className="text-lg font-semibold text-foreground">{value}</div>
       </CardPanel>
     </Card>
   );
@@ -228,7 +228,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 Back to patients
               </Button>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="font-heading text-2xl font-bold text-foreground">
                   {patientName(record)}
                 </h1>
                 {patient.blood_group ? (

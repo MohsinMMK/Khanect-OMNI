@@ -236,7 +236,7 @@ function DischargeSummaryPage() {
             <CardTitle className="text-base">Discharge Notes</CardTitle>
           </CardHeader>
           <CardPanel>
-            <p className="text-sm">{summary.discharge_notes}</p>
+            <p className="text-sm text-muted-foreground">{summary.discharge_notes}</p>
           </CardPanel>
         </Card>
       )}
@@ -247,7 +247,7 @@ function DischargeSummaryPage() {
             <CardTitle className="text-base">Follow-up Instructions</CardTitle>
           </CardHeader>
           <CardPanel>
-            <p className="text-sm">{summary.follow_up_instructions}</p>
+            <p className="text-sm text-muted-foreground">{summary.follow_up_instructions}</p>
           </CardPanel>
         </Card>
       )}

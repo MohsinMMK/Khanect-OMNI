@@ -219,7 +219,7 @@ function SectionHeading({
     <div className="flex flex-col gap-1">
       <p className="text-sm text-muted-foreground">{eyebrow}</p>
       <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-base font-medium tracking-tight text-foreground">
+        <h2 className="font-heading text-base font-medium text-foreground">
           {title}
         </h2>
         <p className="max-w-3xl text-sm text-muted-foreground">{description}</p>
@@ -264,7 +264,7 @@ export function StatisticsReportsDashboard({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex flex-col gap-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-xl tracking-tight">{title}</CardTitle>
+                  <CardTitle className="text-xl">{title}</CardTitle>
                   <Badge variant="secondary" className="text-xs h-5">
                     Live
                   </Badge>
@@ -431,13 +431,13 @@ export function StatisticsReportsDashboard({
                 {exportHistory.map((item) => (
                   <div key={item.id} className="rounded-2xl border bg-background p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-medium capitalize">{item.format}</p>
+                      <p className="text-xs font-medium capitalize text-muted-foreground">{item.format}</p>
                       <Badge variant="secondary" className="text-xs h-5">
                         {item.reportType}
                       </Badge>
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">{item.periodLabel}</p>
-                    <p className="mt-1 text-xs">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {new Date(item.generatedAt).toLocaleString("en-IN", {
                         dateStyle: "medium",
                         timeStyle: "short",
@@ -543,7 +543,7 @@ export function StatisticsReportsDashboard({
                       className="flex items-center justify-between rounded-3xl border bg-muted/30 px-4 py-3"
                     >
                       <div className="flex flex-col gap-1">
-                        <p className="text-sm font-medium">{item.label}</p>
+                        <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
                         <p className="text-xs text-muted-foreground">
                           Current count for the selected reporting slice.
                         </p>
@@ -611,7 +611,7 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
               </CardHeader>
               <CardPanel className="flex flex-col gap-4">
                 <div className="rounded-3xl border bg-muted/25 px-4 py-3">
-                  <p className="text-sm font-medium">{persona.highlight}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{persona.highlight}</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {persona.metrics.map((metric) => (
@@ -619,7 +619,7 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
                       <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                         {metric.label}
                       </p>
-                      <p className="mt-2 text-lg font-semibold">{metric.value}</p>
+                      <p className="mt-2 text-lg font-semibold text-muted-foreground">{metric.value}</p>
                     </div>
                   ))}
                 </div>
@@ -838,7 +838,7 @@ function FinancialComplianceSection({
                 className="flex items-center justify-between rounded-3xl border bg-muted/25 px-4 py-3"
               >
                 <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium">{item.label}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
                   <p className="text-xs text-muted-foreground">
                     Average invoice value {formatCurrency(financial.averageInvoiceValue)}
                   </p>
@@ -860,7 +860,7 @@ function FinancialComplianceSection({
                 className="flex items-center justify-between rounded-3xl border bg-muted/25 px-4 py-3"
               >
                 <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium">{item.label}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
                   <p className="text-xs text-muted-foreground">
                     Pending or non-compliant records to clear.
                   </p>
@@ -879,7 +879,7 @@ function MetricPill({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-3xl border bg-muted/20 px-4 py-3">
       <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-      <p className="mt-2 text-lg font-semibold">{value}</p>
+      <p className="mt-2 text-lg font-semibold text-muted-foreground">{value}</p>
     </div>
   );
 }

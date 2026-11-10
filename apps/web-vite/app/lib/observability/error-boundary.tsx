@@ -78,7 +78,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             </div>
 
             <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
+              <h1 className="font-heading text-2xl font-bold">Something went wrong</h1>
               <p className="text-sm text-muted-foreground">
                 Please try again or contact support if the problem persists.
               </p>

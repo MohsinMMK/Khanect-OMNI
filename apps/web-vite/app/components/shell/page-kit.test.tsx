@@ -1,10 +1,6 @@
-import { describe, expect, it } from "vite-plus/test";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
-import { render } from "@testing-library/react";
-import { Card, CardHeader, CardPanel, CardTitle } from "@khanect/ui";
+import { describe, expect, it } from "vite-plus/test";
+import { Table, TableBody, TableCell, TableRow } from "@khanect/ui";
 import {
   ContentCard,
   DataCard,
@@ -15,223 +11,113 @@ import {
   StatCardGrid,
 } from "./page-kit";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+/** Class list of the first element matching `selector`-like tag/slot in static markup. */
+function classOf(html: string, marker: RegExp): string {
+  const tag = html.match(marker)?.[0] ?? "";
+  return tag.match(/class="([^"]*)"/)?.[1] ?? "";
+}
 
-describe("official page kit", () => {
-  it("exports dashboard-01 style primitives from page-kit", () => {
-    const source = readFileSync(path.join(__dirname, "page-kit.tsx"), "utf8");
-    expect(source).toContain("StatCard");
-    expect(source).toContain("StatCardGrid");
-    expect(source).toContain("ContentCard");
-    expect(source).toContain("DataCard");
-    expect(source).toContain("from-primary/5");
-    expect(source).toContain("shadow-xs");
-    expect(source).toContain("tabular-nums");
-    expect(source).not.toContain("space-y-");
-  });
-
-  it("PageSurface re-exports the kit for legacy imports", () => {
-    const source = readFileSync(path.join(__dirname, "PageSurface.tsx"), "utf8");
-    expect(source).toContain('from "./page-kit"');
-    expect(source).toContain("StatCard");
-  });
-
-  it("renders StatCard with official SectionCards slots", () => {
+describe("page kit (coss compositions)", () => {
+  describe("PageHeader (coss AppHeader pattern)", () => {
     const html = renderToStaticMarkup(
-      <StatCard
-        title="Total Patients"
-        value="1,234"
-        trend="+12.5%"
-        footerPrimary="Trending up this month"
-        footerSecondary="Registered patients"
-      />,
+      <PageHeader title="Patients" description="Manage patient records" actions={<button type="button">New</button>} />,
     );
-    expect(html).toContain("Total Patients");
-    expect(html).toContain("1,234");
-    expect(html).toContain("+12.5%");
-    expect(html).toContain("data-slot");
+
+    it("renders the title as a Cal Sans Bold 24px h1 with no letter-spacing", () => {
+      const h1 = classOf(html, /<h1[^>]*>/);
+      expect(h1.split(/\s+/)).toEqual(expect.arrayContaining(["font-heading", "font-bold", "text-2xl"]));
+      expect(h1).not.toMatch(/\btracking-/);
+    });
+
+    it("renders the description as muted 14px body copy at 150% line height", () => {
+      expect(html).toMatch(/<p class="[^"]*\btext-sm\/normal\b[^"]*\btext-muted-foreground\b[^"]*">Manage patient records<\/p>/);
+    });
+
+    it("keeps the actions in a row beside the title", () => {
+      expect(html).toContain("New</button>");
+      expect(classOf(html, /<header[^>]*>/)).toMatch(/\bjustify-between\b/);
+    });
   });
 
-  it("default StatCard keeps the stock coss Card surface", () => {
-    const html = renderToStaticMarkup(<StatCard title="A" value="1" />);
-    expect(html).toContain('data-appearance="default"');
-    expect(html).toContain('data-kind="stat-card"');
-    expect(html).toContain("shadow-xs/5");
-    expect(html).not.toContain("shadow-none");
+  it("PageSection titles use the heading font without letter-spacing", () => {
+    const html = renderToStaticMarkup(<PageSection title="Recent">x</PageSection>);
+    const h2 = classOf(html, /<h2[^>]*>/);
+    expect(h2).toMatch(/\bfont-heading\b/);
+    expect(h2).not.toMatch(/\btracking-/);
   });
 
-  it("StatCard appearance=outline is flat and bordered", () => {
-    const html = renderToStaticMarkup(
-      <StatCard appearance="outline" title="A" value="1" />,
-    );
-    expect(html).toContain('data-appearance="outline"');
-    // coss Card is always bordered; outline only removes the elevation.
-    expect(html).toMatch(/class="[^"]*\bborder\b/);
-    expect(html).toContain("shadow-none");
+  it("PageSurface stacks sections with the coss AppHeader spacing", () => {
+    expect(classOf(renderToStaticMarkup(<PageSurface>x</PageSurface>), /<div[^>]*>/)).toMatch(/\bgap-6\b/);
   });
 
-  it("DataCard renders header slots and body without a size prop", () => {
-    const html = renderToStaticMarkup(
-      <DataCard title="Table" description="Rows" action={<button>Act</button>} contentClassName="p-0">
-        <div>rows</div>
-      </DataCard>,
-    );
-    expect(html).toContain('data-kind="data-card"');
-    expect(html).toContain('data-slot="card-action"');
-    expect(html).toContain('data-slot="card-panel"');
-    expect(html).not.toContain("data-size");
+  describe("DataCard (coss CardFrame)", () => {
+    it("frames a header and a Card panel body", () => {
+      const html = renderToStaticMarkup(
+        <DataCard title="Invoices" description="This month" action={<button type="button">Export</button>}>
+          body
+        </DataCard>,
+      );
+      for (const slot of ["card-frame", "card-frame-header", "card-frame-title", "card-frame-description", "card-frame-action", "card", "card-panel"]) {
+        expect(html).toContain(`data-slot="${slot}"`);
+      }
+    });
+
+    it("layout=table puts the card table directly in the frame, with no Card panel", () => {
+      const html = renderToStaticMarkup(
+        <DataCard title="Staff" layout="table">
+          <Table variant="card">
+            <TableBody>
+              <TableRow>
+                <TableCell>Row</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </DataCard>,
+      );
+      expect(html).toContain('data-slot="card-frame"');
+      expect(html).toContain('data-slot="table-container"');
+      expect(html).not.toContain('data-slot="card-panel"');
+    });
+
+    it("adds no surface styling of its own", () => {
+      const html = renderToStaticMarkup(<DataCard title="A">b</DataCard>);
+      expect(classOf(html, /<div[^>]*data-slot="card-frame"[^>]*>/)).not.toMatch(/(^|\s)shadow-xs(\s|$)|bg-linear/);
+    });
   });
 
-  it("StatCardGrid applies official surface modifiers", () => {
-    const html = renderToStaticMarkup(
-      <StatCardGrid>
-        <StatCard title="A" value="1" />
-      </StatCardGrid>,
-    );
-    expect(html).toContain("*:data-[slot=card]:from-primary/5");
-    expect(html).toContain("*:data-[slot=card]:shadow-xs");
+  describe("StatCard / StatCardGrid (plain coss Card)", () => {
+    it("renders title, value and trend in coss Card slots", () => {
+      const html = renderToStaticMarkup(
+        <StatCard title="Total Patients" value="1,234" trend="+12.5%" footerSecondary="Registered patients" />,
+      );
+      for (const text of ["Total Patients", "1,234", "+12.5%", "Registered patients"]) expect(html).toContain(text);
+      for (const slot of ["card", "card-header", "card-title", "card-action", "card-footer"]) {
+        expect(html).toContain(`data-slot="${slot}"`);
+      }
+    });
+
+    it("keeps the stock coss Card surface: no gradient wash, shadow override or appearance prop", () => {
+      const html = renderToStaticMarkup(
+        <StatCardGrid>
+          <StatCard title="A" value="1" />
+        </StatCardGrid>,
+      );
+      expect(html).not.toMatch(/bg-linear-to-t|from-primary\/5|data-appearance|(^|\s)shadow-xs(\s|")|shadow-none/);
+      expect(html).toContain("tabular-nums");
+    });
   });
 
-  it("PageHeader uses medium heading weight (not marketing tracking)", () => {
-    const html = renderToStaticMarkup(
-      <PageHeader title="Patients" description="Manage records" />,
-    );
-    expect(html).toContain("Patients");
-    expect(html).toContain("Manage records");
-    expect(html).not.toContain("tracking-[0.2em]");
-  });
-
-  it("composes a full page stack without throwing", () => {
-    const html = renderToStaticMarkup(
-      <PageSurface>
-        <PageHeader title="Dashboard" />
-        <PageSection title="Overview">
-          <StatCardGrid>
-            <StatCard title="KPI" value="10" trend="5%" />
-          </StatCardGrid>
-        </PageSection>
-        <ContentCard>
-          <div>chart</div>
-        </ContentCard>
-        <DataCard title="Table" description="Rows">
-          <div>rows</div>
-        </DataCard>
-      </PageSurface>,
-    );
-    expect(html).toContain("Dashboard");
-    expect(html).toContain("Overview");
-    expect(html).toContain("chart");
-    expect(html).toContain("rows");
+  it("ContentCard is a stock coss Card", () => {
+    const html = renderToStaticMarkup(<ContentCard>c</ContentCard>);
+    expect(html).toContain('data-slot="card"');
+    expect(html).not.toMatch(/(^|\s)shadow-xs(\s|")/);
   });
 });
 
-/*
- * coss Card spaces its parts with ancestor selectors keyed on data-slot="card":
- *   CardHeader  in-[[data-slot=card]:has(>[data-slot=card-panel])]:pb-4
- *   CardPanel   in-[[data-slot=card]:has(>[data-slot=card-header]:not(.border-b))]:pt-0
- * Tailwind compiles `in-[X]:u` to `X *`, so these are the exact selectors the
- * browser evaluates. page-kit cards must keep data-slot="card" for them to match.
- */
-const HEADER_PB4 = "[data-slot=card]:has(>[data-slot=card-panel]) *";
-const PANEL_PT0 = "[data-slot=card]:has(>[data-slot=card-header]:not(.border-b)) *";
-
-function cardParts(container: HTMLElement) {
-  const header = container.querySelector<HTMLElement>('[data-slot="card-header"]');
-  const panel = container.querySelector<HTMLElement>('[data-slot="card-panel"]');
-  if (!header || !panel) throw new Error("expected card-header and card-panel");
-  return { root: header.parentElement!, header, panel };
-}
-
-function classTokens(el: Element): string[] {
-  return Array.from(el.classList);
-}
-
-describe("page-kit cards keep the coss Card slot contract", () => {
-  it("control: stock coss Card header/panel match the spacing selectors", () => {
-    const { container } = render(
-      <Card>
-        <CardHeader>
-          <CardTitle>Stock</CardTitle>
-        </CardHeader>
-        <CardPanel>body</CardPanel>
-      </Card>,
-    );
-    const { header, panel } = cardParts(container);
-    expect(header.matches(HEADER_PB4)).toBe(true);
-    expect(panel.matches(PANEL_PT0)).toBe(true);
-  });
-
-  it("DataCard keeps data-slot=card so header pb-4 / panel pt-0 apply", () => {
-    const { container } = render(
-      <DataCard title="Patients" description="All rows" contentClassName="px-0">
-        <div>rows</div>
-      </DataCard>,
-    );
-    const { root, header, panel } = cardParts(container);
-    expect(root.getAttribute("data-slot")).toBe("card");
-    expect(root.getAttribute("data-kind")).toBe("data-card");
-    expect(header.matches(HEADER_PB4)).toBe(true);
-    expect(panel.matches(PANEL_PT0)).toBe(true);
-  });
-
-  it("ContentCard keeps data-slot=card so composed header/panel spacing applies", () => {
-    const { container } = render(
-      <ContentCard>
-        <CardHeader>
-          <CardTitle>Chart</CardTitle>
-        </CardHeader>
-        <CardPanel>plot</CardPanel>
-      </ContentCard>,
-    );
-    const { root, header, panel } = cardParts(container);
-    expect(root.getAttribute("data-slot")).toBe("card");
-    expect(root.getAttribute("data-kind")).toBe("content-card");
-    expect(header.matches(HEADER_PB4)).toBe(true);
-    expect(panel.matches(PANEL_PT0)).toBe(true);
-  });
-
-  it("StatCard keeps data-slot=card so StatCardGrid surface modifiers reach it", () => {
-    const { container } = render(
-      <StatCardGrid>
-        <StatCard title="KPI" value="10" />
-      </StatCardGrid>,
-    );
-    const grid = container.querySelector<HTMLElement>('[data-slot="stat-card-grid"]')!;
-    const stat = grid.firstElementChild as HTMLElement;
-    expect(stat.getAttribute("data-slot")).toBe("card");
-    expect(stat.getAttribute("data-kind")).toBe("stat-card");
-    // `*:data-[slot=card]:x` compiles to `:is(.grid > *)[data-slot=card]`.
-    expect(stat.matches('[data-slot="stat-card-grid"] > [data-slot=card]')).toBe(true);
-  });
-
-  it("DataCard replaces the coss shadow-xs/5 with its own shadow-xs", () => {
-    const { container } = render(
-      <DataCard title="T">
-        <div>rows</div>
-      </DataCard>,
-    );
-    const tokens = classTokens(cardParts(container).root);
-    expect(tokens).toContain("shadow-xs");
-    expect(tokens).not.toContain("shadow-xs/5");
-  });
-
-  it("ContentCard replaces the coss shadow-xs/5 with its own shadow-xs", () => {
-    const { container } = render(
-      <ContentCard>
-        <div>chart</div>
-      </ContentCard>,
-    );
-    const root = container.firstElementChild as HTMLElement;
-    const tokens = classTokens(root);
-    expect(tokens).toContain("shadow-xs");
-    expect(tokens).not.toContain("shadow-xs/5");
-  });
-
-  it("default StatCard keeps the stock coss shadow-xs/5 (no override)", () => {
-    const { container } = render(<StatCard title="A" value="1" />);
-    const tokens = classTokens(container.firstElementChild as HTMLElement);
-    expect(tokens).toContain("shadow-xs/5");
-    expect(tokens).not.toContain("shadow-xs");
-    expect(tokens).not.toContain("shadow-none");
-  });
+it("PageSurface.tsx re-exports the kit for existing imports", async () => {
+  const legacy = await import("./PageSurface");
+  const kit = await import("./page-kit");
+  for (const name of ["PageSurface", "PageHeader", "PageSection", "StatCard", "StatCardGrid"] as const) {
+    expect(legacy[name]).toBe(kit[name]);
+  }
 });

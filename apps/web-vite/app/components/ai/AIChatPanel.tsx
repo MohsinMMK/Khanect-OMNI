@@ -174,7 +174,7 @@ export function AIChatPanel({
       {!compact && showHeader && (
         <div className="flex flex-col gap-6 p-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">AI Assistant</h1>
+            <h1 className="font-heading text-2xl font-bold">AI Assistant</h1>
             <p className="text-muted-foreground mt-1">
               Ask questions and get help from the AI assistant
             </p>

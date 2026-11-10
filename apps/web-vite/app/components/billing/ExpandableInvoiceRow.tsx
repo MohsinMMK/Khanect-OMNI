@@ -234,7 +234,7 @@ export function ExpandableInvoiceRow({
                       <div className="flex items-center gap-3">
                         <span className="text-sm text-muted-foreground">•</span>
                         <div>
-                          <p className="text-sm font-medium">{item.description}</p>
+                          <p className="text-sm font-medium text-muted-foreground">{item.description}</p>
                           <p className="text-xs text-muted-foreground">
                             Qty: {(item.quantity / 100).toFixed(2)}
                           </p>

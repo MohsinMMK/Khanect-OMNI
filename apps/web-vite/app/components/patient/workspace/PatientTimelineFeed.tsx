@@ -64,7 +64,7 @@ export function PatientTimelineFeed({ record }: Props) {
               <div key={ev.id} className="flex items-start gap-2 text-xs">
                 <Icon className="size-3.5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate">{ev.label}</p>
+                  <p className="truncate text-muted-foreground">{ev.label}</p>
                   <p className="text-[11px] text-muted-foreground">
                     {new Date(ev.occurredAt).toLocaleDateString("en-IN", {
                       day: "2-digit",

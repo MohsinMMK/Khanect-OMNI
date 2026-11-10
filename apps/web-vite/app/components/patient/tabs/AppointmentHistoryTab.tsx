@@ -121,7 +121,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
                       <div className="bg-muted/50 rounded-3xl p-3">
                         <div className="flex items-start gap-2">
                           <FileTextIcon className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                          <p className="text-sm">{appointment.notes}</p>
+                          <p className="text-sm text-muted-foreground">{appointment.notes}</p>
                         </div>
                       </div>
                     )}

@@ -334,7 +334,7 @@ function StatTile({
             {icon}
           </div>
           <div className="min-w-0">
-            <p className={cn("text-xl font-semibold tabular-nums leading-none", valueClass)}>
+            <p className={cn("text-muted-foreground", "text-xl font-semibold tabular-nums leading-none", valueClass)}>
               {count}
             </p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{label}</p>
@@ -379,7 +379,7 @@ function QueueItemRow({
 
       {/* Main content */}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium leading-snug">{item.patient_name}</p>
+        <p className="truncate text-sm font-medium leading-snug text-muted-foreground">{item.patient_name}</p>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{item.description}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
           <PriorityBadge priority={item.priority} />
@@ -409,7 +409,7 @@ function AlertRow({ alert }: { alert: FulfillmentAlert }) {
         <AlertTypeIcon type={alert.type} className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium leading-snug">{alert.title}</p>
+        <p className="truncate text-sm font-medium leading-snug text-muted-foreground">{alert.title}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
           {alertTypeLabel(alert.type)}{" "}
           <span className="text-[11px]">

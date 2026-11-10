@@ -63,7 +63,7 @@ function BedTile({ bed, onClick }: { bed: WardBed; onClick: () => void }) {
         </span>
       </div>
       <div>
-        <span className="text-2xl font-semibold leading-none tracking-tight">{bed.bed_number}</span>
+        <span className="text-2xl font-semibold leading-none">{bed.bed_number}</span>
         <p className="mt-1 truncate text-xs text-muted-foreground">{config.label}</p>
       </div>
     </button>
@@ -86,13 +86,13 @@ function WardCard({
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
-          <CardTitle className="text-lg tracking-tight">{ward.name}</CardTitle>
+          <CardTitle className="text-lg">{ward.name}</CardTitle>
           <CardDescription>
             {ward.available} available · {ward.occupied} occupied
           </CardDescription>
         </div>
         <div className="rounded-3xl bg-muted px-4 py-2 text-right">
-          <p className="text-2xl font-semibold tabular-nums leading-none">{occupancy}%</p>
+          <p className="text-2xl font-semibold tabular-nums leading-none text-muted-foreground">{occupancy}%</p>
           <p className="mt-1 text-xs text-muted-foreground">Occupancy</p>
         </div>
       </CardHeader>

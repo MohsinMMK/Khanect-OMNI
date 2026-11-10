@@ -450,7 +450,7 @@ export function StaffDetailSheet({
                     <MailIcon className="size-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{formData.email}</p>
+                    <p className="text-sm font-medium truncate text-muted-foreground">{formData.email}</p>
                     <p className="text-xs text-muted-foreground">Email</p>
                   </div>
                 </div>
@@ -460,7 +460,7 @@ export function StaffDetailSheet({
                     <PhoneIcon className="size-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium">{formData.phone || "-"}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{formData.phone || "-"}</p>
                     <p className="text-xs text-muted-foreground">Phone</p>
                   </div>
                 </div>
@@ -470,7 +470,7 @@ export function StaffDetailSheet({
                     {flag}
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium capitalize">{formData.nationality || "-"}</p>
+                    <p className="text-sm font-medium capitalize text-muted-foreground">{formData.nationality || "-"}</p>
                     <p className="text-xs text-muted-foreground">Nationality</p>
                   </div>
                 </div>

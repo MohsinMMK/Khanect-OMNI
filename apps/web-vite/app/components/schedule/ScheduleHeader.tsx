@@ -161,7 +161,7 @@ export function ScheduleHeader({
               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
                 {surface === "provider" ? "My schedule" : "Hospital schedule"}
               </p>
-              <p className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+              <p className="font-heading text-2xl font-semibold text-foreground">
                 {formatRangeForView(view, anchor)}
               </p>
               <p className="text-xs text-muted-foreground">

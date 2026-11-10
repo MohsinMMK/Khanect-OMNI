@@ -352,13 +352,13 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
                     {index + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{diagnosis.name}</p>
+                    <p className="text-sm font-medium truncate text-muted-foreground">{diagnosis.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {Math.round((diagnosis.count / totalValue) * 100)}% of admissions
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold tabular-nums">{diagnosis.count}</p>
+                    <p className="text-sm font-semibold tabular-nums text-muted-foreground">{diagnosis.count}</p>
                   </div>
                 </div>
               ))}
@@ -382,7 +382,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
               <p className="text-xs text-muted-foreground">Capacity</p>
             </div>
             <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-              <p className="text-2xl font-bold tabular-nums">{totalValue > 100 ? "↑" : "→"}</p>
+              <p className="text-2xl font-bold tabular-nums text-muted-foreground">{totalValue > 100 ? "↑" : "→"}</p>
               <p className="text-xs text-muted-foreground">Trend</p>
             </div>
           </div>

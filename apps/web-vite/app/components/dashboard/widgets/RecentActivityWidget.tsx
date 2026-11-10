@@ -146,7 +146,7 @@ export function RecentActivityWidget({ href }: { href?: string }) {
                 </div>
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium truncate">
+                    <p className="text-sm font-medium truncate text-muted-foreground">
                       <span className="font-semibold">{activity.actor}</span> {activity.action}
                       {activity.target && <span className="font-semibold"> {activity.target}</span>}
                     </p>

@@ -161,7 +161,7 @@ export function PatientViewSheet({
                   <MailIcon />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">{patient.email || "Not provided"}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{patient.email || "Not provided"}</p>
                   <p className="text-xs text-muted-foreground">Email Address</p>
                 </div>
               </div>
@@ -171,7 +171,7 @@ export function PatientViewSheet({
                   <PhoneIcon />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium">{patient.phone || "Not provided"}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{patient.phone || "Not provided"}</p>
                   <p className="text-xs text-muted-foreground">Phone Number</p>
                 </div>
               </div>
@@ -181,7 +181,7 @@ export function PatientViewSheet({
                   <MapPinIcon />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium">{patient.address || "Not provided"}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{patient.address || "Not provided"}</p>
                   <p className="text-xs text-muted-foreground">Address</p>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export function PatientViewSheet({
                     <CalendarIcon />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">{formatDate(patient.date_of_birth)}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{formatDate(patient.date_of_birth)}</p>
                     <p className="text-xs text-muted-foreground">
                       DOB ({calculateAge(patient.date_of_birth)})
                     </p>
@@ -214,7 +214,7 @@ export function PatientViewSheet({
                     <DropletIcon />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">{patient.blood_group || "-"}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{patient.blood_group || "-"}</p>
                     <p className="text-xs text-muted-foreground">Blood Group</p>
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export function PatientViewSheet({
                     <CircleAlertIcon />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium text-muted-foreground">
                       {patient.allergies || "No known allergies"}
                     </p>
                     <p className="text-xs text-muted-foreground">Allergies</p>
@@ -248,7 +248,7 @@ export function PatientViewSheet({
                     <HeartIcon />
                   </div>
                   <div>
-                    <p className="text-sm font-medium font-mono">{patient.abha_id}</p>
+                    <p className="text-sm font-medium font-mono text-muted-foreground">{patient.abha_id}</p>
                     <p className="text-xs text-muted-foreground">ABHA ID</p>
                   </div>
                 </div>
@@ -270,7 +270,7 @@ export function PatientViewSheet({
                     <UserIcon />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium text-muted-foreground">
                       {patient.emergency_contact_name ||
                         patient.emergency_contact ||
                         "Not provided"}
@@ -285,7 +285,7 @@ export function PatientViewSheet({
                       <PhoneIcon />
                     </div>
                     <div>
-                      <p className="text-sm font-medium">{patient.emergency_contact_phone}</p>
+                      <p className="text-sm font-medium text-muted-foreground">{patient.emergency_contact_phone}</p>
                       <p className="text-xs text-muted-foreground">Phone</p>
                     </div>
                   </div>

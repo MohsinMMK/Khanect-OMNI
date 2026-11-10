@@ -37,7 +37,7 @@ export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
           {data.hospitals.map((h) => (
             <div key={h.hospital_id} className="flex items-center gap-3">
               <div className="w-32 shrink-0">
-                <p className="text-xs font-medium truncate">{h.hospital_name}</p>
+                <p className="text-xs font-medium truncate text-muted-foreground">{h.hospital_name}</p>
                 <p className="text-xs text-muted-foreground">
                   {h.occupied_beds}/{h.total_beds} beds
                 </p>
@@ -62,15 +62,15 @@ export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
         <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3">
           <div className="text-center">
             <p className="text-xs text-muted-foreground">Network Total</p>
-            <p className="text-lg font-semibold">{data.network_total_beds}</p>
+            <p className="text-lg font-semibold text-muted-foreground">{data.network_total_beds}</p>
           </div>
           <div className="text-center">
             <p className="text-xs text-muted-foreground">Occupied</p>
-            <p className="text-lg font-semibold">{data.network_occupied_beds}</p>
+            <p className="text-lg font-semibold text-muted-foreground">{data.network_occupied_beds}</p>
           </div>
           <div className="text-center">
             <p className="text-xs text-muted-foreground">Available</p>
-            <p className="text-lg font-semibold">
+            <p className="text-lg font-semibold text-muted-foreground">
               {data.network_total_beds - data.network_occupied_beds}
             </p>
           </div>

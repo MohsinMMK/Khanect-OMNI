@@ -143,15 +143,15 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                   <div className="grid grid-cols-3 gap-4 text-sm">
                     <div>
                       <p className="text-muted-foreground text-xs uppercase">Condition</p>
-                      <p className="font-medium">{treatment.condition}</p>
+                      <p className="font-medium text-muted-foreground">{treatment.condition}</p>
                     </div>
                     <div>
                       <p className="text-muted-foreground text-xs uppercase">Treatment</p>
-                      <p className="font-medium">{treatment.treatment}</p>
+                      <p className="font-medium text-muted-foreground">{treatment.treatment}</p>
                     </div>
                     <div>
                       <p className="text-muted-foreground text-xs uppercase">Dentist</p>
-                      <p className="font-medium">{treatment.dentist}</p>
+                      <p className="font-medium text-muted-foreground">{treatment.dentist}</p>
                     </div>
                   </div>
 
@@ -161,7 +161,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                       <FileTextIcon className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="text-xs text-muted-foreground">Reason: Not enough time</p>
-                        <p className="text-sm font-medium mt-1">{treatment.notes}</p>
+                        <p className="text-sm font-medium mt-1 text-muted-foreground">{treatment.notes}</p>
                       </div>
                     </div>
                   )}

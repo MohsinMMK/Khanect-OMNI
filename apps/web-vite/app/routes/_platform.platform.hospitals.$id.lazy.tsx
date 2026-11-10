@@ -204,7 +204,7 @@ function PlatformHospitalDetailPage() {
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
-            <p className="text-sm font-medium">Plan Type</p>
+            <p className="text-sm font-medium text-muted-foreground">Plan Type</p>
             <Building2Icon className="size-4 text-muted-foreground" />
           </div>
           <div className="text-2xl font-bold capitalize">{hospital.planType}</div>
@@ -212,7 +212,7 @@ function PlatformHospitalDetailPage() {
 
         <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
-            <p className="text-sm font-medium">Users</p>
+            <p className="text-sm font-medium text-muted-foreground">Users</p>
             <UsersIcon className="size-4 text-muted-foreground" />
           </div>
           <div className="text-2xl font-bold">{hospital.userCount}</div>
@@ -220,7 +220,7 @@ function PlatformHospitalDetailPage() {
 
         <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
-            <p className="text-sm font-medium">Created</p>
+            <p className="text-sm font-medium text-muted-foreground">Created</p>
           </div>
           <div className="text-lg font-semibold">
             {new Date(hospital.insertedAt).toLocaleDateString()}

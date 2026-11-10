@@ -580,7 +580,7 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className="text-sm font-medium">{ev.title}</p>
+                            <p className="text-sm font-medium text-muted-foreground">{ev.title}</p>
                             <Badge variant={meta.badgeVariant} className="text-[10px] h-5 px-1.5">
                               {meta.label}
                             </Badge>
@@ -641,14 +641,14 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                     Description
                   </p>
-                  <p className="text-sm">{selectedEvent.description}</p>
+                  <p className="text-sm text-muted-foreground">{selectedEvent.description}</p>
                 </div>
                 {selectedEvent.detail && (
                   <div>
                     <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                       Details
                     </p>
-                    <p className="text-sm leading-relaxed">{selectedEvent.detail}</p>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{selectedEvent.detail}</p>
                   </div>
                 )}
                 <div className="flex items-center gap-2 mt-2">

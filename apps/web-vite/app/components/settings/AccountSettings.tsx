@@ -186,7 +186,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
               aria-label="Upload avatar"
             />
             <div className="flex flex-col gap-1 text-center sm:text-left">
-              <p className="text-sm font-medium">Profile photo</p>
+              <p className="text-sm font-medium text-muted-foreground">Profile photo</p>
               <p className="text-xs text-muted-foreground">JPG, PNG, WebP or GIF. Max 2MB.</p>
               {isUploading && <p className="text-xs text-muted-foreground">Uploading...</p>}
             </div>

@@ -43,19 +43,19 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
         <Card>
           <CardPanel className="p-4">
             <p className="text-sm text-muted-foreground mb-1">Uneven jawline</p>
-            <p className="font-medium">{questions?.has_uneven_jawline ? "Yes" : "No"}</p>
+            <p className="font-medium text-muted-foreground">{questions?.has_uneven_jawline ? "Yes" : "No"}</p>
           </CardPanel>
         </Card>
         <Card>
           <CardPanel className="p-4">
             <p className="text-sm text-muted-foreground mb-1">Has braces</p>
-            <p className="font-medium">{questions?.has_braces ? "Yes" : "No"}</p>
+            <p className="font-medium text-muted-foreground">{questions?.has_braces ? "Yes" : "No"}</p>
           </CardPanel>
         </Card>
         <Card>
           <CardPanel className="p-4">
             <p className="text-sm text-muted-foreground mb-1">Dental implants</p>
-            <p className="font-medium">{questions?.has_dental_implants ? "Yes" : "No"}</p>
+            <p className="font-medium text-muted-foreground">{questions?.has_dental_implants ? "Yes" : "No"}</p>
           </CardPanel>
         </Card>
       </div>
@@ -74,33 +74,33 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
           <div className="grid grid-cols-3 gap-x-8 gap-y-6">
             <div>
               <p className="text-sm text-muted-foreground mb-1">Latest dental visit?</p>
-              <p className="font-medium">{habits.last_dental_visit}</p>
+              <p className="font-medium text-muted-foreground">{habits.last_dental_visit}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground mb-1">
                 What time did you start dental care?
               </p>
-              <p className="font-medium">{habits.started_dental_care}</p>
+              <p className="font-medium text-muted-foreground">{habits.started_dental_care}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground mb-1">
                 How many times, in a day, do you wash your teeth?
               </p>
-              <p className="font-medium">{habits.teeth_wash_frequency}</p>
+              <p className="font-medium text-muted-foreground">{habits.teeth_wash_frequency}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground mb-1">Do you use mouthwash?</p>
-              <p className="font-medium">{habits.uses_mouthwash ? "Yes" : "No"}</p>
+              <p className="font-medium text-muted-foreground">{habits.uses_mouthwash ? "Yes" : "No"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground mb-1">Do you use dental floss?</p>
-              <p className="font-medium">{habits.uses_floss ? "Yes" : "No"}</p>
+              <p className="font-medium text-muted-foreground">{habits.uses_floss ? "Yes" : "No"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground mb-1">
                 How often do you change your toothbrush?
               </p>
-              <p className="font-medium">{habits.toothbrush_change_frequency}</p>
+              <p className="font-medium text-muted-foreground">{habits.toothbrush_change_frequency}</p>
             </div>
           </div>
         </CardPanel>
@@ -178,15 +178,15 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
           <CardPanel className="gap-y-3">
             <div>
               <p className="text-sm text-muted-foreground">Phone</p>
-              <p className="font-medium">{patient.phone || "—"}</p>
+              <p className="font-medium text-muted-foreground">{patient.phone || "—"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Email</p>
-              <p className="font-medium">{patient.email || "—"}</p>
+              <p className="font-medium text-muted-foreground">{patient.email || "—"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Address</p>
-              <p className="font-medium">{patient.address || "—"}</p>
+              <p className="font-medium text-muted-foreground">{patient.address || "—"}</p>
             </div>
           </CardPanel>
         </Card>
@@ -200,17 +200,17 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
           <CardPanel className="gap-y-3">
             <div>
               <p className="text-sm text-muted-foreground">Date of Birth</p>
-              <p className="font-medium">
+              <p className="font-medium text-muted-foreground">
                 {patient.date_of_birth ? formatDate(patient.date_of_birth) : "—"}
               </p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Blood Group</p>
-              <p className="font-medium">{patient.blood_group || "—"}</p>
+              <p className="font-medium text-muted-foreground">{patient.blood_group || "—"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Allergies</p>
-              <p className="font-medium">{patient.allergies || "No known allergies"}</p>
+              <p className="font-medium text-muted-foreground">{patient.allergies || "No known allergies"}</p>
             </div>
           </CardPanel>
         </Card>

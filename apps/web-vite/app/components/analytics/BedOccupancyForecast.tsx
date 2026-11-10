@@ -89,13 +89,13 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
           <div className="grid grid-cols-3 gap-3 rounded-3xl bg-muted/50 p-3">
             <div className="text-center">
               <p className="text-xs text-muted-foreground">Current</p>
-              <p className="text-lg font-semibold">
+              <p className="text-lg font-semibold text-muted-foreground">
                 {latestHistorical ? formatPercent(latestHistorical.occupancy_rate) : "N/A"}
               </p>
             </div>
             <div className="text-center">
               <p className="text-xs text-muted-foreground">7-Day Avg Forecast</p>
-              <p className="text-lg font-semibold">{formatPercent(avgForecast)}</p>
+              <p className="text-lg font-semibold text-muted-foreground">{formatPercent(avgForecast)}</p>
             </div>
             <div className="text-center">
               <p className="text-xs text-muted-foreground">Trend</p>

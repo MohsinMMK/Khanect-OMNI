@@ -365,7 +365,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{config.account.name}</p>
+                      <p className="text-sm font-medium truncate text-muted-foreground">{config.account.name}</p>
                       <p className="text-xs text-muted-foreground truncate">
                         {config.account.email}
                       </p>

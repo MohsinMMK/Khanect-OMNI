@@ -175,7 +175,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                 {upcomingAppts.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
                     <div>
-                      <p className="font-medium leading-tight">{a.reason ?? "Appointment"}</p>
+                      <p className="font-medium leading-tight text-muted-foreground">{a.reason ?? "Appointment"}</p>
                       <p className="text-xs text-muted-foreground">
                         {formatDateTime(a.scheduled_at)}
                       </p>
@@ -206,7 +206,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                     className="cursor-pointer rounded-3xl border px-3 py-2 text-sm hover:bg-muted/50 transition-colors"
                     onClick={() => onTabChange("notes")}
                   >
-                    <p className="font-medium truncate">{note.title}</p>
+                    <p className="font-medium truncate text-muted-foreground">{note.title}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {note.noteType} · {formatDate(note.recordedAt)}
                     </p>
@@ -237,7 +237,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                   className="flex items-center justify-between gap-2 text-sm rounded-3xl border px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium truncate">{doc.name}</p>
+                    <p className="font-medium truncate text-muted-foreground">{doc.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {doc.type.replace("_", " ")} · {formatDate(doc.createdAt)}
                     </p>
@@ -293,7 +293,7 @@ function KpiCard({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground truncate">{label}</p>
-            <p className="text-2xl font-bold leading-tight mt-0.5">{value}</p>
+            <p className="text-2xl font-bold leading-tight mt-0.5 text-muted-foreground">{value}</p>
             {sub && <p className="text-xs text-muted-foreground mt-0.5 truncate">{sub}</p>}
           </div>
           <div className="shrink-0 mt-0.5">{icon}</div>

@@ -313,7 +313,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             {isSummary ? "Hospitals Snapshot" : "Hospitals"}
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2 className="font-heading text-2xl font-bold">
             {isSummary ? "Recent platform hospitals" : "Manage hospitals across the platform"}
           </h2>
           <p className="text-sm text-muted-foreground">

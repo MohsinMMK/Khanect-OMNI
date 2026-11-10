@@ -176,7 +176,7 @@ export function StaffViewSheet({
                   <MailIcon />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">{staff.email}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{staff.email}</p>
                   <p className="text-xs text-muted-foreground">Email Address</p>
                 </div>
               </div>
@@ -186,7 +186,7 @@ export function StaffViewSheet({
                   <PhoneIcon />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium">{staff.phone || "Not provided"}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{staff.phone || "Not provided"}</p>
                   <p className="text-xs text-muted-foreground">Phone Number</p>
                 </div>
               </div>
@@ -196,7 +196,7 @@ export function StaffViewSheet({
                   <MapPinIcon />
                 </div>
                 <div className="flex-1">
-                  <p className="text-sm font-medium">{staff.location || "Not provided"}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{staff.location || "Not provided"}</p>
                   <p className="text-xs text-muted-foreground">Location</p>
                 </div>
               </div>
@@ -217,7 +217,7 @@ export function StaffViewSheet({
                     {flag}
                   </div>
                   <div>
-                    <p className="text-sm font-medium capitalize">{staff.nationality || "-"}</p>
+                    <p className="text-sm font-medium capitalize text-muted-foreground">{staff.nationality || "-"}</p>
                     <p className="text-xs text-muted-foreground">Nationality</p>
                   </div>
                 </div>
@@ -227,7 +227,7 @@ export function StaffViewSheet({
                     <CalendarIcon />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">{staff.join_date || "-"}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{staff.join_date || "-"}</p>
                     <p className="text-xs text-muted-foreground">Join Date</p>
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export function StaffViewSheet({
                     <ShieldIcon />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">{staff.department || "General"}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{staff.department || "General"}</p>
                     <p className="text-xs text-muted-foreground">Department</p>
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export function StaffViewSheet({
                     ID
                   </div>
                   <div>
-                    <p className="text-sm font-medium">#{staff.id.slice(-8).toUpperCase()}</p>
+                    <p className="text-sm font-medium text-muted-foreground">#{staff.id.slice(-8).toUpperCase()}</p>
                     <p className="text-xs text-muted-foreground">Staff ID</p>
                   </div>
                 </div>

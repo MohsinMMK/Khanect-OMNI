@@ -96,19 +96,19 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <p className="text-xs text-muted-foreground">Patient ID</p>
-              <p className="font-medium truncate">{displayClaim.patient_id}</p>
+              <p className="font-medium truncate text-muted-foreground">{displayClaim.patient_id}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Policy ID</p>
-              <p className="font-medium">{displayClaim.insurance_policy_id}</p>
+              <p className="font-medium text-muted-foreground">{displayClaim.insurance_policy_id}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Claim Amount</p>
-              <p className="font-medium">{formatCurrency(displayClaim.claim_amount)}</p>
+              <p className="font-medium text-muted-foreground">{formatCurrency(displayClaim.claim_amount)}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Approved Amount</p>
-              <p className="font-medium">
+              <p className="font-medium text-muted-foreground">
                 {displayClaim.approved_amount > 0
                   ? formatCurrency(displayClaim.approved_amount)
                   : "—"}
@@ -116,17 +116,17 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Submission Date</p>
-              <p className="font-medium">{formatDate(displayClaim.submission_date)}</p>
+              <p className="font-medium text-muted-foreground">{formatDate(displayClaim.submission_date)}</p>
             </div>
             {displayClaim.approval_date && (
               <div>
                 <p className="text-xs text-muted-foreground">Approval Date</p>
-                <p className="font-medium">{formatDate(displayClaim.approval_date)}</p>
+                <p className="font-medium text-muted-foreground">{formatDate(displayClaim.approval_date)}</p>
               </div>
             )}
             <div>
               <p className="text-xs text-muted-foreground">Resubmissions</p>
-              <p className="font-medium">{displayClaim.resubmission_count}</p>
+              <p className="font-medium text-muted-foreground">{displayClaim.resubmission_count}</p>
             </div>
           </div>
 
@@ -151,7 +151,7 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
           {displayClaim.notes && (
             <div>
               <p className="text-xs text-muted-foreground mb-1.5">Notes</p>
-              <p className="text-sm rounded-md bg-muted p-3">{displayClaim.notes}</p>
+              <p className="text-sm rounded-md bg-muted p-3 text-muted-foreground">{displayClaim.notes}</p>
             </div>
           )}
 

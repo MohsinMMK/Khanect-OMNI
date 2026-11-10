@@ -106,7 +106,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 <CalendarIcon className="size-5 text-primary" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{scheduledTreatments.length}</p>
+                <p className="text-2xl font-bold text-muted-foreground">{scheduledTreatments.length}</p>
                 <p className="text-sm text-muted-foreground">Scheduled</p>
               </div>
             </div>
@@ -119,7 +119,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 <CircleAlertIcon className="size-5 text-muted-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold">
+                <p className="text-2xl font-bold text-muted-foreground">
                   {upcomingTreatments.filter((t) => t.priority === "high").length}
                 </p>
                 <p className="text-sm text-muted-foreground">High Priority</p>
@@ -134,7 +134,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 <StethoscopeIcon className="size-5 text-muted-foreground" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{recommendedTreatments.length}</p>
+                <p className="text-2xl font-bold text-muted-foreground">{recommendedTreatments.length}</p>
                 <p className="text-sm text-muted-foreground">Recommended</p>
               </div>
             </div>

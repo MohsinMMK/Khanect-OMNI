@@ -80,7 +80,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium">{pattern.title}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{pattern.title}</p>
                     <SeverityBadge severity={pattern.severity} />
                   </div>
                   <p className="text-xs text-muted-foreground">{pattern.description}</p>

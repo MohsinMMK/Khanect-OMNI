@@ -171,7 +171,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                         </div>
                       ) : (
                         <>
-                          <p className="font-semibold text-sm">{note.title}</p>
+                          <p className="font-semibold text-sm text-muted-foreground">{note.title}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">
                             {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
                           </p>

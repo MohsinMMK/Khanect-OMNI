@@ -99,7 +99,7 @@ export function HealthTimeline({ runtime, patientId }: HealthTimelineProps) {
                     })}
                   </span>
                 </div>
-                <p className="text-sm font-medium">{event.title}</p>
+                <p className="text-sm font-medium text-muted-foreground">{event.title}</p>
                 {event.description && (
                   <p className="text-xs text-muted-foreground">{event.description}</p>
                 )}

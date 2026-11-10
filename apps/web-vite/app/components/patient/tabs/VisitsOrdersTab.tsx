@@ -65,7 +65,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
                   className="flex items-center justify-between gap-3 rounded-3xl border px-3 py-2.5"
                 >
                   <div>
-                    <p className="text-sm font-medium">{a.reason ?? "Appointment"}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{a.reason ?? "Appointment"}</p>
                     <p className="text-xs text-muted-foreground">{fmtDate(a.scheduled_at)}</p>
                   </div>
                   <Badge variant={apptStatusVariant(a.status)} className="text-xs">
@@ -167,7 +167,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
             {imagingStudies.map((img) => (
               <div key={img.id} className="rounded-3xl border px-3 py-2.5 gap-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{img.title}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{img.title}</p>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge variant="outline" className="text-xs">
                       {img.modality}

@@ -127,7 +127,7 @@ export function ReferralDetailSheet({
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Created</p>
-              <p className="font-medium flex items-center gap-1">
+              <p className="font-medium flex items-center gap-1 text-muted-foreground">
                 <CalendarIcon className="size-3 text-muted-foreground" />
                 {formatDate(display.created_at)}
               </p>
@@ -136,7 +136,7 @@ export function ReferralDetailSheet({
               <p className="text-xs text-muted-foreground">
                 {direction === "sent" ? "To Hospital" : "From Hospital"}
               </p>
-              <p className="font-medium flex items-center gap-1">
+              <p className="font-medium flex items-center gap-1 text-muted-foreground">
                 <BuildingIcon className="size-3 text-muted-foreground" />
                 {direction === "sent" ? display.to_hospital_name : display.from_hospital_name}
               </p>
@@ -144,13 +144,13 @@ export function ReferralDetailSheet({
             {display.referring_provider_name && (
               <div>
                 <p className="text-xs text-muted-foreground">Referring Provider</p>
-                <p className="font-medium">{display.referring_provider_name}</p>
+                <p className="font-medium text-muted-foreground">{display.referring_provider_name}</p>
               </div>
             )}
             {display.receiving_provider_name && (
               <div>
                 <p className="text-xs text-muted-foreground">Receiving Provider</p>
-                <p className="font-medium">{display.receiving_provider_name}</p>
+                <p className="font-medium text-muted-foreground">{display.receiving_provider_name}</p>
               </div>
             )}
           </div>
@@ -160,14 +160,14 @@ export function ReferralDetailSheet({
           {/* Reason */}
           <div>
             <p className="text-xs text-muted-foreground mb-1">Reason</p>
-            <p className="text-sm">{display.reason}</p>
+            <p className="text-sm text-muted-foreground">{display.reason}</p>
           </div>
 
           {/* Clinical notes */}
           {display.clinical_notes && (
             <div>
               <p className="text-xs text-muted-foreground mb-1">Clinical Notes</p>
-              <p className="text-sm rounded-md bg-muted p-3">{display.clinical_notes}</p>
+              <p className="text-sm rounded-md bg-muted p-3 text-muted-foreground">{display.clinical_notes}</p>
             </div>
           )}
 

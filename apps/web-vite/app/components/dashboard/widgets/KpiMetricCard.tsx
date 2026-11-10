@@ -116,7 +116,7 @@ export function KpiMetricCard({
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
             {title}
           </p>
-          <p className="mt-0.5 font-mono text-xl font-semibold leading-none tabular-nums tracking-tight text-foreground @[200px]/card:text-2xl">
+          <p className="mt-0.5 font-mono text-xl font-semibold leading-none tabular-nums text-foreground @[200px]/card:text-2xl">
             {value}
           </p>
         </div>

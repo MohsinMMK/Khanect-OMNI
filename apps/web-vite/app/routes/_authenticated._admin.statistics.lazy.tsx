@@ -381,7 +381,7 @@ export function StatisticsPage() {
                   </span>
                   <div className="min-w-0">
                     <CardDescription className="truncate">{card.label}</CardDescription>
-                    <CardTitle className="mt-1 text-2xl tracking-tight">{card.value}</CardTitle>
+                    <CardTitle className="mt-1 text-2xl">{card.value}</CardTitle>
                   </div>
                 </div>
                 {card.sparklineData.length >= 2 && (

@@ -65,7 +65,7 @@ export function PatientIdentityRail({
             </AvatarFallback>
           </Avatar>
           <div className={compact ? "flex-1 min-w-0" : ""}>
-            <p className="font-semibold text-base leading-tight">
+            <p className="font-semibold text-base leading-tight text-muted-foreground">
               {patient.first_name} {patient.last_name}
             </p>
             <p className="text-sm text-muted-foreground mt-0.5">

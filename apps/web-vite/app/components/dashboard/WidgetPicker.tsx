@@ -59,7 +59,7 @@ export function WidgetPicker({
             {filteredWidgets.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-muted-foreground">
                 <SearchIcon className="size-5 mb-2" />
-                <p>No widgets match "{search}".</p>
+                <p className="text-muted-foreground">No widgets match "{search}".</p>
                 <button className="text-primary hover:underline" onClick={() => setSearch("")}>
                   Clear search
                 </button>
@@ -78,7 +78,7 @@ export function WidgetPicker({
                         <Icon className="size-5 text-muted-foreground" />
                       </div>
                       <div className="flex flex-col gap-0.5">
-                        <p className="text-sm font-medium">{widget.title}</p>
+                        <p className="text-sm font-medium text-muted-foreground">{widget.title}</p>
                         <p className="text-xs text-muted-foreground">
                           {widget.defaultSize.w} × {widget.defaultSize.h}
                         </p>

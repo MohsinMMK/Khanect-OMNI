@@ -33,7 +33,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
           {data.hospitals.map((h) => (
             <div key={h.hospital_id} className="flex items-center gap-3">
               <div className="w-32 shrink-0">
-                <p className="text-xs font-medium truncate">{h.hospital_name}</p>
+                <p className="text-xs font-medium truncate text-muted-foreground">{h.hospital_name}</p>
                 <p className="text-xs text-muted-foreground">{h.total_reviews} reviews</p>
               </div>
               <div className="flex-1">

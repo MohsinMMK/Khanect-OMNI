@@ -132,11 +132,11 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
               className="flex items-center justify-between rounded-lg border p-2.5"
             >
               <div>
-                <p className="text-sm font-medium">{h.hospital_name}</p>
+                <p className="text-sm font-medium text-muted-foreground">{h.hospital_name}</p>
                 <p className="text-xs text-muted-foreground">{h.invoice_count} invoices</p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-medium">{formatCurrency(h.total_revenue_paisa)}</p>
+                <p className="text-sm font-medium text-muted-foreground">{formatCurrency(h.total_revenue_paisa)}</p>
                 <p className="text-xs text-muted-foreground">
                   avg {formatCurrency(h.avg_invoice_value_paisa)}
                 </p>

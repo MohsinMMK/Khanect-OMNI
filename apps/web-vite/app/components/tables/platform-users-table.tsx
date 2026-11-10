@@ -277,7 +277,7 @@ export function PlatformUsersTable() {
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Users
           </p>
-          <h2 className="text-2xl font-semibold tracking-tight">Cross-tenant directory</h2>
+          <h2 className="font-heading text-2xl font-bold">Cross-tenant directory</h2>
           <p className="text-sm text-muted-foreground">
             Search, filter, and coordinate users across all hospitals.
           </p>

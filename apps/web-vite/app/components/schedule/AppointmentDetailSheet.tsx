@@ -132,7 +132,7 @@ export function AppointmentDetailSheet({
             </div>
 
             <div className="flex flex-col gap-2">
-              <DrawerTitle className="font-heading text-2xl font-semibold leading-tight tracking-tight text-foreground">
+              <DrawerTitle className="font-heading text-2xl font-semibold leading-tight text-foreground">
                 {event.reason ?? "General consultation"}
               </DrawerTitle>
               <DrawerDescription className="text-sm text-muted-foreground">

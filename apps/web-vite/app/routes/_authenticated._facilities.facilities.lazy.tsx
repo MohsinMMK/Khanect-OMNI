@@ -669,7 +669,7 @@ function StatTile({
           {icon}
         </div>
         <div className="min-w-0">
-          <p className={cn("text-xl font-semibold tabular-nums leading-none", valueClass)}>
+          <p className={cn("text-muted-foreground", "text-xl font-semibold tabular-nums leading-none", valueClass)}>
             {count}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground truncate">{label}</p>

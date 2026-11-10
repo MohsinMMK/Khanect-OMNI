@@ -375,7 +375,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
             <h3 className="text-xl font-semibold mb-2">Payment successfully</h3>
             <div className="gap-y-1 mb-8">
               <p className="text-sm text-muted-foreground">Amount</p>
-              <p className="text-3xl font-bold">
+              <p className="text-3xl font-bold text-muted-foreground">
                 {formatAmount(parseFloat(cashAmount) * 100 || invoice.balance_due)}
               </p>
             </div>

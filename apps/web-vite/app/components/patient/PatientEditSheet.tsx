@@ -427,7 +427,7 @@ export function PatientEditSheet({
               <AvatarFallback className="text-xl font-medium bg-muted">{initials}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-lg truncate">{fullName}</p>
+              <p className="font-semibold text-lg truncate text-muted-foreground">{fullName}</p>
               <Badge
                 variant="secondary"
                 className="mt-1 gap-1.5 text-primary bg-primary/10 border-0 font-medium uppercase text-xs"

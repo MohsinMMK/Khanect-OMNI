@@ -241,7 +241,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
               Staff
             </p>
-            <h2 className="text-2xl font-semibold tracking-tight">Staff roster</h2>
+            <h2 className="font-heading text-2xl font-bold">Staff roster</h2>
             <p className="text-sm text-muted-foreground">
               Search, sort, and filter by role or override state.
             </p>

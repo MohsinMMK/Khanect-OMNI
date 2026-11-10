@@ -19,7 +19,7 @@ function AccountInactivePage() {
     <div className="flex flex-col gap-6 p-6 text-center md:p-8">
       <div>
         <p className="mb-1 text-sm text-muted-foreground">Account status</p>
-        <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Account inactive
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

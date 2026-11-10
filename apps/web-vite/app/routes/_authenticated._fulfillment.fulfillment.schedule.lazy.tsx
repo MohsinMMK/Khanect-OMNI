@@ -64,7 +64,7 @@ function FulfillmentSchedulePage() {
                     {formatTime(event.scheduledAt)}
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium text-muted-foreground">
                       Patient ID: {event.patientId ? event.patientId.slice(0, 8) : "Unknown"}
                     </p>
                     <p className="text-xs text-muted-foreground">

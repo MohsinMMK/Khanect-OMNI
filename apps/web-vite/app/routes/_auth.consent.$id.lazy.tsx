@@ -34,7 +34,7 @@ function ConsentPage() {
         <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-primary/10">
           <ShieldCheckIcon className="size-6 text-primary" />
         </div>
-        <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           ABDM Consent Request
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -52,7 +52,7 @@ function ConsentPage() {
           <div className="flex flex-col gap-3">
             <h2 className="text-sm font-medium text-foreground">Request Details</h2>
             <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-              <p>A healthcare provider is requesting access to your health records.</p>
+              <p className="text-muted-foreground">A healthcare provider is requesting access to your health records.</p>
               <ul className="ml-1 list-inside list-disc">
                 <li>Access type: View and download</li>
                 <li>Data categories: prescriptions, lab reports, discharge summaries</li>

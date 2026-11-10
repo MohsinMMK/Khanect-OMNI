@@ -79,7 +79,7 @@ function FulfillmentAlertsContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Low Stock</p>
-                <p className="text-2xl font-bold">{lowStockCount}</p>
+                <p className="text-2xl font-bold text-muted-foreground">{lowStockCount}</p>
               </div>
               <TrendingDownIcon className="h-8 w-8 text-muted-foreground" />
             </div>
@@ -92,7 +92,7 @@ function FulfillmentAlertsContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Expiring Soon</p>
-                <p className="text-2xl font-bold">{expiringSoonCount}</p>
+                <p className="text-2xl font-bold text-muted-foreground">{expiringSoonCount}</p>
               </div>
               <TriangleAlertIcon className="h-8 w-8 text-muted-foreground" />
             </div>
@@ -105,7 +105,7 @@ function FulfillmentAlertsContent() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Expired</p>
-                <p className="text-2xl font-bold">{expiredCount}</p>
+                <p className="text-2xl font-bold text-muted-foreground">{expiredCount}</p>
               </div>
               <OctagonAlertIcon className="h-8 w-8 text-destructive" />
             </div>
@@ -153,7 +153,7 @@ function FulfillmentAlertsContent() {
                         <OctagonAlertIcon className="h-5 w-5 text-destructive" />
                       )}
                       <div>
-                        <p className="text-sm font-medium">{alert.title}</p>
+                        <p className="text-sm font-medium text-muted-foreground">{alert.title}</p>
                         <p className="text-xs text-muted-foreground capitalize">
                           {alert.type.replace("_", " ")} •{" "}
                           {new Date(alert.created_at).toLocaleDateString()}

@@ -47,7 +47,7 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
         </div>
 
         <div className="flex flex-col gap-1">
-          <p className="text-2xl font-bold leading-none">{bed.bed_number}</p>
+          <p className="text-2xl font-bold leading-none text-muted-foreground">{bed.bed_number}</p>
           {bed.status === "occupied" && patientName && (
             <div className="flex items-center gap-1.5">
               {patientAvatarUrl ? (

@@ -141,7 +141,7 @@ function ProviderDashboardPage() {
               Provider workbench
             </Badge>
             <div className="flex flex-col gap-1">
-              <h2 className="text-2xl font-semibold tracking-tight">
+              <h2 className="font-heading text-2xl font-bold">
                 {getGreeting()}, {providerName}
               </h2>
               <p className="max-w-2xl text-sm text-muted-foreground">

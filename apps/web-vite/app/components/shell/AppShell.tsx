@@ -107,21 +107,14 @@ export function AppShell({ persona }: AppShellProps) {
                   isFillHeightRoute ? "overflow-hidden" : "overflow-y-auto",
                 )}
               >
-                {/* Official page stack: vertical padding on the scroll column, horizontal on content. */}
+                {/* coss inset content padding (Cal.com example SidebarInset). */}
                 <div
                   className={cn(
-                    "flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6",
+                    "flex flex-1 flex-col gap-6 px-4 py-6 md:p-6 xl:px-10",
                     isFillHeightRoute && "min-h-0 overflow-hidden",
                   )}
                 >
-                  <div
-                    className={cn(
-                      "flex flex-1 flex-col gap-4 px-4 md:gap-6 lg:px-6",
-                      isFillHeightRoute && "min-h-0",
-                    )}
-                  >
-                    <Outlet />
-                  </div>
+                  <Outlet />
                 </div>
               </div>
 

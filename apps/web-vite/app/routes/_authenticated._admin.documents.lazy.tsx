@@ -248,7 +248,7 @@ function DocumentsPage() {
                     <FileTextIcon className="size-4 text-muted-foreground" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-medium truncate">{doc.name}</p>
+                    <p className="font-medium truncate text-muted-foreground">{doc.name}</p>
                     <p className="text-sm text-muted-foreground">
                       Uploaded by {doc.uploadedBy} on {new Date(doc.createdAt).toLocaleDateString()}
                     </p>

@@ -126,7 +126,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
                 <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                   {tile.label}
                 </p>
-                <p className="font-heading text-3xl font-semibold tabular-nums tracking-tight text-foreground">
+                <p className="font-heading text-3xl font-semibold tabular-nums text-foreground">
                   {tile.value.toLocaleString()}
                 </p>
                 <p className="text-xs text-muted-foreground">{tile.helper}</p>

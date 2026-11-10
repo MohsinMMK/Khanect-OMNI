@@ -136,7 +136,7 @@ export function InventoryAlertWidget({ href }: { href?: string }) {
                 </div>
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium truncate">{alert.itemName}</p>
+                    <p className="text-sm font-medium truncate text-muted-foreground">{alert.itemName}</p>
                     <span
                       className={cn(
                         "text-[10px] font-medium px-1.5 py-0.5 rounded-full shrink-0",
