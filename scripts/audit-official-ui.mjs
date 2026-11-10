@@ -13,7 +13,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = path.join(ROOT, "apps/web-vite/app");
@@ -162,6 +161,7 @@ function main() {
   process.exit(0);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// import.meta.main (Node >= 24.2) is true only for the entry module, including when run through a symlink.
+if (import.meta.main) {
   main();
 }

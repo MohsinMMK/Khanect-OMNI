@@ -53,9 +53,15 @@ export function transformSource(fileName, text, map) {
   };
 
   const moduleOf = (stmt) => (ts.isImportDeclaration(stmt) ? stmt.moduleSpecifier.text : null);
+  const isIconModule = (mod) => WRAPPER_MODULE_RE.test(mod) || mod === HUGEICONS_REACT || mod === HUGEICONS_ICONS;
+  for (const stmt of sf.statements) {
+    if (ts.isExportDeclaration(stmt) && stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) && isIconModule(stmt.moduleSpecifier.text)) {
+      fail(`unsupported re-export from "${stmt.moduleSpecifier.text}"`);
+    }
+  }
   const iconImports = sf.statements.filter((s) => {
     const mod = moduleOf(s);
-    return mod !== null && (WRAPPER_MODULE_RE.test(mod) || mod === HUGEICONS_REACT || mod === HUGEICONS_ICONS);
+    return mod !== null && isIconModule(mod);
   });
   if (iconImports.length === 0) return text;
   const lucideImports = sf.statements.filter((s) => moduleOf(s) === LUCIDE);
@@ -63,6 +69,7 @@ export function transformSource(fileName, text, map) {
   /** @type {{ local: string, newName: string, isType: boolean, node: ts.Identifier }[]} */
   const bindings = [];
   let hugeiconsTag = null;
+  let hugeiconsNode = null;
 
   for (const decl of iconImports) {
     const mod = moduleOf(decl);
@@ -76,6 +83,7 @@ export function transformSource(fileName, text, map) {
       if (mod === HUGEICONS_REACT) {
         if (imported !== "HugeiconsIcon") fail(`unsupported import "${imported}" from "${mod}"`);
         hugeiconsTag = local;
+        hugeiconsNode = el.name;
         continue;
       }
       let newName;
@@ -101,13 +109,15 @@ export function transformSource(fileName, text, map) {
   /** @type {[number, number][]} */
   const deletions = [];
   const ownReferences = new Set();
+  const renameLocations = (node) =>
+    service.findRenameLocations(virtualName, node.getStart(sf), false, false, {
+      providePrefixAndSuffixTextForRename: true,
+    }) ?? [];
+  // Positions that really refer to the HugeiconsIcon import (not a shadowing local of the same name).
+  const hugeiconsRefs = new Set(hugeiconsNode ? renameLocations(hugeiconsNode).map((loc) => loc.textSpan.start) : []);
 
   for (const b of bindings) {
-    const locations =
-      service.findRenameLocations(virtualName, b.node.getStart(sf), false, false, {
-        providePrefixAndSuffixTextForRename: true,
-      }) ?? [];
-    for (const loc of locations) {
+    for (const loc of renameLocations(b.node)) {
       ownReferences.add(loc.textSpan.start);
       if (inRemoved(loc.textSpan.start) || b.local === b.newName) continue;
       edits.push({
@@ -133,10 +143,13 @@ export function transformSource(fileName, text, map) {
     if (!ts.isIdentifier(el.tagName)) return;
     const tag = el.tagName.text;
     const attrs = el.attributes.properties.filter(ts.isJsxAttribute);
-    if (hugeiconsTag && tag === hugeiconsTag) {
+    if (hugeiconsTag && tag === hugeiconsTag && hugeiconsRefs.has(el.tagName.getStart(sf))) {
       const iconAttr = attrs.find((a) => a.name.getText(sf) === "icon");
       const expr = iconAttr?.initializer && ts.isJsxExpression(iconAttr.initializer) ? iconAttr.initializer.expression : null;
-      const binding = expr && ts.isIdentifier(expr) ? bindings.find((b) => b.local === expr.text && !b.isType) : null;
+      const binding =
+        expr && ts.isIdentifier(expr) && ownReferences.has(expr.getStart(sf))
+          ? bindings.find((b) => b.local === expr.text && !b.isType)
+          : null;
       if (!binding) fail(`unsupported <${tag}> icon prop (must be an imported Hugeicons identifier)`);
       for (const tagNode of [el.tagName, closing?.tagName].filter(Boolean)) {
         handledHugeiconsTags.add(tagNode.getStart(sf));
@@ -147,7 +160,7 @@ export function transformSource(fileName, text, map) {
       }
       return;
     }
-    if (valueLocals.has(tag)) {
+    if (valueLocals.has(tag) && ownReferences.has(el.tagName.getStart(sf))) {
       for (const attr of attrs) {
         if (attr.name.getText(sf) === "weight" || isDefaultStrokeWidth(attr)) deletions.push([attr.pos, attr.end]);
       }
@@ -184,7 +197,7 @@ export function transformSource(fileName, text, map) {
   const checkIdentifiers = (node) => {
     if (ts.isIdentifier(node)) {
       const start = node.getStart(sf);
-      if (hugeiconsTag && node.text === hugeiconsTag && !inRemoved(start) && !handledHugeiconsTags.has(start)) {
+      if (hugeiconsRefs.has(start) && !inRemoved(start) && !handledHugeiconsTags.has(start)) {
         fail(`unsupported use of ${hugeiconsTag} outside a JSX tag`);
       }
       if (
@@ -234,6 +247,9 @@ export function transformSource(fileName, text, map) {
   }
   edits.push({ start: first.getStart(sf), end: first.end, text: importText });
   for (const d of removedDecls.slice(1)) {
+    if (ts.getLeadingCommentRanges(text, d.pos)?.length) {
+      fail(`comment attached to removed import from "${d.moduleSpecifier.text}" (move or delete it by hand)`);
+    }
     let end = d.end;
     if (text.startsWith("\r\n", end)) end += 2;
     else if (text[end] === "\n") end += 1;
@@ -314,7 +330,8 @@ function main(dirs) {
       const rel = path.relative(root, file).replace(/\\/g, "/");
       const text = fs.readFileSync(file, "utf8");
       try {
-        const out = transformSource(rel, text, map);
+        // Absolute path: call-site overrides match by path suffix, whatever the cwd.
+        const out = transformSource(file, text, map);
         if (out !== text) changes.push({ file, rel, out });
       } catch (error) {
         errors.push(error.message);
@@ -333,6 +350,7 @@ function main(dirs) {
   console.log(`hugeicons-to-lucide: ${changes.length} file(s) rewritten.`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// import.meta.main (Node >= 24.2) is true only for the entry module, including when run through a symlink.
+if (import.meta.main) {
   main(process.argv.slice(2));
 }

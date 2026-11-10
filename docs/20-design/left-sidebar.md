@@ -46,7 +46,7 @@ AppShell
                   -> Search trigger (opens ⌘K command palette)
                   -> Nav groups with items
                      -> SidebarMenuItem with icon, label, shortcut
-                     -> Active state via weight={isActive ? "fill" : "regular"}
+                     -> Active state via `isActive` on SidebarMenuButton (`data-active` styling); icons are unchanged
                -> SidebarFooter
                   -> Account dropdown (profile, settings, theme, sign-out)
       -> SidebarInset

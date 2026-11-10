@@ -599,8 +599,8 @@
     "Pulse": {
       "lucide": "GaugeIcon",
       "currentGlyph": "Pulse01Icon",
-      "semanticChange": false,
-      "rationale": "Used next to Heart (HR) and Activity (SpO2) as the BP vital icon on the ICU nurse-station card. HeartPulseIcon keeps the pulse meaning and stays visually different from ActivityIcon, which the SpO2 item will use."
+      "semanticChange": true,
+      "rationale": "BP vital on the ICU nurse-station card, next to Heart (HR) and Activity (SpO2). Hugeicons drew a pulse waveform, which reads as heart rate; lucide GaugeIcon (cuff gauge) names blood pressure and stays distinct from HeartIcon and ActivityIcon. HeartPulseIcon is avoided here because the Heartbeat mapping already uses it."
     },
     "Palette": {
       "lucide": "PaletteIcon",
@@ -839,8 +839,8 @@
     "UsersThree": {
       "lucide": "IdCardLanyardIcon",
       "currentGlyph": "UserGroupIcon",
-      "semanticChange": false,
-      "rationale": "Renders the same UserGroupIcon as Users today (e.g. StaffGrid); mapping to UsersIcon keeps the visuals identical. Could be folded into Users."
+      "semanticChange": true,
+      "rationale": "Staff entries (sidebar, command palette, dashboard registry, recent activity). Hugeicons drew the same UserGroupIcon as Users, so Staff and Patients looked alike; lucide IdCardLanyardIcon gives Staff its own badge. The admin Engagement nav group uses HeartHandshakeIcon instead (review fix), and the staff grid empty state uses UsersIcon to match the staff page tabs."
     },
     "VideoCamera": {
       "lucide": "VideoIcon",

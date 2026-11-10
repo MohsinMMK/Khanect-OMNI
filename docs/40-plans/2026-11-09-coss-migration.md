@@ -337,7 +337,7 @@ Branch: `feat/coss-icons`, cut from `feat/coss-foundation`. The PR is stacked on
   - `ClipboardText` becomes `CopyIcon` on copy buttons.
   - `ChatCircle` becomes `BellIcon` on the Alerts nav items.
   - `CaretUpDown` becomes `ArrowUpDownIcon` on table sort indicators.
-- **12 deliberate meaning fixes**, where today's glyph was a stand-in: Bell→`BellIcon`, BookOpen→`BookOpenIcon`, Brain→`BrainIcon`, Briefcase→`BriefcaseIcon`, Fingerprint→`FingerprintIcon`, Heart→`HeartIcon`, Heartbeat→`HeartPulseIcon`, Hospital→`HospitalIcon`, Info→`InfoIcon`, PhoneDisconnect→`PhoneOffIcon`, Play→`PlayIcon`, ShieldCheck→`ShieldCheckIcon`.
+- **14 deliberate meaning fixes**, where today's glyph was a stand-in: Bell→`BellIcon`, BookOpen→`BookOpenIcon`, Brain→`BrainIcon`, Briefcase→`BriefcaseIcon`, Fingerprint→`FingerprintIcon`, Heart→`HeartIcon`, Heartbeat→`HeartPulseIcon`, Hospital→`HospitalIcon`, Info→`InfoIcon`, PhoneDisconnect→`PhoneOffIcon`, Play→`PlayIcon`, ShieldCheck→`ShieldCheckIcon`, Pulse→`GaugeIcon` (BP), UsersThree→`IdCardLanyardIcon` (Staff). The final review added per-site icon fixes covered by `apps/web-vite/app/test/icon-meaning.test.ts`.
 
 **Stage 2 global constraints (in addition to the plan's Global Constraints):**
 - **Imports:** `import { XIcon } from "lucide-react"` directly, using the `…Icon` export names (the coss convention). No app-level icon wrapper.
@@ -444,4 +444,4 @@ Branch: `feat/coss-icons`, cut from `feat/coss-foundation`. The PR is stacked on
   - Run `pnpm exec nx affected -t lint,typecheck,test,build --base=master`, `pnpm audit:official-ui:strict`, `node --test scripts/audit-official-ui.test.mjs scripts/codemods/hugeicons-to-lucide.test.mjs`, and `grep -rn "@hugeicons" apps/web-vite packages/ui --include=*.ts --include=*.tsx --include=package.json`.
   - Expected: everything green and the grep empty.
 - [ ] **Step 3: Browser check** of `/dashboard`, `/patients`, `/schedule`, the sidebar and the command palette, in light and dark mode, against Stage 2 review focus 1–3. Take screenshots for the PR.
-- [ ] **Step 4:** Push `feat/coss-icons` and open a PR with base `feat/coss-foundation`, titled `refactor(ui): coss icons — Hugeicons → lucide-react`. List the 12 meaning fixes and the 3 call-site splits in the body.
+- [ ] **Step 4:** Push `feat/coss-icons` and open a PR with base `feat/coss-foundation`, titled `refactor(ui): coss icons — Hugeicons → lucide-react`. List the 14 meaning fixes and the 3 call-site splits in the body.

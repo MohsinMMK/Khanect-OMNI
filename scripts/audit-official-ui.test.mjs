@@ -1,4 +1,9 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { RULES, findViolations } from "./audit-official-ui.mjs";
 
@@ -28,4 +33,18 @@ test("every rule has a unique id", () => {
   const ids = RULES.map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(!ids.includes("lucide"));
+});
+
+test("the CLI runs when launched through a symlinked or junctioned path", () => {
+  // A path-comparison main guard silently skips main() here, which would turn the CI gate into a no-op.
+  const dir = mkdtempSync(join(tmpdir(), "audit-cli-"));
+  const link = join(dir, "scripts");
+  symlinkSync(dirname(fileURLToPath(import.meta.url)), link, "junction");
+  try {
+    const run = spawnSync(process.execPath, [join(link, "audit-official-ui.mjs")], { encoding: "utf8" });
+    assert.match(run.stdout, /Official UI audit:/);
+    assert.equal(run.status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

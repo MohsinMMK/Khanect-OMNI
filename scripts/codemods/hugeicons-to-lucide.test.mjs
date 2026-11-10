@@ -1,4 +1,9 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { transformSource } from "./hugeicons-to-lucide.mjs";
 
@@ -190,4 +195,41 @@ test("wraps long lucide imports across lines", () => {
   const out = transformSource(APP_FILE, input, wide);
   assert.ok(out.startsWith(`import {\n  AlphaLongNameIcon,\n  BravoLongNameIcon,\n`));
   assert.ok(out.includes(`  GolfLongNameIcon,\n} from "lucide-react";\n`));
+});
+
+test("re-exports from the wrapper or hugeicons fail loudly instead of being skipped", () => {
+  assert.throws(() => run(`export { Bell } from "@/components/icons/hugeicons";\n`), /unsupported re-export/);
+  assert.throws(
+    () => run(`import { Bell } from "@/components/icons/hugeicons";\nexport { Check } from "../icons/hugeicons";\nexport const A = () => <Bell />;\n`),
+    /unsupported re-export/,
+  );
+});
+
+test("a comment attached to a removed non-first import fails instead of moving onto the next statement", () => {
+  const input = `import { XIcon } from "lucide-react";\n// eslint-disable-next-line import/no-restricted-paths\nimport { Bell } from "@/components/icons/hugeicons";\nexport const A = () => <><XIcon /><Bell /></>;\n`;
+  assert.throws(() => run(input), /comment.*removed import/);
+});
+
+test("props on a shadowing local with an icon's name are left alone", () => {
+  const input = `import { Check } from "@/components/icons/hugeicons";\nexport const A = () => <Check weight="bold" />;\nexport function B({ Check }: { Check: any }) { return <Check weight="bold" strokeWidth={2} />; }\n`;
+  assert.equal(
+    run(input),
+    `import { CheckIcon } from "lucide-react";\nexport const A = () => <CheckIcon />;\nexport function B({ Check }: { Check: any }) { return <Check weight="bold" strokeWidth={2} />; }\n`,
+  );
+});
+
+test("CLI applies call-site overrides when run from a subdirectory", () => {
+  const root = mkdtempSync(join(tmpdir(), "h2l-cli-"));
+  const app = join(root, "apps", "web-vite");
+  const file = join(app, "app", "components", "ai", "AIChatPanel.tsx");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `import { ClipboardText } from "@/components/icons/hugeicons";\nexport const A = () => <ClipboardText />;\n`);
+  try {
+    const cli = fileURLToPath(new URL("./hugeicons-to-lucide.mjs", import.meta.url));
+    const result = spawnSync(process.execPath, [cli, "app"], { cwd: app, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(file, "utf8"), `import { CopyIcon } from "lucide-react";\nexport const A = () => <CopyIcon />;\n`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
