@@ -36,58 +36,44 @@ export function InsuranceTPAWorklist<T>({
   error,
   emptyText,
 }: InsuranceTPAWorklistProps<T>) {
+  const stateMessage = isLoading ? (
+    <p className="text-muted-foreground text-sm">Loading TPA worklist...</p>
+  ) : error ? (
+    <div className="flex flex-col gap-1">
+      <p className="text-destructive text-sm font-medium">Failed to load TPA worklist.</p>
+      <p className="text-muted-foreground text-sm">
+        Refresh the page or check backend availability.
+      </p>
+    </div>
+  ) : rows.length === 0 ? (
+    <p className="text-muted-foreground text-sm">{emptyText}</p>
+  ) : null;
+
   return (
     <PageSurface>
       <PageHeader eyebrow="Insurance / TPA" title={title} description={description} />
 
-      <DataCard layout="table">
-        <Table variant="card" className="min-w-[760px]">
-          <TableHeader>
-            <TableRow>
-              {columns.map((column) => (
-                <TableHead
-                  key={column.key}
-                  className={column.align === "right" ? "text-right" : undefined}
-                >
-                  {column.label}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
+      {stateMessage ? (
+        // Loading, error and empty states sit in a panel, outside the min-width table, so the
+        // message stays in view and wraps on narrow screens.
+        <DataCard>{stateMessage}</DataCard>
+      ) : (
+        <DataCard layout="table">
+          <Table variant="card" className="min-w-[760px]">
+            <TableHeader>
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center text-muted-foreground"
-                >
-                  Loading TPA worklist...
-                </TableCell>
+                {columns.map((column) => (
+                  <TableHead
+                    key={column.key}
+                    className={column.align === "right" ? "text-right" : undefined}
+                  >
+                    {column.label}
+                  </TableHead>
+                ))}
               </TableRow>
-            ) : error ? (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  <div className="flex flex-col items-center gap-1">
-                    <p className="text-destructive text-sm font-medium">
-                      Failed to load TPA worklist.
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                      Refresh the page or check backend availability.
-                    </p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : rows.length === 0 ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center text-muted-foreground"
-                >
-                  {emptyText}
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row, index) => (
+            </TableHeader>
+            <TableBody>
+              {rows.map((row, index) => (
                 <TableRow key={getStableRowKey(row, index)}>
                   {columns.map((column) => (
                     <TableCell
@@ -98,11 +84,11 @@ export function InsuranceTPAWorklist<T>({
                     </TableCell>
                   ))}
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </DataCard>
+              ))}
+            </TableBody>
+          </Table>
+        </DataCard>
+      )}
     </PageSurface>
   );
 }

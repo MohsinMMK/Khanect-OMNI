@@ -43,8 +43,20 @@ test("leaves cn() alone when any branch sets a colour", () => {
   assert.equal(run(input), input);
 });
 
-test("prepends to a template literal without a colour", () => {
-  assert.equal(run("const a = <p className={`mt-1 ${x}`}>x</p>;\n"), "const a = <p className={`text-muted-foreground mt-1 ${x}`}>x</p>;\n");
+test("prepends to a template literal whose interpolations are static and colourless", () => {
+  assert.equal(
+    run('const a = <p className={`mt-1 ${open ? "font-medium" : ""}`}>x</p>;\n'),
+    'const a = <p className={`text-muted-foreground mt-1 ${open ? "font-medium" : ""}`}>x</p>;\n',
+  );
+});
+
+test("leaves a template literal alone when an interpolation sets a colour", () => {
+  const input = 'const a = <p className={`mt-1 ${err ? "text-destructive" : ""}`}>x</p>;\n';
+  assert.equal(run(input), input);
+});
+
+test("throws on a template literal with an unknown interpolation (no tailwind-merge to settle a colour clash)", () => {
+  assert.throws(() => run("const a = <p className={`mt-1 ${tone}`}>x</p>;\n"), /cannot resolve className/);
 });
 
 test("handles self-closing and multi-line elements", () => {

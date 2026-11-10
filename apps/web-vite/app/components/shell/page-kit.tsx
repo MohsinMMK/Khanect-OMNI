@@ -251,7 +251,9 @@ export function DataCard({
       {layout === "table" ? (
         children
       ) : (
-        <Card>
+        // flex-1: when an equal-height grid stretches the frame, the Card grows with it
+        // instead of leaving the frame's muted layer showing below it (as DashboardCardShell).
+        <Card className="flex-1">
           <CardPanel className={contentClassName}>{children}</CardPanel>
         </Card>
       )}

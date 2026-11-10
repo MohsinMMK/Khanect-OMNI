@@ -278,20 +278,49 @@ describe("DashboardGrid", () => {
       <DashboardGrid
         layout={{
           version: 1,
-          layouts: { lg: [{ i: "patient-count", x: 0, y: 0, w: 1, h: 1 }] },
-          visibleWidgets: ["patient-count"],
+          layouts: {
+            lg: [
+              { i: "patient-count", x: 0, y: 0, w: 1, h: 1 },
+              { i: "recent-activity", x: 1, y: 0, w: 1, h: 2 },
+            ],
+          },
+          visibleWidgets: ["patient-count", "recent-activity"],
         }}
         isEditing={false}
         onLayoutChange={vi.fn()}
         widgetProps={WIDGET_PROPS}
       />,
     );
-    const frame = container.querySelector('[data-kind="dashboard-kpi-card"]');
-    expect(frame?.getAttribute("data-slot")).toBe("card-frame");
-    expect(frame?.querySelector(':scope > [data-slot="card-frame-header"]')).not.toBeNull();
-    expect(frame?.querySelector(':scope > [data-slot="card"]')).not.toBeNull();
-    // The grid item wrapper and its child both fill the cell so the frame can be h-full.
-    expect(frame?.parentElement?.className).toContain("h-full min-h-0");
+
+    const kpi = container.querySelector('[data-kind="dashboard-kpi-card"]');
+    const panel = container.querySelector('[data-kind="dashboard-card"]');
+    expect(kpi, "KPI widget frame").not.toBeNull();
+    expect(panel, "panel widget frame (DashboardCardShell)").not.toBeNull();
+    expect(panel!.textContent).toContain("Recent Activity");
+
+    for (const [name, frame] of [
+      ["KPI", kpi!],
+      ["panel", panel!],
+    ] as const) {
+      expect(frame.getAttribute("data-slot"), `${name} is a coss CardFrame`).toBe("card-frame");
+      expect(frame.querySelector(':scope > [data-slot="card-frame-header"]'), `${name} frame header`).not.toBeNull();
+      expect(frame.querySelector(':scope > [data-slot="card"]'), `${name} inner Card`).not.toBeNull();
+
+      // Both layers of DashboardGridItem fill the grid cell, so the frame's h-full resolves:
+      // the inner content div (frame.parentElement) and the item root (its parent).
+      const inner = frame.parentElement!;
+      const itemRoot = inner.parentElement!;
+      for (const [layer, el] of [
+        ["inner content div", inner],
+        ["grid item root", itemRoot],
+      ] as const) {
+        const classes = el.className.split(/\s+/);
+        expect(classes, `${name} ${layer} h-full`).toContain("h-full");
+        expect(classes, `${name} ${layer} min-h-0`).toContain("min-h-0");
+      }
+      // The item root is the wrapper that also hosts the edit Toolbar / overflow menu.
+      expect(itemRoot.className.split(/\s+/), `${name} grid item root`).toContain("relative");
+    }
   });
 
   it("DashboardGridItem keeps the edit focus ring at the CardFrame radius", () => {

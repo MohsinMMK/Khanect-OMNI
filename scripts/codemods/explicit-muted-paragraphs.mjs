@@ -61,6 +61,25 @@ function staticStrings(node, sf) {
 }
 
 /**
+ * True when every class string an expression can produce is a literal: string or template
+ * literals, conditionals of those, and `cond && "…"` / `a || "…"` forms.
+ */
+function isStaticClassExpression(node) {
+  if (ts.isParenthesizedExpression(node)) return isStaticClassExpression(node.expression);
+  if (ts.isStringLiteralLike(node)) return true;
+  if (ts.isTemplateExpression(node)) return node.templateSpans.every((s) => isStaticClassExpression(s.expression));
+  if (ts.isConditionalExpression(node)) return isStaticClassExpression(node.whenTrue) && isStaticClassExpression(node.whenFalse);
+  if (ts.isBinaryExpression(node)) {
+    const op = node.operatorToken.kind;
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken) return isStaticClassExpression(node.right);
+    if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+      return isStaticClassExpression(node.left) && isStaticClassExpression(node.right);
+    }
+  }
+  return false;
+}
+
+/**
  * @param {string} fileName
  * @param {string} text
  * @returns {string}
@@ -100,6 +119,11 @@ export function transformSource(fileName, text) {
               const tail = expr.arguments.length > 0 ? ", " : "";
               edits.push({ start: at, end: at, text: `${quote}${MUTED}${quote}${tail}` });
             } else if (ts.isTemplateExpression(expr)) {
+              // A template is not merged by tailwind-merge: an unknown interpolation could carry a colour
+              // that would then clash with the added class, so only fully static templates are rewritten.
+              if (!expr.templateSpans.every((span) => isStaticClassExpression(span.expression))) {
+                fail("cannot resolve className statically", node);
+              }
               const at = expr.head.getStart(sf) + 1;
               edits.push({ start: at, end: at, text: `${MUTED} ` });
             } else {

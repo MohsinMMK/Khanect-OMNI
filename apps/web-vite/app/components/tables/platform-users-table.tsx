@@ -43,6 +43,14 @@ import { exportToCsv } from "../../lib/csv-export";
 
 const DEFAULT_PAGE_SIZE = 25;
 
+/**
+ * Select value for the "All roles" option. Base UI treats a value serialising to
+ * "" as "no selection" (placeholder state, muted text), so the Select uses this
+ * non-empty sentinel while the filter state keeps "" to mean "no role filter".
+ * Double-underscored so it cannot collide with a real role name.
+ */
+const ALL_ROLES = "__all__";
+
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
   return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
 }
@@ -96,7 +104,7 @@ export function PlatformUsersTable() {
 
   const roleFilterItems = React.useMemo(
     () => [
-      { label: "All roles", value: "" },
+      { label: "All roles", value: ALL_ROLES },
       ...roleOptions.map((role) => ({ label: role, value: role })),
     ],
     [roleOptions],
@@ -317,8 +325,11 @@ export function PlatformUsersTable() {
           </div>
           <Select
             items={roleFilterItems}
-            value={roleFilter}
-            onValueChange={(value) => value != null && setRoleFilter(value)}
+            value={roleFilter || ALL_ROLES}
+            onValueChange={(value) => {
+              if (value == null) return;
+              setRoleFilter(value === ALL_ROLES ? "" : value);
+            }}
           >
             <SelectTrigger aria-label="Filter users by role" className="h-10">
               <SelectValue />

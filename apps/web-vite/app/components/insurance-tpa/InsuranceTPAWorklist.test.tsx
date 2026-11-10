@@ -57,6 +57,26 @@ function getCardTable(container: HTMLElement) {
   return tableContainer!;
 }
 
+/**
+ * Loading, error and empty messages sit in a DataCard panel, not in the min-width card table,
+ * so they stay in view and wrap on narrow screens.
+ */
+function getStatePanel(container: HTMLElement) {
+  const frame = container.querySelector<HTMLElement>('[data-slot="card-frame"]');
+  expect(frame).not.toBeNull();
+  expect(frame!.querySelector('[data-slot="table-container"]')).toBeNull();
+  expect(frame!.querySelector("table")).toBeNull();
+  const panel = frame!.querySelector<HTMLElement>('[data-slot="card-panel"]');
+  expect(panel).not.toBeNull();
+  return panel!;
+}
+
+function expectWrappingText(element: HTMLElement) {
+  expect(element.closest('[data-slot="table-container"]')).toBeNull();
+  expect(element.closest(".whitespace-nowrap")).toBeNull();
+  expect(element.closest('[class*="min-w-["]')).toBeNull();
+}
+
 describe("InsuranceTPAWorklist", () => {
   it("puts a card table directly in the DataCard frame and renders each row's columns", () => {
     const { container } = renderWorklist();
@@ -71,25 +91,37 @@ describe("InsuranceTPAWorklist", () => {
     expect(within(bodyRows[1]!).getByText("Ward-202")).toBeInTheDocument();
   });
 
-  it("shows the loading state as a full-width row of the card table", () => {
+  it("shows the loading state in a DataCard panel outside the min-width table", () => {
     const { container } = renderWorklist({ isLoading: true });
-    const cell = within(getCardTable(container)).getByText("Loading TPA worklist...");
-    expect(cell.closest("td")).toHaveAttribute("colspan", String(columns.length));
+    const message = within(getStatePanel(container)).getByText("Loading TPA worklist...");
+    expect(message).toHaveClass("text-muted-foreground");
+    expectWrappingText(message);
     expect(screen.queryByText("ICU-101")).toBeNull();
   });
 
-  it("shows the error state as a full-width row of the card table", () => {
+  it("shows the error state in a DataCard panel outside the min-width table", () => {
     const { container } = renderWorklist({ error: new Error("boom") });
-    const table = within(getCardTable(container));
-    const failed = table.getByText("Failed to load TPA worklist.");
+    const panel = within(getStatePanel(container));
+    const failed = panel.getByText("Failed to load TPA worklist.");
     expect(failed).toHaveClass("text-destructive");
-    expect(table.getByText("Refresh the page or check backend availability.")).toBeInTheDocument();
+    expectWrappingText(failed);
+    const hint = panel.getByText("Refresh the page or check backend availability.");
+    expectWrappingText(hint);
     expect(screen.queryByText("boom")).toBeNull();
+    expect(screen.queryByText("ICU-101")).toBeNull();
   });
 
-  it("shows the empty text as a full-width row of the card table", () => {
+  it("prefers the loading state over a stale error", () => {
+    const { container } = renderWorklist({ isLoading: true, error: new Error("boom") });
+    const panel = within(getStatePanel(container));
+    expect(panel.getByText("Loading TPA worklist...")).toBeInTheDocument();
+    expect(panel.queryByText("Failed to load TPA worklist.")).toBeNull();
+  });
+
+  it("shows the empty text in a DataCard panel outside the min-width table", () => {
     const { container } = renderWorklist({ rows: [] });
-    const cell = within(getCardTable(container)).getByText("No rooms queued.");
-    expect(cell.closest("td")).toHaveAttribute("colspan", String(columns.length));
+    const message = within(getStatePanel(container)).getByText("No rooms queued.");
+    expect(message).toHaveClass("text-muted-foreground");
+    expectWrappingText(message);
   });
 });

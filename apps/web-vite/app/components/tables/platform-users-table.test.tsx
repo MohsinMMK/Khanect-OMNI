@@ -63,6 +63,33 @@ describe("PlatformUsersTable role filter", () => {
     expect(screen.getByText("4 visible")).toBeInTheDocument();
   });
 
+  it("shows 'All roles' as a selected value, not a muted placeholder", async () => {
+    // Base UI treats a value serialising to "" as "no selection" and marks the
+    // trigger/value with data-placeholder (coss styles it text-muted-foreground).
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+
+    const trigger = screen.getByRole("combobox", { name: "Filter users by role" });
+    const value = trigger.querySelector('[data-slot="select-value"]');
+    expect(value).not.toBeNull();
+    expect(trigger).not.toHaveAttribute("data-placeholder");
+    expect(value).not.toHaveAttribute("data-placeholder");
+
+    // Returning to 'All roles' after a real pick must also stay a filled value.
+    await user.click(trigger);
+    await user.click(
+      within(await screen.findByRole("listbox")).getByRole("option", { name: "doctor" }),
+    );
+    expect(screen.getByText("2 visible")).toBeInTheDocument();
+    await user.click(trigger);
+    await user.click(
+      within(await screen.findByRole("listbox")).getByRole("option", { name: "All roles" }),
+    );
+    expect(trigger).toHaveTextContent("All roles");
+    expect(trigger).not.toHaveAttribute("data-placeholder");
+    expect(screen.getByText("4 visible")).toBeInTheDocument();
+  });
+
   it("lists 'All roles' plus each distinct role and filters when one is picked", async () => {
     const user = userEvent.setup();
     render(<PlatformUsersTable />);

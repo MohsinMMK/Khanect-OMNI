@@ -1,3 +1,4 @@
+import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 import { Table, TableBody, TableCell, TableRow } from "@khanect/ui";
@@ -62,8 +63,25 @@ describe("page kit (coss compositions)", () => {
       }
     });
 
+    it("panel body is a direct Card child that grows to fill a stretched frame", () => {
+      // Equal-height grids (e.g. /platform `md:grid-cols-2`) stretch the frame; the inner Card
+      // must grow with it, or the frame's muted `before:` layer shows as a strip below it.
+      const { container } = render(
+        <DataCard title="Quick Actions" contentClassName="gap-3">
+          body
+        </DataCard>,
+      );
+      const frame = container.querySelector('[data-slot="card-frame"]');
+      const card = frame?.querySelector(':scope > [data-slot="card"]');
+      expect(card, "inner Card must be a direct child of the frame").not.toBeNull();
+      expect(card!.className.split(/\s+/)).toContain("flex-1");
+      const panel = card!.querySelector(':scope > [data-slot="card-panel"]');
+      expect(panel?.className.split(/\s+/)).toContain("gap-3");
+      expect(panel?.textContent).toBe("body");
+    });
+
     it("layout=table puts the card table directly in the frame, with no Card panel", () => {
-      const html = renderToStaticMarkup(
+      const { container } = render(
         <DataCard title="Staff" layout="table">
           <Table variant="card">
             <TableBody>
@@ -74,9 +92,14 @@ describe("page kit (coss compositions)", () => {
           </Table>
         </DataCard>,
       );
-      expect(html).toContain('data-slot="card-frame"');
-      expect(html).toContain('data-slot="table-container"');
-      expect(html).not.toContain('data-slot="card-panel"');
+      const frame = container.querySelector('[data-slot="card-frame"]');
+      const tableContainer = container.querySelector('[data-slot="table-container"]');
+      expect(frame).not.toBeNull();
+      expect(tableContainer).not.toBeNull();
+      // CardFrame's `*:data-[slot=table-container]` selectors only match a direct child.
+      expect(tableContainer!.parentElement).toBe(frame);
+      expect(container.querySelector('[data-slot="card-panel"]')).toBeNull();
+      expect(frame!.querySelector(':scope > [data-slot="card"]')).toBeNull();
     });
 
     it("adds no surface styling of its own", () => {
