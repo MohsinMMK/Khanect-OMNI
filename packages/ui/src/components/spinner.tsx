@@ -1,20 +1,17 @@
-import { cn } from "@khanect/ui/lib/utils"
-import { LoaderCircleIcon } from "lucide-react"
+import { Loader2Icon } from "lucide-react";
+import type React from "react";
+import { cn } from "@khanect/ui/lib/utils";
 
-function Spinner({
+export function Spinner({
   className,
-  strokeWidth: _strokeWidth,
   ...props
-}: React.ComponentProps<"svg">) {
+}: React.ComponentProps<typeof Loader2Icon>): React.ReactElement {
   return (
-    <LoaderCircleIcon
-      data-slot="spinner"
-      role="status"
+    <Loader2Icon
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      className={cn("animate-spin", className)}
+      role="status"
       {...props}
     />
-  )
+  );
 }
-
-export { Spinner }

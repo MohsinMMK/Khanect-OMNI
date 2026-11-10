@@ -24,6 +24,14 @@ test("the old icon wrapper is banned", () => {
   assert.deepEqual(ruleIds('import { Bell } from "../icons/hugeicons";'), ["icon-wrapper-import"]);
 });
 
+test("sonner, cmdk and react-day-picker imports are banned", () => {
+  assert.deepEqual(ruleIds('import { toast } from "sonner";'), ["sonner-import"]);
+  assert.deepEqual(ruleIds("import { Command } from 'cmdk';"), ["cmdk-import"]);
+  assert.deepEqual(ruleIds('import { DayPicker } from "react-day-picker";'), ["react-day-picker-import"]);
+  assert.deepEqual(ruleIds('import { toastManager } from "@khanect/ui";'), []);
+  assert.deepEqual(ruleIds('import { DayPicker } from "@daypicker/react";'), []);
+});
+
 test("existing token rules still apply", () => {
   assert.deepEqual(ruleIds('<div className="bg-emerald-500" />'), ["bg-emerald"]);
   assert.deepEqual(ruleIds('<Badge variant="success" />'), ["variant-success"]);

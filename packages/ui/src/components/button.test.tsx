@@ -1,25 +1,24 @@
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
-import { buttonVariants } from "./button";
+import { Button, buttonVariants } from "./button";
 
-describe("buttonVariants", () => {
-  it("includes default variant and size classes", () => {
-    const className = buttonVariants();
-
-    expect(className).toContain("bg-primary");
-    expect(className).toContain("text-primary-foreground");
-    expect(className).toContain("h-9");
+describe("Button (coss)", () => {
+  it("variants used by the app resolve to coss classes", () => {
+    expect(buttonVariants()).toContain("bg-primary");
+    expect(buttonVariants({ variant: "outline" })).toContain("border-input");
+    expect(buttonVariants({ variant: "destructive" })).toContain("bg-destructive");
+    expect(buttonVariants({ variant: "ghost" })).toContain("hover:bg-accent");
   });
 
-  it("applies outline variant classes", () => {
-    const className = buttonVariants({ variant: "outline" });
+  it("loading disables the button and shows the loading indicator", () => {
+    const html = renderToStaticMarkup(<Button loading>Save</Button>);
 
-    expect(className).toContain("border-border");
-    expect(className).toContain("bg-background");
+    expect(html).toContain("disabled");
+    expect(html).toContain('data-loading=""');
+    expect(html).toContain('data-slot="button-loading-indicator"');
   });
 
   it("merges caller className", () => {
-    const className = buttonVariants({ className: "custom-class" });
-
-    expect(className).toContain("custom-class");
+    expect(buttonVariants({ className: "custom-class" })).toContain("custom-class");
   });
 });

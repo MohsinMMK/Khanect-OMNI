@@ -69,6 +69,10 @@ export const RULES = [
   // Icons: lucide-react only (coss ui convention), imported directly as `…Icon` names.
   { id: "hugeicons-import", re: /from ["']@hugeicons\// },
   { id: "icon-wrapper-import", re: /from ["'][^"']*\bicons\/hugeicons["']/ },
+  // Primitives: coss Toast, Command and Calendar replace sonner, cmdk and react-day-picker.
+  { id: "sonner-import", re: /from ["']sonner["']/ },
+  { id: "cmdk-import", re: /from ["']cmdk["']/ },
+  { id: "react-day-picker-import", re: /from ["']react-day-picker(\/[^"']*)?["']/ },
 ];
 
 /**
