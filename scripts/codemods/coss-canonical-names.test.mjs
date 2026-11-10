@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { transformSource } from "./coss-canonical-names.mjs";
+
+const map = JSON.parse(readFileSync(new URL("./coss-canonical-names.map.json", import.meta.url), "utf8"));
+const run = (text, file = "app/components/X.tsx") => transformSource(file, text, map);
+
+test("renames JSX usage and the import", () => {
+  const input = 'import { Dialog, DialogContent } from "@khanect/ui";\nexport const A = () => <Dialog><DialogContent className="p-4">x</DialogContent></Dialog>;\n';
+  assert.equal(
+    run(input),
+    'import { Dialog, DialogPopup } from "@khanect/ui";\nexport const A = () => <Dialog><DialogPopup className="p-4">x</DialogPopup></Dialog>;\n',
+  );
+});
+
+test("keeps multi-line import formatting", () => {
+  const input = 'import {\n  Tabs,\n  TabsContent,\n  TabsList,\n  TabsTrigger,\n} from "@khanect/ui";\nconst a = [TabsContent, TabsTrigger];\n';
+  assert.equal(
+    run(input),
+    'import {\n  Tabs,\n  TabsPanel,\n  TabsList,\n  TabsTab,\n} from "@khanect/ui";\nconst a = [TabsPanel, TabsTab];\n',
+  );
+});
+
+test("an aliased import changes only the imported name", () => {
+  const input = 'import { CardContent as Body } from "@khanect/ui";\nconst b = <Body />;\n';
+  assert.equal(run(input), 'import { CardPanel as Body } from "@khanect/ui";\nconst b = <Body />;\n');
+});
+
+test("drops the alias when the canonical name is already imported", () => {
+  const input = 'import { SelectContent, SelectPopup } from "@khanect/ui";\nconst a = [SelectContent, SelectPopup];\n';
+  assert.equal(run(input), 'import { SelectPopup } from "@khanect/ui";\nconst a = [SelectPopup, SelectPopup];\n');
+});
+
+test("keeps object keys stable for shorthand properties", () => {
+  const input = 'import { TabsTrigger } from "@khanect/ui";\nconst parts = { TabsTrigger };\n';
+  assert.equal(run(input), 'import { TabsTab } from "@khanect/ui";\nconst parts = { TabsTrigger: TabsTab };\n');
+});
+
+test("renames deep imports of renamed component modules", () => {
+  const input = 'import { DropdownMenu, DropdownMenuItem } from "@khanect/ui/components/dropdown-menu";\nconst m = <DropdownMenu><DropdownMenuItem /></DropdownMenu>;\n';
+  assert.equal(
+    run(input),
+    'import { Menu, MenuItem } from "@khanect/ui/components/menu";\nconst m = <Menu><MenuItem /></Menu>;\n',
+  );
+});
+
+test("does not rename a shadowing local", () => {
+  const input = 'import { CardContent } from "@khanect/ui";\nfunction f(CardContent: string) { return CardContent; }\nconst c = <CardContent />;\n';
+  assert.equal(
+    run(input),
+    'import { CardPanel } from "@khanect/ui";\nfunction f(CardContent: string) { return CardContent; }\nconst c = <CardPanel />;\n',
+  );
+});
+
+test("leaves other modules alone", () => {
+  const input = 'import { SelectContent } from "./SelectContent";\nconst s = <SelectContent />;\n';
+  assert.equal(run(input), input);
+});
+
+test("throws when the canonical name is already declared locally", () => {
+  const input = 'import { DialogContent } from "@khanect/ui";\nconst DialogPopup = 1;\nconst d = <DialogContent />;\n';
+  assert.throws(() => run(input), /collision.*DialogPopup/);
+});
+
+test("throws on a namespace or default import from @khanect/ui", () => {
+  assert.throws(() => run('import * as UI from "@khanect/ui";\n'), /unsupported import shape/);
+});
+
+test("preserves CRLF line endings", () => {
+  const input = 'import { TooltipContent } from "@khanect/ui";\r\nconst t = <TooltipContent />;\r\n';
+  assert.equal(run(input), 'import { TooltipPopup } from "@khanect/ui";\r\nconst t = <TooltipPopup />;\r\n');
+});
+
+test("returns files without @khanect/ui aliases unchanged", () => {
+  const input = 'import { Button } from "@khanect/ui";\nconst b = <Button />;\n';
+  assert.equal(run(input), input);
+});

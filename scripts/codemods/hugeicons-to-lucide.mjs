@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { applyEdits, createService, runCodemod } from "./lib/ts-rename.mjs";
 
 const WRAPPER_MODULE_RE = /(^|\/)icons\/hugeicons$/;
 const HUGEICONS_REACT = "@hugeicons/react";
@@ -266,88 +267,11 @@ function overrideFor(map, imported, posixName) {
   return hit?.lucide;
 }
 
-function createService(posixName, text) {
-  const virtualName = `/virtual/source${path.extname(posixName) || ".tsx"}`;
-  const host = {
-    getScriptFileNames: () => [virtualName],
-    getScriptVersion: () => "1",
-    getScriptSnapshot: (f) => (f === virtualName ? ts.ScriptSnapshot.fromString(text) : undefined),
-    getCurrentDirectory: () => "/virtual",
-    getCompilationSettings: () => ({
-      jsx: ts.JsxEmit.Preserve,
-      noResolve: true,
-      noLib: true,
-      target: ts.ScriptTarget.ESNext,
-      module: ts.ModuleKind.ESNext,
-    }),
-    getDefaultLibFileName: () => "/virtual/lib.d.ts",
-    fileExists: (f) => f === virtualName,
-    readFile: (f) => (f === virtualName ? text : undefined),
-  };
-  return { service: ts.createLanguageService(host), virtualName };
-}
-
-function applyEdits(text, edits, deletions, fail) {
-  const insideDeletion = (e) => deletions.some(([s, end]) => e.start >= s && e.end <= end);
-  const all = [
-    ...edits.filter((e) => !insideDeletion(e)),
-    ...deletions.map(([start, end]) => ({ start, end, text: "" })),
-  ];
-  const unique = [...new Map(all.map((e) => [`${e.start}:${e.end}:${e.text}`, e])).values()].sort(
-    (a, b) => b.start - a.start || b.end - a.end,
-  );
-  let out = text;
-  let lastStart = Infinity;
-  for (const e of unique) {
-    if (e.end > lastStart) fail(`overlapping edits at ${e.start}`);
-    out = out.slice(0, e.start) + e.text + out.slice(e.end);
-    lastStart = e.start;
-  }
-  return out;
-}
-
-function* walkFiles(dir) {
-  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ent.name === "node_modules" || ent.name === "dist" || ent.name.startsWith(".")) continue;
-    const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) yield* walkFiles(full);
-    else if (/\.tsx?$/.test(ent.name) && !ent.name.endsWith(".d.ts")) yield full;
-  }
-}
-
 function main(dirs) {
-  if (dirs.length === 0) {
-    console.error("Usage: node scripts/codemods/hugeicons-to-lucide.mjs <dir>...");
-    process.exit(2);
-  }
   const here = path.dirname(fileURLToPath(import.meta.url));
   const map = JSON.parse(fs.readFileSync(path.join(here, "hugeicons-to-lucide.map.json"), "utf8"));
-  const root = process.cwd();
-  const changes = [];
-  const errors = [];
-  for (const dir of dirs) {
-    for (const file of walkFiles(path.resolve(dir))) {
-      const rel = path.relative(root, file).replace(/\\/g, "/");
-      const text = fs.readFileSync(file, "utf8");
-      try {
-        // Absolute path: call-site overrides match by path suffix, whatever the cwd.
-        const out = transformSource(file, text, map);
-        if (out !== text) changes.push({ file, rel, out });
-      } catch (error) {
-        errors.push(error.message);
-      }
-    }
-  }
-  if (errors.length > 0) {
-    console.error(`hugeicons-to-lucide: ${errors.length} file(s) failed; nothing written.`);
-    for (const message of errors) console.error(`  ${message}`);
-    process.exit(1);
-  }
-  for (const { file, rel } of changes) {
-    fs.writeFileSync(file, changes.find((c) => c.file === file).out);
-    console.log(`  rewrote ${rel}`);
-  }
-  console.log(`hugeicons-to-lucide: ${changes.length} file(s) rewritten.`);
+  // Absolute path: call-site overrides match by path suffix, whatever the cwd.
+  runCodemod("hugeicons-to-lucide", dirs, (file, text) => transformSource(file, text, map));
 }
 
 // import.meta.main (Node >= 24.2) is true only for the entry module, including when run through a symlink.
