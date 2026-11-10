@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { ClockIcon, FileTextIcon, StethoscopeIcon, UserIcon } from "lucide-react";
@@ -77,7 +77,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-semibold">Past Appointments</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <div className="gap-y-6">
             {appointments.map((appointment) => {
               const statusConfig = STATUS_CONFIG[appointment.status];
@@ -137,7 +137,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
               );
             })}
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsList, TabsTab } from "@khanect/ui";
 import { CircleCheckIcon, CircleXIcon, ClockIcon, UsersIcon } from "lucide-react";
 
 export type StaffStatus = "current" | "active" | "onboarding" | "terminated" | "all";
@@ -13,41 +13,41 @@ export function StaffStatusTabs({ value, onChange, counts }: StaffStatusTabsProp
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as StaffStatus)}>
       <TabsList variant="default">
-        <TabsTrigger value="current">
+        <TabsTab value="current">
           <UsersIcon />
           Current Staff
           {counts?.current !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.current}</span>
           )}
-        </TabsTrigger>
-        <TabsTrigger value="active">
+        </TabsTab>
+        <TabsTab value="active">
           <CircleCheckIcon />
           Active
           {counts?.active !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.active}</span>
           )}
-        </TabsTrigger>
-        <TabsTrigger value="onboarding">
+        </TabsTab>
+        <TabsTab value="onboarding">
           <ClockIcon />
           Onboarding
           {counts?.onboarding !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.onboarding}</span>
           )}
-        </TabsTrigger>
-        <TabsTrigger value="terminated">
+        </TabsTab>
+        <TabsTab value="terminated">
           <CircleXIcon />
           Terminated
           {counts?.terminated !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.terminated}</span>
           )}
-        </TabsTrigger>
-        <TabsTrigger value="all">
+        </TabsTab>
+        <TabsTab value="all">
           <UsersIcon />
           All Staff
           {counts?.all !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.all}</span>
           )}
-        </TabsTrigger>
+        </TabsTab>
       </TabsList>
     </Tabs>
   );

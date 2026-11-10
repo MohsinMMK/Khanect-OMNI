@@ -7,11 +7,11 @@ import { Avatar, AvatarFallback } from "@khanect/ui";
 
 import { Button } from "@khanect/ui";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "@khanect/ui";
 import {
   EllipsisIcon,
@@ -219,8 +219,8 @@ export function StaffDataTable({
                           }
                         />
                       </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
+                      <Menu>
+                        <MenuTrigger
                           render={
                             <Button
                               variant="ghost"
@@ -232,8 +232,8 @@ export function StaffDataTable({
                             </Button>
                           }
                         />
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
+                        <MenuPopup align="end">
+                          <MenuItem
                             onClick={(e) => {
                               e.stopPropagation();
                               onEmail?.(member);
@@ -241,9 +241,9 @@ export function StaffDataTable({
                           >
                             <MailIcon data-icon="inline-start" />
                             Send Email
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
+                          </MenuItem>
+                          <MenuSeparator />
+                          <MenuItem
                             onClick={(e) => {
                               e.stopPropagation();
                               onEdit?.(member);
@@ -251,8 +251,8 @@ export function StaffDataTable({
                           >
                             <PencilIcon data-icon="inline-start" />
                             Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
+                          </MenuItem>
+                          <MenuItem
                             className="text-destructive focus:text-destructive"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -261,9 +261,9 @@ export function StaffDataTable({
                           >
                             <Trash2Icon data-icon="inline-start" />
                             Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                          </MenuItem>
+                        </MenuPopup>
+                      </Menu>
                     </div>
                   </TableCell>
                 </TableRow>

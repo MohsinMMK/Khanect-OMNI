@@ -2,11 +2,11 @@ import { EllipsisIcon, MoveDiagonal2Icon, XIcon } from "lucide-react";
 import {
   Button,
   cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuTrigger,
 } from "@khanect/ui";
 import { WidgetDragHandle } from "./WidgetDragHandle";
 
@@ -53,8 +53,8 @@ export function DashboardGridItem({
       {!isEditing && showOverflowMenu ? (
         // 14px from card right edge (right-3.5); keep top-1.5 vertical placement.
         <div className="absolute right-3.5 top-1.5 z-20" data-slot="dashboard-card-overflow">
-          <DropdownMenu>
-            <DropdownMenuTrigger
+          <Menu>
+            <MenuTrigger
               render={
                 <Button
                   type="button"
@@ -66,15 +66,15 @@ export function DashboardGridItem({
               }
             >
               <EllipsisIcon aria-hidden="true" data-icon="inline-start" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-36">
-              <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => window.location.reload()}>
+            </MenuTrigger>
+            <MenuPopup align="end" className="w-36">
+              <MenuGroup>
+                <MenuItem onClick={() => window.location.reload()}>
                   Refresh data
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </MenuItem>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
         </div>
       ) : null}
 

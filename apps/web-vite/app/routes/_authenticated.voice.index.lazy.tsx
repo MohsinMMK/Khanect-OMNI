@@ -4,7 +4,7 @@ import { PreJoin } from "../components/voice/PreJoin";
 import { ActiveCall } from "../components/voice/ActiveCall";
 import { CallControls } from "../components/voice/CallControls";
 import type { LocalUserChoices } from "@livekit/components-react";
-import { Button, Card, CardContent } from "@khanect/ui";
+import { Button, Card, CardPanel } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/voice/")({
@@ -65,7 +65,7 @@ function VoicePage() {
 
       {state.status === "error" && (
         <Card className="flex-1 shadow-xs">
-          <CardContent className="flex h-full flex-col items-center justify-center p-8 text-center">
+          <CardPanel className="flex h-full flex-col items-center justify-center p-8 text-center">
             <div className="mb-4 text-destructive">
               <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -79,7 +79,7 @@ function VoicePage() {
             <h2 className="mb-2 text-lg font-semibold">Connection Error</h2>
             <p className="mb-4 text-muted-foreground">{state.error}</p>
             <Button onClick={() => window.location.reload()}>Try Again</Button>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </PageSurface>

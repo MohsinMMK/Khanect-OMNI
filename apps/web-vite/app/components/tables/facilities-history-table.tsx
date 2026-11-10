@@ -18,7 +18,7 @@ import {
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -296,7 +296,10 @@ export function FacilitiesHistoryTable() {
       </div>
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
+        <div
+          ref={scrollRef}
+          className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs"
+        >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -375,7 +378,6 @@ export function FacilitiesHistoryTable() {
             return (
               <Card
                 key={item.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
@@ -402,7 +404,7 @@ export function FacilitiesHistoryTable() {
                     </span>
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -437,7 +439,7 @@ export function FacilitiesHistoryTable() {
                       <div>Completed {formatDateTime(item.created_at)}</div>
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
                     {item.description ? item.description.slice(0, 32) : "No description"}

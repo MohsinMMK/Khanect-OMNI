@@ -2,14 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@khanect/ui";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import {
   BriefcaseIcon,
   BuildingIcon,
@@ -76,6 +83,12 @@ const ROLE_CONFIG: Record<
     bg: "bg-destructive-subtle",
   },
 };
+
+const STATUS_ITEMS = [
+  { value: "active", label: "Active" },
+  { value: "onboarding", label: "Onboarding" },
+  { value: "terminated", label: "Terminated" },
+];
 
 const EMPTY_STAFF: StaffMemberWithUI = {
   id: "",
@@ -148,11 +161,11 @@ export function StaffEditSheet({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
         className={cn(
-          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl",
+          "!w-[620px] sm:max-w-none overflow-hidden transition-all duration-300 rounded-4xl",
           viewSheetOpen && "z-[60]",
         )}
         style={{
@@ -162,12 +175,10 @@ export function StaffEditSheet({
           height: "calc(100vh - 32px)",
         }}
       >
-        <SheetHeader className="sr-only">
-          <SheetTitle>{isAddMode ? "Add Staff" : "Edit Staff"}</SheetTitle>
-          <SheetDescription>Edit details for {fullName}</SheetDescription>
-        </SheetHeader>
+        <DrawerTitle className="sr-only">{isAddMode ? "Add Staff" : "Edit Staff"}</DrawerTitle>
+        <DrawerDescription className="sr-only">Edit details for {fullName}</DrawerDescription>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <DrawerPanel>
           {/* Profile Header - Compact in Edit Mode */}
           <div className="flex items-center gap-4 mb-6">
             <Avatar className="size-16 ring-2 ring-background">
@@ -192,7 +203,7 @@ export function StaffEditSheet({
                 Personal Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardPanel className="grid gap-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="firstName" className="text-sm">
@@ -236,23 +247,26 @@ export function StaffEditSheet({
                     Status
                   </Label>
                   <Select
+                    items={STATUS_ITEMS}
                     value={formData.status || "active"}
-                    onValueChange={(value) =>
-                      updateField("status", value as "active" | "onboarding" | "terminated")
-                    }
+                    onValueChange={(value) => {
+                      if (value) updateField("status", value);
+                    }}
                   >
                     <SelectTrigger id="status">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="onboarding">Onboarding</SelectItem>
-                      <SelectItem value="terminated">Terminated</SelectItem>
-                    </SelectContent>
+                    <SelectPopup>
+                      {STATUS_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
                   </Select>
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           {/* Contact Information Card */}
@@ -262,7 +276,7 @@ export function StaffEditSheet({
                 Contact Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardPanel className="grid gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="email" className="text-sm flex items-center gap-2">
                   <MailIcon />
@@ -303,7 +317,7 @@ export function StaffEditSheet({
                   />
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           {/* Additional Details Card */}
@@ -313,7 +327,7 @@ export function StaffEditSheet({
                 Additional Details
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardPanel className="grid gap-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="nationality" className="text-sm flex items-center gap-2">
@@ -353,13 +367,13 @@ export function StaffEditSheet({
                   placeholder="e.g., General"
                 />
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
-        </div>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
-          <div className="flex gap-3">
+        <DrawerFooter>
+          <div className="flex flex-1 gap-3">
             <Button variant="outline" className="flex-1" onClick={handleCancel}>
               <XIcon data-icon="inline-start" />
               <span className="ml-2">Cancel</span>
@@ -369,8 +383,8 @@ export function StaffEditSheet({
               <span className="ml-2">{isAddMode ? "Create" : "Save"}</span>
             </Button>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

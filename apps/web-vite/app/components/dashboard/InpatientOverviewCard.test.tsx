@@ -1,9 +1,16 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createRechartsMock } from "@/test/mocks/recharts";
 
-vi.mock("recharts", () => createRechartsMock());
+// Render bar Cells as clickable elements so the month detail drawer can be opened.
+vi.mock("recharts", () => ({
+  ...createRechartsMock(),
+  Cell: ({ onClick, "aria-label": ariaLabel }: { onClick?: () => void; "aria-label"?: string }) => (
+    <rect role="button" aria-label={ariaLabel} onClick={onClick} />
+  ),
+}));
+
 
 import {
   InpatientOverviewCard,
@@ -59,6 +66,9 @@ describe("InpatientOverviewCard", () => {
 
     expect(sortTrigger).toHaveAttribute("data-size", "sm");
     expect(sourceTrigger).toHaveAttribute("data-size", "sm");
+    // coss SelectTrigger size="sm" variant classes are applied.
+    expect(sortTrigger.className).toContain("sm:min-h-7");
+    expect(sourceTrigger.className).toContain("sm:min-h-7");
     expect(sortTrigger).toHaveTextContent("Month (Jan–Dec)");
     expect(sourceTrigger).toHaveTextContent("All Sources");
     expect(sortTrigger).not.toHaveTextContent("month-asc");
@@ -81,5 +91,26 @@ describe("InpatientOverviewCard", () => {
     }
     await user.click(within(listbox).getByRole("option", { name: "Emergency" }));
     expect(sourceTrigger).toHaveTextContent("Emergency");
+  });
+
+  it("opens the month detail drawer from a bar and closes it with the close button", async () => {
+    const user = userEvent.setup();
+    render(<InpatientOverviewCard data={MOCK_DATA} />);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "View details for Jan: 118 admissions" }));
+
+    const drawer = await screen.findByRole("dialog", { name: "Jan 2024" });
+    expect(drawer).toHaveAttribute("data-slot", "drawer-popup");
+    expect(within(drawer).getByText("Monthly Admission Overview")).toBeInTheDocument();
+    expect(within(drawer).getByText("118")).toBeInTheDocument();
+    expect(within(drawer).getByText("Department Distribution")).toBeInTheDocument();
+    expect(within(drawer).getByText("Top Primary Diagnoses")).toBeInTheDocument();
+    expect(within(drawer).getByText("Respiratory Infections")).toBeInTheDocument();
+
+    await user.click(within(drawer).getByRole("button", { name: "Close" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

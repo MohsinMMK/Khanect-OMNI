@@ -18,7 +18,7 @@ import {
 } from "../../lib/server-fns/platform";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -31,10 +31,10 @@ import {
   TableRow,
   cn,
   Button,
+  toastManager,
 } from "@khanect/ui";
 import { DownloadIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -343,7 +343,7 @@ export function PlatformUsersTable() {
                   { key: "superAdmin", label: "Super Admin" },
                 ],
               );
-              toast.success(`Exported ${filteredRows.length} users`);
+              toastManager.add({ type: "success", title: `Exported ${filteredRows.length} users` });
             }}
             data-testid="export-users-csv"
           >
@@ -521,7 +521,6 @@ export function PlatformUsersTable() {
             return (
               <Card
                 key={user.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
@@ -551,7 +550,7 @@ export function PlatformUsersTable() {
                     />
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -579,7 +578,7 @@ export function PlatformUsersTable() {
                       <div>Role: {user.role ?? "No role assigned"}</div>
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
                     {user.isSuperAdmin ? "Super admin user" : "Standard access"}

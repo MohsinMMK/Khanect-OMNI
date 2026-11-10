@@ -11,7 +11,7 @@ import {
   Button,
   Card,
   CardAction,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -25,9 +25,9 @@ import {
   Progress,
   Separator,
   Tabs,
-  TabsContent,
+  TabsPanel,
   TabsList,
-  TabsTrigger,
+  TabsTab,
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -154,7 +154,6 @@ function MetricCard({
 }) {
   return (
     <Card
-      size="sm"
       className="transition-colors duration-200 hover:bg-muted/30 motion-reduce:transition-none"
     >
       <CardHeader>
@@ -164,9 +163,9 @@ function MetricCard({
         </CardTitle>
         <CardDescription>{helper}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="text-lg font-semibold tracking-tight text-foreground">{value}</div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }
@@ -212,7 +211,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
       <div className="flex flex-col gap-4 rounded-3xl border bg-card p-4 transition-shadow duration-200  motion-reduce:transition-none">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-            <Avatar size="lg" className="bg-muted">
+            <Avatar className="size-10 bg-muted">
               <AvatarFallback>{initials(record)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
@@ -325,7 +324,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
               </Badge>
             </CardAction>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             {chartData.length > 0 ? (
               <div className="flex flex-col gap-4">
                 <ChartContainer config={chartConfig} className="h-64 w-full">
@@ -369,7 +368,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 description="Vitals will appear after the first clinical reading."
               />
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
@@ -377,7 +376,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
             <CardTitle>Identity and safety</CardTitle>
             <CardDescription>Clinical identifiers available to the provider team.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <dl className="grid gap-3 text-sm">
               <div className="rounded-2xl border p-3">
                 <dt className="text-xs uppercase text-muted-foreground">Allergies</dt>
@@ -396,27 +395,27 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 <dd className="mt-1 font-medium">{record.abdm.consentStatus ?? "Not recorded"}</dd>
               </div>
             </dl>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
 
       <Tabs defaultValue="timeline" className="gap-4">
         <TabsList className="flex w-full justify-start overflow-x-auto">
-          <TabsTrigger value="timeline">
+          <TabsTab value="timeline">
             <span data-icon="inline-start">
               <ChartColumnIcon />
             </span>
             Timeline
-          </TabsTrigger>
-          <TabsTrigger value="notes">
+          </TabsTab>
+          <TabsTab value="notes">
             <span data-icon="inline-start">
               <FileTextIcon />
             </span>
             Clinical notes
-          </TabsTrigger>
+          </TabsTab>
         </TabsList>
 
-        <TabsContent value="timeline" className="flex flex-col gap-4">
+        <TabsPanel value="timeline" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
               <CardTitle>Record timeline</CardTitle>
@@ -424,7 +423,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 Recent clinical activity, documents, orders, and appointments.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               <div className="flex flex-col gap-3">
                 {record.labResults.map((result) => (
                   <TimelineItem
@@ -510,17 +509,17 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                   />
                 ) : null}
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="notes" className="flex flex-col gap-4">
+        <TabsPanel value="notes" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
               <CardTitle>Clinical notes</CardTitle>
               <CardDescription>Provider-authored notes for the patient record.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               {record.clinicalNotes.length > 0 ? (
                 <div className="flex flex-col gap-3">
                   {record.clinicalNotes.map((note) => (
@@ -545,9 +544,9 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                   description="Notes will appear when the care team records them."
                 />
               )}
-            </CardContent>
+            </CardPanel>
           </Card>
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </div>
   );

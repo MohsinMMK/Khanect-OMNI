@@ -24,7 +24,7 @@ vi.mock("@khanect/ui", () => ({
   CardTitle: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="card-title">{children}</div>
   ),
-  CardContent: ({ children }: { children: React.ReactNode }) => (
+  CardPanel: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="card-content">{children}</div>
   ),
   Badge: ({ children }: { children: React.ReactNode }) => (

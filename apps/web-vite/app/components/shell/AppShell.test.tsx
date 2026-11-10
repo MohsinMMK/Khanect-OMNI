@@ -100,9 +100,6 @@ vi.mock("@/components/shortcuts", () => ({
   ShortcutsHelp: () => null,
 }));
 
-vi.mock("sonner", () => ({
-  Toaster: () => null,
-}));
 
 vi.mock("@/components/notifications", () => ({
   NotificationCenter: () => <button data-testid="notification-center">Notifications</button>,

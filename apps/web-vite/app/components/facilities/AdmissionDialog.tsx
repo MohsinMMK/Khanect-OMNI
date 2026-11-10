@@ -4,18 +4,18 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
   Textarea,
+  toastManager,
 } from "@khanect/ui";
 import { useAdmitPatientMutation, type DataLayerRuntime, type WardBed } from "@khanect/data-layer";
 import { wardsListQueryOptions } from "@khanect/data-layer";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 
 interface AdmissionDialogProps {
   open: boolean;
@@ -56,12 +56,12 @@ export function AdmissionDialog({
         },
         {
           onSuccess: () => {
-            toast.success("Patient admitted");
+            toastManager.add({ type: "success", title: "Patient admitted" });
             form.reset();
             onOpenChange(false);
           },
           onError: () => {
-            toast.error("Admission failed");
+            toastManager.add({ type: "error", title: "Admission failed" });
           },
         },
       );
@@ -70,7 +70,7 @@ export function AdmissionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogPopup className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Admit Patient</DialogTitle>
         </DialogHeader>
@@ -155,7 +155,7 @@ export function AdmissionDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

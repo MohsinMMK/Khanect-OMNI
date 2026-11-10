@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsList, TabsTab } from "@khanect/ui";
 import { BedIcon, CircleAlertIcon, CircleCheckIcon, LogOutIcon, UsersIcon } from "lucide-react";
 
 export type PatientStatus = "all" | "active" | "admitted" | "discharged" | "critical";
@@ -27,10 +27,10 @@ export function PatientStatusTabs({ value, onChange }: PatientStatusTabsProps) {
         {TABS.map((tab) => {
           const Icon = tab.icon;
           return (
-            <TabsTrigger key={tab.value} value={tab.value}>
+            <TabsTab key={tab.value} value={tab.value}>
               <Icon />
               {tab.label}
-            </TabsTrigger>
+            </TabsTab>
           );
         })}
       </TabsList>

@@ -10,17 +10,17 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
   Input,
   Textarea,
+  toastManager,
 } from "@khanect/ui";
 import { PlusIcon } from "lucide-react";
 import { useUpdateClinicalNoteMutation } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface NotesTabProps {
   record: PatientRecordDetail;
@@ -100,11 +100,11 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
       },
       {
         onSuccess: () => {
-          toast.success("Note updated");
+          toastManager.add({ type: "success", title: "Note updated" });
           cancelEdit();
         },
         onError: (err: Error) => {
-          toast.error(err.message || "Failed to update note");
+          toastManager.add({ type: "error", title: err.message || "Failed to update note" });
         },
       },
     );
@@ -134,14 +134,14 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
 
       {notes.length === 0 ? (
         <Card>
-          <CardContent className="py-10">
+          <CardPanel className="py-10">
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>No notes</EmptyTitle>
               </EmptyHeader>
               <EmptyDescription>Add a clinical note to document this encounter.</EmptyDescription>
             </Empty>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
         <div className="gap-y-3">
@@ -154,7 +154,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                 className="cursor-pointer transition-colors hover:bg-muted/30"
                 onClick={() => !isEditing && toggle(note.id)}
               >
-                <CardContent className="p-4 gap-y-2">
+                <CardPanel className="p-4 gap-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       {isEditing ? (
@@ -242,7 +242,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                         {note.body}
                       </pre>
                     ))}
-                </CardContent>
+                </CardPanel>
               </Card>
             );
           })}

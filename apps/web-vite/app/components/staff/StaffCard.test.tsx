@@ -11,7 +11,7 @@ vi.mock("@khanect/ui", () => ({
       {children}
     </div>
   ),
-  CardContent: ({ children }: { children: React.ReactNode }) => (
+  CardPanel: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="card-content">{children}</div>
   ),
   Avatar: ({ children }: { children: React.ReactNode }) => (
@@ -29,19 +29,19 @@ vi.mock("@khanect/ui", () => ({
     </button>
   ),
   buttonVariants: () => "mock-button",
-  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+  Menu: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown">{children}</div>
   ),
-  DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => (
+  MenuTrigger: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-trigger">{children}</div>
   ),
-  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+  MenuPopup: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-content">{children}</div>
   ),
-  DropdownMenuGroup: ({ children }: { children: React.ReactNode }) => (
+  MenuGroup: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-group">{children}</div>
   ),
-  DropdownMenuItem: ({
+  MenuItem: ({
     children,
     onClick,
   }: {
@@ -52,7 +52,7 @@ vi.mock("@khanect/ui", () => ({
       {children}
     </div>
   ),
-  DropdownMenuSeparator: () => <hr data-testid="dropdown-separator" />,
+  MenuSeparator: () => <hr data-testid="dropdown-separator" />,
 }));
 
 // Mock icons

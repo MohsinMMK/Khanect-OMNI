@@ -10,7 +10,7 @@ import {
   Input,
   Label,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -44,6 +44,7 @@ function SignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTenant, setSelectedTenant] = useState("");
   const navigate = useNavigate();
+  const tenantItems = tenants.map((tenant) => ({ label: tenant.name, value: tenant.id }));
 
   // Load active tenants on mount
   useEffect(() => {
@@ -142,13 +143,13 @@ function SignupPage() {
       </div>
 
       {serverError && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>Sign-up failed</AlertTitle>
           <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
       {tenantsError && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>Organization lookup failed</AlertTitle>
           <AlertDescription>{tenantsError}</AlertDescription>
         </Alert>
@@ -210,6 +211,7 @@ function SignupPage() {
             <Skeleton className="h-9 w-full" />
           ) : (
             <Select
+              items={tenantItems}
               value={selectedTenant}
               disabled={!!tenantsError || tenants.length === 0}
               onValueChange={(value) => setSelectedTenant(value ?? "")}
@@ -217,13 +219,13 @@ function SignupPage() {
               <SelectTrigger id="tenantId" className="w-full">
                 <SelectValue placeholder="Select organization" />
               </SelectTrigger>
-              <SelectContent>
-                {tenants.map((tenant) => (
-                  <SelectItem key={tenant.id} value={tenant.id}>
-                    {tenant.name}
+              <SelectPopup>
+                {tenantItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
-              </SelectContent>
+              </SelectPopup>
             </Select>
           )}
           {!tenantsLoading && !tenantsError && tenants.length === 0 && (

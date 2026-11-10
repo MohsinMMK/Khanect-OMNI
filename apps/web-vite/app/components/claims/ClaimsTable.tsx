@@ -1,12 +1,11 @@
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { Skeleton } from "@khanect/ui";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { DownloadIcon, EyeIcon, FileTextIcon } from "lucide-react";
-import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 
 interface ClaimsTableProps {
@@ -107,7 +106,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
         { key: "submission_date", label: "Submitted" },
       ],
     );
-    toast.success(`Exported ${claims.length} claims`);
+    toastManager.add({ type: "success", title: `Exported ${claims.length} claims` });
   };
 
   return (

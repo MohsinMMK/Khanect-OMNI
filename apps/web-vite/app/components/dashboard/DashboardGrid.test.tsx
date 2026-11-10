@@ -261,15 +261,14 @@ describe("DashboardGrid", () => {
     expect(primary).not.toMatch(/return \(\s*<a /);
   });
 
-  it("default Card and StatCard remain elevated outside dashboard opt-in", () => {
+  it("default Card and StatCard keep the coss Card shadow outside dashboard opt-in", () => {
     const defaultCard = renderToStaticMarkup(<Card>Default</Card>);
-    expect(defaultCard).toContain('data-appearance="default"');
-    expect(defaultCard).toContain("shadow-md");
+    expect(defaultCard).toContain("shadow-xs/5");
     expect(defaultCard).not.toContain("shadow-none");
 
     const defaultStat = renderToStaticMarkup(<StatCard title="KPI" value="10" />);
     expect(defaultStat).toContain('data-appearance="default"');
-    expect(defaultStat).toContain("shadow-md");
+    expect(defaultStat).toContain("shadow-xs/5");
     expect(defaultStat).not.toContain("shadow-none");
   });
 

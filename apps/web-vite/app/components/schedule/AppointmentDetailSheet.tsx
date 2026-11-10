@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ScheduleEvent, ScheduleEventStatus } from "@khanect/data-layer";
 import {
   Alert,
@@ -7,20 +8,18 @@ import {
   AvatarFallback,
   Badge,
   Button,
-  ButtonGroup,
-  Item,
-  ItemContent,
-  ItemDescription,
-  ItemFooter,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
+  Group,
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
   Separator,
   Spinner,
   cn,
@@ -84,14 +83,14 @@ export function AppointmentDetailSheet({
 }: AppointmentDetailSheetProps) {
   if (!event) {
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-full sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle className="sr-only">No appointment selected</SheetTitle>
-            <SheetDescription>Select an appointment to view its details.</SheetDescription>
-          </SheetHeader>
-        </SheetContent>
-      </Sheet>
+      <Drawer open={open} onOpenChange={onOpenChange} position="right">
+        <DrawerPopup showCloseButton className="w-full sm:max-w-md">
+          <DrawerHeader>
+            <DrawerTitle className="sr-only">No appointment selected</DrawerTitle>
+            <DrawerDescription>Select an appointment to view its details.</DrawerDescription>
+          </DrawerHeader>
+        </DrawerPopup>
+      </Drawer>
     );
   }
 
@@ -108,8 +107,8 @@ export function AppointmentDetailSheet({
   });
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="w-full sm:max-w-md">
         {/* Hero with status accent */}
         <div className="relative overflow-hidden border-b border-border/60 bg-card p-6">
           <div
@@ -130,14 +129,14 @@ export function AppointmentDetailSheet({
               </span>
             </div>
 
-            <SheetHeader className="p-0">
-              <SheetTitle className="font-heading text-2xl font-semibold leading-tight tracking-tight text-foreground">
+            <div className="flex flex-col gap-2">
+              <DrawerTitle className="font-heading text-2xl font-semibold leading-tight tracking-tight text-foreground">
                 {event.reason ?? "General consultation"}
-              </SheetTitle>
-              <SheetDescription className="text-sm text-muted-foreground">
+              </DrawerTitle>
+              <DrawerDescription className="text-sm text-muted-foreground">
                 {dateLabel}
-              </SheetDescription>
-            </SheetHeader>
+              </DrawerDescription>
+            </div>
 
             <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-background/40 p-3">
               <Avatar className="size-11 ring-2 ring-primary/20">
@@ -153,23 +152,23 @@ export function AppointmentDetailSheet({
                   Patient · {event.patientId?.slice(0, 8) ?? "—"}
                 </p>
               </div>
-              <ButtonGroup>
+              <Group>
                 <Button variant="outline" size="icon-sm" aria-label="Message">
                   <MessageCircleIcon data-icon="inline-start" />
                 </Button>
                 <Button variant="outline" size="icon-sm" aria-label="Call">
                   <PhoneIcon data-icon="inline-start" />
                 </Button>
-              </ButtonGroup>
+              </Group>
             </div>
           </div>
         </div>
 
         {/* Body details */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <DrawerPanel className="py-5">
           <div className="gap-y-5">
             {error ? (
-              <Alert variant="destructive">
+              <Alert variant="error">
                 <CircleAlertIcon />
                 <AlertTitle>Couldn't update appointment</AlertTitle>
                 <AlertDescription>{error.message}</AlertDescription>
@@ -197,43 +196,38 @@ export function AppointmentDetailSheet({
             </div>
 
             {/* Care team */}
-            <ItemGroup>
-              <Item>
-                <ItemMedia>
+            <Frame>
+              <CareTeamItem
+                icon={
                   <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
                     <StethoscopeIcon size={16} />
                   </span>
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>{providerName}</ItemTitle>
-                  <ItemDescription>Attending provider</ItemDescription>
-                </ItemContent>
-              </Item>
-              <Item>
-                <ItemMedia>
+                }
+                title={providerName}
+                description="Attending provider"
+              />
+              <CareTeamItem
+                icon={
                   <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-info/20">
                     <IdCardIcon size={16} />
                   </span>
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>Department routing</ItemTitle>
-                  <ItemDescription>Auto-assigned by persona policy</ItemDescription>
-                </ItemContent>
-              </Item>
+                }
+                title="Department routing"
+                description="Auto-assigned by persona policy"
+              />
               {event.notes ? (
-                <Item>
-                  <ItemMedia>
+                <CareTeamItem
+                  icon={
                     <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
                       <MessageCircleIcon size={16} />
                     </span>
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>Notes</ItemTitle>
-                    <ItemDescription className="line-clamp-3">{event.notes}</ItemDescription>
-                  </ItemContent>
-                </Item>
+                  }
+                  title="Notes"
+                  description={event.notes}
+                  descriptionClassName="line-clamp-3"
+                />
               ) : null}
-            </ItemGroup>
+            </Frame>
 
             <Separator />
 
@@ -270,11 +264,7 @@ export function AppointmentDetailSheet({
                             active ? sm.card : "bg-muted/40",
                           )}
                         >
-                          {inFlight ? (
-                            <Spinner className="size-3.5" />
-                          ) : (
-                            <Icon size={14} />
-                          )}
+                          {inFlight ? <Spinner className="size-3.5" /> : <Icon size={14} />}
                         </span>
                         <span className="text-xs font-medium">{sm.label}</span>
                       </button>
@@ -284,36 +274,53 @@ export function AppointmentDetailSheet({
               </div>
             ) : null}
           </div>
-        </div>
+        </DrawerPanel>
 
-        <SheetFooter className="border-t border-border/60 bg-card/60 p-4">
-          <ItemFooter className="flex w-full items-center justify-between gap-2 p-0">
-            {canUpdateStatus ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isPending || event.status === "cancelled"}
-                onClick={() => onCancel?.(event)}
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
-                {isPending && pendingStatus === "cancelled" ? (
-                  <Spinner data-icon="inline-start" />
-                ) : (
-                  <Trash2Icon data-icon="inline-start" />
-                )}
-                {isPending && pendingStatus === "cancelled" ? "Cancelling…" : "Cancel appointment"}
-              </Button>
-            ) : (
-              <span className="text-xs text-muted-foreground">Task event</span>
-            )}
-            <Button size="sm" disabled={isPending}>
-              <SendIcon data-icon="inline-start" />
-              Send reminder
+        <DrawerFooter className="flex-row items-center justify-between sm:justify-between">
+          {canUpdateStatus ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isPending || event.status === "cancelled"}
+              onClick={() => onCancel?.(event)}
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              {isPending && pendingStatus === "cancelled" ? (
+                <Spinner data-icon="inline-start" />
+              ) : (
+                <Trash2Icon data-icon="inline-start" />
+              )}
+              {isPending && pendingStatus === "cancelled" ? "Cancelling…" : "Cancel appointment"}
             </Button>
-          </ItemFooter>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+          ) : (
+            <span className="text-xs text-muted-foreground">Task event</span>
+          )}
+          <Button size="sm" disabled={isPending}>
+            <SendIcon data-icon="inline-start" />
+            Send reminder
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
+  );
+}
+
+interface CareTeamItemProps {
+  icon: ReactNode;
+  title: ReactNode;
+  description: ReactNode;
+  descriptionClassName?: string;
+}
+
+function CareTeamItem({ icon, title, description, descriptionClassName }: CareTeamItemProps) {
+  return (
+    <FramePanel className="flex items-center gap-3">
+      {icon}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <FrameTitle>{title}</FrameTitle>
+        <FrameDescription className={descriptionClassName}>{description}</FrameDescription>
+      </div>
+    </FramePanel>
   );
 }
 

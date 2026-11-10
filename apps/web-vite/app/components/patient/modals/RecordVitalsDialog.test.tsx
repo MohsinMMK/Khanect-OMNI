@@ -1,6 +1,7 @@
-import { screen, fireEvent } from "@testing-library/react";
+import { act, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
 
@@ -20,6 +21,11 @@ const PATIENT_ID = "33333333-3333-4333-8333-333333333333";
 const mockRuntime = {} as DataLayerRuntime;
 
 describe("RecordVitalsDialog", () => {
+  beforeEach(() => {
+    mockMutate.mockClear();
+    vi.restoreAllMocks();
+  });
+
   it("renders all vital fields when open", () => {
     renderWithProviders(
       <RecordVitalsDialog
@@ -95,5 +101,49 @@ describe("RecordVitalsDialog", () => {
     // Default mock has isPending: false → button shows "Save vitals"
     expect(screen.getByRole("button", { name: /Save vitals/i })).not.toBeDisabled();
     unmount();
+  });
+
+  it("toasts success and closes when the mutation succeeds", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    const onOpenChange = vi.fn();
+    renderWithProviders(
+      <RecordVitalsDialog
+        open={true}
+        onOpenChange={onOpenChange}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Pulse/i), { target: { value: "72" } });
+    await user.click(screen.getByRole("button", { name: /Save vitals/i }));
+
+    const [, options] = mockMutate.mock.calls[0];
+    act(() => options.onSuccess());
+
+    expect(addToast).toHaveBeenCalledWith({ type: "success", title: "Vitals recorded" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("toasts an error when the mutation fails", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    renderWithProviders(
+      <RecordVitalsDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText(/Pulse/i), { target: { value: "72" } });
+    await user.click(screen.getByRole("button", { name: /Save vitals/i }));
+
+    const [, options] = mockMutate.mock.calls[0];
+    act(() => options.onError());
+
+    expect(addToast).toHaveBeenCalledWith({ type: "error", title: "Failed to record vitals" });
   });
 });

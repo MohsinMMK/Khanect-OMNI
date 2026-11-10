@@ -194,10 +194,10 @@ describe("AccountSettings component source contracts", () => {
     expect(source).toContain("uploadAvatarServerFn");
   });
 
-  it("uses toast from sonner", () => {
+  it("notifies with the coss toastManager, not sonner", () => {
     const source = readComponentSource("AccountSettings.tsx");
-    expect(source).toContain("toast");
-    expect(source).toContain("sonner");
+    expect(source).toContain("toastManager.add(");
+    expect(source).not.toContain("sonner");
   });
 });
 
@@ -218,10 +218,10 @@ describe("ReminderSettings component source contracts", () => {
     expect(source).toContain("updateReminderSettingsServerFn");
   });
 
-  it("uses toast from sonner", () => {
+  it("notifies with the coss toastManager, not sonner", () => {
     const source = readComponentSource("ReminderSettings.tsx");
-    expect(source).toContain("toast");
-    expect(source).toContain("sonner");
+    expect(source).toContain("toastManager.add(");
+    expect(source).not.toContain("sonner");
   });
 });
 
@@ -275,10 +275,10 @@ describe("IntegrationSettings component source contracts", () => {
     expect(source).toContain("isValidHttpsUrl");
   });
 
-  it("uses toast from sonner", () => {
+  it("notifies with the coss toastManager, not sonner", () => {
     const source = readComponentSource("IntegrationSettings.tsx");
-    expect(source).toContain("toast");
-    expect(source).toContain("sonner");
+    expect(source).toContain("toastManager.add(");
+    expect(source).not.toContain("sonner");
   });
 
   it("uses useQuery and useMutation from @tanstack/react-query", () => {

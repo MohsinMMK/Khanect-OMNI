@@ -4,11 +4,11 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { HandshakeIcon, Loader2Icon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
@@ -40,6 +40,15 @@ const CONSENT_TYPES = [
   "Data Sharing",
   "Research Participation",
   "Telemedicine",
+];
+
+const CONSENT_TYPE_ITEMS = CONSENT_TYPES.map((type) => ({ label: type, value: type }));
+
+const STATUS_FILTER_ITEMS = [
+  { label: "All Statuses", value: "all" },
+  { label: "Active", value: "active" },
+  { label: "Expired", value: "expired" },
+  { label: "Withdrawn", value: "withdrawn" },
 ];
 
 function StatusBadge({ status }: { status: ConsentRecord["status"] }) {
@@ -115,9 +124,9 @@ export function ConsentManager() {
   if (error) {
     return (
       <Card>
-        <CardContent className="py-10 text-center text-sm text-destructive">
+        <CardPanel className="py-10 text-center text-sm text-destructive">
           Failed to load consents: {error.message}
-        </CardContent>
+        </CardPanel>
       </Card>
     );
   }
@@ -135,43 +144,53 @@ export function ConsentManager() {
           </span>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="flex flex-col gap-4">
           {/* Filters */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+            <InputGroup className="flex-1">
+              <InputGroupAddon>
+                <SearchIcon />
+              </InputGroupAddon>
+              <InputGroupInput
                 placeholder="Search by patient name..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-9 pl-9 text-sm"
               />
-            </div>
+            </InputGroup>
             <div className="flex items-center gap-2">
               <SlidersHorizontalIcon className="size-4 text-muted-foreground" />
-              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v ?? "all")}>
+              <Select
+                items={STATUS_FILTER_ITEMS}
+                value={statusFilter}
+                onValueChange={(v) => setStatusFilter(v ?? "all")}
+              >
                 <SelectTrigger className="h-9 w-36 text-xs">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="expired">Expired</SelectItem>
-                  <SelectItem value="withdrawn">Withdrawn</SelectItem>
-                </SelectContent>
+                <SelectPopup>
+                  {STATUS_FILTER_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
               </Select>
-              <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v ?? "All")}>
+              <Select
+                items={CONSENT_TYPE_ITEMS}
+                value={typeFilter}
+                onValueChange={(v) => setTypeFilter(v ?? "All")}
+              >
                 <SelectTrigger className="h-9 w-44 text-xs">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
-                <SelectContent>
-                  {CONSENT_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
+                <SelectPopup>
+                  {CONSENT_TYPE_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
                     </SelectItem>
                   ))}
-                </SelectContent>
+                </SelectPopup>
               </Select>
               {hasFilters && (
                 <Button
@@ -243,7 +262,7 @@ export function ConsentManager() {
             </div>
           )}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

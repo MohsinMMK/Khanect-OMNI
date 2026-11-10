@@ -8,12 +8,12 @@
  */
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardFooter,
   CardHeader,
   CardTitle,
   Tooltip,
-  TooltipContent,
+  TooltipPopup,
   TooltipProvider,
   TooltipTrigger,
   cn,
@@ -64,11 +64,10 @@ export function DashboardCardShell({
 
   return (
     <Card
-      appearance="outline"
       data-slot="dashboard-card"
       className={cn(
         // Dashboard-only outer: shell-canvas 1px hairline (globals.css), no shadow/lift.
-        // Stock base-luma Card radius (official rounded-4xl); outline keeps border + shadow-none.
+        // Stock coss Card border; dashboardOuterSurfaceClass drops the elevation (shadow-none).
         "group/dashboard-card relative @container/card h-full min-h-0 gap-0 py-0",
         "rounded-4xl *:[img:first-child]:rounded-t-4xl *:[img:last-child]:rounded-b-4xl",
         dashboardOuterSurfaceClass,
@@ -136,9 +135,9 @@ export function DashboardCardShell({
                         </button>
                       }
                     />
-                    <TooltipContent side="top" align="start" className="max-w-xs text-left">
+                    <TooltipPopup side="top" align="start" className="max-w-xs text-left">
                       {description}
-                    </TooltipContent>
+                    </TooltipPopup>
                   </Tooltip>
                 </TooltipProvider>
               </>
@@ -147,7 +146,7 @@ export function DashboardCardShell({
         </CardHeader>
       ) : null}
 
-      <CardContent
+      <CardPanel
         className={cn(
           // Content is non-interactive by default; opt interactive regions back in.
           // Outer shell → inset gap: 2px (m-0.5). Stock Card radius + light hairline (no inset shadow).
@@ -158,7 +157,7 @@ export function DashboardCardShell({
         )}
       >
         {children}
-      </CardContent>
+      </CardPanel>
 
       {footer ? (
         <CardFooter

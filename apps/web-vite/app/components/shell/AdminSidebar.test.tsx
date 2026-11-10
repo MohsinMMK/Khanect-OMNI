@@ -138,74 +138,59 @@ vi.mock("@khanect/ui", () => ({
   CollapsibleTrigger: ({ render }: { render: React.ReactElement }) => (
     <div data-testid="collapsible-trigger">{render}</div>
   ),
-  CollapsibleContent: ({ children }: { children: React.ReactNode }) => (
+  CollapsiblePanel: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="collapsible-content">{children}</div>
   ),
   useSidebar: () => ({ state: mockSidebarState.value }),
-  CommandDialog: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="command-dialog">{children}</div>
-  ),
-  Command: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="command">{children}</div>
-  ),
-  CommandInput: () => <input data-testid="command-input" />,
-  CommandList: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="command-list">{children}</div>
-  ),
-  CommandEmpty: () => <div data-testid="command-empty">No results found.</div>,
-  CommandGroup: ({ children, heading }: { children: React.ReactNode; heading?: string }) => (
-    <div data-testid="command-group" data-heading={heading}>
-      {children}
-    </div>
-  ),
-  CommandItem: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="command-item">{children}</div>
-  ),
-  CommandSeparator: () => <div data-testid="command-separator" />,
-  CommandShortcut: ({ children }: { children: React.ReactNode }) => (
-    <span data-testid="command-shortcut">{children}</span>
-  ),
-  Select: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="select">{children}</div>
-  ),
-  SelectTrigger: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="select-trigger">{children}</div>
-  ),
-  SelectValue: () => <span data-testid="select-value" />,
-  SelectContent: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="select-content">{children}</div>
-  ),
-  SelectGroup: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="select-group">{children}</div>
-  ),
-  SelectItem: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="select-item">{children}</div>
-  ),
-  DropdownMenu: ({ children }: { children: React.ReactNode }) => (
+  Menu: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-menu">{children}</div>
   ),
-  DropdownMenuTrigger: ({
+  MenuTrigger: ({
     render,
     children,
   }: {
     render: React.ReactElement;
     children?: React.ReactNode;
   }) => <div data-testid="dropdown-trigger">{React.cloneElement(render, {}, children)}</div>,
-  DropdownMenuContent: ({ children }: { children: React.ReactNode }) => (
+  MenuPopup: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-content">{children}</div>
   ),
-  DropdownMenuGroup: ({ children }: { children: React.ReactNode }) => (
+  MenuGroup: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-group">{children}</div>
   ),
-  DropdownMenuItem: ({ children }: { children: React.ReactNode }) => (
+  MenuItem: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="dropdown-item">{children}</div>
   ),
-  DropdownMenuSeparator: () => <div data-testid="dropdown-separator" />,
+  MenuSeparator: () => <div data-testid="dropdown-separator" />,
   Avatar: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="avatar">{children}</div>
   ),
   AvatarFallback: ({ children }: { children: React.ReactNode }) => (
     <span data-testid="avatar-fallback">{children}</span>
+  ),
+}));
+
+// The palette itself is covered by CommandPalette.test.tsx; here we only assert
+// which groups/items AppSidebar feeds it.
+vi.mock("../command-palette/CommandPalette", () => ({
+  CommandMenuDialog: ({
+    open,
+    groups,
+  }: {
+    open: boolean;
+    groups: { value: string; label?: string; items: { value: string; label: string }[] }[];
+  }) => (
+    <div data-testid="command-dialog" data-open={String(open)}>
+      {groups.map((group) => (
+        <section key={group.value} data-testid="command-group" data-label={group.label ?? ""}>
+          {group.items.map((item) => (
+            <span key={item.value} data-testid="command-item">
+              {item.label}
+            </span>
+          ))}
+        </section>
+      ))}
+    </div>
   ),
 }));
 
@@ -335,9 +320,35 @@ describe("AdminSidebar", () => {
     expect(screen.getByText("Search")).toBeInTheDocument();
   });
 
-  it("renders command palette dialog", () => {
+  it("renders command palette dialog closed by default", () => {
     render(<AdminSidebar />);
 
-    expect(screen.getByTestId("command-dialog")).toBeInTheDocument();
+    expect(screen.getByTestId("command-dialog")).toHaveAttribute("data-open", "false");
+  });
+
+  it("feeds the command palette every nav route plus persona switches", () => {
+    render(<AdminSidebar />);
+
+    const dialog = screen.getByTestId("command-dialog");
+    const itemLabels = within(dialog)
+      .getAllByTestId("command-item")
+      .map((el) => el.textContent);
+
+    adminSidebarConfig.groups.forEach((group) => {
+      group.items.forEach((item) => {
+        if ("type" in item && item.type === "dropdown") {
+          // Dropdown parents are flattened: only their sub-items are commands.
+          item.items.forEach((sub) => expect(itemLabels).toContain(sub.label));
+        } else {
+          expect(itemLabels).toContain(item.label);
+        }
+      });
+    });
+
+    const groups = within(dialog).getAllByTestId("command-group");
+    const personaGroup = groups[groups.length - 1];
+    expect(personaGroup).toHaveAttribute("data-label", "Personas");
+    expect(within(personaGroup).getByText("Switch to Admin")).toBeInTheDocument();
+    expect(within(personaGroup).getAllByTestId("command-item")).toHaveLength(5);
   });
 });

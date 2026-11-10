@@ -1,5 +1,5 @@
 "use client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
+import { Dialog, DialogPopup, DialogHeader, DialogTitle } from "@khanect/ui";
 
 interface Props {
   open: boolean;
@@ -23,7 +23,7 @@ const SHORTCUTS: Array<[string, string]> = [
 export function KeyboardShortcutHelpDialog({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
@@ -37,7 +37,7 @@ export function KeyboardShortcutHelpDialog({ open, onOpenChange }: Props) {
             </div>
           ))}
         </dl>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

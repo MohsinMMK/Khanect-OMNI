@@ -7,7 +7,7 @@ import { CalendarIcon, ClockIcon } from "lucide-react";
 import { useMemo } from "react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
@@ -47,7 +47,7 @@ function FulfillmentSchedulePage() {
       )}
 
       <Card>
-        <CardContent className="p-6">
+        <CardPanel className="p-6">
           <div className="mb-4 flex items-center gap-2">
             <CalendarIcon className="h-5 w-5 text-muted-foreground" />
             <h2 className="text-lg font-semibold">Today&apos;s Schedule</h2>
@@ -88,7 +88,7 @@ function FulfillmentSchedulePage() {
               ))}
             </div>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
     </PageSurface>
   );

@@ -1,12 +1,18 @@
 "use client";
 
 import { Button } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { DownloadIcon, UsersIcon, XIcon } from "lucide-react";
 import type { PatientStatus } from "./PatientStatusTabs";
 
 export type BulkPatientStatus = Exclude<PatientStatus, "all" | "admitted">;
+
+const BULK_STATUS_ITEMS: { value: BulkPatientStatus; label: string }[] = [
+  { value: "active", label: "Active" },
+  { value: "discharged", label: "Discharged" },
+  { value: "critical", label: "Critical" },
+];
 
 interface BulkActionBarProps {
   count: number;
@@ -46,21 +52,22 @@ export function BulkActionBar({
           <DownloadIcon data-icon="inline-start" />
           Export CSV
         </Button>
-        <Select onValueChange={(v) => onUpdateStatus(v as BulkPatientStatus)}>
+        <Select
+          items={BULK_STATUS_ITEMS}
+          onValueChange={(v) => {
+            if (v) onUpdateStatus(v as BulkPatientStatus);
+          }}
+        >
           <SelectTrigger className="h-8 w-[140px] text-xs">
             <SelectValue placeholder="Update Status" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="active" className="text-xs">
-              Active
-            </SelectItem>
-            <SelectItem value="discharged" className="text-xs">
-              Discharged
-            </SelectItem>
-            <SelectItem value="critical" className="text-xs">
-              Critical
-            </SelectItem>
-          </SelectContent>
+          <SelectPopup>
+            {BULK_STATUS_ITEMS.map((item) => (
+              <SelectItem key={item.value} value={item.value} className="text-xs">
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectPopup>
         </Select>
       </div>
     </div>

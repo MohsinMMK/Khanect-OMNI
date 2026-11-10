@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { patientsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { PatientsTable } from "../components/tables/patients-table";
-import { Input } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { SearchIcon } from "lucide-react";
 import { useState, useMemo } from "react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -57,17 +57,18 @@ function ProviderPatientsPage() {
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-3 md:min-w-[20rem] md:flex-row md:items-center">
-          <div className="relative md:flex-1">
-            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input
+          <InputGroup className="md:flex-1">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
               aria-label="Search patients"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search name, email, phone, ABHA"
-              className="pl-9"
               data-testid="patient-search"
             />
-          </div>
+          </InputGroup>
           <div className="inline-flex h-10 items-center rounded-3xl border border-dashed border-input px-4 text-sm text-muted-foreground">
             Provider View
           </div>

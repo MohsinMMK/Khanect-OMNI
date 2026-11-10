@@ -1,9 +1,9 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import { Field, FieldGroup, FieldLabel } from "../components/forms/field";
+import { Field, FieldLabel } from "../components/forms/field";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/settings")({
@@ -28,8 +28,8 @@ function ProviderSettingsPage() {
             Review the basic profile fields used across the provider app.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <CardPanel>
+          <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
             <Field>
               <FieldLabel>Full Name</FieldLabel>
               <Input
@@ -42,8 +42,8 @@ function ProviderSettingsPage() {
               <FieldLabel>Email</FieldLabel>
               <Input type="email" defaultValue={profile?.email ?? ""} disabled />
             </Field>
-          </FieldGroup>
-        </CardContent>
+          </div>
+        </CardPanel>
       </Card>
 
       <Card>
@@ -53,8 +53,8 @@ function ProviderSettingsPage() {
             Choose which reminders and summaries you want to receive.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <FieldGroup className="gap-4">
+        <CardPanel>
+          <div className="flex w-full flex-col gap-4">
             <label className="flex items-center gap-3 text-sm">
               <input type="checkbox" defaultChecked className="size-4 rounded border-input" />
               <span>Email notifications for new appointments</span>
@@ -67,8 +67,8 @@ function ProviderSettingsPage() {
               <input type="checkbox" className="size-4 rounded border-input" />
               <span>Daily schedule summary</span>
             </label>
-          </FieldGroup>
-        </CardContent>
+          </div>
+        </CardPanel>
       </Card>
 
       <Card>
@@ -76,8 +76,8 @@ function ProviderSettingsPage() {
           <CardTitle>Availability</CardTitle>
           <CardDescription>Set the default hours used for schedule planning.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <CardPanel>
+          <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
             <Field>
               <FieldLabel>Working Hours Start</FieldLabel>
               <Input type="time" defaultValue="08:00" />
@@ -86,8 +86,8 @@ function ProviderSettingsPage() {
               <FieldLabel>Working Hours End</FieldLabel>
               <Input type="time" defaultValue="16:00" />
             </Field>
-          </FieldGroup>
-        </CardContent>
+          </div>
+        </CardPanel>
       </Card>
 
       <div className="flex justify-end">

@@ -2,11 +2,19 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Building2Icon, CircleAlertIcon } from "lucide-react";
 import { createPlatformHospitalServerFn } from "@/lib/server-fns/platform";
 
@@ -82,21 +90,30 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
   }
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && resetForm() && onOpenChange(false)}>
-      <SheetContent className="w-[480px] sm:max-w-[480px]">
-        <SheetHeader className="pb-4">
+    <Drawer
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          resetForm();
+          onOpenChange(false);
+        }
+      }}
+      position="right"
+    >
+      <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+        <DrawerHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <Building2Icon className="size-4" />
             </div>
             <div>
-              <SheetTitle>Add Hospital</SheetTitle>
-              <SheetDescription>Create a new hospital tenant on the platform.</SheetDescription>
+              <DrawerTitle>Add Hospital</DrawerTitle>
+              <DrawerDescription>Create a new hospital tenant on the platform.</DrawerDescription>
             </div>
           </div>
-        </SheetHeader>
+        </DrawerHeader>
 
-        <div className="flex flex-col gap-5 py-4">
+        <DrawerPanel className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor="hospital-name">Hospital Name</Label>
             <Input
@@ -128,17 +145,21 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="hospital-plan">Plan Type</Label>
-            <Select value={planType} onValueChange={(v) => setPlanType(v ?? "active")}>
+            <Select
+              items={PLAN_OPTIONS}
+              value={planType}
+              onValueChange={(v) => setPlanType(v ?? "active")}
+            >
               <SelectTrigger id="hospital-plan">
                 <SelectValue placeholder="Select plan type" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectPopup>
                 {PLAN_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
                 ))}
-              </SelectContent>
+              </SelectPopup>
             </Select>
           </div>
 
@@ -148,24 +169,24 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
               {error}
             </div>
           )}
+        </DrawerPanel>
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                resetForm();
-                onOpenChange(false);
-              }}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={createMutation.isPending} className="flex-1">
-              {createMutation.isPending ? "Creating..." : "Create Hospital"}
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        <DrawerFooter>
+          <Button
+            variant="outline"
+            onClick={() => {
+              resetForm();
+              onOpenChange(false);
+            }}
+            className="flex-1"
+          >
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending} className="flex-1">
+            {createMutation.isPending ? "Creating..." : "Create Hospital"}
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

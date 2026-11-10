@@ -5,7 +5,7 @@ import {
   Badge,
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -13,7 +13,7 @@ import {
   Input,
   Label,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -82,6 +82,19 @@ const ACTION_LABELS: Record<ActionKey, string> = {
   "critical-alert": "Critical Alert",
   "auto-escalate": "Auto Escalate",
 };
+
+const CONDITION_LABELS: Record<Condition, string> = {
+  ">": ">",
+  "<": "<",
+  ">=": ">=",
+  "<=": "<=",
+  "=": "=",
+};
+
+/** Typed `Object.entries` for the label maps above, in declaration order. */
+function labelEntries<K extends string>(labels: Record<K, string>): [K, string][] {
+  return Object.entries(labels) as [K, string][];
+}
 
 const ACTION_VARIANTS: Record<ActionKey, Parameters<typeof Badge>[0]["variant"]> = {
   notify: "secondary",
@@ -233,7 +246,7 @@ function RuleDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogPopup className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{mode === "add" ? "Add Rule" : "Edit Rule"}</DialogTitle>
@@ -247,19 +260,25 @@ function RuleDialog({
               <Label htmlFor="metric" className="text-xs font-medium">
                 Metric
               </Label>
-              <Select value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>
+              <Select
+                items={METRIC_LABELS}
+                value={metric}
+                onValueChange={(v) => {
+                  if (v) setMetric(v);
+                }}
+              >
                 <SelectTrigger id="metric" className="w-full">
                   <SelectValue placeholder="Select metric" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectPopup>
                   <SelectGroup>
-                    {(Object.keys(METRIC_LABELS) as MetricKey[]).map((k) => (
+                    {labelEntries(METRIC_LABELS).map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {METRIC_LABELS[k]}
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectGroup>
-                </SelectContent>
+                </SelectPopup>
               </Select>
             </div>
 
@@ -267,19 +286,25 @@ function RuleDialog({
               <Label htmlFor="condition" className="text-xs font-medium">
                 Condition
               </Label>
-              <Select value={condition} onValueChange={(v) => setCondition(v as Condition)}>
+              <Select
+                items={CONDITION_LABELS}
+                value={condition}
+                onValueChange={(v) => {
+                  if (v) setCondition(v);
+                }}
+              >
                 <SelectTrigger id="condition" className="w-full">
                   <SelectValue placeholder="Select condition" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectPopup>
                   <SelectGroup>
-                    {([">", "<", ">=", "<=", "="] as Condition[]).map((c) => (
+                    {labelEntries(CONDITION_LABELS).map(([c, label]) => (
                       <SelectItem key={c} value={c}>
-                        {c}
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectGroup>
-                </SelectContent>
+                </SelectPopup>
               </Select>
             </div>
 
@@ -302,19 +327,25 @@ function RuleDialog({
               <Label htmlFor="action" className="text-xs font-medium">
                 Action
               </Label>
-              <Select value={action} onValueChange={(v) => setAction(v as ActionKey)}>
+              <Select
+                items={ACTION_LABELS}
+                value={action}
+                onValueChange={(v) => {
+                  if (v) setAction(v);
+                }}
+              >
                 <SelectTrigger id="action" className="w-full">
                   <SelectValue placeholder="Select action" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectPopup>
                   <SelectGroup>
-                    {(["notify", "critical-alert", "auto-escalate"] as ActionKey[]).map((a) => (
+                    {labelEntries(ACTION_LABELS).map(([a, label]) => (
                       <SelectItem key={a} value={a}>
-                        {ACTION_LABELS[a]}
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectGroup>
-                </SelectContent>
+                </SelectPopup>
               </Select>
             </div>
           </div>
@@ -326,7 +357,7 @@ function RuleDialog({
             <Button type="submit">{mode === "add" ? "Add Rule" : "Save Changes"}</Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }
@@ -484,7 +515,6 @@ export function SmartAlertRules() {
                   <Switch
                     checked={rule.enabled}
                     onCheckedChange={() => handleToggle(rule.id)}
-                    size="sm"
                   />
                 </TableCell>
                 <TableCell className="text-sm font-medium">{METRIC_LABELS[rule.metric]}</TableCell>

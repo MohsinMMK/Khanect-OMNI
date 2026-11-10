@@ -2,7 +2,7 @@
  * Health Timeline — vertical timeline of patient health events.
  */
 
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { useHealthTimeline } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
@@ -69,9 +69,9 @@ export function HealthTimeline({ runtime, patientId }: HealthTimelineProps) {
         <CardHeader>
           <CardTitle className="text-sm font-semibold">Health Timeline</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <p className="text-sm text-muted-foreground">No health events recorded yet.</p>
-        </CardContent>
+        </CardPanel>
       </Card>
     );
   }
@@ -81,7 +81,7 @@ export function HealthTimeline({ runtime, patientId }: HealthTimelineProps) {
       <CardHeader>
         <CardTitle className="text-sm font-semibold">Health Timeline</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="relative ml-2 border-s-2 border-border ps-6">
           {events.map((event) => (
             <div key={event.id} className="relative mb-6 last:mb-0">
@@ -107,7 +107,7 @@ export function HealthTimeline({ runtime, patientId }: HealthTimelineProps) {
             </div>
           ))}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

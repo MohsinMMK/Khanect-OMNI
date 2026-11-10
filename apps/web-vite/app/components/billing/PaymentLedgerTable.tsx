@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Skeleton } from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -20,7 +20,6 @@ import {
   SearchIcon,
   XIcon,
 } from "lucide-react";
-import { toast } from "sonner";
 import { cn } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import type { PaymentLedgerEntry } from "../../lib/server/view-types";
@@ -146,33 +145,41 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
     <div className="flex flex-col gap-4">
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
+        <InputGroup className="flex-1">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder="Search patient, invoice, method or recorded by..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-            >
-              <XIcon data-icon="inline-end" />
-            </Button>
+            <InputGroupAddon align="inline-end">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                <XIcon />
+              </Button>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
-        <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
+        <Select
+          items={dateFilterLabel}
+          value={dateFilter}
+          onValueChange={(value) => {
+            if (value) setDateFilter(value);
+          }}
+        >
           <SelectTrigger aria-label="Date range" className="min-w-40">
             <CalendarIcon data-icon="inline-start" />
             <SelectValue />
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectPopup align="end">
             <SelectGroup>
               {(Object.keys(dateFilterLabel) as DateFilter[]).map((key) => (
                 <SelectItem key={key} value={key}>
@@ -180,7 +187,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                 </SelectItem>
               ))}
             </SelectGroup>
-          </SelectContent>
+          </SelectPopup>
         </Select>
 
         <Button
@@ -214,7 +221,10 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                 { key: "notes", label: "Notes" },
               ],
             );
-            toast.success(`Exported ${filteredEntries.length} ledger entries`);
+            toastManager.add({
+              type: "success",
+              title: `Exported ${filteredEntries.length} ledger entries`,
+            });
           }}
         >
           <DownloadIcon data-icon="inline-end" />

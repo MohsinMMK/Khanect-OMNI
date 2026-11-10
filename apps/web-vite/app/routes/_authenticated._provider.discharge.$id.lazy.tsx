@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardContent, Button, Badge } from "@khanect/ui";
+import { Card, CardHeader, CardTitle, CardPanel, Button, Badge } from "@khanect/ui";
 import { PrinterIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -124,7 +124,7 @@ function DischargeSummaryPage() {
         <CardHeader className="pb-2">
           <CardTitle className="text-base">Episode Details</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
+        <CardPanel className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Admitted</span>
             <span>{new Date(summary.admitted_at).toLocaleDateString()}</span>
@@ -143,7 +143,7 @@ function DischargeSummaryPage() {
             <span className="text-muted-foreground">Discharge Diagnosis</span>
             <span>{summary.discharge_diagnosis}</span>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {summary.diagnoses.length > 0 && (
@@ -151,7 +151,7 @@ function DischargeSummaryPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Diagnoses</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <div className="flex flex-col gap-2">
               {summary.diagnoses.map((d, i) => (
                 <div key={i} className="flex items-center justify-between text-sm">
@@ -165,7 +165,7 @@ function DischargeSummaryPage() {
                 </div>
               ))}
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -174,7 +174,7 @@ function DischargeSummaryPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Latest Vitals</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               {summary.vitals.slice(0, 1).map((v, i) => (
                 <div key={i} className="flex flex-col gap-1 text-sm">
@@ -203,7 +203,7 @@ function DischargeSummaryPage() {
                 </div>
               ))}
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -212,7 +212,7 @@ function DischargeSummaryPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Medications on Discharge</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <div className="flex flex-col gap-2">
               {summary.medications.map((m, i) => (
                 <div key={i} className="text-sm">
@@ -226,7 +226,7 @@ function DischargeSummaryPage() {
                 </div>
               ))}
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -235,9 +235,9 @@ function DischargeSummaryPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Discharge Notes</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <p className="text-sm">{summary.discharge_notes}</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -246,9 +246,9 @@ function DischargeSummaryPage() {
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Follow-up Instructions</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <p className="text-sm">{summary.follow_up_instructions}</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </PageSurface>

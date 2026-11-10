@@ -31,15 +31,19 @@ describe("app theme source", () => {
     }
   });
 
-  it("root wrapper is not isolated while sonner's in-tree Toaster is mounted", () => {
-    // `isolate` (coss styling docs) traps sonner's Toaster, which renders inside the app tree,
-    // beneath every portaled Dialog/Sheet backdrop. Add `isolate` in Stage 3 once toasts move
-    // to coss toastManager (portaled).
+  it("root app wrapper is isolated, as the coss styling docs require for Base UI portals", () => {
+    // Toasts are portaled by the coss ToastProvider, so `isolate` no longer traps them.
+    const rootRoute = readFileSync(resolve(appDir, "routes/__root.tsx"), "utf8");
+
+    expect(rootRoute).toMatch(/<div className="[^"]*\bisolate\b[^"]*min-h-screen/);
+  });
+
+  it("the coss ToastProvider is mounted once, at the root, and nothing else renders toasts", () => {
     const rootRoute = readFileSync(resolve(appDir, "routes/__root.tsx"), "utf8");
     const appShell = readFileSync(resolve(appDir, "components/shell/AppShell.tsx"), "utf8");
-    const mountsSonnerToaster = /import\s*\{[^}]*\bToaster\b[^}]*\}\s*from\s*"sonner"/.test(appShell);
 
-    expect(mountsSonnerToaster && /className="[^"]*\bisolate\b/.test(rootRoute)).toBe(false);
+    expect(rootRoute.match(/<ToastProvider\b/g) ?? []).toHaveLength(1);
+    expect(appShell).not.toMatch(/<(ToastProvider|Toaster)\b/);
   });
 
   it("app css has no hard-coded md breakpoint (use @variant md so it follows --breakpoint-md)", () => {

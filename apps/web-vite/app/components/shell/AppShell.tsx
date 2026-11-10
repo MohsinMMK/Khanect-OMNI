@@ -1,5 +1,4 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { Toaster } from "sonner";
 import { cn } from "@khanect/ui/lib/utils";
 import { SidebarProvider, SidebarInset } from "@khanect/ui/components/sidebar";
 import { AdminSidebar } from "./AdminSidebar";
@@ -132,7 +131,6 @@ export function AppShell({ persona }: AppShellProps) {
 
           <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
           <CommandPalette />
-          <Toaster position="bottom-right" richColors closeButton />
         </RightSidebarDrawerProvider>
       </SidebarProvider>
     </CommandPaletteProvider>

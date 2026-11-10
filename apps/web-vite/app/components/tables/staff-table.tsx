@@ -12,17 +12,25 @@ import {
 } from "@tanstack/react-table";
 import { type StaffListInput, staffListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
+
+type OverrideFilter = "all" | "set" | "empty";
+
+const OVERRIDE_FILTER_OPTIONS: ReadonlyArray<{ label: string; value: OverrideFilter }> = [
+  { label: "All overrides", value: "all" },
+  { label: "Overrides set", value: "set" },
+  { label: "No override", value: "empty" },
+];
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
   return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
@@ -54,7 +62,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
   });
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   const [roleFilter, setRoleFilter] = React.useState("");
-  const [overrideFilter, setOverrideFilter] = React.useState<"all" | "set" | "empty">("all");
+  const [overrideFilter, setOverrideFilter] = React.useState<OverrideFilter>("all");
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
 
   // Reset row selection when external filter changes
@@ -254,17 +262,22 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
             />
             <Select
               aria-label="Filter override state"
+              items={OVERRIDE_FILTER_OPTIONS}
               value={overrideFilter}
-              onValueChange={(value) => setOverrideFilter(value as typeof overrideFilter)}
+              onValueChange={(value) => {
+                if (value) setOverrideFilter(value);
+              }}
             >
               <SelectTrigger aria-label="Filter override state">
                 <SelectValue placeholder="All overrides" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All overrides</SelectItem>
-                <SelectItem value="set">Overrides set</SelectItem>
-                <SelectItem value="empty">No override</SelectItem>
-              </SelectContent>
+              <SelectPopup>
+                {OVERRIDE_FILTER_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
             </Select>
             <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
               {visibleRows.length} visible
@@ -377,7 +390,6 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
             return (
               <Card
                 key={member.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
@@ -405,7 +417,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
                     />
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -432,7 +444,7 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
                       Created {formatDate(member.created_at)}
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">{member.role}</span>
                   <Button

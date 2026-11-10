@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { FileTextIcon, ImageIcon, PlusIcon } from "lucide-react";
 import type { PatientWithUI } from "../types";
@@ -41,22 +41,22 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
       {/* Yes/No Questions Row */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardPanel className="p-4">
             <p className="text-sm text-muted-foreground mb-1">Uneven jawline</p>
             <p className="font-medium">{questions?.has_uneven_jawline ? "Yes" : "No"}</p>
-          </CardContent>
+          </CardPanel>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardPanel className="p-4">
             <p className="text-sm text-muted-foreground mb-1">Has braces</p>
             <p className="font-medium">{questions?.has_braces ? "Yes" : "No"}</p>
-          </CardContent>
+          </CardPanel>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardPanel className="p-4">
             <p className="text-sm text-muted-foreground mb-1">Dental implants</p>
             <p className="font-medium">{questions?.has_dental_implants ? "Yes" : "No"}</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
 
@@ -70,7 +70,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
             <span className="text-xs text-muted-foreground">Last update {habits.last_updated}</span>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <div className="grid grid-cols-3 gap-x-8 gap-y-6">
             <div>
               <p className="text-sm text-muted-foreground mb-1">Latest dental visit?</p>
@@ -103,7 +103,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               <p className="font-medium">{habits.toothbrush_change_frequency}</p>
             </div>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Attachments Section */}
@@ -113,7 +113,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
             Attachment
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {attachments.length > 0 ? (
             <div className="grid grid-cols-3 gap-4">
               {attachments.map((attachment) => (
@@ -164,7 +164,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               ))}
             </div>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Contact & Medical Summary */}
@@ -175,7 +175,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               Contact Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="gap-y-3">
+          <CardPanel className="gap-y-3">
             <div>
               <p className="text-sm text-muted-foreground">Phone</p>
               <p className="font-medium">{patient.phone || "—"}</p>
@@ -188,7 +188,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               <p className="text-sm text-muted-foreground">Address</p>
               <p className="font-medium">{patient.address || "—"}</p>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
@@ -197,7 +197,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               Medical Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="gap-y-3">
+          <CardPanel className="gap-y-3">
             <div>
               <p className="text-sm text-muted-foreground">Date of Birth</p>
               <p className="font-medium">
@@ -212,7 +212,7 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
               <p className="text-sm text-muted-foreground">Allergies</p>
               <p className="font-medium">{patient.allergies || "No known allergies"}</p>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     </div>

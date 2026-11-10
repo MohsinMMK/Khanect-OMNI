@@ -2,7 +2,7 @@
  * Audit Log Viewer — display DPDP audit trail.
  */
 
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { useAuditLog } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
@@ -16,9 +16,8 @@ import {
   ScrollTextIcon,
   ShieldIcon,
 } from "lucide-react";
-import { Button } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
 import { useState, useMemo } from "react";
 
 const EVENT_ICONS: Record<string, React.ReactNode> = {
@@ -82,7 +81,10 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
         { key: "ip_address", label: "IP Address" },
       ],
     );
-    toast.success(`Exported ${filteredEntries.length} audit entries`);
+    toastManager.add({
+      type: "success",
+      title: `Exported ${filteredEntries.length} audit entries`,
+    });
   };
 
   return (
@@ -104,7 +106,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
           </Button>
         )}
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         {entries.length > 0 && eventTypes.length > 1 && (
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="text-xs text-muted-foreground uppercase tracking-wider">Filter:</span>
@@ -166,7 +168,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
             ))}
           </div>
         )}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

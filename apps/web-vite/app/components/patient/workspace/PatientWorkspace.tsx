@@ -3,7 +3,7 @@
 import { useState, useCallback, Suspense, lazy } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsPanel, TabsList, TabsTab } from "@khanect/ui";
 import { PatientIdentityRail } from "./PatientIdentityRail";
 import { PatientQuickActions } from "./PatientQuickActions";
 import { PatientTimelineFeed } from "./PatientTimelineFeed";
@@ -133,24 +133,24 @@ export function PatientWorkspace({
             className="w-full"
           >
             <TabsList className="w-full overflow-x-auto justify-start mb-4 h-auto flex-wrap gap-1">
-              <TabsTrigger value="summary">Summary</TabsTrigger>
-              <TabsTrigger value="clinical">Clinical</TabsTrigger>
-              <TabsTrigger value="vitals">Vitals</TabsTrigger>
-              <TabsTrigger value="notes">Clinical Notes</TabsTrigger>
-              <TabsTrigger value="visits">Visits &amp; Orders</TabsTrigger>
-              <TabsTrigger value="billing">Billing</TabsTrigger>
-              <TabsTrigger value="lab_results">Lab</TabsTrigger>
-              <TabsTrigger value="admission">Admission</TabsTrigger>
-              <TabsTrigger value="timeline">Timeline</TabsTrigger>
+              <TabsTab value="summary">Summary</TabsTab>
+              <TabsTab value="clinical">Clinical</TabsTab>
+              <TabsTab value="vitals">Vitals</TabsTab>
+              <TabsTab value="notes">Clinical Notes</TabsTab>
+              <TabsTab value="visits">Visits &amp; Orders</TabsTab>
+              <TabsTab value="billing">Billing</TabsTab>
+              <TabsTab value="lab_results">Lab</TabsTab>
+              <TabsTab value="admission">Admission</TabsTab>
+              <TabsTab value="timeline">Timeline</TabsTab>
             </TabsList>
 
-            <TabsContent
+            <TabsPanel
               value="summary"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
               <SummaryTab record={record} onTabChange={setActiveTab} runtime={runtime} />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="clinical"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
@@ -161,8 +161,8 @@ export function PatientWorkspace({
                 onAddDiagnosis={() => setDiagnosisOpen(true)}
                 onPrescribe={() => setPrescribeOpen(true)}
               />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="vitals"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
@@ -171,8 +171,8 @@ export function PatientWorkspace({
                 runtime={runtime}
                 onRecordVitals={() => setVitalsOpen(true)}
               />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="notes"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
@@ -182,20 +182,20 @@ export function PatientWorkspace({
                 currentUserId={currentUserId}
                 onNewNote={() => setNoteOpen(true)}
               />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="visits"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
               <VisitsOrdersTab record={record} />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="billing"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
               <BillingTab data={billingSummary} />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="lab_results"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
@@ -210,19 +210,19 @@ export function PatientWorkspace({
                   onCreateOrder={() => setLabOrderOpen(true)}
                 />
               </Suspense>
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="admission"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
               <AdmissionTab patientId={patientId} runtime={runtime} />
-            </TabsContent>
-            <TabsContent
+            </TabsPanel>
+            <TabsPanel
               value="timeline"
               className="mt-0 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200"
             >
               <HealthTimeline patientId={patientId} runtime={runtime} />
-            </TabsContent>
+            </TabsPanel>
           </Tabs>
         </main>
 

@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { BuildingIcon, CircleAlertIcon, CompassIcon, MapPinIcon } from "lucide-react";
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
 
@@ -17,7 +17,7 @@ function FacilitiesMapPage() {
       <PageHeader title={"Facility Map"} description={"Interactive floor plan and location tracking"} />
 
       <Card>
-        <CardContent className="flex min-h-[400px] flex-col items-center justify-center p-8">
+        <CardPanel className="flex min-h-[400px] flex-col items-center justify-center p-8">
           <div className="w-full max-w-2xl">
             {/* Placeholder Grid representing floor plan */}
             <div className="mb-8 grid grid-cols-4 gap-4">
@@ -70,7 +70,7 @@ function FacilitiesMapPage() {
               navigation will be implemented here.
             </p>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
     </PageSurface>
   );

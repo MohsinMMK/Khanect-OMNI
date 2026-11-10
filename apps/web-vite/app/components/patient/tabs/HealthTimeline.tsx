@@ -5,12 +5,13 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
+  CardPanel,
+  Drawer,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
@@ -489,7 +490,7 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
     <div className="flex flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Controls */}
       <Card>
-        <CardContent className="p-4 flex flex-col gap-3">
+        <CardPanel className="p-4 flex flex-col gap-3">
           {/* Zoom filters */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs text-muted-foreground mr-1">Zoom:</span>
@@ -530,15 +531,15 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
           <p className="text-xs text-muted-foreground">
             Showing {filteredEvents.length} event{filteredEvents.length !== 1 ? "s" : ""}
           </p>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Timeline */}
       {filteredEvents.length === 0 ? (
         <Card>
-          <CardContent className="py-10 text-center">
+          <CardPanel className="py-10 text-center">
             <p className="text-sm text-muted-foreground">No events match the selected filters.</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
@@ -600,17 +601,18 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
         </div>
       )}
 
-      {/* Detail Sheet */}
-      <Sheet
+      {/* Detail Drawer */}
+      <Drawer
+        position="right"
         open={selectedEvent != null}
         onOpenChange={(open: boolean) => {
           if (!open) setSelectedEvent(null);
         }}
       >
-        <SheetContent side="right" className="w-full sm:max-w-md">
+        <DrawerPopup showCloseButton className="w-full sm:max-w-md">
           {selectedEvent && (
             <>
-              <SheetHeader>
+              <DrawerHeader>
                 <div className="flex items-center gap-2">
                   {(() => {
                     const meta = TYPE_META[selectedEvent.type];
@@ -625,16 +627,16 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                       </div>
                     );
                   })()}
-                  <SheetTitle>{selectedEvent.title}</SheetTitle>
+                  <DrawerTitle>{selectedEvent.title}</DrawerTitle>
                 </div>
-                <SheetDescription>
+                <DrawerDescription>
                   {selectedEvent.provider && (
                     <span className="block">Provider: {selectedEvent.provider}</span>
                   )}
                   <span className="block">{formatDateTime(selectedEvent.date)}</span>
-                </SheetDescription>
-              </SheetHeader>
-              <div className="px-6 py-4 flex flex-col gap-4">
+                </DrawerDescription>
+              </DrawerHeader>
+              <DrawerPanel className="flex flex-col gap-4">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
                     Description
@@ -657,11 +659,11 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                     {relativeDateLabel(selectedEvent.date)}
                   </span>
                 </div>
-              </div>
+              </DrawerPanel>
             </>
           )}
-        </SheetContent>
-      </Sheet>
+        </DrawerPopup>
+      </Drawer>
     </div>
   );
 }

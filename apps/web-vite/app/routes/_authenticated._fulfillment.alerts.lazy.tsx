@@ -16,10 +16,9 @@ import {
 } from "lucide-react";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Badge } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { AdjustStockDialog } from "../components/fulfillment/AdjustStockDialog";
-import { toast } from "sonner";
 import { useState } from "react";
 import type { InventoryItem } from "@khanect/data-layer";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -76,7 +75,7 @@ function FulfillmentAlertsContent() {
     <>
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="ring-warning/20">
-          <CardContent className="p-6">
+          <CardPanel className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Low Stock</p>
@@ -85,11 +84,11 @@ function FulfillmentAlertsContent() {
               <TrendingDownIcon className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Below reorder point</p>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card className="ring-info/20">
-          <CardContent className="p-6">
+          <CardPanel className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Expiring Soon</p>
@@ -98,11 +97,11 @@ function FulfillmentAlertsContent() {
               <TriangleAlertIcon className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Within 30 days</p>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card className="ring-destructive/20">
-          <CardContent className="p-6">
+          <CardPanel className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Expired</p>
@@ -111,12 +110,12 @@ function FulfillmentAlertsContent() {
               <OctagonAlertIcon className="h-8 w-8 text-destructive" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Past expiry date</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
 
       <Card>
-        <CardContent className="p-6">
+        <CardPanel className="p-6">
           <h2 className="mb-4 text-lg font-semibold">All Alerts</h2>
           {alertsResult.items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12">
@@ -177,7 +176,8 @@ function FulfillmentAlertsContent() {
                           acknowledgeAlert.mutate(
                             { id: alert.id, status: "acknowledged" },
                             {
-                              onSuccess: () => toast.success("Alert acknowledged"),
+                              onSuccess: () =>
+                                toastManager.add({ type: "success", title: "Alert acknowledged" }),
                             },
                           );
                         }}
@@ -190,7 +190,7 @@ function FulfillmentAlertsContent() {
               })}
             </div>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <AdjustStockDialog

@@ -3,14 +3,14 @@
 import { useState } from "react";
 import {
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogHeader,
   DialogTitle,
   Button,
   Label,
   Textarea,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -48,6 +48,7 @@ export function NewLabOrderDialog({
 
   const panels = panelsData?.panels ?? [];
   const selectedPanel = panels.find((p) => p.id === panelId);
+  const panelItems = panels.map((p) => ({ value: p.id, label: p.name }));
 
   async function handleSubmit() {
     setError("");
@@ -78,7 +79,7 @@ export function NewLabOrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogPopup className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FlaskConicalIcon className="size-5" />
@@ -97,6 +98,7 @@ export function NewLabOrderDialog({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="lab-panel">Lab Panel</Label>
             <Select
+              items={panelItems}
               value={panelId}
               onValueChange={(value: string | null) => setPanelId(value ?? "")}
             >
@@ -105,7 +107,7 @@ export function NewLabOrderDialog({
                   placeholder={panelsLoading ? "Loading panels..." : "Select a panel..."}
                 />
               </SelectTrigger>
-              <SelectContent>
+              <SelectPopup>
                 {panels.map(
                   (panel: {
                     id: string;
@@ -123,7 +125,7 @@ export function NewLabOrderDialog({
                     </SelectItem>
                   ),
                 )}
-              </SelectContent>
+              </SelectPopup>
             </Select>
             {selectedPanel && selectedPanel.tests.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
@@ -191,7 +193,7 @@ export function NewLabOrderDialog({
             </Button>
           </div>
         </div>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

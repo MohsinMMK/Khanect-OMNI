@@ -3,23 +3,23 @@
 import type { PatientRecordDetail, PatientMedication, DataLayerRuntime } from "@khanect/data-layer";
 import {
   Accordion,
-  AccordionContent,
+  AccordionPanel,
   AccordionItem,
   AccordionTrigger,
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  toastManager,
 } from "@khanect/ui";
 import { PillIcon, PlusIcon, StethoscopeIcon, TriangleAlertIcon } from "lucide-react";
 import { useUpdateDiagnosisMutation } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface ClinicalTabProps {
   record: PatientRecordDetail;
@@ -59,8 +59,8 @@ export function ClinicalTab({
     updateDxMutation.mutate(
       { id, patientId, status: "resolved" },
       {
-        onSuccess: () => toast.success("Diagnosis resolved"),
-        onError: () => toast.error("Failed to update diagnosis"),
+        onSuccess: () => toastManager.add({ type: "success", title: "Diagnosis resolved" }),
+        onError: () => toastManager.add({ type: "error", title: "Failed to update diagnosis" }),
       },
     );
   }
@@ -86,7 +86,7 @@ export function ClinicalTab({
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {activeDx.length > 0 ? (
             <ul className="gap-y-2">
               {activeDx.map((dx) => (
@@ -126,7 +126,7 @@ export function ClinicalTab({
               <EmptyDescription>Add a diagnosis to begin the problem list.</EmptyDescription>
             </Empty>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Medications */}
@@ -148,7 +148,7 @@ export function ClinicalTab({
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {activeMeds.length > 0 ? (
             <ul className="gap-y-2">
               {activeMeds.map((med) => (
@@ -186,7 +186,7 @@ export function ClinicalTab({
               </EmptyDescription>
             </Empty>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Allergies */}
@@ -198,9 +198,9 @@ export function ClinicalTab({
               Allergies
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <p className="text-sm text-destructive font-medium">{record.patient.allergies}</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -211,7 +211,7 @@ export function ClinicalTab({
             <AccordionTrigger className="text-sm font-semibold">
               Past / resolved diagnoses ({resolvedDx.length})
             </AccordionTrigger>
-            <AccordionContent>
+            <AccordionPanel>
               <ul className="gap-y-2 pt-2">
                 {resolvedDx.map((dx) => (
                   <li key={dx.id} className="flex items-center gap-3 text-sm text-muted-foreground">
@@ -223,7 +223,7 @@ export function ClinicalTab({
                   </li>
                 ))}
               </ul>
-            </AccordionContent>
+            </AccordionPanel>
           </AccordionItem>
         </Accordion>
       )}

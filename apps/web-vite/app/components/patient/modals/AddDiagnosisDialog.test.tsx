@@ -1,6 +1,7 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
 
@@ -17,14 +18,17 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
   };
 });
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-
 import { AddDiagnosisDialog } from "./AddDiagnosisDialog";
 
 const PATIENT_ID = "33333333-3333-4333-8333-333333333333";
 const mockRuntime = {} as DataLayerRuntime;
 
 describe("AddDiagnosisDialog", () => {
+  beforeEach(() => {
+    mockMutate.mockClear();
+    vi.restoreAllMocks();
+  });
+
   it("renders all form fields when open", () => {
     renderWithProviders(
       <AddDiagnosisDialog
@@ -96,5 +100,91 @@ describe("AddDiagnosisDialog", () => {
 
     expect(screen.getByRole("button", { name: /Adding…/i })).toBeInTheDocument();
     mockIsPending.value = false;
+  });
+
+  it("shows the selected labels in the System and Status triggers", () => {
+    renderWithProviders(
+      <AddDiagnosisDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    expect(screen.getByLabelText(/System/i)).toHaveTextContent("ICD-10");
+    expect(screen.getByLabelText(/Status/i)).toHaveTextContent("active");
+  });
+
+  it("submits the system and status chosen from the selects", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <AddDiagnosisDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    await user.type(screen.getByLabelText(/^Diagnosis/i), "Asthma");
+    await user.click(screen.getByLabelText(/System/i));
+    await user.click(await screen.findByRole("option", { name: "SNOMED" }));
+    await user.click(screen.getByLabelText(/Status/i));
+    await user.click(await screen.findByRole("option", { name: "resolved" }));
+
+    expect(screen.getByLabelText(/System/i)).toHaveTextContent("SNOMED");
+    expect(screen.getByLabelText(/Status/i)).toHaveTextContent("resolved");
+
+    await user.click(screen.getByRole("button", { name: /Add diagnosis/i }));
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ label: "Asthma", system: "SNOMED", status: "resolved" }),
+      expect.any(Object),
+    );
+  });
+
+  it("toasts success and closes when the mutation succeeds", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    const onOpenChange = vi.fn();
+    renderWithProviders(
+      <AddDiagnosisDialog
+        open={true}
+        onOpenChange={onOpenChange}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    await user.type(screen.getByLabelText(/^Diagnosis/i), "Asthma");
+    await user.click(screen.getByRole("button", { name: /Add diagnosis/i }));
+
+    const [, options] = mockMutate.mock.calls[0];
+    act(() => options.onSuccess());
+
+    expect(addToast).toHaveBeenCalledWith({ type: "success", title: "Diagnosis added" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("toasts an error when the mutation fails", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    renderWithProviders(
+      <AddDiagnosisDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    await user.type(screen.getByLabelText(/^Diagnosis/i), "Asthma");
+    await user.click(screen.getByRole("button", { name: /Add diagnosis/i }));
+
+    const [, options] = mockMutate.mock.calls[0];
+    act(() => options.onError());
+
+    expect(addToast).toHaveBeenCalledWith({ type: "error", title: "Failed to add diagnosis" });
   });
 });

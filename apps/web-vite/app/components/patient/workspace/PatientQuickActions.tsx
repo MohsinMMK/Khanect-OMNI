@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Button, Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import {
   CalendarIcon,
   FlaskConicalIcon,
@@ -141,7 +141,7 @@ export function PatientQuickActions({
           Quick actions
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-4 gap-y-1.5">
+      <CardPanel className="px-4 pb-4 gap-y-1.5">
         {actions.map(({ label, icon: Icon, key, shortcut, variant, disabled, title }) => (
           <Button
             key={key}
@@ -161,7 +161,7 @@ export function PatientQuickActions({
             )}
           </Button>
         ))}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

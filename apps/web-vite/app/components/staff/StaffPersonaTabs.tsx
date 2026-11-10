@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsList, TabsTab } from "@khanect/ui";
 import { BuildingIcon, PackageIcon, ShieldIcon, StethoscopeIcon, UsersIcon } from "lucide-react";
 
 export type StaffPersona = "all" | "admin" | "provider" | "fulfillment" | "facilities";
@@ -28,13 +28,13 @@ export function StaffPersonaTabs({ value, onChange, counts }: StaffPersonaTabsPr
         {TABS.map((tab) => {
           const Icon = tab.icon;
           return (
-            <TabsTrigger key={tab.value} value={tab.value}>
+            <TabsTab key={tab.value} value={tab.value}>
               <Icon />
               {tab.label}
               {counts?.[tab.value] !== undefined && (
                 <span className="ml-1 text-xs text-muted-foreground">{counts[tab.value]}</span>
               )}
-            </TabsTrigger>
+            </TabsTab>
           );
         })}
       </TabsList>

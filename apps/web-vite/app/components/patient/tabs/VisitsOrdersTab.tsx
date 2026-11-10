@@ -4,7 +4,7 @@ import type { PatientRecordDetail } from "@khanect/data-layer";
 import {
   Badge,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   Empty,
@@ -56,7 +56,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">Upcoming appointments</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {upcoming.length > 0 ? (
             <ul className="gap-y-2">
               {upcoming.map((a) => (
@@ -77,7 +77,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
           ) : (
             <p className="text-sm text-muted-foreground">No upcoming appointments.</p>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Past */}
@@ -86,7 +86,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Past appointments</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <ul className="gap-y-2">
               {past.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 text-sm">
@@ -98,7 +98,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
                 </li>
               ))}
             </ul>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -107,7 +107,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold">Lab results</CardTitle>
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
+        <CardPanel className="p-0 overflow-x-auto">
           {labResults.length > 0 ? (
             <Table>
               <TableHeader>
@@ -154,7 +154,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
               </Empty>
             </div>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Imaging */}
@@ -163,7 +163,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Imaging studies</CardTitle>
           </CardHeader>
-          <CardContent className="gap-y-2">
+          <CardPanel className="gap-y-2">
             {imagingStudies.map((img) => (
               <div key={img.id} className="rounded-3xl border px-3 py-2.5 gap-y-1">
                 <div className="flex items-center justify-between gap-2">
@@ -185,7 +185,7 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
                 )}
               </div>
             ))}
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </div>

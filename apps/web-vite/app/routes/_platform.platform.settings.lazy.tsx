@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useCallback } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Card, CardContent, CardHeader } from "@khanect/ui";
+import { Card, CardPanel, CardHeader } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
@@ -23,7 +23,7 @@ import {
 import { useTheme } from "@/lib/theme";
 import {
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogDescription,
   DialogHeader,
   DialogTitle,
@@ -154,7 +154,7 @@ function PlatformSettingsPage() {
         <CardHeader>
           <SectionHeader icon={SettingsIcon} title="General" subtitle="Basic platform configuration" />
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="platform-name">Platform Name</Label>
             <Input
@@ -182,7 +182,7 @@ function PlatformSettingsPage() {
               </p>
             ) : null}
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Notifications */}
@@ -194,7 +194,7 @@ function PlatformSettingsPage() {
             subtitle="Global notification settings"
           />
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
               <Label htmlFor="email-notifications" className="text-sm font-medium">
@@ -228,7 +228,7 @@ function PlatformSettingsPage() {
               data-testid="new-hospital-alerts-switch"
             />
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Security */}
@@ -236,7 +236,7 @@ function PlatformSettingsPage() {
         <CardHeader>
           <SectionHeader icon={ShieldIcon} title="Security" subtitle="Security and access settings" />
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
               <Label htmlFor="require-mfa" className="text-sm font-medium">
@@ -270,7 +270,7 @@ function PlatformSettingsPage() {
               data-testid="auto-logout-switch"
             />
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Appearance */}
@@ -282,7 +282,7 @@ function PlatformSettingsPage() {
             subtitle="Customize platform appearance"
           />
         </CardHeader>
-        <CardContent className="flex flex-col gap-5">
+        <CardPanel className="flex flex-col gap-5">
           {/* Dark mode */}
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
@@ -308,7 +308,7 @@ function PlatformSettingsPage() {
           <p className="text-xs text-muted-foreground">
             Palette is locked to the official taupe preset (light/dark only).
           </p>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Unsaved changes banner */}
@@ -343,7 +343,7 @@ function PlatformSettingsPage() {
               Reset to defaults
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogPopup>
             <DialogHeader>
               <DialogTitle>Reset to defaults?</DialogTitle>
               <DialogDescription>
@@ -359,7 +359,7 @@ function PlatformSettingsPage() {
                 Reset
               </Button>
             </DialogFooter>
-          </DialogContent>
+          </DialogPopup>
         </Dialog>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={!hasChanges}>

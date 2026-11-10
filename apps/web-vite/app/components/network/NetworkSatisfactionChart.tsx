@@ -2,7 +2,7 @@
  * Network Satisfaction Chart — patient ratings across hospitals.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { StarIcon } from "lucide-react";
 import type { NetworkSatisfactionResponse } from "@khanect/data-layer";
@@ -28,7 +28,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
           </Badge>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="flex flex-col gap-3">
           {data.hospitals.map((h) => (
             <div key={h.hospital_id} className="flex items-center gap-3">
@@ -53,7 +53,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
             </div>
           ))}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

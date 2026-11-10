@@ -24,10 +24,9 @@ import {
   type PatientFilters,
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
-import { Badge, Button } from "@khanect/ui";
+import { Badge, Button, toastManager } from "@khanect/ui";
 import { XIcon } from "lucide-react";
 import { exportPatientsToCsv } from "../lib/patients/bulk-actions";
-import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
 import {
@@ -411,10 +410,16 @@ function PatientsListContent() {
           onBulkExport={(ids) => {
             const selectedPatients = filteredPatients.filter((p) => ids.includes(p.id));
             exportPatientsToCsv(selectedPatients);
-            toast.success(`Exported ${selectedPatients.length} patients`);
+            toastManager.add({
+              type: "success",
+              title: `Exported ${selectedPatients.length} patients`,
+            });
           }}
           onBulkUpdateStatus={(ids, status) => {
-            toast.info(`Updating ${ids.length} patients to ${status} — coming soon`);
+            toastManager.add({
+              type: "info",
+              title: `Updating ${ids.length} patients to ${status} — coming soon`,
+            });
             setSelectedIds([]);
           }}
         />

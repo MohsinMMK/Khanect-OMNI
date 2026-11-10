@@ -50,10 +50,11 @@ describe("official page kit", () => {
     expect(html).toContain("data-slot");
   });
 
-  it("default StatCard keeps elevated Card treatment", () => {
+  it("default StatCard keeps the stock coss Card surface", () => {
     const html = renderToStaticMarkup(<StatCard title="A" value="1" />);
     expect(html).toContain('data-appearance="default"');
-    expect(html).toContain("shadow-md");
+    expect(html).toContain('data-slot="stat-card"');
+    expect(html).toContain("shadow-xs/5");
     expect(html).not.toContain("shadow-none");
   });
 
@@ -62,9 +63,22 @@ describe("official page kit", () => {
       <StatCard appearance="outline" title="A" value="1" />,
     );
     expect(html).toContain('data-appearance="outline"');
-    expect(html).toContain("border-border");
+    // coss Card is always bordered; outline only removes the elevation.
+    expect(html).toMatch(/class="[^"]*\bborder\b/);
     expect(html).toContain("shadow-none");
-    expect(html).not.toContain("shadow-md");
+  });
+
+  it("DataCard renders header slots and body without a size prop", () => {
+    const html = renderToStaticMarkup(
+      <DataCard title="Table" description="Rows" action={<button>Act</button>} contentClassName="p-0">
+        <div>rows</div>
+      </DataCard>,
+    );
+    expect(html).toContain('data-slot="data-card"');
+    expect(html).toContain('data-slot="card-action"');
+    expect(html).toContain('data-slot="card-panel"');
+    expect(html).toContain("shadow-xs");
+    expect(html).not.toContain("data-size");
   });
 
   it("StatCardGrid applies official surface modifiers", () => {

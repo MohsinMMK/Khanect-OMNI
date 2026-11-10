@@ -1,22 +1,22 @@
 import {
   Badge,
   Button,
-  ButtonGroup,
+  Group,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   Popover,
-  PopoverContent,
+  PopoverPopup,
   PopoverTrigger,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
   Separator,
   Tabs,
   TabsList,
-  TabsTrigger,
+  TabsTab,
   cn,
 } from "@khanect/ui";
 import {
@@ -66,6 +66,18 @@ interface ScheduleHeaderProps {
 
 const ALL_PROVIDERS = "__all_providers__";
 const ALL_PATIENTS = "__all_patients__";
+
+/** Builds the Select `items` (value -> label) with a leading "all" sentinel entry. */
+function toSelectItems(
+  allValue: string,
+  allLabel: string,
+  options: ReadonlyArray<ScheduleOption>,
+): Array<{ value: string; label: string }> {
+  return [
+    { value: allValue, label: allLabel },
+    ...options.map((option) => ({ value: option.id, label: option.label })),
+  ];
+}
 
 export function ScheduleHeader({
   surface = "admin",
@@ -117,6 +129,9 @@ export function ScheduleHeader({
     month: "short",
     day: "numeric",
   });
+
+  const providerItems = toSelectItems(ALL_PROVIDERS, "All providers", providerOptions);
+  const patientItems = toSelectItems(ALL_PATIENTS, "All patients", patientOptions);
 
   const quickDates = [
     { label: "Today", icon: CalendarCheckIcon, date: new Date() },
@@ -195,7 +210,7 @@ export function ScheduleHeader({
 
         {/* Row 2: nav + view tabs + search + filters */}
         <div className="flex flex-wrap items-center gap-3">
-          <ButtonGroup>
+          <Group>
             <Button
               variant="outline"
               size="icon-sm"
@@ -212,13 +227,13 @@ export function ScheduleHeader({
             >
               <ChevronRightIcon data-icon="inline-end" />
             </Button>
-          </ButtonGroup>
+          </Group>
 
           <Tabs value={view} onValueChange={(value) => onViewChange(value as ScheduleViewMode)}>
             <TabsList>
-              <TabsTrigger value="day">Day</TabsTrigger>
-              <TabsTrigger value="week">Week</TabsTrigger>
-              <TabsTrigger value="month">Month</TabsTrigger>
+              <TabsTab value="day">Day</TabsTab>
+              <TabsTab value="week">Week</TabsTab>
+              <TabsTab value="month">Month</TabsTab>
             </TabsList>
           </Tabs>
 
@@ -258,9 +273,7 @@ export function ScheduleHeader({
                   size="sm"
                   className={cn(activeFilterCount && "border-primary/50 text-primary")}
                 >
-                  <FunnelIcon
-                    data-icon="inline-start"
-                  />
+                  <FunnelIcon data-icon="inline-start" />
                   Filters
                   {activeFilterCount ? (
                     <Badge
@@ -273,7 +286,7 @@ export function ScheduleHeader({
                 </Button>
               }
             />
-            <PopoverContent align="end" className="w-80 gap-y-4 p-4">
+            <PopoverPopup align="end" className="w-80 gap-y-4 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-heading text-sm font-semibold">Refine results</h3>
                 {activeFilterCount ? (
@@ -337,6 +350,7 @@ export function ScheduleHeader({
                     Provider
                   </span>
                   <Select
+                    items={providerItems}
                     value={providerFilter || ALL_PROVIDERS}
                     onValueChange={(value) =>
                       onProviderChange(!value || value === ALL_PROVIDERS ? "" : value)
@@ -346,14 +360,13 @@ export function ScheduleHeader({
                       <StethoscopeIcon data-icon="inline-start" />
                       <SelectValue placeholder="All providers" />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL_PROVIDERS}>All providers</SelectItem>
-                      {providerOptions.map((option) => (
-                        <SelectItem key={option.id} value={option.id}>
-                          {option.label}
+                    <SelectPopup>
+                      {providerItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
                         </SelectItem>
                       ))}
-                    </SelectContent>
+                    </SelectPopup>
                   </Select>
                 </div>
               ) : null}
@@ -363,6 +376,7 @@ export function ScheduleHeader({
                   Patient
                 </span>
                 <Select
+                  items={patientItems}
                   value={patientFilter || ALL_PATIENTS}
                   onValueChange={(value) =>
                     onPatientChange(!value || value === ALL_PATIENTS ? "" : value)
@@ -372,17 +386,16 @@ export function ScheduleHeader({
                     <UserIcon data-icon="inline-start" />
                     <SelectValue placeholder="All patients" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL_PATIENTS}>All patients</SelectItem>
-                    {patientOptions.map((option) => (
-                      <SelectItem key={option.id} value={option.id}>
-                        {option.label}
+                  <SelectPopup>
+                    {patientItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
                       </SelectItem>
                     ))}
-                  </SelectContent>
+                  </SelectPopup>
                 </Select>
               </div>
-            </PopoverContent>
+            </PopoverPopup>
           </Popover>
         </div>
       </div>

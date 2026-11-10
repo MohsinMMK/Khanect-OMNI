@@ -2,7 +2,7 @@ import { CheckIcon, PencilLineIcon, PlusIcon, RotateCcwIcon } from "lucide-react
 import {
   Button,
   Tooltip,
-  TooltipContent,
+  TooltipPopup,
   TooltipProvider,
   TooltipTrigger,
 } from "@khanect/ui";
@@ -51,7 +51,7 @@ export function EditModeToolbar({
             }
           />
           {/* Prefer top: toolbar sits high in the page; bottom often has no room at 390. */}
-          <TooltipContent side="top">{editActionLabel}</TooltipContent>
+          <TooltipPopup side="top">{editActionLabel}</TooltipPopup>
         </Tooltip>
 
         {isEditing && (
@@ -82,7 +82,7 @@ export function EditModeToolbar({
               </Button>
             }
           />
-          <TooltipContent side="top">{RESET_LAYOUT_LABEL}</TooltipContent>
+          <TooltipPopup side="top">{RESET_LAYOUT_LABEL}</TooltipPopup>
         </Tooltip>
       </div>
     </TooltipProvider>

@@ -2,14 +2,22 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@khanect/ui";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import {
   BriefcaseIcon,
   BuildingIcon,
@@ -88,6 +96,8 @@ const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
   terminated: { dot: "bg-destructive", label: "Terminated" },
 };
 
+const STATUS_ITEMS = Object.entries(STATUS_CONFIG).map(([value, { label }]) => ({ value, label }));
+
 const COUNTRY_FLAGS: Record<string, string> = {
   japanese: "🇯🇵",
   american: "🇺🇸",
@@ -158,11 +168,11 @@ export function StaffDetailSheet({
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
         className={cn(
-          "transition-all duration-300 ease-in-out p-0 overflow-hidden",
+          "transition-all duration-300 ease-in-out overflow-hidden",
           isExpanded ? "w-full sm:max-w-2xl" : "w-80",
         )}
       >
@@ -181,14 +191,14 @@ export function StaffDetailSheet({
           )}
         </Button>
 
-        <div className={cn("h-full overflow-y-auto", isExpanded ? "opacity-100" : "opacity-100")}>
-          <SheetHeader className="pb-4 px-6 pt-6">
-            <SheetTitle className="sr-only">Staff Details</SheetTitle>
-            <SheetDescription className="sr-only">
-              Detailed information about {fullName}
-            </SheetDescription>
-          </SheetHeader>
+        <DrawerHeader>
+          <DrawerTitle className="sr-only">Staff Details</DrawerTitle>
+          <DrawerDescription className="sr-only">
+            Detailed information about {fullName}
+          </DrawerDescription>
+        </DrawerHeader>
 
+        <DrawerPanel className="px-0">
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center px-6 pb-6">
             <Avatar
@@ -293,19 +303,22 @@ export function StaffDetailSheet({
                   Status
                 </Label>
                 <Select
+                  items={STATUS_ITEMS}
                   value={formData.status || "active"}
-                  onValueChange={(value) =>
-                    updateField("status", value as "active" | "onboarding" | "terminated")
-                  }
+                  onValueChange={(value) => {
+                    if (value) updateField("status", value);
+                  }}
                 >
                   <SelectTrigger id="status" className="h-9">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="onboarding">Onboarding</SelectItem>
-                    <SelectItem value="terminated">Terminated</SelectItem>
-                  </SelectContent>
+                  <SelectPopup>
+                    {STATUS_ITEMS.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
                 </Select>
               </div>
 
@@ -476,13 +489,13 @@ export function StaffDetailSheet({
               </div>
             </div>
           )}
-        </div>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t bg-muted/50">
+        <DrawerFooter>
           {isExpanded ? (
             // Expanded: Save/Cancel
-            <div className="flex gap-2">
+            <div className="flex flex-1 gap-2">
               <Button variant="outline" className="flex-1" onClick={handleCancel}>
                 <XIcon data-icon="inline-start" />
                 Cancel
@@ -494,7 +507,7 @@ export function StaffDetailSheet({
             </div>
           ) : (
             // Peek: Email/Edit/Delete
-            <div className="flex gap-2">
+            <div className="flex flex-1 gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -524,8 +537,8 @@ export function StaffDetailSheet({
               </Button>
             </div>
           )}
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

@@ -12,7 +12,7 @@ import {
   Select,
   SelectTrigger,
   SelectValue,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   Switch,
   Button,
@@ -25,6 +25,11 @@ export const Route = createLazyFileRoute("/icu/thresholds")({
 });
 
 type Severity = "warning" | "critical";
+
+const SEVERITY_ITEMS: ReadonlyArray<{ label: string; value: Severity; iconClassName: string }> = [
+  { label: "Warning", value: "warning", iconClassName: "text-muted-foreground" },
+  { label: "Critical", value: "critical", iconClassName: "text-destructive" },
+];
 
 interface ThresholdRow {
   id: string;
@@ -136,26 +141,25 @@ function ThresholdsPage() {
                   </TableCell>
                   <TableCell>
                     <Select
+                      items={SEVERITY_ITEMS}
                       value={row.severity}
-                      onValueChange={(v) => updateRow(row.id, { severity: v as Severity })}
+                      onValueChange={(v) => {
+                        if (v) updateRow(row.id, { severity: v });
+                      }}
                     >
                       <SelectTrigger className="w-28">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="warning">
-                          <span className="flex items-center gap-1.5">
-                            <TriangleAlertIcon className="size-3 text-muted-foreground" />
-                            Warning
-                          </span>
-                        </SelectItem>
-                        <SelectItem value="critical">
-                          <span className="flex items-center gap-1.5">
-                            <TriangleAlertIcon className="size-3 text-destructive" />
-                            Critical
-                          </span>
-                        </SelectItem>
-                      </SelectContent>
+                      <SelectPopup>
+                        {SEVERITY_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            <span className="flex items-center gap-1.5">
+                              <TriangleAlertIcon className={cn("size-3", item.iconClassName)} />
+                              {item.label}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
                     </Select>
                   </TableCell>
                   <TableCell>

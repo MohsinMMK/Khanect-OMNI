@@ -94,10 +94,10 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 - **Shell:** `Sidebar variant="inset"` + stock `SidebarInset` (`bg-background`, `rounded-2xl`, `shadow-sm`) on `bg-sidebar` chrome. Content stack: `@container/main` → `py-4 md:py-6` → `px-4 lg:px-6`.
 - **Spacing:** `gap-*` only (not `space-y-*` / `space-x-*`).
 - **Tokens:** Semantic only (`bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `text-destructive`, `chart-*`). No hex colors in authenticated routes/components.
-- **Badges:** Stock variants only — `default | secondary | outline | destructive | ghost | link`.
+- **Badges / Alerts:** coss variants. Badge: `default | secondary | outline | destructive` today (coss also ships `error | info | success | warning`, but clinical statuses keep their current colours). Alert: `default | error` (no `destructive`).
 - **Icons:** `lucide-react` only (coss ui convention), imported directly as `…Icon` names (`import { BellIcon } from "lucide-react"`) — no Hugeicons, Phosphor or Radix icons, no app-level icon wrapper. Gated by `audit-official-ui`.
 - **Fonts:** IBM Plex Sans, Raleway headings, JetBrains Mono.
-- **UI package:** `packages/ui/` → `@khanect/ui`. Use `render={...}` not Radix `asChild`. Button icons: `data-icon="inline-start|inline-end"`.
+- **UI package:** `packages/ui/` → `@khanect/ui` holds exactly the coss ui registry components (`pnpm --dir packages/ui exec shadcn add @coss/<name> --overwrite`), never hand-edited, plus `chart` (Recharts). Import coss canonical names (`DialogPopup`, `SelectPopup`, `Menu*`, `TabsTab`, `CardPanel`, …), not the legacy aliases. Side panels use `Drawer` (not Sheet), toasts use `toastManager`, every `Select` passes `items`. Use `render={...}` not Radix `asChild`. Gated by `coss-registry.test.ts` and `app/test/coss-primitives.test.ts`.
 - **Auth:** Stock semantic tokens + Card/Button (gated by `audit-official-ui`).
 - **Landing/marketing:** Still a separate surface (`components/landing/`); uses preset tokens via `.landing-root` but marketing layout remains out of the app shell redesign.
 

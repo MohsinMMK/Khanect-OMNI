@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -16,12 +16,20 @@ import { Button } from "@khanect/ui";
 import { Label } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { CircleAlertIcon, DropletIcon } from "lucide-react";
 import { useLabPanelsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { createLabOrderServerFn } from "@/lib/server-fns/lab";
 import type { CreateLabOrderInput } from "@khanect/data-layer";
+
+type LabPriority = CreateLabOrderInput["priority"];
+
+const PRIORITY_ITEMS: { label: string; value: LabPriority }[] = [
+  { label: "Routine", value: "routine" },
+  { label: "Urgent", value: "urgent" },
+  { label: "STAT", value: "stat" },
+];
 
 interface OrderLabModalProps {
   open: boolean;
@@ -48,7 +56,7 @@ export function OrderLabModal({
 
   const [panelId, setPanelId] = useState<string>("");
   const [panelName, setPanelName] = useState<string>("");
-  const [priority, setPriority] = useState<"routine" | "urgent" | "stat">("routine");
+  const [priority, setPriority] = useState<LabPriority>("routine");
   const [notes, setNotes] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
@@ -71,6 +79,11 @@ export function OrderLabModal({
     setNotes("");
     setError(null);
   }
+
+  const panelItems = (panelsData?.panels ?? []).map((panel) => ({
+    label: panel.name,
+    value: panel.id,
+  }));
 
   function handlePanelChange(value: string | null) {
     const id = value ?? "";
@@ -113,7 +126,7 @@ export function OrderLabModal({
         }
       }}
     >
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogPopup className="sm:max-w-[480px]">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -128,7 +141,7 @@ export function OrderLabModal({
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-2">
           {error && (
-            <Alert variant="destructive">
+            <Alert variant="error">
               <CircleAlertIcon className="size-4" />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
@@ -137,11 +150,11 @@ export function OrderLabModal({
           {/* Panel selection */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="panel">Lab Panel</Label>
-            <Select value={panelId} onValueChange={handlePanelChange}>
+            <Select items={panelItems} value={panelId} onValueChange={handlePanelChange}>
               <SelectTrigger id="panel">
                 <SelectValue placeholder="Select a panel or type below" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectPopup>
                 {panelsData?.panels.map((panel) => (
                   <SelectItem key={panel.id} value={panel.id}>
                     {panel.name}
@@ -152,7 +165,7 @@ export function OrderLabModal({
                     )}
                   </SelectItem>
                 ))}
-              </SelectContent>
+              </SelectPopup>
             </Select>
           </div>
 
@@ -172,19 +185,20 @@ export function OrderLabModal({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="priority">Priority</Label>
             <Select
+              items={PRIORITY_ITEMS}
               value={priority}
-              onValueChange={(v: string | null) =>
-                setPriority((v as "routine" | "urgent" | "stat") ?? "routine")
-              }
+              onValueChange={(v) => setPriority(v ?? "routine")}
             >
               <SelectTrigger id="priority">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="routine">Routine</SelectItem>
-                <SelectItem value="urgent">Urgent</SelectItem>
-                <SelectItem value="stat">STAT</SelectItem>
-              </SelectContent>
+              <SelectPopup>
+                {PRIORITY_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
             </Select>
           </div>
 
@@ -216,7 +230,7 @@ export function OrderLabModal({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

@@ -12,7 +12,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { PlatformHospitalDetail } from "../../lib/server-fns/platform";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -25,10 +25,10 @@ import {
   TableRow,
   cn,
   Button,
+  toastManager,
 } from "@khanect/ui";
 import { DownloadIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
 
 type HospitalUser = PlatformHospitalDetail["users"][number];
 
@@ -191,7 +191,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
                   { key: "superAdmin", label: "Super Admin" },
                 ],
               );
-              toast.success(`Exported ${sortedUsers.length} users`);
+              toastManager.add({ type: "success", title: `Exported ${sortedUsers.length} users` });
             }}
             data-testid="export-hospital-users-csv"
           >
@@ -201,7 +201,10 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
         </div>
       )}
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[60vh] overflow-auto rounded-3xl border bg-card shadow-xs">
+        <div
+          ref={scrollRef}
+          className="max-h-[60vh] overflow-auto rounded-3xl border bg-card shadow-xs"
+        >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -282,7 +285,6 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
             return (
               <Card
                 key={user.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
@@ -312,7 +314,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
                     />
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -340,7 +342,7 @@ export function PlatformHospitalUsersTable({ users }: PlatformHospitalUsersTable
                       <div>{user.isSuperAdmin ? "Super admin privileges" : "Standard access"}</div>
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
                     {user.isSuperAdmin ? "Super admin" : "Standard user"}

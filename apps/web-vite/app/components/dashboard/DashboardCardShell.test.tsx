@@ -160,7 +160,7 @@ describe("DashboardCardShell", () => {
     );
 
     const headerStart = html.indexOf('data-slot="card-header"');
-    const contentStart = html.indexOf('data-slot="card-content"');
+    const contentStart = html.indexOf('data-slot="card-panel"');
     expect(headerStart).toBeGreaterThan(-1);
     expect(contentStart).toBeGreaterThan(headerStart);
     const headerHtml = html.slice(headerStart, contentStart);
@@ -319,9 +319,9 @@ describe("KpiMetricCard anatomy", () => {
       </DashboardModeProvider>,
     );
 
-    // Root KPI card class string (between first class=" and next ")
+    // Root KPI card class string; coss Card may emit class before or after data-slot.
     const rootMatch = html.match(
-      /data-slot="dashboard-kpi-card"[^>]*class="([^"]*)"/,
+      /<div(?=[^>]*data-slot="dashboard-kpi-card")[^>]*class="([^"]*)"/,
     );
     expect(rootMatch).not.toBeNull();
     const rootClass = rootMatch![1];

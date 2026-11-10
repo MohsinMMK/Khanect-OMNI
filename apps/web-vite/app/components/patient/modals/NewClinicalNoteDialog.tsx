@@ -4,17 +4,31 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
   Textarea,
+  toastManager,
 } from "@khanect/ui";
 import { useAddClinicalNoteMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { toast } from "sonner";
+
+type NoteType = "progress" | "assessment" | "plan" | "consult" | "discharge";
+
+const NOTE_TYPE_ITEMS: { value: NoteType; label: string }[] = [
+  { value: "progress", label: "Progress" },
+  { value: "assessment", label: "Assessment" },
+  { value: "plan", label: "Plan" },
+  { value: "consult", label: "Consult" },
+  { value: "discharge", label: "Discharge" },
+];
 
 interface Props {
   open: boolean;
@@ -26,30 +40,30 @@ interface Props {
 export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }: Props) {
   const mutation = useAddClinicalNoteMutation(runtime, patientId);
   const form = useForm({
-    defaultValues: { noteType: "progress" as const, title: "", body: "" },
+    defaultValues: { noteType: "progress" as NoteType, title: "", body: "" },
     onSubmit: async ({ value }) => {
       if (!value.title.trim() || !value.body.trim()) return;
       mutation.mutate(
         {
           patientId,
-          noteType: value.noteType as "progress",
+          noteType: value.noteType,
           title: value.title.trim(),
           body: value.body.trim(),
         },
         {
           onSuccess: () => {
-            toast.success("Note saved");
+            toastManager.add({ type: "success", title: "Note saved" });
             form.reset();
             onOpenChange(false);
           },
-          onError: () => toast.error("Failed to save note"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to save note" }),
         },
       );
     },
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New clinical note</DialogTitle>
         </DialogHeader>
@@ -67,17 +81,24 @@ export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }
                   <Label htmlFor="note-type" className="text-xs">
                     Type
                   </Label>
-                  <NativeSelect
-                    id="note-type"
+                  <Select
+                    items={NOTE_TYPE_ITEMS}
                     value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value as never)}
+                    onValueChange={(v) => {
+                      if (v !== null) f.handleChange(v);
+                    }}
                   >
-                    {["progress", "assessment", "plan", "consult", "discharge"].map((t) => (
-                      <option key={t} value={t}>
-                        {t.charAt(0).toUpperCase() + t.slice(1)}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger id="note-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {NOTE_TYPE_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               )}
             </form.Field>
@@ -124,7 +145,7 @@ export function NewClinicalNoteDialog({ open, onOpenChange, patientId, runtime }
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

@@ -14,10 +14,9 @@ import {
 } from "../components/staff";
 import type { StaffMember } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
-import { Button } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { DownloadIcon, UsersIcon, XIcon } from "lucide-react";
 import { exportToCsv } from "../lib/csv-export";
-import { toast } from "sonner";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
 import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
 import {
@@ -265,7 +264,10 @@ function StaffPage() {
                   { key: "location", label: "Location" },
                 ],
               );
-              toast.success(`Exported ${filteredStaff.length} staff`);
+              toastManager.add({
+                type: "success",
+                title: `Exported ${filteredStaff.length} staff`,
+              });
             }}
             data-testid="export-staff-csv"
           >
@@ -331,7 +333,10 @@ function StaffPage() {
                     { key: "location", label: "Location" },
                   ],
                 );
-                toast.success(`Exported ${selectedStaffMembers.length} staff`);
+                toastManager.add({
+                  type: "success",
+                  title: `Exported ${selectedStaffMembers.length} staff`,
+                });
               }}
             >
               <DownloadIcon data-icon="inline-end" />

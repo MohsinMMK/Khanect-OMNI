@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { LiveKitRoom, VideoConference } from "@livekit/components-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
+import { Dialog, DialogPopup, DialogHeader, DialogTitle } from "@khanect/ui";
 import { useLiveKit } from "../../../lib/livekit/useLiveKit";
 
 interface VideoCallDialogProps {
@@ -42,7 +42,7 @@ export function VideoCallDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl w-[90vw] h-[80vh] p-0 overflow-hidden flex flex-col">
+      <DialogPopup className="max-w-4xl w-[90vw] h-[80vh] p-0 overflow-hidden flex flex-col">
         <DialogHeader className="px-4 py-3 border-b shrink-0">
           <DialogTitle>Video Consult — {patientName}</DialogTitle>
         </DialogHeader>
@@ -77,7 +77,7 @@ export function VideoCallDialog({
             </div>
           )}
         </div>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

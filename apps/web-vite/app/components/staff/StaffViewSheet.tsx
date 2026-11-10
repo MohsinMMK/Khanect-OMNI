@@ -1,10 +1,17 @@
 "use client";
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import {
   BuildingIcon,
   CalendarIcon,
@@ -111,14 +118,11 @@ export function StaffViewSheet({
   const flag = COUNTRY_FLAGS[staff.nationality?.toLowerCase() || ""] || "🌍";
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
         data-nested-open={editOpen ? "" : undefined}
-        className={cn(
-          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
-          editOpen && "z-[55]",
-        )}
+        className={cn("!w-[620px] sm:max-w-none overflow-hidden rounded-4xl", editOpen && "z-[55]")}
         style={{
           top: "16px",
           bottom: "16px",
@@ -128,12 +132,10 @@ export function StaffViewSheet({
           transition: "transform 300ms ease-in-out",
         }}
       >
-        <SheetHeader className="sr-only">
-          <SheetTitle>Staff Details</SheetTitle>
-          <SheetDescription>View details for {fullName}</SheetDescription>
-        </SheetHeader>
+        <DrawerTitle className="sr-only">Staff Details</DrawerTitle>
+        <DrawerDescription className="sr-only">View details for {fullName}</DrawerDescription>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <DrawerPanel>
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mb-6">
             <Avatar className="size-24 ring-4 ring-background">
@@ -167,7 +169,7 @@ export function StaffViewSheet({
                 Contact Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardPanel className="grid gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <MailIcon />
@@ -197,7 +199,7 @@ export function StaffViewSheet({
                   <p className="text-xs text-muted-foreground">Location</p>
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           {/* Details Card */}
@@ -207,7 +209,7 @@ export function StaffViewSheet({
                 Additional Details
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted text-lg">
@@ -249,7 +251,7 @@ export function StaffViewSheet({
                   </div>
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           {/* Role Info Card */}
@@ -259,7 +261,7 @@ export function StaffViewSheet({
                 Role Configuration
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="text-xs">
@@ -272,13 +274,13 @@ export function StaffViewSheet({
                   </span>
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
-        </div>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
-          <div className="flex gap-3">
+        <DrawerFooter>
+          <div className="flex flex-1 gap-3">
             <Button variant="outline" className="flex-1" onClick={() => onEmail?.(staff)}>
               <MailIcon data-icon="inline-end" />
               <span className="ml-2">Email</span>
@@ -299,8 +301,8 @@ export function StaffViewSheet({
               <span className="ml-2">Delete</span>
             </Button>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

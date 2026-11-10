@@ -5,7 +5,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { wardsListQueryOptions } from "@khanect/data-layer";
 import type { WardBed } from "@khanect/data-layer";
 import { BedIcon, CircleCheckIcon, SparklesIcon, WrenchIcon } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { AdmissionDialog } from "./AdmissionDialog";
@@ -96,13 +96,13 @@ function WardCard({
           <p className="mt-1 text-xs text-muted-foreground">Occupancy</p>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {ward.beds.map((bed) => (
             <BedTile key={bed.id} bed={bed} onClick={() => onBedClick(bed)} />
           ))}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

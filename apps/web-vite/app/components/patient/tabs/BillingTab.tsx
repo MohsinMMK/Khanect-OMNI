@@ -3,7 +3,7 @@
 import {
   Badge,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   ChartContainer,
@@ -75,7 +75,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
   if (!data) {
     return (
       <Card>
-        <CardContent className="py-12">
+        <CardPanel className="py-12">
           <Empty>
             <EmptyHeader>
               <EmptyTitle>No billing data</EmptyTitle>
@@ -84,7 +84,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
               Unable to load billing information. Please try again later.
             </EmptyDescription>
           </Empty>
-        </CardContent>
+        </CardPanel>
       </Card>
     );
   }
@@ -131,7 +131,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Billing over time</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             {chartData.length > 0 ? (
               <ChartContainer config={chartConfig} className="h-[200px] w-full">
                 <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
@@ -166,14 +166,14 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
                 <EmptyDescription>Chart will appear once invoices are created.</EmptyDescription>
               </Empty>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">GST Breakdown</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Total GST</span>
               <span className="text-lg font-semibold">{formatCurrency(totalGst)}</span>
@@ -196,7 +196,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
                 GST is calculated per invoice line item and aggregated here for reference.
               </p>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
 
@@ -208,7 +208,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
             Invoices
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {invoices.length > 0 ? (
             <div className="rounded-3xl border overflow-x-auto">
               <Table>
@@ -265,7 +265,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
               </EmptyDescription>
             </Empty>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );
@@ -286,7 +286,7 @@ function StatCard({
 }) {
   return (
     <Card>
-      <CardContent className="p-4">
+      <CardPanel className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground truncate">{label}</p>
@@ -306,7 +306,7 @@ function StatCard({
           </div>
           <div className="shrink-0 mt-0.5">{icon}</div>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }
@@ -317,10 +317,10 @@ function BillingTabSkeleton() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[...Array(4)].map((_, i) => (
           <Card key={i}>
-            <CardContent className="p-4">
+            <CardPanel className="p-4">
               <Skeleton className="h-4 w-24 mb-2" />
               <Skeleton className="h-7 w-32" />
-            </CardContent>
+            </CardPanel>
           </Card>
         ))}
       </div>
@@ -329,28 +329,28 @@ function BillingTabSkeleton() {
           <CardHeader className="pb-2">
             <Skeleton className="h-5 w-32" />
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <Skeleton className="h-[200px] w-full" />
-          </CardContent>
+          </CardPanel>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <Skeleton className="h-5 w-28" />
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <Skeleton className="h-6 w-full" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
       <Card>
         <CardHeader className="pb-2">
           <Skeleton className="h-5 w-24" />
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <Skeleton className="h-40 w-full" />
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

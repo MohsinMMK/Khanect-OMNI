@@ -33,7 +33,7 @@ function EngagementTimelinePage() {
       />
 
       {!patientId ? (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>No patient selected</AlertTitle>
           <AlertDescription>
             Please select a patient to view their health timeline. Navigate to Patients and choose a

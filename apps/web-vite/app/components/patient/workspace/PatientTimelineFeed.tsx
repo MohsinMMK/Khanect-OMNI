@@ -1,7 +1,7 @@
 "use client";
 
 import type { PatientRecordDetail } from "@khanect/data-layer";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { CalendarIcon, HeartPulseIcon, NotepadTextIcon, StethoscopeIcon } from "lucide-react";
 
 interface Props {
@@ -54,7 +54,7 @@ export function PatientTimelineFeed({ record }: Props) {
           Recent activity
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-4 pb-4 gap-y-2">
+      <CardPanel className="px-4 pb-4 gap-y-2">
         {events.length === 0 ? (
           <p className="text-xs text-muted-foreground">No recent activity.</p>
         ) : (
@@ -76,7 +76,7 @@ export function PatientTimelineFeed({ record }: Props) {
             );
           })
         )}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

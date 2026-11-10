@@ -3,7 +3,7 @@
  */
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { useHealthEducation } from "@khanect/data-layer";
 import type { DataLayerRuntime, EducationLanguage, EducationCategory } from "@khanect/data-layer";
@@ -80,7 +80,7 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
                 {article.title}
               </CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-2">
+            <CardPanel className="flex flex-1 flex-col gap-2">
               <p className="text-xs text-muted-foreground line-clamp-3">{article.content}</p>
               <div className="mt-auto flex items-center gap-3 pt-2">
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -97,7 +97,7 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
               {article.author && (
                 <p className="text-xs text-muted-foreground">By {article.author}</p>
               )}
-            </CardContent>
+            </CardPanel>
           </Card>
         ))}
       </div>

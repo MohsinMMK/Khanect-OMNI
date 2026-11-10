@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Badge, Button, Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/ot/schedule")({
@@ -83,7 +83,7 @@ function OTSchedulePage() {
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent className="pt-0">
+            <CardPanel className="pt-0">
               <p className="text-sm text-muted-foreground">
                 {s.start_time} — {s.end_time}
               </p>
@@ -95,7 +95,7 @@ function OTSchedulePage() {
                   Staff
                 </Button>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
         ))}
       </div>

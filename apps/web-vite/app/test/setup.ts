@@ -3,6 +3,12 @@ import { cleanup } from "@testing-library/react";
 import { vi, beforeAll, afterEach, afterAll } from "vite-plus/test";
 import { server } from "./mocks/server";
 
+// jsdom has no Web Animations API. Base UI ScrollArea (inside coss DrawerPanel, CommandList,
+// DialogPanel, ...) calls element.getAnimations() on a timer after mount.
+if (typeof Element.prototype.getAnimations !== "function") {
+  Element.prototype.getAnimations = () => [];
+}
+
 // Suppress happy-dom SVG DOM warnings that bypass console.* and write directly to stderr
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
 process.stderr.write = ((

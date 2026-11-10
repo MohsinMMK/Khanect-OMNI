@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from "react";
+import { useState, Fragment } from "react";
 import { Link, useRouterState, useRouter } from "@tanstack/react-router";
 import {
   Sidebar,
@@ -19,7 +19,7 @@ import {
   useSidebar,
   Collapsible,
   CollapsibleTrigger,
-  CollapsibleContent,
+  CollapsiblePanel,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
@@ -32,25 +32,17 @@ import {
   UserIcon,
 } from "lucide-react";
 import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-  CommandShortcut,
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
+  Menu,
+  MenuTrigger,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
   Avatar,
   AvatarFallback,
 } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { CommandMenuDialog, type CommandMenuGroup } from "../command-palette/CommandPalette";
 import type { FileRouteTypes } from "../../routeTree.gen";
 import type { SharedSidebarConfig, PersonaType, SidebarNavGroup } from "./sidebar-config";
 import { isRouteActive, isDropdownItem } from "./sidebar-config";
@@ -81,10 +73,10 @@ function LogoutMenuItem() {
   }
 
   return (
-    <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+    <MenuItem variant="destructive" onClick={handleLogout}>
       <LogOutIcon data-icon="inline-start" />
       Sign Out
-    </DropdownMenuItem>
+    </MenuItem>
   );
 }
 
@@ -103,16 +95,6 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
     }
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setCommandOpen((prev) => !prev);
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const handleCommandSelect = (to: string) => {
     setCommandOpen(false);
@@ -120,6 +102,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
   };
 
   const sidebarGroups = mergeUnlabeledGroups(config.groups);
+  const commandGroups = buildCommandGroups(sidebarGroups, handleCommandSelect);
 
   return (
     <>
@@ -131,12 +114,12 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger
+              <Menu>
+                <MenuTrigger
                   render={
                     <SidebarMenuButton
                       size="lg"
-                      className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                      className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
                       aria-label="Select persona"
                     />
                   }
@@ -151,21 +134,21 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     </span>
                   </span>
                   <ChevronDownIcon className="ml-auto text-muted-foreground group-data-[collapsible=icon]:hidden" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
+                </MenuTrigger>
+                <MenuPopup
                   align="start"
                   side="bottom"
                   className="w-(--anchor-width) min-w-56"
                 >
-                  <DropdownMenuGroup>
+                  <MenuGroup>
                     {personas.map((p) => (
-                      <DropdownMenuItem key={p.value} onClick={() => handlePersonaChange(p.value)}>
+                      <MenuItem key={p.value} onClick={() => handlePersonaChange(p.value)}>
                         <span>{p.label}</span>
-                      </DropdownMenuItem>
+                      </MenuItem>
                     ))}
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </MenuGroup>
+                </MenuPopup>
+              </Menu>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
@@ -233,12 +216,12 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                     <span className="group-data-[collapsible=icon]:hidden">
                                       {item.label}
                                     </span>
-                                    <ChevronDownIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden" />
+                                    <ChevronDownIcon className="ml-auto transition-transform group-data-open/collapsible:rotate-180 group-data-[collapsible=icon]:hidden" />
                                   </SidebarMenuButton>
                                 }
                               />
 
-                              <CollapsibleContent>
+                              <CollapsiblePanel>
                                 <SidebarMenuSub>
                                   {item.items.map((sub) => {
                                     const isSubActive = isRouteActive(
@@ -262,7 +245,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                     );
                                   })}
                                 </SidebarMenuSub>
-                              </CollapsibleContent>
+                              </CollapsiblePanel>
                             </Collapsible>
                           </SidebarMenuItem>
                         );
@@ -303,14 +286,14 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger
+              <Menu>
+                <MenuTrigger
                   data-testid="user-menu"
                   render={
                     <SidebarMenuButton
                       size="default"
                       className={cn(
-                        "w-full justify-start px-2 data-[state=open]:bg-sidebar-accent",
+                        "w-full justify-start px-2 data-popup-open:bg-sidebar-accent",
                       )}
                     >
                       <Avatar className="size-8 shrink-0">
@@ -334,7 +317,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     </SidebarMenuButton>
                   }
                 />
-                <DropdownMenuContent side="top" align="start" className="w-56">
+                <MenuPopup side="top" align="start" className="w-56">
                   {/* Header with avatar + name + email */}
                   <div className="flex items-center gap-2 p-2">
                     <Avatar className="size-8 shrink-0">
@@ -349,87 +332,88 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       </p>
                     </div>
                   </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem
+                  <MenuSeparator />
+                  <MenuGroup>
+                    <MenuItem
                       onClick={() => router.navigate({ to: config.account.profilePath })}
                     >
                       <UserIcon data-icon="inline-start" />
                       Account
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
+                    </MenuItem>
+                    <MenuItem
                       onClick={() => router.navigate({ to: config.account.settingsPath })}
                     >
                       <SettingsIcon data-icon="inline-start" />
                       Settings
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => router.navigate({ to: "/settings" })}>
+                    </MenuItem>
+                    <MenuItem onClick={() => router.navigate({ to: "/settings" })}>
                       <BellIcon data-icon="inline-start" />
                       Notifications
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
+                    </MenuItem>
+                  </MenuGroup>
+                  <MenuSeparator />
                   <LogoutMenuItem />
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </MenuPopup>
+              </Menu>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
         <SidebarRail className="after:bg-transparent hover:after:bg-transparent" />
       </Sidebar>
 
-      {/* Command Palette Dialog */}
-      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
-        <Command>
-          <CommandInput placeholder="Type a command or search..." />
-          <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
-            {sidebarGroups.map((group, index) => (
-              <CommandGroup key={group.label || `cmd-${index}`} heading={group.label || undefined}>
-                {group.items.map((item) => {
-                  // Flatten dropdown sub-items into command palette
-                  if (isDropdownItem(item)) {
-                    return item.items.map((sub) => {
-                      const SubIcon = sub.icon ?? item.icon;
-                      return (
-                        <CommandItem key={sub.to} onSelect={() => handleCommandSelect(sub.to)}>
-                          {SubIcon && <SubIcon className="size-5" />}
-                          <span>{sub.label}</span>
-                        </CommandItem>
-                      );
-                    });
-                  }
-
-                  const Icon = item.icon;
-                  return (
-                    <CommandItem key={item.to} onSelect={() => handleCommandSelect(item.to)}>
-                      <Icon className="size-5" />
-                      <span>{item.label}</span>
-                      {item.shortcut && <CommandShortcut>{item.shortcut}</CommandShortcut>}
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-            ))}
-            <CommandSeparator />
-            <CommandGroup heading="Personas">
-              {personas.map((p) => (
-                <CommandItem
-                  key={p.value}
-                  onSelect={() => {
-                    setCommandOpen(false);
-                    router.navigate({ to: p.path });
-                  }}
-                >
-                  <span>Switch to {p.label}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          </CommandList>
-        </Command>
-      </CommandDialog>
+      <CommandMenuDialog
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        groups={commandGroups}
+      />
     </>
   );
+}
+
+/**
+ * Command palette groups mirror the sidebar: dropdown sub-items are flattened
+ * into their group (sub-items without an icon inherit the dropdown's icon),
+ * followed by a "Personas" group for switching persona.
+ */
+function buildCommandGroups(
+  sidebarGroups: SidebarNavGroup[],
+  onNavigate: (to: string) => void,
+): CommandMenuGroup[] {
+  const navGroups = sidebarGroups.map<CommandMenuGroup>((group, index) => ({
+    value: group.label || `cmd-${index}`,
+    label: group.label || undefined,
+    items: group.items.flatMap((item) =>
+      isDropdownItem(item)
+        ? item.items.map((sub) => ({
+            value: sub.to,
+            label: sub.label,
+            icon: sub.icon ?? item.icon,
+            onSelect: () => onNavigate(sub.to),
+          }))
+        : [
+            {
+              value: item.to,
+              label: item.label,
+              icon: item.icon,
+              shortcut: item.shortcut,
+              onSelect: () => onNavigate(item.to),
+            },
+          ],
+    ),
+  }));
+
+  return [
+    ...navGroups,
+    {
+      value: "personas",
+      label: "Personas",
+      items: personas.map((p) => ({
+        value: p.value,
+        label: `Switch to ${p.label}`,
+        onSelect: () => onNavigate(p.path),
+      })),
+    },
+  ];
 }
 
 function mergeUnlabeledGroups(groups: SidebarNavGroup[]): SidebarNavGroup[] {

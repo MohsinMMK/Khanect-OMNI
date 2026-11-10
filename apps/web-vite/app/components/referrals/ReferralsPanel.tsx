@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsPanel, TabsList, TabsTab } from "@khanect/ui";
 import {
   useReferrals,
   useUpdateReferralStatus,
@@ -19,9 +19,8 @@ import {
   EyeIcon,
   UserIcon,
 } from "lucide-react";
-import { Button } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
 import { ReferralDetailSheet } from "./ReferralDetailSheet";
 
 function StatusBadge({ status }: { status: string }) {
@@ -96,7 +95,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
         { key: "hospital", label: "Hospital" },
       ],
     );
-    toast.success(`Exported ${referrals.length} referrals`);
+    toastManager.add({ type: "success", title: `Exported ${referrals.length} referrals` });
   };
 
   async function handleStatus(id: string, status: string) {
@@ -258,26 +257,26 @@ export function ReferralsPanel({ runtime }: { runtime: DataLayerRuntime }) {
       <CardHeader>
         <CardTitle className="text-sm font-semibold">Referrals</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <Tabs defaultValue="incoming">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="incoming">Incoming</TabsTrigger>
-            <TabsTrigger value="outgoing">Outgoing</TabsTrigger>
+            <TabsTab value="incoming">Incoming</TabsTab>
+            <TabsTab value="outgoing">Outgoing</TabsTab>
           </TabsList>
-          <TabsContent value="incoming" className="mt-3">
+          <TabsPanel value="incoming" className="mt-3">
             <ReferralList
               direction="received"
               runtime={runtime}
               onViewDetail={(r) => handleViewDetail(r, "received")}
             />
-          </TabsContent>
-          <TabsContent value="outgoing" className="mt-3">
+          </TabsPanel>
+          <TabsPanel value="outgoing" className="mt-3">
             <ReferralList
               direction="sent"
               runtime={runtime}
               onViewDetail={(r) => handleViewDetail(r, "sent")}
             />
-          </TabsContent>
+          </TabsPanel>
         </Tabs>
 
         {selectedReferral && (
@@ -289,7 +288,7 @@ export function ReferralsPanel({ runtime }: { runtime: DataLayerRuntime }) {
             direction={detailDirection}
           />
         )}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

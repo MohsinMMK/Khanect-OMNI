@@ -3,9 +3,9 @@
 import { useState, useMemo } from "react";
 import { isToday, formatDistanceToNow } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@khanect/ui";
+import { Menu, MenuPopup, MenuTrigger } from "@khanect/ui";
 import { Badge, Button, ScrollArea, Separator, Skeleton } from "@khanect/ui";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@khanect/ui/components/tooltip";
 import { ArrowRightIcon, BellIcon, CheckIcon } from "lucide-react";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
@@ -62,11 +62,11 @@ export function NotificationCenter() {
   };
 
   return (
-    <DropdownMenu>
+    <Menu>
       <Tooltip>
         <TooltipTrigger
           render={
-            <DropdownMenuTrigger
+            <MenuTrigger
               render={
                 <Button
                   type="button"
@@ -86,13 +86,13 @@ export function NotificationCenter() {
                   {unreadCount}
                 </Badge>
               )}
-            </DropdownMenuTrigger>
+            </MenuTrigger>
           }
         />
-        <TooltipContent side="bottom">Notifications</TooltipContent>
+        <TooltipPopup side="bottom">Notifications</TooltipPopup>
       </Tooltip>
 
-      <DropdownMenuContent align="end" className="w-80 p-0">
+      <MenuPopup align="end" className="w-80 p-0">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm font-semibold text-foreground">Notifications</span>
@@ -181,7 +181,7 @@ export function NotificationCenter() {
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
         </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuPopup>
+    </Menu>
   );
 }

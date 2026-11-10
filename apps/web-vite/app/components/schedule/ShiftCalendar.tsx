@@ -2,16 +2,17 @@ import * as React from "react";
 import {
   Badge,
   Button,
-  ButtonGroup,
+  Group,
   cn,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
+  Drawer,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
   Tabs,
   TabsList,
-  TabsTrigger,
+  TabsTab,
 } from "@khanect/ui";
 import {
   CalendarIcon,
@@ -300,8 +301,8 @@ export function ShiftCalendar() {
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <Tabs value={view} onValueChange={(v) => setView(v as CalendarView)}>
             <TabsList>
-              <TabsTrigger value="week">Week</TabsTrigger>
-              <TabsTrigger value="month">Month</TabsTrigger>
+              <TabsTab value="week">Week</TabsTab>
+              <TabsTab value="month">Month</TabsTab>
             </TabsList>
           </Tabs>
 
@@ -333,14 +334,14 @@ export function ShiftCalendar() {
             <Button variant="outline" size="sm" onClick={handleToday}>
               Today
             </Button>
-            <ButtonGroup>
+            <Group>
               <Button variant="outline" size="icon-sm" aria-label="Previous" onClick={handlePrev}>
                 <ChevronLeftIcon data-icon="inline-start" />
               </Button>
               <Button variant="outline" size="icon-sm" aria-label="Next" onClick={handleNext}>
                 <ChevronRightIcon data-icon="inline-start" />
               </Button>
-            </ButtonGroup>
+            </Group>
           </div>
         </div>
       </div>
@@ -374,34 +375,35 @@ export function ShiftCalendar() {
         />
       )}
 
-      <Sheet
+      <Drawer
         open={Boolean(selectedShift)}
         onOpenChange={(open) => {
           if (!open) setSelectedShift(null);
         }}
+        position="right"
       >
-        <SheetContent side="right" className="w-full sm:max-w-md">
+        <DrawerPopup showCloseButton className="w-full sm:max-w-md">
           {selectedShift && selectedStaff && (
             <>
-              <SheetHeader>
+              <DrawerHeader>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex size-10 items-center justify-center rounded-full bg-muted font-heading text-sm font-semibold">
                     {selectedStaff.initials}
                   </span>
                   <div>
-                    <SheetTitle>{selectedStaff.name}</SheetTitle>
-                    <SheetDescription>
+                    <DrawerTitle>{selectedStaff.name}</DrawerTitle>
+                    <DrawerDescription>
                       <Badge
                         variant="outline"
                         className={cn("mt-1 text-xs", ROLE_META[selectedStaff.role].badge)}
                       >
                         {ROLE_META[selectedStaff.role].label}
                       </Badge>
-                    </SheetDescription>
+                    </DrawerDescription>
                   </div>
                 </div>
-              </SheetHeader>
-              <div className="flex flex-col gap-4 p-6">
+              </DrawerHeader>
+              <DrawerPanel className="flex flex-col gap-4">
                 <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
                   <CalendarIcon className="size-5 text-muted-foreground" />
                   <div>
@@ -442,11 +444,11 @@ export function ShiftCalendar() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </DrawerPanel>
             </>
           )}
-        </SheetContent>
-      </Sheet>
+        </DrawerPopup>
+      </Drawer>
     </div>
   );
 }

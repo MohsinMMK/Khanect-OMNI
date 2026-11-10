@@ -12,7 +12,6 @@ import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-la
 import { CalendarDaysIcon } from "lucide-react";
 import {
   Badge,
-  CalendarDayButton,
   cn,
   Empty,
   EmptyDescription,
@@ -24,11 +23,10 @@ import {
   ToggleGroupItem,
 } from "@khanect/ui";
 import { Calendar } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { ScrollArea } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { format } from "date-fns";
-import { DayButton } from "react-day-picker";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { AIChatPanel } from "../ai";
 import {
@@ -152,34 +150,21 @@ export function RightSidebarDrawer() {
   );
 }
 
-function useEventCountByDate(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
-  return useMemo<Map<string, number>>(() => {
-    const map = new Map<string, number>();
-    for (const event of monthData?.events ?? []) {
-      const key = format(new Date(event.scheduledAt), "yyyy-MM-dd");
-      map.set(key, (map.get(key) ?? 0) + 1);
-    }
-    return map;
-  }, [monthData]);
-}
+const toDateKey = (date: Date) => format(date, "yyyy-MM-dd");
 
-interface CalendarDayButtonWrapperProps {
-  eventCountByDate: Map<string, number>;
-  props: React.ComponentProps<typeof DayButton>;
-}
-
-function CalendarDayButtonWrapper({ eventCountByDate, props }: CalendarDayButtonWrapperProps) {
-  const dateKey = format(props.day.date, "yyyy-MM-dd");
-  const count = eventCountByDate.get(dateKey) ?? 0;
-  return (
-    <CalendarDayButton {...props}>
-      {props.children}
-      {count > 0 && (
-        <span className="pointer-events-none absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />
-      )}
-    </CalendarDayButton>
+function useEventDateKeys(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
+  return useMemo<Set<string>>(
+    () => new Set((monthData?.events ?? []).map((event) => toDateKey(new Date(event.scheduledAt)))),
+    [monthData],
   );
 }
+
+/**
+ * Event-day marker: a dot under the day number, drawn on the day button
+ * (the day cell's child) so it follows the coss Calendar "today" dot pattern.
+ */
+const HAS_EVENTS_DAY_CLASS =
+  "*:before:pointer-events-none *:before:absolute *:before:bottom-1 *:before:start-1/2 *:before:size-1 *:before:-translate-x-1/2 *:before:rounded-full *:before:bg-primary [&[data-selected]>*]:before:bg-primary-foreground";
 
 type CalendarDrawerView = "agenda" | "time";
 
@@ -189,7 +174,7 @@ function CalendarPanel() {
   const [view, setView] = useState<CalendarDrawerView>("agenda");
 
   const anchor = date ?? new Date();
-  const selectedDateKey = format(anchor, "yyyy-MM-dd");
+  const selectedDateKey = toDateKey(anchor);
 
   const openScheduleEvent = (event: ScheduleEvent) => {
     navigate({
@@ -224,12 +209,12 @@ function CalendarPanel() {
     }),
   );
 
-  const eventCountByDate = useEventCountByDate(monthData);
+  const eventDateKeys = useEventDateKeys(monthData);
   const dayEvents = useMemo(() => eventsForDay(dayData?.events ?? [], anchor), [dayData, anchor]);
 
   return (
     <div className="flex h-full flex-col gap-4 p-4">
-      <Card size="sm" className="shrink-0 shadow-xs">
+      <Card className="shrink-0 shadow-xs">
         <CardHeader className="px-4 pb-0">
           <CardTitle className="flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold">{format(anchor, "MMMM yyyy")}</span>
@@ -238,7 +223,7 @@ function CalendarPanel() {
             </Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-4">
+        <CardPanel className="px-4">
           <Calendar
             mode="single"
             captionLayout="label"
@@ -248,13 +233,10 @@ function CalendarPanel() {
             classNames={{
               today: "text-foreground data-[selected=true]:bg-transparent",
             }}
-            components={{
-              DayButton: (props) => (
-                <CalendarDayButtonWrapper eventCountByDate={eventCountByDate} props={props} />
-              ),
-            }}
+            modifiers={{ hasEvents: (day: Date) => eventDateKeys.has(toDateKey(day)) }}
+            modifiersClassNames={{ hasEvents: HAS_EVENTS_DAY_CLASS }}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <Card className="flex min-h-0 flex-1 flex-col gap-3 border-0 bg-transparent py-4 shadow-none ring-0">
@@ -264,12 +246,12 @@ function CalendarPanel() {
             <ToggleGroup
               value={[view]}
               onValueChange={(value) => {
-                const next = Array.isArray(value) ? value.at(-1) : value;
+                // Single-select group: re-pressing the active item yields [] — keep the current view.
+                const next = value[0];
                 if (next === "agenda" || next === "time") setView(next);
               }}
               variant="outline"
               size="sm"
-              spacing={1}
               className="shrink-0"
               aria-label="Calendar drawer view"
             >
@@ -278,7 +260,7 @@ function CalendarPanel() {
             </ToggleGroup>
           </CardTitle>
         </CardHeader>
-        <CardContent className="min-h-0 flex-1 px-4">
+        <CardPanel className="min-h-0 flex-1 px-4">
           {view === "agenda" ? (
             <ScheduleAgenda
               events={dayEvents}
@@ -294,7 +276,7 @@ function CalendarPanel() {
               onSelectEvent={openScheduleEvent}
             />
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );
@@ -379,7 +361,7 @@ function ScheduleMiniTimeGrid({
   }
 
   if (events.length === 0) {
-    return <ScheduleEmptyState label={format(selectedDate, "yyyy-MM-dd")} />;
+    return <ScheduleEmptyState label={toDateKey(selectedDate)} />;
   }
 
   const positioned = layoutDayEvents(events, {

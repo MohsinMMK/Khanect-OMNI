@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui";
@@ -83,9 +83,9 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold">Odontogram</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <DentalChart selectedTooth={selectedTooth} onToothClick={setSelectedTooth} />
-          </CardContent>
+          </CardPanel>
         </Card>
 
         {/* Right: Treatment History */}
@@ -93,7 +93,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold">Treatment History</CardTitle>
           </CardHeader>
-          <CardContent className="gap-y-4">
+          <CardPanel className="gap-y-4">
             {treatments.map((treatment) => (
               <div key={treatment.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
                 {/* Date Block */}
@@ -168,7 +168,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                 </div>
               </div>
             ))}
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     </div>

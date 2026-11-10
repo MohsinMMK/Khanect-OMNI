@@ -9,18 +9,17 @@ import {
   AvatarFallback,
   AvatarImage,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   CardDescription,
   Label,
   Input,
+  toastManager,
 } from "@khanect/ui";
 import { useAppForm } from "../forms/form-hook";
-import { FieldGroup } from "../forms/field";
 import * as v from "valibot";
 import { updateProfileServerFn, uploadAvatarServerFn } from "../../lib/server-fns/settings";
-import { toast } from "sonner";
 
 const AccountSettingsFormSchema = v.object({
   fullName: v.pipe(
@@ -59,11 +58,11 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
     mutationFn: (data: { fullName: string; avatarUrl?: string }) => updateProfileServerFn({ data }),
     onSuccess: () => {
       setSaved(true);
-      toast.success("Profile saved successfully");
+      toastManager.add({ type: "success", title: "Profile saved successfully" });
       setTimeout(() => setSaved(false), 3000);
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to save profile");
+      toastManager.add({ type: "error", title: error.message || "Failed to save profile" });
     },
   });
 
@@ -76,10 +75,10 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
     },
     onSuccess: (data) => {
       setAvatarUrl(data.avatarUrl);
-      toast.success("Avatar uploaded");
+      toastManager.add({ type: "success", title: "Avatar uploaded" });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to upload avatar");
+      toastManager.add({ type: "error", title: error.message || "Failed to upload avatar" });
     },
     onSettled: () => {
       setIsUploading(false);
@@ -108,12 +107,15 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       if (!file) return;
 
       if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
-        toast.error("Please upload an image file (JPEG, PNG, WebP, or GIF)");
+        toastManager.add({
+          type: "error",
+          title: "Please upload an image file (JPEG, PNG, WebP, or GIF)",
+        });
         return;
       }
 
       if (file.size > MAX_AVATAR_SIZE) {
-        toast.error("File size must be less than 2MB");
+        toastManager.add({ type: "error", title: "File size must be less than 2MB" });
         return;
       }
 
@@ -139,9 +141,9 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
           <CardTitle>Profile Information</CardTitle>
           <CardDescription>Update your profile details</CardDescription>
         </CardHeader>
-        <CardContent className="gap-y-4">
+        <CardPanel className="gap-y-4">
           {(updateMutation.error || uploadMutation.error) && (
-            <Alert variant="destructive">
+            <Alert variant="error">
               <AlertTitle>Update failed</AlertTitle>
               <AlertDescription>
                 {(updateMutation.error ?? uploadMutation.error)?.message}
@@ -197,11 +199,11 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
             }}
             className="gap-y-4"
           >
-            <FieldGroup>
+            <div className="flex w-full flex-col gap-4">
               <form.AppField name="fullName">
                 {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
               </form.AppField>
-            </FieldGroup>
+            </div>
 
             {/* Email (read-only) */}
             <div className="flex flex-col gap-2">
@@ -224,7 +226,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
               <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
             </form.AppForm>
           </form>
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

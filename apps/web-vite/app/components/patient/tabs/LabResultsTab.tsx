@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 
@@ -83,7 +83,7 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
         <p className="text-xs text-muted-foreground">{formatDate(order.created_at)}</p>
       </CardHeader>
       {expanded && (
-        <CardContent className="pt-0">
+        <CardPanel className="pt-0">
           {hasResults ? (
             <div className="rounded-2xl border">
               <table className="w-full text-sm">
@@ -126,7 +126,7 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
           ) : (
             <p className="text-sm text-muted-foreground">Results pending entry.</p>
           )}
-        </CardContent>
+        </CardPanel>
       )}
     </Card>
   );

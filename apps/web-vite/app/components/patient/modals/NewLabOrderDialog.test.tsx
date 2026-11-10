@@ -70,4 +70,19 @@ describe("NewLabOrderDialog", () => {
     // Dialog should still render with patient info
     expect(screen.getByText("Arjun Reddy")).toBeInTheDocument();
   });
+
+  it("shows the placeholder, then the chosen panel name in the trigger", async () => {
+    const user = userEvent.setup();
+    await renderNewLabOrderDialog();
+
+    const trigger = screen.getByLabelText("Lab Panel");
+    expect(trigger).toHaveTextContent("Select a panel...");
+
+    await user.click(trigger);
+    await user.click(await screen.findByRole("option", { name: /Lipid Profile/ }));
+
+    expect(trigger).toHaveTextContent("Lipid Profile");
+    expect(trigger).not.toHaveTextContent("panel-2");
+    expect(screen.getByText("Cholesterol")).toBeInTheDocument();
+  });
 });

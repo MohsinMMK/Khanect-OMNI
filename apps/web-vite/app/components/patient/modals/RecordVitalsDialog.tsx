@@ -4,15 +4,15 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
+  toastManager,
 } from "@khanect/ui";
 import { useRecordVitalMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface RecordVitalsDialogProps {
   open: boolean;
@@ -54,11 +54,11 @@ export function RecordVitalsDialog({
         },
         {
           onSuccess: () => {
-            toast.success("Vitals recorded");
+            toastManager.add({ type: "success", title: "Vitals recorded" });
             form.reset();
             onOpenChange(false);
           },
-          onError: () => toast.error("Failed to record vitals"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to record vitals" }),
         },
       );
     },
@@ -66,7 +66,7 @@ export function RecordVitalsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Record vitals</DialogTitle>
         </DialogHeader>
@@ -135,7 +135,7 @@ export function RecordVitalsDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

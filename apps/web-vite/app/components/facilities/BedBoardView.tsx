@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { BedIcon, CircleAlertIcon, CircleCheckIcon, WrenchIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../shell/PageSurface";
@@ -154,13 +154,13 @@ function WardSection({ ward }: { ward: Ward }) {
           <p className="mt-1 text-xs text-muted-foreground">Occupancy</p>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {ward.beds.map((bed) => (
             <BedCard key={bed.id} bed={bed} />
           ))}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

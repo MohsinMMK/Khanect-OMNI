@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Drawer,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
   Input,
   Label,
   Separator,
@@ -79,17 +80,17 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-[520px] overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="sm:max-w-[520px]">
+        <DrawerHeader>
+          <DrawerTitle className="flex items-center gap-2">
             Claim {displayClaim.claim_number}
             <ClaimStatusBadge status={displayClaim.status} />
-          </SheetTitle>
-          <SheetDescription>Insurance claim details and status management.</SheetDescription>
-        </SheetHeader>
+          </DrawerTitle>
+          <DrawerDescription>Insurance claim details and status management.</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="mt-6 flex flex-col gap-5">
+        <DrawerPanel className="flex flex-col gap-5">
           {/* Details Grid */}
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
@@ -198,8 +199,8 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
               {error}
             </div>
           )}
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerPanel>
+      </DrawerPopup>
+    </Drawer>
   );
 }

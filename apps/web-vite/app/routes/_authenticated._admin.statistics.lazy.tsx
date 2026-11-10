@@ -5,12 +5,12 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -76,6 +76,12 @@ const insightCardDefs: InsightCardDef[] = [
     icon: ChartColumnIcon,
     sparklineColor: "var(--chart-3)",
   },
+];
+
+const DATE_RANGE_ITEMS = [
+  { label: "Last 7 days", value: "7d" },
+  { label: "Last 30 days", value: "30d" },
+  { label: "Last 90 days", value: "90d" },
 ];
 
 function normalizeDashboardStats(source: DashboardStatsResult): DashboardStatsResult {
@@ -240,8 +246,13 @@ export function StatisticsPage() {
 
   /* ----- derived -------------------------------------------------- */
   const reportData = buildStatisticsReportData(normalizedData, filters);
-  const departmentOptions = ["All departments", ...normalizedData.departments.map((d) => d.name)];
-  const personaOptions = ["all", ...normalizedData.personas.map((p) => p.key)];
+  const departmentItems = ["All departments", ...normalizedData.departments.map((d) => d.name)].map(
+    (name) => ({ label: name, value: name }),
+  );
+  const personaItems = ["all", ...normalizedData.personas.map((p) => p.key)].map((key) => ({
+    label: key === "all" ? "All personas" : key.charAt(0).toUpperCase() + key.slice(1),
+    value: key,
+  }));
 
   async function handleExport() {
     setIsExporting(true);
@@ -286,11 +297,12 @@ export function StatisticsPage() {
         }
       />
       <Card>
-        <CardContent className="flex flex-wrap items-center gap-3">
+        <CardPanel className="flex flex-wrap items-center gap-3">
           <Badge variant="secondary" className="h-5 text-xs">
             Live
           </Badge>
           <Select
+            items={DATE_RANGE_ITEMS}
             value={filters.dateRange}
             onValueChange={(value) =>
               setFilters((f) => ({ ...f, dateRange: value ?? f.dateRange }))
@@ -299,38 +311,36 @@ export function StatisticsPage() {
             <SelectTrigger aria-label="Date range" className="w-[150px]">
               <SelectValue placeholder="Date range" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectPopup>
               <SelectGroup>
-                <SelectItem value="7d" className="text-xs">
-                  Last 7 days
-                </SelectItem>
-                <SelectItem value="30d" className="text-xs">
-                  Last 30 days
-                </SelectItem>
-                <SelectItem value="90d" className="text-xs">
-                  Last 90 days
-                </SelectItem>
+                {DATE_RANGE_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value} className="text-xs">
+                    {item.label}
+                  </SelectItem>
+                ))}
               </SelectGroup>
-            </SelectContent>
+            </SelectPopup>
           </Select>
           <Select
+            items={personaItems}
             value={filters.persona}
             onValueChange={(value) => setFilters((f) => ({ ...f, persona: value ?? f.persona }))}
           >
             <SelectTrigger aria-label="Persona" className="w-[150px]">
               <SelectValue placeholder="Persona" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectPopup>
               <SelectGroup>
-                {personaOptions.map((p) => (
-                  <SelectItem key={p} value={p} className="text-xs">
-                    {p === "all" ? "All personas" : p.charAt(0).toUpperCase() + p.slice(1)}
+                {personaItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value} className="text-xs">
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectGroup>
-            </SelectContent>
+            </SelectPopup>
           </Select>
           <Select
+            items={departmentItems}
             value={filters.department}
             onValueChange={(value) =>
               setFilters((f) => ({ ...f, department: value ?? f.department }))
@@ -339,15 +349,15 @@ export function StatisticsPage() {
             <SelectTrigger aria-label="Department" className="w-[180px]">
               <SelectValue placeholder="Department" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectPopup>
               <SelectGroup>
-                {departmentOptions.map((d) => (
-                  <SelectItem key={d} value={d} className="text-xs">
-                    {d}
+                {departmentItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value} className="text-xs">
+                    {item.label}
                   </SelectItem>
                 ))}
               </SelectGroup>
-            </SelectContent>
+            </SelectPopup>
           </Select>
           <span className="hidden text-xs text-muted-foreground sm:inline">
             Updated{" "}
@@ -356,14 +366,14 @@ export function StatisticsPage() {
               timeStyle: "short",
             })}
           </span>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-3">
         {insightCards.map((card) => {
           const Icon = card.icon;
           return (
-            <Card key={card.key} size="sm">
+            <Card key={card.key}>
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
@@ -378,9 +388,9 @@ export function StatisticsPage() {
                   <Sparkline data={card.sparklineData} color={card.sparklineColor} id={card.key} />
                 )}
               </CardHeader>
-              <CardContent>
+              <CardPanel>
                 <p className="text-sm text-muted-foreground">{card.detail}</p>
-              </CardContent>
+              </CardPanel>
             </Card>
           );
         })}

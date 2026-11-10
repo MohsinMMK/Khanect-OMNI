@@ -135,7 +135,7 @@ describe("ClaimsTable", () => {
   it("shows skeleton loader when isLoading", () => {
     const { container } = render(<ClaimsTable claims={[]} isLoading />);
 
-    expect(container.querySelectorAll("[class*='animate-pulse']").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThan(0);
   });
 
   it("calls onViewClaim when view button is clicked", async () => {

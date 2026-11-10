@@ -2,7 +2,7 @@
  * Revenue Leakage Panel — detected revenue anomalies.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
@@ -56,7 +56,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
           <Badge variant="secondary">{data.total_patterns} patterns</Badge>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardPanel className="flex flex-col gap-3">
         {data.total_at_risk > 0 && (
           <div className="rounded-3xl bg-destructive/5 border border-destructive/10 p-3">
             <p className="text-xs text-muted-foreground">Total at Risk</p>
@@ -104,7 +104,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
             )}
           </div>
         )}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

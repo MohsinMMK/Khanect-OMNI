@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@khanect/ui";
+import { Dialog, DialogPopup, DialogHeader, DialogTitle, DialogDescription } from "@khanect/ui";
 import { Kbd, KbdGroup } from "@khanect/ui/components/kbd";
-import { Input } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { KeyboardIcon, SearchIcon } from "lucide-react";
 import { cn } from "@khanect/ui/lib/utils";
 
@@ -64,7 +64,7 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn("sm:max-w-lg gap-6")}>
+      <DialogPopup className={cn("sm:max-w-lg gap-6")}>
         <DialogHeader className="gap-2">
           <div className="flex items-center gap-2">
             <KeyboardIcon className="size-5 text-muted-foreground" />
@@ -76,16 +76,17 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative">
-          <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
+        <InputGroup>
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             type="text"
             placeholder="Search shortcuts..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="pl-9"
           />
-        </div>
+        </InputGroup>
 
         <div className="flex flex-col gap-5 max-h-[60vh] overflow-y-auto pr-1">
           {filteredGroups.map((group) => (
@@ -109,7 +110,7 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
             </p>
           )}
         </div>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

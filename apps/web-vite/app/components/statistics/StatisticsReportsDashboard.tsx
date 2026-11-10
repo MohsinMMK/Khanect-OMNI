@@ -7,7 +7,7 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -15,10 +15,10 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   Collapsible,
-  CollapsibleContent,
+  CollapsiblePanel,
   CollapsibleTrigger,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -30,9 +30,9 @@ import {
   TableHeader,
   TableRow,
   Tabs,
-  TabsContent,
+  TabsPanel,
   TabsList,
-  TabsTrigger,
+  TabsTab,
 } from "@khanect/ui";
 import { ChevronDownIcon, ChevronUpIcon, DownloadIcon, RefreshCwIcon } from "lucide-react";
 import { StatCard, StatCardGrid } from "@/components/shell/page-kit";
@@ -156,6 +156,12 @@ type StatisticsReportsDashboardProps = {
   headless?: boolean;
 };
 
+const DATE_RANGE_ITEMS = [
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+  { value: "90d", label: "Last 90 days" },
+];
+
 const overviewChartConfig = {
   appointments: { label: "Appointments", color: "var(--chart-1)" },
   tasks: { label: "Tasks", color: "var(--chart-2)" },
@@ -234,12 +240,18 @@ export function StatisticsReportsDashboard({
   description = "A tenant-wide reporting workspace for operational personas, department activity, finance, and compliance.",
   headless = false,
 }: StatisticsReportsDashboardProps) {
-  const departmentOptions = useMemo(
-    () => ["All departments", ...data.departments.map((department) => department.name)],
+  const departmentItems = useMemo(
+    () =>
+      ["All departments", ...data.departments.map((department) => department.name)].map(
+        (department) => ({ value: department, label: department }),
+      ),
     [data.departments],
   );
 
-  const personaOptions = ["all", ...data.personas.map((persona) => persona.key)];
+  const personaItems = ["all", ...data.personas.map((persona) => persona.key)].map((persona) => ({
+    value: persona,
+    label: persona === "all" ? "All personas" : persona.charAt(0).toUpperCase() + persona.slice(1),
+  }));
 
   const [exportsOpen, setExportsOpen] = useState(false);
 
@@ -278,6 +290,7 @@ export function StatisticsReportsDashboard({
                   Date range
                 </span>
                 <Select
+                  items={DATE_RANGE_ITEMS}
                   value={filters.dateRange}
                   onValueChange={(value) =>
                     onFiltersChange?.({
@@ -289,19 +302,15 @@ export function StatisticsReportsDashboard({
                   <SelectTrigger aria-label="Date range" className="h-8 text-xs">
                     <SelectValue placeholder="Date range" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectPopup>
                     <SelectGroup>
-                      <SelectItem value="7d" className="text-xs">
-                        Last 7 days
-                      </SelectItem>
-                      <SelectItem value="30d" className="text-xs">
-                        Last 30 days
-                      </SelectItem>
-                      <SelectItem value="90d" className="text-xs">
-                        Last 90 days
-                      </SelectItem>
+                      {DATE_RANGE_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                          {item.label}
+                        </SelectItem>
+                      ))}
                     </SelectGroup>
-                  </SelectContent>
+                  </SelectPopup>
                 </Select>
               </div>
 
@@ -310,6 +319,7 @@ export function StatisticsReportsDashboard({
                   Persona
                 </span>
                 <Select
+                  items={personaItems}
                   value={filters.persona}
                   onValueChange={(value) =>
                     onFiltersChange?.({
@@ -321,17 +331,15 @@ export function StatisticsReportsDashboard({
                   <SelectTrigger aria-label="Persona" className="h-8 text-xs">
                     <SelectValue placeholder="Persona" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectPopup>
                     <SelectGroup>
-                      {personaOptions.map((persona) => (
-                        <SelectItem key={persona} value={persona} className="text-xs">
-                          {persona === "all"
-                            ? "All personas"
-                            : persona.charAt(0).toUpperCase() + persona.slice(1)}
+                      {personaItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                          {item.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>
-                  </SelectContent>
+                  </SelectPopup>
                 </Select>
               </div>
 
@@ -340,6 +348,7 @@ export function StatisticsReportsDashboard({
                   Department
                 </span>
                 <Select
+                  items={departmentItems}
                   value={filters.department}
                   onValueChange={(value) =>
                     onFiltersChange?.({
@@ -351,15 +360,15 @@ export function StatisticsReportsDashboard({
                   <SelectTrigger aria-label="Department" className="h-8 text-xs">
                     <SelectValue placeholder="Department" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectPopup>
                     <SelectGroup>
-                      {departmentOptions.map((department) => (
-                        <SelectItem key={department} value={department} className="text-xs">
-                          {department}
+                      {departmentItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                          {item.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>
-                  </SelectContent>
+                  </SelectPopup>
                 </Select>
               </div>
 
@@ -376,11 +385,11 @@ export function StatisticsReportsDashboard({
           </CardHeader>
 
           {data.warning ? (
-            <CardContent className="p-4 pt-3">
+            <CardPanel className="p-4 pt-3">
               <Alert className="py-2">
                 <AlertDescription className="text-xs">{data.warning}</AlertDescription>
               </Alert>
-            </CardContent>
+            </CardPanel>
           ) : null}
         </Card>
       )}
@@ -408,10 +417,14 @@ export function StatisticsReportsDashboard({
             <span className="text-xs hidden sm:inline">
               {exportsOpen ? "Hide" : "Show"} history
             </span>
-            {exportsOpen ? <ChevronUpIcon className="size-4" /> : <ChevronDownIcon className="size-4" />}
+            {exportsOpen ? (
+              <ChevronUpIcon className="size-4" />
+            ) : (
+              <ChevronDownIcon className="size-4" />
+            )}
           </div>
         </CollapsibleTrigger>
-        <CollapsibleContent>
+        <CollapsiblePanel>
           <div className="px-3 pb-3">
             {exportHistory.length > 0 ? (
               <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
@@ -440,18 +453,18 @@ export function StatisticsReportsDashboard({
               <p className="text-xs text-muted-foreground py-2">No exports recorded yet</p>
             )}
           </div>
-        </CollapsibleContent>
+        </CollapsiblePanel>
       </Collapsible>
 
       <Tabs defaultValue="overview" className="flex flex-col gap-4">
         <TabsList className="w-fit max-w-full overflow-x-auto">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="personas">Personas</TabsTrigger>
-          <TabsTrigger value="departments">Departments</TabsTrigger>
-          <TabsTrigger value="finance">Finance</TabsTrigger>
+          <TabsTab value="overview">Overview</TabsTab>
+          <TabsTab value="personas">Personas</TabsTab>
+          <TabsTab value="departments">Departments</TabsTab>
+          <TabsTab value="finance">Finance</TabsTab>
         </TabsList>
 
-        <TabsContent value="overview" className="flex flex-col gap-6">
+        <TabsPanel value="overview" className="flex flex-col gap-6">
           <SectionHeading
             eyebrow="Hospital Pulse"
             title="Overview"
@@ -481,7 +494,7 @@ export function StatisticsReportsDashboard({
                   Appointments, tasks, and occupancy pressure for the selected range.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="min-h-[320px]">
+              <CardPanel className="min-h-[320px]">
                 <ChartContainer config={overviewChartConfig} className="min-h-[320px] w-full">
                   <LineChart
                     accessibilityLayer
@@ -512,7 +525,7 @@ export function StatisticsReportsDashboard({
                     />
                   </LineChart>
                 </ChartContainer>
-              </CardContent>
+              </CardPanel>
             </Card>
 
             <Card>
@@ -522,7 +535,7 @@ export function StatisticsReportsDashboard({
                   Signals worth checking before they become operational drag.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-3">
+              <CardPanel className="flex flex-col gap-3">
                 {data.overview.alerts.length > 0 ? (
                   data.overview.alerts.map((item) => (
                     <div
@@ -543,26 +556,26 @@ export function StatisticsReportsDashboard({
                     No alerting signals for this slice.
                   </div>
                 )}
-              </CardContent>
+              </CardPanel>
             </Card>
           </div>
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="personas" className="flex flex-col gap-6">
+        <TabsPanel value="personas" className="flex flex-col gap-6">
           <PersonaSection personas={data.personas} />
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="departments" className="flex flex-col gap-6">
+        <TabsPanel value="departments" className="flex flex-col gap-6">
           <DepartmentSection departments={data.departments} />
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="finance" className="flex flex-col gap-6">
+        <TabsPanel value="finance" className="flex flex-col gap-6">
           <FinancialComplianceSection
             financial={data.financial}
             compliance={data.compliance}
             trends={data.overview.trends}
           />
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </div>
   );
@@ -596,7 +609,7 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
                   <MetricPill label="SLA" value={persona.sla} />
                 </div>
               </CardHeader>
-              <CardContent className="flex flex-col gap-4">
+              <CardPanel className="flex flex-col gap-4">
                 <div className="rounded-3xl border bg-muted/25 px-4 py-3">
                   <p className="text-sm font-medium">{persona.highlight}</p>
                 </div>
@@ -610,15 +623,15 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
                     </div>
                   ))}
                 </div>
-              </CardContent>
+              </CardPanel>
             </Card>
           ))}
         </div>
       ) : (
         <Card className="border-dashed">
-          <CardContent className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
+          <CardPanel className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
             No persona data available
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </section>
@@ -656,7 +669,7 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
               <CardTitle className="text-lg">Department comparison</CardTitle>
               <CardDescription>Occupancy and patient load side by side.</CardDescription>
             </CardHeader>
-            <CardContent className="min-h-[300px]">
+            <CardPanel className="min-h-[300px]">
               <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
                 <BarChart
                   accessibilityLayer
@@ -675,7 +688,7 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
                   />
                 </BarChart>
               </ChartContainer>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           <Card>
@@ -685,7 +698,7 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
                 Sortable view for staffing, volume, and risk review.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -723,14 +736,14 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
                   ))}
                 </TableBody>
               </Table>
-            </CardContent>
+            </CardPanel>
           </Card>
         </div>
       ) : (
         <Card className="border-dashed">
-          <CardContent className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
+          <CardPanel className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
             No department data available
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </section>
@@ -762,7 +775,7 @@ function FinancialComplianceSection({
               Paid collections across the selected reporting window.
             </CardDescription>
           </CardHeader>
-          <CardContent className="min-h-[260px]">
+          <CardPanel className="min-h-[260px]">
             <ChartContainer config={financeChartConfig} className="min-h-[260px] w-full">
               <AreaChart
                 accessibilityLayer
@@ -783,7 +796,7 @@ function FinancialComplianceSection({
                 />
               </AreaChart>
             </ChartContainer>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <div className="grid gap-4">
@@ -791,24 +804,24 @@ function FinancialComplianceSection({
             <CardHeader>
               <CardTitle className="text-lg">Finance snapshot</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
+            <CardPanel className="grid gap-3 sm:grid-cols-2">
               <MetricPill label="Paid" value={formatCurrency(financial.paidRevenue)} />
               <MetricPill label="Pending" value={formatCurrency(financial.pendingRevenue)} />
               <MetricPill label="Overdue invoices" value={financial.overdueInvoices.toString()} />
               <MetricPill label="Collection rate" value={`${financial.collectionRate}%`} />
-            </CardContent>
+            </CardPanel>
           </Card>
 
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Compliance pulse</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
+            <CardPanel className="grid gap-3 sm:grid-cols-2">
               <MetricPill label="Compliant" value={compliance.compliant.toString()} />
               <MetricPill label="Non-compliant" value={compliance.nonCompliant.toString()} />
               <MetricPill label="Due soon" value={compliance.dueSoon.toString()} />
               <MetricPill label="Critical" value={compliance.critical.toString()} />
-            </CardContent>
+            </CardPanel>
           </Card>
         </div>
       </div>
@@ -818,7 +831,7 @@ function FinancialComplianceSection({
           <CardHeader>
             <CardTitle className="text-lg">Top outstanding balances</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          <CardPanel className="flex flex-col gap-3">
             {financial.topOutstanding.map((item) => (
               <div
                 key={item.label}
@@ -833,14 +846,14 @@ function FinancialComplianceSection({
                 <span className="text-sm font-semibold">{formatCurrency(item.value)}</span>
               </div>
             ))}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Top compliance issues</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          <CardPanel className="flex flex-col gap-3">
             {compliance.topIssues.map((item) => (
               <div
                 key={item.label}
@@ -855,7 +868,7 @@ function FinancialComplianceSection({
                 <Badge variant={item.value > 0 ? "outline" : "secondary"}>{item.value}</Badge>
               </div>
             ))}
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     </section>

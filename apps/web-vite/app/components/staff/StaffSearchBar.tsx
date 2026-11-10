@@ -1,4 +1,4 @@
-import { Input } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { SearchIcon } from "lucide-react";
 
 interface StaffSearchBarProps {
@@ -13,15 +13,17 @@ export function StaffSearchBar({
   placeholder = "Search...",
 }: StaffSearchBarProps) {
   return (
-    <div className="relative flex-1 max-w-md">
-      <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-      <Input
+    <InputGroup className="flex-1 max-w-md">
+      <InputGroupAddon>
+        <SearchIcon />
+      </InputGroupAddon>
+      <InputGroupInput
         type="text"
+        size="lg"
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="pl-9 h-10"
       />
-    </div>
+    </InputGroup>
   );
 }

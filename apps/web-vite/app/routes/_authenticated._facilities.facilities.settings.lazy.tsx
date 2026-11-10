@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/settings")({
@@ -43,7 +43,7 @@ function FacilitiesSettingsPage() {
               Notifications
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm">Push notifications</span>
               <input
@@ -68,7 +68,7 @@ function FacilitiesSettingsPage() {
                 onChange={(e) => setNotifications((p) => ({ ...p, sms: e.target.checked }))}
               />
             </label>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
@@ -78,7 +78,7 @@ function FacilitiesSettingsPage() {
               Appearance
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm">Dark mode</span>
               <input
@@ -95,7 +95,7 @@ function FacilitiesSettingsPage() {
                 onChange={(e) => setPreferences((p) => ({ ...p, compactView: e.target.checked }))}
               />
             </label>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
@@ -105,7 +105,7 @@ function FacilitiesSettingsPage() {
               Account
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <Button variant="outline" className="w-full justify-start gap-3">
               <ShieldIcon className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Change password</span>
@@ -118,7 +118,7 @@ function FacilitiesSettingsPage() {
               <GlobeIcon className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Language preferences</span>
             </Button>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <div className="flex justify-end">

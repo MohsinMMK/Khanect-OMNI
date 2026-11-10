@@ -4,7 +4,7 @@ import type { PatientRecordDetail, DataLayerRuntime } from "@khanect/data-layer"
 import {
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   ChartContainer,
@@ -76,14 +76,14 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
 
       {vitals.length === 0 ? (
         <Card>
-          <CardContent className="py-10">
+          <CardPanel className="py-10">
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>No vitals recorded</EmptyTitle>
               </EmptyHeader>
               <EmptyDescription>Click "Record vitals" to add the first reading.</EmptyDescription>
             </Empty>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
         <>
@@ -95,7 +95,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                   Pulse (bpm)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardPanel>
                 <ChartContainer config={pulseConfig} className="h-[120px] w-full">
                   <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -111,7 +111,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                     />
                   </LineChart>
                 </ChartContainer>
-              </CardContent>
+              </CardPanel>
             </Card>
 
             <Card>
@@ -120,7 +120,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                   Blood pressure (mmHg)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardPanel>
                 <ChartContainer config={bpConfig} className="h-[120px] w-full">
                   <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -143,7 +143,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                     />
                   </LineChart>
                 </ChartContainer>
-              </CardContent>
+              </CardPanel>
             </Card>
 
             <Card>
@@ -152,7 +152,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                   SpO₂ (%)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardPanel>
                 <ChartContainer config={spo2Config} className="h-[120px] w-full">
                   <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -168,7 +168,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                     />
                   </LineChart>
                 </ChartContainer>
-              </CardContent>
+              </CardPanel>
             </Card>
           </div>
 
@@ -177,7 +177,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-semibold">Vitals history</CardTitle>
             </CardHeader>
-            <CardContent className="overflow-x-auto p-0">
+            <CardPanel className="overflow-x-auto p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -222,7 +222,7 @@ export function VitalsTab({ record, onRecordVitals }: VitalsTabProps) {
                   })}
                 </TableBody>
               </Table>
-            </CardContent>
+            </CardPanel>
           </Card>
         </>
       )}

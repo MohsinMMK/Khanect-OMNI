@@ -2,15 +2,16 @@
 
 import { useState, useCallback } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetFooter,
-  SheetTitle,
-  SheetDescription,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerFooter,
+  DrawerTitle,
+  DrawerDescription,
   Button,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -19,20 +20,18 @@ import {
   Switch,
   Badge,
   Popover,
-  PopoverContent,
+  PopoverPopup,
   PopoverTrigger,
   Calendar,
   Collapsible,
-  CollapsibleContent,
+  CollapsiblePanel,
   CollapsibleTrigger,
   Field,
-  FieldContent,
   FieldDescription,
-  FieldGroup,
   FieldLabel,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
+  Fieldset,
+  FieldsetLegend,
+  Separator,
 } from "@khanect/ui";
 import {
   ArrowUpDownIcon,
@@ -58,6 +57,149 @@ interface PatientFilterSheetProps {
 }
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+/** Sentinel select value meaning "no filter" for optional enum filters. */
+const ANY = "any";
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+const SORT_OPTIONS: FilterOption[] = [
+  { value: "name", label: "Name" },
+  { value: "createdAt", label: "Date added" },
+  { value: "email", label: "Email" },
+];
+
+const GENDER_OPTIONS: FilterOption[] = [
+  { value: ANY, label: "Any" },
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "other", label: "Other" },
+  { value: "prefer_not_to_say", label: "Prefer not to say" },
+];
+
+const BLOOD_GROUP_OPTIONS: FilterOption[] = [
+  { value: ANY, label: "Any" },
+  ...BLOOD_GROUPS.map((bg) => ({ value: bg, label: bg })),
+];
+
+const SWITCH_FILTERS: {
+  key: "hasAllergies" | "hasEmail" | "hasPhone";
+  id: string;
+  label: string;
+  description: string;
+}[] = [
+  {
+    key: "hasAllergies",
+    id: "filter-allergies",
+    label: "Has Allergies",
+    description: "Only show patients with recorded allergies",
+  },
+  {
+    key: "hasEmail",
+    id: "filter-email",
+    label: "Has Email",
+    description: "Only show patients with an email address",
+  },
+  {
+    key: "hasPhone",
+    id: "filter-phone",
+    label: "Has Phone",
+    description: "Only show patients with a phone number",
+  },
+];
+
+/** Section heading + helper copy shared by every filter group. */
+function FilterSectionHeader({ title, description }: { title: string; description: string }) {
+  return (
+    <>
+      <FieldsetLegend>{title}</FieldsetLegend>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </>
+  );
+}
+
+/** coss Select driven by `items` so the trigger shows the option label, not the raw value. */
+function OptionSelect({
+  id,
+  ariaLabel,
+  placeholder,
+  options,
+  value,
+  onValueChange,
+}: {
+  id: string;
+  ariaLabel?: string;
+  placeholder: string;
+  options: FilterOption[];
+  value: string;
+  onValueChange: (value: string | null) => void;
+}) {
+  return (
+    <Select items={options} value={value} onValueChange={onValueChange}>
+      <SelectTrigger id={id} className="w-full" aria-label={ariaLabel}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectPopup>
+        <SelectGroup>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectPopup>
+    </Select>
+  );
+}
+
+/** Labelled date picker (Popover + Calendar) for the registered-date range. */
+function DateFilterField({
+  id,
+  label,
+  testId,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  testId: string;
+  value: string | undefined;
+  onChange: (value: string | undefined) => void;
+}) {
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Popover>
+        <PopoverTrigger
+          render={
+            <Button
+              id={id}
+              variant="outline"
+              className={cn(
+                "w-full justify-start text-left font-normal",
+                !value && "text-muted-foreground",
+              )}
+              data-testid={testId}
+            >
+              <CalendarIcon data-icon="inline-start" />
+              {value ? formatDisplayDate(parseDate(value)) : label}
+            </Button>
+          }
+        />
+        <PopoverPopup className="w-auto p-0" align="start" sideOffset={8}>
+          <Calendar
+            mode="single"
+            selected={parseDate(value)}
+            onSelect={(date) => onChange(formatDateISO(date))}
+          />
+        </PopoverPopup>
+      </Popover>
+    </Field>
+  );
+}
 
 function parseDate(str: string | undefined): Date | undefined {
   if (!str) return undefined;
@@ -171,24 +313,24 @@ export function PatientFilterSheet({
   }, 0);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[min(100vw,504px)] max-w-[504px] data-[side=right]:sm:max-w-[504px]">
-        <SheetHeader>
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="w-[min(100vw,504px)] max-w-[504px]">
+        <DrawerHeader>
           <div className="flex items-center gap-2">
             <SlidersHorizontalIcon className="size-5 text-muted-foreground" />
-            <SheetTitle>Filter Patients</SheetTitle>
+            <DrawerTitle>Filter Patients</DrawerTitle>
           </div>
-          <SheetDescription>
+          <DrawerDescription>
             Narrow results by demographics, contact details, and registration date
-          </SheetDescription>
-        </SheetHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
-        <FieldGroup className="flex-1 overflow-y-auto px-6 py-1">
-          <FieldSet>
-            <FieldLegend variant="legend">Quick filters</FieldLegend>
-            <FieldDescription>
-              Shortcuts for the patient record checks staff use most often.
-            </FieldDescription>
+        <DrawerPanel className="flex flex-col gap-6">
+          <Fieldset className="flex flex-col gap-3">
+            <FilterSectionHeader
+              title="Quick filters"
+              description="Shortcuts for the patient record checks staff use most often."
+            />
             <div className="grid grid-cols-2 gap-2">
               {BUILT_IN_PRESETS.map((preset) => {
                 const PresetIcon = preset.icon;
@@ -209,107 +351,56 @@ export function PatientFilterSheet({
                 );
               })}
             </div>
-          </FieldSet>
+          </Fieldset>
 
-          <FieldSeparator />
+          <Separator />
 
-          <FieldSet>
-            <FieldLegend variant="legend">Registered date</FieldLegend>
-            <FieldDescription>
-              Limit results to patients added during a specific date range.
-            </FieldDescription>
-            <FieldGroup className="grid grid-cols-2 gap-3">
-              <Field>
-                <FieldLabel htmlFor="filter-created-after">Start date</FieldLabel>
-                <Popover>
-                  <PopoverTrigger
-                    render={
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !local.createdAfter && "text-muted-foreground",
-                        )}
-                        data-testid="created-after-trigger"
-                      >
-                        <CalendarIcon data-icon="inline-start" />
-                        {local.createdAfter
-                          ? formatDisplayDate(parseDate(local.createdAfter))
-                          : "Start date"}
-                      </Button>
-                    }
-                  />
-                  <PopoverContent className="w-auto p-0" align="start" sideOffset={8}>
-                    <Calendar
-                      mode="single"
-                      selected={parseDate(local.createdAfter)}
-                      onSelect={(date) => update("createdAfter", formatDateISO(date))}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="filter-created-before">End date</FieldLabel>
-                <Popover>
-                  <PopoverTrigger
-                    render={
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-full justify-start text-left font-normal",
-                          !local.createdBefore && "text-muted-foreground",
-                        )}
-                        data-testid="created-before-trigger"
-                      >
-                        <CalendarIcon data-icon="inline-start" />
-                        {local.createdBefore
-                          ? formatDisplayDate(parseDate(local.createdBefore))
-                          : "End date"}
-                      </Button>
-                    }
-                  />
-                  <PopoverContent className="w-auto p-0" align="start" sideOffset={8}>
-                    <Calendar
-                      mode="single"
-                      selected={parseDate(local.createdBefore)}
-                      onSelect={(date) => update("createdBefore", formatDateISO(date))}
-                    />
-                  </PopoverContent>
-                </Popover>
-              </Field>
-            </FieldGroup>
-          </FieldSet>
+          <Fieldset className="flex flex-col gap-3">
+            <FilterSectionHeader
+              title="Registered date"
+              description="Limit results to patients added during a specific date range."
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <DateFilterField
+                id="filter-created-after"
+                label="Start date"
+                testId="created-after-trigger"
+                value={local.createdAfter}
+                onChange={(value) => update("createdAfter", value)}
+              />
+              <DateFilterField
+                id="filter-created-before"
+                label="End date"
+                testId="created-before-trigger"
+                value={local.createdBefore}
+                onChange={(value) => update("createdBefore", value)}
+              />
+            </div>
+          </Fieldset>
 
-          <FieldSeparator />
+          <Separator />
 
-          <FieldSet>
-            <FieldLegend variant="legend">Sort results</FieldLegend>
-            <FieldDescription>
-              Change result order without adding to the active filter count.
-            </FieldDescription>
+          <Fieldset className="flex flex-col gap-3">
+            <FilterSectionHeader
+              title="Sort results"
+              description="Change result order without adding to the active filter count."
+            />
             <Field>
               <FieldLabel htmlFor="filter-sort" className="flex items-center gap-2">
                 <ArrowUpDownIcon className="text-muted-foreground" />
                 Sort by
               </FieldLabel>
-              <Select
+              <OptionSelect
+                id="filter-sort"
+                ariaLabel="Sort by"
+                placeholder="Sort by"
+                options={SORT_OPTIONS}
                 value={local.sortBy ?? "name"}
                 onValueChange={(value) => {
                   update("sortBy", value == null ? undefined : (value as PatientFilters["sortBy"]));
                   if (!local.sortDirection) update("sortDirection", "asc");
                 }}
-              >
-                <SelectTrigger id="filter-sort" className="w-full" aria-label="Sort by">
-                  <SelectValue placeholder="Sort by" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="name">Name</SelectItem>
-                    <SelectItem value="createdAt">Date added</SelectItem>
-                    <SelectItem value="email">Email</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              />
             </Field>
             <ToggleGroup
               value={[local.sortDirection ?? "asc"]}
@@ -319,7 +410,6 @@ export function PatientFilterSheet({
               }}
               variant="outline"
               size="sm"
-              spacing={1}
               className="grid w-full grid-cols-2"
               data-testid="sort-direction"
             >
@@ -330,12 +420,12 @@ export function PatientFilterSheet({
                 Descending
               </ToggleGroupItem>
             </ToggleGroup>
-          </FieldSet>
+          </Fieldset>
 
-          <FieldSeparator />
+          <Separator />
 
           <Collapsible>
-            <FieldSet className="gap-3">
+            <div className="flex flex-col gap-3">
               <CollapsibleTrigger
                 render={
                   <Button
@@ -355,62 +445,41 @@ export function PatientFilterSheet({
                   </Button>
                 }
               />
-              <CollapsibleContent>
-                <FieldGroup className="gap-4 pt-1">
+              <CollapsiblePanel>
+                <div className="flex flex-col gap-4 pt-1">
                   <Field>
                     <FieldLabel htmlFor="filter-gender">Gender</FieldLabel>
-                    <Select
-                      value={local.gender ?? "any"}
+                    <OptionSelect
+                      id="filter-gender"
+                      placeholder="Any gender"
+                      options={GENDER_OPTIONS}
+                      value={local.gender ?? ANY}
                       onValueChange={(value) =>
                         update(
                           "gender",
-                          value === "any" || value == null
+                          value === ANY || value == null
                             ? undefined
                             : (value as PatientFilters["gender"]),
                         )
                       }
-                    >
-                      <SelectTrigger id="filter-gender" className="w-full">
-                        <SelectValue placeholder="Any gender" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectItem value="any">Any</SelectItem>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
-                          <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                    />
                   </Field>
 
                   <Field>
                     <FieldLabel htmlFor="filter-blood">Blood Group</FieldLabel>
-                    <Select
-                      value={local.bloodGroup ?? "any"}
+                    <OptionSelect
+                      id="filter-blood"
+                      placeholder="Any blood group"
+                      options={BLOOD_GROUP_OPTIONS}
+                      value={local.bloodGroup ?? ANY}
                       onValueChange={(value) =>
-                        update("bloodGroup", value === "any" || value == null ? undefined : value)
+                        update("bloodGroup", value === ANY || value == null ? undefined : value)
                       }
-                    >
-                      <SelectTrigger id="filter-blood" className="w-full">
-                        <SelectValue placeholder="Any blood group" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectItem value="any">Any</SelectItem>
-                          {BLOOD_GROUPS.map((bg) => (
-                            <SelectItem key={bg} value={bg}>
-                              {bg}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
+                    />
                   </Field>
 
-                  <FieldSet className="gap-2">
-                    <FieldLegend variant="label">Age Range</FieldLegend>
+                  <Fieldset className="flex flex-col gap-2">
+                    <FieldsetLegend className="text-sm font-medium">Age Range</FieldsetLegend>
                     <div className="flex items-center gap-3">
                       <Field className="flex-1 gap-1.5">
                         <FieldLabel className="text-xs text-muted-foreground">Min</FieldLabel>
@@ -446,56 +515,31 @@ export function PatientFilterSheet({
                         />
                       </Field>
                     </div>
-                  </FieldSet>
+                  </Fieldset>
 
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldLabel htmlFor="filter-allergies">Has Allergies</FieldLabel>
-                      <FieldDescription className="text-xs">
-                        Only show patients with recorded allergies
-                      </FieldDescription>
-                    </FieldContent>
-                    <Switch
-                      id="filter-allergies"
-                      checked={!!local.hasAllergies}
-                      onCheckedChange={(checked) => update("hasAllergies", checked || undefined)}
-                    />
-                  </Field>
-
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldLabel htmlFor="filter-email">Has Email</FieldLabel>
-                      <FieldDescription className="text-xs">
-                        Only show patients with an email address
-                      </FieldDescription>
-                    </FieldContent>
-                    <Switch
-                      id="filter-email"
-                      checked={!!local.hasEmail}
-                      onCheckedChange={(checked) => update("hasEmail", checked || undefined)}
-                    />
-                  </Field>
-
-                  <Field orientation="horizontal">
-                    <FieldContent>
-                      <FieldLabel htmlFor="filter-phone">Has Phone</FieldLabel>
-                      <FieldDescription className="text-xs">
-                        Only show patients with a phone number
-                      </FieldDescription>
-                    </FieldContent>
-                    <Switch
-                      id="filter-phone"
-                      checked={!!local.hasPhone}
-                      onCheckedChange={(checked) => update("hasPhone", checked || undefined)}
-                    />
-                  </Field>
-                </FieldGroup>
-              </CollapsibleContent>
-            </FieldSet>
+                  {SWITCH_FILTERS.map((filter) => (
+                    <Field
+                      key={filter.key}
+                      className="flex-row items-center justify-between gap-4"
+                    >
+                      <div className="flex flex-col gap-1">
+                        <FieldLabel htmlFor={filter.id}>{filter.label}</FieldLabel>
+                        <FieldDescription>{filter.description}</FieldDescription>
+                      </div>
+                      <Switch
+                        id={filter.id}
+                        checked={!!local[filter.key]}
+                        onCheckedChange={(checked) => update(filter.key, checked || undefined)}
+                      />
+                    </Field>
+                  ))}
+                </div>
+              </CollapsiblePanel>
+            </div>
           </Collapsible>
-        </FieldGroup>
+        </DrawerPanel>
 
-        <SheetFooter className="grid grid-cols-2 border-t">
+        <DrawerFooter className="grid grid-cols-2">
           <Button variant="outline" onClick={handleReset} data-testid="filter-reset">
             <XIcon data-icon="inline-start" />
             Reset
@@ -508,8 +552,8 @@ export function PatientFilterSheet({
               </span>
             )}
           </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

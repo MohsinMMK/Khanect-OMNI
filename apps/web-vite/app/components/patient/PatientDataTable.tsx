@@ -6,11 +6,11 @@ import { Checkbox } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "@khanect/ui";
 import { EllipsisIcon, HeartIcon, MailIcon, PencilIcon, PhoneIcon, Trash2Icon } from "lucide-react";
 import { BulkActionBar, type BulkPatientStatus } from "./BulkActionBar";
@@ -203,8 +203,8 @@ export function PatientDataTable({
                             }
                           />
                         </Button>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
+                        <Menu>
+                          <MenuTrigger
                             render={
                               <Button
                                 variant="ghost"
@@ -216,8 +216,8 @@ export function PatientDataTable({
                               </Button>
                             }
                           />
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
+                          <MenuPopup align="end">
+                            <MenuItem
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onEmail?.(patient);
@@ -225,9 +225,9 @@ export function PatientDataTable({
                             >
                               <MailIcon data-icon="inline-start" />
                               Send Email
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem
+                            </MenuItem>
+                            <MenuSeparator />
+                            <MenuItem
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onView?.(patient);
@@ -236,8 +236,8 @@ export function PatientDataTable({
                             >
                               <PencilIcon data-icon="inline-start" />
                               Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
+                            </MenuItem>
+                            <MenuItem
                               className="text-destructive focus:text-destructive"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -246,9 +246,9 @@ export function PatientDataTable({
                             >
                               <Trash2Icon data-icon="inline-start" />
                               Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                            </MenuItem>
+                          </MenuPopup>
+                        </Menu>
                       </div>
                     </TableCell>
                   </TableRow>

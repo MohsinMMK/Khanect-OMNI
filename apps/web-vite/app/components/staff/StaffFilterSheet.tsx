@@ -1,10 +1,18 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Label } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
@@ -17,6 +25,13 @@ export interface StaffFilters {
   nationality?: string;
   location?: string;
 }
+
+const STATUS_ITEMS = [
+  { value: "any", label: "Any" },
+  { value: "active", label: "Active" },
+  { value: "onboarding", label: "Onboarding" },
+  { value: "terminated", label: "Terminated" },
+];
 
 const LS_STAFF_PRESETS_KEY = "khanect:staff-filter-presets";
 
@@ -92,17 +107,17 @@ export function StaffFilterSheet({
   const activeCount = Object.entries(filters).filter(([, v]) => v !== undefined && v !== "").length;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[400px] sm:max-w-[400px] flex flex-col">
-        <SheetHeader className="pb-4">
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="w-[400px] sm:max-w-[400px]">
+        <DrawerHeader>
           <div className="flex items-center gap-2">
             <SlidersHorizontalIcon className="size-5 text-muted-foreground" />
-            <SheetTitle>Filter Staff</SheetTitle>
+            <DrawerTitle>Filter Staff</DrawerTitle>
           </div>
-          <SheetDescription>Narrow results by status and contact details</SheetDescription>
-        </SheetHeader>
+          <DrawerDescription>Narrow results by status and contact details</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto flex flex-col gap-6 py-2">
+        <DrawerPanel className="flex flex-col gap-6">
           {/* Saved presets */}
           {savedPresets.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -167,20 +182,25 @@ export function StaffFilterSheet({
           <div className="flex flex-col gap-2">
             <Label htmlFor="filter-status">Status</Label>
             <Select
+              items={STATUS_ITEMS}
               value={local.status ?? "any"}
               onValueChange={(value) =>
-                update("status", value === "any" ? undefined : (value as StaffFilters["status"]))
+                update(
+                  "status",
+                  value == null || value === "any" ? undefined : (value as StaffFilters["status"]),
+                )
               }
             >
               <SelectTrigger id="filter-status">
                 <SelectValue placeholder="Any status" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="any">Any</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="onboarding">Onboarding</SelectItem>
-                <SelectItem value="terminated">Terminated</SelectItem>
-              </SelectContent>
+              <SelectPopup>
+                {STATUS_ITEMS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
             </Select>
           </div>
 
@@ -226,10 +246,10 @@ export function StaffFilterSheet({
               />
             </div>
           </div>
-        </div>
+        </DrawerPanel>
 
         {/* Footer */}
-        <div className="flex-shrink-0 pt-4 border-t flex gap-3">
+        <DrawerFooter>
           <Button variant="outline" className="flex-1" onClick={handleReset}>
             <XIcon data-icon="inline-start" />
             Reset
@@ -242,8 +262,8 @@ export function StaffFilterSheet({
               </span>
             )}
           </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

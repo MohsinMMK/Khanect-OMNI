@@ -2,19 +2,27 @@
 
 import { useNavigate } from "@tanstack/react-router";
 import {
-  CommandDialog,
   Command,
-  CommandInput,
-  CommandList,
+  CommandCollection,
+  CommandDialog,
+  CommandDialogPopup,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
   CommandItem,
+  CommandList,
+  CommandPanel,
   CommandSeparator,
   CommandShortcut,
-} from "@khanect/ui/components/command";
-import { Kbd } from "@khanect/ui/components/kbd";
+  Kbd,
+  KbdGroup,
+} from "@khanect/ui";
 import {
+  ArrowDownIcon,
   ArrowRightIcon,
+  ArrowUpIcon,
   BedIcon,
   BellIcon,
   BookOpenIcon,
@@ -23,6 +31,7 @@ import {
   CalendarDaysIcon,
   ChartColumnIcon,
   CodeIcon,
+  CornerDownLeftIcon,
   CreditCardIcon,
   FileTextIcon,
   HouseIcon,
@@ -36,21 +45,8 @@ import {
   UserPlusIcon,
   UsersIcon,
 } from "lucide-react";
-import type { ComponentType } from "react";
+import { Fragment, type ComponentType } from "react";
 import { useCommandPalette } from "./CommandPaletteProvider";
-
-interface CommandItemData {
-  id: string;
-  label: string;
-  icon: ComponentType<LucideProps>;
-  shortcut?: string;
-  action: () => void;
-}
-
-interface CommandGroupData {
-  heading: string;
-  items: CommandItemData[];
-}
 
 export function CommandPalette() {
   const { open, setOpen } = useCommandPalette();
@@ -61,251 +57,328 @@ export function CommandPalette() {
     setOpen(false);
   };
 
-  const groups: CommandGroupData[] = [
+  const groups: CommandMenuGroup[] = [
     {
-      heading: "Navigate",
+      value: "Navigate",
+      label: "Navigate",
       items: [
         {
-          id: "nav-dashboard",
+          value: "nav-dashboard",
           label: "Dashboard",
           icon: HouseIcon,
           shortcut: "G D",
-          action: () => handleNavigate("/dashboard"),
+          onSelect: () => handleNavigate("/dashboard"),
         },
         {
-          id: "nav-patients",
+          value: "nav-patients",
           label: "Patients",
           icon: UsersIcon,
           shortcut: "G P",
-          action: () => handleNavigate("/patients"),
+          onSelect: () => handleNavigate("/patients"),
         },
         {
-          id: "nav-schedule",
+          value: "nav-schedule",
           label: "Schedule",
           icon: CalendarCheckIcon,
           shortcut: "G C",
-          action: () => handleNavigate("/schedule"),
+          onSelect: () => handleNavigate("/schedule"),
         },
         {
-          id: "nav-bed-board",
+          value: "nav-bed-board",
           label: "Bed Board",
           icon: BedIcon,
-          action: () => handleNavigate("/facilities/beds"),
+          onSelect: () => handleNavigate("/facilities/beds"),
         },
         {
-          id: "nav-staff",
+          value: "nav-staff",
           label: "Staff",
           icon: IdCardLanyardIcon,
           shortcut: "G S",
-          action: () => handleNavigate("/staff"),
+          onSelect: () => handleNavigate("/staff"),
         },
         {
-          id: "nav-billing",
+          value: "nav-billing",
           label: "Billing",
           icon: CreditCardIcon,
           shortcut: "G B",
-          action: () => handleNavigate("/billing"),
+          onSelect: () => handleNavigate("/billing"),
         },
         {
-          id: "nav-statistics",
+          value: "nav-statistics",
           label: "Statistics",
           icon: ChartColumnIcon,
-          action: () => handleNavigate("/statistics"),
+          onSelect: () => handleNavigate("/statistics"),
         },
       ],
     },
     {
-      heading: "Actions",
+      value: "Actions",
+      label: "Actions",
       items: [
         {
-          id: "act-new-patient",
+          value: "act-new-patient",
           label: "New Patient",
           icon: PlusIcon,
-          action: () => handleNavigate("/patients/new"),
+          onSelect: () => handleNavigate("/patients/new"),
         },
         {
-          id: "act-new-appointment",
+          value: "act-new-appointment",
           label: "New Appointment",
           icon: CalendarCheckIcon,
-          action: () => handleNavigate("/schedule"),
+          onSelect: () => handleNavigate("/schedule"),
         },
         {
-          id: "act-search",
+          value: "act-search",
           label: "Focus Search",
           icon: SearchIcon,
           shortcut: "/",
-          action: () => {
+          onSelect: () => {
             setOpen(false);
             // Focus global search when implemented
           },
         },
         {
-          id: "act-settings",
+          value: "act-settings",
           label: "Settings",
           icon: SettingsIcon,
-          action: () => handleNavigate("/settings"),
+          onSelect: () => handleNavigate("/settings"),
         },
       ],
     },
     {
-      heading: "Patients",
+      value: "Patients",
+      label: "Patients",
       items: [
         {
-          id: "pat-list",
+          value: "pat-list",
           label: "Patient List",
           icon: UsersIcon,
-          action: () => handleNavigate("/patients"),
+          onSelect: () => handleNavigate("/patients"),
         },
         {
-          id: "pat-new",
+          value: "pat-new",
           label: "Add New Patient",
           icon: UserPlusIcon,
-          action: () => handleNavigate("/patients/new"),
+          onSelect: () => handleNavigate("/patients/new"),
         },
       ],
     },
     {
-      heading: "Staff",
+      value: "Staff",
+      label: "Staff",
       items: [
         {
-          id: "staff-list",
+          value: "staff-list",
           label: "Staff Directory",
           icon: IdCardLanyardIcon,
-          action: () => handleNavigate("/staff"),
+          onSelect: () => handleNavigate("/staff"),
         },
         {
-          id: "staff-new",
+          value: "staff-new",
           label: "Add Staff Member",
           icon: UserPlusIcon,
-          action: () => handleNavigate("/staff"),
+          onSelect: () => handleNavigate("/staff"),
         },
       ],
     },
     {
-      heading: "Engagement",
+      value: "Engagement",
+      label: "Engagement",
       items: [
         {
-          id: "eng-timeline",
+          value: "eng-timeline",
           label: "Health Timeline",
           icon: CalendarDaysIcon,
-          action: () => handleNavigate("/engagement/timeline"),
+          onSelect: () => handleNavigate("/engagement/timeline"),
         },
         {
-          id: "eng-reminders",
+          value: "eng-reminders",
           label: "Reminders",
           icon: BellIcon,
-          action: () => handleNavigate("/engagement/reminders"),
+          onSelect: () => handleNavigate("/engagement/reminders"),
         },
         {
-          id: "eng-education",
+          value: "eng-education",
           label: "Education",
           icon: BookOpenIcon,
-          action: () => handleNavigate("/engagement/education"),
+          onSelect: () => handleNavigate("/engagement/education"),
         },
         {
-          id: "eng-referrals",
+          value: "eng-referrals",
           label: "Referrals",
           icon: ArrowRightIcon,
-          action: () => handleNavigate("/referrals"),
+          onSelect: () => handleNavigate("/referrals"),
         },
       ],
     },
     {
-      heading: "Compliance",
+      value: "Compliance",
+      label: "Compliance",
       items: [
         {
-          id: "com-compliance",
+          value: "com-compliance",
           label: "Compliance Overview",
           icon: ShieldCheckIcon,
-          action: () => handleNavigate("/compliance"),
+          onSelect: () => handleNavigate("/compliance"),
         },
         {
-          id: "com-consents",
+          value: "com-consents",
           label: "Consents",
           icon: FileTextIcon,
-          action: () => handleNavigate("/compliance/consents"),
+          onSelect: () => handleNavigate("/compliance/consents"),
         },
         {
-          id: "com-audit",
+          value: "com-audit",
           label: "Audit Logs",
           icon: FileTextIcon,
-          action: () => handleNavigate("/compliance/audit-logs"),
+          onSelect: () => handleNavigate("/compliance/audit-logs"),
         },
       ],
     },
     {
-      heading: "AI & Tools",
+      value: "AI & Tools",
+      label: "AI & Tools",
       items: [
         {
-          id: "ai-insights",
+          value: "ai-insights",
           label: "AI Insights",
           icon: BrainIcon,
-          action: () => handleNavigate("/ai-insights"),
+          onSelect: () => handleNavigate("/ai-insights"),
         },
         {
-          id: "ai-assistant",
+          value: "ai-assistant",
           label: "AI Assistant",
           icon: SparklesIcon,
-          action: () => handleNavigate("/ai-assistant"),
+          onSelect: () => handleNavigate("/ai-assistant"),
         },
         {
-          id: "ai-documents",
+          value: "ai-documents",
           label: "Documents",
           icon: FileTextIcon,
-          action: () => handleNavigate("/documents"),
+          onSelect: () => handleNavigate("/documents"),
         },
         {
-          id: "ai-api-docs",
+          value: "ai-api-docs",
           label: "API Docs",
           icon: CodeIcon,
-          action: () => handleNavigate("/api-docs"),
+          onSelect: () => handleNavigate("/api-docs"),
         },
       ],
     },
   ];
 
+  return <CommandMenuDialog open={open} onOpenChange={setOpen} groups={groups} />;
+}
+
+/** One selectable row in a {@link CommandMenuDialog}. */
+export interface CommandMenuItem {
+  /** Unique within its group; used as the React key and the Base UI item value. */
+  value: string;
+  /** Visible text; also what the input filters against. */
+  label: string;
+  icon?: ComponentType<LucideProps>;
+  /** Space-separated key sequence, e.g. "G D". */
+  shortcut?: string;
+  onSelect: () => void;
+}
+
+/** A labelled section of a {@link CommandMenuDialog}. An empty label renders no heading. */
+export interface CommandMenuGroup {
+  /** Unique across groups; used as the React key. */
+  value: string;
+  label?: string;
+  items: CommandMenuItem[];
+}
+
+interface CommandMenuDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  groups: CommandMenuGroup[];
+  placeholder?: string;
+}
+
+/**
+ * Items-driven coss Command palette in a dialog. Base UI Autocomplete filters
+ * on each item's `label` and drops groups with no matches; Enter on the
+ * highlighted item fires its `onClick`.
+ */
+export function CommandMenuDialog({
+  open,
+  onOpenChange,
+  groups,
+  placeholder = "Type a command or search...",
+}: CommandMenuDialogProps) {
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
-      <Command className="bg-card">
-        <CommandInput placeholder="Type a command or search..." className="text-sm" />
-        <CommandList>
-          <CommandEmpty className="text-sm text-muted-foreground">No results found.</CommandEmpty>
-          {groups.map((group, groupIndex) => (
-            <div key={group.heading}>
-              <CommandGroup heading={group.heading} className="text-sm">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <CommandItem key={item.id} onSelect={item.action} className="cursor-pointer">
-                      <Icon className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="flex-1">{item.label}</span>
-                      {item.shortcut && (
-                        <CommandShortcut>
-                          <KbdGroup shortcut={item.shortcut} />
-                        </CommandShortcut>
-                      )}
-                    </CommandItem>
-                  );
-                })}
-              </CommandGroup>
-              {groupIndex < groups.length - 1 && <CommandSeparator />}
+    <CommandDialog open={open} onOpenChange={onOpenChange}>
+      <CommandDialogPopup aria-label="Command palette">
+        <Command items={groups}>
+          <CommandInput placeholder={placeholder} />
+          <CommandPanel>
+            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandList>
+              {(group: CommandMenuGroup) => (
+                <Fragment key={group.value}>
+                  <CommandGroup items={group.items}>
+                    {group.label && <CommandGroupLabel>{group.label}</CommandGroupLabel>}
+                    <CommandCollection>
+                      {(item: CommandMenuItem) => {
+                        const Icon = item.icon;
+                        return (
+                          <CommandItem key={item.value} value={item} onClick={item.onSelect} className="gap-2">
+                            {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
+                            <span className="flex-1">{item.label}</span>
+                            {item.shortcut && (
+                              <CommandShortcut>
+                                <ShortcutKeys shortcut={item.shortcut} />
+                              </CommandShortcut>
+                            )}
+                          </CommandItem>
+                        );
+                      }}
+                    </CommandCollection>
+                  </CommandGroup>
+                  <CommandSeparator />
+                </Fragment>
+              )}
+            </CommandList>
+          </CommandPanel>
+          <CommandFooter>
+            <div className="flex items-center gap-4">
+              <span className="flex items-center gap-2">
+                <KbdGroup>
+                  <Kbd>
+                    <ArrowUpIcon />
+                  </Kbd>
+                  <Kbd>
+                    <ArrowDownIcon />
+                  </Kbd>
+                </KbdGroup>
+                Navigate
+              </span>
+              <span className="flex items-center gap-2">
+                <Kbd>
+                  <CornerDownLeftIcon />
+                </Kbd>
+                Open
+              </span>
             </div>
-          ))}
-        </CommandList>
-      </Command>
+            <span className="flex items-center gap-2">
+              <Kbd>Esc</Kbd>
+              Close
+            </span>
+          </CommandFooter>
+        </Command>
+      </CommandDialogPopup>
     </CommandDialog>
   );
 }
 
-function KbdGroup({ shortcut }: { shortcut: string }) {
-  const keys = shortcut.split(" ");
+function ShortcutKeys({ shortcut }: { shortcut: string }) {
   return (
-    <span className="flex items-center gap-1">
-      {keys.map((key, i) => (
-        <Kbd key={i} className="h-4 min-w-4 px-1 text-[0.6rem]">
-          {key}
-        </Kbd>
+    <KbdGroup>
+      {shortcut.split(" ").map((key, i) => (
+        <Kbd key={i}>{key}</Kbd>
       ))}
-    </span>
+    </KbdGroup>
   );
 }

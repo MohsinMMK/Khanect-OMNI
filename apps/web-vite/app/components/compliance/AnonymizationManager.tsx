@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -84,7 +84,7 @@ function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -97,7 +97,7 @@ function ConfirmDialog({
             {actionLabel}
           </Button>
         </DialogFooter>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }
@@ -164,9 +164,9 @@ export function AnonymizationManager() {
   if (error) {
     return (
       <Card>
-        <CardContent className="py-10 text-center text-sm text-destructive">
+        <CardPanel className="py-10 text-center text-sm text-destructive">
           Failed to load anonymization jobs: {error.message}
-        </CardContent>
+        </CardPanel>
       </Card>
     );
   }
@@ -200,7 +200,7 @@ export function AnonymizationManager() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {requests.length === 0 ? (
             <div className="py-6 text-center text-sm text-muted-foreground">
               No anonymization requests found.
@@ -271,7 +271,7 @@ export function AnonymizationManager() {
               ))}
             </div>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* View Details Dialog */}
@@ -281,7 +281,7 @@ export function AnonymizationManager() {
           if (!open) setSelectedRequest(null);
         }}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogPopup className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Anonymization Request</DialogTitle>
           </DialogHeader>
@@ -364,7 +364,7 @@ export function AnonymizationManager() {
               )}
             </div>
           )}
-        </DialogContent>
+        </DialogPopup>
       </Dialog>
 
       {/* Confirmation Dialogs */}

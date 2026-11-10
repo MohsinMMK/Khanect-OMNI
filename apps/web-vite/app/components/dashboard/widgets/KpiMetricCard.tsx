@@ -78,7 +78,6 @@ export function KpiMetricCard({
 
   return (
     <Card
-      appearance="outline"
       data-slot="dashboard-kpi-card"
       title={accessibleDetail}
       className={cn(
@@ -86,7 +85,7 @@ export function KpiMetricCard({
         // zero the token + explicit pb-0 so the fixed 24px footer is not padded underneath.
         // Keep 2px top/left/right inset gap only.
         // Outer: shell-canvas 1px hairline (globals.css), no shadow/lift; hover tint only.
-        // Stock base-luma Card radius (official rounded-4xl); outline keeps border + shadow-none.
+        // Stock coss Card border; dashboardOuterSurfaceClass drops the elevation (shadow-none).
         "group/kpi relative @container/card flex h-full min-h-0 flex-col gap-0 [--card-spacing:0px] px-0.5 pt-0.5 pb-0",
         "rounded-4xl *:[img:first-child]:rounded-t-4xl *:[img:last-child]:rounded-b-4xl",
         dashboardOuterSurfaceClass,

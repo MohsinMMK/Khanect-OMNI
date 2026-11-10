@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   CardDescription,
@@ -188,9 +188,9 @@ function AppearanceSettings() {
           <CardTitle>Theme</CardTitle>
           <CardDescription>Choose light, dark, or system</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <ThemeRadioGroup themeMode={themeMode} setThemeMode={setThemeMode} />
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <Card>
@@ -198,9 +198,9 @@ function AppearanceSettings() {
           <CardTitle>Font Style</CardTitle>
           <CardDescription>Choose your preferred font style</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <FontRadioGroup selectedFont={selectedFont} setSelectedFont={setSelectedFont} />
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );
@@ -399,7 +399,7 @@ function GeneralSettings() {
           <CardTitle>Regional</CardTitle>
           <CardDescription>Language and timezone preferences</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="lang">Language</Label>
             <select
@@ -426,7 +426,7 @@ function GeneralSettings() {
               <option value="UTC">UTC</option>
             </select>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );
@@ -450,7 +450,7 @@ function UpgradeSettings() {
             <CardTitle>Current Plan</CardTitle>
             <CardDescription>You are on the Standard plan</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+          <CardPanel className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
               <CheckIcon className="size-4 text-primary" />
               <span>Up to 50 staff members</span>
@@ -463,7 +463,7 @@ function UpgradeSettings() {
               <CheckIcon className="size-4 text-primary" />
               <span>Email support</span>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card className="bg-primary/5 border-primary/30">
@@ -474,7 +474,7 @@ function UpgradeSettings() {
             </CardTitle>
             <CardDescription>Everything in Standard, plus</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+          <CardPanel className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
               <CheckIcon className="size-4 text-primary" />
               <span>Unlimited staff</span>
@@ -494,7 +494,7 @@ function UpgradeSettings() {
             <Button className="mt-2" disabled>
               Contact Sales
             </Button>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     </div>

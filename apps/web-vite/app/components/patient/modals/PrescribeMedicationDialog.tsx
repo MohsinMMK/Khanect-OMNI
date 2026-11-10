@@ -4,20 +4,35 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  toastManager,
 } from "@khanect/ui";
 import {
   usePrescribeMedicationMutation,
   useCreateQueueItemMutation,
   type DataLayerRuntime,
 } from "@khanect/data-layer";
-import { toast } from "sonner";
+
+type MedicationRoute = "Oral" | "IV" | "IM" | "Subcutaneous" | "Topical" | "Inhaled";
+
+const ROUTE_ITEMS: { value: MedicationRoute; label: string }[] = [
+  { value: "Oral", label: "Oral" },
+  { value: "IV", label: "IV" },
+  { value: "IM", label: "IM" },
+  { value: "Subcutaneous", label: "Subcutaneous" },
+  { value: "Topical", label: "Topical" },
+  { value: "Inhaled", label: "Inhaled" },
+];
 
 interface Props {
   open: boolean;
@@ -34,7 +49,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
       name: "",
       dosage: "",
       frequency: "",
-      route: "Oral" as const,
+      route: "Oral" as MedicationRoute,
       durationDays: "",
       instructions: "",
     },
@@ -46,14 +61,14 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
           name: value.name.trim(),
           dosage: value.dosage.trim() || undefined,
           frequency: value.frequency.trim() || undefined,
-          route: value.route as "Oral",
+          route: value.route,
           durationDays: value.durationDays ? Number(value.durationDays) : undefined,
           instructions: value.instructions.trim() || undefined,
         },
         {
           onSuccess: () => {
-            toast.success("Medication prescribed");
-            toast.info("Prescription added to pharmacy queue.");
+            toastManager.add({ type: "success", title: "Medication prescribed" });
+            toastManager.add({ type: "info", title: "Prescription added to pharmacy queue." });
             createQueueItemMutation.mutate({
               type: "prescription",
               priority: "routine",
@@ -65,14 +80,15 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
             form.reset();
             onOpenChange(false);
           },
-          onError: () => toast.error("Failed to prescribe medication"),
+          onError: () =>
+            toastManager.add({ type: "error", title: "Failed to prescribe medication" }),
         },
       );
     },
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Prescribe medication</DialogTitle>
         </DialogHeader>
@@ -136,17 +152,24 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
                   <Label htmlFor="rx-route" className="text-xs">
                     Route
                   </Label>
-                  <NativeSelect
-                    id="rx-route"
+                  <Select
+                    items={ROUTE_ITEMS}
                     value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value as never)}
+                    onValueChange={(v) => {
+                      if (v !== null) f.handleChange(v);
+                    }}
                   >
-                    {["Oral", "IV", "IM", "Subcutaneous", "Topical", "Inhaled"].map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger id="rx-route">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {ROUTE_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               )}
             </form.Field>
@@ -191,7 +214,7 @@ export function PrescribeMedicationDialog({ open, onOpenChange, patientId, runti
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

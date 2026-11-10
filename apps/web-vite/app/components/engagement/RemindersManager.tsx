@@ -5,8 +5,8 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@khanect/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Tabs, TabsPanel, TabsList, TabsTab } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
@@ -241,22 +241,22 @@ export function RemindersManager() {
   return (
     <div className="flex flex-col gap-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col gap-4">
-        <TabsList variant="line" className="w-full justify-start">
-          <TabsTrigger value="schedule" className="flex items-center gap-2">
+        <TabsList variant="underline" className="w-full justify-start">
+          <TabsTab value="schedule" className="flex items-center gap-2">
             <CalendarIcon className="size-4" />
             Schedule
-          </TabsTrigger>
-          <TabsTrigger value="log" className="flex items-center gap-2">
+          </TabsTab>
+          <TabsTab value="log" className="flex items-center gap-2">
             <SendIcon className="size-4" />
             Delivery Log
-          </TabsTrigger>
-          <TabsTrigger value="templates" className="flex items-center gap-2">
+          </TabsTab>
+          <TabsTab value="templates" className="flex items-center gap-2">
             <BellIcon className="size-4" />
             Templates
-          </TabsTrigger>
+          </TabsTab>
         </TabsList>
 
-        <TabsContent value="schedule" className="flex flex-col gap-4">
+        <TabsPanel value="schedule" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Upcoming Reminders</h2>
             <Button
@@ -331,9 +331,9 @@ export function RemindersManager() {
               ))}
             </div>
           )}
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="log" className="flex flex-col gap-4">
+        <TabsPanel value="log" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Delivery Log</h2>
           </div>
@@ -373,9 +373,9 @@ export function RemindersManager() {
               </TableBody>
             </Table>
           </Card>
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="templates" className="flex flex-col gap-4">
+        <TabsPanel value="templates" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Recent Templates</h2>
           </div>
@@ -396,14 +396,14 @@ export function RemindersManager() {
                     </div>
                     <ChannelBadge channel={template.channel} />
                   </CardHeader>
-                  <CardContent className="pt-0">
+                  <CardPanel className="pt-0">
                     <p className="text-xs text-muted-foreground line-clamp-3">{template.content}</p>
-                  </CardContent>
+                  </CardPanel>
                 </Card>
               ))}
             </div>
           )}
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </div>
   );

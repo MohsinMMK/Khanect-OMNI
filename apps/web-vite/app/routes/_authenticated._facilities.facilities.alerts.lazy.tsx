@@ -6,7 +6,7 @@ import { createWebRuntime } from "../lib/data-layer/runtime";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
@@ -63,7 +63,7 @@ function FacilitiesAlertsPage() {
           </h2>
           {unresolvedAlerts.map((alert) => (
             <Card key={alert.id} className={severityClass(alert.severity)}>
-              <CardContent className="flex items-start gap-4 p-6">
+              <CardPanel className="flex items-start gap-4 p-6">
                 {severityIcon(alert.severity)}
                 <div className="flex-1">
                   <h3 className="font-semibold">{alert.title}</h3>
@@ -82,7 +82,7 @@ function FacilitiesAlertsPage() {
                 >
                   {alert.severity}
                 </Badge>
-              </CardContent>
+              </CardPanel>
             </Card>
           ))}
         </div>
@@ -96,7 +96,7 @@ function FacilitiesAlertsPage() {
           </h2>
           {resolvedAlerts.map((alert) => (
             <Card key={alert.id} className="opacity-75">
-              <CardContent className="flex items-center gap-4 p-6">
+              <CardPanel className="flex items-center gap-4 p-6">
                 <CircleCheckIcon className="h-5 w-5 text-primary" />
                 <div className="flex-1">
                   <h3 className="font-medium">{alert.title}</h3>
@@ -105,7 +105,7 @@ function FacilitiesAlertsPage() {
                   </p>
                 </div>
                 <Badge variant="secondary">Resolved</Badge>
-              </CardContent>
+              </CardPanel>
             </Card>
           ))}
         </div>
@@ -113,11 +113,11 @@ function FacilitiesAlertsPage() {
 
       {data.alerts.length === 0 && (
         <Card>
-          <CardContent className="py-12 text-center">
+          <CardPanel className="py-12 text-center">
             <CircleCheckIcon className="mx-auto mb-4 h-12 w-12 text-primary" />
             <h3 className="text-lg font-medium">All Clear</h3>
             <p className="mt-2 text-muted-foreground">No active alerts at the moment.</p>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </PageSurface>

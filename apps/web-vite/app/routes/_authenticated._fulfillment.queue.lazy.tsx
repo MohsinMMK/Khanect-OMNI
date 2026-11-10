@@ -22,21 +22,22 @@ import { useUpdateQueueItemStatusMutation } from "@khanect/data-layer";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Input } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPanel,
 } from "@khanect/ui";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
+import { toastManager } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { toast } from "sonner";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 const webRuntime = createWebRuntime();
@@ -303,7 +304,7 @@ function StatTile({
 }) {
   return (
     <Card>
-      <CardContent className="flex items-center gap-3 p-4">
+      <CardPanel className="flex items-center gap-3 p-4">
         <div
           className={cn(
             "flex size-9 shrink-0 items-center justify-center rounded-2xl",
@@ -318,7 +319,7 @@ function StatTile({
           </p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{label}</p>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }
@@ -394,14 +395,14 @@ function QueueItemSheet({
   if (!item) return null;
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-[460px]">
-        <SheetHeader className="border-b border-border px-6 py-5">
-          <SheetTitle className="text-base">{item.patient_name}</SheetTitle>
-          <SheetDescription className="line-clamp-2">{item.description}</SheetDescription>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onClose()} position="right">
+      <DrawerPopup showCloseButton className="flex w-full flex-col gap-0 p-0 sm:max-w-[460px]">
+        <DrawerHeader className="border-b border-border px-6 py-5">
+          <DrawerTitle className="text-base">{item.patient_name}</DrawerTitle>
+          <DrawerDescription className="line-clamp-2">{item.description}</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
+        <DrawerPanel className="flex flex-col gap-5 px-6 py-5">
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
               <span className="text-xs text-muted-foreground">Type</span>
@@ -439,9 +440,9 @@ function QueueItemSheet({
               </time>
             </div>
           </div>
-        </div>
+        </DrawerPanel>
 
-        <SheetFooter className="mt-auto border-t border-border px-6 py-4">
+        <DrawerFooter className="mt-auto border-t border-border px-6 py-4">
           <div className="flex w-full items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose}>
               Close
@@ -455,7 +456,7 @@ function QueueItemSheet({
                       { id: item.id, status: "in_progress" },
                       {
                         onSuccess: () => {
-                          toast.success("Status updated");
+                          toastManager.add({ type: "success", title: "Status updated" });
                           onStatusUpdated();
                         },
                       },
@@ -474,7 +475,7 @@ function QueueItemSheet({
                       { id: item.id, status: "completed" },
                       {
                         onSuccess: () => {
-                          toast.success("Status updated");
+                          toastManager.add({ type: "success", title: "Status updated" });
                           onStatusUpdated();
                         },
                       },
@@ -486,9 +487,9 @@ function QueueItemSheet({
               )}
             </div>
           </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }
 
@@ -659,15 +660,16 @@ function FulfillmentQueuePage() {
         </div>
 
         {/* ── Search ──────────────────────────────────────────────── */}
-        <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+        <InputGroup>
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search patients, orders…"
-            className="pl-9"
           />
-        </div>
+        </InputGroup>
 
         {/* ── Status filter pills ──────────────────────────────────── */}
         <div className="flex flex-wrap gap-1.5" aria-live="polite">
@@ -717,7 +719,7 @@ function FulfillmentQueuePage() {
               <Badge variant="secondary">{filteredItems.length}</Badge>
             </div>
           </CardHeader>
-          <CardContent className="p-0">
+          <CardPanel className="p-0">
             {sortedItems.length === 0 ? (
               <div className="p-6">
                 <Empty>
@@ -745,7 +747,7 @@ function FulfillmentQueuePage() {
                 ))}
               </div>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
       </PageSurface>
 

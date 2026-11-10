@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -19,10 +19,20 @@ import { Textarea } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@khanect/ui";
 import { CircleAlertIcon, CircleCheckIcon, DropletIcon, FlaskConicalIcon } from "lucide-react";
 import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-fns/lab";
 import type { LabResult } from "@khanect/data-layer";
+
+type ResultFlag = "normal" | "low" | "high" | "critical";
+
+const FLAG_ITEMS: { label: string; value: ResultFlag }[] = [
+  { label: "Normal", value: "normal" },
+  { label: "Low", value: "low" },
+  { label: "High", value: "high" },
+  { label: "Critical", value: "critical" },
+];
 
 interface LabResultsModalProps {
   open: boolean;
@@ -53,7 +63,7 @@ export function LabResultsModal({
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState("");
   const [refRange, setRefRange] = useState("");
-  const [flag, setFlag] = useState<"normal" | "low" | "high" | "critical">("normal");
+  const [flag, setFlag] = useState<ResultFlag>("normal");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -124,7 +134,7 @@ export function LabResultsModal({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
+      <DialogPopup className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -140,7 +150,7 @@ export function LabResultsModal({
         </DialogHeader>
 
         {error && (
-          <Alert variant="destructive">
+          <Alert variant="error">
             <CircleAlertIcon className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
@@ -261,17 +271,27 @@ export function LabResultsModal({
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Flag</Label>
-                  <select
+                  <Label htmlFor="lab-result-flag" className="text-xs">
+                    Flag
+                  </Label>
+                  <Select
+                    items={FLAG_ITEMS}
                     value={flag}
-                    onChange={(e) => setFlag(e.target.value as any)}
-                    className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                    onValueChange={(v) => {
+                      if (v) setFlag(v);
+                    }}
                   >
-                    <option value="normal">Normal</option>
-                    <option value="low">Low</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
-                  </select>
+                    <SelectTrigger id="lab-result-flag">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {FLAG_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               </div>
               <div className="flex flex-col gap-1">
@@ -321,7 +341,7 @@ export function LabResultsModal({
             </Button>
           )}
         </DialogFooter>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

@@ -2,17 +2,25 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@khanect/ui";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@khanect/ui";
-import { Calendar as CalendarPicker, Popover, PopoverContent, PopoverTrigger } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
+import { Field, FieldError, FieldLabel } from "@khanect/ui";
+import { Calendar as CalendarPicker, Popover, PopoverPopup, PopoverTrigger } from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -213,7 +221,7 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
                 </Button>
               }
             />
-            <PopoverContent className="w-auto p-0">
+            <PopoverPopup className="w-auto p-0">
               <CalendarPicker
                 mode="single"
                 captionLayout="dropdown"
@@ -221,7 +229,7 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
                 onSelect={(date) => onChange(formatDateValue(date))}
                 className="rounded-lg border"
               />
-            </PopoverContent>
+            </PopoverPopup>
           </Popover>
         </div>
         {value && (
@@ -268,14 +276,14 @@ function PatientSelectField({
           <FieldLabel htmlFor={id} className="text-xs font-medium text-muted-foreground">
             {label}
           </FieldLabel>
-          <Select value={value} onValueChange={(next) => onChange(next ?? "")}>
+          <Select items={options} value={value} onValueChange={(next) => onChange(next ?? "")}>
             <SelectTrigger
               id={id}
               className="h-auto w-full border-0 bg-transparent p-0 text-sm font-semibold shadow-none focus:ring-0 focus-visible:ring-0"
             >
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent
+            <SelectPopup
               align="start"
               alignItemWithTrigger={false}
               className="min-w-56"
@@ -288,7 +296,7 @@ function PatientSelectField({
                   </SelectItem>
                 ))}
               </SelectGroup>
-            </SelectContent>
+            </SelectPopup>
           </Select>
         </div>
         {value && (
@@ -392,9 +400,9 @@ export function PatientEditSheet({
     (!formData.emergency_contact_phone || isPhoneValid(formData.emergency_contact_phone));
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
         className={cn(
           "!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl",
           viewSheetOpen && "z-[60]",
@@ -408,12 +416,12 @@ export function PatientEditSheet({
           height: "calc(100vh - 32px)",
         }}
       >
-        <SheetHeader className="sr-only">
-          <SheetTitle>{isAddMode ? "Add Patient" : "Edit Patient"}</SheetTitle>
-          <SheetDescription>Edit details for {fullName}</SheetDescription>
-        </SheetHeader>
+        <DrawerHeader className="sr-only">
+          <DrawerTitle>{isAddMode ? "Add Patient" : "Edit Patient"}</DrawerTitle>
+          <DrawerDescription>Edit details for {fullName}</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex-1 overflow-hidden p-5">
+        <DrawerPanel className="p-5">
           {/* Profile Header - Compact in Edit Mode */}
           <div className="flex items-center gap-4 mb-4">
             <Avatar className="size-16 ring-2 ring-background shadow-sm">
@@ -437,7 +445,7 @@ export function PatientEditSheet({
                 Patient Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-5 px-4 pb-4">
+            <CardPanel className="grid grid-cols-2 gap-5 px-4 pb-4">
               <div className="flex flex-col gap-8">
                 <section className="grid gap-3">
                   <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -455,7 +463,7 @@ export function PatientEditSheet({
                     errorMessage="Enter first and last name."
                   />
 
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientDateField
                       id="dateOfBirth"
                       label="Date of Birth"
@@ -472,7 +480,7 @@ export function PatientEditSheet({
                       icon={UserIcon}
                       options={GENDER_OPTIONS}
                     />
-                  </FieldGroup>
+                  </div>
                 </section>
 
                 <section className="grid gap-3">
@@ -491,7 +499,7 @@ export function PatientEditSheet({
                     errorMessage="Enter a valid email address."
                   />
 
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientTextField
                       id="phone"
                       label="Phone"
@@ -510,7 +518,7 @@ export function PatientEditSheet({
                       placeholder="Enter ABHA ID"
                       icon={IdCardIcon}
                     />
-                  </FieldGroup>
+                  </div>
 
                   <PatientTextField
                     id="address"
@@ -528,7 +536,7 @@ export function PatientEditSheet({
                   <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Medical
                   </h3>
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientSelectField
                       id="bloodGroup"
                       label="Blood Group"
@@ -546,14 +554,14 @@ export function PatientEditSheet({
                       placeholder="List any known allergies"
                       icon={CircleAlertIcon}
                     />
-                  </FieldGroup>
+                  </div>
                 </section>
 
                 <section className="grid gap-3">
                   <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Emergency Contact
                   </h3>
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientTextField
                       id="emergencyName"
                       label="Contact Name"
@@ -572,27 +580,25 @@ export function PatientEditSheet({
                       validate={isPhoneValid}
                       errorMessage="Enter at least 10 digits."
                     />
-                  </FieldGroup>
+                  </div>
                 </section>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
-        </div>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={handleCancel}>
-              <XIcon data-icon="inline-start" />
-              Cancel
-            </Button>
-            <Button onClick={handleSave} disabled={!isFormValid}>
-              <CheckIcon data-icon="inline-start" />
-              {isAddMode ? "Create" : "Save"}
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        <DrawerFooter className="shrink-0 gap-3 p-4">
+          <Button variant="outline" onClick={handleCancel}>
+            <XIcon data-icon="inline-start" />
+            Cancel
+          </Button>
+          <Button onClick={handleSave} disabled={!isFormValid}>
+            <CheckIcon data-icon="inline-start" />
+            {isAddMode ? "Create" : "Save"}
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

@@ -4,8 +4,8 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@/lib/utils";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 import {
@@ -29,6 +29,14 @@ interface AuditEntry {
   resource: string;
   details: string;
 }
+
+const ACTION_FILTER_ITEMS: ReadonlyArray<{ label: string; value: "all" | AuditEntry["action"] }> = [
+  { label: "All Actions", value: "all" },
+  { label: "Create", value: "create" },
+  { label: "Update", value: "update" },
+  { label: "Delete", value: "delete" },
+  { label: "View", value: "view" },
+];
 
 const MOCK_ENTRIES: AuditEntry[] = [
   {
@@ -192,54 +200,61 @@ function AuditLogsPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Search */}
-          <div className="relative flex-1 min-w-48">
-            <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-            <Input
+          <InputGroup className="flex-1 min-w-48">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
               type="text"
               placeholder="Search by user or resource..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 pl-9 text-sm"
             />
-          </div>
+          </InputGroup>
 
           {/* Action filter */}
-          <Select value={actionFilter} onValueChange={(v) => setActionFilter(v ?? "all")}>
+          <Select
+            items={ACTION_FILTER_ITEMS}
+            value={actionFilter}
+            onValueChange={(v) => setActionFilter(v ?? "all")}
+          >
             <SelectTrigger className="h-9 w-36 text-sm">
               <SelectValue placeholder="Action" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Actions</SelectItem>
-              <SelectItem value="create">Create</SelectItem>
-              <SelectItem value="update">Update</SelectItem>
-              <SelectItem value="delete">Delete</SelectItem>
-              <SelectItem value="view">View</SelectItem>
-            </SelectContent>
+            <SelectPopup>
+              {ACTION_FILTER_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
           </Select>
 
           {/* Date range */}
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <CalendarIcon className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <Input
+            <InputGroup className="w-36">
+              <InputGroupAddon>
+                <CalendarIcon />
+              </InputGroupAddon>
+              <InputGroupInput
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="h-9 pl-8 text-sm w-36"
                 placeholder="From"
               />
-            </div>
+            </InputGroup>
             <span className="text-sm text-muted-foreground">to</span>
-            <div className="relative">
-              <CalendarIcon className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <Input
+            <InputGroup className="w-36">
+              <InputGroupAddon>
+                <CalendarIcon />
+              </InputGroupAddon>
+              <InputGroupInput
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="h-9 pl-8 text-sm w-36"
                 placeholder="To"
               />
-            </div>
+            </InputGroup>
           </div>
         </div>
       </div>

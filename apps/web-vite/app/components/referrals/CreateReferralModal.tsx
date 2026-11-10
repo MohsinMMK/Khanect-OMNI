@@ -6,11 +6,11 @@ import { useState } from "react";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogHeader,
   DialogTitle,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -43,6 +43,7 @@ export function CreateReferralModal({
   const [error, setError] = useState("");
 
   const hospitals = networkData?.hospitals ?? [];
+  const hospitalItems = hospitals.map((h) => ({ value: h.id, label: h.name }));
 
   async function handleSubmit() {
     if (!toHospitalId || !reason.trim()) {
@@ -71,7 +72,7 @@ export function CreateReferralModal({
         if (!open) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogPopup className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Create Referral</DialogTitle>
         </DialogHeader>
@@ -86,13 +87,14 @@ export function CreateReferralModal({
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-muted-foreground">Target Hospital</label>
             <Select
+              items={hospitalItems}
               value={toHospitalId}
               onValueChange={(v: string | null) => setToHospitalId(v ?? "")}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select hospital..." />
               </SelectTrigger>
-              <SelectContent>
+              <SelectPopup>
                 {hospitals.map((h) => (
                   <SelectItem key={h.id} value={h.id}>
                     <div className="flex items-center gap-2">
@@ -102,7 +104,7 @@ export function CreateReferralModal({
                     </div>
                   </SelectItem>
                 ))}
-              </SelectContent>
+              </SelectPopup>
             </Select>
           </div>
 
@@ -167,7 +169,7 @@ export function CreateReferralModal({
             </Button>
           </div>
         </div>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

@@ -11,7 +11,7 @@ import {
   Badge,
   Card,
   CardAction,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -160,8 +160,8 @@ export interface StatCardProps {
   footerSecondary?: string;
   className?: string;
   /**
-   * Surface treatment on the underlying Card.
-   * Use `outline` for flat dashboard widgets; default keeps elevated SectionCards look.
+   * Surface treatment, exposed as `data-appearance`.
+   * `outline` drops the coss Card shadow for flat dashboard widgets; `default` keeps the stock Card.
    */
   appearance?: "default" | "outline";
 }
@@ -201,8 +201,12 @@ export function StatCard({
   return (
     <Card
       data-slot="stat-card"
-      appearance={appearance}
-      className={cn("@container/card h-full min-h-0", className)}
+      data-appearance={appearance}
+      className={cn(
+        "@container/card h-full min-h-0",
+        appearance === "outline" && "shadow-none",
+        className,
+      )}
     >
       <CardHeader>
         <CardDescription>{title}</CardDescription>
@@ -290,7 +294,6 @@ interface DataCardProps {
   children: React.ReactNode;
   className?: string;
   contentClassName?: string;
-  size?: "default" | "sm";
 }
 
 /** Card + header + body for tables/lists (dashboard-01 table-in-card feel). */
@@ -301,10 +304,9 @@ export function DataCard({
   children,
   className,
   contentClassName,
-  size = "default",
 }: DataCardProps) {
   return (
-    <Card data-slot="data-card" size={size} className={cn("shadow-xs", className)}>
+    <Card data-slot="data-card" className={cn("shadow-xs", className)}>
       {(title || description || action) && (
         <CardHeader>
           {title ? <CardTitle>{title}</CardTitle> : null}
@@ -312,7 +314,7 @@ export function DataCard({
           {action ? <CardAction>{action}</CardAction> : null}
         </CardHeader>
       )}
-      <CardContent className={contentClassName}>{children}</CardContent>
+      <CardPanel className={contentClassName}>{children}</CardPanel>
     </Card>
   );
 }

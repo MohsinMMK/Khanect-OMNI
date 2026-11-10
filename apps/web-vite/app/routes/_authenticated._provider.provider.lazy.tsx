@@ -17,7 +17,7 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -26,21 +26,18 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
   Progress,
   ScrollArea,
   Tabs,
-  TabsContent,
+  TabsPanel,
   TabsList,
-  TabsTrigger,
+  TabsTab,
   Tooltip,
-  TooltipContent,
+  TooltipPopup,
   TooltipProvider,
   TooltipTrigger,
   cn,
@@ -172,9 +169,9 @@ function ProviderDashboardPage() {
                   <item.icon className="size-4" />
                 </div>
               </CardHeader>
-              <CardContent className="pt-0 text-xs text-muted-foreground">
+              <CardPanel className="pt-0 text-xs text-muted-foreground">
                 {item.detail}
-              </CardContent>
+              </CardPanel>
             </Card>
           ))}
         </div>
@@ -200,7 +197,7 @@ function ProviderDashboardPage() {
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
           </CardHeader>
-          <CardContent className="min-h-0">
+          <CardPanel className="min-h-0">
             {events.length === 0 ? (
               <Empty className="min-h-64 border">
                 <EmptyMedia variant="icon">
@@ -213,14 +210,14 @@ function ProviderDashboardPage() {
               </Empty>
             ) : (
               <ScrollArea className="h-[28rem] pr-3">
-                <ItemGroup>
+                <Frame role="list">
                   {events.slice(0, 10).map((event, index) => (
                     <WorklistItem key={event.id} event={event} index={index} />
                   ))}
-                </ItemGroup>
+                </Frame>
               </ScrollArea>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <div className="grid min-h-0 gap-4">
@@ -229,7 +226,7 @@ function ProviderDashboardPage() {
               <CardTitle>Shift progress</CardTitle>
               <CardDescription>Task throughput and urgent attention load.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            <CardPanel className="flex flex-col gap-4">
               <Progress value={taskCompletion}>
                 <div className="flex w-full items-center justify-between gap-3">
                   <span className="text-xs font-medium">Tasks completed</span>
@@ -243,14 +240,14 @@ function ProviderDashboardPage() {
                 <MetricPill label="Done" value={completedTasks} />
                 <MetricPill label="Urgent" value={urgentAlerts.length} />
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           <Tabs defaultValue="tasks" className="min-h-0">
             <div className="flex items-center justify-between gap-3">
               <TabsList>
-                <TabsTrigger value="tasks">Task stream</TabsTrigger>
-                <TabsTrigger value="alerts">Smart alerts</TabsTrigger>
+                <TabsTab value="tasks">Task stream</TabsTab>
+                <TabsTab value="alerts">Smart alerts</TabsTab>
               </TabsList>
               <TooltipProvider delay={100}>
                 <Tooltip>
@@ -261,20 +258,20 @@ function ProviderDashboardPage() {
                   >
                     <BotIcon />
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipPopup>
                     Use the right rail assistant for clinical copilot workflows.
-                  </TooltipContent>
+                  </TooltipPopup>
                 </Tooltip>
               </TooltipProvider>
             </div>
 
-            <TabsContent value="tasks" className="min-h-0">
+            <TabsPanel value="tasks" className="min-h-0">
               <Card className="border-border bg-card ">
                 <CardHeader className="pb-3">
                   <CardTitle>Task stream</CardTitle>
                   <CardDescription>Assigned tasks ordered for shift execution.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   {tasks.length === 0 ? (
                     <Empty className="min-h-56 border">
                       <EmptyMedia variant="icon">
@@ -287,18 +284,18 @@ function ProviderDashboardPage() {
                     </Empty>
                   ) : (
                     <ScrollArea className="h-[22rem] pr-3">
-                      <ItemGroup>
+                      <Frame role="list">
                         {tasks.map((task, index) => (
                           <TaskStreamItem key={task.id} task={task} index={index} />
                         ))}
-                      </ItemGroup>
+                      </Frame>
                     </ScrollArea>
                   )}
-                </CardContent>
+                </CardPanel>
               </Card>
-            </TabsContent>
+            </TabsPanel>
 
-            <TabsContent value="alerts" className="min-h-0">
+            <TabsPanel value="alerts" className="min-h-0">
               <Card className="border-border bg-card ">
                 <CardHeader className="pb-3">
                   <CardTitle>Smart alerts</CardTitle>
@@ -306,7 +303,7 @@ function ProviderDashboardPage() {
                     Clinical and compliance signals that need review.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   {alerts.length === 0 ? (
                     <Empty className="min-h-56 border">
                       <EmptyMedia variant="icon">
@@ -324,9 +321,9 @@ function ProviderDashboardPage() {
                       ))}
                     </div>
                   )}
-                </CardContent>
+                </CardPanel>
               </Card>
-            </TabsContent>
+            </TabsPanel>
           </Tabs>
         </div>
       </div>
@@ -336,55 +333,68 @@ function ProviderDashboardPage() {
   );
 }
 
+// Layout for the worklist/task rows rendered as coss FramePanels inside a Frame list.
+const WORK_ITEM_PANEL_CLASS = "flex items-center gap-3 p-3";
+const WORK_ITEM_MEDIA_CLASS =
+  "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4";
+const WORK_ITEM_CONTENT_CLASS = "flex min-w-0 flex-1 flex-col gap-1";
+const WORK_ITEM_ACTIONS_CLASS = "flex shrink-0 items-center gap-2";
+
 function WorklistItem({ event, index }: { event: ScheduleEvent; index: number }) {
   return (
-    <Item
-      variant="outline"
-      className="animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none"
+    <FramePanel
+      role="listitem"
+      className={cn(
+        WORK_ITEM_PANEL_CLASS,
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none",
+      )}
       style={{ animationDelay: `${index * 35}ms` }}
     >
-      <ItemMedia variant="icon" className="bg-primary/10 text-primary">
+      <div className={cn(WORK_ITEM_MEDIA_CLASS, "bg-primary/10 text-primary")}>
         <StethoscopeIcon />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>{event.reason ?? "General consultation"}</ItemTitle>
-        <ItemDescription>
+      </div>
+      <div className={WORK_ITEM_CONTENT_CLASS}>
+        <FrameTitle>{event.reason ?? "General consultation"}</FrameTitle>
+        <FrameDescription className="line-clamp-2">
           {event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned patient"} at{" "}
           {formatTime(event.scheduledAt)} for {event.durationMinutes} min
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
+        </FrameDescription>
+      </div>
+      <div className={WORK_ITEM_ACTIONS_CLASS}>
         <Badge variant={getScheduleBadgeVariant(event.status)}>{formatLabel(event.status)}</Badge>
-      </ItemActions>
-    </Item>
+      </div>
+    </FramePanel>
   );
 }
 
 function TaskStreamItem({ task, index }: { task: Task; index: number }) {
   return (
-    <Item
-      variant="muted"
-      className="animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none"
+    <FramePanel
+      role="listitem"
+      className={cn(
+        WORK_ITEM_PANEL_CLASS,
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none",
+      )}
       style={{ animationDelay: `${index * 35}ms` }}
     >
-      <ItemMedia
-        variant="icon"
+      <div
         className={cn(
+          WORK_ITEM_MEDIA_CLASS,
           task.priority === "urgent"
             ? "bg-destructive/10 text-destructive"
             : "bg-primary/10 text-primary",
         )}
       >
         {task.status === "completed" ? <CircleCheckIcon /> : <ClipboardListIcon />}
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>{task.title}</ItemTitle>
-        <ItemDescription>
+      </div>
+      <div className={WORK_ITEM_CONTENT_CLASS}>
+        <FrameTitle>{task.title}</FrameTitle>
+        <FrameDescription className="line-clamp-2">
           {task.description ?? "No task notes"}{" "}
           {task.due_at ? `Due ${formatRelativeDate(task.due_at)}` : "No due time"}
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
+        </FrameDescription>
+      </div>
+      <div className={WORK_ITEM_ACTIONS_CLASS}>
         <Badge
           variant={
             task.priority === "urgent"
@@ -397,8 +407,8 @@ function TaskStreamItem({ task, index }: { task: Task; index: number }) {
           {formatLabel(task.priority)}
         </Badge>
         <Badge variant="outline">{formatLabel(task.status)}</Badge>
-      </ItemActions>
-    </Item>
+      </div>
+    </FramePanel>
   );
 }
 
@@ -406,7 +416,7 @@ function SmartAlertItem({ alert }: { alert: MobileAlert }) {
   const urgent = alert.severity === "urgent";
   return (
     <Alert
-      variant={urgent ? "destructive" : "default"}
+      variant={urgent ? "error" : "default"}
       className={cn(
         "transition-colors duration-200 motion-reduce:transition-none",
         alert.severity === "high" && "border-border/20 bg-muted text-muted-foreground",

@@ -10,7 +10,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@khanect/ui/components/breadcrumb";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@khanect/ui/components/tooltip";
 import { cn } from "@khanect/ui/lib/utils";
 import { BotIcon, CalendarIcon, HouseIcon, PanelLeftIcon } from "lucide-react";
 import { NotificationCenter } from "@/components/notifications";
@@ -104,9 +104,9 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                 </Button>
               }
             />
-            <TooltipContent side="bottom">
+            <TooltipPopup side="bottom">
               {isAssistantActive ? "Close assistant" : "Open assistant"}
-            </TooltipContent>
+            </TooltipPopup>
           </Tooltip>
 
           <Tooltip>
@@ -123,9 +123,9 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                 </Button>
               }
             />
-            <TooltipContent side="bottom">
+            <TooltipPopup side="bottom">
               {isCalendarActive ? "Close calendar" : "Open calendar"}
-            </TooltipContent>
+            </TooltipPopup>
           </Tooltip>
 
           <NotificationCenter />

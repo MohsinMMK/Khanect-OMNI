@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { complianceListQueryOptions } from "../lib/server-fns/compliance";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/compliance")({
@@ -34,11 +34,11 @@ function ComplianceListContent() {
       <PageSurface>
         <PageHeader title={"Compliance"} description={"Monitor DPDP and ABDM compliance"} />
         <Card>
-          <CardContent className="py-12">
+          <CardPanel className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
               <h3 className="text-lg font-semibold">Loading...</h3>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       </PageSurface>
     );
@@ -56,14 +56,14 @@ function ComplianceListContent() {
 
       {data.items.length === 0 ? (
         <Card>
-          <CardContent className="py-12">
+          <CardPanel className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
               <h3 className="text-lg font-semibold">No compliance items</h3>
               <p className="mt-1 text-sm text-muted-foreground">
                 Compliance items will appear here.
               </p>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
         <Card>

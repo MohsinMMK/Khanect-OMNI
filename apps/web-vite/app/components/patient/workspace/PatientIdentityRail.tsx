@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarFallback, Badge, Button, Card, CardContent, Separator } from "@khanect/ui";
+import { Avatar, AvatarFallback, Badge, Button, Card, CardPanel, Separator } from "@khanect/ui";
 import type { PatientDetail, PatientDiagnosis } from "@khanect/data-layer";
 import { IdCardIcon, MailIcon, PencilLineIcon, PhoneIcon, TriangleAlertIcon } from "lucide-react";
 
@@ -54,7 +54,7 @@ export function PatientIdentityRail({
           : "rounded-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"
       }
     >
-      <CardContent className={compact ? "p-4" : "p-5 gap-y-4"}>
+      <CardPanel className={compact ? "p-4" : "p-5 gap-y-4"}>
         {/* Avatar + name */}
         <div
           className={`flex ${compact ? "flex-row gap-4 items-center" : "flex-col items-center text-center gap-3"}`}
@@ -153,7 +153,7 @@ export function PatientIdentityRail({
             Edit demographics
           </Button>
         )}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

@@ -2,7 +2,7 @@
  * Voice Escalation Metrics — P0 escalation statistics.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -40,7 +40,7 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
           </div>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardPanel className="flex flex-col gap-3">
         {/* Primary metric */}
         <div className="rounded-3xl bg-muted/50 p-3 text-center">
           <p className="text-xs text-muted-foreground">Avg Time to Escalation</p>
@@ -91,7 +91,7 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
             </>
           )}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

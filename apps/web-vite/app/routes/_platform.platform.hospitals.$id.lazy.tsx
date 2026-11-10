@@ -2,13 +2,14 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerPanel,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -34,6 +35,21 @@ import {
 } from "lucide-react";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+
+const PLAN_TYPE_ITEMS = [
+  { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+  { label: "Trial", value: "trial" },
+  { label: "Enterprise", value: "enterprise" },
+] as const;
+
+const USER_ROLE_ITEMS = [
+  { label: "Staff — general hospital operations", value: "staff" },
+  { label: "Doctor — clinical care and prescribing", value: "doctor" },
+  { label: "Nurse — patient care and vitals", value: "nurse" },
+  { label: "Admin — full hospital management access", value: "admin" },
+  { label: "Billing — invoices, payments, and claims", value: "billing" },
+] as const;
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({
   component: PlatformHospitalDetailPage,
@@ -230,13 +246,13 @@ function PlatformHospitalDetailPage() {
       </div>
 
       {/* Edit Sheet */}
-      <Sheet open={editOpen} onOpenChange={setEditOpen}>
-        <SheetContent className="w-[480px] sm:max-w-[480px]">
-          <SheetHeader className="pb-4">
-            <SheetTitle>Edit Hospital</SheetTitle>
-            <SheetDescription>Update the hospital&apos;s name, slug, and plan.</SheetDescription>
-          </SheetHeader>
-          <div className="flex flex-col gap-4 py-4">
+      <Drawer open={editOpen} onOpenChange={setEditOpen} position="right">
+        <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+          <DrawerHeader className="pb-4">
+            <DrawerTitle>Edit Hospital</DrawerTitle>
+            <DrawerDescription>Update the hospital&apos;s name, slug, and plan.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerPanel className="flex flex-col gap-4 py-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="hospital-name">Name</Label>
               <Input
@@ -257,17 +273,24 @@ function PlatformHospitalDetailPage() {
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="hospital-plan">Plan Type</Label>
-              <select
-                id="hospital-plan"
+              <Select
+                items={PLAN_TYPE_ITEMS}
                 value={editForm.planType}
-                onChange={(e) => setEditForm((prev) => ({ ...prev, planType: e.target.value }))}
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                onValueChange={(planType) => {
+                  if (planType) setEditForm((prev) => ({ ...prev, planType }));
+                }}
               >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="trial">Trial</option>
-                <option value="enterprise">Enterprise</option>
-              </select>
+                <SelectTrigger id="hospital-plan">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectPopup>
+                  {PLAN_TYPE_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
             </div>
             <div className="flex gap-3 pt-4">
               <Button variant="outline" onClick={() => setEditOpen(false)} className="flex-1">
@@ -277,20 +300,20 @@ function PlatformHospitalDetailPage() {
                 {isSaving ? "Saving..." : "Save Changes"}
               </Button>
             </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+          </DrawerPanel>
+        </DrawerPopup>
+      </Drawer>
 
       {/* Add User Sheet */}
-      <Sheet open={addUserOpen} onOpenChange={setAddUserOpen}>
-        <SheetContent className="w-[480px] sm:max-w-[480px]">
-          <SheetHeader className="pb-4">
-            <SheetTitle>Add Hospital User</SheetTitle>
-            <SheetDescription>
+      <Drawer open={addUserOpen} onOpenChange={setAddUserOpen} position="right">
+        <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+          <DrawerHeader className="pb-4">
+            <DrawerTitle>Add Hospital User</DrawerTitle>
+            <DrawerDescription>
               Send an invite and attach the user profile to {hospital.name}.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="flex flex-col gap-4 py-4">
+            </DrawerDescription>
+          </DrawerHeader>
+          <DrawerPanel className="flex flex-col gap-4 py-4">
             {addUserError ? (
               <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                 {addUserError}
@@ -332,6 +355,7 @@ function PlatformHospitalDetailPage() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="user-role">Role</Label>
               <Select
+                items={USER_ROLE_ITEMS}
                 value={addUserForm.role}
                 onValueChange={(role) =>
                   setAddUserForm((prev) => ({ ...prev, role: role ?? "staff" }))
@@ -340,13 +364,13 @@ function PlatformHospitalDetailPage() {
                 <SelectTrigger id="user-role">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="staff">Staff — general hospital operations</SelectItem>
-                  <SelectItem value="doctor">Doctor — clinical care and prescribing</SelectItem>
-                  <SelectItem value="nurse">Nurse — patient care and vitals</SelectItem>
-                  <SelectItem value="admin">Admin — full hospital management access</SelectItem>
-                  <SelectItem value="billing">Billing — invoices, payments, and claims</SelectItem>
-                </SelectContent>
+                <SelectPopup>
+                  {USER_ROLE_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
               </Select>
               <div className="flex items-start gap-1.5 rounded-lg border bg-muted/40 p-2.5 text-xs text-muted-foreground">
                 <InfoIcon className="size-3.5 shrink-0 mt-0.5" />
@@ -377,9 +401,9 @@ function PlatformHospitalDetailPage() {
                 {isAddingUser ? "Inviting..." : "Send Invite"}
               </Button>
             </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+          </DrawerPanel>
+        </DrawerPopup>
+      </Drawer>
     </PageSurface>
   );
 }

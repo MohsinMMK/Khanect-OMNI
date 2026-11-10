@@ -1,10 +1,18 @@
 "use client";
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import {
   CalendarIcon,
   CircleAlertIcon,
@@ -89,9 +97,9 @@ export function PatientViewSheet({
   const bloodGroupStyle = BLOOD_GROUP_COLORS[bloodGroup] || "text-muted-foreground bg-muted";
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
         data-nested-open={editOpen ? "" : undefined}
         className={cn(
           "!w-[800px] !max-w-[800px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
@@ -108,12 +116,12 @@ export function PatientViewSheet({
           transition: "transform 300ms ease-in-out",
         }}
       >
-        <SheetHeader className="sr-only">
-          <SheetTitle>Patient Details</SheetTitle>
-          <SheetDescription>View details for {fullName}</SheetDescription>
-        </SheetHeader>
+        <DrawerHeader className="sr-only">
+          <DrawerTitle>Patient Details</DrawerTitle>
+          <DrawerDescription>View details for {fullName}</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <DrawerPanel className="p-6">
           {/* Profile Header */}
           <div className="flex flex-col items-center text-center mb-6">
             <Avatar className="size-24 ring-4 ring-background">
@@ -149,7 +157,7 @@ export function PatientViewSheet({
                 Contact Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-4">
+            <CardPanel className="grid gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
                   <MailIcon />
@@ -179,7 +187,7 @@ export function PatientViewSheet({
                   <p className="text-xs text-muted-foreground">Address</p>
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           {/* Medical Information Card */}
@@ -189,7 +197,7 @@ export function PatientViewSheet({
                 Medical Information
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
@@ -225,7 +233,7 @@ export function PatientViewSheet({
                   </div>
                 </div>
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           {/* ABHA ID Card */}
@@ -236,7 +244,7 @@ export function PatientViewSheet({
                   ABHA (Ayushman Bharat)
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardPanel>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-primary/10 text-primary">
                     <HeartIcon />
@@ -246,7 +254,7 @@ export function PatientViewSheet({
                     <p className="text-xs text-muted-foreground">ABHA ID</p>
                   </div>
                 </div>
-              </CardContent>
+              </CardPanel>
             </Card>
           )}
 
@@ -257,7 +265,7 @@ export function PatientViewSheet({
                 Emergency Contact
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               <div className="grid gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
@@ -285,13 +293,13 @@ export function PatientViewSheet({
                   </div>
                 )}
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
-        </div>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
-          <div className="flex gap-3">
+        <DrawerFooter className="shrink-0 p-4">
+          <div className="flex w-full gap-3">
             <Button
               variant="outline"
               className="flex-1"
@@ -317,8 +325,8 @@ export function PatientViewSheet({
               <span className="ml-2">Delete</span>
             </Button>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

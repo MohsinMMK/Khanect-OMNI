@@ -6,7 +6,7 @@ import { Alert, AlertDescription, AlertTitle, Button, Input } from "@khanect/ui"
 import { getAuthenticatedHomePath, waitForBrowserAuthSession } from "../lib/auth/login-flow";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 import { useAppForm } from "../components/forms/form-hook";
-import { Field, FieldLabel, FieldError } from "../components/forms/field";
+import { Field, FieldLabel, FieldErrors } from "../components/forms/field";
 
 // Route-local login schema — not in data-layer because this is a UI auth form,
 // not a data mutation. Login calls Supabase Auth directly (no server function).
@@ -100,7 +100,7 @@ function LoginPage() {
       </div>
 
       {serverError && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>Sign-in failed</AlertTitle>
           <AlertDescription>{serverError}</AlertDescription>
         </Alert>
@@ -126,12 +126,8 @@ function LoginPage() {
 
         <form.AppField name="password">
           {(field) => (
-            <Field
-              data-invalid={
-                field.state.meta.isTouched && field.state.meta.errors.length > 0 ? true : undefined
-              }
-            >
-              <div className="flex items-center justify-between">
+            <Field invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
+              <div className="flex w-full items-center justify-between">
                 <FieldLabel>Password</FieldLabel>
                 <a
                   href="/forgot-password"
@@ -141,7 +137,7 @@ function LoginPage() {
                   Forgot password?
                 </a>
               </div>
-              <div className="relative">
+              <div className="relative w-full">
                 <Input
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
@@ -149,6 +145,7 @@ function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   autoComplete="current-password"
+                  aria-invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
                   className="pr-10"
                 />
                 <Button
@@ -167,7 +164,7 @@ function LoginPage() {
                 </Button>
               </div>
               {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
+                <FieldErrors errors={field.state.meta.errors} />
               )}
             </Field>
           )}

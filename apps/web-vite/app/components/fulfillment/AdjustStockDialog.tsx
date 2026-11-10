@@ -2,20 +2,34 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  toastManager,
 } from "@khanect/ui";
 import {
   useAdjustStockMutation,
+  type AdjustStockInput,
   type InventoryItem,
   type DataLayerRuntime,
 } from "@khanect/data-layer";
-import { toast } from "sonner";
+
+type AdjustReason = AdjustStockInput["reason"];
+
+const REASON_ITEMS: { label: string; value: AdjustReason }[] = [
+  { label: "Restock", value: "restock" },
+  { label: "Damaged", value: "damaged" },
+  { label: "Expired", value: "expired" },
+  { label: "Correction", value: "correction" },
+];
 
 interface Props {
   open: boolean;
@@ -30,7 +44,7 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
   const form = useForm({
     defaultValues: {
       newQuantity: item?.quantity ?? 0,
-      reason: "restock" as const,
+      reason: "restock" as AdjustReason,
       notes: "",
     },
     onSubmit: async ({ value }) => {
@@ -44,11 +58,11 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
         },
         {
           onSuccess: () => {
-            toast.success("Stock adjusted");
+            toastManager.add({ type: "success", title: "Stock adjusted" });
             onOpenChange(false);
             onSuccess?.();
           },
-          onError: () => toast.error("Failed to adjust stock"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to adjust stock" }),
         },
       );
     },
@@ -56,7 +70,7 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Adjust stock</DialogTitle>
         </DialogHeader>
@@ -93,16 +107,24 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
                 <Label htmlFor="adjust-reason" className="text-xs">
                   Reason
                 </Label>
-                <NativeSelect
-                  id="adjust-reason"
+                <Select
+                  items={REASON_ITEMS}
                   value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value as never)}
+                  onValueChange={(value) => {
+                    if (value) f.handleChange(value);
+                  }}
                 >
-                  <option value="restock">Restock</option>
-                  <option value="damaged">Damaged</option>
-                  <option value="expired">Expired</option>
-                  <option value="correction">Correction</option>
-                </NativeSelect>
+                  <SelectTrigger id="adjust-reason">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectPopup>
+                    {REASON_ITEMS.map((reason) => (
+                      <SelectItem key={reason.value} value={reason.value}>
+                        {reason.label}
+                      </SelectItem>
+                    ))}
+                  </SelectPopup>
+                </Select>
               </div>
             )}
           </form.Field>
@@ -130,7 +152,7 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

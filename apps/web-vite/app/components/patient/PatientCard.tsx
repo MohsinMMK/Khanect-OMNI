@@ -1,15 +1,15 @@
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "@khanect/ui";
 import {
   DropletIcon,
@@ -73,11 +73,11 @@ export function PatientCard({
         }
       }}
     >
-      <CardContent className="p-5">
+      <CardPanel className="p-5">
         {/* Header with menu */}
         <div className="absolute right-3 top-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger
+          <Menu>
+            <MenuTrigger
               render={
                 <Button
                   type="button"
@@ -89,10 +89,10 @@ export function PatientCard({
               }
             >
               <EllipsisIcon data-icon="inline-start" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuItem
+            </MenuTrigger>
+            <MenuPopup align="end">
+              <MenuGroup>
+                <MenuItem
                   onClick={(e) => {
                     e.stopPropagation();
                     onEmail?.(patient);
@@ -100,8 +100,8 @@ export function PatientCard({
                 >
                   <MailIcon className="mr-2" />
                   Send Email
-                </DropdownMenuItem>
-                <DropdownMenuItem
+                </MenuItem>
+                <MenuItem
                   onClick={(e) => {
                     e.stopPropagation();
                     if (patient.phone) window.location.href = `tel:${patient.phone}`;
@@ -109,11 +109,11 @@ export function PatientCard({
                 >
                   <PhoneIcon className="mr-2" />
                   Call
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
+                </MenuItem>
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuItem
                   onClick={(e) => {
                     e.stopPropagation();
                     onView?.(patient);
@@ -122,8 +122,8 @@ export function PatientCard({
                 >
                   <PencilIcon className="mr-2" />
                   Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
+                </MenuItem>
+                <MenuItem
                   className="text-destructive focus:text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -132,10 +132,10 @@ export function PatientCard({
                 >
                   <Trash2Icon className="mr-2" />
                   Delete
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </MenuItem>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
         </div>
 
         {/* Avatar and Name */}
@@ -196,7 +196,7 @@ export function PatientCard({
           <span>ID: {patient.id.slice(-6).toUpperCase()}</span>
           <span className="capitalize">{patient.gender || "—"}</span>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

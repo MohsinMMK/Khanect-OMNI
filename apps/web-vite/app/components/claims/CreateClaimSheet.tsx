@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
   Button,
   Input,
   Label,
   Textarea,
-  Separator,
 } from "@khanect/ui";
 import { useCreateClaimMutation, type DataLayerRuntime } from "@khanect/data-layer";
 import { CircleAlertIcon, PlusIcon, XIcon } from "lucide-react";
@@ -92,14 +93,14 @@ export function CreateClaimSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-[480px]">
-        <SheetHeader>
-          <SheetTitle>New Insurance Claim</SheetTitle>
-          <SheetDescription>Create a new TPA / insurance claim for a patient.</SheetDescription>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="sm:max-w-[480px]">
+        <DrawerHeader>
+          <DrawerTitle>New Insurance Claim</DrawerTitle>
+          <DrawerDescription>Create a new TPA / insurance claim for a patient.</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="mt-6 flex flex-col gap-5">
+        <DrawerPanel className="flex flex-col gap-5">
           {/* Patient ID */}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="claim-patient-id">Patient ID</Label>
@@ -182,19 +183,17 @@ export function CreateClaimSheet({
               {error}
             </div>
           )}
+        </DrawerPanel>
 
-          <Separator />
-
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={createMutation.isPending}>
-              {createMutation.isPending ? "Creating..." : "Create Claim"}
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        <DrawerFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending}>
+            {createMutation.isPending ? "Creating..." : "Create Claim"}
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

@@ -1,15 +1,15 @@
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "@khanect/ui";
 import {
   BuildingIcon,
@@ -64,11 +64,11 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
       className="group relative overflow-hidden transition-all duration-200  cursor-pointer"
       onClick={() => onView?.(staff)}
     >
-      <CardContent className="p-5">
+      <CardPanel className="p-5">
         {/* Header with menu */}
         <div className="absolute right-3 top-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger
+          <Menu>
+            <MenuTrigger
               render={
                 <Button
                   type="button"
@@ -80,21 +80,21 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
               }
             >
               <EllipsisIcon data-icon="inline-start" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => onEmail?.(staff)}>
+            </MenuTrigger>
+            <MenuPopup align="end">
+              <MenuGroup>
+                <MenuItem onClick={() => onEmail?.(staff)}>
                   <MailIcon className="mr-2" />
                   Send Email
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                </MenuItem>
+                <MenuItem onClick={(e) => e.stopPropagation()}>
                   <PhoneIcon className="mr-2" />
                   Call
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
+                </MenuItem>
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuItem
                   onClick={(e) => {
                     e.stopPropagation();
                     onEdit?.(staff);
@@ -102,8 +102,8 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
                 >
                   <PencilIcon className="mr-2" />
                   Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
+                </MenuItem>
+                <MenuItem
                   className="text-destructive focus:text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -112,10 +112,10 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
                 >
                   <Trash2Icon className="mr-2" />
                   Delete
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </MenuItem>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
         </div>
 
         {/* Avatar and Name */}
@@ -175,7 +175,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
             </span>
           )}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

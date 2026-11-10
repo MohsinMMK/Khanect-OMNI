@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
@@ -100,7 +100,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
-          <CardContent className="p-4">
+          <CardPanel className="p-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <CalendarIcon className="size-5 text-primary" />
@@ -110,10 +110,10 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 <p className="text-sm text-muted-foreground">Scheduled</p>
               </div>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardPanel className="p-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-muted flex items-center justify-center">
                 <CircleAlertIcon className="size-5 text-muted-foreground" />
@@ -125,10 +125,10 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 <p className="text-sm text-muted-foreground">High Priority</p>
               </div>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
         <Card>
-          <CardContent className="p-4">
+          <CardPanel className="p-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-muted flex items-center justify-center">
                 <StethoscopeIcon className="size-5 text-muted-foreground" />
@@ -138,7 +138,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 <p className="text-sm text-muted-foreground">Recommended</p>
               </div>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
 
@@ -147,7 +147,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-semibold">Scheduled Treatments</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <div className="gap-y-4">
             {scheduledTreatments.map((treatment) => {
               const priorityConfig = PRIORITY_CONFIG[treatment.priority];
@@ -207,7 +207,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
               );
             })}
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Recommended/Pending Treatments */}
@@ -216,7 +216,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-semibold">Recommended & Pending</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <div className="gap-y-3">
               {recommendedTreatments.map((treatment) => {
                 const statusConfig = STATUS_CONFIG[treatment.status];
@@ -249,7 +249,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                 );
               })}
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
     </div>

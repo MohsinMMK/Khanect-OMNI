@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
+import { Tabs, TabsList, TabsTab } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { BuildingIcon, PackageIcon, ShieldIcon, StethoscopeIcon, UsersIcon } from "lucide-react";
 
@@ -42,7 +42,7 @@ export function StaffTabs({ activeTab, onTabChange, availableRoles }: StaffTabsP
         {ROLE_TABS.map((tab) => {
           const Icon = tab.icon;
           return (
-            <TabsTrigger
+            <TabsTab
               key={tab.value}
               value={tab.value}
               className="flex shrink-0 items-center gap-2 px-4 py-2"
@@ -50,26 +50,26 @@ export function StaffTabs({ activeTab, onTabChange, availableRoles }: StaffTabsP
               <Icon className="size-4" />
               <span className="hidden sm:inline">{tab.label}</span>
               <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
-            </TabsTrigger>
+            </TabsTab>
           );
         })}
 
         {displayDynamicRoles.map((role) => (
-          <TabsTrigger
+          <TabsTab
             key={role}
             value={role.toLowerCase()}
             className="flex shrink-0 items-center gap-2 px-4 py-2"
           >
             <UsersIcon className="size-4" />
             <span className="capitalize">{role}</span>
-          </TabsTrigger>
+          </TabsTab>
         ))}
 
         {hasMoreRoles && (
-          <TabsTrigger value="other" className="flex shrink-0 items-center gap-2 px-4 py-2">
+          <TabsTab value="other" className="flex shrink-0 items-center gap-2 px-4 py-2">
             <UsersIcon className="size-4" />
             <span>Other</span>
-          </TabsTrigger>
+          </TabsTab>
         )}
       </TabsList>
     </Tabs>

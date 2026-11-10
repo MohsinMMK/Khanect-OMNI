@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardContent,
+  CardPanel,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { ActivityIcon, GaugeIcon, HeartIcon, RefreshCwIcon, WindIcon } from "lucide-react";
@@ -114,7 +114,7 @@ function BedCard({ bed }: { bed: BedData }) {
         </CardDescription>
       </CardHeader>
       {bed.patientName && (
-        <CardContent className="pt-0">
+        <CardPanel className="pt-0">
           <div className="grid grid-cols-2 gap-2">
             <VitalItem
               icon={<HeartIcon className="size-4 text-destructive" />}
@@ -137,7 +137,7 @@ function BedCard({ bed }: { bed: BedData }) {
               value={bed.vitals.rr !== null ? `${bed.vitals.rr}` : "--"}
             />
           </div>
-        </CardContent>
+        </CardPanel>
       )}
     </Card>
   );

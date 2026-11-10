@@ -2,7 +2,7 @@
  * Network Occupancy Chart — bar chart comparing bed occupancy across hospitals.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { BedIcon } from "lucide-react";
 import type { NetworkOccupancyResponse } from "@khanect/data-layer";
@@ -32,7 +32,7 @@ export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
           </Badge>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="flex flex-col gap-3">
           {data.hospitals.map((h) => (
             <div key={h.hospital_id} className="flex items-center gap-3">
@@ -75,7 +75,7 @@ export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
             </p>
           </div>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

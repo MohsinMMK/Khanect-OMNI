@@ -1,11 +1,12 @@
 "use client";
 
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerPanel,
   Button,
   Badge,
   Separator,
@@ -97,19 +98,19 @@ export function ReferralDetailSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-[480px]">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="sm:max-w-[480px]">
+        <DrawerHeader>
+          <DrawerTitle className="flex items-center gap-2">
             Referral
             <StatusBadge status={display.status} />
-          </SheetTitle>
-          <SheetDescription>
+          </DrawerTitle>
+          <DrawerDescription>
             {direction === "sent" ? "Outgoing" : "Incoming"} referral details
-          </SheetDescription>
-        </SheetHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
-        <div className="mt-6 flex flex-col gap-5">
+        <DrawerPanel className="flex flex-col gap-5">
           {/* Patient */}
           <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
             <UserIcon className="size-4 text-primary" />
@@ -208,8 +209,8 @@ export function ReferralDetailSheet({
               )}
             </div>
           )}
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerPanel>
+      </DrawerPopup>
+    </Drawer>
   );
 }

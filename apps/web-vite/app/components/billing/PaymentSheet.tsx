@@ -1,10 +1,17 @@
 import { useState } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { Input } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
 import {
   BanknoteIcon,
@@ -44,6 +51,8 @@ const ACCOUNTS: Account[] = [
   { id: "treatment-fund", name: "Treatment fund", icon: ReceiptTextIcon },
   { id: "stock-fund", name: "Stock fund", icon: BuildingIcon },
 ];
+
+const ACCOUNT_ITEMS = ACCOUNTS.map((account) => ({ label: account.name, value: account.id }));
 
 interface PaymentMethod {
   id: string;
@@ -110,11 +119,11 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
   const displayedMethods = showMoreMethods ? PAYMENT_METHODS : PAYMENT_METHODS.slice(0, 2);
 
   return (
-    <Sheet open={isOpen} onOpenChange={(open) => !open && resetAndClose()}>
-      <SheetContent className="w-full sm:max-w-md flex flex-col">
+    <Drawer open={isOpen} onOpenChange={(open) => !open && resetAndClose()} position="right">
+      <DrawerPopup showCloseButton className="w-full sm:max-w-md flex flex-col">
         {step === "details" && (
           <>
-            <SheetHeader className="gap-y-4">
+            <DrawerHeader className="gap-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">Bill ID</span>
@@ -129,20 +138,21 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                   </Button>
                 </div>
               </div>
-            </SheetHeader>
+            </DrawerHeader>
 
-            <div className="flex-1 gap-y-6 py-6">
+            <DrawerPanel className="flex flex-col gap-6">
               {/* Account Selector */}
               <div className="gap-y-2">
                 <label className="text-sm font-medium">Select Account</label>
                 <Select
+                  items={ACCOUNT_ITEMS}
                   value={selectedAccount}
                   onValueChange={(value) => value && setSelectedAccount(value)}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectPopup>
                     {ACCOUNTS.map((account) => {
                       const Icon = account.icon;
                       return (
@@ -159,7 +169,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                         </SelectItem>
                       );
                     })}
-                  </SelectContent>
+                  </SelectPopup>
                 </Select>
               </div>
 
@@ -220,9 +230,9 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 <ShieldCheckIcon className="size-4 text-primary" />
                 <span>All your transactions are secure and fast.</span>
               </div>
-            </div>
+            </DrawerPanel>
 
-            <SheetFooter className="flex-col gap-3">
+            <DrawerFooter className="flex-col gap-3">
               <div className="text-sm font-medium text-muted-foreground mb-2">
                 SELECT A PAYMENT METHOD
               </div>
@@ -255,21 +265,21 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                   </Button>
                 )}
               </div>
-            </SheetFooter>
+            </DrawerFooter>
           </>
         )}
 
         {step === "method" && (
           <>
-            <SheetHeader>
+            <DrawerHeader>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={handleBack}>
                   <ChevronLeftIcon data-icon="inline-start" />
                 </Button>
-                <SheetTitle>Select Payment Method</SheetTitle>
+                <DrawerTitle>Select Payment Method</DrawerTitle>
               </div>
-            </SheetHeader>
-            <div className="flex-1 py-6 gap-y-3">
+            </DrawerHeader>
+            <DrawerPanel className="flex flex-col gap-3">
               {PAYMENT_METHODS.map((method) => {
                 const Icon = method.icon;
                 return (
@@ -287,21 +297,21 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                   </Button>
                 );
               })}
-            </div>
+            </DrawerPanel>
           </>
         )}
 
         {step === "cash-form" && (
           <>
-            <SheetHeader>
+            <DrawerHeader>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={handleBack}>
                   <ChevronLeftIcon data-icon="inline-start" />
                 </Button>
-                <SheetTitle>Cash Payment</SheetTitle>
+                <DrawerTitle>Cash Payment</DrawerTitle>
               </div>
-            </SheetHeader>
-            <div className="flex-1 py-6 gap-y-6">
+            </DrawerHeader>
+            <DrawerPanel className="flex flex-col gap-6">
               <div className="flex justify-between items-center">
                 <span className="text-lg font-semibold">Total Payment</span>
                 <span className="text-2xl font-bold">{formatAmount(invoice.balance_due)}</span>
@@ -317,18 +327,17 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
               <div className="gap-y-2">
                 <label className="text-sm font-medium">Input amount</label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-                    ₹
-                  </span>
-                  <Input
+                <InputGroup>
+                  <InputGroupAddon>
+                    <InputGroupText>₹</InputGroupText>
+                  </InputGroupAddon>
+                  <InputGroupInput
                     type="number"
                     value={cashAmount}
                     onChange={(e) => setCashAmount(e.target.value)}
-                    className="pl-8"
                     placeholder="0.00"
                   />
-                </div>
+                </InputGroup>
               </div>
 
               <div className="flex gap-2">
@@ -344,8 +353,8 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                   </Button>
                 ))}
               </div>
-            </div>
-            <SheetFooter>
+            </DrawerPanel>
+            <DrawerFooter>
               <Button
                 className="w-full h-12"
                 onClick={handleCashPayment}
@@ -353,12 +362,12 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               >
                 Pay
               </Button>
-            </SheetFooter>
+            </DrawerFooter>
           </>
         )}
 
         {step === "success" && (
-          <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
+          <DrawerPanel className="flex flex-col items-center justify-center py-12 text-center">
             <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
               <CheckIcon className="size-10 text-primary" />
             </div>
@@ -423,9 +432,9 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 Print Receipt
               </Button>
             </div>
-          </div>
+          </DrawerPanel>
         )}
-      </SheetContent>
-    </Sheet>
+      </DrawerPopup>
+    </Drawer>
   );
 }

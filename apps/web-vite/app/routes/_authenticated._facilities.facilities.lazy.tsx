@@ -24,26 +24,27 @@ import {
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
+import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@khanect/ui";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { Input } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPanel,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -341,7 +342,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
       )}
       onClick={() => onOpen(job)}
     >
-      <CardContent className="p-0">
+      <CardPanel className="p-0">
         {/* Row 1: Title + badges */}
         <div className="flex items-start gap-3 p-4 pb-2">
           <div
@@ -410,7 +411,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
             </Button>
           </div>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }
@@ -454,13 +455,13 @@ function JobSection({
           {jobs.length}
         </Badge>
       </CollapsibleTrigger>
-      <CollapsibleContent>
+      <CollapsiblePanel>
         <div className="flex flex-col gap-3 pb-2">
           {jobs.map((job) => (
             <JobCard key={job.id} job={job} onOpen={onOpenJob} />
           ))}
         </div>
-      </CollapsibleContent>
+      </CollapsiblePanel>
     </Collapsible>
   );
 }
@@ -484,10 +485,10 @@ function JobDetailSheet({
   const catLabel = cat === "general" ? "General" : cat.charAt(0).toUpperCase() + cat.slice(1);
 
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="flex w-[480px] flex-col gap-0 p-0 sm:max-w-[480px]">
+    <Drawer open={open} onOpenChange={(o) => !o && onClose()} position="right">
+      <DrawerPopup showCloseButton className="flex w-[480px] flex-col gap-0 p-0 sm:max-w-[480px]">
         {/* Header */}
-        <SheetHeader className="border-b border-border px-6 pb-4 pt-6">
+        <DrawerHeader className="border-b border-border px-6 pb-4 pt-6">
           <div className="flex items-start gap-3 pr-8">
             <div
               className={cn(
@@ -498,18 +499,18 @@ function JobDetailSheet({
               <CategoryIcon title={job.title} className="size-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <SheetTitle className="text-sm font-semibold leading-snug">{job.title}</SheetTitle>
-              <SheetDescription className="sr-only">Job details for {job.title}</SheetDescription>
+              <DrawerTitle className="text-sm font-semibold leading-snug">{job.title}</DrawerTitle>
+              <DrawerDescription className="sr-only">Job details for {job.title}</DrawerDescription>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <StatusBadge status={job.status} />
                 <PriorityBadge priority={job.priority} />
               </div>
             </div>
           </div>
-        </SheetHeader>
+        </DrawerHeader>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+        <DrawerPanel className="flex flex-1 flex-col gap-5 px-6 py-5">
           {/* Description */}
           {job.description && (
             <p className="text-sm leading-relaxed text-muted-foreground">{job.description}</p>
@@ -605,10 +606,10 @@ function JobDetailSheet({
               })}
             </div>
           </div>
-        </div>
+        </DrawerPanel>
 
         {/* Footer */}
-        <SheetFooter className="border-t border-border px-6 py-4">
+        <DrawerFooter className="border-t border-border px-6 py-4">
           <div className="flex w-full items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose}>
               Close
@@ -640,9 +641,9 @@ function JobDetailSheet({
               )}
             </div>
           </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }
 
@@ -663,7 +664,7 @@ function StatTile({
 }) {
   return (
     <Card>
-      <CardContent className="flex items-center gap-3 p-4">
+      <CardPanel className="flex items-center gap-3 p-4">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted">
           {icon}
         </div>
@@ -673,7 +674,7 @@ function StatTile({
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground truncate">{label}</p>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }
@@ -762,29 +763,40 @@ function FacilitiesJobsContent() {
         description="Manage your housekeeping, maintenance, and security tasks"
         actions={
           <div className="flex items-center gap-2">
-          <div className="relative">
-            <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
+          <InputGroup className="w-44 transition-all duration-200 focus-within:w-56">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
               placeholder="Search jobs…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 w-44 pl-8 text-sm focus:w-56 transition-all duration-200"
             />
             {search && (
-              <button
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <XIcon className="size-3.5" />
-              </button>
+              <InputGroupAddon align="inline-end">
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  <XIcon />
+                </Button>
+              </InputGroupAddon>
             )}
-          </div>
-          <Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
+          </InputGroup>
+          <Select
+            items={SORT_LABELS}
+            value={sortKey}
+            onValueChange={(value) => {
+              if (value) setSortKey(value as SortKey);
+            }}
+          >
             <SelectTrigger aria-label="Sort jobs" className="h-9 min-w-40 text-sm">
               <SlidersHorizontalIcon data-icon="inline-start" />
               <SelectValue />
             </SelectTrigger>
-            <SelectContent align="end" className="w-40">
+            <SelectPopup align="end" className="w-40">
               <SelectGroup>
                 {(Object.entries(SORT_LABELS) as [SortKey, string][]).map(([key, label]) => (
                   <SelectItem key={key} value={key}>
@@ -792,7 +804,7 @@ function FacilitiesJobsContent() {
                   </SelectItem>
                 ))}
               </SelectGroup>
-            </SelectContent>
+            </SelectPopup>
           </Select>
         </div>
         }
@@ -887,7 +899,7 @@ function FacilitiesJobsContent() {
       {/* Job list */}
       {showEmpty ? (
         <Card>
-          <CardContent className="py-16">
+          <CardPanel className="py-16">
             <Empty>
               <EmptyMedia>
                 {isFiltered ? (
@@ -921,7 +933,7 @@ function FacilitiesJobsContent() {
                 </Button>
               )}
             </Empty>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : statusFilter === "all" ? (
         /* Grouped view */

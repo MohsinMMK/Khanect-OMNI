@@ -19,7 +19,7 @@ import {
 } from "../../lib/server-fns/platform";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -31,11 +31,11 @@ import {
   TableHeader,
   TableRow,
   cn,
+  toastManager,
 } from "@khanect/ui";
 import { CreateHospitalSheet } from "../platform/CreateHospitalSheet";
 import { exportToCsv } from "../../lib/csv-export";
 import { DownloadIcon } from "lucide-react";
-import { toast } from "sonner";
 
 const DEFAULT_PAGE_SIZE = 25;
 const SUMMARY_PAGE_SIZE = 5;
@@ -392,7 +392,10 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
                     { key: "created", label: "Created" },
                   ],
                 );
-                toast.success(`Exported ${filteredRows.length} hospitals`);
+                toastManager.add({
+                  type: "success",
+                  title: `Exported ${filteredRows.length} hospitals`,
+                });
               }}
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
               data-testid="export-hospitals-csv"
@@ -422,7 +425,10 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
       ) : null}
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
+        <div
+          ref={scrollRef}
+          className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs"
+        >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -505,7 +511,6 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
             return (
               <Card
                 key={hospital.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
                   expanded && "ring-1 ring-primary/20",
@@ -535,7 +540,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
                     ) : null}
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -571,7 +576,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
                       </Link>
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
                     {hospital.isVerified ? "Verified tenant" : "Verification pending"}

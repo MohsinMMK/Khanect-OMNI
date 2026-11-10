@@ -2,7 +2,7 @@
  * Bed Occupancy Forecast Chart — 7-day prediction with historical data.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { BrainIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import type { BedOccupancyForecast } from "@khanect/data-layer";
@@ -38,7 +38,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
           </Badge>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         {/* Simple bar chart representation */}
         <div className="flex flex-col gap-4">
           {/* Historical */}
@@ -115,7 +115,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
             </div>
           </div>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

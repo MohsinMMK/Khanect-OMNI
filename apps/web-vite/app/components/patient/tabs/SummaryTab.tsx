@@ -5,7 +5,7 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   ChartContainer,
@@ -120,7 +120,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Pulse &amp; SpO₂ trend</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <ChartContainer config={chartConfig} className="h-[180px] w-full">
               <AreaChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -145,18 +145,18 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                 />
               </AreaChart>
             </ChartContainer>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
         <Card>
-          <CardContent className="py-8">
+          <CardPanel className="py-8">
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>No vitals recorded</EmptyTitle>
               </EmptyHeader>
               <EmptyDescription>Use "Record vitals" to add the first reading.</EmptyDescription>
             </Empty>
-          </CardContent>
+          </CardPanel>
         </Card>
       )}
 
@@ -169,7 +169,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
               Upcoming appointments
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             {upcomingAppts.length > 0 ? (
               <ul className="gap-y-2">
                 {upcomingAppts.map((a) => (
@@ -189,7 +189,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
             ) : (
               <p className="text-sm text-muted-foreground">No upcoming appointments.</p>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         {/* Recent notes */}
@@ -197,7 +197,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold">Recent notes</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             {clinicalNotes.length > 0 ? (
               <ul className="gap-y-2">
                 {clinicalNotes.slice(0, 3).map((note) => (
@@ -216,7 +216,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
             ) : (
               <p className="text-sm text-muted-foreground">No clinical notes yet.</p>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
 
@@ -228,7 +228,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
             Documents
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {documents.length > 0 ? (
             <ul className="gap-y-2">
               {documents.slice(0, 5).map((doc) => (
@@ -265,7 +265,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
           ) : (
             <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );
@@ -289,7 +289,7 @@ function KpiCard({
       className="cursor-pointer  motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
       onClick={onClick}
     >
-      <CardContent className="p-4">
+      <CardPanel className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground truncate">{label}</p>
@@ -298,7 +298,7 @@ function KpiCard({
           </div>
           <div className="shrink-0 mt-0.5">{icon}</div>
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

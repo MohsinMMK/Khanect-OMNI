@@ -339,4 +339,48 @@ describe("StatisticsReportsDashboard", () => {
     expect(onExport).toHaveBeenCalledTimes(1);
     expect(onFiltersChange).not.toHaveBeenCalled();
   });
+
+  it("shows option labels rather than raw values in the filter triggers", () => {
+    render(
+      <StatisticsReportsDashboard data={reportData} filters={filters} onFiltersChange={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Date range" })).toHaveTextContent("Last 30 days");
+    expect(screen.getByRole("combobox", { name: "Persona" })).toHaveTextContent("Provider");
+    expect(screen.getByRole("combobox", { name: "Department" })).toHaveTextContent("Cardiology");
+  });
+
+  it("shows the 'all' option labels when no persona or department is selected", () => {
+    render(
+      <StatisticsReportsDashboard
+        data={reportData}
+        filters={{ dateRange: "7d", persona: "all", department: "All departments" }}
+        onFiltersChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Date range" })).toHaveTextContent("Last 7 days");
+    expect(screen.getByRole("combobox", { name: "Persona" })).toHaveTextContent("All personas");
+    expect(screen.getByRole("combobox", { name: "Department" })).toHaveTextContent(
+      "All departments",
+    );
+  });
+
+  it("propagates a date range selection with the option value", async () => {
+    const user = userEvent.setup();
+    const onFiltersChange = vi.fn();
+
+    render(
+      <StatisticsReportsDashboard
+        data={reportData}
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Date range" }));
+    await user.click(await screen.findByRole("option", { name: "Last 90 days" }));
+
+    expect(onFiltersChange).toHaveBeenCalledWith({ ...filters, dateRange: "90d" });
+  });
 });

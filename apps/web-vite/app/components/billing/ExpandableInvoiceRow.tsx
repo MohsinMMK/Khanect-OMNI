@@ -1,14 +1,14 @@
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@khanect/ui";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@khanect/ui";
 import { TableRow, TableCell } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuTrigger,
 } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import {
@@ -169,8 +169,8 @@ export function ExpandableInvoiceRow({
           <TableCell>
             <div className="flex items-center justify-end gap-2">
               {pdfButton}
-              <DropdownMenu>
-                <DropdownMenuTrigger
+              <Menu>
+                <MenuTrigger
                   render={
                     <Button
                       type="button"
@@ -181,10 +181,10 @@ export function ExpandableInvoiceRow({
                   }
                 >
                   <EllipsisIcon data-icon="inline-start" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem
+                </MenuTrigger>
+                <MenuPopup align="end">
+                  <MenuGroup>
+                    <MenuItem
                       onClick={(e) => {
                         e.stopPropagation();
                         exportInvoiceToPdf(invoice);
@@ -192,18 +192,18 @@ export function ExpandableInvoiceRow({
                     >
                       <FileDownIcon className="mr-2" />
                       Export PDF
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                    </MenuItem>
+                    <MenuItem onClick={(e) => e.stopPropagation()}>
                       <DownloadIcon className="mr-2" />
                       Download
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                    </MenuItem>
+                    <MenuItem onClick={(e) => e.stopPropagation()}>
                       <PrinterIcon className="mr-2" />
                       Print
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    </MenuItem>
+                  </MenuGroup>
+                </MenuPopup>
+              </Menu>
               <Button variant="ghost" size="icon" className="size-8">
                 {isExpanded ? (
                   <ChevronUpIcon data-icon="inline-end" />
@@ -216,7 +216,7 @@ export function ExpandableInvoiceRow({
         </TableRow>
       </CollapsibleTrigger>
 
-      <CollapsibleContent>
+      <CollapsiblePanel>
         <TableRow className="bg-muted/30 hover:bg-muted/30">
           <TableCell colSpan={7} className="p-0">
             <div className="px-4 py-4">
@@ -312,7 +312,7 @@ export function ExpandableInvoiceRow({
             </div>
           </TableCell>
         </TableRow>
-      </CollapsibleContent>
+      </CollapsiblePanel>
     </Collapsible>
   );
 }

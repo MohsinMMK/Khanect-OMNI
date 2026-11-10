@@ -1,19 +1,18 @@
 import { useState, useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 
 import { Skeleton } from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@khanect/ui";
 import { CalendarIcon, DownloadIcon, FileTextIcon, SearchIcon, XIcon } from "lucide-react";
-import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
 import { InvoicePdfButton } from "./InvoicePdfButton";
@@ -80,7 +79,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
     });
   }, [invoices, searchQuery, dateFilter]);
 
-  const dateFilterLabel = {
+  const dateFilterLabel: Record<DateFilter, string> = {
     all: "All time",
     today: "Today",
     week: "This week",
@@ -126,33 +125,41 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
     <div className="gap-y-4">
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
+        <InputGroup className="flex-1">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder="Search name or reservation ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-            >
-              <XIcon data-icon="inline-end" />
-            </Button>
+            <InputGroupAddon align="inline-end">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                <XIcon />
+              </Button>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
-        <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
+        <Select
+          items={dateFilterLabel}
+          value={dateFilter}
+          onValueChange={(value) => {
+            if (value) setDateFilter(value);
+          }}
+        >
           <SelectTrigger aria-label="Date range" className="min-w-40">
             <CalendarIcon data-icon="inline-start" />
             <SelectValue />
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectPopup align="end">
             <SelectGroup>
               {(Object.keys(dateFilterLabel) as DateFilter[]).map((key) => (
                 <SelectItem key={key} value={key}>
@@ -160,7 +167,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
                 </SelectItem>
               ))}
             </SelectGroup>
-          </SelectContent>
+          </SelectPopup>
         </Select>
 
         <Button
@@ -186,7 +193,10 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
                 { key: "status", label: "Status" },
               ],
             );
-            toast.success(`Exported ${filteredInvoices.length} invoices`);
+            toastManager.add({
+              type: "success",
+              title: `Exported ${filteredInvoices.length} invoices`,
+            });
           }}
           data-testid="export-invoices-csv"
         >

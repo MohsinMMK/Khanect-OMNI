@@ -3,15 +3,15 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   CardDescription,
   Label,
   Switch,
+  toastManager,
 } from "@khanect/ui";
 import { BellIcon, CalendarCheckIcon, MailIcon, ShieldCheckIcon } from "lucide-react";
-import { toast } from "sonner";
 import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import {
   getUserSettingsServerFn,
@@ -70,10 +70,10 @@ export function NotificationSettings() {
     mutationFn: (data: UpdateUserSettingsInput) => updateUserSettingsServerFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-settings"] });
-      toast.success("Preference saved");
+      toastManager.add({ type: "success", title: "Preference saved" });
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to save preference");
+      toastManager.add({ type: "error", title: err.message || "Failed to save preference" });
     },
   });
 
@@ -85,9 +85,9 @@ export function NotificationSettings() {
           <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
         </div>
         <Card>
-          <CardContent className="py-8">
+          <CardPanel className="py-8">
             <div className="h-8 rounded bg-muted animate-pulse" />
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     );
@@ -101,11 +101,11 @@ export function NotificationSettings() {
           <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
         </div>
         <Card>
-          <CardContent className="py-8">
+          <CardPanel className="py-8">
             <p className="text-sm text-destructive">
               Failed to load notification preferences. Please try again later.
             </p>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     );
@@ -131,7 +131,7 @@ export function NotificationSettings() {
           <CardTitle>Email Notifications</CardTitle>
           <CardDescription>Choose which events trigger an email</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col">
+        <CardPanel className="flex flex-col">
           <ToggleItem
             id="email-appts"
             label="Appointments"
@@ -161,7 +161,7 @@ export function NotificationSettings() {
             icon={ShieldCheckIcon}
             disabled={updateMutation.isPending}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <Card>
@@ -169,7 +169,7 @@ export function NotificationSettings() {
           <CardTitle>Push Notifications</CardTitle>
           <CardDescription>In-app and browser push notifications</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col">
+        <CardPanel className="flex flex-col">
           <ToggleItem
             id="push-appts"
             label="Appointments"
@@ -188,7 +188,7 @@ export function NotificationSettings() {
             icon={BellIcon}
             disabled={updateMutation.isPending}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

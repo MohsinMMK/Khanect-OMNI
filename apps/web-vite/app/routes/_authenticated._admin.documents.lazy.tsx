@@ -2,11 +2,10 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { documentsListQueryOptions } from "../lib/server-fns/documents";
-import { Alert, AlertDescription, Badge, Button, Card, CardContent } from "@khanect/ui";
-import { Input } from "@khanect/ui";
+import { Alert, AlertDescription, Badge, Button, Card, CardPanel, toastManager } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput, Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@khanect/ui";
 import { exportToCsv } from "../lib/csv-export";
 import { DownloadIcon, FileTextIcon, FolderOpenIcon, SearchIcon, XIcon } from "lucide-react";
-import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -17,6 +16,16 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/documents")({
 
 type SortKey = "name" | "date" | "size";
 type SortDir = "asc" | "desc";
+type SortValue = `${SortKey}-${SortDir}`;
+
+const SORT_ITEMS: ReadonlyArray<{ label: string; value: SortValue }> = [
+  { label: "Newest first", value: "date-desc" },
+  { label: "Oldest first", value: "date-asc" },
+  { label: "Name A–Z", value: "name-asc" },
+  { label: "Name Z–A", value: "name-desc" },
+  { label: "Largest first", value: "size-desc" },
+  { label: "Smallest first", value: "size-asc" },
+];
 
 function formatFileSize(bytes: number) {
   if (bytes === 0) return "0 B";
@@ -40,9 +49,12 @@ function DocumentsPage() {
   const documents = data?.documents ?? [];
 
   // Derive unique document types for filter
-  const typeOptions = useMemo(() => {
+  const typeItems = useMemo(() => {
     const types = new Set(documents.map((d) => d.type).filter(Boolean));
-    return ["all", ...Array.from(types).sort()];
+    return ["all", ...Array.from(types).sort()].map((t) => ({
+      label: t === "all" ? "All types" : t,
+      value: t,
+    }));
   }, [documents]);
 
   const filteredDocs = useMemo(() => {
@@ -91,7 +103,7 @@ function DocumentsPage() {
         { key: "size", label: "Size" },
       ],
     );
-    toast.success(`Exported ${filteredDocs.length} documents`);
+    toastManager.add({ type: "success", title: `Exported ${filteredDocs.length} documents` });
   };
 
   // Handle loading state
@@ -100,11 +112,11 @@ function DocumentsPage() {
       <PageSurface>
         <PageHeader title={"Documents"} description={"Manage patient and staff documents"} />
         <Card>
-          <CardContent className="py-12">
+          <CardPanel className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
               <h3 className="text-lg font-semibold">Loading...</h3>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       </PageSurface>
     );
@@ -122,58 +134,68 @@ function DocumentsPage() {
 
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="relative flex-1">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
+        <InputGroup className="flex-1">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder="Search documents..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-            >
-              <XIcon data-icon="inline-end" />
-            </Button>
+            <InputGroupAddon align="inline-end">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                <XIcon />
+              </Button>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
         <div className="flex items-center gap-2">
-          <select
-            aria-label="Filter by type"
+          <Select
+            items={typeItems}
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+            onValueChange={(value) => setTypeFilter(value ?? "all")}
           >
-            {typeOptions.map((t) => (
-              <option key={t} value={t}>
-                {t === "all" ? "All types" : t}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label="Filter by type" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {typeItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
 
-          <select
-            aria-label="Sort documents"
-            value={`${sortKey}-${sortDir}`}
-            onChange={(e) => {
-              const [key, dir] = e.target.value.split("-") as [SortKey, SortDir];
+          <Select
+            items={SORT_ITEMS}
+            value={`${sortKey}-${sortDir}` as SortValue}
+            onValueChange={(value) => {
+              if (!value) return;
+              const [key, dir] = value.split("-") as [SortKey, SortDir];
               setSortKey(key);
               setSortDir(dir);
             }}
-            className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
           >
-            <option value="date-desc">Newest first</option>
-            <option value="date-asc">Oldest first</option>
-            <option value="name-asc">Name A–Z</option>
-            <option value="name-desc">Name Z–A</option>
-            <option value="size-desc">Largest first</option>
-            <option value="size-asc">Smallest first</option>
-          </select>
+            <SelectTrigger aria-label="Sort documents" className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {SORT_ITEMS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
 
           <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
             <DownloadIcon data-icon="inline-start" />
@@ -189,7 +211,7 @@ function DocumentsPage() {
 
       {filteredDocs.length === 0 ? (
         <Card>
-          <CardContent className="py-12">
+          <CardPanel className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                 <FolderOpenIcon className="size-8 text-muted-foreground" />
@@ -214,7 +236,7 @@ function DocumentsPage() {
                 </Button>
               )}
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
         <Card>

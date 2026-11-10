@@ -1,4 +1,4 @@
-import { Card, CardContent, Badge, Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
+import { Card, CardPanel, Badge, Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
 import { UserIcon } from "lucide-react";
 import type { WardBed } from "@khanect/data-layer";
 import { cn } from "@khanect/ui/lib/utils";
@@ -41,7 +41,7 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
       className={cn("w-[140px] h-[120px] cursor-pointer transition-all  border-t-4", config.border)}
       onClick={onClick}
     >
-      <CardContent className="flex flex-col h-full p-3 justify-between">
+      <CardPanel className="flex flex-col h-full p-3 justify-between">
         <div className="flex items-start justify-between">
           <Badge className={cn("text-xs px-1.5 py-0", config.badgeClass)}>{config.badgeText}</Badge>
         </div>
@@ -64,7 +64,7 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
             </div>
           )}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

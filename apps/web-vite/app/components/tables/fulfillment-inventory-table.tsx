@@ -19,7 +19,7 @@ import {
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -33,13 +33,13 @@ import {
   TableHeader,
   TableRow,
   cn,
+  toastManager,
 } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { DownloadIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
 import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
 import { differenceInDays, parseISO } from "date-fns";
 
@@ -72,7 +72,11 @@ function expiryBadge(item: InventoryItem) {
       </Badge>
     );
   if (days <= 30)
-    return <Badge className="bg-muted text-muted-foreground border border-border/20">Expiring soon</Badge>;
+    return (
+      <Badge className="bg-muted text-muted-foreground border border-border/20">
+        Expiring soon
+      </Badge>
+    );
   return <Badge className="bg-primary/10 text-primary border border-primary/20">{days} days</Badge>;
 }
 
@@ -300,7 +304,10 @@ export function FulfillmentInventoryTable() {
                   { key: "expiry_date", label: "Expiry" },
                 ],
               );
-              toast.success(`Exported ${rows.length} inventory items`);
+              toastManager.add({
+                type: "success",
+                title: `Exported ${rows.length} inventory items`,
+              });
             }}
             data-testid="export-inventory-csv"
           >
@@ -363,7 +370,10 @@ export function FulfillmentInventoryTable() {
       </div>
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
+        <div
+          ref={scrollRef}
+          className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs"
+        >
           <Table>
             <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
               {table.getHeaderGroups().map((headerGroup) => (
@@ -453,7 +463,6 @@ export function FulfillmentInventoryTable() {
             return (
               <Card
                 key={item.id}
-                size="sm"
                 className={cn(
                   "overflow-hidden border border-border/70 transition-all duration-300",
                   lowStock && "border-border/40 ring-1 ring-warning/20",
@@ -474,7 +483,7 @@ export function FulfillmentInventoryTable() {
                     </Badge>
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -504,7 +513,7 @@ export function FulfillmentInventoryTable() {
                       <div>Last restocked: {formatDate(item.last_restocked)}</div>
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
                     {item.last_restocked

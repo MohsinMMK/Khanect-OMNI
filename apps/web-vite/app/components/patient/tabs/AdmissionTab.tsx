@@ -2,13 +2,25 @@
 
 import { useForm, useStore } from "@tanstack/react-form";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Button, Card, CardContent, Input, Label, NativeSelect, Textarea } from "@khanect/ui";
+import {
+  Button,
+  Card,
+  CardPanel,
+  Input,
+  Label,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+  toastManager,
+} from "@khanect/ui";
 import {
   useAdmitPatientMutation,
   wardsListQueryOptions,
   type DataLayerRuntime,
 } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface AdmissionTabProps {
   patientId: string;
@@ -37,11 +49,11 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
         },
         {
           onSuccess: () => {
-            toast.success("Patient admitted successfully");
+            toastManager.add({ type: "success", title: "Patient admitted successfully" });
             form.reset();
           },
           onError: () => {
-            toast.error("Admission failed. Please try again.");
+            toastManager.add({ type: "error", title: "Admission failed. Please try again." });
           },
         },
       );
@@ -51,10 +63,12 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
   const selectedWardId = useStore(form.store, (state) => state.values.wardId);
   const selectedWard = wardsData.data.find((w) => w.id === selectedWardId);
   const availableBeds = selectedWard?.beds.filter((b) => b.status === "available") ?? [];
+  const wardItems = wardsData.data.map((w) => ({ value: w.id, label: w.name }));
+  const bedItems = availableBeds.map((b) => ({ value: b.id, label: `Bed ${b.bed_number}` }));
 
   return (
     <Card className="max-w-2xl mx-auto">
-      <CardContent className="p-6 gap-y-6">
+      <CardPanel className="p-6 gap-y-6">
         <div>
           <h2 className="text-lg font-semibold">Admit Patient</h2>
           <p className="text-sm text-muted-foreground">Assign the patient to a ward and bed</p>
@@ -74,22 +88,26 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                   <Label htmlFor="ward-select" className="text-sm">
                     Ward
                   </Label>
-                  <NativeSelect
-                    id="ward-select"
+                  <Select
+                    items={wardItems}
                     value={f.state.value}
-                    onChange={(e) => {
-                      f.handleChange(e.target.value);
+                    onValueChange={(v) => {
+                      f.handleChange(v ?? "");
                       form.setFieldValue("bedId", "");
                     }}
                     required
                   >
-                    <option value="">Select a ward</option>
-                    {wardsData.data.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger id="ward-select">
+                      <SelectValue placeholder="Select a ward" />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {wardItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               )}
             </form.Field>
@@ -100,22 +118,26 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                   <Label htmlFor="bed-select" className="text-sm">
                     Bed
                   </Label>
-                  <NativeSelect
-                    id="bed-select"
+                  <Select
+                    items={bedItems}
                     value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value)}
+                    onValueChange={(v) => f.handleChange(v ?? "")}
                     disabled={!selectedWardId}
                     required
                   >
-                    <option value="">
-                      {selectedWardId ? "Select a bed" : "Select a ward first"}
-                    </option>
-                    {availableBeds.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        Bed {b.bed_number}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger id="bed-select">
+                      <SelectValue
+                        placeholder={selectedWardId ? "Select a bed" : "Select a ward first"}
+                      />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {bedItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               )}
             </form.Field>
@@ -166,7 +188,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
             </Button>
           </div>
         </form>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

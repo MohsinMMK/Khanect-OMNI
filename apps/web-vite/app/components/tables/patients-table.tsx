@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type Patient } from "@khanect/data-layer";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -315,7 +315,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
                     />
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
                       <div className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -355,7 +355,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
                       </Button>
                     </div>
                   </div>
-                </CardContent>
+                </CardPanel>
                 <CardFooter className="justify-between">
                   <span className="text-xs text-muted-foreground">
                     {patient.abha_id ? `ABHA ${patient.abha_id}` : "No ABHA ID"}

@@ -2,7 +2,6 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as v from "valibot";
 import { useAppForm } from "../components/forms/form-hook";
-import { FieldGroup } from "../components/forms/field";
 import { patientKeys } from "@khanect/data-layer";
 import { createPatientServerFn } from "../lib/server-fns/patients";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -94,7 +93,7 @@ function NewPatientPage() {
         }}
         className="gap-y-6"
       >
-        <FieldGroup>
+        <div className="flex w-full flex-col gap-7">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <form.AppField name="first_name">
               {(field) => <field.TextField label="First Name" placeholder="Enter first name" />}
@@ -153,7 +152,7 @@ function NewPatientPage() {
               />
             )}
           </form.AppField>
-        </FieldGroup>
+        </div>
 
         <form.AppForm>
           <form.SubmitButton label="Create Patient" loadingLabel="Creating..." />

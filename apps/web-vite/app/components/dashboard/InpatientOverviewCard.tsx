@@ -4,10 +4,12 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } fro
 
 import {
   cn,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerPanel,
   Separator,
   Badge,
 } from "@khanect/ui";
@@ -270,122 +272,125 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
   const diagnoses = TOP_DIAGNOSES[month] || [];
 
   return (
-    <Sheet open={!!month} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent
-        className="w-full data-[side=right]:sm:max-w-[750px] data-[side=right]:top-4 data-[side=right]:bottom-4 data-[side=right]:right-2 data-[side=right]:h-auto rounded-lg p-0 pt-12"
-        showCloseButton={true}
-      >
-        <div className="flex flex-col h-full">
-          <SheetHeader className="gap-y-4 px-6 pt-6 pb-4 shrink-0">
-            <div className="flex items-center justify-between gap-4">
-              <div className="gap-y-1">
-                <SheetTitle className="text-xl font-semibold">{month} 2024</SheetTitle>
-                <p className="text-sm text-muted-foreground">Monthly Admission Overview</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Badge variant="default" className="text-base font-bold px-4 py-1.5">
-                  {totalValue}
-                </Badge>
-              </div>
+    <Drawer
+      open={!!month}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      position="right"
+    >
+      <DrawerPopup variant="inset" showCloseButton className="w-full sm:max-w-[750px]">
+        {/* pe-14 keeps the total badge clear of the close button. */}
+        <DrawerHeader className="shrink-0 pb-4 pe-14">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <DrawerTitle className="text-xl font-semibold">{month} 2024</DrawerTitle>
+              <DrawerDescription>Monthly Admission Overview</DrawerDescription>
             </div>
-          </SheetHeader>
-
-          <Separator className="shrink-0" />
-
-          <div className="flex-1 overflow-y-auto py-6 px-6 pb-8 gap-y-8">
-            {/* Department Breakdown */}
-            <div className="gap-y-5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Department Distribution</h3>
-                <span className="text-xs text-muted-foreground">Admissions</span>
-              </div>
-              <div className="gap-y-4">
-                {departmentData.map((dept) => (
-                  <div key={dept.name} className="group">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={cn("size-2.5 rounded-full", dept.color.replace("bg-", "bg-"))}
-                        />
-                        <span >{dept.name}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold tabular-nums">{dept.value}</span>
-                        <span className="text-xs text-muted-foreground tabular-nums">
-                          ({Math.round((dept.value / totalValue) * 100)}%)
-                        </span>
-                      </div>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-500",
-                          dept.color,
-                        )}
-                        style={{ width: `${(dept.value / totalValue) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <Separator />
-
-            {/* Top Diagnoses */}
-            <div className="gap-y-5">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Top Primary Diagnoses</h3>
-                <span className="text-xs text-muted-foreground">Cases</span>
-              </div>
-              <div className="gap-y-3">
-                {diagnoses.map((diagnosis, index) => (
-                  <div
-                    key={diagnosis.name}
-                    className="flex items-center gap-4 p-3 rounded-lg border border-border/50 bg-card/50 hover:bg-muted/50 transition-colors"
-                  >
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                      {index + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{diagnosis.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {Math.round((diagnosis.count / totalValue) * 100)}% of admissions
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold tabular-nums">{diagnosis.count}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <Separator />
-
-            {/* Quick Stats */}
-            <div className="grid grid-cols-3 gap-4">
-              <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-                <p className="text-2xl font-bold text-primary tabular-nums">
-                  {Math.round(totalValue / 30)}
-                </p>
-                <p className="text-xs text-muted-foreground">Daily Avg</p>
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-                <p className="text-2xl font-bold text-primary tabular-nums">
-                  {Math.round((totalValue / 150) * 100)}%
-                </p>
-                <p className="text-xs text-muted-foreground">Capacity</p>
-              </div>
-              <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
-                <p className="text-2xl font-bold tabular-nums">{totalValue > 100 ? "↑" : "→"}</p>
-                <p className="text-xs text-muted-foreground">Trend</p>
-              </div>
+            <div className="flex items-center gap-3">
+              <Badge variant="default" className="text-base font-bold px-4 py-1.5">
+                {totalValue}
+              </Badge>
             </div>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerHeader>
+
+        <Separator className="shrink-0" />
+
+        {/* pt-6! beats coss's "panel after header" pt-1: the Separator needs breathing room. */}
+        <DrawerPanel className="flex flex-col gap-8 pt-6! pb-8">
+          {/* Department Breakdown */}
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Department Distribution</h3>
+              <span className="text-xs text-muted-foreground">Admissions</span>
+            </div>
+            <div className="flex flex-col gap-4">
+              {departmentData.map((dept) => (
+                <div key={dept.name} className="group">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={cn("size-2.5 rounded-full", dept.color.replace("bg-", "bg-"))}
+                      />
+                      <span >{dept.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold tabular-nums">{dept.value}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        ({Math.round((dept.value / totalValue) * 100)}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all duration-500",
+                        dept.color,
+                      )}
+                      style={{ width: `${(dept.value / totalValue) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Top Diagnoses */}
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Top Primary Diagnoses</h3>
+              <span className="text-xs text-muted-foreground">Cases</span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {diagnoses.map((diagnosis, index) => (
+                <div
+                  key={diagnosis.name}
+                  className="flex items-center gap-4 p-3 rounded-lg border border-border/50 bg-card/50 hover:bg-muted/50 transition-colors"
+                >
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                    {index + 1}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{diagnosis.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {Math.round((diagnosis.count / totalValue) * 100)}% of admissions
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-semibold tabular-nums">{diagnosis.count}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Quick Stats */}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+              <p className="text-2xl font-bold text-primary tabular-nums">
+                {Math.round(totalValue / 30)}
+              </p>
+              <p className="text-xs text-muted-foreground">Daily Avg</p>
+            </div>
+            <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+              <p className="text-2xl font-bold text-primary tabular-nums">
+                {Math.round((totalValue / 150) * 100)}%
+              </p>
+              <p className="text-xs text-muted-foreground">Capacity</p>
+            </div>
+            <div className="rounded-2xl border border-border/50 bg-card p-4 flex flex-col items-center justify-center gap-1">
+              <p className="text-2xl font-bold tabular-nums">{totalValue > 100 ? "↑" : "→"}</p>
+              <p className="text-xs text-muted-foreground">Trend</p>
+            </div>
+          </div>
+        </DrawerPanel>
+      </DrawerPopup>
+    </Drawer>
   );
 }
 

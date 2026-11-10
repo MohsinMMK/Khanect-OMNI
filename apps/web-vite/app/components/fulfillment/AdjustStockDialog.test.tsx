@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { AdjustStockDialog } from "./AdjustStockDialog";
 
@@ -16,7 +17,8 @@ vi.mock("@khanect/data-layer", async () => {
 const mockRuntime = {} as import("@khanect/data-layer").DataLayerRuntime;
 
 describe("AdjustStockDialog", () => {
-  it("renders reason options", () => {
+  it("renders reason options", async () => {
+    const user = userEvent.setup();
     render(
       <AdjustStockDialog
         open={true}
@@ -33,9 +35,15 @@ describe("AdjustStockDialog", () => {
       />,
     );
 
-    expect(screen.getByText("Restock")).toBeInTheDocument();
-    expect(screen.getByText("Damaged")).toBeInTheDocument();
-    expect(screen.getByText("Expired")).toBeInTheDocument();
-    expect(screen.getByText("Correction")).toBeInTheDocument();
+    const reasonTrigger = screen.getByRole("combobox", { name: "Reason" });
+    // The trigger shows the selected reason's label, not its raw value.
+    expect(reasonTrigger).toHaveTextContent("Restock");
+
+    await user.click(reasonTrigger);
+
+    expect(await screen.findByRole("option", { name: "Restock" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Damaged" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Expired" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Correction" })).toBeInTheDocument();
   });
 });

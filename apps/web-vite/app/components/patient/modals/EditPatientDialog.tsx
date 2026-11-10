@@ -4,20 +4,32 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  toastManager,
 } from "@khanect/ui";
 import {
   useUpdatePatientMutation,
   type DataLayerRuntime,
   type PatientDetail,
 } from "@khanect/data-layer";
-import { toast } from "sonner";
+
+const GENDER_ITEMS: { value: string; label: string }[] = [
+  { value: "", label: "—" },
+  { value: "male", label: "male" },
+  { value: "female", label: "female" },
+  { value: "other", label: "other" },
+  { value: "prefer_not_to_say", label: "prefer_not_to_say" },
+];
 
 interface Props {
   open: boolean;
@@ -50,17 +62,17 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
         },
         {
           onSuccess: () => {
-            toast.success("Patient updated");
+            toastManager.add({ type: "success", title: "Patient updated" });
             onOpenChange(false);
           },
-          onError: () => toast.error("Failed to update patient"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to update patient" }),
         },
       );
     },
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Edit patient demographics</DialogTitle>
         </DialogHeader>
@@ -121,18 +133,24 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
                   <Label htmlFor="pt-gender" className="text-xs">
                     Gender
                   </Label>
-                  <NativeSelect
-                    id="pt-gender"
+                  <Select
+                    items={GENDER_ITEMS}
                     value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value)}
+                    onValueChange={(v) => {
+                      if (v !== null) f.handleChange(v);
+                    }}
                   >
-                    <option value="">—</option>
-                    {["male", "female", "other", "prefer_not_to_say"].map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    <SelectTrigger id="pt-gender">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {GENDER_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               )}
             </form.Field>
@@ -175,7 +193,7 @@ export function EditPatientDialog({ open, onOpenChange, patient, runtime }: Prop
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

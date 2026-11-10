@@ -2,11 +2,18 @@
  * Network Revenue Table — revenue comparison across hospitals.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, Button } from "@khanect/ui";
+import {
+  Card,
+  CardPanel,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  Button,
+  toastManager,
+} from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { ArrowUpDownIcon, DownloadIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
 import type { NetworkRevenueResponse } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
 
@@ -61,7 +68,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
         { key: "avg_invoice", label: "Avg Invoice (₹)" },
       ],
     );
-    toast.success(`Exported ${sortedHospitals.length} hospitals`);
+    toastManager.add({ type: "success", title: `Exported ${sortedHospitals.length} hospitals` });
   };
 
   return (
@@ -117,7 +124,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="flex flex-col gap-2">
           {sortedHospitals.map((h) => (
             <div
@@ -137,7 +144,7 @@ export function NetworkRevenueTable({ data }: NetworkRevenueTableProps) {
             </div>
           ))}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

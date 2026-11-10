@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { queryAiServerFn } from "@/lib/server-fns/ai";
-import { toast } from "sonner";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   Input,
@@ -11,12 +10,13 @@ import {
   Badge,
   cn,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   Spinner,
+  toastManager,
 } from "@khanect/ui";
 import {
   BotIcon,
@@ -120,7 +120,7 @@ export function AIChatPanel({
         const message = err instanceof Error ? err.message : "Failed to get AI response";
         setError(message);
         setFailedMessage(trimmed);
-        toast.error(message);
+        toastManager.add({ type: "error", title: message });
       } finally {
         setIsLoading(false);
       }
@@ -247,7 +247,7 @@ export function AIChatPanel({
           </div>
         </CardHeader>
 
-        <CardContent
+        <CardPanel
           ref={scrollRef}
           className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 min-h-0"
         >
@@ -312,7 +312,7 @@ export function AIChatPanel({
               </div>
             </div>
           )}
-        </CardContent>
+        </CardPanel>
 
         {error && (
           <div className="mx-4 mb-2 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive flex items-center gap-2 justify-between">
@@ -358,7 +358,7 @@ export function AIChatPanel({
       </Card>
 
       <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-        <DialogContent>
+        <DialogPopup>
           <DialogHeader>
             <DialogTitle>Clear conversation?</DialogTitle>
             <DialogDescription>
@@ -373,7 +373,7 @@ export function AIChatPanel({
               Clear conversation
             </Button>
           </DialogFooter>
-        </DialogContent>
+        </DialogPopup>
       </Dialog>
     </div>
   );

@@ -1,7 +1,13 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Badge, Button, Input } from "@khanect/ui";
-import { Card, CardContent } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { useState, useMemo } from "react";
 import { CheckIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -55,7 +61,7 @@ function APIDocsPage() {
       <PageHeader title={"API Documentation"} description={"Reference documentation for the Khanect API"} />
 
       <Card>
-        <CardContent className="flex flex-col gap-6 py-6">
+        <CardPanel className="flex flex-col gap-6 py-6">
           <section className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Authentication</h2>
             <p className="text-sm text-muted-foreground">
@@ -90,25 +96,28 @@ function APIDocsPage() {
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Endpoints</h2>
-              <div className="relative w-64">
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <Input
+              <InputGroup className="w-64">
+                <InputGroupAddon>
+                  <SearchIcon />
+                </InputGroupAddon>
+                <InputGroupInput
                   placeholder="Search endpoints..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-9 h-9"
                 />
                 {search && (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-                    onClick={() => setSearch("")}
-                  >
-                    <XIcon data-icon="inline-end" />
-                  </Button>
+                  <InputGroupAddon align="inline-end">
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => setSearch("")}
+                      aria-label="Clear search"
+                    >
+                      <XIcon />
+                    </Button>
+                  </InputGroupAddon>
                 )}
-              </div>
+              </InputGroup>
             </div>
             <div className="flex flex-col gap-3">
               {filtered.map((ep) => (
@@ -128,7 +137,7 @@ function APIDocsPage() {
               )}
             </div>
           </section>
-        </CardContent>
+        </CardPanel>
       </Card>
     </PageSurface>
   );

@@ -25,15 +25,16 @@ import {
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPanel,
 } from "@khanect/ui";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
@@ -323,7 +324,7 @@ function StatTile({
   return (
     <Link to={href} className="block">
       <Card className="cursor-pointer transition-shadow ">
-        <CardContent className="flex items-center gap-3 p-4">
+        <CardPanel className="flex items-center gap-3 p-4">
           <div
             className={cn(
               "flex size-9 shrink-0 items-center justify-center rounded-2xl",
@@ -338,7 +339,7 @@ function StatTile({
             </p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{label}</p>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
     </Link>
   );
@@ -436,14 +437,14 @@ function QueueItemSheet({
   if (!item) return null;
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-[460px]">
-        <SheetHeader className="border-b border-border px-6 py-5">
-          <SheetTitle className="text-base">{item.patient_name}</SheetTitle>
-          <SheetDescription className="line-clamp-2">{item.description}</SheetDescription>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onClose()} position="right">
+      <DrawerPopup showCloseButton className="flex w-full flex-col gap-0 p-0 sm:max-w-[460px]">
+        <DrawerHeader className="border-b border-border px-6 py-5">
+          <DrawerTitle className="text-base">{item.patient_name}</DrawerTitle>
+          <DrawerDescription className="line-clamp-2">{item.description}</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex flex-col gap-5 overflow-y-auto px-6 py-5">
+        <DrawerPanel className="flex flex-col gap-5 px-6 py-5">
           {/* Details grid */}
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
@@ -482,9 +483,9 @@ function QueueItemSheet({
               </time>
             </div>
           </div>
-        </div>
+        </DrawerPanel>
 
-        <SheetFooter className="mt-auto border-t border-border px-6 py-4">
+        <DrawerFooter className="mt-auto border-t border-border px-6 py-4">
           <div className="flex w-full items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose}>
               Close
@@ -501,9 +502,9 @@ function QueueItemSheet({
               )}
             </div>
           </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }
 
@@ -625,7 +626,7 @@ function FulfillmentBoardContent() {
                 <Badge variant="secondary">{activeBoard.stats.queue_count}</Badge>
               </div>
             </CardHeader>
-            <CardContent className="flex flex-col gap-0 p-4">
+            <CardPanel className="flex flex-col gap-0 p-4">
               {/* Type filter pills */}
               <div className="mb-3 flex flex-wrap gap-1.5" aria-live="polite">
                 {(["all", "pharmacy", "lab", "diagnostic", "service"] as TypeFilter[]).map((t) => (
@@ -667,7 +668,7 @@ function FulfillmentBoardContent() {
                   ))}
                 </div>
               )}
-            </CardContent>
+            </CardPanel>
             <div className="border-t border-border px-4 py-3">
               <Link
                 to="/queue"
@@ -691,7 +692,7 @@ function FulfillmentBoardContent() {
                 )}
               </div>
             </CardHeader>
-            <CardContent className="flex flex-col gap-0 p-4">
+            <CardPanel className="flex flex-col gap-0 p-4">
               {activeBoard.recent_alerts.length === 0 ? (
                 <Empty>
                   <EmptyHeader>
@@ -712,7 +713,7 @@ function FulfillmentBoardContent() {
                   ))}
                 </div>
               )}
-            </CardContent>
+            </CardPanel>
             <div className="border-t border-border px-4 py-3">
               <Link
                 to="/alerts"

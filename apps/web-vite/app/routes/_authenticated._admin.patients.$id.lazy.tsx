@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { patientDetailQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Tabs, TabsContent, TabsList, TabsTrigger, Button } from "@khanect/ui";
+import { Tabs, TabsPanel, TabsList, TabsTab, Button } from "@khanect/ui";
 import { useState } from "react";
 import { ArrowLeftIcon, PrinterIcon } from "lucide-react";
 import { PageSurface } from "../components/shell/PageSurface";
@@ -102,48 +102,36 @@ function PatientDetailPage() {
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         {/* TODO(v0.8): Add vitals, lab_results, timeline tabs — currently only provider workspace has these */}
-        <TabsList className="w-full justify-start bg-transparent border-b rounded-none h-auto p-0 gap-6">
-          <TabsTrigger
-            value="information"
-            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
-          >
+        <TabsList variant="underline" className="w-full justify-start">
+          <TabsTab value="information">
             Patient Information
-          </TabsTrigger>
-          <TabsTrigger
-            value="appointments"
-            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
-          >
+          </TabsTab>
+          <TabsTab value="appointments">
             Appointment History
-          </TabsTrigger>
-          <TabsTrigger
-            value="treatment"
-            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
-          >
+          </TabsTab>
+          <TabsTab value="treatment">
             Next Treatment
-          </TabsTrigger>
-          <TabsTrigger
-            value="records"
-            className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none py-3 px-1"
-          >
+          </TabsTab>
+          <TabsTab value="records">
             Medical Record
-          </TabsTrigger>
+          </TabsTab>
         </TabsList>
 
-        <TabsContent value="information" className="mt-6">
+        <TabsPanel value="information" className="mt-6">
           <PatientInformationTab patient={patientWithUI} />
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="appointments" className="mt-6">
+        <TabsPanel value="appointments" className="mt-6">
           <AppointmentHistoryTab patient={patientWithUI} />
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="treatment" className="mt-6">
+        <TabsPanel value="treatment" className="mt-6">
           <NextTreatmentTab patient={patientWithUI} />
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="records" className="mt-6">
+        <TabsPanel value="records" className="mt-6">
           <MedicalRecordTab patient={patientWithUI} />
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </PageSurface>
   );
