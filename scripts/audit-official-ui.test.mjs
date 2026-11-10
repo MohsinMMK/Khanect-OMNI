@@ -37,6 +37,12 @@ test("Radix data-state selectors are banned (Base UI sets data-open/data-closed 
   assert.deepEqual(ruleIds('<DialogPopup className="data-open:fade-in-0 data-starting-style:opacity-0" />'), []);
 });
 
+test("negative letter-spacing is banned (Cal Sans typography guide: no letter-spacing)", () => {
+  assert.deepEqual(ruleIds('<h1 className="font-heading text-2xl tracking-tight">'), ["tracking-tight"]);
+  assert.deepEqual(ruleIds('<h1 className="tracking-tighter">'), ["tracking-tight"]);
+  assert.deepEqual(ruleIds('<span className="uppercase tracking-wide">'), []);
+});
+
 test("existing token rules still apply", () => {
   assert.deepEqual(ruleIds('<div className="bg-emerald-500" />'), ["bg-emerald"]);
   assert.deepEqual(ruleIds('<Badge variant="success" />'), ["variant-success"]);
