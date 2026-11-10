@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { useHealthEducation } from "@khanect/data-layer";
 import type { DataLayerRuntime, EducationLanguage, EducationCategory } from "@khanect/data-layer";
-import { BookOpen, Clock, Globe } from "@/components/icons/hugeicons";
+import { BookOpenIcon, ClockIcon, GlobeIcon } from "lucide-react";
 
 const LANGUAGE_LABELS: Record<string, string> = {
   en: "English",
@@ -71,7 +71,7 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
           <Card key={article.id} className="flex flex-col">
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                <BookOpen className="size-4 text-primary" />
+                <BookOpenIcon className="size-4 text-primary" />
                 <Badge variant="outline" className="text-xs">
                   {CATEGORY_LABELS[article.category] ?? article.category}
                 </Badge>
@@ -84,12 +84,12 @@ export function HealthEducation({ runtime }: HealthEducationProps) {
               <p className="text-xs text-muted-foreground line-clamp-3">{article.content}</p>
               <div className="mt-auto flex items-center gap-3 pt-2">
                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Globe className="size-3" />
+                  <GlobeIcon className="size-3" />
                   {LANGUAGE_LABELS[article.language] ?? article.language}
                 </div>
                 {article.read_time_minutes && (
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="size-3" />
+                    <ClockIcon className="size-3" />
                     {article.read_time_minutes} min
                   </div>
                 )}

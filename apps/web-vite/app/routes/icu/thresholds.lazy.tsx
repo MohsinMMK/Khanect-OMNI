@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle, Warning } from "@/components/icons/hugeicons";
+import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import {
   Table,
   TableHeader,
@@ -145,13 +145,13 @@ function ThresholdsPage() {
                       <SelectContent>
                         <SelectItem value="warning">
                           <span className="flex items-center gap-1.5">
-                            <Warning className="size-3 text-muted-foreground" />
+                            <TriangleAlertIcon className="size-3 text-muted-foreground" />
                             Warning
                           </span>
                         </SelectItem>
                         <SelectItem value="critical">
                           <span className="flex items-center gap-1.5">
-                            <Warning className="size-3 text-destructive" />
+                            <TriangleAlertIcon className="size-3 text-destructive" />
                             Critical
                           </span>
                         </SelectItem>
@@ -173,7 +173,7 @@ function ThresholdsPage() {
                     >
                       {saved[row.id] ? (
                         <>
-                          <CheckCircle data-icon="inline-end" />
+                          <CircleCheckIcon data-icon="inline-end" />
                           Saved
                         </>
                       ) : (

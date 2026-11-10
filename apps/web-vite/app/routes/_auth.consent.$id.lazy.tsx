@@ -1,5 +1,5 @@
 import { useParams, createLazyFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck, CheckCircle, XCircle } from "@/components/icons/hugeicons";
+import { CircleCheckIcon, CircleXIcon, ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@khanect/ui";
 
@@ -32,7 +32,7 @@ function ConsentPage() {
     <div className="flex flex-col gap-6 p-6 md:p-8">
       <div className="text-center">
         <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-primary/10">
-          <ShieldCheck className="size-6 text-primary" />
+          <ShieldCheckIcon className="size-6 text-primary" />
         </div>
         <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
           ABDM Consent Request
@@ -68,11 +68,11 @@ function ConsentPage() {
               onClick={handleDeny}
               disabled={isSubmitting}
             >
-              <XCircle data-icon="inline-start" />
+              <CircleXIcon data-icon="inline-start" />
               Deny
             </Button>
             <Button className="flex-1" onClick={handleApprove} disabled={isSubmitting}>
-              <CheckCircle data-icon="inline-start" />
+              <CircleCheckIcon data-icon="inline-start" />
               {isSubmitting ? "Processing..." : "Approve"}
             </Button>
           </div>
@@ -82,7 +82,7 @@ function ConsentPage() {
       {consentState === "approved" && (
         <div className="py-4 text-center">
           <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-primary/10">
-            <CheckCircle className="size-8 text-primary" />
+            <CircleCheckIcon className="size-8 text-primary" />
           </div>
           <h2 className="text-lg font-medium text-foreground">Consent Approved</h2>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -97,7 +97,7 @@ function ConsentPage() {
       {consentState === "denied" && (
         <div className="py-4 text-center">
           <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-destructive/10">
-            <XCircle className="size-8 text-destructive" />
+            <CircleXIcon className="size-8 text-destructive" />
           </div>
           <h2 className="text-lg font-medium text-foreground">Consent Denied</h2>
           <p className="mt-2 text-sm text-muted-foreground">

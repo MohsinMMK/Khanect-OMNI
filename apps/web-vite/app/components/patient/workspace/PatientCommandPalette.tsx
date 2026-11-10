@@ -12,21 +12,21 @@ import {
 import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
 import type { WorkspaceTab } from "./PatientWorkspace";
 import {
-  ArrowLeft,
-  Bed,
-  Calendar,
-  ChartBar,
-  ClipboardText,
-  CurrencyInr,
-  Flask,
-  Heartbeat,
-  Note,
-  PaperPlaneRight,
-  Pill,
-  Stethoscope,
-  UploadSimple,
-  User,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  BedIcon,
+  CalendarIcon,
+  ChartColumnIcon,
+  ClipboardListIcon,
+  FlaskConicalIcon,
+  HeartPulseIcon,
+  IndianRupeeIcon,
+  NotepadTextIcon,
+  PillIcon,
+  SendIcon,
+  StethoscopeIcon,
+  UploadIcon,
+  UserIcon,
+} from "lucide-react";
 
 interface PatientCommandPaletteProps {
   open: boolean;
@@ -77,35 +77,35 @@ export function PatientCommandPalette({
 
         <CommandGroup heading="Navigate">
           <CommandItem onSelect={() => run(() => onGoTab("summary"))}>
-            <ChartBar className="mr-2 size-4" />
+            <ChartColumnIcon className="mr-2 size-4" />
             Summary
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("clinical"))}>
-            <Stethoscope className="mr-2 size-4" />
+            <StethoscopeIcon className="mr-2 size-4" />
             Clinical
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("vitals"))}>
-            <Heartbeat className="mr-2 size-4" />
+            <HeartPulseIcon className="mr-2 size-4" />
             Vitals
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("notes"))}>
-            <Note className="mr-2 size-4" />
+            <NotepadTextIcon className="mr-2 size-4" />
             Clinical Notes
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("visits"))}>
-            <ClipboardText className="mr-2 size-4" />
+            <ClipboardListIcon className="mr-2 size-4" />
             Visits &amp; Orders
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("billing"))}>
-            <CurrencyInr className="mr-2 size-4" />
+            <IndianRupeeIcon className="mr-2 size-4" />
             Billing
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("lab_results"))}>
-            <Flask className="mr-2 size-4" />
+            <FlaskConicalIcon className="mr-2 size-4" />
             Lab Results
           </CommandItem>
           <CommandItem onSelect={() => run(() => onGoTab("admission"))}>
-            <Bed className="mr-2 size-4" />
+            <BedIcon className="mr-2 size-4" />
             Admission
           </CommandItem>
         </CommandGroup>
@@ -114,38 +114,38 @@ export function PatientCommandPalette({
 
         <CommandGroup heading="Actions">
           <CommandItem onSelect={() => run(onRecordVitals)}>
-            <Heartbeat className="mr-2 size-4" />
+            <HeartPulseIcon className="mr-2 size-4" />
             Record vitals
           </CommandItem>
           <CommandItem onSelect={() => run(onNewNote)}>
-            <Note className="mr-2 size-4" />
+            <NotepadTextIcon className="mr-2 size-4" />
             New clinical note
           </CommandItem>
           <CommandItem onSelect={() => run(onAddDiagnosis)}>
-            <Stethoscope className="mr-2 size-4" />
+            <StethoscopeIcon className="mr-2 size-4" />
             Add diagnosis
           </CommandItem>
           <CommandItem onSelect={() => run(onPrescribe)}>
-            <Pill className="mr-2 size-4" />
+            <PillIcon className="mr-2 size-4" />
             Prescribe medication
           </CommandItem>
           <CommandItem onSelect={() => run(onUploadDoc)}>
-            <UploadSimple className="mr-2 size-4" aria-hidden />
+            <UploadIcon className="mr-2 size-4" aria-hidden />
             Upload document
           </CommandItem>
           <CommandItem onSelect={() => run(onNewAppointment)}>
-            <Calendar className="mr-2 size-4" aria-hidden />
+            <CalendarIcon className="mr-2 size-4" aria-hidden />
             New appointment
           </CommandItem>
           {onNewLabOrder && (
             <CommandItem onSelect={() => run(onNewLabOrder)}>
-              <Flask className="mr-2 size-4" aria-hidden />
+              <FlaskConicalIcon className="mr-2 size-4" aria-hidden />
               New lab order
             </CommandItem>
           )}
           {onCreateReferral && (
             <CommandItem onSelect={() => run(onCreateReferral)}>
-              <PaperPlaneRight className="mr-2 size-4" aria-hidden />
+              <SendIcon className="mr-2 size-4" aria-hidden />
               Refer patient
             </CommandItem>
           )}
@@ -160,20 +160,20 @@ export function PatientCommandPalette({
           <CommandGroup heading="In this record">
             {record.diagnoses.map((dx) => (
               <CommandItem key={dx.id} onSelect={() => run(() => onGoTab("clinical"))}>
-                <Stethoscope className="mr-2 size-4 text-muted-foreground" />
+                <StethoscopeIcon className="mr-2 size-4 text-muted-foreground" />
                 {dx.label}
                 {dx.code && <span className="ml-2 text-xs text-muted-foreground">{dx.code}</span>}
               </CommandItem>
             ))}
             {medications.map((med) => (
               <CommandItem key={med.id} onSelect={() => run(() => onGoTab("clinical"))}>
-                <Pill className="mr-2 size-4 text-muted-foreground" />
+                <PillIcon className="mr-2 size-4 text-muted-foreground" />
                 {med.name} {med.dosage}
               </CommandItem>
             ))}
             {record.clinicalNotes.slice(0, 5).map((note) => (
               <CommandItem key={note.id} onSelect={() => run(() => onGoTab("notes"))}>
-                <Note className="mr-2 size-4 text-muted-foreground" />
+                <NotepadTextIcon className="mr-2 size-4 text-muted-foreground" />
                 {note.title}
               </CommandItem>
             ))}
@@ -189,7 +189,7 @@ export function PatientCommandPalette({
               onOpenChange(false);
             }}
           >
-            <User className="mr-2 size-4" />
+            <UserIcon className="mr-2 size-4" />
             Copy patient ID
           </CommandItem>
           {patient.phone && (
@@ -208,7 +208,7 @@ export function PatientCommandPalette({
 
         <CommandGroup>
           <CommandItem onSelect={() => run(onBack)}>
-            <ArrowLeft className="mr-2 size-4" />
+            <ArrowLeftIcon className="mr-2 size-4" />
             Back to patients list
           </CommandItem>
         </CommandGroup>

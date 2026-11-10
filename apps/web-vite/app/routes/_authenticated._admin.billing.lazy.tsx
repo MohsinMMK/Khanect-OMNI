@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription, Button } from "@khanect/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
-import { Plus } from "@/components/icons/hugeicons";
+import { PlusIcon } from "lucide-react";
 import { StatsCards } from "../components/billing/StatsCards";
 import { BillingTable } from "../components/billing/BillingTable";
 import { PaymentSheet } from "../components/billing/PaymentSheet";
@@ -182,7 +182,7 @@ function ClaimsTab() {
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1.5" data-icon="inline-end" />
+          <PlusIcon className="mr-1.5" data-icon="inline-end" />
           New Claim
         </Button>
       </div>

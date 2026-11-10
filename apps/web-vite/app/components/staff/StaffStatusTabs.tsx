@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
-import { Users, CheckCircle, Clock, XCircle } from "@/components/icons/hugeicons";
+import { CircleCheckIcon, CircleXIcon, ClockIcon, UsersIcon } from "lucide-react";
 
 export type StaffStatus = "current" | "active" | "onboarding" | "terminated" | "all";
 
@@ -14,35 +14,35 @@ export function StaffStatusTabs({ value, onChange, counts }: StaffStatusTabsProp
     <Tabs value={value} onValueChange={(v) => onChange(v as StaffStatus)}>
       <TabsList variant="default">
         <TabsTrigger value="current">
-          <Users />
+          <UsersIcon />
           Current Staff
           {counts?.current !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.current}</span>
           )}
         </TabsTrigger>
         <TabsTrigger value="active">
-          <CheckCircle />
+          <CircleCheckIcon />
           Active
           {counts?.active !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.active}</span>
           )}
         </TabsTrigger>
         <TabsTrigger value="onboarding">
-          <Clock />
+          <ClockIcon />
           Onboarding
           {counts?.onboarding !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.onboarding}</span>
           )}
         </TabsTrigger>
         <TabsTrigger value="terminated">
-          <XCircle />
+          <CircleXIcon />
           Terminated
           {counts?.terminated !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.terminated}</span>
           )}
         </TabsTrigger>
         <TabsTrigger value="all">
-          <Users />
+          <UsersIcon />
           All Staff
           {counts?.all !== undefined && (
             <span className="ml-1 text-xs text-muted-foreground">{counts.all}</span>

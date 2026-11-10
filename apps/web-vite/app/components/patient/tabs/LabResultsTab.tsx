@@ -7,7 +7,7 @@ import { Button } from "@khanect/ui";
 
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
 import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
-import { Flask, CaretDown } from "@/components/icons/hugeicons";
+import { ChevronDownIcon, FlaskConicalIcon } from "lucide-react";
 import type { LabResult, LabResultsByOrder } from "@khanect/data-layer";
 
 interface LabResultsTabProps {
@@ -74,7 +74,7 @@ function OrderCard({ order }: { order: LabResultsByOrder }) {
             className="h-7 w-7"
             onClick={() => setExpanded(!expanded)}
           >
-            <CaretDown
+            <ChevronDownIcon
               className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`}
               data-icon="inline-end"
             />
@@ -140,7 +140,7 @@ export function LabResultsTab({ patientId, runtime, onCreateOrder }: LabResultsT
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button size="sm" onClick={onCreateOrder}>
-          <Flask className="mr-1.5" data-icon="inline-start" />
+          <FlaskConicalIcon className="mr-1.5" data-icon="inline-start" />
           New Lab Order
         </Button>
       </div>
@@ -149,7 +149,7 @@ export function LabResultsTab({ patientId, runtime, onCreateOrder }: LabResultsT
         <Empty>
           <EmptyHeader>
             <EmptyMedia>
-              <Flask className="size-8 text-muted-foreground" />
+              <FlaskConicalIcon className="size-8 text-muted-foreground" />
             </EmptyMedia>
             <EmptyTitle>No lab results</EmptyTitle>
             <EmptyDescription>This patient has no lab orders or results yet.</EmptyDescription>

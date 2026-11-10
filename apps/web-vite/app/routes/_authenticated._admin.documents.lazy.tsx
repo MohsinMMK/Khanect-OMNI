@@ -5,7 +5,7 @@ import { documentsListQueryOptions } from "../lib/server-fns/documents";
 import { Alert, AlertDescription, Badge, Button, Card, CardContent } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { exportToCsv } from "../lib/csv-export";
-import { FileText, MagnifyingGlass, Download, FolderOpen, X } from "@/components/icons/hugeicons";
+import { DownloadIcon, FileTextIcon, FolderOpenIcon, SearchIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -123,7 +123,7 @@ function DocumentsPage() {
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             placeholder="Search documents..."
             value={searchQuery}
@@ -138,7 +138,7 @@ function DocumentsPage() {
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
-              <X data-icon="inline-end" />
+              <XIcon data-icon="inline-end" />
             </Button>
           )}
         </div>
@@ -176,7 +176,7 @@ function DocumentsPage() {
           </select>
 
           <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
-            <Download data-icon="inline-start" />
+            <DownloadIcon data-icon="inline-start" />
             Export
           </Button>
         </div>
@@ -192,7 +192,7 @@ function DocumentsPage() {
           <CardContent className="py-12">
             <div className="flex flex-col items-center justify-center text-center">
               <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                <FolderOpen className="size-8 text-muted-foreground" />
+                <FolderOpenIcon className="size-8 text-muted-foreground" />
               </div>
               <h3 className="text-lg font-semibold">No documents found</h3>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -223,7 +223,7 @@ function DocumentsPage() {
               <div key={doc.id} className="p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex size-9 items-center justify-center rounded-2xl bg-muted shrink-0">
-                    <FileText className="size-4 text-muted-foreground" />
+                    <FileTextIcon className="size-4 text-muted-foreground" />
                   </div>
                   <div className="min-w-0">
                     <p className="font-medium truncate">{doc.name}</p>

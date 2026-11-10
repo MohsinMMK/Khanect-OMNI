@@ -6,12 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khan
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
-  AlertTriangle,
-  AlertCircle,
-  Info,
-  IndianRupee,
-  ArrowRight,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  CircleAlertIcon,
+  IndianRupeeIcon,
+  InfoIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import type { RevenueLeakageReport } from "@khanect/data-layer";
 
 interface RevenueLeakagePanelProps {
@@ -21,11 +21,11 @@ interface RevenueLeakagePanelProps {
 function SeverityIcon({ severity }: { severity: string }) {
   switch (severity) {
     case "critical":
-      return <AlertTriangle className="size-4 text-destructive" />;
+      return <TriangleAlertIcon className="size-4 text-destructive" />;
     case "warning":
-      return <AlertCircle className="size-4 text-muted-foreground" />;
+      return <CircleAlertIcon className="size-4 text-muted-foreground" />;
     default:
-      return <Info className="size-4 text-muted-foreground" />;
+      return <InfoIcon className="size-4 text-muted-foreground" />;
   }
 }
 
@@ -68,7 +68,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
 
         {data.patterns.length === 0 ? (
           <div className="rounded-3xl border border-dashed p-4 text-center">
-            <Info className="mx-auto size-5 text-muted-foreground" />
+            <InfoIcon className="mx-auto size-5 text-muted-foreground" />
             <p className="mt-2 text-sm text-muted-foreground">No revenue leakage detected</p>
           </div>
         ) : (
@@ -90,7 +90,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
                     </p>
                   )}
                   <div className="mt-1 flex items-center gap-1 text-xs font-medium">
-                    <IndianRupee className="size-3" />
+                    <IndianRupeeIcon className="size-3" />
                     {formatCurrency(pattern.amount_at_risk)} at risk
                   </div>
                 </div>
@@ -99,7 +99,7 @@ export function RevenueLeakagePanel({ data }: RevenueLeakagePanelProps) {
             {data.patterns.length > 5 && (
               <Button variant="ghost" size="sm" className="text-xs">
                 View all {data.patterns.length} patterns
-                <ArrowRight className="ml-1" data-icon="inline-end" />
+                <ArrowRightIcon className="ml-1" data-icon="inline-end" />
               </Button>
             )}
           </div>

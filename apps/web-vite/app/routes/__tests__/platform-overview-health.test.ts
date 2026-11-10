@@ -30,11 +30,11 @@ describe("platform overview health card source contract", () => {
     expect(source).toContain("stats.recentAuditEvents");
   });
 
-  it("imports health-related Hugeicons icons", () => {
-    expect(source).toContain("Heartbeat");
-    expect(source).toContain("CheckCircle");
-    expect(source).toContain("WarningCircle");
-    expect(source).toContain("XCircle");
+  it("imports health-related lucide icons", () => {
+    expect(source).toContain("HeartPulseIcon");
+    expect(source).toContain("CircleCheckIcon");
+    expect(source).toContain("CircleAlertIcon");
+    expect(source).toContain("CircleXIcon");
   });
 
   it("renders conditional health status badges", () => {

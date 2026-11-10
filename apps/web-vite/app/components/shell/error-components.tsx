@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { WarningCircle, LockSimple, XCircle } from "@/components/icons/hugeicons";
+import { CircleAlertIcon, CircleXIcon, LockKeyholeIcon } from "lucide-react";
 import { cn } from "@khanect/ui";
 import {
   getErrorMessage,
@@ -40,7 +40,7 @@ export function RootErrorComponent(_props: RootErrorComponentProps) {
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full text-center">
-        <WarningCircle className="size-12 text-destructive mx-auto mb-4" />
+        <CircleAlertIcon className="size-12 text-destructive mx-auto mb-4" />
         <h1 className="text-xl font-semibold">Something went wrong</h1>
         <p className="text-base text-muted-foreground mt-2">
           An unexpected error occurred. Reload the page or contact support.
@@ -82,7 +82,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
     return (
       <div className="min-h-svh flex items-center justify-center bg-background p-4">
         <div className="max-w-md w-full text-center">
-          <LockSimple className="size-10 text-destructive mx-auto mb-3" />
+          <LockKeyholeIcon className="size-10 text-destructive mx-auto mb-3" />
           <h1 className="text-lg font-semibold">Redirecting to login</h1>
           <p className="text-base text-muted-foreground mt-2">
             Your session could not be restored. Sending you to the sign-in page.
@@ -109,7 +109,7 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
   return (
     <div className="min-h-svh flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full text-center">
-        <LockSimple className="size-10 text-destructive mx-auto mb-3" />
+        <LockKeyholeIcon className="size-10 text-destructive mx-auto mb-3" />
         <h1 className="text-lg font-semibold">{errorContent.title}</h1>
         <p className="text-base text-muted-foreground mt-2">{errorContent.message}</p>
         {errorMessage && (
@@ -165,7 +165,7 @@ export function RouteErrorCard({ error, title = "Error loading content" }: Route
 
   return (
     <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
-      <XCircle className="size-8 text-destructive mb-2" />
+      <CircleXIcon className="size-8 text-destructive mb-2" />
       <h2 className="text-base font-semibold text-destructive">{title}</h2>
       <p className="text-base text-muted-foreground mt-1">
         {error.message || "An unexpected error occurred."}

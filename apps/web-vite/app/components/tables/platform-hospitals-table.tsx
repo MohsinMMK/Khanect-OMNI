@@ -34,7 +34,7 @@ import {
 } from "@khanect/ui";
 import { CreateHospitalSheet } from "../platform/CreateHospitalSheet";
 import { exportToCsv } from "../../lib/csv-export";
-import { Download } from "@/components/icons/hugeicons";
+import { DownloadIcon } from "lucide-react";
 import { toast } from "sonner";
 
 const DEFAULT_PAGE_SIZE = 25;
@@ -397,7 +397,7 @@ export function PlatformHospitalsTable({ variant = "full" }: PlatformHospitalsTa
               className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-input px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
               data-testid="export-hospitals-csv"
             >
-              <Download className="size-4" />
+              <DownloadIcon className="size-4" />
               Export
             </button>
           </div>

@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { DotsThree, Heart, Pencil, Trash, Envelope, Phone } from "@/components/icons/hugeicons";
+import { EllipsisIcon, HeartIcon, MailIcon, PencilIcon, PhoneIcon, Trash2Icon } from "lucide-react";
 import { BulkActionBar, type BulkPatientStatus } from "./BulkActionBar";
 import type { PatientWithUI } from "./types";
 
@@ -164,7 +164,7 @@ export function PatientDataTable({
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <Phone className="size-3.5" />
+                        <PhoneIcon className="size-3.5" />
                         {patient.phone || "—"}
                       </div>
                     </TableCell>
@@ -194,7 +194,7 @@ export function PatientDataTable({
                             toggleFavorite(patient.id);
                           }}
                         >
-                          <Heart
+                          <HeartIcon
                             data-icon="inline-start"
                             className={
                               isFavorite
@@ -212,7 +212,7 @@ export function PatientDataTable({
                                 className="size-8"
                                 onClick={(e: React.MouseEvent) => e.stopPropagation()}
                               >
-                                <DotsThree data-icon="inline-end" />
+                                <EllipsisIcon data-icon="inline-end" />
                               </Button>
                             }
                           />
@@ -223,7 +223,7 @@ export function PatientDataTable({
                                 onEmail?.(patient);
                               }}
                             >
-                              <Envelope data-icon="inline-start" />
+                              <MailIcon data-icon="inline-start" />
                               Send Email
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -234,7 +234,7 @@ export function PatientDataTable({
                                 onEdit?.();
                               }}
                             >
-                              <Pencil data-icon="inline-start" />
+                              <PencilIcon data-icon="inline-start" />
                               Edit
                             </DropdownMenuItem>
                             <DropdownMenuItem
@@ -244,7 +244,7 @@ export function PatientDataTable({
                                 onDelete?.(patient);
                               }}
                             >
-                              <Trash data-icon="inline-start" />
+                              <Trash2Icon data-icon="inline-start" />
                               Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>

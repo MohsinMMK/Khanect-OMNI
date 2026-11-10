@@ -2,7 +2,7 @@
 
 import { Badge, Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { CalendarCheck, WarningCircle, Receipt, Gear } from "@/components/icons/hugeicons";
+import { CalendarCheckIcon, CircleAlertIcon, ReceiptTextIcon, SettingsIcon } from "lucide-react";
 
 type NotificationType = "appointment" | "alert" | "billing" | "system";
 
@@ -21,28 +21,28 @@ const typeConfig: Record<
   {
     label: string;
     variant: "default" | "secondary" | "outline" | "destructive";
-    Icon: typeof CalendarCheck;
+    Icon: typeof CalendarCheckIcon;
   }
 > = {
   appointment: {
     label: "Appointment",
     variant: "default",
-    Icon: CalendarCheck,
+    Icon: CalendarCheckIcon,
   },
   alert: {
     label: "Alert",
     variant: "destructive",
-    Icon: WarningCircle,
+    Icon: CircleAlertIcon,
   },
   billing: {
     label: "Billing",
     variant: "secondary",
-    Icon: Receipt,
+    Icon: ReceiptTextIcon,
   },
   system: {
     label: "System",
     variant: "outline",
-    Icon: Gear,
+    Icon: SettingsIcon,
   },
 };
 

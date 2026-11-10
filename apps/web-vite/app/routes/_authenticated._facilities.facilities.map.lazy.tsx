@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { MapPin, Compass, Building, WarningCircle } from "@/components/icons/hugeicons";
+import { BuildingIcon, CircleAlertIcon, CompassIcon, MapPinIcon } from "lucide-react";
 import { Card, CardContent } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
@@ -34,9 +34,9 @@ function FacilitiesMapPage() {
                           : "border-dashed border-border"
                   }`}
                 >
-                  {i === 5 && <WarningCircle className="h-6 w-6 text-destructive" weight="fill" />}
-                  {i === 10 && <Compass className="h-6 w-6 text-muted-foreground" weight="fill" />}
-                  {i === 3 && <MapPin className="h-6 w-6 text-primary" weight="fill" />}
+                  {i === 5 && <CircleAlertIcon className="h-6 w-6 text-destructive" />}
+                  {i === 10 && <CompassIcon className="h-6 w-6 text-muted-foreground" />}
+                  {i === 3 && <MapPinIcon className="h-6 w-6 text-primary" />}
                 </div>
               ))}
             </div>
@@ -63,7 +63,7 @@ function FacilitiesMapPage() {
           </div>
 
           <div className="mt-8 text-center">
-            <Building className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+            <BuildingIcon className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
             <h3 className="text-lg font-medium">Interactive Map</h3>
             <p className="text-muted-foreground mt-2 max-w-md">
               Full interactive facility map with real-time staff locations, job markers, and

@@ -2,7 +2,7 @@ import { memo } from "react";
 import { PatientCard } from "./PatientCard";
 import type { PatientWithUI } from "./types";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { Users } from "@/components/icons/hugeicons";
+import { UsersIcon } from "lucide-react";
 
 interface PatientGridProps {
   patients: PatientWithUI[];
@@ -26,7 +26,7 @@ export const PatientGrid = memo(function PatientGrid({
       <Empty className="min-h-[300px]">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <Users />
+            <UsersIcon />
           </EmptyMedia>
           <EmptyTitle>No patients found</EmptyTitle>
           <EmptyDescription>Try adjusting your filters or add a new patient</EmptyDescription>

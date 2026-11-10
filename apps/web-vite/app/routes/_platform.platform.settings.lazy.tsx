@@ -9,17 +9,17 @@ import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
-  Gear,
-  Bell,
-  Shield,
-  Palette,
-  Check,
-  X,
-  Moon,
-  Sun,
-  ArrowLeft,
-  Warning,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  BellIcon,
+  CheckIcon,
+  MoonIcon,
+  PaletteIcon,
+  SettingsIcon,
+  ShieldIcon,
+  SunIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 import { useTheme } from "@/lib/theme";
 import {
   Dialog,
@@ -132,12 +132,12 @@ function PlatformSettingsPage() {
     title,
     subtitle,
   }: {
-    icon: typeof Gear;
+    icon: typeof SettingsIcon;
     title: string;
     subtitle: string;
   }) => (
     <div className="flex items-center gap-2">
-      <Icon className="size-5 text-muted-foreground" weight="duotone" />
+      <Icon className="size-5 text-muted-foreground" />
       <div>
         <h3 className="text-base font-semibold">{title}</h3>
         <p className="text-sm text-muted-foreground">{subtitle}</p>
@@ -152,7 +152,7 @@ function PlatformSettingsPage() {
       {/* General Settings */}
       <Card>
         <CardHeader>
-          <SectionHeader icon={Gear} title="General" subtitle="Basic platform configuration" />
+          <SectionHeader icon={SettingsIcon} title="General" subtitle="Basic platform configuration" />
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -189,7 +189,7 @@ function PlatformSettingsPage() {
       <Card>
         <CardHeader>
           <SectionHeader
-            icon={Bell}
+            icon={BellIcon}
             title="Notifications"
             subtitle="Global notification settings"
           />
@@ -234,7 +234,7 @@ function PlatformSettingsPage() {
       {/* Security */}
       <Card>
         <CardHeader>
-          <SectionHeader icon={Shield} title="Security" subtitle="Security and access settings" />
+          <SectionHeader icon={ShieldIcon} title="Security" subtitle="Security and access settings" />
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
@@ -277,7 +277,7 @@ function PlatformSettingsPage() {
       <Card>
         <CardHeader>
           <SectionHeader
-            icon={Palette}
+            icon={PaletteIcon}
             title="Appearance"
             subtitle="Customize platform appearance"
           />
@@ -294,14 +294,14 @@ function PlatformSettingsPage() {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Sun className={cn("size-4", !isDark ? "text-muted-foreground" : "text-muted-foreground")} />
+              <SunIcon className={cn("size-4", !isDark ? "text-muted-foreground" : "text-muted-foreground")} />
               <Switch
                 id="dark-mode"
                 checked={isDark}
                 onCheckedChange={setIsDark}
                 data-testid="dark-mode-switch"
               />
-              <Moon className={cn("size-4", isDark ? "text-primary" : "text-muted-foreground")} />
+              <MoonIcon className={cn("size-4", isDark ? "text-primary" : "text-muted-foreground")} />
             </div>
           </div>
 
@@ -317,14 +317,14 @@ function PlatformSettingsPage() {
           className="flex items-center gap-3 rounded-lg border border-border/30 bg-muted p-3 text-sm"
           data-testid="unsaved-changes-banner"
         >
-          <Warning className="size-4 text-muted-foreground shrink-0" />
+          <TriangleAlertIcon className="size-4 text-muted-foreground shrink-0" />
           <span className="flex-1">You have unsaved changes. Save or cancel before leaving.</span>
           <Button variant="outline" size="sm" onClick={handleCancel}>
-            <X data-icon="inline-start" />
+            <XIcon data-icon="inline-start" />
             Discard
           </Button>
           <Button size="sm" onClick={handleSave}>
-            <Check data-icon="inline-start" />
+            <CheckIcon data-icon="inline-start" />
             Save
           </Button>
         </div>
@@ -339,7 +339,7 @@ function PlatformSettingsPage() {
               size="sm"
               className="text-muted-foreground hover:text-destructive"
             >
-              <ArrowLeft data-icon="inline-start" />
+              <ArrowLeftIcon data-icon="inline-start" />
               Reset to defaults
             </Button>
           </DialogTrigger>
@@ -363,11 +363,11 @@ function PlatformSettingsPage() {
         </Dialog>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={!hasChanges}>
-            <X data-icon="inline-start" />
+            <XIcon data-icon="inline-start" />
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={!hasChanges} data-testid="save-platform-settings">
-            {saved ? <Check data-icon="inline-end" /> : null}
+            {saved ? <CheckIcon data-icon="inline-end" /> : null}
             {saved ? "Saved" : "Save Changes"}
           </Button>
         </div>

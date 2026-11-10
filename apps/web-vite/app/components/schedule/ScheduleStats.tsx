@@ -2,13 +2,13 @@ import * as React from "react";
 import type { ScheduleEvent, ScheduleEventStatus } from "@khanect/data-layer";
 import { cn } from "@khanect/ui";
 import {
-  CalendarDots,
-  CheckCircle,
-  Clock,
-  WarningCircle,
-  XCircle,
-  type HugeiconsCompatibilityIcon,
-} from "../icons/hugeicons";
+  CalendarDaysIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  ClockIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 interface ScheduleStatsProps {
   events: ReadonlyArray<ScheduleEvent>;
@@ -22,7 +22,7 @@ interface StatTile {
   value: number;
   helper: string;
   iconClass: string;
-  Icon: HugeiconsCompatibilityIcon;
+  Icon: LucideIcon;
   trend?: number[];
 }
 
@@ -78,7 +78,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
       value: events.length,
       helper: `${totalHours} clinical hour${totalHours === 1 ? "" : "s"} booked`,
       iconClass: "bg-primary/12 text-primary ring-1 ring-primary/25",
-      Icon: CalendarDots,
+      Icon: CalendarDaysIcon,
       trend: sparkBuckets,
     },
     {
@@ -86,7 +86,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
       value: checkedIn,
       helper: `${counts.confirmed} confirmed · ${counts.completed} completed`,
       iconClass: "bg-primary/15 text-primary ring-1 ring-success/25",
-      Icon: CheckCircle,
+      Icon: CircleCheckIcon,
     },
     {
       label: "Awaiting confirmation",
@@ -95,7 +95,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
         ? "Send a reminder via the inbox"
         : "All clear — no pending confirmations",
       iconClass: "bg-secondary/15 text-muted-foreground ring-1 ring-info/25",
-      Icon: Clock,
+      Icon: ClockIcon,
     },
     {
       label: "No-shows & cancellations",
@@ -105,7 +105,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
         counts.no_show + counts.cancelled > 0
           ? "bg-secondary/15 text-muted-foreground ring-1 ring-warning/25"
           : "bg-muted text-muted-foreground ring-1 ring-border/60",
-      Icon: counts.no_show + counts.cancelled > 0 ? WarningCircle : XCircle,
+      Icon: counts.no_show + counts.cancelled > 0 ? CircleAlertIcon : CircleXIcon,
     },
   ];
 
@@ -137,7 +137,7 @@ export function ScheduleStats({ events, className }: ScheduleStatsProps) {
                   tile.iconClass,
                 )}
               >
-                <tile.Icon size={18} weight="duotone" />
+                <tile.Icon size={18} />
               </span>
             </div>
 

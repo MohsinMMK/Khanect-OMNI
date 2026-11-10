@@ -11,20 +11,20 @@ import { Label } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import {
-  Envelope,
-  Phone,
-  MapPin,
-  Calendar,
-  Shield,
-  Stethoscope,
-  Package,
-  Building,
-  Users,
-  X,
-  Check,
-  Briefcase,
-  User,
-} from "@/components/icons/hugeicons";
+  BriefcaseIcon,
+  BuildingIcon,
+  CalendarIcon,
+  CheckIcon,
+  MailIcon,
+  MapPinIcon,
+  PackageIcon,
+  PhoneIcon,
+  ShieldIcon,
+  StethoscopeIcon,
+  UserIcon,
+  UsersIcon,
+  XIcon,
+} from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffMemberWithUI extends StaffMember {
@@ -50,27 +50,27 @@ const ROLE_CONFIG: Record<
   string,
   { icon: React.ComponentType; label: string; color: string; bg: string }
 > = {
-  admin: { icon: Shield, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
+  admin: { icon: ShieldIcon, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
   provider: {
-    icon: Stethoscope,
+    icon: StethoscopeIcon,
     label: "Healthcare Provider",
     color: "text-primary",
     bg: "bg-primary/10",
   },
   fulfillment: {
-    icon: Package,
+    icon: PackageIcon,
     label: "Fulfillment Staff",
     color: "text-muted-foreground",
     bg: "bg-muted",
   },
   facilities: {
-    icon: Building,
+    icon: BuildingIcon,
     label: "Facilities Staff",
     color: "text-muted-foreground",
     bg: "bg-muted",
   },
   super_admin: {
-    icon: Shield,
+    icon: ShieldIcon,
     label: "Super Admin",
     color: "text-destructive",
     bg: "bg-destructive-subtle",
@@ -117,7 +117,7 @@ export function StaffEditSheet({
   if (!formData) return null;
 
   const roleConfig = ROLE_CONFIG[formData.role.toLowerCase()] || {
-    icon: Users,
+    icon: UsersIcon,
     label: formData.role.replace(/_/g, " "),
     color: "text-muted-foreground",
     bg: "bg-muted",
@@ -221,7 +221,7 @@ export function StaffEditSheet({
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="jobTitle" className="text-sm flex items-center gap-2">
-                    <Briefcase />
+                    <BriefcaseIcon />
                     Job Title
                   </Label>
                   <Input
@@ -265,7 +265,7 @@ export function StaffEditSheet({
             <CardContent className="grid gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="email" className="text-sm flex items-center gap-2">
-                  <Envelope />
+                  <MailIcon />
                   Email Address
                 </Label>
                 <Input
@@ -280,7 +280,7 @@ export function StaffEditSheet({
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="phone" className="text-sm flex items-center gap-2">
-                    <Phone />
+                    <PhoneIcon />
                     Phone
                   </Label>
                   <Input
@@ -292,7 +292,7 @@ export function StaffEditSheet({
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="location" className="text-sm flex items-center gap-2">
-                    <MapPin />
+                    <MapPinIcon />
                     Location
                   </Label>
                   <Input
@@ -317,7 +317,7 @@ export function StaffEditSheet({
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="nationality" className="text-sm flex items-center gap-2">
-                    <User />
+                    <UserIcon />
                     Nationality
                   </Label>
                   <Input
@@ -329,7 +329,7 @@ export function StaffEditSheet({
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="joinDate" className="text-sm flex items-center gap-2">
-                    <Calendar />
+                    <CalendarIcon />
                     Join Date
                   </Label>
                   <Input
@@ -343,7 +343,7 @@ export function StaffEditSheet({
 
               <div className="flex flex-col gap-2">
                 <Label htmlFor="department" className="text-sm flex items-center gap-2">
-                  <Shield />
+                  <ShieldIcon />
                   Department
                 </Label>
                 <Input
@@ -361,11 +361,11 @@ export function StaffEditSheet({
         <div className="flex-shrink-0 p-4 border-t bg-muted/50">
           <div className="flex gap-3">
             <Button variant="outline" className="flex-1" onClick={handleCancel}>
-              <X data-icon="inline-start" />
+              <XIcon data-icon="inline-start" />
               <span className="ml-2">Cancel</span>
             </Button>
             <Button className="flex-1" onClick={handleSave}>
-              <Check data-icon="inline-start" />
+              <CheckIcon data-icon="inline-start" />
               <span className="ml-2">{isAddMode ? "Create" : "Save"}</span>
             </Button>
           </div>

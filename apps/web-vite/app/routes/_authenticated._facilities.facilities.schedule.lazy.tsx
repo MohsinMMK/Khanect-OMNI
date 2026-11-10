@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Calendar, Clock, WarningCircle, User } from "@/components/icons/hugeicons";
+import { CalendarIcon, CircleAlertIcon, ClockIcon, UserIcon } from "lucide-react";
 import { useMemo } from "react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
@@ -74,7 +74,7 @@ function FacilitiesSchedulePage() {
 
       {data.warning && (
         <Alert>
-          <WarningCircle className="h-5 w-5 text-muted-foreground" />
+          <CircleAlertIcon className="h-5 w-5 text-muted-foreground" />
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}
@@ -83,7 +83,7 @@ function FacilitiesSchedulePage() {
         <CardContent className="p-6">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-muted-foreground" />
+              <CalendarIcon className="h-5 w-5 text-muted-foreground" />
               <span className="font-medium">
                 {weekStart.toLocaleDateString()} - {weekEnd.toLocaleDateString()}
               </span>
@@ -109,7 +109,7 @@ function FacilitiesSchedulePage() {
                     >
                       <div className="font-medium truncate">{event.reason || "Appointment"}</div>
                       <div className="flex items-center gap-1 mt-1 text-muted-foreground">
-                        <Clock className="h-3 w-3" />
+                        <ClockIcon className="h-3 w-3" />
                         {new Date(event.scheduledAt).toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -117,7 +117,7 @@ function FacilitiesSchedulePage() {
                       </div>
                       {event.patientId && (
                         <div className="flex items-center gap-1 mt-1 text-muted-foreground">
-                          <User className="h-3 w-3" />
+                          <UserIcon className="h-3 w-3" />
                           Patient
                         </div>
                       )}

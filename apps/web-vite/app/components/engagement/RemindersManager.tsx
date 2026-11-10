@@ -11,18 +11,18 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import {
-  Bell,
-  Calendar,
-  PaperPlaneRight,
-  CheckCircle,
-  XCircle,
-  Plus,
-  Pencil,
-  Envelope,
-  DeviceMobile,
-  MessageSquare,
-  Spinner,
-} from "@/components/icons/hugeicons";
+  BellIcon,
+  CalendarIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  Loader2Icon,
+  MailIcon,
+  MessageSquareIcon,
+  PencilIcon,
+  PlusIcon,
+  SendIcon,
+  SmartphoneIcon,
+} from "lucide-react";
 import {
   allRemindersQueryOptions,
   createReminderServerFn,
@@ -50,13 +50,13 @@ function inferChannel(type: string): Channel {
 function ChannelIcon({ channel, className }: { channel: Channel; className?: string }) {
   switch (channel) {
     case "sms":
-      return <MessageSquare className={cn("size-3", className)} />;
+      return <MessageSquareIcon className={cn("size-3", className)} />;
     case "email":
-      return <Envelope className={cn("size-3", className)} />;
+      return <MailIcon className={cn("size-3", className)} />;
     case "push":
-      return <DeviceMobile className={cn("size-3", className)} />;
+      return <SmartphoneIcon className={cn("size-3", className)} />;
     default:
-      return <Bell className={cn("size-3", className)} />;
+      return <BellIcon className={cn("size-3", className)} />;
   }
 }
 
@@ -80,11 +80,11 @@ function ChannelBadge({ channel }: { channel: Channel }) {
 function StatusIcon({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return <CheckCircle className="size-3 text-primary" />;
+      return <CircleCheckIcon className="size-3 text-primary" />;
     case "failed":
-      return <XCircle className="size-3 text-destructive" />;
+      return <CircleXIcon className="size-3 text-destructive" />;
     case "scheduled":
-      return <PaperPlaneRight className="size-3 text-muted-foreground" />;
+      return <SendIcon className="size-3 text-muted-foreground" />;
     default:
       return null;
   }
@@ -226,7 +226,7 @@ export function RemindersManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <Spinner className="size-6 animate-spin text-primary" />
+        <Loader2Icon className="size-6 animate-spin text-primary" />
         <span className="ml-2 text-sm text-muted-foreground">Loading reminders…</span>
       </div>
     );
@@ -243,15 +243,15 @@ export function RemindersManager() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col gap-4">
         <TabsList variant="line" className="w-full justify-start">
           <TabsTrigger value="schedule" className="flex items-center gap-2">
-            <Calendar className="size-4" />
+            <CalendarIcon className="size-4" />
             Schedule
           </TabsTrigger>
           <TabsTrigger value="log" className="flex items-center gap-2">
-            <PaperPlaneRight className="size-4" />
+            <SendIcon className="size-4" />
             Delivery Log
           </TabsTrigger>
           <TabsTrigger value="templates" className="flex items-center gap-2">
-            <Bell className="size-4" />
+            <BellIcon className="size-4" />
             Templates
           </TabsTrigger>
         </TabsList>
@@ -273,9 +273,9 @@ export function RemindersManager() {
               disabled={createReminder.isPending}
             >
               {createReminder.isPending ? (
-                <Spinner className="animate-spin" data-icon="inline-end" />
+                <Loader2Icon className="animate-spin" data-icon="inline-end" />
               ) : (
-                <Plus data-icon="inline-end" />
+                <PlusIcon data-icon="inline-end" />
               )}
               Add Reminder
             </Button>
@@ -321,7 +321,7 @@ export function RemindersManager() {
                             onClick={() => deleteReminder.mutate(reminder.id)}
                             disabled={deleteReminder.isPending}
                           >
-                            <XCircle className="text-destructive" data-icon="inline-end" />
+                            <CircleXIcon className="text-destructive" data-icon="inline-end" />
                           </Button>
                         </div>
                       </Card>
@@ -391,7 +391,7 @@ export function RemindersManager() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-sm font-semibold">{template.name}</CardTitle>
                       <Button variant="ghost" size="icon" className="size-7">
-                        <Pencil data-icon="inline-start" />
+                        <PencilIcon data-icon="inline-start" />
                       </Button>
                     </div>
                     <ChannelBadge channel={template.channel} />

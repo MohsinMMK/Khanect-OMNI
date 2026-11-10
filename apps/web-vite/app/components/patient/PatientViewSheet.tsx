@@ -6,17 +6,17 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import {
-  Envelope,
-  Phone,
-  MapPin,
-  Calendar,
-  User,
-  Drop,
-  WarningCircle,
-  Heart,
-  Pencil,
-  Trash,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  CircleAlertIcon,
+  DropletIcon,
+  HeartIcon,
+  MailIcon,
+  MapPinIcon,
+  PencilIcon,
+  PhoneIcon,
+  Trash2Icon,
+  UserIcon,
+} from "lucide-react";
 import type { Patient, PatientDetail } from "@khanect/data-layer";
 import { cn } from "@khanect/ui";
 
@@ -130,12 +130,12 @@ export function PatientViewSheet({
                 variant="secondary"
                 className={`gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-xs tracking-wide`}
               >
-                <Drop />
+                <DropletIcon />
                 {bloodGroup}
               </Badge>
               {patient.gender && (
                 <div className="flex items-center gap-2">
-                  <User className="size-4 text-muted-foreground" />
+                  <UserIcon className="size-4 text-muted-foreground" />
                   <span className="text-xs text-muted-foreground">{genderLabel}</span>
                 </div>
               )}
@@ -152,7 +152,7 @@ export function PatientViewSheet({
             <CardContent className="grid gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <Envelope />
+                  <MailIcon />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">{patient.email || "Not provided"}</p>
@@ -162,7 +162,7 @@ export function PatientViewSheet({
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <Phone />
+                  <PhoneIcon />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">{patient.phone || "Not provided"}</p>
@@ -172,7 +172,7 @@ export function PatientViewSheet({
 
               <div className="flex items-center gap-4">
                 <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <MapPin />
+                  <MapPinIcon />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-medium">{patient.address || "Not provided"}</p>
@@ -193,7 +193,7 @@ export function PatientViewSheet({
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <Calendar />
+                    <CalendarIcon />
                   </div>
                   <div>
                     <p className="text-sm font-medium">{formatDate(patient.date_of_birth)}</p>
@@ -205,7 +205,7 @@ export function PatientViewSheet({
 
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <Drop />
+                    <DropletIcon />
                   </div>
                   <div>
                     <p className="text-sm font-medium">{patient.blood_group || "-"}</p>
@@ -215,7 +215,7 @@ export function PatientViewSheet({
 
                 <div className="flex items-center gap-3 col-span-2">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <WarningCircle />
+                    <CircleAlertIcon />
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium">
@@ -239,7 +239,7 @@ export function PatientViewSheet({
               <CardContent>
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-primary/10 text-primary">
-                    <Heart weight="fill" />
+                    <HeartIcon />
                   </div>
                   <div>
                     <p className="text-sm font-medium font-mono">{patient.abha_id}</p>
@@ -261,7 +261,7 @@ export function PatientViewSheet({
               <div className="grid gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <User />
+                    <UserIcon />
                   </div>
                   <div>
                     <p className="text-sm font-medium">
@@ -276,7 +276,7 @@ export function PatientViewSheet({
                 {patient.emergency_contact_phone && (
                   <div className="flex items-center gap-3">
                     <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                      <Phone />
+                      <PhoneIcon />
                     </div>
                     <div>
                       <p className="text-sm font-medium">{patient.emergency_contact_phone}</p>
@@ -298,11 +298,11 @@ export function PatientViewSheet({
               onClick={() => onEmail?.(patient)}
               disabled={!patient.email}
             >
-              <Envelope data-icon="inline-end" />
+              <MailIcon data-icon="inline-end" />
               <span className="ml-2">Email</span>
             </Button>
             <Button className="flex-1" onClick={onEdit}>
-              <Pencil data-icon="inline-start" />
+              <PencilIcon data-icon="inline-start" />
               <span className="ml-2">Edit</span>
             </Button>
             <Button
@@ -313,7 +313,7 @@ export function PatientViewSheet({
                 onDelete?.(patient);
               }}
             >
-              <Trash data-icon="inline-start" />
+              <Trash2Icon data-icon="inline-start" />
               <span className="ml-2">Delete</span>
             </Button>
           </div>

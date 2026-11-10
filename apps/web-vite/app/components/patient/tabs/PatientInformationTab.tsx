@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Image, Plus, FileText } from "@/components/icons/hugeicons";
+import { FileTextIcon, ImageIcon, PlusIcon } from "lucide-react";
 import type { PatientWithUI } from "../types";
 
 interface PatientInformationTabProps {
@@ -127,16 +127,16 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <FileText className="size-12 text-muted-foreground" />
+                        <FileTextIcon className="size-12 text-muted-foreground" />
                       </div>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Image className="size-4 text-chart-3" />
+                    <ImageIcon className="size-4 text-chart-3" />
                     <span className="text-sm font-medium truncate">{attachment.filename}</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
-                    <Plus className="mr-1" data-icon="inline-start" />
+                    <PlusIcon className="mr-1" data-icon="inline-start" />
                     Add notes
                   </Button>
                 </div>
@@ -149,15 +149,15 @@ export function PatientInformationTab({ patient }: PatientInformationTabProps) {
                 <div key={i} className="group">
                   <div className="aspect-video rounded-3xl border bg-muted overflow-hidden mb-2">
                     <div className="w-full h-full bg-muted flex items-center justify-center">
-                      <Image className="size-12 text-muted-foreground" />
+                      <ImageIcon className="size-12 text-muted-foreground" />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Image className="size-4 text-chart-3" />
+                    <ImageIcon className="size-4 text-chart-3" />
                     <span className="text-sm font-medium">Med_Pic_2134.jpg</span>
                   </div>
                   <Button variant="link" size="sm" className="h-auto p-0 text-xs">
-                    <Plus className="mr-1" data-icon="inline-start" />
+                    <PlusIcon className="mr-1" data-icon="inline-start" />
                     Add notes
                   </Button>
                 </div>

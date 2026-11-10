@@ -12,15 +12,15 @@ import {
 } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import {
-  CaretDown,
-  CaretUp,
-  DotsThree,
-  DownloadSimple,
-  Printer,
-  Money,
-  FileText,
-  FilePdf,
-} from "@/components/icons/hugeicons";
+  BanknoteIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  DownloadIcon,
+  EllipsisIcon,
+  FileDownIcon,
+  FileTextIcon,
+  PrinterIcon,
+} from "lucide-react";
 import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
 import { cn } from "@khanect/ui";
 
@@ -180,7 +180,7 @@ export function ExpandableInvoiceRow({
                     />
                   }
                 >
-                  <DotsThree data-icon="inline-start" />
+                  <EllipsisIcon data-icon="inline-start" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuGroup>
@@ -190,15 +190,15 @@ export function ExpandableInvoiceRow({
                         exportInvoiceToPdf(invoice);
                       }}
                     >
-                      <FilePdf className="mr-2" />
+                      <FileDownIcon className="mr-2" />
                       Export PDF
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                      <DownloadSimple className="mr-2" />
+                      <DownloadIcon className="mr-2" />
                       Download
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                      <Printer className="mr-2" />
+                      <PrinterIcon className="mr-2" />
                       Print
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
@@ -206,9 +206,9 @@ export function ExpandableInvoiceRow({
               </DropdownMenu>
               <Button variant="ghost" size="icon" className="size-8">
                 {isExpanded ? (
-                  <CaretUp data-icon="inline-end" />
+                  <ChevronUpIcon data-icon="inline-end" />
                 ) : (
-                  <CaretDown data-icon="inline-end" />
+                  <ChevronDownIcon data-icon="inline-end" />
                 )}
               </Button>
             </div>
@@ -224,7 +224,7 @@ export function ExpandableInvoiceRow({
               <div className="rounded-3xl border bg-card">
                 <div className="px-4 py-3 border-b bg-muted/50">
                   <h4 className="text-sm font-semibold flex items-center gap-2">
-                    <FileText className="size-4 text-muted-foreground" />
+                    <FileTextIcon className="size-4 text-muted-foreground" />
                     Bill Details
                   </h4>
                 </div>
@@ -287,7 +287,7 @@ export function ExpandableInvoiceRow({
               {invoice.balance_due > 0 && (
                 <div className="flex gap-2 mt-4">
                   <Button onClick={() => onPaymentClick(invoice)} className="flex-1">
-                    <Money className="mr-2" data-icon="inline-end" />
+                    <BanknoteIcon className="mr-2" data-icon="inline-end" />
                     Set Payment
                   </Button>
                   <Button
@@ -299,13 +299,13 @@ export function ExpandableInvoiceRow({
                     }}
                     aria-label="Export invoice to PDF"
                   >
-                    <FilePdf data-icon="inline-end" />
+                    <FileDownIcon data-icon="inline-end" />
                   </Button>
                   <Button variant="outline" size="icon">
-                    <DownloadSimple data-icon="inline-start" />
+                    <DownloadIcon data-icon="inline-start" />
                   </Button>
                   <Button variant="outline" size="icon">
-                    <Printer data-icon="inline-start" />
+                    <PrinterIcon data-icon="inline-start" />
                   </Button>
                 </div>
               )}

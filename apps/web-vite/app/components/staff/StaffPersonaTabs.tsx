@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
-import { Users, Shield, Stethoscope, Package, Building } from "@/components/icons/hugeicons";
+import { BuildingIcon, PackageIcon, ShieldIcon, StethoscopeIcon, UsersIcon } from "lucide-react";
 
 export type StaffPersona = "all" | "admin" | "provider" | "fulfillment" | "facilities";
 
@@ -14,11 +14,11 @@ const TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { value: "all", label: "All Staff", icon: Users },
-  { value: "admin", label: "Admin", icon: Shield },
-  { value: "provider", label: "Provider", icon: Stethoscope },
-  { value: "fulfillment", label: "Fulfillment", icon: Package },
-  { value: "facilities", label: "Facilities", icon: Building },
+  { value: "all", label: "All Staff", icon: UsersIcon },
+  { value: "admin", label: "Admin", icon: ShieldIcon },
+  { value: "provider", label: "Provider", icon: StethoscopeIcon },
+  { value: "fulfillment", label: "Fulfillment", icon: PackageIcon },
+  { value: "facilities", label: "Facilities", icon: BuildingIcon },
 ];
 
 export function StaffPersonaTabs({ value, onChange, counts }: StaffPersonaTabsProps) {

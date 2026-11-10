@@ -7,7 +7,7 @@ import { Input } from "@khanect/ui";
 import { Label } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
-import { AlertCircle, Buildings } from "@/components/icons/hugeicons";
+import { Building2Icon, CircleAlertIcon } from "lucide-react";
 import { createPlatformHospitalServerFn } from "@/lib/server-fns/platform";
 
 interface CreateHospitalSheetProps {
@@ -87,7 +87,7 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
         <SheetHeader className="pb-4">
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Buildings className="size-4" weight="duotone" />
+              <Building2Icon className="size-4" />
             </div>
             <div>
               <SheetTitle>Add Hospital</SheetTitle>
@@ -144,7 +144,7 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
 
           {error && (
             <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="size-4 shrink-0" />
+              <CircleAlertIcon className="size-4 shrink-0" />
               {error}
             </div>
           )}

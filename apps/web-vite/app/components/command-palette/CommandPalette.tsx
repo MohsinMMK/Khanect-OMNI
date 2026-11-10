@@ -14,35 +14,35 @@ import {
 } from "@khanect/ui/components/command";
 import { Kbd } from "@khanect/ui/components/kbd";
 import {
-  House,
-  Users,
-  CalendarCheck,
-  Bed,
-  UsersThree,
-  CreditCard,
-  ChartBar,
-  CalendarDays,
-  Bell,
-  BookOpen,
-  ArrowRight,
-  ShieldCheck,
-  Sparkle,
-  FileText,
-  Code,
-  Brain,
-  Plus,
-  UserPlus,
-  MagnifyingGlass,
-  Gear,
-  type IconProps,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  BedIcon,
+  BellIcon,
+  BookOpenIcon,
+  BrainIcon,
+  CalendarCheckIcon,
+  CalendarDaysIcon,
+  ChartColumnIcon,
+  CodeIcon,
+  CreditCardIcon,
+  FileTextIcon,
+  HouseIcon,
+  IdCardLanyardIcon,
+  type LucideProps,
+  PlusIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  UserPlusIcon,
+  UsersIcon,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import { useCommandPalette } from "./CommandPaletteProvider";
 
 interface CommandItemData {
   id: string;
   label: string;
-  icon: ComponentType<IconProps>;
+  icon: ComponentType<LucideProps>;
   shortcut?: string;
   action: () => void;
 }
@@ -68,48 +68,48 @@ export function CommandPalette() {
         {
           id: "nav-dashboard",
           label: "Dashboard",
-          icon: House,
+          icon: HouseIcon,
           shortcut: "G D",
           action: () => handleNavigate("/dashboard"),
         },
         {
           id: "nav-patients",
           label: "Patients",
-          icon: Users,
+          icon: UsersIcon,
           shortcut: "G P",
           action: () => handleNavigate("/patients"),
         },
         {
           id: "nav-schedule",
           label: "Schedule",
-          icon: CalendarCheck,
+          icon: CalendarCheckIcon,
           shortcut: "G C",
           action: () => handleNavigate("/schedule"),
         },
         {
           id: "nav-bed-board",
           label: "Bed Board",
-          icon: Bed,
+          icon: BedIcon,
           action: () => handleNavigate("/facilities/beds"),
         },
         {
           id: "nav-staff",
           label: "Staff",
-          icon: UsersThree,
+          icon: IdCardLanyardIcon,
           shortcut: "G S",
           action: () => handleNavigate("/staff"),
         },
         {
           id: "nav-billing",
           label: "Billing",
-          icon: CreditCard,
+          icon: CreditCardIcon,
           shortcut: "G B",
           action: () => handleNavigate("/billing"),
         },
         {
           id: "nav-statistics",
           label: "Statistics",
-          icon: ChartBar,
+          icon: ChartColumnIcon,
           action: () => handleNavigate("/statistics"),
         },
       ],
@@ -120,19 +120,19 @@ export function CommandPalette() {
         {
           id: "act-new-patient",
           label: "New Patient",
-          icon: Plus,
+          icon: PlusIcon,
           action: () => handleNavigate("/patients/new"),
         },
         {
           id: "act-new-appointment",
           label: "New Appointment",
-          icon: CalendarCheck,
+          icon: CalendarCheckIcon,
           action: () => handleNavigate("/schedule"),
         },
         {
           id: "act-search",
           label: "Focus Search",
-          icon: MagnifyingGlass,
+          icon: SearchIcon,
           shortcut: "/",
           action: () => {
             setOpen(false);
@@ -142,7 +142,7 @@ export function CommandPalette() {
         {
           id: "act-settings",
           label: "Settings",
-          icon: Gear,
+          icon: SettingsIcon,
           action: () => handleNavigate("/settings"),
         },
       ],
@@ -153,13 +153,13 @@ export function CommandPalette() {
         {
           id: "pat-list",
           label: "Patient List",
-          icon: Users,
+          icon: UsersIcon,
           action: () => handleNavigate("/patients"),
         },
         {
           id: "pat-new",
           label: "Add New Patient",
-          icon: UserPlus,
+          icon: UserPlusIcon,
           action: () => handleNavigate("/patients/new"),
         },
       ],
@@ -170,13 +170,13 @@ export function CommandPalette() {
         {
           id: "staff-list",
           label: "Staff Directory",
-          icon: UsersThree,
+          icon: IdCardLanyardIcon,
           action: () => handleNavigate("/staff"),
         },
         {
           id: "staff-new",
           label: "Add Staff Member",
-          icon: UserPlus,
+          icon: UserPlusIcon,
           action: () => handleNavigate("/staff"),
         },
       ],
@@ -187,25 +187,25 @@ export function CommandPalette() {
         {
           id: "eng-timeline",
           label: "Health Timeline",
-          icon: CalendarDays,
+          icon: CalendarDaysIcon,
           action: () => handleNavigate("/engagement/timeline"),
         },
         {
           id: "eng-reminders",
           label: "Reminders",
-          icon: Bell,
+          icon: BellIcon,
           action: () => handleNavigate("/engagement/reminders"),
         },
         {
           id: "eng-education",
           label: "Education",
-          icon: BookOpen,
+          icon: BookOpenIcon,
           action: () => handleNavigate("/engagement/education"),
         },
         {
           id: "eng-referrals",
           label: "Referrals",
-          icon: ArrowRight,
+          icon: ArrowRightIcon,
           action: () => handleNavigate("/referrals"),
         },
       ],
@@ -216,19 +216,19 @@ export function CommandPalette() {
         {
           id: "com-compliance",
           label: "Compliance Overview",
-          icon: ShieldCheck,
+          icon: ShieldCheckIcon,
           action: () => handleNavigate("/compliance"),
         },
         {
           id: "com-consents",
           label: "Consents",
-          icon: FileText,
+          icon: FileTextIcon,
           action: () => handleNavigate("/compliance/consents"),
         },
         {
           id: "com-audit",
           label: "Audit Logs",
-          icon: FileText,
+          icon: FileTextIcon,
           action: () => handleNavigate("/compliance/audit-logs"),
         },
       ],
@@ -239,25 +239,25 @@ export function CommandPalette() {
         {
           id: "ai-insights",
           label: "AI Insights",
-          icon: Brain,
+          icon: BrainIcon,
           action: () => handleNavigate("/ai-insights"),
         },
         {
           id: "ai-assistant",
           label: "AI Assistant",
-          icon: Sparkle,
+          icon: SparklesIcon,
           action: () => handleNavigate("/ai-assistant"),
         },
         {
           id: "ai-documents",
           label: "Documents",
-          icon: FileText,
+          icon: FileTextIcon,
           action: () => handleNavigate("/documents"),
         },
         {
           id: "ai-api-docs",
           label: "API Docs",
-          icon: Code,
+          icon: CodeIcon,
           action: () => handleNavigate("/api-docs"),
         },
       ],

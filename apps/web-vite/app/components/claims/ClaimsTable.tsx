@@ -5,7 +5,7 @@ import { Button } from "@khanect/ui";
 import { Skeleton } from "@khanect/ui";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
-import { Eye, FileText, Download } from "@/components/icons/hugeicons";
+import { DownloadIcon, EyeIcon, FileTextIcon } from "lucide-react";
 import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 
@@ -74,7 +74,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
   if (claims.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-        <FileText className="size-8 text-muted-foreground" />
+        <FileTextIcon className="size-8 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium text-muted-foreground">No claims found</p>
         <p className="text-xs text-muted-foreground">
           Create a new insurance claim to get started.
@@ -114,7 +114,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
     <div className="flex flex-col gap-3">
       <div className="flex justify-end">
         <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
-          <Download data-icon="inline-start" />
+          <DownloadIcon data-icon="inline-start" />
           Export
         </Button>
       </div>
@@ -162,7 +162,7 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
                     aria-label="View claim"
                     onClick={() => onViewClaim?.(claim)}
                   >
-                    <Eye data-icon="inline-end" />
+                    <EyeIcon data-icon="inline-end" />
                   </Button>
                 </TableCell>
               </TableRow>

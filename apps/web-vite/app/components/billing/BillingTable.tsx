@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@khanect/ui";
-import { Calendar, Download, FileText, MagnifyingGlass, X } from "@/components/icons/hugeicons";
+import { CalendarIcon, DownloadIcon, FileTextIcon, SearchIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
@@ -112,7 +112,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-          <FileText className="size-8 text-muted-foreground" />
+          <FileTextIcon className="size-8 text-muted-foreground" />
         </div>
         <h3 className="text-lg font-semibold">No billing records</h3>
         <p className="text-sm text-muted-foreground mt-1">
@@ -127,7 +127,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             placeholder="Search name or reservation ID..."
             value={searchQuery}
@@ -142,14 +142,14 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
-              <X data-icon="inline-end" />
+              <XIcon data-icon="inline-end" />
             </Button>
           )}
         </div>
 
         <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
           <SelectTrigger aria-label="Date range" className="min-w-40">
-            <Calendar data-icon="inline-start" />
+            <CalendarIcon data-icon="inline-start" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="end">
@@ -190,7 +190,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
           }}
           data-testid="export-invoices-csv"
         >
-          <Download data-icon="inline-end" />
+          <DownloadIcon data-icon="inline-end" />
           Export
         </Button>
       </div>

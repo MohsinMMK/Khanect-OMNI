@@ -8,7 +8,7 @@ import {
   useTenantSessionQuery,
   useAcknowledgeAlertMutation,
 } from "@khanect/data-layer";
-import { Warning, CheckCircle, WarningOctagon, TrendUp } from "@/components/icons/hugeicons";
+import { CircleCheckIcon, OctagonAlertIcon, TrendingUpIcon, TriangleAlertIcon } from "lucide-react";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Badge } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
@@ -77,7 +77,7 @@ function FulfillmentAlertsContent() {
                 <p className="text-sm font-medium text-muted-foreground">Low Stock</p>
                 <p className="text-2xl font-bold">{lowStockCount}</p>
               </div>
-              <TrendUp className="h-8 w-8 text-muted-foreground" weight="duotone" />
+              <TrendingUpIcon className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Below reorder point</p>
           </CardContent>
@@ -90,7 +90,7 @@ function FulfillmentAlertsContent() {
                 <p className="text-sm font-medium text-muted-foreground">Expiring Soon</p>
                 <p className="text-2xl font-bold">{expiringSoonCount}</p>
               </div>
-              <Warning className="h-8 w-8 text-muted-foreground" weight="duotone" />
+              <TriangleAlertIcon className="h-8 w-8 text-muted-foreground" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Within 30 days</p>
           </CardContent>
@@ -103,7 +103,7 @@ function FulfillmentAlertsContent() {
                 <p className="text-sm font-medium text-muted-foreground">Expired</p>
                 <p className="text-2xl font-bold">{expiredCount}</p>
               </div>
-              <WarningOctagon className="h-8 w-8 text-destructive" weight="duotone" />
+              <OctagonAlertIcon className="h-8 w-8 text-destructive" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Past expiry date</p>
           </CardContent>
@@ -115,7 +115,7 @@ function FulfillmentAlertsContent() {
           <h2 className="mb-4 text-lg font-semibold">All Alerts</h2>
           {alertsResult.items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <CheckCircle className="mb-4 h-12 w-12 text-primary" weight="duotone" />
+              <CircleCheckIcon className="mb-4 h-12 w-12 text-primary" />
               <h3 className="text-lg font-semibold">All Clear</h3>
               <p className="text-sm text-muted-foreground">
                 No active alerts at this time. Stock levels are healthy and no items are expiring
@@ -138,15 +138,15 @@ function FulfillmentAlertsContent() {
                   >
                     <div className="flex items-center gap-3">
                       {alert.type === "low_stock" && (
-                        <TrendUp className="h-5 w-5 text-muted-foreground" weight="fill" />
+                        <TrendingUpIcon className="h-5 w-5 text-muted-foreground" />
                       )}
                       {alert.type === "expiring_soon" && (
-                        <Warning className="h-5 w-5 text-muted-foreground" weight="fill" />
+                        <TriangleAlertIcon className="h-5 w-5 text-muted-foreground" />
                       )}
                       {(alert.type === "expired" ||
                         alert.type === "overdue" ||
                         alert.type === "urgent_order") && (
-                        <WarningOctagon className="h-5 w-5 text-destructive" weight="fill" />
+                        <OctagonAlertIcon className="h-5 w-5 text-destructive" />
                       )}
                       <div>
                         <p className="text-sm font-medium">{alert.title}</p>

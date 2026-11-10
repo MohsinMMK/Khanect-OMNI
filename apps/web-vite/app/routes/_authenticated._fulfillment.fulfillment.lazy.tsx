@@ -9,19 +9,19 @@ import type {
   FulfillmentAlert,
 } from "@khanect/data-layer";
 import {
-  ClipboardText,
-  WarningCircle,
-  Bell,
-  WarningOctagon,
-  CheckCircle,
-  Plus,
-  Package,
-  Drop,
-  Stethoscope,
-  Wrench,
-  Clock,
-  ArrowRight,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  BellIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  DropletIcon,
+  OctagonAlertIcon,
+  PackageIcon,
+  PlusIcon,
+  StethoscopeIcon,
+  WrenchIcon,
+} from "lucide-react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -187,19 +187,19 @@ function queuePriorityAccent(priority: FulfillmentQueueItem["priority"]): string
 function TypeIcon({ type, className }: { type: FulfillmentQueueItem["type"]; className?: string }) {
   switch (type) {
     case "pharmacy":
-      return <Package className={className} />;
+      return <PackageIcon className={className} />;
     case "lab":
-      return <Drop className={className} />;
+      return <DropletIcon className={className} />;
     case "diagnostic":
-      return <Stethoscope className={className} />;
+      return <StethoscopeIcon className={className} />;
     case "service":
-      return <Wrench className={className} />;
+      return <WrenchIcon className={className} />;
     case "prescription":
-      return <Package className={className} />;
+      return <PackageIcon className={className} />;
     case "requisition":
-      return <Wrench className={className} />;
+      return <WrenchIcon className={className} />;
     default:
-      return <Wrench className={className} />;
+      return <WrenchIcon className={className} />;
   }
 }
 
@@ -212,11 +212,11 @@ function AlertTypeIcon({
 }) {
   switch (type) {
     case "low_stock":
-      return <Package className={className} />;
+      return <PackageIcon className={className} />;
     case "urgent_order":
-      return <WarningOctagon className={className} />;
+      return <OctagonAlertIcon className={className} />;
     case "overdue":
-      return <Clock className={className} />;
+      return <ClockIcon className={className} />;
   }
 }
 
@@ -561,7 +561,7 @@ function FulfillmentBoardContent() {
           description="Audit-first ops for pharmacy, lab & supply"
           actions={
             <Button>
-              <Plus data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               New Order
             </Button>
           }
@@ -570,7 +570,7 @@ function FulfillmentBoardContent() {
         {/* ── Warning banner ──────────────────────────────────────── */}
         {board.warning && (
           <Alert>
-            <WarningCircle className="size-4 text-muted-foreground" />
+            <CircleAlertIcon className="size-4 text-muted-foreground" />
             <AlertDescription>{board.warning}</AlertDescription>
           </Alert>
         )}
@@ -580,14 +580,14 @@ function FulfillmentBoardContent() {
           <StatTile
             label="Pending Queue"
             count={activeBoard.stats.queue_count}
-            icon={<ClipboardText className="size-4 text-muted-foreground" />}
+            icon={<ClipboardListIcon className="size-4 text-muted-foreground" />}
             href="/queue"
           />
           <StatTile
             label="Active Alerts"
             count={activeBoard.stats.alert_count}
             icon={
-              <Bell
+              <BellIcon
                 className={cn(
                   "size-4",
                   activeBoard.stats.alert_count > 0 ? "text-destructive" : "text-muted-foreground",
@@ -602,7 +602,7 @@ function FulfillmentBoardContent() {
             label="Completed Today"
             count={activeBoard.stats.completed_today}
             icon={
-              <CheckCircle
+              <CircleCheckIcon
                 className={cn(
                   "size-4",
                   activeBoard.stats.completed_today > 0 ? "text-primary" : "text-muted-foreground",
@@ -652,7 +652,7 @@ function FulfillmentBoardContent() {
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia>
-                      <ClipboardText className="size-6 text-muted-foreground" />
+                      <ClipboardListIcon className="size-6 text-muted-foreground" />
                     </EmptyMedia>
                     <EmptyTitle>
                       No {typeFilter !== "all" ? TYPE_LABELS[typeFilter] : ""} items
@@ -674,7 +674,7 @@ function FulfillmentBoardContent() {
                 className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
               >
                 View all queue
-                <ArrowRight className="size-3.5" />
+                <ArrowRightIcon className="size-3.5" />
               </Link>
             </div>
           </Card>
@@ -696,7 +696,7 @@ function FulfillmentBoardContent() {
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia>
-                      <CheckCircle className="size-6 text-primary" />
+                      <CircleCheckIcon className="size-6 text-primary" />
                     </EmptyMedia>
                     <EmptyTitle>All clear</EmptyTitle>
                     <EmptyDescription>No active alerts at this time.</EmptyDescription>
@@ -719,7 +719,7 @@ function FulfillmentBoardContent() {
                 className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
               >
                 View all alerts
-                <ArrowRight className="size-3.5" />
+                <ArrowRightIcon className="size-3.5" />
               </Link>
             </div>
           </Card>

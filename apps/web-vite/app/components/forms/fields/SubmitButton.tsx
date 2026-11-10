@@ -1,5 +1,5 @@
 import { useFormContext } from "../form-hook";
-import { CircleNotch } from "@/components/icons/hugeicons";
+import { LoaderCircleIcon } from "lucide-react";
 import { Button } from "@khanect/ui";
 
 interface Props {
@@ -20,7 +20,7 @@ export function SubmitButton({ label, loadingLabel }: Props) {
         <Button type="submit" disabled={!canSubmit || isSubmitting} size="lg" className="w-full">
           {isSubmitting ? (
             <>
-              <CircleNotch data-icon="inline-start" />
+              <LoaderCircleIcon data-icon="inline-start" />
               {loadingLabel ?? "Saving..."}
             </>
           ) : (

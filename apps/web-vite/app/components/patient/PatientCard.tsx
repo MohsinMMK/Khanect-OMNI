@@ -11,7 +11,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@khanect/ui";
-import { DotsThree, Envelope, Phone, Pencil, Trash, Drop } from "@/components/icons/hugeicons";
+import {
+  DropletIcon,
+  EllipsisIcon,
+  MailIcon,
+  PencilIcon,
+  PhoneIcon,
+  Trash2Icon,
+} from "lucide-react";
 import type { PatientWithUI } from "./types";
 
 interface PatientCardProps {
@@ -81,7 +88,7 @@ export function PatientCard({
                 />
               }
             >
-              <DotsThree data-icon="inline-start" />
+              <EllipsisIcon data-icon="inline-start" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
@@ -91,7 +98,7 @@ export function PatientCard({
                     onEmail?.(patient);
                   }}
                 >
-                  <Envelope className="mr-2" />
+                  <MailIcon className="mr-2" />
                   Send Email
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -100,7 +107,7 @@ export function PatientCard({
                     if (patient.phone) window.location.href = `tel:${patient.phone}`;
                   }}
                 >
-                  <Phone className="mr-2" />
+                  <PhoneIcon className="mr-2" />
                   Call
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -113,7 +120,7 @@ export function PatientCard({
                     onEdit?.();
                   }}
                 >
-                  <Pencil className="mr-2" />
+                  <PencilIcon className="mr-2" />
                   Edit
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -123,7 +130,7 @@ export function PatientCard({
                     onDelete?.(patient);
                   }}
                 >
-                  <Trash className="mr-2" />
+                  <Trash2Icon className="mr-2" />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -151,7 +158,7 @@ export function PatientCard({
                 bloodGroupStyle,
               )}
             >
-              <Drop className="size-3" />
+              <DropletIcon className="size-3" />
               {bloodGroup}
             </Badge>
           ) : (
@@ -159,7 +166,7 @@ export function PatientCard({
               variant="secondary"
               className="mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide"
             >
-              <Drop className="size-3" />
+              <DropletIcon className="size-3" />
               Unknown
             </Badge>
           )}

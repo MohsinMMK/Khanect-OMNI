@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Clock, User, FileText, Stethoscope } from "@/components/icons/hugeicons";
+import { ClockIcon, FileTextIcon, StethoscopeIcon, UserIcon } from "lucide-react";
 import type { PatientWithUI } from "../types";
 
 interface AppointmentHistoryTabProps {
@@ -91,7 +91,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
                   <div className="flex-shrink-0 w-32">
                     <div className="text-sm font-medium">{formatDate(appointment.date)}</div>
                     <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-1">
-                      <Clock className="size-3.5" />
+                      <ClockIcon className="size-3.5" />
                       {appointment.time}
                     </div>
                   </div>
@@ -103,11 +103,11 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
                         <h4 className="font-semibold">{appointment.reason}</h4>
                         <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
                           <div className="flex items-center gap-1.5">
-                            <User className="size-3.5" />
+                            <UserIcon className="size-3.5" />
                             {appointment.provider}
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <Stethoscope className="size-3.5" />
+                            <StethoscopeIcon className="size-3.5" />
                             {appointment.department}
                           </div>
                         </div>
@@ -120,7 +120,7 @@ export function AppointmentHistoryTab({ patient }: AppointmentHistoryTabProps) {
                     {appointment.notes && (
                       <div className="bg-muted/50 rounded-3xl p-3">
                         <div className="flex items-start gap-2">
-                          <FileText className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <FileTextIcon className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                           <p className="text-sm">{appointment.notes}</p>
                         </div>
                       </div>

@@ -21,7 +21,7 @@ import {
   useCreateLabOrderMutation,
   type DataLayerRuntime,
 } from "@khanect/data-layer";
-import { AlertCircle, Flask } from "@/components/icons/hugeicons";
+import { CircleAlertIcon, FlaskConicalIcon } from "lucide-react";
 
 interface NewLabOrderDialogProps {
   open: boolean;
@@ -81,7 +81,7 @@ export function NewLabOrderDialog({
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Flask className="size-5" />
+            <FlaskConicalIcon className="size-5" />
             New Lab Order
           </DialogTitle>
         </DialogHeader>
@@ -177,7 +177,7 @@ export function NewLabOrderDialog({
 
           {error && (
             <div className="flex items-center gap-2 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="size-4 shrink-0" />
+              <CircleAlertIcon className="size-4 shrink-0" />
               {error}
             </div>
           )}

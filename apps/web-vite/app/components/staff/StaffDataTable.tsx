@@ -14,13 +14,13 @@ import {
   DropdownMenuTrigger,
 } from "@khanect/ui";
 import {
-  DotsThree,
-  Heart,
-  ArrowSquareOut,
-  Pencil,
-  Trash,
-  Envelope,
-} from "@/components/icons/hugeicons";
+  EllipsisIcon,
+  ExternalLinkIcon,
+  HeartIcon,
+  MailIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
 
 // Extended staff type with UI-specific fields
@@ -173,7 +173,7 @@ export function StaffDataTable({
                       </Avatar>
                       <div className="flex items-center gap-1.5">
                         <span className="font-medium">{getFullName(member)}</span>
-                        <ArrowSquareOut className="size-3.5 text-muted-foreground cursor-pointer hover:text-foreground" />
+                        <ExternalLinkIcon className="size-3.5 text-muted-foreground cursor-pointer hover:text-foreground" />
                       </div>
                     </div>
                   </TableCell>
@@ -210,7 +210,7 @@ export function StaffDataTable({
                           toggleFavorite(member.id);
                         }}
                       >
-                        <Heart
+                        <HeartIcon
                           data-icon="inline-start"
                           className={
                             isFavorite
@@ -228,7 +228,7 @@ export function StaffDataTable({
                               className="size-8"
                               onClick={(e: React.MouseEvent) => e.stopPropagation()}
                             >
-                              <DotsThree data-icon="inline-end" />
+                              <EllipsisIcon data-icon="inline-end" />
                             </Button>
                           }
                         />
@@ -239,7 +239,7 @@ export function StaffDataTable({
                               onEmail?.(member);
                             }}
                           >
-                            <Envelope data-icon="inline-start" />
+                            <MailIcon data-icon="inline-start" />
                             Send Email
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
@@ -249,7 +249,7 @@ export function StaffDataTable({
                               onEdit?.(member);
                             }}
                           >
-                            <Pencil data-icon="inline-start" />
+                            <PencilIcon data-icon="inline-start" />
                             Edit
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -259,7 +259,7 @@ export function StaffDataTable({
                               onDelete?.(member);
                             }}
                           >
-                            <Trash data-icon="inline-start" />
+                            <Trash2Icon data-icon="inline-start" />
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>

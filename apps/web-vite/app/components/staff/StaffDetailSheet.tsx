@@ -11,24 +11,24 @@ import { Label } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import {
-  Envelope,
-  Phone,
-  MapPin,
-  Calendar,
-  Shield,
-  Stethoscope,
-  Package,
-  Building,
-  Users,
-  Pencil,
-  Trash,
-  X,
-  Check,
-  User,
-  Briefcase,
-  CaretLeft,
-  CaretRight,
-} from "@/components/icons/hugeicons";
+  BriefcaseIcon,
+  BuildingIcon,
+  CalendarIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MailIcon,
+  MapPinIcon,
+  PackageIcon,
+  PencilIcon,
+  PhoneIcon,
+  ShieldIcon,
+  StethoscopeIcon,
+  Trash2Icon,
+  UserIcon,
+  UsersIcon,
+  XIcon,
+} from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffMemberWithUI extends StaffMember {
@@ -55,27 +55,27 @@ const ROLE_CONFIG: Record<
   string,
   { icon: React.ComponentType; label: string; color: string; bg: string }
 > = {
-  admin: { icon: Shield, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
+  admin: { icon: ShieldIcon, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
   provider: {
-    icon: Stethoscope,
+    icon: StethoscopeIcon,
     label: "Healthcare Provider",
     color: "text-primary",
     bg: "bg-primary/10",
   },
   fulfillment: {
-    icon: Package,
+    icon: PackageIcon,
     label: "Fulfillment Staff",
     color: "text-muted-foreground",
     bg: "bg-muted",
   },
   facilities: {
-    icon: Building,
+    icon: BuildingIcon,
     label: "Facilities Staff",
     color: "text-muted-foreground",
     bg: "bg-muted",
   },
   super_admin: {
-    icon: Shield,
+    icon: ShieldIcon,
     label: "Super Admin",
     color: "text-destructive",
     bg: "bg-destructive-subtle",
@@ -130,7 +130,7 @@ export function StaffDetailSheet({
   if (!staff || !formData) return null;
 
   const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
-    icon: Users,
+    icon: UsersIcon,
     label: staff.role.replace(/_/g, " "),
     color: "text-muted-foreground",
     bg: "bg-muted",
@@ -175,9 +175,9 @@ export function StaffDetailSheet({
           aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
         >
           {isExpanded ? (
-            <CaretLeft data-icon="inline-end" />
+            <ChevronLeftIcon data-icon="inline-end" />
           ) : (
-            <CaretRight data-icon="inline-end" />
+            <ChevronRightIcon data-icon="inline-end" />
           )}
         </Button>
 
@@ -275,7 +275,7 @@ export function StaffDetailSheet({
               {/* Job Title */}
               <div className="gap-y-1.5">
                 <Label htmlFor="jobTitle" className="text-xs flex items-center gap-1.5">
-                  <Briefcase className="size-3" />
+                  <BriefcaseIcon className="size-3" />
                   Job Title
                 </Label>
                 <Input
@@ -319,7 +319,7 @@ export function StaffDetailSheet({
 
                 <div className="gap-y-1.5">
                   <Label htmlFor="email" className="text-xs flex items-center gap-1.5">
-                    <Envelope className="size-3" />
+                    <MailIcon className="size-3" />
                     Email
                   </Label>
                   <Input
@@ -333,7 +333,7 @@ export function StaffDetailSheet({
 
                 <div className="gap-y-1.5">
                   <Label htmlFor="phone" className="text-xs flex items-center gap-1.5">
-                    <Phone className="size-3" />
+                    <PhoneIcon className="size-3" />
                     Phone
                   </Label>
                   <Input
@@ -347,7 +347,7 @@ export function StaffDetailSheet({
 
                 <div className="gap-y-1.5">
                   <Label htmlFor="location" className="text-xs flex items-center gap-1.5">
-                    <MapPin className="size-3" />
+                    <MapPinIcon className="size-3" />
                     Location
                   </Label>
                   <Input
@@ -370,7 +370,7 @@ export function StaffDetailSheet({
 
                 <div className="gap-y-1.5">
                   <Label htmlFor="nationality" className="text-xs flex items-center gap-1.5">
-                    <User className="size-3" />
+                    <UserIcon className="size-3" />
                     Nationality
                   </Label>
                   <Input
@@ -385,7 +385,7 @@ export function StaffDetailSheet({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="gap-y-1.5">
                     <Label htmlFor="joinDate" className="text-xs flex items-center gap-1.5">
-                      <Calendar className="size-3" />
+                      <CalendarIcon className="size-3" />
                       Join Date
                     </Label>
                     <Input
@@ -398,7 +398,7 @@ export function StaffDetailSheet({
                   </div>
                   <div className="gap-y-1.5">
                     <Label htmlFor="department" className="text-xs flex items-center gap-1.5">
-                      <Shield className="size-3" />
+                      <ShieldIcon className="size-3" />
                       Department
                     </Label>
                     <Input
@@ -434,7 +434,7 @@ export function StaffDetailSheet({
               <div className="gap-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-8 rounded-3xl bg-muted">
-                    <Envelope className="size-4 text-muted-foreground" />
+                    <MailIcon className="size-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{formData.email}</p>
@@ -444,7 +444,7 @@ export function StaffDetailSheet({
 
                 <div className="flex items-center gap-3">
                   <div className="flex items-center justify-center size-8 rounded-3xl bg-muted">
-                    <Phone className="size-4 text-muted-foreground" />
+                    <PhoneIcon className="size-4 text-muted-foreground" />
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium">{formData.phone || "-"}</p>
@@ -484,11 +484,11 @@ export function StaffDetailSheet({
             // Expanded: Save/Cancel
             <div className="flex gap-2">
               <Button variant="outline" className="flex-1" onClick={handleCancel}>
-                <X data-icon="inline-start" />
+                <XIcon data-icon="inline-start" />
                 Cancel
               </Button>
               <Button className="flex-1" onClick={handleSave}>
-                <Check data-icon="inline-start" />
+                <CheckIcon data-icon="inline-start" />
                 Save
               </Button>
             </div>
@@ -501,7 +501,7 @@ export function StaffDetailSheet({
                 className="flex-1"
                 onClick={() => onEmail?.(staff)}
               >
-                <Envelope data-icon="inline-end" />
+                <MailIcon data-icon="inline-end" />
               </Button>
               <Button
                 variant="outline"
@@ -509,7 +509,7 @@ export function StaffDetailSheet({
                 className="flex-1"
                 onClick={() => setIsExpanded(true)}
               >
-                <Pencil data-icon="inline-end" />
+                <PencilIcon data-icon="inline-end" />
               </Button>
               <Button
                 variant="outline"
@@ -520,7 +520,7 @@ export function StaffDetailSheet({
                   onDelete?.(staff);
                 }}
               >
-                <Trash data-icon="inline-start" />
+                <Trash2Icon data-icon="inline-start" />
               </Button>
             </div>
           )}

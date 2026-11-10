@@ -12,19 +12,19 @@ import {
   DropdownMenuTrigger,
 } from "@khanect/ui";
 import {
-  DotsThree,
-  Envelope,
-  Phone,
-  Pencil,
-  Trash,
-  Shield,
-  Stethoscope,
-  Package,
-  Building,
-  Users,
-  Clock,
-  CheckCircle,
-} from "@/components/icons/hugeicons";
+  BuildingIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  EllipsisIcon,
+  MailIcon,
+  PackageIcon,
+  PencilIcon,
+  PhoneIcon,
+  ShieldIcon,
+  StethoscopeIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffCardProps {
@@ -39,16 +39,16 @@ const ROLE_CONFIG: Record<
   string,
   { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }
 > = {
-  admin: { icon: Shield, color: "text-primary", bg: "bg-primary/10" },
-  provider: { icon: Stethoscope, color: "text-primary", bg: "bg-primary/10" },
-  fulfillment: { icon: Package, color: "text-muted-foreground", bg: "bg-muted" },
-  facilities: { icon: Building, color: "text-muted-foreground", bg: "bg-muted" },
-  super_admin: { icon: Shield, color: "text-destructive", bg: "bg-destructive-subtle" },
+  admin: { icon: ShieldIcon, color: "text-primary", bg: "bg-primary/10" },
+  provider: { icon: StethoscopeIcon, color: "text-primary", bg: "bg-primary/10" },
+  fulfillment: { icon: PackageIcon, color: "text-muted-foreground", bg: "bg-muted" },
+  facilities: { icon: BuildingIcon, color: "text-muted-foreground", bg: "bg-muted" },
+  super_admin: { icon: ShieldIcon, color: "text-destructive", bg: "bg-destructive-subtle" },
 };
 
 export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCardProps) {
   const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
-    icon: Users,
+    icon: UsersIcon,
     color: "text-muted-foreground",
     bg: "bg-muted",
   };
@@ -79,16 +79,16 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
                 />
               }
             >
-              <DotsThree data-icon="inline-start" />
+              <EllipsisIcon data-icon="inline-start" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
                 <DropdownMenuItem onClick={() => onEmail?.(staff)}>
-                  <Envelope className="mr-2" />
+                  <MailIcon className="mr-2" />
                   Send Email
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                  <Phone className="mr-2" />
+                  <PhoneIcon className="mr-2" />
                   Call
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -100,7 +100,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
                     onEdit?.(staff);
                   }}
                 >
-                  <Pencil className="mr-2" />
+                  <PencilIcon className="mr-2" />
                   Edit
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -110,7 +110,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
                     onDelete?.(staff);
                   }}
                 >
-                  <Trash className="mr-2" />
+                  <Trash2Icon className="mr-2" />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -126,7 +126,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
             </Avatar>
             {staff.role_override && (
               <div className="absolute -bottom-1 -right-1 rounded-full bg-secondary p-1">
-                <Clock className="size-3 text-background" />
+                <ClockIcon className="size-3 text-background" />
               </div>
             )}
           </div>
@@ -152,7 +152,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
         <div className="mt-4 gap-y-2">
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-1.5 text-muted-foreground">
-              <CheckCircle className="size-3" />
+              <CircleCheckIcon className="size-3" />
               <span>Activity</span>
             </div>
             <span className="font-medium">{activityLevel}%</span>
@@ -170,7 +170,7 @@ export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCar
           <span>ID: {staff.id.slice(-6).toUpperCase()}</span>
           {staff.role_override && (
             <span className="flex items-center gap-1 text-muted-foreground">
-              <Clock className="size-3" />
+              <ClockIcon className="size-3" />
               Override
             </span>
           )}

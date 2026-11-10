@@ -14,7 +14,7 @@ import {
   Separator,
 } from "@khanect/ui";
 import { useCreateClaimMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { AlertCircle, Plus, X } from "@/components/icons/hugeicons";
+import { CircleAlertIcon, PlusIcon, XIcon } from "lucide-react";
 
 interface CreateClaimSheetProps {
   open: boolean;
@@ -153,13 +153,13 @@ export function CreateClaimSheet({
                     className="shrink-0"
                     onClick={() => removeInvoiceField(index)}
                   >
-                    <X data-icon="inline-end" />
+                    <XIcon data-icon="inline-end" />
                   </Button>
                 )}
               </div>
             ))}
             <Button variant="outline" size="sm" className="w-fit" onClick={addInvoiceField}>
-              <Plus className="mr-1" data-icon="inline-start" />
+              <PlusIcon className="mr-1" data-icon="inline-start" />
               Add Invoice
             </Button>
           </div>
@@ -178,7 +178,7 @@ export function CreateClaimSheet({
 
           {error && (
             <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="size-4 shrink-0" />
+              <CircleAlertIcon className="size-4 shrink-0" />
               {error}
             </div>
           )}

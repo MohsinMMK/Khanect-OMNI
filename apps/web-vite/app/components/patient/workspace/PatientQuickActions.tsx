@@ -2,18 +2,18 @@
 
 import { Button, Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import {
-  Heartbeat,
-  Note,
-  Stethoscope,
-  Pill,
-  PencilSimple,
-  Calendar,
-  VideoCamera,
-  UploadSimple,
-  Flask,
-  PaperPlaneRight,
-} from "@/components/icons/hugeicons";
-import type { Icon } from "@/components/icons/hugeicons";
+  CalendarIcon,
+  FlaskConicalIcon,
+  HeartPulseIcon,
+  type LucideIcon,
+  NotepadTextIcon,
+  PencilLineIcon,
+  PillIcon,
+  SendIcon,
+  StethoscopeIcon,
+  UploadIcon,
+  VideoIcon,
+} from "lucide-react";
 
 interface PatientQuickActionsProps {
   onRecordVitals: () => void;
@@ -30,7 +30,7 @@ interface PatientQuickActionsProps {
 
 interface ActionItem {
   label: string;
-  icon: Icon;
+  icon: LucideIcon;
   key:
     | "vitals"
     | "note"
@@ -51,58 +51,58 @@ interface ActionItem {
 const actions: ActionItem[] = [
   {
     label: "Record vitals",
-    icon: Heartbeat,
+    icon: HeartPulseIcon,
     key: "vitals",
     shortcut: "V",
     variant: "default",
   },
-  { label: "New note", icon: Note, key: "note", shortcut: "N", variant: "outline" },
+  { label: "New note", icon: NotepadTextIcon, key: "note", shortcut: "N", variant: "outline" },
   {
     label: "Add diagnosis",
-    icon: Stethoscope,
+    icon: StethoscopeIcon,
     key: "diagnosis",
     shortcut: undefined,
     variant: "outline",
   },
-  { label: "Prescribe", icon: Pill, key: "prescribe", shortcut: undefined, variant: "outline" },
+  { label: "Prescribe", icon: PillIcon, key: "prescribe", shortcut: undefined, variant: "outline" },
   {
     label: "Upload document",
-    icon: UploadSimple,
+    icon: UploadIcon,
     key: "upload",
     shortcut: undefined,
     variant: "outline",
   },
   {
     label: "New appointment",
-    icon: Calendar,
+    icon: CalendarIcon,
     key: "appt",
     shortcut: undefined,
     variant: "outline",
   },
   {
     label: "Edit patient",
-    icon: PencilSimple,
+    icon: PencilLineIcon,
     key: "edit",
     shortcut: undefined,
     variant: "outline",
   },
   {
     label: "Start video",
-    icon: VideoCamera,
+    icon: VideoIcon,
     key: "video",
     shortcut: undefined,
     variant: "outline",
   },
   {
     label: "New lab order",
-    icon: Flask,
+    icon: FlaskConicalIcon,
     key: "lab",
     shortcut: undefined,
     variant: "outline",
   },
   {
     label: "Refer patient",
-    icon: PaperPlaneRight,
+    icon: SendIcon,
     key: "referral",
     shortcut: undefined,
     variant: "outline",

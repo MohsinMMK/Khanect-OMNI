@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { SignOut } from "@/components/icons/hugeicons";
+import { LogOutIcon } from "lucide-react";
 import { Button } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "../../lib/supabase/client";
 
@@ -22,7 +22,7 @@ export function LogoutButton() {
       variant="ghost"
       className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
     >
-      <SignOut data-icon="inline-start" />
+      <LogOutIcon data-icon="inline-start" />
       <span>Log out</span>
     </Button>
   );

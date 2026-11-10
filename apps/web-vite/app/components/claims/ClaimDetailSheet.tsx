@@ -21,7 +21,7 @@ import {
 } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { ClaimWorkflowActions, validTransitions } from "./ClaimWorkflowActions";
-import { AlertCircle } from "@/components/icons/hugeicons";
+import { CircleAlertIcon } from "lucide-react";
 
 interface ClaimDetailSheetProps {
   claim: InsuranceClaim | null;
@@ -194,7 +194,7 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
 
           {error && (
             <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="size-4 shrink-0" />
+              <CircleAlertIcon className="size-4 shrink-0" />
               {error}
             </div>
           )}

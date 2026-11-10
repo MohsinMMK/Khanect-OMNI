@@ -1,9 +1,9 @@
-import type { IconProps } from "../icons/hugeicons";
+import type { LucideProps } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type PersonaType = "admin" | "provider" | "facilities" | "fulfillment" | "platform";
 
-export type SidebarIconComponent = ComponentType<IconProps>;
+export type SidebarIconComponent = ComponentType<LucideProps>;
 
 export type SidebarMatchMode = "prefix" | "exact" | "root-or-exact";
 

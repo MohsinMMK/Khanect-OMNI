@@ -1,7 +1,7 @@
 import { Input } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { ViewToggle, type ViewMode } from "./ViewToggle";
-import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/hugeicons";
+import { PlusIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 
 interface StaffToolbarProps {
   viewMode: ViewMode;
@@ -26,7 +26,7 @@ export function StaffToolbar({
     <div className="flex min-w-0 flex-wrap items-center gap-3">
       {/* Search */}
       <div className="relative">
-        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
         <Input
           type="text"
           placeholder="Search..."
@@ -42,7 +42,7 @@ export function StaffToolbar({
             onClick={() => onSearchChange("")}
             aria-label="Clear search"
           >
-            <X data-icon="inline-end" />
+            <XIcon data-icon="inline-end" />
           </Button>
         )}
       </div>
@@ -58,7 +58,7 @@ export function StaffToolbar({
         className="gap-2 h-10"
         data-testid="staff-filter-btn"
       >
-        <Faders data-icon="inline-start" />
+        <SlidersHorizontalIcon data-icon="inline-start" />
         Filter
         {activeFilterCount > 0 && (
           <span className="inline-flex items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-medium size-5">
@@ -69,7 +69,7 @@ export function StaffToolbar({
 
       {/* Add Staff */}
       <Button size="sm" onClick={onAdd} className="gap-2 h-10">
-        <Plus data-icon="inline-start" />
+        <PlusIcon data-icon="inline-start" />
         Add Staff
       </Button>
     </div>

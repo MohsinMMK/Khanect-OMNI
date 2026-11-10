@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Camera } from "@/components/icons/hugeicons";
+import { CameraIcon } from "lucide-react";
 import {
   Alert,
   AlertDescription,
@@ -172,7 +172,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
                 </AvatarFallback>
               </Avatar>
               <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="size-6 text-white" />
+                <CameraIcon className="size-6 text-white" />
               </span>
             </button>
             <input

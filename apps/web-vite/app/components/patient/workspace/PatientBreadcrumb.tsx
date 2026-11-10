@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Separator } from "@khanect/ui";
-import { ArrowLeft, MagnifyingGlass } from "@/components/icons/hugeicons";
+import { ArrowLeftIcon, SearchIcon } from "lucide-react";
 
 interface PatientBreadcrumbProps {
   patientName: string;
@@ -18,7 +18,7 @@ export function PatientBreadcrumb({ patientName, onBack, onOpenPalette }: Patien
         onClick={onBack}
         className="gap-1.5 text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft data-icon="inline-start" />
+        <ArrowLeftIcon data-icon="inline-start" />
         <span className="hidden sm:inline">Patients</span>
       </Button>
 
@@ -36,7 +36,7 @@ export function PatientBreadcrumb({ patientName, onBack, onOpenPalette }: Patien
         onClick={onOpenPalette}
         className="gap-2 text-muted-foreground hidden sm:flex"
       >
-        <MagnifyingGlass data-icon="inline-start" />
+        <SearchIcon data-icon="inline-start" />
         <span className="text-xs">Search record…</span>
         <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-xs font-medium opacity-100">
           <span className="text-xs">⌘</span>K
@@ -50,7 +50,7 @@ export function PatientBreadcrumb({ patientName, onBack, onOpenPalette }: Patien
         className="sm:hidden size-8"
         aria-label="Open command palette"
       >
-        <MagnifyingGlass data-icon="inline-start" />
+        <SearchIcon data-icon="inline-start" />
       </Button>
     </header>
   );

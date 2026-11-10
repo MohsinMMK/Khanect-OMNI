@@ -9,8 +9,9 @@ vi.mock("@tanstack/react-router", () => ({
   useRouter: () => ({ navigate: mockNavigate }),
 }));
 
-vi.mock("@/components/icons/hugeicons", () => ({
-  SignOut: (props: any) => <span data-testid="signout-icon" {...props} />,
+vi.mock("lucide-react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lucide-react")>()),
+  LogOutIcon: (props: any) => <span data-testid="signout-icon" {...props} />,
 }));
 
 vi.mock("@khanect/ui", () => ({

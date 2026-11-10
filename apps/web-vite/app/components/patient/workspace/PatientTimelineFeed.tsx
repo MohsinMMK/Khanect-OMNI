@@ -2,7 +2,7 @@
 
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Calendar, Heartbeat, Note, Stethoscope } from "@/components/icons/hugeicons";
+import { CalendarIcon, HeartPulseIcon, NotepadTextIcon, StethoscopeIcon } from "lucide-react";
 
 interface Props {
   record: PatientRecordDetail;
@@ -45,7 +45,7 @@ export function PatientTimelineFeed({ record }: Props) {
     .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())
     .slice(0, 6);
 
-  const ICONS = { vital: Heartbeat, note: Note, diagnosis: Stethoscope, appointment: Calendar };
+  const ICONS = { vital: HeartPulseIcon, note: NotepadTextIcon, diagnosis: StethoscopeIcon, appointment: CalendarIcon };
 
   return (
     <Card className="rounded-2xl">

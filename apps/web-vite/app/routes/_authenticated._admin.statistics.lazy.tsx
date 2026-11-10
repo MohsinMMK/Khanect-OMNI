@@ -18,12 +18,12 @@ import {
   Skeleton,
 } from "@khanect/ui";
 import {
-  ArrowsClockwise,
-  ChartBar,
-  CreditCard,
-  Download,
-  ShieldCheck,
-} from "@/components/icons/hugeicons";
+  ChartColumnIcon,
+  CreditCardIcon,
+  DownloadIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import {
   StatisticsReportsDashboard,
   type StatisticsReportFilters,
@@ -53,7 +53,7 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/statistics")({
 type InsightCardDef = {
   key: string;
   label: string;
-  icon: typeof CreditCard;
+  icon: typeof CreditCardIcon;
   sparklineColor: string;
 };
 
@@ -61,19 +61,19 @@ const insightCardDefs: InsightCardDef[] = [
   {
     key: "collection",
     label: "Collection rate",
-    icon: CreditCard,
+    icon: CreditCardIcon,
     sparklineColor: "var(--chart-1)",
   },
   {
     key: "risk",
     label: "Operational risk",
-    icon: ShieldCheck,
+    icon: ShieldCheckIcon,
     sparklineColor: "var(--chart-2)",
   },
   {
     key: "pressure",
     label: "Service pressure",
-    icon: ChartBar,
+    icon: ChartColumnIcon,
     sparklineColor: "var(--chart-3)",
   },
 ];
@@ -270,7 +270,7 @@ export function StatisticsPage() {
                 queryClient.invalidateQueries({ queryKey: statisticsKeys.history() });
               }}
             >
-              <ArrowsClockwise data-icon="inline-end" />
+              <RefreshCwIcon data-icon="inline-end" />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
             <Button
@@ -279,7 +279,7 @@ export function StatisticsPage() {
               disabled={isExporting}
               className="gap-1.5"
             >
-              <Download data-icon="inline-end" />
+              <DownloadIcon data-icon="inline-end" />
               {isExporting ? "Exporting..." : "Export"}
             </Button>
           </>

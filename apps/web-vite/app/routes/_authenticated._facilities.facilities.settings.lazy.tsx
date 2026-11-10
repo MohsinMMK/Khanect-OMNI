@@ -1,14 +1,14 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import {
-  Bell,
-  Moon,
-  Shield,
-  DeviceMobile,
-  User,
-  Globe,
-  FloppyDisk,
-} from "@/components/icons/hugeicons";
+  BellIcon,
+  GlobeIcon,
+  MoonIcon,
+  SaveIcon,
+  ShieldIcon,
+  SmartphoneIcon,
+  UserIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@khanect/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
@@ -39,7 +39,7 @@ function FacilitiesSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
-              <Bell className="h-5 w-5 text-primary" />
+              <BellIcon className="h-5 w-5 text-primary" />
               Notifications
             </CardTitle>
           </CardHeader>
@@ -74,7 +74,7 @@ function FacilitiesSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
-              <Moon className="h-5 w-5 text-primary" />
+              <MoonIcon className="h-5 w-5 text-primary" />
               Appearance
             </CardTitle>
           </CardHeader>
@@ -101,21 +101,21 @@ function FacilitiesSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
-              <User className="h-5 w-5 text-primary" />
+              <UserIcon className="h-5 w-5 text-primary" />
               Account
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Button variant="outline" className="w-full justify-start gap-3">
-              <Shield className="text-muted-foreground" data-icon="inline-start" />
+              <ShieldIcon className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Change password</span>
             </Button>
             <Button variant="outline" className="w-full justify-start gap-3">
-              <DeviceMobile className="text-muted-foreground" data-icon="inline-start" />
+              <SmartphoneIcon className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Update phone number</span>
             </Button>
             <Button variant="outline" className="w-full justify-start gap-3">
-              <Globe className="text-muted-foreground" data-icon="inline-start" />
+              <GlobeIcon className="text-muted-foreground" data-icon="inline-start" />
               <span className="text-sm">Language preferences</span>
             </Button>
           </CardContent>
@@ -123,7 +123,7 @@ function FacilitiesSettingsPage() {
 
         <div className="flex justify-end">
           <Button className="gap-2 px-6 py-3">
-            <FloppyDisk data-icon="inline-start" />
+            <SaveIcon data-icon="inline-start" />
             Save Changes
           </Button>
         </div>

@@ -10,7 +10,7 @@ import {
   Label,
   Switch,
 } from "@khanect/ui";
-import { Bell, CalendarCheck, Envelope, ShieldCheck } from "@/components/icons/hugeicons";
+import { BellIcon, CalendarCheckIcon, MailIcon, ShieldCheckIcon } from "lucide-react";
 import { toast } from "sonner";
 import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import {
@@ -32,7 +32,7 @@ function ToggleItem({
   description: string;
   checked: boolean;
   onChange: (v: boolean) => void;
-  icon: typeof Bell;
+  icon: typeof BellIcon;
   disabled?: boolean;
 }) {
   return (
@@ -140,7 +140,7 @@ export function NotificationSettings() {
             onChange={(checked) =>
               updateMutation.mutate({ notificationEmailAppointments: checked })
             }
-            icon={CalendarCheck}
+            icon={CalendarCheckIcon}
             disabled={updateMutation.isPending}
           />
           <ToggleItem
@@ -149,7 +149,7 @@ export function NotificationSettings() {
             description="Payment receipts and invoice updates"
             checked={s.notificationEmailBilling ?? true}
             onChange={(checked) => updateMutation.mutate({ notificationEmailBilling: checked })}
-            icon={Envelope}
+            icon={MailIcon}
             disabled={updateMutation.isPending}
           />
           <ToggleItem
@@ -158,7 +158,7 @@ export function NotificationSettings() {
             description="Security and compliance alerts"
             checked={s.notificationEmailAlerts ?? false}
             onChange={(checked) => updateMutation.mutate({ notificationEmailAlerts: checked })}
-            icon={ShieldCheck}
+            icon={ShieldCheckIcon}
             disabled={updateMutation.isPending}
           />
         </CardContent>
@@ -176,7 +176,7 @@ export function NotificationSettings() {
             description="Upcoming appointment reminders"
             checked={s.notificationPushAppointments ?? true}
             onChange={(checked) => updateMutation.mutate({ notificationPushAppointments: checked })}
-            icon={CalendarCheck}
+            icon={CalendarCheckIcon}
             disabled={updateMutation.isPending}
           />
           <ToggleItem
@@ -185,7 +185,7 @@ export function NotificationSettings() {
             description="Real-time operational alerts"
             checked={s.notificationPushAlerts ?? true}
             onChange={(checked) => updateMutation.mutate({ notificationPushAlerts: checked })}
-            icon={Bell}
+            icon={BellIcon}
             disabled={updateMutation.isPending}
           />
         </CardContent>

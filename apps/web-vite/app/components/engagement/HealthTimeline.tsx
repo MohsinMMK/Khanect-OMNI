@@ -7,33 +7,33 @@ import { Badge } from "@khanect/ui";
 import { useHealthTimeline } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import {
-  Stethoscope,
-  Pill,
-  Flask,
-  Heartbeat,
-  Calendar,
-  Bed,
-  SignOut,
-} from "@/components/icons/hugeicons";
+  BedIcon,
+  CalendarIcon,
+  FlaskConicalIcon,
+  HeartPulseIcon,
+  LogOutIcon,
+  PillIcon,
+  StethoscopeIcon,
+} from "lucide-react";
 
 function EventIcon({ type }: { type: string }) {
   switch (type) {
     case "visit":
-      return <Stethoscope className="size-4" />;
+      return <StethoscopeIcon className="size-4" />;
     case "prescription":
-      return <Pill className="size-4" />;
+      return <PillIcon className="size-4" />;
     case "lab_result":
-      return <Flask className="size-4" />;
+      return <FlaskConicalIcon className="size-4" />;
     case "vital":
-      return <Heartbeat className="size-4" />;
+      return <HeartPulseIcon className="size-4" />;
     case "appointment":
-      return <Calendar className="size-4" />;
+      return <CalendarIcon className="size-4" />;
     case "admission":
-      return <Bed className="size-4" />;
+      return <BedIcon className="size-4" />;
     case "discharge":
-      return <SignOut className="size-4" />;
+      return <LogOutIcon className="size-4" />;
     default:
-      return <Stethoscope className="size-4" />;
+      return <StethoscopeIcon className="size-4" />;
   }
 }
 

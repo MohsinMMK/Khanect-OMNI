@@ -4,15 +4,15 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useRef, useCallback } from "react";
 import {
-  User,
-  Gear,
-  Palette,
-  Bell,
-  Clock,
-  Code,
-  Sparkle,
-  Check,
-} from "@/components/icons/hugeicons";
+  BellIcon,
+  CheckIcon,
+  ClockIcon,
+  CodeIcon,
+  PaletteIcon,
+  SettingsIcon,
+  SparklesIcon,
+  UserIcon,
+} from "lucide-react";
 import {
   Card,
   CardContent,
@@ -35,13 +35,13 @@ export const Route = createLazyFileRoute("/_authenticated/_admin/settings")({
 });
 
 const SETTINGS_NAV = [
-  { id: "account", label: "Account", icon: User },
-  { id: "general", label: "General", icon: Gear },
-  { id: "appearance", label: "Appearance", icon: Palette },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "reminders", label: "Reminders", icon: Clock },
-  { id: "integrations", label: "Integrations", icon: Code },
-  { id: "upgrade", label: "Upgrade to Pro", icon: Sparkle, highlight: true },
+  { id: "account", label: "Account", icon: UserIcon },
+  { id: "general", label: "General", icon: SettingsIcon },
+  { id: "appearance", label: "Appearance", icon: PaletteIcon },
+  { id: "notifications", label: "Notifications", icon: BellIcon },
+  { id: "reminders", label: "Reminders", icon: ClockIcon },
+  { id: "integrations", label: "Integrations", icon: CodeIcon },
+  { id: "upgrade", label: "Upgrade to Pro", icon: SparklesIcon, highlight: true },
 ];
 
 const FONT_STYLES = [
@@ -345,7 +345,7 @@ function ThemeCard({
 
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">{label}</span>
-        {isSelected && <Check className="size-4 text-primary" />}
+        {isSelected && <CheckIcon className="size-4 text-primary" />}
       </div>
     </button>
   );
@@ -452,15 +452,15 @@ function UpgradeSettings() {
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Up to 50 staff members</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Basic analytics</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Email support</span>
             </div>
           </CardContent>
@@ -469,26 +469,26 @@ function UpgradeSettings() {
         <Card className="bg-primary/5 border-primary/30">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkle className="size-4 text-muted-foreground" />
+              <SparklesIcon className="size-4 text-muted-foreground" />
               Pro Plan
             </CardTitle>
             <CardDescription>Everything in Standard, plus</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Unlimited staff</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Advanced AI insights</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Priority support</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Custom integrations</span>
             </div>
             <Button className="mt-2" disabled>

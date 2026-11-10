@@ -26,20 +26,20 @@ import {
   cn,
 } from "@khanect/ui";
 import {
-  CalendarCheck,
-  ChatCircle,
-  CheckCircle,
-  Clock,
-  IdentificationCard,
-  PaperPlaneRight,
-  Phone,
-  Stethoscope,
-  Trash,
-  User,
-  WarningCircle,
-  XCircle,
-  type HugeiconsCompatibilityIcon,
-} from "../icons/hugeicons";
+  CalendarCheckIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  ClockIcon,
+  IdCardIcon,
+  type LucideIcon,
+  MessageCircleIcon,
+  PhoneIcon,
+  SendIcon,
+  StethoscopeIcon,
+  Trash2Icon,
+  UserIcon,
+} from "lucide-react";
 import { STATUS_META, STATUS_ORDER, formatTime } from "./schedule-utils";
 
 interface AppointmentDetailSheetProps {
@@ -155,10 +155,10 @@ export function AppointmentDetailSheet({
               </div>
               <ButtonGroup>
                 <Button variant="outline" size="icon-sm" aria-label="Message">
-                  <ChatCircle data-icon="inline-start" />
+                  <MessageCircleIcon data-icon="inline-start" />
                 </Button>
                 <Button variant="outline" size="icon-sm" aria-label="Call">
-                  <Phone data-icon="inline-start" />
+                  <PhoneIcon data-icon="inline-start" />
                 </Button>
               </ButtonGroup>
             </div>
@@ -170,7 +170,7 @@ export function AppointmentDetailSheet({
           <div className="gap-y-5">
             {error ? (
               <Alert variant="destructive">
-                <WarningCircle weight="duotone" />
+                <CircleAlertIcon />
                 <AlertTitle>Couldn't update appointment</AlertTitle>
                 <AlertDescription>{error.message}</AlertDescription>
               </Alert>
@@ -191,7 +191,7 @@ export function AppointmentDetailSheet({
                 </span>
               </div>
               <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                <Clock />
+                <ClockIcon />
                 {event.durationMinutes} minute block
               </div>
             </div>
@@ -201,7 +201,7 @@ export function AppointmentDetailSheet({
               <Item>
                 <ItemMedia>
                   <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-                    <Stethoscope size={16} weight="duotone" />
+                    <StethoscopeIcon size={16} />
                   </span>
                 </ItemMedia>
                 <ItemContent>
@@ -212,7 +212,7 @@ export function AppointmentDetailSheet({
               <Item>
                 <ItemMedia>
                   <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-muted text-muted-foreground ring-1 ring-info/20">
-                    <IdentificationCard size={16} weight="duotone" />
+                    <IdCardIcon size={16} />
                   </span>
                 </ItemMedia>
                 <ItemContent>
@@ -224,7 +224,7 @@ export function AppointmentDetailSheet({
                 <Item>
                   <ItemMedia>
                     <span className="inline-flex size-9 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
-                      <ChatCircle size={16} weight="duotone" />
+                      <MessageCircleIcon size={16} />
                     </span>
                   </ItemMedia>
                   <ItemContent>
@@ -273,7 +273,7 @@ export function AppointmentDetailSheet({
                           {inFlight ? (
                             <Spinner className="size-3.5" />
                           ) : (
-                            <Icon size={14} weight={active ? "fill" : "regular"} />
+                            <Icon size={14} />
                           )}
                         </span>
                         <span className="text-xs font-medium">{sm.label}</span>
@@ -299,7 +299,7 @@ export function AppointmentDetailSheet({
                 {isPending && pendingStatus === "cancelled" ? (
                   <Spinner data-icon="inline-start" />
                 ) : (
-                  <Trash data-icon="inline-start" />
+                  <Trash2Icon data-icon="inline-start" />
                 )}
                 {isPending && pendingStatus === "cancelled" ? "Cancelling…" : "Cancel appointment"}
               </Button>
@@ -307,7 +307,7 @@ export function AppointmentDetailSheet({
               <span className="text-xs text-muted-foreground">Task event</span>
             )}
             <Button size="sm" disabled={isPending}>
-              <PaperPlaneRight data-icon="inline-start" />
+              <SendIcon data-icon="inline-start" />
               Send reminder
             </Button>
           </ItemFooter>
@@ -317,10 +317,10 @@ export function AppointmentDetailSheet({
   );
 }
 
-const STATUS_ICONS: Record<ScheduleEventStatus, HugeiconsCompatibilityIcon> = {
-  scheduled: CalendarCheck,
-  confirmed: CheckCircle,
-  completed: User,
-  cancelled: XCircle,
-  no_show: WarningCircle,
+const STATUS_ICONS: Record<ScheduleEventStatus, LucideIcon> = {
+  scheduled: CalendarCheckIcon,
+  confirmed: CircleCheckIcon,
+  completed: UserIcon,
+  cancelled: CircleXIcon,
+  no_show: CircleAlertIcon,
 };

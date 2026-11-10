@@ -13,7 +13,13 @@ import {
   SheetTitle,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { CalendarCheck, Flask, Heartbeat, Note, Pill } from "@/components/icons/hugeicons";
+import {
+  CalendarCheckIcon,
+  FlaskConicalIcon,
+  HeartPulseIcon,
+  NotepadTextIcon,
+  PillIcon,
+} from "lucide-react";
 
 type EventType = "visit" | "lab" | "medication" | "note" | "vital";
 type ZoomLevel = "day" | "week" | "month" | "year";
@@ -32,7 +38,7 @@ const TYPE_META: Record<
   EventType,
   {
     label: string;
-    Icon: typeof CalendarCheck;
+    Icon: typeof CalendarCheckIcon;
     colorClass: string;
     bgClass: string;
     borderClass: string;
@@ -41,7 +47,7 @@ const TYPE_META: Record<
 > = {
   visit: {
     label: "Visit",
-    Icon: CalendarCheck,
+    Icon: CalendarCheckIcon,
     colorClass: "text-primary",
     bgClass: "bg-primary/10",
     borderClass: "border-primary/30",
@@ -49,7 +55,7 @@ const TYPE_META: Record<
   },
   lab: {
     label: "Lab",
-    Icon: Flask,
+    Icon: FlaskConicalIcon,
     colorClass: "text-secondary-foreground",
     bgClass: "bg-secondary",
     borderClass: "border-secondary",
@@ -57,7 +63,7 @@ const TYPE_META: Record<
   },
   medication: {
     label: "Medication",
-    Icon: Pill,
+    Icon: PillIcon,
     colorClass: "text-muted-foreground",
     bgClass: "bg-muted",
     borderClass: "border-border/30",
@@ -65,7 +71,7 @@ const TYPE_META: Record<
   },
   note: {
     label: "Note",
-    Icon: Note,
+    Icon: NotepadTextIcon,
     colorClass: "text-muted-foreground",
     bgClass: "bg-muted",
     borderClass: "border-muted-foreground/20",
@@ -73,7 +79,7 @@ const TYPE_META: Record<
   },
   vital: {
     label: "Vital",
-    Icon: Heartbeat,
+    Icon: HeartPulseIcon,
     colorClass: "text-primary",
     bgClass: "bg-primary/10",
     borderClass: "border-primary/30",

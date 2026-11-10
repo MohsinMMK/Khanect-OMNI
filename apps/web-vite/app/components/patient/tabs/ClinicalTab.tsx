@@ -17,7 +17,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@khanect/ui";
-import { Plus, Pill, Stethoscope, Warning } from "@/components/icons/hugeicons";
+import { PillIcon, PlusIcon, StethoscopeIcon, TriangleAlertIcon } from "lucide-react";
 import { useUpdateDiagnosisMutation } from "@khanect/data-layer";
 import { toast } from "sonner";
 
@@ -72,7 +72,7 @@ export function ClinicalTab({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Stethoscope className="size-4 text-muted-foreground" />
+              <StethoscopeIcon className="size-4 text-muted-foreground" />
               Active problems
             </CardTitle>
             <Button
@@ -81,7 +81,7 @@ export function ClinicalTab({
               className="gap-1.5 h-7 text-xs"
               onClick={onAddDiagnosis}
             >
-              <Plus data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               Add
             </Button>
           </div>
@@ -134,7 +134,7 @@ export function ClinicalTab({
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Pill className="size-4 text-muted-foreground" />
+              <PillIcon className="size-4 text-muted-foreground" />
               Medications
             </CardTitle>
             <Button
@@ -143,7 +143,7 @@ export function ClinicalTab({
               className="gap-1.5 h-7 text-xs"
               onClick={onPrescribe}
             >
-              <Plus data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               Prescribe
             </Button>
           </div>
@@ -194,7 +194,7 @@ export function ClinicalTab({
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Warning className="size-4 text-destructive" weight="fill" />
+              <TriangleAlertIcon className="size-4 text-destructive" />
               Allergies
             </CardTitle>
           </CardHeader>

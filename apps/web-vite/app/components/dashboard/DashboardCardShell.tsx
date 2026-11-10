@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
   cn,
 } from "@khanect/ui";
-import { InformationCircle } from "@/components/icons/hugeicons";
+import { InfoIcon } from "lucide-react";
 import {
   dashboardInsetSurfaceClass,
   dashboardOuterSurfaceClass,
@@ -132,7 +132,7 @@ export function DashboardCardShell({
                             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                           )}
                         >
-                          <InformationCircle className="size-3.5" aria-hidden="true" />
+                          <InfoIcon className="size-3.5" aria-hidden="true" />
                         </button>
                       }
                     />

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Warning, Info, XCircle } from "@/components/icons/hugeicons";
+import { BellIcon, CircleXIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 
 import { cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
@@ -12,17 +12,17 @@ import { DashboardEmptyState } from "../DashboardEmptyState";
 
 const severityConfig = {
   critical: {
-    icon: XCircle,
+    icon: CircleXIcon,
     className: "text-destructive bg-destructive/10",
     label: "Critical",
   },
   warning: {
-    icon: Warning,
+    icon: TriangleAlertIcon,
     className: "text-muted-foreground bg-muted",
     label: "Warning",
   },
   info: {
-    icon: Info,
+    icon: InfoIcon,
     className: "text-muted-foreground bg-muted",
     label: "Info",
   },
@@ -90,7 +90,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
           </div>
         ) : (
           <DashboardEmptyState
-            icon={Bell}
+            icon={BellIcon}
             title="No active alerts"
             description="New clinical and operational alerts will appear here."
           />

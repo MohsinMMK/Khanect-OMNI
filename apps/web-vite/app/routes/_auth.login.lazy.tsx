@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { Eye, EyeSlash } from "@/components/icons/hugeicons";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import * as v from "valibot";
 import { Alert, AlertDescription, AlertTitle, Button, Input } from "@khanect/ui";
 import { getAuthenticatedHomePath, waitForBrowserAuthSession } from "../lib/auth/login-flow";
@@ -160,9 +160,9 @@ function LoginPage() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? (
-                    <EyeSlash data-icon="inline-end" />
+                    <EyeOffIcon data-icon="inline-end" />
                   ) : (
-                    <Eye data-icon="inline-end" />
+                    <EyeIcon data-icon="inline-end" />
                   )}
                 </Button>
               </div>

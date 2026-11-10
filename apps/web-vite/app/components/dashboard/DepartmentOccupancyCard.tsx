@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { Building } from "@/components/icons/hugeicons";
+import { BuildingIcon } from "lucide-react";
 import {
   DashboardCardShell,
   DashboardInsetToolbar,
@@ -208,7 +208,7 @@ export function DepartmentOccupancyCard({
           </>
         ) : (
           <DashboardEmptyState
-            icon={Building}
+            icon={BuildingIcon}
             title={view === "all" ? "No occupancy data" : "No departments in this view"}
             description="Department utilization appears when bed data is available."
           />

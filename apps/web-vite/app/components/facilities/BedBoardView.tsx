@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { Bed, CheckCircle, WarningCircle, Wrench } from "@/components/icons/hugeicons";
+import { BedIcon, CircleAlertIcon, CircleCheckIcon, WrenchIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../shell/PageSurface";
 
 type BedStatus = "occupied" | "available" | "cleaning" | "maintenance";
@@ -26,22 +26,22 @@ const statusConfig: Record<BedStatus, { accent: string; label: string; icon: Rea
   occupied: {
     accent: "text-primary",
     label: "Occupied",
-    icon: <Bed />,
+    icon: <BedIcon />,
   },
   available: {
     accent: "text-primary",
     label: "Available",
-    icon: <CheckCircle />,
+    icon: <CircleCheckIcon />,
   },
   cleaning: {
     accent: "text-muted-foreground",
     label: "Cleaning",
-    icon: <WarningCircle />,
+    icon: <CircleAlertIcon />,
   },
   maintenance: {
     accent: "text-destructive",
     label: "Maintenance",
-    icon: <Wrench />,
+    icon: <WrenchIcon />,
   },
 };
 

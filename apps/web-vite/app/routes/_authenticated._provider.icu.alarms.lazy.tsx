@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Badge, Button, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@khanect/ui";
-import { Warning, CheckCircle, Funnel } from "@/components/icons/hugeicons";
+import { CircleCheckIcon, FunnelIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@khanect/ui/lib/utils";
 import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
 import { DataCard, PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -91,7 +91,7 @@ function AlarmsPage() {
               {loading ? "Loading..." : "Refresh"}
             </Button>
             <div className="flex items-center gap-2">
-              <Funnel className="size-4 text-muted-foreground" />
+              <FunnelIcon className="size-4 text-muted-foreground" />
               <select
                 className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
                 value={filter}
@@ -149,9 +149,9 @@ function AlarmsPage() {
                     )}
                   >
                     {alarm.status === "active" ? (
-                      <Warning className="size-4 text-muted-foreground" />
+                      <TriangleAlertIcon className="size-4 text-muted-foreground" />
                     ) : (
-                      <CheckCircle className="size-4 text-primary" />
+                      <CircleCheckIcon className="size-4 text-primary" />
                     )}
                     {alarm.status}
                   </span>

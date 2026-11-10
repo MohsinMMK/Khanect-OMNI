@@ -16,7 +16,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@khanect/ui";
-import { Database, Flask, ArrowClockwise } from "@/components/icons/hugeicons";
+import { DatabaseIcon, FlaskConicalIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   getIntegrationSettingsServerFn,
@@ -133,7 +133,7 @@ export function IntegrationSettings() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Database className="size-4 text-muted-foreground" />
+            <DatabaseIcon className="size-4 text-muted-foreground" />
             <CardTitle>Webhook</CardTitle>
           </div>
           <CardDescription>Receive real-time event payloads at your endpoint</CardDescription>
@@ -180,7 +180,7 @@ export function IntegrationSettings() {
               data-testid="test-webhook-button"
             >
               {testing ? (
-                <ArrowClockwise className="animate-spin mr-2" data-icon="inline-end" />
+                <RefreshCwIcon className="animate-spin mr-2" data-icon="inline-end" />
               ) : null}
               Test Webhook
             </Button>
@@ -191,7 +191,7 @@ export function IntegrationSettings() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Flask className="size-4 text-muted-foreground" />
+            <FlaskConicalIcon className="size-4 text-muted-foreground" />
             <CardTitle>API Key</CardTitle>
           </div>
           <CardDescription>For external service authentication</CardDescription>

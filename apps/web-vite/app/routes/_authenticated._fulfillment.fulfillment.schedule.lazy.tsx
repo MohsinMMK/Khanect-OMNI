@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Calendar, Clock } from "@/components/icons/hugeicons";
+import { CalendarIcon, ClockIcon } from "lucide-react";
 import { useMemo } from "react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
@@ -49,7 +49,7 @@ function FulfillmentSchedulePage() {
       <Card>
         <CardContent className="p-6">
           <div className="mb-4 flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-muted-foreground" />
+            <CalendarIcon className="h-5 w-5 text-muted-foreground" />
             <h2 className="text-lg font-semibold">Today&apos;s Schedule</h2>
           </div>
 
@@ -60,7 +60,7 @@ function FulfillmentSchedulePage() {
               {scheduleResult?.events.map((event) => (
                 <div key={event.id} className="flex items-start gap-4 border-b py-3 last:border-0">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground min-w-[100px]">
-                    <Clock className="h-4 w-4" />
+                    <ClockIcon className="h-4 w-4" />
                     {formatTime(event.scheduledAt)}
                   </div>
                   <div className="flex-1">

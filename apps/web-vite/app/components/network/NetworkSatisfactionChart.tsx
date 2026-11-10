@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Star } from "@/components/icons/hugeicons";
+import { StarIcon } from "lucide-react";
 import type { NetworkSatisfactionResponse } from "@khanect/data-layer";
 
 interface NetworkSatisfactionChartProps {
@@ -23,7 +23,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
             <CardDescription>30-day ratings</CardDescription>
           </div>
           <Badge variant="outline" className="text-xs">
-            <Star className="mr-1 size-3 text-muted-foreground" />
+            <StarIcon className="mr-1 size-3 text-muted-foreground" />
             {data.network_avg_rating.toFixed(1)} avg
           </Badge>
         </div>

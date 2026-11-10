@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowsClockwise } from "@/components/icons/hugeicons";
+import { RefreshCwIcon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   bedOccupancyForecastQueryOptions,
@@ -36,7 +36,7 @@ function AIInsightsPage() {
         description="Predictive analytics and operational intelligence"
         actions={
           <Button variant="outline" size="sm" className="gap-1.5" onClick={handleRefresh}>
-            <ArrowsClockwise data-icon="inline-start" />
+            <RefreshCwIcon data-icon="inline-start" />
             Refresh
           </Button>
         }

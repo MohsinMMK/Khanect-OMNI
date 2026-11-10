@@ -56,19 +56,20 @@ vi.mock("@khanect/ui", () => ({
 }));
 
 // Mock icons
-vi.mock("@/components/icons/hugeicons", () => ({
-  DotsThree: () => <span data-testid="icon-dots">⋯</span>,
-  Envelope: () => <span data-testid="icon-envelope">✉</span>,
-  Phone: () => <span data-testid="icon-phone">📞</span>,
-  Pencil: () => <span data-testid="icon-pencil">✎</span>,
-  Trash: () => <span data-testid="icon-trash">🗑</span>,
-  Shield: () => <span data-testid="icon-shield">🛡</span>,
-  Stethoscope: () => <span data-testid="icon-stethoscope">🩺</span>,
-  Package: () => <span data-testid="icon-package">📦</span>,
-  Building: () => <span data-testid="icon-building">🏢</span>,
-  Users: () => <span data-testid="icon-users">👥</span>,
-  Clock: () => <span data-testid="icon-clock">🕐</span>,
-  CheckCircle: () => <span data-testid="icon-check">✓</span>,
+vi.mock("lucide-react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lucide-react")>()),
+  EllipsisIcon: () => <span data-testid="icon-dots">⋯</span>,
+  MailIcon: () => <span data-testid="icon-envelope">✉</span>,
+  PhoneIcon: () => <span data-testid="icon-phone">📞</span>,
+  PencilIcon: () => <span data-testid="icon-pencil">✎</span>,
+  Trash2Icon: () => <span data-testid="icon-trash">🗑</span>,
+  ShieldIcon: () => <span data-testid="icon-shield">🛡</span>,
+  StethoscopeIcon: () => <span data-testid="icon-stethoscope">🩺</span>,
+  PackageIcon: () => <span data-testid="icon-package">📦</span>,
+  BuildingIcon: () => <span data-testid="icon-building">🏢</span>,
+  UsersIcon: () => <span data-testid="icon-users">👥</span>,
+  ClockIcon: () => <span data-testid="icon-clock">🕐</span>,
+  CircleCheckIcon: () => <span data-testid="icon-check">✓</span>,
 }));
 
 function createStaff(overrides: Partial<StaffMember> = {}): StaffMember {

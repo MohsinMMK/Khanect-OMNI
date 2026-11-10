@@ -1,4 +1,4 @@
-import { Users, UsersThree, CalendarCheck, Coins, Bell } from "@/components/icons/hugeicons";
+import { BellIcon, CalendarCheckIcon, CoinsIcon, IdCardLanyardIcon, UsersIcon } from "lucide-react";
 
 import { Badge } from "@khanect/ui";
 import {
@@ -20,30 +20,30 @@ interface ActivityItem {
 
 const typeConfig: Record<
   ActivityType,
-  { icon: typeof Users; badgeVariant: "default" | "secondary" | "outline" | "destructive"; label: string }
+  { icon: typeof UsersIcon; badgeVariant: "default" | "secondary" | "outline" | "destructive"; label: string }
 > = {
   patient: {
-    icon: Users,
+    icon: UsersIcon,
     badgeVariant: "secondary",
     label: "Patient",
   },
   staff: {
-    icon: UsersThree,
+    icon: IdCardLanyardIcon,
     badgeVariant: "outline",
     label: "Staff",
   },
   appointment: {
-    icon: CalendarCheck,
+    icon: CalendarCheckIcon,
     badgeVariant: "default",
     label: "Appointment",
   },
   billing: {
-    icon: Coins,
+    icon: CoinsIcon,
     badgeVariant: "outline",
     label: "Billing",
   },
   alert: {
-    icon: Bell,
+    icon: BellIcon,
     badgeVariant: "destructive",
     label: "Alert",
   },

@@ -3,7 +3,7 @@
 import { Button } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { X, Download, Users } from "@/components/icons/hugeicons";
+import { DownloadIcon, UsersIcon, XIcon } from "lucide-react";
 import type { PatientStatus } from "./PatientStatusTabs";
 
 export type BulkPatientStatus = Exclude<PatientStatus, "all" | "admitted">;
@@ -32,18 +32,18 @@ export function BulkActionBar({
       data-testid="patient-bulk-toolbar"
     >
       <div className="flex items-center gap-2 text-sm">
-        <Users className="size-4 text-muted-foreground" />
+        <UsersIcon className="size-4 text-muted-foreground" />
         <span className="font-medium">
           {count} patient{count === 1 ? "" : "s"} selected
         </span>
       </div>
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={onClear} className="gap-1.5">
-          <X data-icon="inline-start" />
+          <XIcon data-icon="inline-start" />
           Clear
         </Button>
         <Button variant="outline" size="sm" onClick={onExport} className="gap-1.5">
-          <Download data-icon="inline-start" />
+          <DownloadIcon data-icon="inline-start" />
           Export CSV
         </Button>
         <Select onValueChange={(v) => onUpdateStatus(v as BulkPatientStatus)}>

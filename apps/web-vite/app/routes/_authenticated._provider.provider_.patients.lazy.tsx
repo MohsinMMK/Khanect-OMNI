@@ -4,7 +4,7 @@ import { patientsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { PatientsTable } from "../components/tables/patients-table";
 import { Input } from "@khanect/ui";
-import { MagnifyingGlass } from "@/components/icons/hugeicons";
+import { SearchIcon } from "lucide-react";
 import { useState, useMemo } from "react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -58,7 +58,7 @@ function ProviderPatientsPage() {
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-3 md:min-w-[20rem] md:flex-row md:items-center">
           <div className="relative md:flex-1">
-            <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               aria-label="Search patients"
               value={searchQuery}

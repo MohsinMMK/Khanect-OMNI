@@ -16,7 +16,7 @@ import {
   type DataLayerRuntime,
   type ReferralDetail,
 } from "@khanect/data-layer";
-import { Building, User, CheckCircle, XCircle, Calendar } from "@/components/icons/hugeicons";
+import { BuildingIcon, CalendarIcon, CircleCheckIcon, CircleXIcon, UserIcon } from "lucide-react";
 
 interface ReferralDetailSheetProps {
   referral: ReferralDetail;
@@ -112,7 +112,7 @@ export function ReferralDetailSheet({
         <div className="mt-6 flex flex-col gap-5">
           {/* Patient */}
           <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
-            <User className="size-4 text-primary" />
+            <UserIcon className="size-4 text-primary" />
             <span className="text-sm font-medium">{display.patient_name}</span>
           </div>
 
@@ -127,7 +127,7 @@ export function ReferralDetailSheet({
             <div>
               <p className="text-xs text-muted-foreground">Created</p>
               <p className="font-medium flex items-center gap-1">
-                <Calendar className="size-3 text-muted-foreground" />
+                <CalendarIcon className="size-3 text-muted-foreground" />
                 {formatDate(display.created_at)}
               </p>
             </div>
@@ -136,7 +136,7 @@ export function ReferralDetailSheet({
                 {direction === "sent" ? "To Hospital" : "From Hospital"}
               </p>
               <p className="font-medium flex items-center gap-1">
-                <Building className="size-3 text-muted-foreground" />
+                <BuildingIcon className="size-3 text-muted-foreground" />
                 {direction === "sent" ? display.to_hospital_name : display.from_hospital_name}
               </p>
             </div>
@@ -180,7 +180,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("accepted")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <CheckCircle className="mr-1" data-icon="inline-end" />
+                  <CircleCheckIcon className="mr-1" data-icon="inline-end" />
                   Accept
                 </Button>
               )}
@@ -192,7 +192,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("rejected")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <XCircle className="mr-1" data-icon="inline-end" />
+                  <CircleXIcon className="mr-1" data-icon="inline-end" />
                   Reject
                 </Button>
               )}

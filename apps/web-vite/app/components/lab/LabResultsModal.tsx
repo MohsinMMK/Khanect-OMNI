@@ -19,7 +19,7 @@ import { Textarea } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { Drop, CheckCircle, WarningCircle, Flask } from "@/components/icons/hugeicons";
+import { CircleAlertIcon, CircleCheckIcon, DropletIcon, FlaskConicalIcon } from "lucide-react";
 import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-fns/lab";
 import type { LabResult } from "@khanect/data-layer";
@@ -128,7 +128,7 @@ export function LabResultsModal({
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <Flask className="size-4" />
+              <FlaskConicalIcon className="size-4" />
             </div>
             <div>
               <DialogTitle>{panelName}</DialogTitle>
@@ -141,7 +141,7 @@ export function LabResultsModal({
 
         {error && (
           <Alert variant="destructive">
-            <WarningCircle className="size-4" />
+            <CircleAlertIcon className="size-4" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
@@ -150,7 +150,7 @@ export function LabResultsModal({
         <div className="flex flex-col gap-3">
           {!order || order.results.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center">
-              <Drop className="mx-auto size-6 text-muted-foreground" />
+              <DropletIcon className="mx-auto size-6 text-muted-foreground" />
               <p className="mt-2 text-sm text-muted-foreground">
                 No results yet. Results will appear here once entered.
               </p>
@@ -182,7 +182,7 @@ export function LabResultsModal({
                             : "bg-primary/10 text-primary"
                       }
                     >
-                      {result.flag === "normal" ? <CheckCircle className="mr-1 size-3" /> : null}
+                      {result.flag === "normal" ? <CircleCheckIcon className="mr-1 size-3" /> : null}
                       {result.flag || "normal"}
                     </Badge>
                   ) : (
@@ -213,7 +213,7 @@ export function LabResultsModal({
 
                 {result.approved_at && (
                   <div className="mt-1 text-xs text-primary">
-                    <CheckCircle className="mr-1 inline size-3" />
+                    <CircleCheckIcon className="mr-1 inline size-3" />
                     Approved {new Date(result.approved_at).toLocaleDateString()}
                   </div>
                 )}

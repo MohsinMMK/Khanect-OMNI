@@ -7,13 +7,13 @@ import {
   cn,
 } from "@khanect/ui";
 
-import type { HugeiconsCompatibilityIcon } from "@/components/icons/hugeicons";
+import type { LucideIcon } from "lucide-react";
 import { dashboardControlClass } from "./DashboardCardShell";
 
 type DashboardEmptyStateProps = {
   title: string;
   description?: string;
-  icon?: HugeiconsCompatibilityIcon;
+  icon?: LucideIcon;
   compact?: boolean;
   className?: string;
 };

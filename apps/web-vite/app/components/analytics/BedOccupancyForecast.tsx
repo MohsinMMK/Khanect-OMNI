@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { TrendingUp, TrendingDown, Brain } from "@/components/icons/hugeicons";
+import { BrainIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import type { BedOccupancyForecast } from "@khanect/data-layer";
 
 interface BedOccupancyForecastProps {
@@ -26,7 +26,7 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-3xl bg-primary/10 text-primary">
-              <Brain className="size-4" />
+              <BrainIcon className="size-4" />
             </div>
             <div>
               <CardTitle className="text-sm font-semibold">Bed Occupancy Forecast</CardTitle>
@@ -102,12 +102,12 @@ export function BedOccupancyForecastPanel({ data }: BedOccupancyForecastProps) {
               <div className="flex items-center justify-center gap-1">
                 {avgForecast > (latestHistorical?.occupancy_rate || 0) ? (
                   <>
-                    <TrendingUp className="size-4 text-muted-foreground" />
+                    <TrendingUpIcon className="size-4 text-muted-foreground" />
                     <span className="text-sm font-medium text-muted-foreground">Rising</span>
                   </>
                 ) : (
                   <>
-                    <TrendingDown className="size-4 text-primary" />
+                    <TrendingDownIcon className="size-4 text-primary" />
                     <span className="text-sm font-medium text-primary">Falling</span>
                   </>
                 )}

@@ -4,13 +4,13 @@ import { Button } from "@khanect/ui";
 import type { ClaimStatus } from "@khanect/data-layer";
 import { cn } from "@/lib/utils";
 import {
-  PencilSimple,
-  PaperPlaneRight,
-  MagnifyingGlass,
-  CheckCircle,
-  XCircle,
-  Coins,
-} from "@/components/icons/hugeicons";
+  CircleCheckIcon,
+  CircleXIcon,
+  CoinsIcon,
+  PencilLineIcon,
+  SearchIcon,
+  SendIcon,
+} from "lucide-react";
 
 interface ClaimWorkflowActionsProps {
   status: ClaimStatus;
@@ -23,11 +23,11 @@ const workflowSteps: {
   label: string;
   icon: React.ElementType;
 }[] = [
-  { status: "draft", label: "Draft", icon: PencilSimple },
-  { status: "submitted", label: "Submitted", icon: PaperPlaneRight },
-  { status: "under_review", label: "Under Review", icon: MagnifyingGlass },
-  { status: "approved", label: "Approved", icon: CheckCircle },
-  { status: "paid", label: "Paid", icon: Coins },
+  { status: "draft", label: "Draft", icon: PencilLineIcon },
+  { status: "submitted", label: "Submitted", icon: SendIcon },
+  { status: "under_review", label: "Under Review", icon: SearchIcon },
+  { status: "approved", label: "Approved", icon: CircleCheckIcon },
+  { status: "paid", label: "Paid", icon: CoinsIcon },
 ];
 
 const statusOrder = workflowSteps.map((s) => s.status);
@@ -107,15 +107,15 @@ const transitionConfig: Record<
     variant: "default" | "destructive" | "outline" | "secondary";
   }
 > = {
-  submitted: { label: "Submit", icon: PaperPlaneRight, variant: "default" },
+  submitted: { label: "Submit", icon: SendIcon, variant: "default" },
   under_review: {
     label: "Start Review",
-    icon: MagnifyingGlass,
+    icon: SearchIcon,
     variant: "secondary",
   },
-  approved: { label: "Approve", icon: CheckCircle, variant: "default" },
-  rejected: { label: "Reject", icon: XCircle, variant: "destructive" },
-  paid: { label: "Mark as Paid", icon: Coins, variant: "default" },
+  approved: { label: "Approve", icon: CircleCheckIcon, variant: "default" },
+  rejected: { label: "Reject", icon: CircleXIcon, variant: "destructive" },
+  paid: { label: "Mark as Paid", icon: CoinsIcon, variant: "default" },
 };
 
 export function ClaimWorkflowActions({

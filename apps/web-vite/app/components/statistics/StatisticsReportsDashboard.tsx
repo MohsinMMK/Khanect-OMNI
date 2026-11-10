@@ -34,7 +34,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
-import { CaretDown, CaretUp, Download, ArrowsClockwise } from "@/components/icons/hugeicons";
+import { ChevronDownIcon, ChevronUpIcon, DownloadIcon, RefreshCwIcon } from "lucide-react";
 import { StatCard, StatCardGrid } from "@/components/shell/page-kit";
 import {
   Area,
@@ -261,11 +261,11 @@ export function StatisticsReportsDashboard({
               </div>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" onClick={onRefresh} className="h-8 gap-1.5">
-                  <ArrowsClockwise data-icon="inline-start" />
+                  <RefreshCwIcon data-icon="inline-start" />
                   <span className="hidden sm:inline">Refresh</span>
                 </Button>
                 <Button size="sm" onClick={onExport} disabled={isExporting} className="h-8 gap-1.5">
-                  <Download data-icon="inline-start" />
+                  <DownloadIcon data-icon="inline-start" />
                   {isExporting ? "Exporting..." : "Export"}
                 </Button>
               </div>
@@ -408,7 +408,7 @@ export function StatisticsReportsDashboard({
             <span className="text-xs hidden sm:inline">
               {exportsOpen ? "Hide" : "Show"} history
             </span>
-            {exportsOpen ? <CaretUp className="size-4" /> : <CaretDown className="size-4" />}
+            {exportsOpen ? <ChevronUpIcon className="size-4" /> : <ChevronDownIcon className="size-4" />}
           </div>
         </CollapsibleTrigger>
         <CollapsibleContent>

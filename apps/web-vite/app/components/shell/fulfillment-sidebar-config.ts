@@ -1,12 +1,12 @@
 import {
-  CalendarCheck,
-  FileText,
-  FolderOpen,
-  ChatCircle,
-  House,
-  ClipboardText,
-  Gear,
-} from "@/components/icons/hugeicons";
+  BellIcon,
+  CalendarCheckIcon,
+  ClipboardListIcon,
+  FileTextIcon,
+  FolderOpenIcon,
+  HouseIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const fulfillmentSidebarConfig: SharedSidebarConfig = {
@@ -14,25 +14,25 @@ export const fulfillmentSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { to: "/fulfillment", label: "Board", icon: House, match: "exact" },
+        { to: "/fulfillment", label: "Board", icon: HouseIcon, match: "exact" },
 
-        { to: "/queue", label: "Queue", icon: FileText },
+        { to: "/queue", label: "Queue", icon: FileTextIcon },
 
         {
           to: "/requisitions",
           label: "Ward Requisitions",
-          icon: ClipboardText,
+          icon: ClipboardListIcon,
         },
-        { to: "/inventory", label: "Inventory", icon: FolderOpen },
+        { to: "/inventory", label: "Inventory", icon: FolderOpenIcon },
 
-        { to: "/alerts", label: "Alerts", icon: ChatCircle },
+        { to: "/alerts", label: "Alerts", icon: BellIcon },
 
         {
           to: "/fulfillment/schedule",
           label: "Schedule",
-          icon: CalendarCheck,
+          icon: CalendarCheckIcon,
         },
-        { to: "/fulfillment/settings", label: "Settings", icon: Gear },
+        { to: "/fulfillment/settings", label: "Settings", icon: SettingsIcon },
       ],
     },
   ],

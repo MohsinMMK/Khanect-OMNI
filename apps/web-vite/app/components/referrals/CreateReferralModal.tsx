@@ -18,7 +18,7 @@ import {
   Input,
 } from "@khanect/ui";
 import { useCreateReferral, useNetworkHospitals, type DataLayerRuntime } from "@khanect/data-layer";
-import { Building, User, AlertCircle } from "@/components/icons/hugeicons";
+import { BuildingIcon, CircleAlertIcon, UserIcon } from "lucide-react";
 
 interface CreateReferralModalProps {
   patientId: string;
@@ -78,7 +78,7 @@ export function CreateReferralModal({
         <div className="flex flex-col gap-4 py-2">
           {/* Patient info */}
           <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
-            <User className="size-4 text-primary" />
+            <UserIcon className="size-4 text-primary" />
             <span className="text-sm font-medium">{patientName}</span>
           </div>
 
@@ -96,7 +96,7 @@ export function CreateReferralModal({
                 {hospitals.map((h) => (
                   <SelectItem key={h.id} value={h.id}>
                     <div className="flex items-center gap-2">
-                      <Building className="size-3.5" />
+                      <BuildingIcon className="size-3.5" />
                       <span>{h.name}</span>
                       <span className="text-xs text-muted-foreground">({h.city})</span>
                     </div>
@@ -153,7 +153,7 @@ export function CreateReferralModal({
 
           {error && (
             <div className="flex items-center gap-1.5 rounded-md bg-destructive/10 p-2 text-xs text-destructive">
-              <AlertCircle className="size-3.5" />
+              <CircleAlertIcon className="size-3.5" />
               {error}
             </div>
           )}

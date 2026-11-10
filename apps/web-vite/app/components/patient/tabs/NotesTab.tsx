@@ -18,7 +18,7 @@ import {
   Input,
   Textarea,
 } from "@khanect/ui";
-import { Plus } from "@/components/icons/hugeicons";
+import { PlusIcon } from "lucide-react";
 import { useUpdateClinicalNoteMutation } from "@khanect/data-layer";
 import { toast } from "sonner";
 
@@ -127,7 +127,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
           ))}
         </div>
         <Button onClick={onNewNote} size="sm" className="gap-1.5">
-          <Plus data-icon="inline-start" />
+          <PlusIcon data-icon="inline-start" />
           New note
         </Button>
       </div>

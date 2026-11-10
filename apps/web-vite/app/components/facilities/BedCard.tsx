@@ -1,5 +1,5 @@
 import { Card, CardContent, Badge, Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
-import { User } from "@/components/icons/hugeicons";
+import { UserIcon } from "lucide-react";
 import type { WardBed } from "@khanect/data-layer";
 import { cn } from "@khanect/ui/lib/utils";
 
@@ -58,7 +58,7 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
                   </AvatarFallback>
                 </Avatar>
               ) : (
-                <User className="size-4 text-muted-foreground" />
+                <UserIcon className="size-4 text-muted-foreground" />
               )}
               <p className="text-xs text-muted-foreground truncate max-w-[80px]">{patientName}</p>
             </div>

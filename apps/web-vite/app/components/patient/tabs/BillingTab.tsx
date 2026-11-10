@@ -23,7 +23,13 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Receipt, Wallet, TrendUp, TrendDown, FileText } from "@/components/icons/hugeicons";
+import {
+  FileTextIcon,
+  ReceiptTextIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  WalletIcon,
+} from "lucide-react";
 import { cn } from "@khanect/ui";
 import type { PatientBillingSummaryResult } from "../../../lib/server/view-types";
 
@@ -98,24 +104,24 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
         <StatCard
           label="Total Invoiced"
           value={formatCurrency(totalInvoiced)}
-          icon={<Receipt className="size-5 text-chart-3" />}
+          icon={<ReceiptTextIcon className="size-5 text-chart-3" />}
         />
         <StatCard
           label="Total Paid"
           value={formatCurrency(totalPaid)}
-          icon={<TrendUp className="size-5 text-primary" />}
+          icon={<TrendingUpIcon className="size-5 text-primary" />}
         />
         <StatCard
           label="Outstanding"
           value={formatCurrency(totalOutstanding)}
-          icon={<TrendDown className="size-5 text-chart-1" />}
+          icon={<TrendingDownIcon className="size-5 text-chart-1" />}
           trend={totalOutstanding > 0 ? "Due" : "Clear"}
           trendType={totalOutstanding > 0 ? "negative" : "positive"}
         />
         <StatCard
           label="Balance Due"
           value={formatCurrency(balanceDue)}
-          icon={<Wallet className="size-5 text-muted-foreground" />}
+          icon={<WalletIcon className="size-5 text-muted-foreground" />}
         />
       </div>
 
@@ -198,7 +204,7 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <FileText className="size-4 text-muted-foreground" />
+            <FileTextIcon className="size-4 text-muted-foreground" />
             Invoices
           </CardTitle>
         </CardHeader>

@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import { CalendarPlus, PencilSimple, Check, X } from "@/components/icons/hugeicons";
+import { CalendarPlusIcon, CheckIcon, PencilLineIcon, XIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { PatientWithUI } from "./types";
 
@@ -75,10 +75,10 @@ export function PatientDetailHeader({
                     className="size-8"
                     onClick={handleSaveCondition}
                   >
-                    <Check className="text-primary" data-icon="inline-start" />
+                    <CheckIcon className="text-primary" data-icon="inline-start" />
                   </Button>
                   <Button size="icon" variant="ghost" className="size-8" onClick={handleCancelEdit}>
-                    <X className="text-muted-foreground" data-icon="inline-start" />
+                    <XIcon className="text-muted-foreground" data-icon="inline-start" />
                   </Button>
                 </div>
               ) : (
@@ -96,7 +96,7 @@ export function PatientDetailHeader({
                     className="size-6"
                     onClick={() => setIsEditingCondition(true)}
                   >
-                    <PencilSimple className="text-muted-foreground" data-icon="inline-end" />
+                    <PencilLineIcon className="text-muted-foreground" data-icon="inline-end" />
                   </Button>
                 </div>
               )}
@@ -107,7 +107,7 @@ export function PatientDetailHeader({
         {/* Actions */}
         <div className="flex items-center gap-2">
           <Button onClick={onCreateAppointment}>
-            <CalendarPlus className="mr-2" data-icon="inline-start" />
+            <CalendarPlusIcon className="mr-2" data-icon="inline-start" />
             Create Appointment
           </Button>
         </div>

@@ -24,14 +24,14 @@ import {
 } from "../lib/server-fns/platform";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import {
-  ArrowLeft,
-  Buildings,
-  Users,
-  Pencil,
-  Power,
-  UserPlus,
-  Info,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  Building2Icon,
+  InfoIcon,
+  PencilIcon,
+  PowerIcon,
+  UserPlusIcon,
+  UsersIcon,
+} from "lucide-react";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -162,11 +162,11 @@ function PlatformHospitalDetailPage() {
               disabled={isToggling}
               className="gap-2"
             >
-              <Power data-icon="inline-start" />
+              <PowerIcon data-icon="inline-start" />
               {hospital.isActive ? "Deactivate" : "Activate"}
             </Button>
             <Button size="sm" onClick={handleOpenEdit} className="gap-2">
-              <Pencil data-icon="inline-start" />
+              <PencilIcon data-icon="inline-start" />
               Edit
             </Button>
           </>
@@ -178,7 +178,7 @@ function PlatformHospitalDetailPage() {
             onClick={() => navigate({ to: "/platform/hospitals" })}
             className="inline-flex items-center justify-center rounded-lg border p-2 hover:bg-muted"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeftIcon className="h-4 w-4" />
           </button>
           <span className="text-sm text-muted-foreground">Back to hospitals</span>
         </div>
@@ -189,7 +189,7 @@ function PlatformHospitalDetailPage() {
         <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
             <p className="text-sm font-medium">Plan Type</p>
-            <Buildings className="size-4 text-muted-foreground" weight="duotone" />
+            <Building2Icon className="size-4 text-muted-foreground" />
           </div>
           <div className="text-2xl font-bold capitalize">{hospital.planType}</div>
         </div>
@@ -197,7 +197,7 @@ function PlatformHospitalDetailPage() {
         <div className="rounded-xl border bg-card p-6">
           <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
             <p className="text-sm font-medium">Users</p>
-            <Users className="size-4 text-muted-foreground" weight="duotone" />
+            <UsersIcon className="size-4 text-muted-foreground" />
           </div>
           <div className="text-2xl font-bold">{hospital.userCount}</div>
         </div>
@@ -222,7 +222,7 @@ function PlatformHospitalDetailPage() {
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={handleOpenAddUser} className="gap-2">
-            <UserPlus data-icon="inline-start" />
+            <UserPlusIcon data-icon="inline-start" />
             Add User
           </Button>
         </div>
@@ -349,7 +349,7 @@ function PlatformHospitalDetailPage() {
                 </SelectContent>
               </Select>
               <div className="flex items-start gap-1.5 rounded-lg border bg-muted/40 p-2.5 text-xs text-muted-foreground">
-                <Info className="size-3.5 shrink-0 mt-0.5" />
+                <InfoIcon className="size-3.5 shrink-0 mt-0.5" />
                 <span>
                   <strong className="text-foreground">Admin</strong> can manage all hospital
                   settings and users.

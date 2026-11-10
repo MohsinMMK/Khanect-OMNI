@@ -1,6 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Gear, Bell, Shield, Users } from "@/components/icons/hugeicons";
+import { BellIcon, SettingsIcon, ShieldIcon, UsersIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/settings")({
@@ -12,7 +12,7 @@ function FulfillmentSettingsPage() {
   const settingsGroups = [
     {
       title: "General",
-      icon: Gear,
+      icon: SettingsIcon,
       settings: [
         { name: "Working Hours", value: "08:00 - 20:00" },
         { name: "Timezone", value: "Asia/Kolkata (IST)" },
@@ -21,7 +21,7 @@ function FulfillmentSettingsPage() {
     },
     {
       title: "Notifications",
-      icon: Bell,
+      icon: BellIcon,
       settings: [
         { name: "Email Alerts", value: "Enabled" },
         { name: "SMS Alerts", value: "Disabled" },
@@ -30,7 +30,7 @@ function FulfillmentSettingsPage() {
     },
     {
       title: "Permissions",
-      icon: Shield,
+      icon: ShieldIcon,
       settings: [
         { name: "Allow Self-Assignment", value: "Yes" },
         { name: "Require Approval For", value: "Stat Orders" },
@@ -38,7 +38,7 @@ function FulfillmentSettingsPage() {
     },
     {
       title: "Team",
-      icon: Users,
+      icon: UsersIcon,
       settings: [
         { name: "Active Staff", value: "12 members" },
         { name: "On-Call Staff", value: "3 members" },

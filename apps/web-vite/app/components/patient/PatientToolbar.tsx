@@ -1,6 +1,6 @@
 import { Input, Button } from "@khanect/ui";
 import { ViewToggle, type ViewMode } from "../staff/ViewToggle";
-import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/hugeicons";
+import { PlusIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 
 interface PatientToolbarProps {
   viewMode: ViewMode;
@@ -25,7 +25,7 @@ export function PatientToolbar({
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       {/* Search */}
       <div className="relative">
-        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
         <Input
           type="text"
           placeholder="Search..."
@@ -42,7 +42,7 @@ export function PatientToolbar({
             onClick={() => onSearchChange("")}
             aria-label="Clear search"
           >
-            <X data-icon="inline-end" />
+            <XIcon data-icon="inline-end" />
           </Button>
         )}
       </div>
@@ -57,7 +57,7 @@ export function PatientToolbar({
         className="gap-2"
         data-testid="patient-filter-btn"
       >
-        <Faders data-icon="inline-start" />
+        <SlidersHorizontalIcon data-icon="inline-start" />
         Filter
         {activeFilterCount > 0 && (
           <span className="inline-flex items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-medium size-5">
@@ -68,7 +68,7 @@ export function PatientToolbar({
 
       {/* Add Patient */}
       <Button onClick={onAdd} className="gap-2" data-testid="add-patient">
-        <Plus data-icon="inline-start" />
+        <PlusIcon data-icon="inline-start" />
         Add Patient
       </Button>
     </div>

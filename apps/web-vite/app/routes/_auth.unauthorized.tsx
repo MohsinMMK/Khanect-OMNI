@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@khanect/ui";
-import { ArrowRight } from "@/components/icons/hugeicons";
+import { ArrowRightIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_auth/unauthorized")({
   component: UnauthorizedPage,
@@ -28,7 +28,7 @@ function UnauthorizedPage() {
       ) : null}
       <Button className="w-full" render={<Link to="/" />}>
         Go to website
-        <ArrowRight data-icon="inline-end" />
+        <ArrowRightIcon data-icon="inline-end" />
       </Button>
     </div>
   );

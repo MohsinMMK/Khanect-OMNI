@@ -37,7 +37,7 @@ import {
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Download } from "@/components/icons/hugeicons";
+import { DownloadIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
 import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
@@ -304,7 +304,7 @@ export function FulfillmentInventoryTable() {
             }}
             data-testid="export-inventory-csv"
           >
-            <Download data-icon="inline-end" />
+            <DownloadIcon data-icon="inline-end" />
             Export
           </Button>
         </div>

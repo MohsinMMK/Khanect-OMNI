@@ -2,7 +2,7 @@ import { memo } from "react";
 import { StaffCard } from "./StaffCard";
 import type { StaffMember } from "@khanect/data-layer";
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { UsersThree } from "@/components/icons/hugeicons";
+import { IdCardLanyardIcon } from "lucide-react";
 
 interface StaffGridProps {
   staff: StaffMember[];
@@ -24,7 +24,7 @@ export const StaffGrid = memo(function StaffGrid({
       <Empty className="min-h-[300px]">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <UsersThree />
+            <IdCardLanyardIcon />
           </EmptyMedia>
           <EmptyTitle>No staff members found</EmptyTitle>
           <EmptyDescription>Try adjusting your filters or add new staff</EmptyDescription>

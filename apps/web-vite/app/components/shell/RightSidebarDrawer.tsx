@@ -9,7 +9,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-layer";
-import { CalendarDots } from "@/components/icons/hugeicons";
+import { CalendarDaysIcon } from "lucide-react";
 import {
   Badge,
   CalendarDayButton,
@@ -477,7 +477,7 @@ function ScheduleEmptyState({ label }: { label: string }) {
   return (
     <Empty className="h-full min-h-60 border border-dashed border-border/80 bg-transparent p-6 shadow-none">
       <EmptyMedia variant="icon">
-        <CalendarDots />
+        <CalendarDaysIcon />
       </EmptyMedia>
       <EmptyHeader>
         <EmptyTitle>No appointments</EmptyTitle>

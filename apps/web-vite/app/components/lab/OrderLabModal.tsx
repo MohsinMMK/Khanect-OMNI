@@ -18,7 +18,7 @@ import { Input } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Alert, AlertDescription } from "@khanect/ui";
-import { Drop, WarningCircle } from "@/components/icons/hugeicons";
+import { CircleAlertIcon, DropletIcon } from "lucide-react";
 import { useLabPanelsQuery, type DataLayerRuntime } from "@khanect/data-layer";
 import { createLabOrderServerFn } from "@/lib/server-fns/lab";
 import type { CreateLabOrderInput } from "@khanect/data-layer";
@@ -117,7 +117,7 @@ export function OrderLabModal({
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <Drop className="size-4" />
+              <DropletIcon className="size-4" />
             </div>
             <div>
               <DialogTitle>Order Lab Test</DialogTitle>
@@ -129,7 +129,7 @@ export function OrderLabModal({
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-2">
           {error && (
             <Alert variant="destructive">
-              <WarningCircle className="size-4" />
+              <CircleAlertIcon className="size-4" />
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}

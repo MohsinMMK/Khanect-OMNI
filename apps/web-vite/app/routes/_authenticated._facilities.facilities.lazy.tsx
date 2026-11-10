@@ -6,21 +6,21 @@ import { facilitiesJobsQueryOptions } from "@khanect/data-layer";
 import type { FacilitiesJob } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import {
-  ClipboardText,
-  WarningCircle,
-  Warning,
-  CheckCircle,
-  CircleNotch,
-  Wrench,
-  Shield,
-  Sparkle,
-  Clock,
-  MagnifyingGlass,
-  Funnel,
-  CaretRight,
-  Faders,
-  X,
-} from "@/components/icons/hugeicons";
+  ChevronRightIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  FunnelIcon,
+  LoaderCircleIcon,
+  SearchIcon,
+  ShieldIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+  WrenchIcon,
+  XIcon,
+} from "lucide-react";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -190,10 +190,10 @@ function inferCategory(title: string): "maintenance" | "housekeeping" | "securit
 
 function CategoryIcon({ title, className }: { title: string; className?: string }) {
   const cat = inferCategory(title);
-  if (cat === "maintenance") return <Wrench className={className} />;
-  if (cat === "housekeeping") return <Sparkle className={className} />;
-  if (cat === "security") return <Shield className={className} />;
-  return <ClipboardText className={className} />;
+  if (cat === "maintenance") return <WrenchIcon className={className} />;
+  if (cat === "housekeeping") return <SparklesIcon className={className} />;
+  if (cat === "security") return <ShieldIcon className={className} />;
+  return <ClipboardListIcon className={className} />;
 }
 
 function categoryPillClass(title: string): string {
@@ -368,7 +368,7 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
         <div className="flex items-center gap-2 px-4 py-1.5 text-xs text-muted-foreground">
           {job.due_at && (
             <>
-              <Clock className="size-3 shrink-0" />
+              <ClockIcon className="size-3 shrink-0" />
               <span className={cn("font-medium", due.overdue && "text-destructive")}>
                 {due.label}
               </span>
@@ -440,7 +440,7 @@ function JobSection({
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger className="flex w-full items-center gap-2 py-2 text-left">
-        <CaretRight
+        <ChevronRightIcon
           className={cn(
             "size-3.5 shrink-0 transition-transform duration-200 text-muted-foreground",
             open && "rotate-90",
@@ -763,7 +763,7 @@ function FacilitiesJobsContent() {
         actions={
           <div className="flex items-center gap-2">
           <div className="relative">
-            <MagnifyingGlass className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search jobs…"
               value={search}
@@ -775,13 +775,13 @@ function FacilitiesJobsContent() {
                 onClick={() => setSearch("")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
-                <X className="size-3.5" />
+                <XIcon className="size-3.5" />
               </button>
             )}
           </div>
           <Select value={sortKey} onValueChange={(value) => setSortKey(value as SortKey)}>
             <SelectTrigger aria-label="Sort jobs" className="h-9 min-w-40 text-sm">
-              <Faders data-icon="inline-start" />
+              <SlidersHorizontalIcon data-icon="inline-start" />
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end" className="w-40">
@@ -801,7 +801,7 @@ function FacilitiesJobsContent() {
       {/* Warning banner */}
       {data.warning && (
         <Alert>
-          <WarningCircle className="size-4 text-muted-foreground" />
+          <CircleAlertIcon className="size-4 text-muted-foreground" />
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}
@@ -811,24 +811,24 @@ function FacilitiesJobsContent() {
         <StatTile
           label="Total Jobs"
           count={counts.all}
-          icon={<ClipboardText className="size-4 text-muted-foreground" />}
+          icon={<ClipboardListIcon className="size-4 text-muted-foreground" />}
         />
         <StatTile
           label="Overdue"
           count={counts.overdue}
-          icon={<Warning className="size-4 text-destructive" />}
+          icon={<TriangleAlertIcon className="size-4 text-destructive" />}
           valueClass={counts.overdue > 0 ? "text-destructive" : undefined}
         />
         <StatTile
           label="In Progress"
           count={counts.in_progress}
-          icon={<CircleNotch className="size-4 text-primary" />}
+          icon={<LoaderCircleIcon className="size-4 text-primary" />}
           valueClass="text-primary"
         />
         <StatTile
           label="Done"
           count={counts.completed}
-          icon={<CheckCircle className="size-4 text-primary" />}
+          icon={<CircleCheckIcon className="size-4 text-primary" />}
           valueClass={counts.completed > 0 ? "text-primary" : undefined}
         />
       </div>
@@ -878,7 +878,7 @@ function FacilitiesJobsContent() {
             }}
             className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
           >
-            <X className="size-3" />
+            <XIcon className="size-3" />
             Clear
           </button>
         )}
@@ -891,9 +891,9 @@ function FacilitiesJobsContent() {
             <Empty>
               <EmptyMedia>
                 {isFiltered ? (
-                  <Funnel className="size-10 text-muted-foreground" />
+                  <FunnelIcon className="size-10 text-muted-foreground" />
                 ) : (
-                  <ClipboardText className="size-10 text-muted-foreground" />
+                  <ClipboardListIcon className="size-10 text-muted-foreground" />
                 )}
               </EmptyMedia>
               <EmptyHeader>
@@ -930,7 +930,7 @@ function FacilitiesJobsContent() {
             label="Urgent & Overdue"
             jobs={urgentOverdue}
             labelClass="text-destructive"
-            icon={<Warning className="size-3.5 text-destructive" />}
+            icon={<TriangleAlertIcon className="size-3.5 text-destructive" />}
             defaultOpen
             onOpenJob={openJob}
           />
@@ -938,14 +938,14 @@ function FacilitiesJobsContent() {
             label="In Progress"
             jobs={inProgress}
             labelClass="text-primary"
-            icon={<CircleNotch className="size-3.5 text-primary" />}
+            icon={<LoaderCircleIcon className="size-3.5 text-primary" />}
             defaultOpen
             onOpenJob={openJob}
           />
           <JobSection
             label="Pending"
             jobs={pending}
-            icon={<ClipboardText className="size-3.5 text-muted-foreground" />}
+            icon={<ClipboardListIcon className="size-3.5 text-muted-foreground" />}
             defaultOpen
             onOpenJob={openJob}
           />
@@ -953,7 +953,7 @@ function FacilitiesJobsContent() {
             label="Completed"
             jobs={completed}
             labelClass="text-muted-foreground"
-            icon={<CheckCircle className="size-3.5 text-primary" />}
+            icon={<CircleCheckIcon className="size-3.5 text-primary" />}
             defaultOpen={false}
             onOpenJob={openJob}
           />

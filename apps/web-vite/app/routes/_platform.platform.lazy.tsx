@@ -9,21 +9,21 @@ import {
 } from "../lib/server-fns/platform";
 import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
 import {
-  Heartbeat,
-  CheckCircle,
-  WarningCircle,
-  XCircle,
-  ScrollText,
-  Eye,
-  Pencil,
-  Plus,
-  Trash,
-  Lock,
-  Power,
-  Download,
-  Funnel,
-  X,
-} from "@/components/icons/hugeicons";
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  DownloadIcon,
+  EyeIcon,
+  FunnelIcon,
+  HeartPulseIcon,
+  LockIcon,
+  PencilIcon,
+  PlusIcon,
+  PowerIcon,
+  ScrollTextIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { buttonVariants, Badge, Button } from "@khanect/ui";
 import {
   DataCard,
@@ -60,7 +60,7 @@ function HealthIndicator({
   iconClass,
   label,
 }: {
-  icon: typeof CheckCircle;
+  icon: typeof CircleCheckIcon;
   iconClass: string;
   label: string;
 }) {
@@ -76,23 +76,23 @@ function ActivityIcon({ action }: { action: string }) {
   const iconClass = "size-3.5";
   switch (action) {
     case "view":
-      return <Eye className={iconClass} />;
+      return <EyeIcon className={iconClass} />;
     case "create":
     case "insert":
-      return <Plus className={iconClass} />;
+      return <PlusIcon className={iconClass} />;
     case "update":
-      return <Pencil className={iconClass} />;
+      return <PencilIcon className={iconClass} />;
     case "delete":
-      return <Trash className={iconClass} />;
+      return <Trash2Icon className={iconClass} />;
     case "login":
     case "logout":
-      return <Lock className={iconClass} />;
+      return <LockIcon className={iconClass} />;
     case "toggle":
-      return <Power className={iconClass} />;
+      return <PowerIcon className={iconClass} />;
     case "export":
-      return <Download className={iconClass} />;
+      return <DownloadIcon className={iconClass} />;
     default:
-      return <ScrollText className={iconClass} />;
+      return <ScrollTextIcon className={iconClass} />;
   }
 }
 
@@ -188,7 +188,7 @@ function PlatformOverviewContent() {
       <DataCard
         title="Recent Activity"
         description="Platform-wide audit trail · last 10 events"
-        action={<ScrollText className="size-4 text-muted-foreground" />}
+        action={<ScrollTextIcon className="size-4 text-muted-foreground" />}
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {(["all", "success", "denied", "failure"] as OutcomeFilter[]).map((f) => (
@@ -209,14 +209,14 @@ function PlatformOverviewContent() {
               className="h-7 text-xs text-muted-foreground"
               onClick={() => setOutcomeFilter("all")}
             >
-              <X data-icon="inline-end" />
+              <XIcon data-icon="inline-end" />
               Clear
             </Button>
           )}
         </div>
         {filteredActivity.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-            <Funnel className="size-5 text-muted-foreground" />
+            <FunnelIcon className="size-5 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               No activity matches the selected filter.
             </p>
@@ -284,22 +284,22 @@ function PlatformOverviewContent() {
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <HealthIndicator
-                icon={stats.inactiveHospitals > 0 ? WarningCircle : CheckCircle}
+                icon={stats.inactiveHospitals > 0 ? CircleAlertIcon : CircleCheckIcon}
                 iconClass={stats.inactiveHospitals > 0 ? "text-muted-foreground" : "text-primary"}
                 label={`${stats.inactiveHospitals} inactive ${stats.inactiveHospitals === 1 ? "hospital" : "hospitals"}`}
               />
               <HealthIndicator
-                icon={stats.recentAuditFailures > 0 ? XCircle : CheckCircle}
+                icon={stats.recentAuditFailures > 0 ? CircleXIcon : CircleCheckIcon}
                 iconClass={stats.recentAuditFailures > 0 ? "text-destructive" : "text-primary"}
                 label={`${stats.recentAuditFailures} failures (24h)`}
               />
               <HealthIndicator
-                icon={stats.recentAuditDenials > 0 ? WarningCircle : CheckCircle}
+                icon={stats.recentAuditDenials > 0 ? CircleAlertIcon : CircleCheckIcon}
                 iconClass={stats.recentAuditDenials > 0 ? "text-muted-foreground" : "text-primary"}
                 label={`${stats.recentAuditDenials} denials (24h)`}
               />
               <HealthIndicator
-                icon={Heartbeat}
+                icon={HeartPulseIcon}
                 iconClass="text-muted-foreground"
                 label={`${stats.recentAuditEvents} events (24h)`}
               />
@@ -309,12 +309,12 @@ function PlatformOverviewContent() {
               stats.recentAuditFailures === 0 &&
               stats.recentAuditDenials === 0 ? (
                 <>
-                  <CheckCircle className="size-4 text-primary" />
+                  <CircleCheckIcon className="size-4 text-primary" />
                   <span className="text-sm">All systems operational</span>
                 </>
               ) : (
                 <>
-                  <WarningCircle className="size-4 text-muted-foreground" />
+                  <CircleAlertIcon className="size-4 text-muted-foreground" />
                   <span className="text-sm">Attention required — review indicators above</span>
                 </>
               )}

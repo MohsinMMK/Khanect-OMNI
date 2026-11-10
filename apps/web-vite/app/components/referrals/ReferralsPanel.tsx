@@ -11,14 +11,14 @@ import {
   type ReferralDetail,
 } from "@khanect/data-layer";
 import {
-  CheckCircle,
-  XCircle,
-  Clock,
-  Building,
-  User,
-  Eye,
-  Download,
-} from "@/components/icons/hugeicons";
+  BuildingIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  ClockIcon,
+  DownloadIcon,
+  EyeIcon,
+  UserIcon,
+} from "lucide-react";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
@@ -114,7 +114,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
   if (allReferrals.length === 0) {
     return (
       <div className="rounded-lg border border-dashed p-6 text-center">
-        <Clock className="mx-auto size-5 text-muted-foreground" />
+        <ClockIcon className="mx-auto size-5 text-muted-foreground" />
         <p className="mt-2 text-sm text-muted-foreground">No {direction} referrals</p>
       </div>
     );
@@ -171,7 +171,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
             className="gap-1.5 h-7 text-xs"
             onClick={handleExport}
           >
-            <Download data-icon="inline-start" />
+            <DownloadIcon data-icon="inline-start" />
             Export
           </Button>
         </div>
@@ -184,7 +184,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
       {referrals.map((r) => (
         <div key={r.id} className="flex items-start gap-3 rounded-lg border p-3">
           <div className="mt-0.5">
-            <User className="size-4 text-muted-foreground" />
+            <UserIcon className="size-4 text-muted-foreground" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
@@ -196,7 +196,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">{r.reason}</p>
             <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-              <Building className="size-3" />
+              <BuildingIcon className="size-3" />
               {direction === "sent" ? "To:" : "From:"}{" "}
               {direction === "sent" ? r.to_hospital_name : r.from_hospital_name}
             </div>
@@ -207,7 +207,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
                 className="h-7 text-xs"
                 onClick={() => onViewDetail(r)}
               >
-                <Eye className="mr-1" data-icon="inline-end" />
+                <EyeIcon className="mr-1" data-icon="inline-end" />
                 View
               </Button>
               {direction === "received" && r.status === "pending" && (
@@ -219,7 +219,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
                     onClick={() => handleStatus(r.id, "accepted")}
                     disabled={actingId === r.id}
                   >
-                    <CheckCircle className="mr-1" data-icon="inline-end" />
+                    <CircleCheckIcon className="mr-1" data-icon="inline-end" />
                     Accept
                   </Button>
                   <Button
@@ -229,7 +229,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
                     onClick={() => handleStatus(r.id, "rejected")}
                     disabled={actingId === r.id}
                   >
-                    <XCircle className="mr-1" data-icon="inline-end" />
+                    <CircleXIcon className="mr-1" data-icon="inline-end" />
                     Reject
                   </Button>
                 </>

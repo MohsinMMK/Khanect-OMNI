@@ -11,7 +11,7 @@ import { Input } from "@khanect/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Handshake, MagnifyingGlass, Faders, X, Spinner } from "@/components/icons/hugeicons";
+import { HandshakeIcon, Loader2Icon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import {
   allConsentsQueryOptions,
   updateConsentServerFn,
@@ -106,7 +106,7 @@ export function ConsentManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <Spinner className="size-6 animate-spin text-primary" />
+        <Loader2Icon className="size-6 animate-spin text-primary" />
         <span className="ml-2 text-sm text-muted-foreground">Loading consents…</span>
       </div>
     );
@@ -127,7 +127,7 @@ export function ConsentManager() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Handshake className="size-4 text-primary" />
+            <HandshakeIcon className="size-4 text-primary" />
             <CardTitle className="text-sm font-semibold">Patient Consents</CardTitle>
           </div>
           <span className="text-xs text-muted-foreground">
@@ -140,7 +140,7 @@ export function ConsentManager() {
           {/* Filters */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
-              <MagnifyingGlass className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search by patient name..."
                 value={search}
@@ -149,7 +149,7 @@ export function ConsentManager() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <Faders className="size-4 text-muted-foreground" />
+              <SlidersHorizontalIcon className="size-4 text-muted-foreground" />
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v ?? "all")}>
                 <SelectTrigger className="h-9 w-36 text-xs">
                   <SelectValue placeholder="Status" />
@@ -180,7 +180,7 @@ export function ConsentManager() {
                   className="h-9 gap-1 px-2 text-xs"
                   onClick={clearFilters}
                 >
-                  <X data-icon="inline-start" />
+                  <XIcon data-icon="inline-start" />
                   Clear
                 </Button>
               )}
@@ -190,7 +190,7 @@ export function ConsentManager() {
           {/* Table */}
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed py-10">
-              <MagnifyingGlass className="size-6 text-muted-foreground" />
+              <SearchIcon className="size-6 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">No consents match your filters.</p>
               {hasFilters && (
                 <Button variant="outline" size="sm" className="h-7 text-xs" onClick={clearFilters}>

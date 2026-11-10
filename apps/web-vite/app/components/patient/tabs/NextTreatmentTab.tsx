@@ -4,13 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
-  Calendar,
-  User,
-  Stethoscope,
-  WarningCircle,
-  CheckCircle,
-  ArrowRight,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  CalendarIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  StethoscopeIcon,
+  UserIcon,
+} from "lucide-react";
 import type { PatientWithUI } from "../types";
 
 interface NextTreatmentTabProps {
@@ -19,19 +19,19 @@ interface NextTreatmentTabProps {
 
 const PRIORITY_CONFIG: Record<
   string,
-  { label: string; color: string; icon: typeof WarningCircle }
+  { label: string; color: string; icon: typeof CircleAlertIcon }
 > = {
   high: {
     label: "High Priority",
     color: "bg-destructive-subtle text-destructive",
-    icon: WarningCircle,
+    icon: CircleAlertIcon,
   },
   medium: {
     label: "Medium Priority",
     color: "bg-muted text-muted-foreground",
-    icon: WarningCircle,
+    icon: CircleAlertIcon,
   },
-  low: { label: "Low Priority", color: "bg-muted text-muted-foreground", icon: CheckCircle },
+  low: { label: "Low Priority", color: "bg-muted text-muted-foreground", icon: CircleCheckIcon },
 };
 
 const STATUS_CONFIG: Record<
@@ -103,7 +103,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Calendar className="size-5 text-primary" />
+                <CalendarIcon className="size-5 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{scheduledTreatments.length}</p>
@@ -116,7 +116,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-muted flex items-center justify-center">
-                <WarningCircle className="size-5 text-muted-foreground" />
+                <CircleAlertIcon className="size-5 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">
@@ -131,7 +131,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="size-10 rounded-full bg-muted flex items-center justify-center">
-                <Stethoscope className="size-5 text-muted-foreground" />
+                <StethoscopeIcon className="size-5 text-muted-foreground" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{recommendedTreatments.length}</p>
@@ -186,11 +186,11 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
 
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <div className="flex items-center gap-1.5">
-                        <User className="size-3.5" />
+                        <UserIcon className="size-3.5" />
                         {treatment.provider}
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <Stethoscope className="size-3.5" />
+                        <StethoscopeIcon className="size-3.5" />
                         {treatment.department}
                       </div>
                     </div>
@@ -243,7 +243,7 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
                     </div>
                     <Button size="sm" variant="outline">
                       Schedule
-                      <ArrowRight className="ml-1" data-icon="inline-end" />
+                      <ArrowRightIcon className="ml-1" data-icon="inline-end" />
                     </Button>
                   </div>
                 );

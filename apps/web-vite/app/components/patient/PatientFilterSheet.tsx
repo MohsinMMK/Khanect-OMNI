@@ -35,16 +35,16 @@ import {
   FieldSet,
 } from "@khanect/ui";
 import {
-  X,
-  Faders,
-  Calendar as CalendarIcon,
-  CaretDown,
-  CaretUpDown,
-  Mail,
-  Phone,
-  IdentificationCard,
-  type Icon,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  IdCardIcon,
+  type LucideIcon,
+  MailIcon,
+  PhoneIcon,
+  SlidersHorizontalIcon,
+  XIcon,
+} from "lucide-react";
 import { cn } from "@khanect/ui";
 import { ToggleGroup, ToggleGroupItem } from "@khanect/ui";
 import type { PatientFilters } from "../../lib/patients/patient-filters";
@@ -84,7 +84,7 @@ function daysAgo(n: number): string {
   return formatDateISO(d) ?? "";
 }
 
-const BUILT_IN_PRESETS: { label: string; icon: Icon; filters: PatientFilters }[] = [
+const BUILT_IN_PRESETS: { label: string; icon: LucideIcon; filters: PatientFilters }[] = [
   {
     label: "Recently added",
     icon: CalendarIcon,
@@ -92,17 +92,17 @@ const BUILT_IN_PRESETS: { label: string; icon: Icon; filters: PatientFilters }[]
   },
   {
     label: "Missing email",
-    icon: Mail,
+    icon: MailIcon,
     filters: { missingEmail: true },
   },
   {
     label: "Missing phone",
-    icon: Phone,
+    icon: PhoneIcon,
     filters: { missingPhone: true },
   },
   {
     label: "Has ABHA",
-    icon: IdentificationCard,
+    icon: IdCardIcon,
     filters: { hasAbha: true },
   },
 ];
@@ -175,7 +175,7 @@ export function PatientFilterSheet({
       <SheetContent className="w-[min(100vw,504px)] max-w-[504px] data-[side=right]:sm:max-w-[504px]">
         <SheetHeader>
           <div className="flex items-center gap-2">
-            <Faders className="size-5 text-muted-foreground" />
+            <SlidersHorizontalIcon className="size-5 text-muted-foreground" />
             <SheetTitle>Filter Patients</SheetTitle>
           </div>
           <SheetDescription>
@@ -289,7 +289,7 @@ export function PatientFilterSheet({
             </FieldDescription>
             <Field>
               <FieldLabel htmlFor="filter-sort" className="flex items-center gap-2">
-                <CaretUpDown className="text-muted-foreground" />
+                <ChevronsUpDownIcon className="text-muted-foreground" />
                 Sort by
               </FieldLabel>
               <Select
@@ -351,7 +351,7 @@ export function PatientFilterSheet({
                         </Badge>
                       ) : null}
                     </span>
-                    <CaretDown className="transition-transform group-aria-expanded:rotate-180" />
+                    <ChevronDownIcon className="transition-transform group-aria-expanded:rotate-180" />
                   </Button>
                 }
               />
@@ -497,7 +497,7 @@ export function PatientFilterSheet({
 
         <SheetFooter className="grid grid-cols-2 border-t">
           <Button variant="outline" onClick={handleReset} data-testid="filter-reset">
-            <X data-icon="inline-start" />
+            <XIcon data-icon="inline-start" />
             Reset
           </Button>
           <Button onClick={handleApply} data-testid="filter-apply">

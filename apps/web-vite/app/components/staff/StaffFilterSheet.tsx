@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@khanect/ui";
 import { Switch } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
-import { X, Faders, FloppyDisk } from "@/components/icons/hugeicons";
+import { SaveIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { Badge } from "@khanect/ui";
 
 export interface StaffFilters {
@@ -96,7 +96,7 @@ export function StaffFilterSheet({
       <SheetContent className="w-[400px] sm:max-w-[400px] flex flex-col">
         <SheetHeader className="pb-4">
           <div className="flex items-center gap-2">
-            <Faders className="size-5 text-muted-foreground" />
+            <SlidersHorizontalIcon className="size-5 text-muted-foreground" />
             <SheetTitle>Filter Staff</SheetTitle>
           </div>
           <SheetDescription>Narrow results by status and contact details</SheetDescription>
@@ -127,7 +127,7 @@ export function StaffFilterSheet({
                       role="button"
                       aria-label={`Delete preset ${preset.label}`}
                     >
-                      <X className="size-3" />
+                      <XIcon className="size-3" />
                     </span>
                   </Badge>
                 ))}
@@ -155,7 +155,7 @@ export function StaffFilterSheet({
                 onClick={handleSavePreset}
                 disabled={!presetName.trim()}
               >
-                <FloppyDisk data-icon="inline-start" />
+                <SaveIcon data-icon="inline-start" />
                 Save
               </Button>
             </div>
@@ -231,7 +231,7 @@ export function StaffFilterSheet({
         {/* Footer */}
         <div className="flex-shrink-0 pt-4 border-t flex gap-3">
           <Button variant="outline" className="flex-1" onClick={handleReset}>
-            <X data-icon="inline-start" />
+            <XIcon data-icon="inline-start" />
             Reset
           </Button>
           <Button className="flex-1" onClick={handleApply}>

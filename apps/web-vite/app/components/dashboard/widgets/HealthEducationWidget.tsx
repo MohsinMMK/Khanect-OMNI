@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { MagnifyingGlass, Clock, ArrowRight, BookOpen } from "@/components/icons/hugeicons";
+import { ArrowRightIcon, BookOpenIcon, ClockIcon, SearchIcon } from "lucide-react";
 import { Badge, cn } from "@khanect/ui";
 import {
   DashboardCardShell,
@@ -121,7 +121,7 @@ export function HealthEducationWidget({ href }: { href?: string }) {
     <DashboardCardShell title="Health Education" href={href} contentClassName="gap-3 p-3">
         {/* Search */}
         <div className={`${dashboardControlClass} relative flex-none`}>
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={search}
@@ -178,19 +178,19 @@ export function HealthEducationWidget({ href }: { href?: string }) {
                 <p className="text-xs text-muted-foreground line-clamp-2">{article.description}</p>
                 <div className="flex items-center justify-between gap-2 mt-0.5">
                   <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <Clock className="size-3" />
+                    <ClockIcon className="size-3" />
                     {article.readTime}
                   </div>
                   <button className="flex items-center gap-0.5 text-xs text-primary font-medium hover:underline">
                     Read more
-                    <ArrowRight className="size-3" />
+                    <ArrowRightIcon className="size-3" />
                   </button>
                 </div>
               </div>
             ))
           ) : (
             <DashboardEmptyState
-              icon={BookOpen}
+              icon={BookOpenIcon}
               title="No education articles found"
               description="Try another category or search term."
             />

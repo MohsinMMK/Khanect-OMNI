@@ -9,12 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 import {
-  ClipboardText,
-  MagnifyingGlass,
-  Funnel,
-  Calendar,
-  ArrowClockwise,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  ClipboardListIcon,
+  FunnelIcon,
+  RefreshCwIcon,
+  SearchIcon,
+} from "lucide-react";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/compliance/audit-logs")({
   component: AuditLogsPage,
@@ -164,7 +164,7 @@ function AuditLogsPage() {
         title={
           <span className="inline-flex items-center gap-2">
             <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <ClipboardText className="size-4" />
+              <ClipboardListIcon className="size-4" />
             </span>
             Audit Logs
           </span>
@@ -175,7 +175,7 @@ function AuditLogsPage() {
       {/* Filters */}
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <div className="flex items-center gap-2">
-          <Funnel className="size-4 text-muted-foreground" />
+          <FunnelIcon className="size-4 text-muted-foreground" />
           <span className="text-sm font-medium">Filters</span>
           {hasActiveFilters && (
             <Button
@@ -184,7 +184,7 @@ function AuditLogsPage() {
               className="ml-auto h-7 gap-1.5 text-xs"
               onClick={handleReset}
             >
-              <ArrowClockwise data-icon="inline-start" />
+              <RefreshCwIcon data-icon="inline-start" />
               Reset
             </Button>
           )}
@@ -193,7 +193,7 @@ function AuditLogsPage() {
         <div className="flex flex-wrap items-center gap-3">
           {/* Search */}
           <div className="relative flex-1 min-w-48">
-            <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <Input
               type="text"
               placeholder="Search by user or resource..."
@@ -220,7 +220,7 @@ function AuditLogsPage() {
           {/* Date range */}
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Calendar className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <CalendarIcon className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <Input
                 type="date"
                 value={dateFrom}
@@ -231,7 +231,7 @@ function AuditLogsPage() {
             </div>
             <span className="text-sm text-muted-foreground">to</span>
             <div className="relative">
-              <Calendar className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <CalendarIcon className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <Input
                 type="date"
                 value={dateTo}
@@ -254,7 +254,7 @@ function AuditLogsPage() {
 
         {filteredEntries.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <ClipboardText className="size-8 text-muted-foreground/50 mb-3" />
+            <ClipboardListIcon className="size-8 text-muted-foreground/50 mb-3" />
             <p className="text-sm text-muted-foreground">
               No audit entries match the current filters.
             </p>

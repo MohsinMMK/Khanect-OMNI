@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { wardsListQueryOptions } from "@khanect/data-layer";
 import type { WardBed } from "@khanect/data-layer";
-import { Bed, CheckCircle, Sparkle, Wrench } from "@/components/icons/hugeicons";
+import { BedIcon, CircleCheckIcon, SparklesIcon, WrenchIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
@@ -19,22 +19,22 @@ const statusConfig: Record<BedStatus, { accent: string; label: string; icon: Rea
   occupied: {
     accent: "text-primary",
     label: "Occupied",
-    icon: <Bed />,
+    icon: <BedIcon />,
   },
   available: {
     accent: "text-primary",
     label: "Available",
-    icon: <CheckCircle />,
+    icon: <CircleCheckIcon />,
   },
   cleaning: {
     accent: "text-muted-foreground",
     label: "Cleaning",
-    icon: <Sparkle />,
+    icon: <SparklesIcon />,
   },
   maintenance: {
     accent: "text-destructive",
     label: "Maintenance",
-    icon: <Wrench />,
+    icon: <WrenchIcon />,
   },
 };
 

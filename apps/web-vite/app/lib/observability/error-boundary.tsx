@@ -2,7 +2,7 @@ import React, { Component, type ReactNode, type ErrorInfo } from "react";
 import { createLogger } from "./logging";
 import { Button } from "@khanect/ui";
 import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
-import { Warning } from "@/components/icons/hugeicons";
+import { TriangleAlertIcon } from "lucide-react";
 
 const logger = createLogger("ErrorBoundary");
 
@@ -73,7 +73,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <div className="flex w-full max-w-md flex-col gap-6 rounded-xl border bg-card p-8 text-center shadow-sm">
             <div className="flex justify-center">
               <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-                <Warning className="size-8" aria-hidden="true" />
+                <TriangleAlertIcon className="size-8" aria-hidden="true" />
               </div>
             </div>
 

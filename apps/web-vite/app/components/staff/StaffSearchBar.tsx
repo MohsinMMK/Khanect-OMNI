@@ -1,5 +1,5 @@
 import { Input } from "@khanect/ui";
-import { MagnifyingGlass } from "@/components/icons/hugeicons";
+import { SearchIcon } from "lucide-react";
 
 interface StaffSearchBarProps {
   value: string;
@@ -14,7 +14,7 @@ export function StaffSearchBar({
 }: StaffSearchBarProps) {
   return (
     <div className="relative flex-1 max-w-md">
-      <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
       <Input
         type="text"
         placeholder={placeholder}

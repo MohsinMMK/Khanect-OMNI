@@ -13,13 +13,13 @@ import {
   SelectValue,
 } from "@khanect/ui";
 import {
-  ArrowCounterClockwise,
-  Calendar,
-  CurrencyInr,
-  Download,
-  MagnifyingGlass,
-  X,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  DownloadIcon,
+  IndianRupeeIcon,
+  RotateCcwIcon,
+  SearchIcon,
+  XIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
@@ -132,7 +132,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-          <CurrencyInr className="size-8 text-muted-foreground" />
+          <IndianRupeeIcon className="size-8 text-muted-foreground" />
         </div>
         <h3 className="text-lg font-semibold">No payment records</h3>
         <p className="text-sm text-muted-foreground mt-1">
@@ -147,7 +147,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             placeholder="Search patient, invoice, method or recorded by..."
             value={searchQuery}
@@ -162,14 +162,14 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
-              <X data-icon="inline-end" />
+              <XIcon data-icon="inline-end" />
             </Button>
           )}
         </div>
 
         <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
           <SelectTrigger aria-label="Date range" className="min-w-40">
-            <Calendar data-icon="inline-start" />
+            <CalendarIcon data-icon="inline-start" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="end">
@@ -217,7 +217,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
             toast.success(`Exported ${filteredEntries.length} ledger entries`);
           }}
         >
-          <Download data-icon="inline-end" />
+          <DownloadIcon data-icon="inline-end" />
           Export
         </Button>
       </div>
@@ -228,7 +228,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
           Showing {filteredEntries.length} of {entries.length} entries
         </p>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <ArrowCounterClockwise className="size-4" />
+          <RotateCcwIcon className="size-4" />
           <span>Immutable audit trail</span>
         </div>
       </div>

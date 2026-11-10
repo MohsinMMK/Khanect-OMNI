@@ -5,18 +5,18 @@ import { useQuery } from "@tanstack/react-query";
 import { fulfillmentQueueQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
 import type { FulfillmentQueueResult, FulfillmentQueueItem } from "@khanect/data-layer";
 import {
-  ClipboardText,
-  Clock,
-  CheckCircle,
-  User,
-  Plus,
-  Package,
-  Drop,
-  Stethoscope,
-  Wrench,
-  WarningCircle,
-  MagnifyingGlass,
-} from "@/components/icons/hugeicons";
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  DropletIcon,
+  PackageIcon,
+  PlusIcon,
+  SearchIcon,
+  StethoscopeIcon,
+  UserIcon,
+  WrenchIcon,
+} from "lucide-react";
 import { QueueTypeBadge } from "../components/fulfillment/QueueTypeBadge";
 import { useUpdateQueueItemStatusMutation } from "@khanect/data-layer";
 import { Alert, AlertDescription } from "@khanect/ui";
@@ -202,19 +202,19 @@ function queuePriorityAccent(priority: FulfillmentQueueItem["priority"]): string
 function TypeIcon({ type, className }: { type: FulfillmentQueueItem["type"]; className?: string }) {
   switch (type) {
     case "pharmacy":
-      return <Package className={className} />;
+      return <PackageIcon className={className} />;
     case "lab":
-      return <Drop className={className} />;
+      return <DropletIcon className={className} />;
     case "diagnostic":
-      return <Stethoscope className={className} />;
+      return <StethoscopeIcon className={className} />;
     case "service":
-      return <Wrench className={className} />;
+      return <WrenchIcon className={className} />;
     case "prescription":
-      return <Package className={className} />;
+      return <PackageIcon className={className} />;
     case "requisition":
-      return <Wrench className={className} />;
+      return <WrenchIcon className={className} />;
     default:
-      return <Wrench className={className} />;
+      return <WrenchIcon className={className} />;
   }
 }
 
@@ -584,7 +584,7 @@ function FulfillmentQueuePage() {
           description="Process and manage pharmacy, lab & service orders"
           actions={
             <Button>
-              <Plus data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               New Order
             </Button>
           }
@@ -592,7 +592,7 @@ function FulfillmentQueuePage() {
 
         {queueQuery.error ? (
           <Alert>
-            <WarningCircle className="size-4 text-muted-foreground" />
+            <CircleAlertIcon className="size-4 text-muted-foreground" />
             <AlertDescription>
               Fulfillment queue could not be loaded. Check backend access and try again.
             </AlertDescription>
@@ -602,7 +602,7 @@ function FulfillmentQueuePage() {
         {/* ── Warning banner ──────────────────────────────────────── */}
         {warning && (
           <Alert>
-            <WarningCircle className="size-4 text-muted-foreground" />
+            <CircleAlertIcon className="size-4 text-muted-foreground" />
             <AlertDescription>{warning}</AlertDescription>
           </Alert>
         )}
@@ -612,13 +612,13 @@ function FulfillmentQueuePage() {
           <StatTile
             label="Total"
             count={items.length}
-            icon={<ClipboardText className="size-4 text-muted-foreground" />}
+            icon={<ClipboardListIcon className="size-4 text-muted-foreground" />}
           />
           <StatTile
             label="Pending"
             count={pendingCount}
             icon={
-              <Clock
+              <ClockIcon
                 className={cn(
                   "size-4",
                   pendingCount > 0 ? "text-muted-foreground" : "text-muted-foreground",
@@ -632,7 +632,7 @@ function FulfillmentQueuePage() {
             label="In Progress"
             count={inProgressCount}
             icon={
-              <User
+              <UserIcon
                 className={cn(
                   "size-4",
                   inProgressCount > 0 ? "text-primary" : "text-muted-foreground",
@@ -646,7 +646,7 @@ function FulfillmentQueuePage() {
             label="Completed Today"
             count={completedCount}
             icon={
-              <CheckCircle
+              <CircleCheckIcon
                 className={cn(
                   "size-4",
                   completedCount > 0 ? "text-primary" : "text-muted-foreground",
@@ -660,7 +660,7 @@ function FulfillmentQueuePage() {
 
         {/* ── Search ──────────────────────────────────────────────── */}
         <div className="relative">
-          <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -723,7 +723,7 @@ function FulfillmentQueuePage() {
                 <Empty>
                   <EmptyHeader>
                     <EmptyMedia>
-                      <ClipboardText className="size-6 text-muted-foreground" />
+                      <ClipboardListIcon className="size-6 text-muted-foreground" />
                     </EmptyMedia>
                     <EmptyTitle>No items match</EmptyTitle>
                     <EmptyDescription>

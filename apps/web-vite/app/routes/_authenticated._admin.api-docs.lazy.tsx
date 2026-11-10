@@ -3,7 +3,7 @@ import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { Badge, Button, Input } from "@khanect/ui";
 import { Card, CardContent } from "@khanect/ui";
 import { useState, useMemo } from "react";
-import { ClipboardText, Check, MagnifyingGlass, X } from "@/components/icons/hugeicons";
+import { CheckIcon, CopyIcon, SearchIcon, XIcon } from "lucide-react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/api-docs")({
@@ -78,9 +78,9 @@ function APIDocsPage() {
                 onClick={() => handleCopy("https://api.khanect.com/v1")}
               >
                 {copiedPath === "https://api.khanect.com/v1" ? (
-                  <Check data-icon="inline-end" />
+                  <CheckIcon data-icon="inline-end" />
                 ) : (
-                  <ClipboardText data-icon="inline-end" />
+                  <CopyIcon data-icon="inline-end" />
                 )}
                 Copy
               </Button>
@@ -91,7 +91,7 @@ function APIDocsPage() {
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Endpoints</h2>
               <div className="relative w-64">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
                   placeholder="Search endpoints..."
                   value={search}
@@ -105,7 +105,7 @@ function APIDocsPage() {
                     className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
                     onClick={() => setSearch("")}
                   >
-                    <X data-icon="inline-end" />
+                    <XIcon data-icon="inline-end" />
                   </Button>
                 )}
               </div>
@@ -168,9 +168,9 @@ function Endpoint({
         aria-label="Copy path"
       >
         {copied ? (
-          <Check className="text-primary" data-icon="inline-end" />
+          <CheckIcon className="text-primary" data-icon="inline-end" />
         ) : (
-          <ClipboardText data-icon="inline-end" />
+          <CopyIcon data-icon="inline-end" />
         )}
       </Button>
     </div>

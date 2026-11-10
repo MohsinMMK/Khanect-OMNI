@@ -1,13 +1,13 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Users, Shield, Stethoscope, Package, Building } from "@/components/icons/hugeicons";
+import { BuildingIcon, PackageIcon, ShieldIcon, StethoscopeIcon, UsersIcon } from "lucide-react";
 
 const ROLE_TABS = [
-  { value: "all", label: "All Staff", icon: Users },
-  { value: "admin", label: "Admin", icon: Shield },
-  { value: "provider", label: "Provider", icon: Stethoscope },
-  { value: "fulfillment", label: "Fulfillment", icon: Package },
-  { value: "facilities", label: "Facilities", icon: Building },
+  { value: "all", label: "All Staff", icon: UsersIcon },
+  { value: "admin", label: "Admin", icon: ShieldIcon },
+  { value: "provider", label: "Provider", icon: StethoscopeIcon },
+  { value: "fulfillment", label: "Fulfillment", icon: PackageIcon },
+  { value: "facilities", label: "Facilities", icon: BuildingIcon },
 ] as const;
 
 interface StaffTabsProps {
@@ -60,14 +60,14 @@ export function StaffTabs({ activeTab, onTabChange, availableRoles }: StaffTabsP
             value={role.toLowerCase()}
             className="flex shrink-0 items-center gap-2 px-4 py-2"
           >
-            <Users className="size-4" />
+            <UsersIcon className="size-4" />
             <span className="capitalize">{role}</span>
           </TabsTrigger>
         ))}
 
         {hasMoreRoles && (
           <TabsTrigger value="other" className="flex shrink-0 items-center gap-2 px-4 py-2">
-            <Users className="size-4" />
+            <UsersIcon className="size-4" />
             <span>Other</span>
           </TabsTrigger>
         )}

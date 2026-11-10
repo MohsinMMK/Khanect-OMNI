@@ -9,7 +9,7 @@ import {
   Input,
 } from "@khanect/ui";
 import { WIDGET_REGISTRY } from "./widgets/registry";
-import { MagnifyingGlass } from "@/components/icons/hugeicons";
+import { SearchIcon } from "lucide-react";
 
 interface WidgetPickerProps {
   open: boolean;
@@ -44,7 +44,7 @@ export function WidgetPicker({
         </SheetHeader>
 
         <div className="mt-4 flex items-center gap-2">
-          <MagnifyingGlass className="size-4 text-muted-foreground shrink-0" />
+          <SearchIcon className="size-4 text-muted-foreground shrink-0" />
           <Input
             placeholder="Search widgets..."
             value={search}
@@ -56,7 +56,7 @@ export function WidgetPicker({
         <div className="mt-4 gap-y-3">
           {filteredWidgets.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-muted-foreground">
-              <MagnifyingGlass className="size-5 mb-2" />
+              <SearchIcon className="size-5 mb-2" />
               <p>No widgets match "{search}".</p>
               <button className="text-primary hover:underline" onClick={() => setSearch("")}>
                 Clear search

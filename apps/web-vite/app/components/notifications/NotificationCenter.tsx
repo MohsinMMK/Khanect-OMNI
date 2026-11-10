@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@khanect/ui";
 import { Badge, Button, ScrollArea, Separator, Skeleton } from "@khanect/ui";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
-import { Bell, Check, ArrowRight } from "@/components/icons/hugeicons";
+import { ArrowRightIcon, BellIcon, CheckIcon } from "lucide-react";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
 import { alertsListQueryOptions } from "@/lib/server-fns/alerts";
@@ -77,7 +77,7 @@ export function NotificationCenter() {
                 />
               }
             >
-              <Bell data-icon="inline-start" />
+              <BellIcon data-icon="inline-start" />
               {unreadCount > 0 && (
                 <Badge
                   variant="destructive"
@@ -103,7 +103,7 @@ export function NotificationCenter() {
               className="h-auto gap-1.5 px-2 py-1 text-xs"
               onClick={markAllAsRead}
             >
-              <Check data-icon="inline-start" />
+              <CheckIcon data-icon="inline-start" />
               Mark all read
             </Button>
           )}
@@ -178,7 +178,7 @@ export function NotificationCenter() {
             onClick={() => (window.location.href = "/dashboard")}
           >
             View all notifications
-            <ArrowRight data-icon="inline-end" />
+            <ArrowRightIcon data-icon="inline-end" />
           </Button>
         </div>
       </DropdownMenuContent>

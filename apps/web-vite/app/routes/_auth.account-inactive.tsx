@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@khanect/ui";
-import { ArrowRight } from "@/components/icons/hugeicons";
+import { ArrowRightIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_auth/account-inactive")({
   component: AccountInactivePage,
@@ -31,7 +31,7 @@ function AccountInactivePage() {
       </div>
       <Button className="w-full" render={<Link to="/login" />}>
         Return to login
-        <ArrowRight data-icon="inline-end" />
+        <ArrowRightIcon data-icon="inline-end" />
       </Button>
     </div>
   );

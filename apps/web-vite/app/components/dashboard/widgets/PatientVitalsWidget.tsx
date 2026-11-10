@@ -5,7 +5,13 @@ import {
   DashboardInsetToolbar,
   dashboardControlClass,
 } from "../DashboardCardShell";
-import { Heartbeat, CaretDown, Thermometer, Drop, Heart } from "@/components/icons/hugeicons";
+import {
+  ChevronDownIcon,
+  DropletIcon,
+  HeartIcon,
+  HeartPulseIcon,
+  ThermometerIcon,
+} from "lucide-react";
 
 interface PatientVitals {
   id: string;
@@ -205,9 +211,9 @@ export function PatientVitalsWidget({ href }: { href?: string }) {
             aria-label="Select patient"
             aria-expanded={open}
           >
-            <Heartbeat className="size-3.5 shrink-0" />
+            <HeartPulseIcon className="size-3.5 shrink-0" />
             <span className="max-w-[80px] truncate">{patient.name}</span>
-            <CaretDown className="size-3 shrink-0" />
+            <ChevronDownIcon className="size-3 shrink-0" />
           </button>
           {open && (
             <>
@@ -240,7 +246,7 @@ export function PatientVitalsWidget({ href }: { href?: string }) {
           value={patient.bp}
           unit="mmHg"
           normal={patient.bpNormal}
-          icon={<Heart className="size-4" />}
+          icon={<HeartIcon className="size-4" />}
           sparklineData={patient.sparklines.bp}
         />
         <MetricCard
@@ -248,7 +254,7 @@ export function PatientVitalsWidget({ href }: { href?: string }) {
           value={String(patient.hr)}
           unit="bpm"
           normal={patient.hrNormal}
-          icon={<Heartbeat className="size-4" />}
+          icon={<HeartPulseIcon className="size-4" />}
           sparklineData={patient.sparklines.hr}
         />
         <MetricCard
@@ -256,7 +262,7 @@ export function PatientVitalsWidget({ href }: { href?: string }) {
           value={String(patient.temp)}
           unit="°F"
           normal={patient.tempNormal}
-          icon={<Thermometer className="size-4" />}
+          icon={<ThermometerIcon className="size-4" />}
           sparklineData={patient.sparklines.temp}
         />
         <MetricCard
@@ -264,7 +270,7 @@ export function PatientVitalsWidget({ href }: { href?: string }) {
           value={`${patient.spo2}%`}
           unit=""
           normal={patient.spo2Normal}
-          icon={<Drop className="size-4" />}
+          icon={<DropletIcon className="size-4" />}
           sparklineData={patient.sparklines.spo2}
         />
       </div>

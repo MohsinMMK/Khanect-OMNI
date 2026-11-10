@@ -13,14 +13,14 @@ import {
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
-  EyeSlash,
-  CheckCircle,
-  XCircle,
-  Eye,
-  Calendar,
-  User,
-  Spinner,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  EyeIcon,
+  EyeOffIcon,
+  Loader2Icon,
+  UserIcon,
+} from "lucide-react";
 import {
   anonymizationJobsQueryOptions,
   createAnonymizationJobServerFn,
@@ -154,7 +154,7 @@ export function AnonymizationManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <Spinner className="size-6 animate-spin text-primary" />
+        <Loader2Icon className="size-6 animate-spin text-primary" />
         <span className="ml-2 text-sm text-muted-foreground">Loading anonymization jobs…</span>
       </div>
     );
@@ -176,7 +176,7 @@ export function AnonymizationManager() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <EyeSlash className="size-4 text-primary" />
+              <EyeOffIcon className="size-4 text-primary" />
               <CardTitle className="text-sm font-semibold">Anonymization Requests</CardTitle>
             </div>
             <Button
@@ -191,9 +191,9 @@ export function AnonymizationManager() {
               disabled={createJob.isPending}
             >
               {createJob.isPending ? (
-                <Spinner className="mr-1 animate-spin" data-icon="inline-end" />
+                <Loader2Icon className="mr-1 animate-spin" data-icon="inline-end" />
               ) : (
-                <CheckCircle className="mr-1" data-icon="inline-end" />
+                <CircleCheckIcon className="mr-1" data-icon="inline-end" />
               )}
               New Request
             </Button>
@@ -218,7 +218,7 @@ export function AnonymizationManager() {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Calendar className="size-3" />
+                        <CalendarIcon className="size-3" />
                         {new Date(request.requestDate).toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
@@ -226,7 +226,7 @@ export function AnonymizationManager() {
                         })}
                       </span>
                       <span className="flex items-center gap-1">
-                        <User className="size-3" />
+                        <UserIcon className="size-3" />
                         {request.requestedBy}
                       </span>
                     </div>
@@ -239,7 +239,7 @@ export function AnonymizationManager() {
                       className="h-7 gap-1 text-xs"
                       onClick={() => setSelectedRequest(request)}
                     >
-                      <Eye data-icon="inline-end" />
+                      <EyeIcon data-icon="inline-end" />
                       View Details
                     </Button>
                     {request.status === "pending" && (
@@ -250,7 +250,7 @@ export function AnonymizationManager() {
                           onClick={() => setConfirmDialog({ open: true, type: "approve", request })}
                           disabled={updateJob.isPending}
                         >
-                          <CheckCircle data-icon="inline-end" />
+                          <CircleCheckIcon data-icon="inline-end" />
                           Approve
                         </Button>
                         <Button
@@ -260,7 +260,7 @@ export function AnonymizationManager() {
                           onClick={() => setConfirmDialog({ open: true, type: "reject", request })}
                           disabled={updateJob.isPending}
                         >
-                          <XCircle data-icon="inline-end" />
+                          <CircleXIcon data-icon="inline-end" />
                           Reject
                         </Button>
                       </>

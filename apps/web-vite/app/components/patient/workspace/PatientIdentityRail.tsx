@@ -2,13 +2,7 @@
 
 import { Avatar, AvatarFallback, Badge, Button, Card, CardContent, Separator } from "@khanect/ui";
 import type { PatientDetail, PatientDiagnosis } from "@khanect/data-layer";
-import {
-  Envelope,
-  IdentificationCard,
-  Phone,
-  PencilSimple,
-  Warning,
-} from "@/components/icons/hugeicons";
+import { IdCardIcon, MailIcon, PencilLineIcon, PhoneIcon, TriangleAlertIcon } from "lucide-react";
 
 interface PatientIdentityRailProps {
   patient: PatientDetail;
@@ -84,7 +78,7 @@ export function PatientIdentityRail({
           </div>
           {compact && (
             <Button variant="ghost" size="icon" onClick={onEditPatient} className="size-8 shrink-0">
-              <PencilSimple data-icon="inline-start" />
+              <PencilLineIcon data-icon="inline-start" />
             </Button>
           )}
         </div>
@@ -95,19 +89,19 @@ export function PatientIdentityRail({
         <div className="gap-y-2">
           {patient.phone && (
             <div className="flex items-center gap-2 text-sm">
-              <Phone className="size-3.5 text-muted-foreground shrink-0" />
+              <PhoneIcon className="size-3.5 text-muted-foreground shrink-0" />
               <span className="truncate">{patient.phone}</span>
             </div>
           )}
           {patient.email && (
             <div className="flex items-center gap-2 text-sm">
-              <Envelope className="size-3.5 text-muted-foreground shrink-0" />
+              <MailIcon className="size-3.5 text-muted-foreground shrink-0" />
               <span className="truncate">{patient.email}</span>
             </div>
           )}
           {abhaNumber && (
             <div className="flex items-center gap-2 text-sm">
-              <IdentificationCard className="size-3.5 text-muted-foreground shrink-0" />
+              <IdCardIcon className="size-3.5 text-muted-foreground shrink-0" />
               <span className="font-mono text-xs truncate">{abhaNumber}</span>
             </div>
           )}
@@ -119,7 +113,7 @@ export function PatientIdentityRail({
             {!compact && <Separator />}
             <div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                <Warning className="size-3 text-destructive" weight="fill" />
+                <TriangleAlertIcon className="size-3 text-destructive" />
                 Allergies
               </p>
               <p className="text-sm text-destructive font-medium leading-snug">
@@ -155,7 +149,7 @@ export function PatientIdentityRail({
 
         {!compact && (
           <Button variant="outline" size="sm" className="w-full gap-2 mt-1" onClick={onEditPatient}>
-            <PencilSimple data-icon="inline-start" />
+            <PencilLineIcon data-icon="inline-start" />
             Edit demographics
           </Button>
         )}

@@ -4,12 +4,12 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import {
-  Phone,
-  TrendingUp,
-  TrendingDown,
-  CheckCircle,
-  AlertCircle,
-} from "@/components/icons/hugeicons";
+  CircleAlertIcon,
+  CircleCheckIcon,
+  PhoneIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+} from "lucide-react";
 import type { VoiceEscalationMetrics } from "@khanect/data-layer";
 
 interface VoiceEscalationMetricsProps {
@@ -31,7 +31,7 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex size-7 items-center justify-center rounded-3xl bg-primary/10 text-primary">
-              <Phone className="size-4" />
+              <PhoneIcon className="size-4" />
             </div>
             <div>
               <CardTitle className="text-sm font-semibold">Voice Escalations</CardTitle>
@@ -64,11 +64,11 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
         {/* Case status */}
         <div className="flex items-center justify-between rounded-3xl border p-2.5">
           <div className="flex items-center gap-1.5">
-            <CheckCircle className="size-3.5 text-primary" />
+            <CircleCheckIcon className="size-3.5 text-primary" />
             <span className="text-xs">Resolved: {data.p0_cases_resolved}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <AlertCircle className="size-3.5 text-muted-foreground" />
+            <CircleAlertIcon className="size-3.5 text-muted-foreground" />
             <span className="text-xs">Open: {data.p0_cases_open}</span>
           </div>
         </div>
@@ -77,14 +77,14 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
         <div className="flex items-center justify-center gap-1 rounded-3xl border p-2">
           {trendUp ? (
             <>
-              <TrendingUp className="size-4 text-destructive" />
+              <TrendingUpIcon className="size-4 text-destructive" />
               <span className="text-xs font-medium text-destructive">
                 +{data.trend_vs_last_period.toFixed(1)}% vs last week
               </span>
             </>
           ) : (
             <>
-              <TrendingDown className="size-4 text-primary" />
+              <TrendingDownIcon className="size-4 text-primary" />
               <span className="text-xs font-medium text-primary">
                 {data.trend_vs_last_period.toFixed(1)}% vs last week
               </span>

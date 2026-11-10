@@ -44,9 +44,9 @@ describe("platform settings source contract", () => {
     expect(source).toContain('data-testid="email-error"');
   });
 
-  it("imports Sun and Moon Hugeicons icons", () => {
-    expect(source).toContain("Sun");
-    expect(source).toContain("Moon");
+  it("imports Sun and Moon lucide icons", () => {
+    expect(source).toContain("SunIcon");
+    expect(source).toContain("MoonIcon");
   });
 
   it("persists non-theme settings to localStorage", () => {

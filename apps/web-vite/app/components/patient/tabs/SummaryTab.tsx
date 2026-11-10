@@ -18,12 +18,12 @@ import {
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
-  Calendar,
-  CheckCircle,
-  FileText,
-  Heartbeat,
-  Stethoscope,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  CircleCheckIcon,
+  FileTextIcon,
+  HeartPulseIcon,
+  StethoscopeIcon,
+} from "lucide-react";
 import type { WorkspaceTab } from "../workspace/PatientWorkspace";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 
@@ -83,7 +83,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
         <KpiCard
           label="Latest pulse"
           value={latestVital?.pulseBpm != null ? `${latestVital.pulseBpm} bpm` : "—"}
-          icon={<Heartbeat className="size-5 text-chart-1" />}
+          icon={<HeartPulseIcon className="size-5 text-chart-1" />}
           sub={latestVital ? formatDate(latestVital.recordedAt) : undefined}
           onClick={() => onTabChange("vitals")}
         />
@@ -94,21 +94,21 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
               ? `${latestVital.systolicBp}/${latestVital.diastolicBp}`
               : "—"
           }
-          icon={<Heartbeat className="size-5 text-destructive" />}
+          icon={<HeartPulseIcon className="size-5 text-destructive" />}
           sub={latestVital ? "mmHg" : undefined}
           onClick={() => onTabChange("vitals")}
         />
         <KpiCard
           label="Active diagnoses"
           value={String(activeDx.length)}
-          icon={<Stethoscope className="size-5 text-chart-3" />}
+          icon={<StethoscopeIcon className="size-5 text-chart-3" />}
           sub={activeDx[0]?.label}
           onClick={() => onTabChange("clinical")}
         />
         <KpiCard
           label="Open tasks"
           value={String(openTasks.length)}
-          icon={<CheckCircle className="size-5 text-primary" />}
+          icon={<CircleCheckIcon className="size-5 text-primary" />}
           sub={openTasks[0]?.title}
           onClick={() => onTabChange("visits")}
         />
@@ -165,7 +165,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Calendar className="size-4 text-muted-foreground" />
+              <CalendarIcon className="size-4 text-muted-foreground" />
               Upcoming appointments
             </CardTitle>
           </CardHeader>
@@ -224,7 +224,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <FileText className="size-4 text-muted-foreground" />
+            <FileTextIcon className="size-4 text-muted-foreground" />
             Documents
           </CardTitle>
         </CardHeader>

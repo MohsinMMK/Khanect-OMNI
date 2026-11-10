@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@khanect/ui";
 import { Kbd, KbdGroup } from "@khanect/ui/components/kbd";
 import { Input } from "@khanect/ui";
-import { Keyboard, MagnifyingGlass } from "@/components/icons/hugeicons";
+import { KeyboardIcon, SearchIcon } from "lucide-react";
 import { cn } from "@khanect/ui/lib/utils";
 
 export interface ShortcutItem {
@@ -67,7 +67,7 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
       <DialogContent className={cn("sm:max-w-lg gap-6")}>
         <DialogHeader className="gap-2">
           <div className="flex items-center gap-2">
-            <Keyboard className="size-5 text-muted-foreground" />
+            <KeyboardIcon className="size-5 text-muted-foreground" />
             <DialogTitle>Keyboard Shortcuts</DialogTitle>
           </div>
           <DialogDescription>
@@ -77,7 +77,7 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
         </DialogHeader>
 
         <div className="relative">
-          <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+          <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <Input
             type="text"
             placeholder="Search shortcuts..."

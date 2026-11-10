@@ -47,20 +47,20 @@ import {
 } from "@khanect/ui";
 
 import {
-  ArrowRight,
-  Bell,
-  CalendarCheck,
-  CheckCircle,
-  ClipboardText,
-  Clock,
-  Info,
-  Robot,
-  ShieldCheck,
-  Sparkle,
-  Stethoscope,
-  Users,
-  Warning,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  BellIcon,
+  BotIcon,
+  CalendarCheckIcon,
+  CircleCheckIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  InfoIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  StethoscopeIcon,
+  TriangleAlertIcon,
+  UsersIcon,
+} from "lucide-react";
 
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -107,19 +107,19 @@ function ProviderDashboardPage() {
         label: "Appointments",
         value: events.length,
         detail: nextEvent ? `Next ${formatTime(nextEvent.scheduledAt)}` : "No upcoming visits",
-        icon: CalendarCheck,
+        icon: CalendarCheckIcon,
       },
       {
         label: "Open tasks",
         value: openTasks.length,
         detail: `${taskCompletion}% completed today`,
-        icon: ClipboardText,
+        icon: ClipboardListIcon,
       },
       {
         label: "Smart alerts",
         value: urgentAlerts.length,
         detail: urgentAlerts.length > 0 ? "Needs review" : "No urgent alerts",
-        icon: Bell,
+        icon: BellIcon,
       },
     ],
     [events.length, nextEvent, openTasks.length, taskCompletion, urgentAlerts.length],
@@ -135,7 +135,7 @@ function ProviderDashboardPage() {
         <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col gap-3">
             <Badge variant="secondary" className="w-fit">
-              <Sparkle data-icon="inline-start" />
+              <SparklesIcon data-icon="inline-start" />
               Provider workbench
             </Badge>
             <div className="flex flex-col gap-1">
@@ -149,7 +149,7 @@ function ProviderDashboardPage() {
           </div>
           <div className="flex flex-col gap-2 rounded-2xl border border-border bg-background/70 p-3 text-sm">
             <div className="flex items-center gap-2 font-medium">
-              <Clock className="size-4 text-primary" />
+              <ClockIcon className="size-4 text-primary" />
               {formatDate(new Date())}
             </div>
             <div className="text-xs text-muted-foreground">Shift focus: 8:00 AM - 4:00 PM</div>
@@ -181,7 +181,7 @@ function ProviderDashboardPage() {
 
       {scheduleResult.warning && (
         <Alert>
-          <Info />
+          <InfoIcon />
           <AlertTitle>Partial schedule data</AlertTitle>
           <AlertDescription>{scheduleResult.warning}</AlertDescription>
         </Alert>
@@ -196,14 +196,14 @@ function ProviderDashboardPage() {
             </div>
             <Button variant="outline" size="sm" render={<Link to="/provider/schedule" />}>
               View schedule
-              <ArrowRight data-icon="inline-end" />
+              <ArrowRightIcon data-icon="inline-end" />
             </Button>
           </CardHeader>
           <CardContent className="min-h-0">
             {events.length === 0 ? (
               <Empty className="min-h-64 border">
                 <EmptyMedia variant="icon">
-                  <CalendarCheck />
+                  <CalendarCheckIcon />
                 </EmptyMedia>
                 <EmptyHeader>
                   <EmptyTitle>No appointments scheduled</EmptyTitle>
@@ -258,7 +258,7 @@ function ProviderDashboardPage() {
                       <Button variant="ghost" size="icon-sm" aria-label="Provider assistant hint" />
                     }
                   >
-                    <Robot />
+                    <BotIcon />
                   </TooltipTrigger>
                   <TooltipContent>
                     Use the right rail assistant for clinical copilot workflows.
@@ -277,7 +277,7 @@ function ProviderDashboardPage() {
                   {tasks.length === 0 ? (
                     <Empty className="min-h-56 border">
                       <EmptyMedia variant="icon">
-                        <ClipboardText />
+                        <ClipboardListIcon />
                       </EmptyMedia>
                       <EmptyHeader>
                         <EmptyTitle>No assigned tasks</EmptyTitle>
@@ -309,7 +309,7 @@ function ProviderDashboardPage() {
                   {alerts.length === 0 ? (
                     <Empty className="min-h-56 border">
                       <EmptyMedia variant="icon">
-                        <ShieldCheck />
+                        <ShieldCheckIcon />
                       </EmptyMedia>
                       <EmptyHeader>
                         <EmptyTitle>All clear</EmptyTitle>
@@ -343,7 +343,7 @@ function WorklistItem({ event, index }: { event: ScheduleEvent; index: number })
       style={{ animationDelay: `${index * 35}ms` }}
     >
       <ItemMedia variant="icon" className="bg-primary/10 text-primary">
-        <Stethoscope />
+        <StethoscopeIcon />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{event.reason ?? "General consultation"}</ItemTitle>
@@ -374,7 +374,7 @@ function TaskStreamItem({ task, index }: { task: Task; index: number }) {
             : "bg-primary/10 text-primary",
         )}
       >
-        {task.status === "completed" ? <CheckCircle /> : <ClipboardText />}
+        {task.status === "completed" ? <CircleCheckIcon /> : <ClipboardListIcon />}
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{task.title}</ItemTitle>
@@ -411,7 +411,7 @@ function SmartAlertItem({ alert }: { alert: MobileAlert }) {
         alert.severity === "high" && "border-border/20 bg-muted text-muted-foreground",
       )}
     >
-      {urgent ? <Warning /> : <Info />}
+      {urgent ? <TriangleAlertIcon /> : <InfoIcon />}
       <AlertTitle className="flex items-center justify-between gap-2">
         <span>{alert.title}</span>
         <Badge
@@ -443,19 +443,19 @@ function QuickActions() {
       to: "/provider/patients",
       label: "Patients",
       description: "Open patient records",
-      icon: Users,
+      icon: UsersIcon,
     },
     {
       to: "/provider/schedule",
       label: "Schedule",
       description: "Manage clinical availability",
-      icon: CalendarCheck,
+      icon: CalendarCheckIcon,
     },
     {
       to: "/provider/settings",
       label: "Settings",
       description: "Configure provider preferences",
-      icon: ShieldCheck,
+      icon: ShieldCheckIcon,
     },
   ] as const;
 
@@ -477,7 +477,7 @@ function QuickActions() {
                 <span className="text-xs text-muted-foreground">{action.description}</span>
               </div>
             </div>
-            <ArrowRight className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            <ArrowRightIcon className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </div>
         </Link>
       ))}

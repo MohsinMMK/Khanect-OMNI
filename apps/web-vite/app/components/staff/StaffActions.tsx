@@ -1,12 +1,12 @@
 import { Button } from "@khanect/ui";
 import {
-  Plus,
-  Download,
-  Envelope,
-  UserPlus,
-  Gear,
-  BuildingOffice,
-} from "@/components/icons/hugeicons";
+  Building2Icon,
+  DownloadIcon,
+  MailIcon,
+  PlusIcon,
+  SettingsIcon,
+  UserPlusIcon,
+} from "lucide-react";
 
 interface StaffActionsProps {
   role: string;
@@ -20,15 +20,15 @@ export function StaffActions({ role, onInvite, onExport, onBulkEmail }: StaffAct
     return (
       <div className="flex flex-wrap gap-2">
         <Button onClick={onInvite}>
-          <Plus data-icon="inline-start" />
+          <PlusIcon data-icon="inline-start" />
           Invite Staff
         </Button>
         <Button variant="outline" onClick={onExport}>
-          <Download data-icon="inline-start" />
+          <DownloadIcon data-icon="inline-start" />
           Export CSV
         </Button>
         <Button variant="outline" onClick={onBulkEmail}>
-          <Envelope data-icon="inline-start" />
+          <MailIcon data-icon="inline-start" />
           Bulk Email
         </Button>
       </div>
@@ -39,11 +39,11 @@ export function StaffActions({ role, onInvite, onExport, onBulkEmail }: StaffAct
     return (
       <div className="flex flex-wrap gap-2">
         <Button onClick={onInvite}>
-          <UserPlus data-icon="inline-start" />
+          <UserPlusIcon data-icon="inline-start" />
           Invite Admin
         </Button>
         <Button variant="outline">
-          <Gear data-icon="inline-start" />
+          <SettingsIcon data-icon="inline-start" />
           Audit Permissions
         </Button>
       </div>
@@ -54,11 +54,11 @@ export function StaffActions({ role, onInvite, onExport, onBulkEmail }: StaffAct
     return (
       <div className="flex flex-wrap gap-2">
         <Button onClick={onInvite}>
-          <UserPlus data-icon="inline-start" />
+          <UserPlusIcon data-icon="inline-start" />
           Invite Provider
         </Button>
         <Button variant="outline">
-          <BuildingOffice data-icon="inline-start" />
+          <Building2Icon data-icon="inline-start" />
           Assign Department
         </Button>
       </div>
@@ -69,11 +69,11 @@ export function StaffActions({ role, onInvite, onExport, onBulkEmail }: StaffAct
     return (
       <div className="flex flex-wrap gap-2">
         <Button onClick={onInvite}>
-          <UserPlus data-icon="inline-start" />
+          <UserPlusIcon data-icon="inline-start" />
           Invite Staff
         </Button>
         <Button variant="outline">
-          <Gear data-icon="inline-start" />
+          <SettingsIcon data-icon="inline-start" />
           Assign Work Area
         </Button>
       </div>
@@ -84,11 +84,11 @@ export function StaffActions({ role, onInvite, onExport, onBulkEmail }: StaffAct
     return (
       <div className="flex flex-wrap gap-2">
         <Button onClick={onInvite}>
-          <UserPlus data-icon="inline-start" />
+          <UserPlusIcon data-icon="inline-start" />
           Invite Staff
         </Button>
         <Button variant="outline">
-          <BuildingOffice data-icon="inline-start" />
+          <Building2Icon data-icon="inline-start" />
           Assign Zone
         </Button>
       </div>
@@ -99,11 +99,11 @@ export function StaffActions({ role, onInvite, onExport, onBulkEmail }: StaffAct
   return (
     <div className="flex flex-wrap gap-2">
       <Button onClick={onInvite}>
-        <UserPlus data-icon="inline-start" />
+        <UserPlusIcon data-icon="inline-start" />
         Invite Staff
       </Button>
       <Button variant="outline" onClick={onExport}>
-        <Download data-icon="inline-start" />
+        <DownloadIcon data-icon="inline-start" />
         Export
       </Button>
     </div>

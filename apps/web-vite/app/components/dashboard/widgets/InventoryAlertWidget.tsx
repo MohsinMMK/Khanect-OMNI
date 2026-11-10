@@ -1,4 +1,4 @@
-import { Package, Warning, Clock, ShoppingCart } from "@/components/icons/hugeicons";
+import { ClockIcon, PackageIcon, ShoppingCartIcon, TriangleAlertIcon } from "lucide-react";
 import { Button, cn } from "@khanect/ui";
 import {
   DashboardCardShell,
@@ -17,22 +17,22 @@ interface InventoryAlert {
   unit: string;
 }
 
-const severityConfig: Record<Severity, { label: string; className: string; icon: typeof Package }> =
+const severityConfig: Record<Severity, { label: string; className: string; icon: typeof PackageIcon }> =
   {
     "reorder-required": {
       label: "Reorder Required",
       className: "text-destructive bg-destructive/10",
-      icon: Warning,
+      icon: TriangleAlertIcon,
     },
     "expiring-soon": {
       label: "Expiring Soon",
       className: "text-muted-foreground bg-muted",
-      icon: Clock,
+      icon: ClockIcon,
     },
     "low-stock": {
       label: "Low Stock",
       className: "text-muted-foreground bg-secondary",
-      icon: Warning,
+      icon: TriangleAlertIcon,
     },
   };
 
@@ -151,7 +151,7 @@ export function InventoryAlertWidget({ href }: { href?: string }) {
                       {alert.currentQty} / {alert.threshold} {alert.unit}
                     </p>
                     <Button variant="ghost" size="sm" className="h-6 gap-1 text-xs px-2">
-                      <ShoppingCart data-icon="inline-start" />
+                      <ShoppingCartIcon data-icon="inline-start" />
                       Reorder
                     </Button>
                   </div>

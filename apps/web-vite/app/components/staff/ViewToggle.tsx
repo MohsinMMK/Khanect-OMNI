@@ -1,5 +1,5 @@
 import { Button } from "@khanect/ui";
-import { GridFour, List } from "@/components/icons/hugeicons";
+import { LayoutGridIcon, MenuIcon } from "lucide-react";
 
 export type ViewMode = "table" | "grid";
 
@@ -18,7 +18,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps) {
         onClick={() => onChange("table")}
         aria-label="Table view"
       >
-        <List data-icon="inline-end" />
+        <MenuIcon data-icon="inline-end" />
       </Button>
       <Button
         variant={value === "grid" ? "secondary" : "ghost"}
@@ -27,7 +27,7 @@ export function ViewToggle({ value, onChange }: ViewToggleProps) {
         onClick={() => onChange("grid")}
         aria-label="Grid view"
       >
-        <GridFour data-icon="inline-end" />
+        <LayoutGridIcon data-icon="inline-end" />
       </Button>
     </div>
   );

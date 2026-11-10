@@ -20,19 +20,19 @@ import {
   cn,
 } from "@khanect/ui";
 import {
-  CalendarDots,
-  CaretLeft,
-  CaretRight,
-  Funnel,
-  MagnifyingGlass,
-  Plus,
-  Stethoscope,
-  User,
-  X,
-  CalendarCheck,
-  Calendar,
-  ArrowRight,
-} from "../icons/hugeicons";
+  ArrowRightIcon,
+  CalendarCheckIcon,
+  CalendarDaysIcon,
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FunnelIcon,
+  PlusIcon,
+  SearchIcon,
+  StethoscopeIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react";
 import {
   STATUS_META,
   STATUS_ORDER,
@@ -119,9 +119,9 @@ export function ScheduleHeader({
   });
 
   const quickDates = [
-    { label: "Today", icon: CalendarCheck, date: new Date() },
-    { label: "Tomorrow", icon: Calendar, date: new Date(Date.now() + 86400000) },
-    { label: "Next week", icon: ArrowRight, date: new Date(Date.now() + 7 * 86400000) },
+    { label: "Today", icon: CalendarCheckIcon, date: new Date() },
+    { label: "Tomorrow", icon: CalendarIcon, date: new Date(Date.now() + 86400000) },
+    { label: "Next week", icon: ArrowRightIcon, date: new Date(Date.now() + 7 * 86400000) },
   ];
 
   return (
@@ -140,7 +140,7 @@ export function ScheduleHeader({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="mt-1 inline-flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-              <CalendarDots size={20} weight="duotone" />
+              <CalendarDaysIcon size={20} />
             </span>
             <div className="gap-y-1">
               <p className="text-[0.625rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
@@ -186,7 +186,7 @@ export function ScheduleHeader({
             </div>
             {showCreateButton ? (
               <Button size="sm" onClick={onCreateClick}>
-                <Plus data-icon="inline-start" />
+                <PlusIcon data-icon="inline-start" />
                 New appointment
               </Button>
             ) : null}
@@ -202,7 +202,7 @@ export function ScheduleHeader({
               aria-label="Previous"
               onClick={() => handleStep(-1)}
             >
-              <CaretLeft data-icon="inline-end" />
+              <ChevronLeftIcon data-icon="inline-end" />
             </Button>
             <Button
               variant="outline"
@@ -210,7 +210,7 @@ export function ScheduleHeader({
               aria-label="Next"
               onClick={() => handleStep(1)}
             >
-              <CaretRight data-icon="inline-end" />
+              <ChevronRightIcon data-icon="inline-end" />
             </Button>
           </ButtonGroup>
 
@@ -227,7 +227,7 @@ export function ScheduleHeader({
           <div className="min-w-[14rem] flex-1">
             <InputGroup>
               <InputGroupAddon>
-                <MagnifyingGlass />
+                <SearchIcon />
               </InputGroupAddon>
               <InputGroupInput
                 aria-label="Search schedule"
@@ -243,7 +243,7 @@ export function ScheduleHeader({
                     aria-label="Clear search"
                     onClick={() => onSearchChange("")}
                   >
-                    <X data-icon="inline-end" />
+                    <XIcon data-icon="inline-end" />
                   </Button>
                 </InputGroupAddon>
               ) : null}
@@ -258,9 +258,8 @@ export function ScheduleHeader({
                   size="sm"
                   className={cn(activeFilterCount && "border-primary/50 text-primary")}
                 >
-                  <Funnel
+                  <FunnelIcon
                     data-icon="inline-start"
-                    weight={activeFilterCount ? "fill" : "regular"}
                   />
                   Filters
                   {activeFilterCount ? (
@@ -344,7 +343,7 @@ export function ScheduleHeader({
                     }
                   >
                     <SelectTrigger aria-label="Filter by provider">
-                      <Stethoscope data-icon="inline-start" />
+                      <StethoscopeIcon data-icon="inline-start" />
                       <SelectValue placeholder="All providers" />
                     </SelectTrigger>
                     <SelectContent>
@@ -370,7 +369,7 @@ export function ScheduleHeader({
                   }
                 >
                   <SelectTrigger aria-label="Filter by patient">
-                    <User data-icon="inline-start" />
+                    <UserIcon data-icon="inline-start" />
                     <SelectValue placeholder="All patients" />
                   </SelectTrigger>
                   <SelectContent>

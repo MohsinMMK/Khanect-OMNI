@@ -1,4 +1,4 @@
-import { CornersOut, DotsThree, X } from "@/components/icons/hugeicons";
+import { EllipsisIcon, MoveDiagonal2Icon, XIcon } from "lucide-react";
 import {
   Button,
   cn,
@@ -65,7 +65,7 @@ export function DashboardGridItem({
                 />
               }
             >
-              <DotsThree aria-hidden="true" data-icon="inline-start" />
+              <EllipsisIcon aria-hidden="true" data-icon="inline-start" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
               <DropdownMenuGroup>
@@ -114,7 +114,7 @@ export function DashboardGridItem({
               onClick={onRemove}
               aria-label={`Remove ${title}`}
             >
-              <X data-icon="inline-start" />
+              <XIcon data-icon="inline-start" />
             </Button>
           </div>
         </div>
@@ -126,7 +126,7 @@ export function DashboardGridItem({
         <>
           <div className="pointer-events-none absolute inset-0 z-10 rounded-4xl bg-transparent" />
           <div className="react-resizable-handle absolute bottom-1 right-1 z-20 flex size-5 cursor-se-resize items-center justify-center rounded-sm bg-primary/10 text-primary opacity-80 hover:opacity-100">
-            <CornersOut className="size-3" />
+            <MoveDiagonal2Icon className="size-3" />
           </div>
         </>
       )}

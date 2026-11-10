@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Avatar, AvatarFallback, Badge, cn } from "@khanect/ui";
-import { Clock } from "@/components/icons/hugeicons";
+import { ClockIcon } from "lucide-react";
 import { isToday, isTomorrow, differenceInDays } from "date-fns";
 
 export type Priority = "low" | "medium" | "high";
@@ -65,7 +65,7 @@ export function TaskCard({
           {priorityConfig.label}
         </Badge>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="size-3" />
+          <ClockIcon className="size-3" />
           {formatDueDate(dueDate)}
         </span>
       </div>

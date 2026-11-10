@@ -31,21 +31,21 @@ import {
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
-  ArrowLeft,
-  Calendar,
-  ChartBar,
-  ClipboardText,
-  Clock,
-  Drop,
-  Envelope,
-  FileText,
-  Heart,
-  IdentificationCard,
-  Phone,
-  ShieldCheck,
-  Stethoscope,
-  WarningCircle,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  CalendarIcon,
+  ChartColumnIcon,
+  CircleAlertIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  DropletIcon,
+  FileTextIcon,
+  HeartIcon,
+  IdCardIcon,
+  MailIcon,
+  PhoneIcon,
+  ShieldCheckIcon,
+  StethoscopeIcon,
+} from "lucide-react";
 
 interface PatientRecordPageContentProps {
   record: PatientRecordDetail;
@@ -149,7 +149,7 @@ function MetricCard({
   label: string;
   value: string;
   helper: string;
-  icon: typeof Heart;
+  icon: typeof HeartIcon;
 }) {
   return (
     <Card
@@ -179,7 +179,7 @@ function TimelineItem({
   children?: ReactNode;
   meta: string;
   title: string;
-  icon: typeof Clock;
+  icon: typeof ClockIcon;
 }) {
   return (
     <div className="flex gap-3 rounded-3xl border bg-card p-3 transition-colors duration-200 hover:bg-muted/30 motion-reduce:transition-none">
@@ -223,7 +223,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 onClick={onBack}
               >
                 <span data-icon="inline-start">
-                  <ArrowLeft data-icon="inline-start" />
+                  <ArrowLeftIcon data-icon="inline-start" />
                 </span>
                 Back to patients
               </Button>
@@ -238,15 +238,15 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
               </div>
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
-                  <Phone />
+                  <PhoneIcon />
                   {patient.phone ?? "No phone"}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Envelope />
+                  <MailIcon />
                   {patient.email ?? "No email"}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <IdentificationCard />
+                  <IdCardIcon />
                   {patient.gender ?? "Gender not recorded"}
                 </span>
               </div>
@@ -261,7 +261,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
             <div className="rounded-2xl border bg-background p-3">
               <div className="text-xs uppercase text-muted-foreground">ABDM</div>
               <div className="mt-1 flex items-center gap-2 font-medium">
-                <ShieldCheck />
+                <ShieldCheckIcon />
                 {record.abdm.linked ? "Linked" : "Not linked"}
               </div>
             </div>
@@ -272,7 +272,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
           <div className="flex flex-col gap-2">
             {record.warnings.map((warning) => (
               <Alert key={warning}>
-                <WarningCircle />
+                <CircleAlertIcon />
                 <AlertDescription>{warning}</AlertDescription>
               </Alert>
             ))}
@@ -282,13 +282,13 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard
-          icon={Heart}
+          icon={HeartIcon}
           label="Pulse"
           value={latest?.pulseBpm ? `${latest.pulseBpm} bpm` : "-"}
           helper={latest ? `Recorded ${formatDateTime(latest.recordedAt)}` : "No vitals recorded"}
         />
         <MetricCard
-          icon={Drop}
+          icon={DropletIcon}
           label="Blood pressure"
           value={
             latest?.systolicBp && latest.diastolicBp
@@ -298,13 +298,13 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
           helper="Latest reading"
         />
         <MetricCard
-          icon={Stethoscope}
+          icon={StethoscopeIcon}
           label="Active diagnosis"
           value={activeDiagnosis ? "1 active" : "-"}
           helper={activeDiagnosis?.code ?? "No active diagnosis"}
         />
         <MetricCard
-          icon={ClipboardText}
+          icon={ClipboardListIcon}
           label="Open tasks"
           value={`${record.tasks.filter((task) => task.status.toLowerCase() !== "completed").length}`}
           helper={`${record.tasks.length} total tasks`}
@@ -403,13 +403,13 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
         <TabsList className="flex w-full justify-start overflow-x-auto">
           <TabsTrigger value="timeline">
             <span data-icon="inline-start">
-              <ChartBar />
+              <ChartColumnIcon />
             </span>
             Timeline
           </TabsTrigger>
           <TabsTrigger value="notes">
             <span data-icon="inline-start">
-              <FileText />
+              <FileTextIcon />
             </span>
             Clinical notes
           </TabsTrigger>
@@ -428,7 +428,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 {record.labResults.map((result) => (
                   <TimelineItem
                     key={result.id}
-                    icon={ClipboardText}
+                    icon={ClipboardListIcon}
                     title={result.testName}
                     meta={formatDateTime(result.resultedAt)}
                   >
@@ -442,7 +442,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 {record.diagnoses.map((diagnosis) => (
                   <TimelineItem
                     key={diagnosis.id}
-                    icon={Stethoscope}
+                    icon={StethoscopeIcon}
                     title={diagnosis.label}
                     meta={formatDateTime(diagnosis.recordedAt)}
                   >
@@ -461,7 +461,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 {record.documents.map((document) => (
                   <TimelineItem
                     key={document.id}
-                    icon={FileText}
+                    icon={FileTextIcon}
                     title={document.name}
                     meta={formatDateTime(document.createdAt)}
                   >
@@ -474,7 +474,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 {record.imagingStudies.map((study) => (
                   <TimelineItem
                     key={study.id}
-                    icon={ChartBar}
+                    icon={ChartColumnIcon}
                     title={study.title}
                     meta={formatDateTime(study.performedAt)}
                   >
@@ -487,7 +487,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 {record.appointments.map((appointment) => (
                   <TimelineItem
                     key={appointment.id}
-                    icon={Calendar}
+                    icon={CalendarIcon}
                     title={appointment.reason ?? "Appointment"}
                     meta={formatDateTime(appointment.scheduled_at)}
                   >

@@ -7,19 +7,19 @@ import { Separator } from "@khanect/ui";
 import { Input } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
 import {
-  Money,
-  CreditCard,
-  Check,
-  CaretLeft,
-  Receipt,
-  Wallet,
-  Building,
-  DeviceMobile,
-  QrCode,
-  ClockCounterClockwise,
-  DotsThree,
-  ShieldCheck,
-} from "@/components/icons/hugeicons";
+  BanknoteIcon,
+  BuildingIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  CreditCardIcon,
+  EllipsisIcon,
+  HistoryIcon,
+  QrCodeIcon,
+  ReceiptTextIcon,
+  ShieldCheckIcon,
+  SmartphoneIcon,
+  WalletIcon,
+} from "lucide-react";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
 interface PaymentSheetProps {
@@ -39,10 +39,10 @@ interface Account {
 }
 
 const ACCOUNTS: Account[] = [
-  { id: "free-cash", name: "Free cash", isDefault: true, icon: Wallet },
-  { id: "drug-purchase", name: "Drug purchase", icon: Building },
-  { id: "treatment-fund", name: "Treatment fund", icon: Receipt },
-  { id: "stock-fund", name: "Stock fund", icon: Building },
+  { id: "free-cash", name: "Free cash", isDefault: true, icon: WalletIcon },
+  { id: "drug-purchase", name: "Drug purchase", icon: BuildingIcon },
+  { id: "treatment-fund", name: "Treatment fund", icon: ReceiptTextIcon },
+  { id: "stock-fund", name: "Stock fund", icon: BuildingIcon },
 ];
 
 interface PaymentMethod {
@@ -52,10 +52,10 @@ interface PaymentMethod {
 }
 
 const PAYMENT_METHODS: PaymentMethod[] = [
-  { id: "cash", name: "Cash", icon: Money },
-  { id: "card", name: "Credit card", icon: CreditCard },
-  { id: "upi", name: "UPI", icon: DeviceMobile },
-  { id: "qr", name: "QR Code", icon: QrCode },
+  { id: "cash", name: "Cash", icon: BanknoteIcon },
+  { id: "card", name: "Credit card", icon: CreditCardIcon },
+  { id: "upi", name: "UPI", icon: SmartphoneIcon },
+  { id: "qr", name: "QR Code", icon: QrCodeIcon },
 ];
 
 function formatAmount(paisa: number): string {
@@ -122,10 +122,10 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 </div>
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="size-8">
-                    <ClockCounterClockwise data-icon="inline-start" />
+                    <HistoryIcon data-icon="inline-start" />
                   </Button>
                   <Button variant="ghost" size="icon" className="size-8">
-                    <DotsThree data-icon="inline-start" />
+                    <EllipsisIcon data-icon="inline-start" />
                   </Button>
                 </div>
               </div>
@@ -168,7 +168,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 {invoice.items.map((item) => (
                   <div key={item.id} className="flex items-center justify-between py-2">
                     <div className="flex items-center gap-3">
-                      <Receipt className="size-4 text-muted-foreground" />
+                      <ReceiptTextIcon className="size-4 text-muted-foreground" />
                       <span className="text-sm">{item.description}</span>
                       <span className="text-xs text-muted-foreground">
                         ({(item.quantity / 100).toFixed(0)})
@@ -217,7 +217,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
               {/* Security Note */}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck className="size-4 text-primary" />
+                <ShieldCheckIcon className="size-4 text-primary" />
                 <span>All your transactions are secure and fast.</span>
               </div>
             </div>
@@ -240,7 +240,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                         <Icon data-icon="inline-start" />
                         {method.name}
                       </span>
-                      <CaretLeft className="rotate-180" data-icon="inline-end" />
+                      <ChevronLeftIcon className="rotate-180" data-icon="inline-end" />
                     </Button>
                   );
                 })}
@@ -264,7 +264,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
             <SheetHeader>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={handleBack}>
-                  <CaretLeft data-icon="inline-start" />
+                  <ChevronLeftIcon data-icon="inline-start" />
                 </Button>
                 <SheetTitle>Select Payment Method</SheetTitle>
               </div>
@@ -283,7 +283,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                       <Icon data-icon="inline-start" />
                       {method.name}
                     </span>
-                    {selectedMethod === method.id && <Check data-icon="inline-end" />}
+                    {selectedMethod === method.id && <CheckIcon data-icon="inline-end" />}
                   </Button>
                 );
               })}
@@ -296,7 +296,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
             <SheetHeader>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={handleBack}>
-                  <CaretLeft data-icon="inline-start" />
+                  <ChevronLeftIcon data-icon="inline-start" />
                 </Button>
                 <SheetTitle>Cash Payment</SheetTitle>
               </div>
@@ -310,7 +310,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               <div className="gap-y-2">
                 <label className="text-sm font-medium">Cash</label>
                 <div className="flex items-center gap-2">
-                  <Money className="size-4 text-muted-foreground" />
+                  <BanknoteIcon className="size-4 text-muted-foreground" />
                   <span className="text-sm text-muted-foreground">Cash</span>
                 </div>
               </div>
@@ -360,7 +360,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
         {step === "success" && (
           <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
             <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
-              <Check className="size-10 text-primary" />
+              <CheckIcon className="size-10 text-primary" />
             </div>
             <h3 className="text-xl font-semibold mb-2">Payment successfully</h3>
             <div className="gap-y-1 mb-8">
@@ -408,7 +408,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Payment method</span>
                   <span className="flex items-center gap-1">
-                    <Money className="size-3" /> Cash
+                    <BanknoteIcon className="size-3" /> Cash
                   </span>
                 </div>
               </div>
@@ -419,7 +419,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 Back to Billing
               </Button>
               <Button variant="outline" className="flex-1">
-                <Receipt className="mr-2" data-icon="inline-start" />
+                <ReceiptTextIcon className="mr-2" data-icon="inline-start" />
                 Print Receipt
               </Button>
             </div>

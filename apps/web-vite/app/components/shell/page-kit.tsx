@@ -18,7 +18,7 @@ import {
   CardTitle,
   cn,
 } from "@khanect/ui";
-import { TrendDown, TrendUp } from "@/components/icons/hugeicons";
+import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 
 /** Grow to fill the shell content area (parent must be a flex column). */
 export const shellContentFillClass = "flex-1 min-h-0";
@@ -180,7 +180,7 @@ export function StatCard({
   className,
   appearance = "default",
 }: StatCardProps) {
-  const TrendIcon = trendTone === "negative" ? TrendDown : TrendUp;
+  const TrendIcon = trendTone === "negative" ? TrendingDownIcon : TrendingUpIcon;
   const badgeTrend =
     trend == null
       ? null

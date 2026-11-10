@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { ScheduleEvent, ScheduleOption } from "@khanect/data-layer";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, cn } from "@khanect/ui";
-import { CalendarDots } from "../icons/hugeicons";
+import { CalendarDaysIcon } from "lucide-react";
 import {
   DAY_END_HOUR,
   DAY_HOURS,
@@ -57,7 +57,7 @@ export function DayTimelineView({
         <Empty>
           <EmptyHeader>
             <span className="mb-3 inline-flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <CalendarDots size={22} weight="duotone" />
+              <CalendarDaysIcon size={22} />
             </span>
             <EmptyTitle>No appointments today</EmptyTitle>
             <EmptyDescription>

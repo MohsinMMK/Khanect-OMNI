@@ -4,7 +4,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Bed } from "@/components/icons/hugeicons";
+import { BedIcon } from "lucide-react";
 import type { NetworkOccupancyResponse } from "@khanect/data-layer";
 
 interface NetworkOccupancyChartProps {
@@ -20,7 +20,7 @@ export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Bed className="size-4" />
+              <BedIcon className="size-4" />
             </div>
             <div>
               <CardTitle className="text-sm font-semibold">Bed Occupancy by Hospital</CardTitle>

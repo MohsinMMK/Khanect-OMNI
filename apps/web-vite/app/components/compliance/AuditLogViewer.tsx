@@ -7,28 +7,28 @@ import { Badge } from "@khanect/ui";
 import { useAuditLog } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import {
-  ScrollText,
-  Eye,
-  Pencil,
-  Lock,
-  LogIn,
-  LogOut,
-  Download,
-  Shield,
-} from "@/components/icons/hugeicons";
+  DownloadIcon,
+  EyeIcon,
+  LockIcon,
+  LogInIcon,
+  LogOutIcon,
+  PencilIcon,
+  ScrollTextIcon,
+  ShieldIcon,
+} from "lucide-react";
 import { Button } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import { toast } from "sonner";
 import { useState, useMemo } from "react";
 
 const EVENT_ICONS: Record<string, React.ReactNode> = {
-  data_access: <Eye className="size-3" />,
-  data_modification: <Pencil className="size-3" />,
-  consent_change: <Shield className="size-3" />,
-  login: <LogIn className="size-3" />,
-  logout: <LogOut className="size-3" />,
-  export: <Download className="size-3" />,
-  anonymization: <Lock className="size-3" />,
+  data_access: <EyeIcon className="size-3" />,
+  data_modification: <PencilIcon className="size-3" />,
+  consent_change: <ShieldIcon className="size-3" />,
+  login: <LogInIcon className="size-3" />,
+  logout: <LogOutIcon className="size-3" />,
+  export: <DownloadIcon className="size-3" />,
+  anonymization: <LockIcon className="size-3" />,
 };
 
 const EVENT_LABELS: Record<string, string> = {
@@ -89,7 +89,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
-          <ScrollText className="size-4 text-primary" />
+          <ScrollTextIcon className="size-4 text-primary" />
           <CardTitle className="text-sm font-semibold">Audit Log</CardTitle>
         </div>
         {entries.length > 0 && (
@@ -99,7 +99,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
             className="gap-1.5 h-7 text-xs"
             onClick={handleExport}
           >
-            <Download data-icon="inline-start" />
+            <DownloadIcon data-icon="inline-start" />
             Export
           </Button>
         )}
@@ -142,7 +142,7 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
             {filteredEntries.map((entry) => (
               <div key={entry.id} className="flex items-start gap-3 rounded-3xl border p-3">
                 <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  {EVENT_ICONS[entry.event_type] ?? <Eye className="size-3" />}
+                  {EVENT_ICONS[entry.event_type] ?? <EyeIcon className="size-3" />}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2">

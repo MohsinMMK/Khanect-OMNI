@@ -1,5 +1,5 @@
 import { Card, cn } from "@khanect/ui";
-import { TrendDown, TrendUp } from "@/components/icons/hugeicons";
+import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import type { StatTrendTone } from "@/components/shell/page-kit";
 import {
   dashboardInsetSurfaceClass,
@@ -39,7 +39,7 @@ export function KpiMetricCard({
 }: KpiMetricCardProps) {
   const { isEditing } = useDashboardMode();
   const navEnabled = Boolean(href) && !isEditing;
-  const TrendIcon = trendTone === "negative" ? TrendDown : TrendUp;
+  const TrendIcon = trendTone === "negative" ? TrendingDownIcon : TrendingUpIcon;
 
   const trendLabel =
     trend.startsWith("+") || trend.startsWith("-")

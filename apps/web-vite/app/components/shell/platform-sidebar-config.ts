@@ -1,4 +1,4 @@
-import { Buildings, Users, House, Gear, Network } from "@/components/icons/hugeicons";
+import { Building2Icon, GlobeIcon, HouseIcon, SettingsIcon, UsersIcon } from "lucide-react";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const platformSidebarConfig: SharedSidebarConfig = {
@@ -6,15 +6,15 @@ export const platformSidebarConfig: SharedSidebarConfig = {
     {
       label: "Platform",
       items: [
-        { to: "/platform", label: "Overview", icon: House, match: "exact" },
+        { to: "/platform", label: "Overview", icon: HouseIcon, match: "exact" },
 
-        { to: "/platform/hospitals", label: "Hospitals", icon: Buildings },
+        { to: "/platform/hospitals", label: "Hospitals", icon: Building2Icon },
 
-        { to: "/network", label: "Network", icon: Network },
+        { to: "/network", label: "Network", icon: GlobeIcon },
 
-        { to: "/platform/users", label: "Users", icon: Users },
+        { to: "/platform/users", label: "Users", icon: UsersIcon },
 
-        { to: "/platform/settings", label: "Settings", icon: Gear },
+        { to: "/platform/settings", label: "Settings", icon: SettingsIcon },
       ],
     },
   ],

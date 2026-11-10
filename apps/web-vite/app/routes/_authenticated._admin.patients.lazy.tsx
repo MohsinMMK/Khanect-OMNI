@@ -25,7 +25,7 @@ import {
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
 import { Badge, Button } from "@khanect/ui";
-import { X } from "@/components/icons/hugeicons";
+import { XIcon } from "lucide-react";
 import { exportPatientsToCsv } from "../lib/patients/bulk-actions";
 import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
@@ -370,7 +370,7 @@ function PatientsListContent() {
             onClick={() => handleFiltersChange({})}
             data-testid="clear-all-filters"
           >
-            <X data-icon="inline-end" />
+            <XIcon data-icon="inline-end" />
             Clear all
           </Button>
           {activeFilterLabels.map(({ key, label }) => (
@@ -383,7 +383,7 @@ function PatientsListContent() {
             >
               {label}
               <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
-                <X className="size-3" />
+                <XIcon className="size-3" />
               </span>
             </Badge>
           ))}

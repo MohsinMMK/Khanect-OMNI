@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Check, Hourglass, FileText } from "@/components/icons/hugeicons";
+import { CheckIcon, FileTextIcon, HourglassIcon } from "lucide-react";
 import { DentalChart } from "../odontogram/DentalChart";
 import type { PatientWithUI } from "../types";
 
@@ -127,12 +127,12 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                     >
                       {treatment.status === "done" ? (
                         <>
-                          <Check className="size-3 mr-1" />
+                          <CheckIcon className="size-3 mr-1" />
                           Done
                         </>
                       ) : (
                         <>
-                          <Hourglass className="size-3 mr-1" />
+                          <HourglassIcon className="size-3 mr-1" />
                           Pending
                         </>
                       )}
@@ -158,7 +158,7 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
                   {/* Notes */}
                   {treatment.notes && (
                     <div className="flex items-start gap-2 bg-muted/50 rounded-3xl p-3">
-                      <FileText className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                      <FileTextIcon className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                       <div>
                         <p className="text-xs text-muted-foreground">Reason: Not enough time</p>
                         <p className="text-sm font-medium mt-1">{treatment.notes}</p>

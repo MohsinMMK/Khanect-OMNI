@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { Button, Badge, cn } from "@khanect/ui";
-import { Plus, CheckCircle, Circle, ArrowRight } from "@/components/icons/hugeicons";
+import { ArrowRightIcon, CircleCheckIcon, CircleIcon, PlusIcon } from "lucide-react";
 import { TaskCard } from "./TaskCard";
 import type { TaskItem, Priority } from "./TaskCard";
 import { addDays, subDays } from "date-fns";
@@ -14,9 +14,9 @@ interface ColumnConfig {
 }
 
 const COLUMNS: ColumnConfig[] = [
-  { id: "todo", label: "To Do", icon: Circle },
-  { id: "inprogress", label: "In Progress", icon: ArrowRight },
-  { id: "done", label: "Done", icon: CheckCircle },
+  { id: "todo", label: "To Do", icon: CircleIcon },
+  { id: "inprogress", label: "In Progress", icon: ArrowRightIcon },
+  { id: "done", label: "Done", icon: CircleCheckIcon },
 ];
 
 interface BoardTask extends TaskItem {
@@ -226,7 +226,7 @@ export function TaskBoard() {
                   className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
                   onClick={() => handleAddTask(column.id)}
                 >
-                  <Plus data-icon="inline-end" />
+                  <PlusIcon data-icon="inline-end" />
                   Add Task
                 </Button>
               </div>

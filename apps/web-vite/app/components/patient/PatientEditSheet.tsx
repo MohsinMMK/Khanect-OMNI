@@ -19,19 +19,19 @@ import {
   SelectValue,
 } from "@khanect/ui";
 import {
-  Envelope,
-  Phone,
-  MapPin,
-  Calendar,
-  User,
-  Drop,
-  WarningCircle,
-  Heart,
-  X,
-  Check,
-  IdentificationCard,
-  UnfoldMore,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  CheckIcon,
+  ChevronsUpDownIcon,
+  CircleAlertIcon,
+  DropletIcon,
+  HeartIcon,
+  IdCardIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import type {
   Patient,
@@ -168,7 +168,7 @@ function PatientTextField({
         {showValid && (
           <InputGroupAddon align="inline-end" className="pr-3">
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check />
+              <CheckIcon />
             </span>
           </InputGroupAddon>
         )}
@@ -209,7 +209,7 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
                   className="h-auto justify-start gap-2 p-0 text-left text-sm font-semibold text-muted-foreground hover:bg-transparent"
                 >
                   <span>{formatDisplayDate(value)}</span>
-                  <UnfoldMore data-icon="inline-end" />
+                  <ChevronsUpDownIcon data-icon="inline-end" />
                 </Button>
               }
             />
@@ -227,7 +227,7 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
         {value && (
           <InputGroupAddon align="inline-end" className="pr-3">
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check />
+              <CheckIcon />
             </span>
           </InputGroupAddon>
         )}
@@ -294,7 +294,7 @@ function PatientSelectField({
         {value && (
           <InputGroupAddon align="inline-end" className="pr-3">
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check />
+              <CheckIcon />
             </span>
           </InputGroupAddon>
         )}
@@ -425,7 +425,7 @@ export function PatientEditSheet({
                 variant="secondary"
                 className="mt-1 gap-1.5 text-primary bg-primary/10 border-0 font-medium uppercase text-xs"
               >
-                <Heart weight="fill" />
+                <HeartIcon />
                 Patient
               </Badge>
             </div>
@@ -449,7 +449,7 @@ export function PatientEditSheet({
                     value={fullNameDraft}
                     onChange={updateFullName}
                     placeholder="Enter full name"
-                    icon={User}
+                    icon={UserIcon}
                     required
                     validate={isFullNameValid}
                     errorMessage="Enter first and last name."
@@ -461,7 +461,7 @@ export function PatientEditSheet({
                       label="Date of Birth"
                       value={formData.date_of_birth || ""}
                       onChange={(value) => updateField("date_of_birth", value)}
-                      icon={Calendar}
+                      icon={CalendarIcon}
                     />
                     <PatientSelectField
                       id="gender"
@@ -469,7 +469,7 @@ export function PatientEditSheet({
                       value={formData.gender || ""}
                       onChange={(value) => updateField("gender", value || undefined)}
                       placeholder="Select gender"
-                      icon={User}
+                      icon={UserIcon}
                       options={GENDER_OPTIONS}
                     />
                   </FieldGroup>
@@ -486,7 +486,7 @@ export function PatientEditSheet({
                     value={formData.email || ""}
                     onChange={(value) => updateField("email", value)}
                     placeholder="email@example.com"
-                    icon={Envelope}
+                    icon={MailIcon}
                     validate={isEmailValid}
                     errorMessage="Enter a valid email address."
                   />
@@ -498,7 +498,7 @@ export function PatientEditSheet({
                       value={formData.phone || ""}
                       onChange={(value) => updateField("phone", value)}
                       placeholder="+91 98765 43210"
-                      icon={Phone}
+                      icon={PhoneIcon}
                       validate={isPhoneValid}
                       errorMessage="Enter at least 10 digits."
                     />
@@ -508,7 +508,7 @@ export function PatientEditSheet({
                       value={formData.abha_id || ""}
                       onChange={(value) => updateField("abha_id", value)}
                       placeholder="Enter ABHA ID"
-                      icon={IdentificationCard}
+                      icon={IdCardIcon}
                     />
                   </FieldGroup>
 
@@ -518,7 +518,7 @@ export function PatientEditSheet({
                     value={formData.address || ""}
                     onChange={(value) => updateField("address", value)}
                     placeholder="Full address"
-                    icon={MapPin}
+                    icon={MapPinIcon}
                   />
                 </section>
               </div>
@@ -535,7 +535,7 @@ export function PatientEditSheet({
                       value={formData.blood_group || ""}
                       onChange={(value) => updateField("blood_group", value || undefined)}
                       placeholder="Select blood group"
-                      icon={Drop}
+                      icon={DropletIcon}
                       options={BLOOD_GROUPS.map((bg) => ({ value: bg, label: bg }))}
                     />
                     <PatientTextField
@@ -544,7 +544,7 @@ export function PatientEditSheet({
                       value={formData.allergies || ""}
                       onChange={(value) => updateField("allergies", value)}
                       placeholder="List any known allergies"
-                      icon={WarningCircle}
+                      icon={CircleAlertIcon}
                     />
                   </FieldGroup>
                 </section>
@@ -560,7 +560,7 @@ export function PatientEditSheet({
                       value={formData.emergency_contact_name || ""}
                       onChange={(value) => updateField("emergency_contact_name", value)}
                       placeholder="Emergency contact name"
-                      icon={User}
+                      icon={UserIcon}
                     />
                     <PatientTextField
                       id="emergencyPhone"
@@ -568,7 +568,7 @@ export function PatientEditSheet({
                       value={formData.emergency_contact_phone || ""}
                       onChange={(value) => updateField("emergency_contact_phone", value)}
                       placeholder="Emergency contact phone"
-                      icon={Phone}
+                      icon={PhoneIcon}
                       validate={isPhoneValid}
                       errorMessage="Enter at least 10 digits."
                     />
@@ -583,11 +583,11 @@ export function PatientEditSheet({
         <div className="flex-shrink-0 p-4 border-t bg-muted/50">
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={handleCancel}>
-              <X data-icon="inline-start" />
+              <XIcon data-icon="inline-start" />
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={!isFormValid}>
-              <Check data-icon="inline-start" />
+              <CheckIcon data-icon="inline-start" />
               {isAddMode ? "Create" : "Save"}
             </Button>
           </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CaretDown, List, X } from "@/components/icons/hugeicons";
+import { ArrowRightIcon, ChevronDownIcon, MenuIcon, XIcon } from "lucide-react";
 import { cn } from "@khanect/ui";
 
 export const PRODUCT_NAV_GROUPS = [
@@ -72,7 +72,7 @@ export function WebsiteNav({ className }: { className?: string }) {
                 className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm text-[#212121] transition-colors hover:bg-[#eeece7]"
               >
                 {group.label}
-                <CaretDown className="size-3.5 text-[#75758a]" />
+                <ChevronDownIcon className="size-3.5 text-[#75758a]" />
               </a>
               <div className="pointer-events-none absolute left-0 top-full w-64 translate-y-2 rounded-2xl border border-[#d9d9dd] bg-white p-2 opacity-0 shadow-sm transition duration-150 group-hover:pointer-events-auto group-hover:translate-y-3 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-3 group-focus-within:opacity-100">
                 {group.items.map((item) => (
@@ -82,7 +82,7 @@ export function WebsiteNav({ className }: { className?: string }) {
                     className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm text-[#212121] hover:bg-[#eeece7]"
                   >
                     {item}
-                    <ArrowRight className="size-3 text-[#93939f]" />
+                    <ArrowRightIcon className="size-3 text-[#93939f]" />
                   </a>
                 ))}
               </div>
@@ -99,7 +99,7 @@ export function WebsiteNav({ className }: { className?: string }) {
             className="inline-flex items-center gap-2 rounded-full bg-[#17171c] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
           >
             Request demo
-            <ArrowRight className="size-3.5" />
+            <ArrowRightIcon className="size-3.5" />
           </a>
         </div>
 
@@ -110,7 +110,7 @@ export function WebsiteNav({ className }: { className?: string }) {
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="size-5" /> : <List className="size-5" />}
+          {mobileOpen ? <XIcon className="size-5" /> : <MenuIcon className="size-5" />}
         </button>
       </div>
 
@@ -127,7 +127,7 @@ export function WebsiteNav({ className }: { className?: string }) {
                 className="flex items-center justify-between border-b border-[#d9d9dd] py-5 text-left text-2xl text-[#17171c]"
               >
                 {group.label}
-                <ArrowRight className="size-5 text-[#75758a]" />
+                <ArrowRightIcon className="size-5 text-[#75758a]" />
               </a>
             ))}
           </nav>
@@ -138,7 +138,7 @@ export function WebsiteNav({ className }: { className?: string }) {
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#17171c] px-5 py-3 text-sm font-medium text-white"
             >
               Request demo
-              <ArrowRight className="size-4" />
+              <ArrowRightIcon className="size-4" />
             </a>
             <Link
               to="/login"

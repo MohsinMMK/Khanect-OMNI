@@ -13,7 +13,14 @@ import {
   TabsList,
   TabsTrigger,
 } from "@khanect/ui";
-import { Calendar, CaretLeft, CaretRight, Clock, User, WarningCircle } from "../icons/hugeicons";
+import {
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CircleAlertIcon,
+  ClockIcon,
+  UserIcon,
+} from "lucide-react";
 
 type StaffRole = "doctor" | "nurse" | "admin";
 
@@ -328,10 +335,10 @@ export function ShiftCalendar() {
             </Button>
             <ButtonGroup>
               <Button variant="outline" size="icon-sm" aria-label="Previous" onClick={handlePrev}>
-                <CaretLeft data-icon="inline-start" />
+                <ChevronLeftIcon data-icon="inline-start" />
               </Button>
               <Button variant="outline" size="icon-sm" aria-label="Next" onClick={handleNext}>
-                <CaretRight data-icon="inline-start" />
+                <ChevronRightIcon data-icon="inline-start" />
               </Button>
             </ButtonGroup>
           </div>
@@ -396,7 +403,7 @@ export function ShiftCalendar() {
               </SheetHeader>
               <div className="flex flex-col gap-4 p-6">
                 <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
-                  <Calendar className="size-5 text-muted-foreground" />
+                  <CalendarIcon className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Date</p>
                     <p className="text-sm font-medium text-foreground">
@@ -409,7 +416,7 @@ export function ShiftCalendar() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
-                  <Clock className="size-5 text-muted-foreground" />
+                  <ClockIcon className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Time</p>
                     <p className="text-sm font-medium text-foreground">
@@ -427,7 +434,7 @@ export function ShiftCalendar() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-3xl border bg-card shadow-xs p-3">
-                  <User className="size-5 text-muted-foreground" />
+                  <UserIcon className="size-5 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Department</p>
                     <p className="text-sm font-medium text-foreground">
@@ -501,7 +508,7 @@ function WeekView({
               </span>
               {hasGap ? (
                 <span className="inline-flex items-center gap-1 text-[0.55rem] font-semibold text-destructive">
-                  <WarningCircle className="size-3" />
+                  <CircleAlertIcon className="size-3" />
                   Gap
                 </span>
               ) : (
@@ -568,7 +575,7 @@ function WeekView({
                         )}
                       />
                       <div className="ml-2 flex items-center gap-1">
-                        <Clock className="size-3 text-muted-foreground" />
+                        <ClockIcon className="size-3 text-muted-foreground" />
                         <span className="text-[0.625rem] font-semibold tabular-nums text-foreground/80">
                           {formatTime(shift.startHour, shift.startMinute)} –{" "}
                           {formatTime(shift.endHour, shift.endMinute)}
@@ -670,7 +677,7 @@ function MonthView({
                 >
                   {day.getDate()}
                 </span>
-                {hasGap && inMonth && <WarningCircle className="size-3.5 text-destructive" />}
+                {hasGap && inMonth && <CircleAlertIcon className="size-3.5 text-destructive" />}
                 {!hasGap && dayShifts.length > 0 && (
                   <span className="text-[0.55rem] font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
                     {dayShifts.length}

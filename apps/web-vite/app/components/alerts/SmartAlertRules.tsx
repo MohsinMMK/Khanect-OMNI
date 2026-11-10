@@ -27,7 +27,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Bell, Gear, Plus, Trash, Warning } from "@/components/icons/hugeicons";
+import { BellIcon, PlusIcon, SettingsIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import { DataCard, PageHeader, PageSurface } from "@/components/shell/page-kit";
 
 type MetricKey =
@@ -397,7 +397,7 @@ export function SmartAlertRules() {
         description="Configure metric thresholds and automated alert actions"
         actions={
           <Button onClick={openAdd}>
-            <Plus data-icon="inline-start" />
+            <PlusIcon data-icon="inline-start" />
             Add Rule
           </Button>
         }
@@ -406,7 +406,7 @@ export function SmartAlertRules() {
       <DataCard
         title={
           <span className="flex items-center gap-2">
-            <Warning className="size-4 text-destructive" />
+            <TriangleAlertIcon className="size-4 text-destructive" />
             Triggered Alerts
             <Badge variant="destructive" className="text-xs">
               {triggeredAlerts.length}
@@ -417,7 +417,7 @@ export function SmartAlertRules() {
       >
         {triggeredAlerts.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <Bell className="size-8 text-muted-foreground" />
+            <BellIcon className="size-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               No active alerts. All metrics within normal ranges.
             </p>
@@ -437,7 +437,7 @@ export function SmartAlertRules() {
                 )}
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                  <Bell className="size-4 text-muted-foreground" />
+                  <BellIcon className="size-4 text-muted-foreground" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -459,7 +459,7 @@ export function SmartAlertRules() {
       <DataCard
         title={
           <span className="flex items-center gap-2">
-            <Gear className="size-4 text-muted-foreground" />
+            <SettingsIcon className="size-4 text-muted-foreground" />
             Alert Rules
           </span>
         }
@@ -503,7 +503,7 @@ export function SmartAlertRules() {
                       onClick={() => openEdit(rule)}
                       aria-label="Edit rule"
                     >
-                      <Gear data-icon="inline-end" />
+                      <SettingsIcon data-icon="inline-end" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -511,7 +511,7 @@ export function SmartAlertRules() {
                       onClick={() => handleDelete(rule.id)}
                       aria-label="Delete rule"
                     >
-                      <Trash className="text-destructive" data-icon="inline-end" />
+                      <Trash2Icon className="text-destructive" data-icon="inline-end" />
                     </Button>
                   </div>
                 </TableCell>

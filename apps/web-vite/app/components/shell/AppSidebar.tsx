@@ -23,14 +23,14 @@ import {
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
-  MagnifyingGlass,
-  User,
-  Gear,
-  Bell,
-  SignOut,
-  CaretUpDown,
-  CaretDown,
-} from "@/components/icons/hugeicons";
+  BellIcon,
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  LogOutIcon,
+  SearchIcon,
+  SettingsIcon,
+  UserIcon,
+} from "lucide-react";
 import {
   Command,
   CommandDialog,
@@ -82,7 +82,7 @@ function LogoutMenuItem() {
 
   return (
     <DropdownMenuItem variant="destructive" onClick={handleLogout}>
-      <SignOut data-icon="inline-start" />
+      <LogOutIcon data-icon="inline-start" />
       Sign Out
     </DropdownMenuItem>
   );
@@ -150,7 +150,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       {personas.find((p) => p.value === persona)?.label ?? "Persona"}
                     </span>
                   </span>
-                  <CaretDown className="ml-auto text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                  <ChevronDownIcon className="ml-auto text-muted-foreground group-data-[collapsible=icon]:hidden" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="start"
@@ -181,7 +181,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     tooltip="Search"
                     className="text-sidebar-foreground/60 hover:text-sidebar-foreground"
                   >
-                    <MagnifyingGlass />
+                    <SearchIcon />
                     <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">
                       Search
                     </span>
@@ -229,11 +229,11 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                                       !isAnyActive && "text-muted-foreground hover:text-foreground",
                                     )}
                                   >
-                                    <Icon weight={isAnyActive ? "fill" : "regular"} />
+                                    <Icon />
                                     <span className="group-data-[collapsible=icon]:hidden">
                                       {item.label}
                                     </span>
-                                    <CaretDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden" />
+                                    <ChevronDownIcon className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 group-data-[collapsible=icon]:hidden" />
                                   </SidebarMenuButton>
                                 }
                               />
@@ -284,7 +284,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                               !isActive && "text-muted-foreground hover:text-foreground",
                             )}
                           >
-                            <Icon weight={isActive ? "fill" : "regular"} />
+                            <Icon />
                             <span className="group-data-[collapsible=icon]:hidden">
                               {item.label}
                             </span>
@@ -328,7 +328,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                               {config.account.email}
                             </span>
                           </div>
-                          <CaretUpDown className="ml-auto text-muted-foreground shrink-0" />
+                          <ChevronsUpDownIcon className="ml-auto text-muted-foreground shrink-0" />
                         </>
                       )}
                     </SidebarMenuButton>
@@ -354,17 +354,17 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     <DropdownMenuItem
                       onClick={() => router.navigate({ to: config.account.profilePath })}
                     >
-                      <User data-icon="inline-start" />
+                      <UserIcon data-icon="inline-start" />
                       Account
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => router.navigate({ to: config.account.settingsPath })}
                     >
-                      <Gear data-icon="inline-start" />
+                      <SettingsIcon data-icon="inline-start" />
                       Settings
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => router.navigate({ to: "/settings" })}>
-                      <Bell data-icon="inline-start" />
+                      <BellIcon data-icon="inline-start" />
                       Notifications
                     </DropdownMenuItem>
                   </DropdownMenuGroup>

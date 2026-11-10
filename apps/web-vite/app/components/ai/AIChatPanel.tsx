@@ -16,23 +16,23 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Spinner,
 } from "@khanect/ui";
 import {
-  PaperPlaneRight,
-  ClipboardText,
-  Check,
-  Trash,
-  Brain,
-  CalendarCheck,
-  Users,
-  TrendUp,
-  Shield,
-  Robot,
-  Spinner,
-  X,
-  ArrowClockwise,
-  WarningCircle,
-} from "@/components/icons/hugeicons";
+  BotIcon,
+  BrainIcon,
+  CalendarCheckIcon,
+  CheckIcon,
+  CircleAlertIcon,
+  CopyIcon,
+  RefreshCwIcon,
+  SendIcon,
+  ShieldIcon,
+  Trash2Icon,
+  TrendingUpIcon,
+  UsersIcon,
+  XIcon,
+} from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -42,21 +42,21 @@ interface Message {
 const PROMPT_TEMPLATES = [
   {
     label: "Bed occupancy",
-    icon: CalendarCheck,
+    icon: CalendarCheckIcon,
     prompt: "What is the current bed occupancy rate across all wards?",
   },
-  { label: "Staff on duty", icon: Users, prompt: "How many staff members are currently on duty?" },
+  { label: "Staff on duty", icon: UsersIcon, prompt: "How many staff members are currently on duty?" },
   {
     label: "Revenue today",
-    icon: TrendUp,
+    icon: TrendingUpIcon,
     prompt: "What is today's total revenue and payment collection status?",
   },
   {
     label: "Compliance check",
-    icon: Shield,
+    icon: ShieldIcon,
     prompt: "Are there any pending compliance or audit issues?",
   },
-  { label: "General help", icon: Brain, prompt: "How can I optimize patient discharge workflows?" },
+  { label: "General help", icon: BrainIcon, prompt: "How can I optimize patient discharge workflows?" },
 ];
 
 interface AIChatPanelProps {
@@ -208,7 +208,7 @@ export function AIChatPanel({
           <div className="flex items-center gap-2">
             {compact && (
               <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                <Robot className="size-4" weight="fill" />
+                <BotIcon className="size-4" />
               </div>
             )}
             <CardTitle className={cn("text-sm", compact && "leading-none")}>
@@ -229,7 +229,7 @@ export function AIChatPanel({
                 className="h-7 text-xs text-muted-foreground hover:text-destructive gap-1"
                 onClick={() => setClearDialogOpen(true)}
               >
-                <Trash data-icon="inline-end" />
+                <Trash2Icon data-icon="inline-end" />
                 Clear
               </Button>
             )}
@@ -241,7 +241,7 @@ export function AIChatPanel({
                 onClick={onClose}
                 aria-label="Close assistant"
               >
-                <X data-icon="inline-start" />
+                <XIcon data-icon="inline-start" />
               </Button>
             )}
           </div>
@@ -261,7 +261,7 @@ export function AIChatPanel({
             >
               {message.role === "assistant" && (
                 <div className="flex-shrink-0 size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <Robot className="size-4" />
+                  <BotIcon className="size-4" />
                 </div>
               )}
 
@@ -284,9 +284,9 @@ export function AIChatPanel({
                     aria-label="Copy response"
                   >
                     {copiedId === index ? (
-                      <Check data-icon="inline-end" />
+                      <CheckIcon data-icon="inline-end" />
                     ) : (
-                      <ClipboardText data-icon="inline-end" />
+                      <CopyIcon data-icon="inline-end" />
                     )}
                     {copiedId === index ? "Copied" : "Copy"}
                   </Button>
@@ -304,10 +304,10 @@ export function AIChatPanel({
           {isLoading && (
             <div className="flex justify-start gap-2">
               <div className="flex-shrink-0 size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                <Robot className="size-4" />
+                <BotIcon className="size-4" />
               </div>
               <div className="flex items-center gap-2 rounded-lg bg-muted px-4 py-2">
-                <Spinner className="size-4 text-muted-foreground animate-spin" />
+                <Spinner className="text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">Thinking...</span>
               </div>
             </div>
@@ -317,7 +317,7 @@ export function AIChatPanel({
         {error && (
           <div className="mx-4 mb-2 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive flex items-center gap-2 justify-between">
             <span className="flex items-center gap-2">
-              <WarningCircle className="size-4 shrink-0" />
+              <CircleAlertIcon className="size-4 shrink-0" />
               {error}
             </span>
             <Button
@@ -327,7 +327,7 @@ export function AIChatPanel({
               onClick={handleRetry}
               disabled={isLoading}
             >
-              <ArrowClockwise
+              <RefreshCwIcon
                 className={cn("size-3", isLoading && "animate-spin")}
                 data-icon="inline-start"
               />
@@ -351,7 +351,7 @@ export function AIChatPanel({
             disabled={isLoading || !input.trim()}
             aria-label="Send message"
           >
-            <PaperPlaneRight data-icon="inline-start" />
+            <SendIcon data-icon="inline-start" />
             Send
           </Button>
         </div>

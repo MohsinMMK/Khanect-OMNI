@@ -1,5 +1,5 @@
 import { Tabs, TabsList, TabsTrigger } from "@khanect/ui";
-import { Users, CheckCircle, Bed, SignOut, WarningCircle } from "@/components/icons/hugeicons";
+import { BedIcon, CircleAlertIcon, CircleCheckIcon, LogOutIcon, UsersIcon } from "lucide-react";
 
 export type PatientStatus = "all" | "active" | "admitted" | "discharged" | "critical";
 
@@ -13,11 +13,11 @@ const TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { value: "all", label: "All Patients", icon: Users },
-  { value: "active", label: "Active", icon: CheckCircle },
-  { value: "admitted", label: "Admitted", icon: Bed },
-  { value: "discharged", label: "Discharged", icon: SignOut },
-  { value: "critical", label: "Critical", icon: WarningCircle },
+  { value: "all", label: "All Patients", icon: UsersIcon },
+  { value: "active", label: "Active", icon: CircleCheckIcon },
+  { value: "admitted", label: "Admitted", icon: BedIcon },
+  { value: "discharged", label: "Discharged", icon: LogOutIcon },
+  { value: "critical", label: "Critical", icon: CircleAlertIcon },
 ];
 
 export function PatientStatusTabs({ value, onChange }: PatientStatusTabsProps) {
