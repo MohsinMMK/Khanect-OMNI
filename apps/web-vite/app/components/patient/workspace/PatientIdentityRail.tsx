@@ -54,15 +54,13 @@ export function PatientIdentityRail({
           : "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2 motion-safe:duration-300"
       }
     >
-      <CardPanel className={compact ? "p-4" : "p-5 gap-y-4"}>
+      <CardPanel className={compact ? "flex flex-col gap-4 p-4" : "flex flex-col gap-4 p-5"}>
         {/* Avatar + name */}
         <div
           className={`flex ${compact ? "flex-row gap-4 items-center" : "flex-col items-center text-center gap-3"}`}
         >
           <Avatar className={compact ? "size-14 shrink-0" : "size-20"}>
-            <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
-              {initials(patient.first_name, patient.last_name)}
-            </AvatarFallback>
+            <AvatarFallback className="text-lg">{initials(patient.first_name, patient.last_name)}</AvatarFallback>
           </Avatar>
           <div className={compact ? "flex-1 min-w-0" : ""}>
             <p className="font-semibold text-base leading-tight text-muted-foreground">
@@ -77,8 +75,14 @@ export function PatientIdentityRail({
             <p className="text-xs text-muted-foreground">{formatDob(patient.date_of_birth)}</p>
           </div>
           {compact && (
-            <Button variant="ghost" size="icon" onClick={onEditPatient} className="size-8 shrink-0">
-              <PencilLineIcon data-icon="inline-start" />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onEditPatient}
+              className="shrink-0"
+              aria-label="Edit demographics"
+            >
+              <PencilLineIcon />
             </Button>
           )}
         </div>
@@ -86,7 +90,7 @@ export function PatientIdentityRail({
         {!compact && <Separator />}
 
         {/* Contact */}
-        <div className="gap-y-2">
+        <div className="flex flex-col gap-2">
           {patient.phone && (
             <div className="flex items-center gap-2 text-sm">
               <PhoneIcon className="size-3.5 text-muted-foreground shrink-0" />
@@ -102,23 +106,21 @@ export function PatientIdentityRail({
           {abhaNumber && (
             <div className="flex items-center gap-2 text-sm">
               <IdCardIcon className="size-3.5 text-muted-foreground shrink-0" />
-              <span className="font-mono text-xs truncate">{abhaNumber}</span>
+              <span className="truncate">{abhaNumber}</span>
             </div>
           )}
         </div>
 
-        {/* Allergies */}
+        {/* Allergies: critical, so they keep their destructive colour */}
         {patient.allergies && (
           <>
             {!compact && <Separator />}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5 flex items-center gap-1">
+            <div className="flex flex-col gap-1.5">
+              <p className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
                 <TriangleAlertIcon className="size-3 text-destructive" />
                 Allergies
               </p>
-              <p className="text-sm text-destructive font-medium leading-snug">
-                {patient.allergies}
-              </p>
+              <p className="text-sm text-destructive font-medium leading-snug">{patient.allergies}</p>
             </div>
           </>
         )}
@@ -127,28 +129,22 @@ export function PatientIdentityRail({
         {activeDx.length > 0 && (
           <>
             {!compact && <Separator />}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1.5">
-                Active Problems
-              </p>
+            <div className="flex flex-col gap-1.5">
+              <p className="text-xs font-medium text-muted-foreground">Active Problems</p>
               <div className="flex flex-wrap gap-1.5">
                 {activeDx.slice(0, 3).map((dx) => (
-                  <Badge key={dx.id} variant="secondary" className="text-xs font-normal">
+                  <Badge key={dx.id} variant="secondary">
                     {dx.label}
                   </Badge>
                 ))}
-                {activeDx.length > 3 && (
-                  <Badge variant="outline" className="text-xs">
-                    +{activeDx.length - 3} more
-                  </Badge>
-                )}
+                {activeDx.length > 3 && <Badge variant="outline">+{activeDx.length - 3} more</Badge>}
               </div>
             </div>
           </>
         )}
 
         {!compact && (
-          <Button variant="outline" size="sm" className="w-full gap-2 mt-1" onClick={onEditPatient}>
+          <Button variant="outline" size="sm" className="w-full" onClick={onEditPatient}>
             <PencilLineIcon data-icon="inline-start" />
             Edit demographics
           </Button>

@@ -12,7 +12,6 @@ import {
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import {
   CalendarIcon,
   CircleAlertIcon,
@@ -24,9 +23,11 @@ import {
   PhoneIcon,
   Trash2Icon,
   UserIcon,
+  type LucideIcon,
 } from "lucide-react";
 import type { Patient, PatientDetail } from "@khanect/data-layer";
 import { cn } from "@khanect/ui";
+import { DataCard } from "@/components/shell/page-kit";
 
 type PatientWithDetail = Patient & Partial<Omit<PatientDetail, keyof Patient>>;
 
@@ -47,17 +48,6 @@ const GENDER_LABELS: Record<string, string> = {
   prefer_not_to_say: "Prefer not to say",
 };
 
-const BLOOD_GROUP_COLORS: Record<string, string> = {
-  "A+": "text-destructive bg-destructive-subtle",
-  "A-": "text-destructive bg-destructive-subtle",
-  "B+": "text-muted-foreground bg-muted",
-  "B-": "text-muted-foreground bg-muted",
-  "AB+": "text-chart-3 bg-chart-3/10",
-  "AB-": "text-chart-3 bg-chart-3/10",
-  "O+": "text-primary bg-primary/10",
-  "O-": "text-primary bg-primary/10",
-};
-
 function formatDate(value: string | null | undefined) {
   if (!value) return "-";
   return new Date(value).toLocaleDateString([], {
@@ -65,6 +55,26 @@ function formatDate(value: string | null | undefined) {
     month: "short",
     day: "numeric",
   });
+}
+
+interface DetailItemProps {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  className?: string;
+}
+
+/** One labelled detail in a section's <dl>: muted label above its value. */
+function DetailItem({ icon: Icon, label, value, className }: DetailItemProps) {
+  return (
+    <div className={cn("flex items-start gap-3", className)}>
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="text-sm font-medium break-words">{value}</dd>
+      </div>
+    </div>
+  );
 }
 
 function calculateAge(dateOfBirth: string | null | undefined): string {
@@ -94,7 +104,6 @@ export function PatientViewSheet({
   const initials = `${patient.first_name[0]}${patient.last_name[0]}`.toUpperCase();
   const genderLabel = GENDER_LABELS[patient.gender || ""] || patient.gender || "-";
   const bloodGroup = patient.blood_group || "Unknown";
-  const bloodGroupStyle = BLOOD_GROUP_COLORS[bloodGroup] || "text-muted-foreground bg-muted";
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
@@ -119,23 +128,22 @@ export function PatientViewSheet({
           <DrawerDescription>View details for {fullName}</DrawerDescription>
         </DrawerHeader>
 
-        <DrawerPanel className="p-6">
+        <DrawerPanel className="flex flex-col gap-4 p-6">
           {/* Profile Header */}
-          <div className="flex flex-col items-center text-center mb-6">
-            <Avatar className="size-24 ring-4 ring-background">
-              <AvatarFallback className="text-2xl font-medium bg-muted">{initials}</AvatarFallback>
+          <div className="flex flex-col items-center gap-3 pb-2 text-center">
+            <Avatar className="size-24">
+              <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
             </Avatar>
 
-            <h2 className="mt-4 text-xl font-semibold">{fullName}</h2>
-            <p className="text-sm text-muted-foreground">
-              Patient ID: #{patient.id.slice(-8).toUpperCase()}
-            </p>
+            <div className="flex flex-col">
+              <h2 className="font-heading text-xl font-bold">{fullName}</h2>
+              <p className="text-sm text-muted-foreground">
+                Patient ID: #{patient.id.slice(-8).toUpperCase()}
+              </p>
+            </div>
 
-            <div className="flex items-center gap-3 mt-3">
-              <Badge
-                variant="secondary"
-                className={`gap-1.5 ${bloodGroupStyle} border-0 font-medium uppercase text-xs tracking-wide`}
-              >
+            <div className="flex items-center gap-3">
+              <Badge variant="outline">
                 <DropletIcon />
                 {bloodGroup}
               </Badge>
@@ -148,151 +156,51 @@ export function PatientViewSheet({
             </div>
           </div>
 
-          {/* Contact Information Card */}
-          <Card className="mb-4">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Contact Information
-              </CardTitle>
-            </CardHeader>
-            <CardPanel className="grid gap-4">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <MailIcon />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-muted-foreground">{patient.email || "Not provided"}</p>
-                  <p className="text-xs text-muted-foreground">Email Address</p>
-                </div>
-              </div>
+          <DataCard title="Contact Information">
+            <dl className="grid gap-4">
+              <DetailItem icon={MailIcon} label="Email Address" value={patient.email || "Not provided"} />
+              <DetailItem icon={PhoneIcon} label="Phone Number" value={patient.phone || "Not provided"} />
+              <DetailItem icon={MapPinIcon} label="Address" value={patient.address || "Not provided"} />
+            </dl>
+          </DataCard>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <PhoneIcon />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-muted-foreground">{patient.phone || "Not provided"}</p>
-                  <p className="text-xs text-muted-foreground">Phone Number</p>
-                </div>
-              </div>
+          <DataCard title="Medical Information">
+            <dl className="grid grid-cols-2 gap-4">
+              <DetailItem
+                icon={CalendarIcon}
+                label={`DOB (${calculateAge(patient.date_of_birth)})`}
+                value={formatDate(patient.date_of_birth)}
+              />
+              <DetailItem icon={DropletIcon} label="Blood Group" value={patient.blood_group || "-"} />
+              <DetailItem
+                icon={CircleAlertIcon}
+                label="Allergies"
+                value={patient.allergies || "No known allergies"}
+                className="col-span-2"
+              />
+            </dl>
+          </DataCard>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <MapPinIcon />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-muted-foreground">{patient.address || "Not provided"}</p>
-                  <p className="text-xs text-muted-foreground">Address</p>
-                </div>
-              </div>
-            </CardPanel>
-          </Card>
-
-          {/* Medical Information Card */}
-          <Card className="mb-4">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Medical Information
-              </CardTitle>
-            </CardHeader>
-            <CardPanel>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <CalendarIcon />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{formatDate(patient.date_of_birth)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      DOB ({calculateAge(patient.date_of_birth)})
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <DropletIcon />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{patient.blood_group || "-"}</p>
-                    <p className="text-xs text-muted-foreground">Blood Group</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 col-span-2">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <CircleAlertIcon />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-muted-foreground">
-                      {patient.allergies || "No known allergies"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">Allergies</p>
-                  </div>
-                </div>
-              </div>
-            </CardPanel>
-          </Card>
-
-          {/* ABHA ID Card */}
           {patient.abha_id && (
-            <Card className="mb-4">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                  ABHA (Ayushman Bharat)
-                </CardTitle>
-              </CardHeader>
-              <CardPanel>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-primary/10 text-primary">
-                    <HeartIcon />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium font-mono text-muted-foreground">{patient.abha_id}</p>
-                    <p className="text-xs text-muted-foreground">ABHA ID</p>
-                  </div>
-                </div>
-              </CardPanel>
-            </Card>
+            <DataCard title="ABHA (Ayushman Bharat)">
+              <dl>
+                <DetailItem icon={HeartIcon} label="ABHA ID" value={patient.abha_id} />
+              </dl>
+            </DataCard>
           )}
 
-          {/* Emergency Contact Card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Emergency Contact
-              </CardTitle>
-            </CardHeader>
-            <CardPanel>
-              <div className="grid gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <UserIcon />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">
-                      {patient.emergency_contact_name ||
-                        patient.emergency_contact ||
-                        "Not provided"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">Name</p>
-                  </div>
-                </div>
-
-                {patient.emergency_contact_phone && (
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                      <PhoneIcon />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">{patient.emergency_contact_phone}</p>
-                      <p className="text-xs text-muted-foreground">Phone</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </CardPanel>
-          </Card>
+          <DataCard title="Emergency Contact">
+            <dl className="grid gap-3">
+              <DetailItem
+                icon={UserIcon}
+                label="Name"
+                value={patient.emergency_contact_name || patient.emergency_contact || "Not provided"}
+              />
+              {patient.emergency_contact_phone && (
+                <DetailItem icon={PhoneIcon} label="Phone" value={patient.emergency_contact_phone} />
+              )}
+            </dl>
+          </DataCard>
         </DrawerPanel>
 
         {/* Footer Actions */}
@@ -304,23 +212,23 @@ export function PatientViewSheet({
               onClick={() => onEmail?.(patient)}
               disabled={!patient.email}
             >
-              <MailIcon data-icon="inline-end" />
-              <span className="ml-2">Email</span>
+              <MailIcon data-icon="inline-start" />
+              Email
             </Button>
             <Button className="flex-1" onClick={onEdit}>
               <PencilIcon data-icon="inline-start" />
-              <span className="ml-2">Edit</span>
+              Edit
             </Button>
             <Button
-              variant="outline"
-              className="flex-1 text-destructive hover:text-destructive hover:bg-destructive/10"
+              variant="destructive-outline"
+              className="flex-1"
               onClick={() => {
                 onOpenChange(false);
                 onDelete?.(patient);
               }}
             >
               <Trash2Icon data-icon="inline-start" />
-              <span className="ml-2">Delete</span>
+              Delete
             </Button>
           </div>
         </DrawerFooter>

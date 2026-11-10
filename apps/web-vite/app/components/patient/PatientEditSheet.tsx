@@ -14,8 +14,7 @@ import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { Field, FieldLabel } from "@khanect/ui";
+import { Field, FieldLabel, Fieldset, FieldsetLegend } from "@khanect/ui";
 import { Calendar as CalendarPicker, Popover, PopoverPopup, PopoverTrigger } from "@khanect/ui";
 import {
   Select,
@@ -119,6 +118,17 @@ function formatDisplayDate(value: string | null | undefined): string {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** A filled, valid field ends in a coss Badge check (InputGroup addons size badges themselves). */
+function ValidAddon() {
+  return (
+    <InputGroupAddon align="inline-end" className="pr-3">
+      <Badge role="img" aria-label="Valid">
+        <CheckIcon />
+      </Badge>
+    </InputGroupAddon>
+  );
+}
+
 interface PatientTextFieldProps {
   id: string;
   label: string;
@@ -170,17 +180,11 @@ function PatientTextField({
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
             aria-invalid={isInvalid || undefined}
-            // coss puts className on the input-control span: style the <input> through it.
+            // coss puts className on the input-control span: style the input element through it.
             className="contents text-sm font-semibold text-foreground *:data-[slot=input]:h-auto *:data-[slot=input]:p-0! *:data-[slot=input]:leading-5 *:data-[slot=input]:placeholder:text-muted-foreground/60"
           />
         </div>
-        {showValid && (
-          <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <CheckIcon />
-            </span>
-          </InputGroupAddon>
-        )}
+        {showValid && <ValidAddon />}
       </InputGroup>
       {isInvalid && errorMessage && <FieldErrors errors={[errorMessage]} />}
     </Field>
@@ -228,18 +232,11 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
                 captionLayout="dropdown"
                 selected={parseDateValue(value)}
                 onSelect={(date) => onChange(formatDateValue(date))}
-                className="rounded-lg border"
               />
             </PopoverPopup>
           </Popover>
         </div>
-        {value && (
-          <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <CheckIcon />
-            </span>
-          </InputGroupAddon>
-        )}
+        {value && <ValidAddon />}
       </InputGroup>
     </Field>
   );
@@ -300,13 +297,7 @@ function PatientSelectField({
             </SelectPopup>
           </Select>
         </div>
-        {value && (
-          <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <CheckIcon />
-            </span>
-          </InputGroupAddon>
-        )}
+        {value && <ValidAddon />}
       </InputGroup>
     </Field>
   );
@@ -420,36 +411,27 @@ export function PatientEditSheet({
           <DrawerDescription>Edit details for {fullName}</DrawerDescription>
         </DrawerHeader>
 
-        <DrawerPanel className="p-5">
+        <DrawerPanel className="flex flex-col gap-6 p-5">
           {/* Profile Header - Compact in Edit Mode */}
-          <div className="flex items-center gap-4 mb-4">
-            <Avatar className="size-16 ring-2 ring-background shadow-sm">
-              <AvatarFallback className="text-xl font-medium bg-muted">{initials}</AvatarFallback>
+          <div className="flex items-center gap-4">
+            <Avatar className="size-16">
+              <AvatarFallback className="text-xl">{initials}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
               <p className="font-semibold text-lg truncate text-muted-foreground">{fullName}</p>
-              <Badge
-                variant="secondary"
-                className="mt-1 gap-1.5 text-primary bg-primary/10 border-0 font-medium uppercase text-xs"
-              >
+              <Badge variant="secondary">
                 <HeartIcon />
                 Patient
               </Badge>
             </div>
           </div>
 
-          <Card className="min-h-0 border-0 shadow-none">
-            <CardHeader className="px-4 py-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Patient Information
-              </CardTitle>
-            </CardHeader>
-            <CardPanel className="grid grid-cols-2 gap-5 px-4 pb-4">
+          <section className="flex flex-col gap-4">
+            <h2 className="font-heading text-base font-bold">Patient Information</h2>
+            <div className="grid grid-cols-2 gap-5">
               <div className="flex flex-col gap-8">
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Personal
-                  </h3>
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Personal</FieldsetLegend>
                   <PatientTextField
                     id="fullName"
                     label="Full Name"
@@ -480,12 +462,10 @@ export function PatientEditSheet({
                       options={GENDER_OPTIONS}
                     />
                   </div>
-                </section>
+                </Fieldset>
 
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Contact
-                  </h3>
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Contact</FieldsetLegend>
                   <PatientTextField
                     id="email"
                     label="Email Address"
@@ -527,14 +507,12 @@ export function PatientEditSheet({
                     placeholder="Full address"
                     icon={MapPinIcon}
                   />
-                </section>
+                </Fieldset>
               </div>
 
               <div className="flex flex-col gap-8">
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Medical
-                  </h3>
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Medical</FieldsetLegend>
                   <div className="grid grid-cols-2 gap-3">
                     <PatientSelectField
                       id="bloodGroup"
@@ -554,12 +532,10 @@ export function PatientEditSheet({
                       icon={CircleAlertIcon}
                     />
                   </div>
-                </section>
+                </Fieldset>
 
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Emergency Contact
-                  </h3>
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Emergency Contact</FieldsetLegend>
                   <div className="grid grid-cols-2 gap-3">
                     <PatientTextField
                       id="emergencyName"
@@ -580,10 +556,10 @@ export function PatientEditSheet({
                       errorMessage="Enter at least 10 digits."
                     />
                   </div>
-                </section>
+                </Fieldset>
               </div>
-            </CardPanel>
-          </Card>
+            </div>
+          </section>
         </DrawerPanel>
 
         {/* Footer Actions */}

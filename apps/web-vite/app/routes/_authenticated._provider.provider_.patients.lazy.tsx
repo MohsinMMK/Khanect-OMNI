@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { patientsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { PatientsTable } from "../components/tables/patients-table";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Badge, InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { SearchIcon } from "lucide-react";
 import { useState, useMemo } from "react";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -69,9 +69,9 @@ function ProviderPatientsPage() {
               data-testid="patient-search"
             />
           </InputGroup>
-          <div className="inline-flex h-10 items-center rounded-3xl border border-dashed border-input px-4 text-sm text-muted-foreground">
+          <Badge variant="outline" size="lg" className="self-start md:self-center">
             Provider View
-          </div>
+          </Badge>
         </div>
       </div>
 

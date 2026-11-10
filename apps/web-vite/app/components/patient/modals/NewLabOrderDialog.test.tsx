@@ -89,6 +89,48 @@ describe("NewLabOrderDialog", () => {
     expect(screen.getByText("Arjun Reddy")).toBeInTheDocument();
   });
 
+  it("shows the validation error as a coss Alert", async () => {
+    const user = userEvent.setup();
+    await renderNewLabOrderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Create Order" }));
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveAttribute("data-slot", "alert");
+    expect(alert).toHaveTextContent("Please select a lab panel");
+  });
+
+  it("picks one priority from a coss toggle group (routine by default)", async () => {
+    const user = userEvent.setup();
+    await renderNewLabOrderDialog();
+
+    const routine = screen.getByRole("button", { name: "Routine" });
+    const urgent = screen.getByRole("button", { name: "Urgent" });
+    const stat = screen.getByRole("button", { name: "Stat" });
+    expect(routine.closest('[data-slot="toggle-group"]')).not.toBeNull();
+    expect(routine).toHaveAttribute("aria-pressed", "true");
+    expect(urgent).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(stat);
+    expect(stat).toHaveAttribute("aria-pressed", "true");
+    expect(routine).toHaveAttribute("aria-pressed", "false");
+
+    // Pressing the chosen priority again keeps it: a priority is always set.
+    await user.click(stat);
+    expect(stat).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("lists the chosen panel's tests as coss Badges", async () => {
+    const user = userEvent.setup();
+    await renderNewLabOrderDialog();
+
+    await user.click(screen.getByLabelText("Lab Panel"));
+    await user.click(await screen.findByRole("option", { name: /Complete Blood Count/ }));
+
+    expect(screen.getByText("Hemoglobin")).toHaveAttribute("data-slot", "badge");
+    expect(screen.getByText("WBC Count")).toHaveAttribute("data-slot", "badge");
+  });
+
   it("shows the placeholder, then the chosen panel name in the trigger", async () => {
     const user = userEvent.setup();
     await renderNewLabOrderDialog();

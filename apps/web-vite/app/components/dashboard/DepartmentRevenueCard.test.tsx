@@ -52,6 +52,14 @@ describe("DepartmentRevenueCard", () => {
     expect(circles).toHaveLength(4);
   });
 
+  it("fills the bubbles with the primary token at rising opacity, never color-mix", () => {
+    const { container } = render(<DepartmentRevenueCard data={MOCK_DATA} />);
+    const circles = Array.from(container.querySelectorAll("[data-circle='revenue']"));
+    expect(circles.map((c) => c.getAttribute("fill"))).toEqual(Array(4).fill("var(--primary)"));
+    expect(circles.map((c) => c.getAttribute("fill-opacity"))).toEqual(["0.15", "0.3", "0.5", "0.7"]);
+    expect(container.innerHTML).not.toContain("color-mix");
+  });
+
   it("renders revenue labels", () => {
     render(<DepartmentRevenueCard data={MOCK_DATA} />);
 

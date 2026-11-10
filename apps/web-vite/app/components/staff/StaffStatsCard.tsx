@@ -12,7 +12,7 @@ export function StaffStatsCard({ role, staff }: StaffStatsCardProps) {
   const stats = calculateStats(filteredStaff, role);
 
   return (
-    <Card className="bg-card/50">
+    <Card>
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           {getStatsTitle(role)}

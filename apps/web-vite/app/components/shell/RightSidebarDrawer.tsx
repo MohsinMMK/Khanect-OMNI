@@ -123,18 +123,18 @@ export function RightSidebarDrawer() {
       {state.isOpen && <div className="w-[480px] mr-2 shrink-0" aria-hidden="true" />}
 
       {/*
-        Tool panel sits on the inset canvas (bg-background), not the outer sidebar chrome.
-        Using bg-sidebar here made a second "sidebar-colored" island inside pure white content.
-        Official surface language: same as SidebarInset — background + soft shadow + 2xl radius.
+        Tool panel floats over the inset canvas as a coss Card (border, card fill, radius and
+        shadow come from coss); this file adds positioning and the open/close transition only.
       */}
-      <div
+      <Card
+        data-slot="right-sidebar-panel"
         className={cn(
           "fixed top-[calc(var(--header-height)+0.5rem)] bottom-4 right-4 z-40",
-          "w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm",
+          "w-[480px] overflow-hidden",
           "transition-[opacity,transform,visibility] duration-200 ease-out will-change-transform",
           state.isOpen
-            ? "right-4 visible opacity-100 translate-x-0"
-            : "right-4 invisible opacity-0 translate-x-2",
+            ? "visible translate-x-0 opacity-100"
+            : "invisible translate-x-2 opacity-0",
         )}
       >
         <div className="h-full w-full p-0">
@@ -145,7 +145,7 @@ export function RightSidebarDrawer() {
             <AIChatPanel compact onClose={closeDrawer} />
           </Activity>
         </div>
-      </div>
+      </Card>
     </>
   );
 }
@@ -413,12 +413,12 @@ function ScheduleMiniTimeGrid({
               const widthPercent = 100 / item.columnCount;
               const leftPercent = widthPercent * item.column;
               return (
-                <button
+                <Button
                   key={item.event.id}
-                  type="button"
+                  variant="ghost"
                   onClick={() => onSelectEvent(item.event)}
                   className={cn(
-                    "absolute z-10 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 transition-all hover:z-20",
+                    "absolute z-10 h-auto flex-col items-stretch justify-start gap-0 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 hover:z-20",
                     meta.card,
                   )}
                   style={{
@@ -436,7 +436,7 @@ function ScheduleMiniTimeGrid({
                   <span className="block truncate text-[0.55rem] text-muted-foreground">
                     {formatTime(item.event.scheduledAt)}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>

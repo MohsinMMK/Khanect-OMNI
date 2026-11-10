@@ -1,8 +1,18 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  Frame,
+  FramePanel,
+} from "@khanect/ui";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -18,7 +28,6 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@khanect/ui";
-import { cn } from "@khanect/ui";
 import {
   CalendarIcon,
   CircleCheckIcon,
@@ -53,18 +62,17 @@ function toUIStatus(status: string): AnonymizationStatus {
   return "pending";
 }
 
+const STATUS_BADGE_VARIANT = {
+  pending: "secondary",
+  processing: "default",
+  completed: "default",
+  failed: "error",
+} as const satisfies Record<AnonymizationStatus, ComponentProps<typeof Badge>["variant"]>;
+
+/** Request status as a stock coss Badge; only a failure is red. */
 function StatusBadge({ status }: { status: AnonymizationStatus }) {
   return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "text-xs capitalize",
-        status === "pending" && "border-border/20 bg-muted text-muted-foreground",
-        status === "processing" && "border-primary/20 bg-primary/10 text-primary",
-        status === "completed" && "border-primary/20 bg-primary/10 text-primary",
-        status === "failed" && "border-destructive/20 bg-destructive/10 text-destructive",
-      )}
-    >
+    <Badge variant={STATUS_BADGE_VARIANT[status]} className="capitalize">
       {status}
     </Badge>
   );
@@ -180,14 +188,13 @@ export function AnonymizationManager() {
     <>
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <EyeOffIcon className="size-4 text-primary" />
-              <CardTitle className="text-sm font-semibold">Anonymization Requests</CardTitle>
-            </div>
+          <CardTitle className="flex items-center gap-2">
+            <EyeOffIcon className="size-4 text-muted-foreground" />
+            Anonymization Requests
+          </CardTitle>
+          <CardAction>
             <Button
-              size="sm"
-              className="h-7 text-xs"
+              size="xs"
               onClick={() =>
                 createJob.mutate({
                   patient_ids: [crypto.randomUUID()],
@@ -197,25 +204,25 @@ export function AnonymizationManager() {
               disabled={createJob.isPending}
             >
               {createJob.isPending ? (
-                <Loader2Icon className="mr-1 animate-spin" data-icon="inline-end" />
+                <Loader2Icon className="animate-spin" data-icon="inline-start" />
               ) : (
-                <PlusIcon className="mr-1" data-icon="inline-end" />
+                <PlusIcon data-icon="inline-start" />
               )}
               New Request
             </Button>
-          </div>
+          </CardAction>
         </CardHeader>
         <CardPanel>
           {requests.length === 0 ? (
-            <div className="py-6 text-center text-sm text-muted-foreground">
-              No anonymization requests found.
-            </div>
+            <Empty className="py-6 md:py-6">
+              <EmptyDescription>No anonymization requests found.</EmptyDescription>
+            </Empty>
           ) : (
-            <div className="flex flex-col gap-3">
+            <Frame>
               {requests.map((request) => (
-                <div
+                <FramePanel
                   key={request.id}
-                  className="flex flex-col gap-3 rounded-3xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
@@ -239,42 +246,35 @@ export function AnonymizationManager() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 gap-1 text-xs"
-                      onClick={() => setSelectedRequest(request)}
-                    >
-                      <EyeIcon data-icon="inline-end" />
+                    <Button variant="outline" size="xs" onClick={() => setSelectedRequest(request)}>
+                      <EyeIcon data-icon="inline-start" />
                       View Details
                     </Button>
                     {request.status === "pending" && (
                       <>
                         <Button
-                          size="sm"
-                          className="h-7 gap-1 text-xs"
+                          size="xs"
                           onClick={() => setConfirmDialog({ open: true, type: "approve", request })}
                           disabled={updateJob.isPending}
                         >
-                          <CircleCheckIcon data-icon="inline-end" />
+                          <CircleCheckIcon data-icon="inline-start" />
                           Approve
                         </Button>
                         <Button
                           variant="destructive"
-                          size="sm"
-                          className="h-7 gap-1 text-xs"
+                          size="xs"
                           onClick={() => setConfirmDialog({ open: true, type: "reject", request })}
                           disabled={updateJob.isPending}
                         >
-                          <CircleXIcon data-icon="inline-end" />
+                          <CircleXIcon data-icon="inline-start" />
                           Reject
                         </Button>
                       </>
                     )}
                   </div>
-                </div>
+                </FramePanel>
               ))}
-            </div>
+            </Frame>
           )}
         </CardPanel>
       </Card>

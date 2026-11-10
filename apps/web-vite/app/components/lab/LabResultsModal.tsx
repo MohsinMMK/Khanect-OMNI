@@ -13,13 +13,23 @@ import {
   DialogFooter,
   DialogPanel,
 } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Label } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Textarea } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Separator } from "@khanect/ui";
-import { Alert, AlertDescription } from "@khanect/ui";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  Field,
+  FieldLabel,
+  Frame,
+  FramePanel,
+  Input,
+  Separator,
+  Textarea,
+} from "@khanect/ui";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@khanect/ui";
 import { CircleAlertIcon, CircleCheckIcon, DropletIcon, FlaskConicalIcon } from "lucide-react";
 import { usePatientLabResultsQuery, type DataLayerRuntime } from "@khanect/data-layer";
@@ -27,6 +37,24 @@ import { enterLabResultServerFn, approveLabResultsServerFn } from "@/lib/server-
 import type { LabResult } from "@khanect/data-layer";
 
 type ResultFlag = "normal" | "low" | "high" | "critical";
+
+/** Result flag as a stock coss Badge: a critical value stays red, high/low stay neutral. */
+function FlagBadge({ flag }: { flag: string | null | undefined }) {
+  switch (flag) {
+    case "critical":
+      return <Badge variant="error">critical</Badge>;
+    case "high":
+    case "low":
+      return <Badge variant="secondary">{flag}</Badge>;
+    default:
+      return (
+        <Badge>
+          {flag === "normal" ? <CircleCheckIcon /> : null}
+          {flag || "normal"}
+        </Badge>
+      );
+  }
+}
 
 const FLAG_ITEMS: { label: string; value: ResultFlag }[] = [
   { label: "Normal", value: "normal" },
@@ -137,17 +165,11 @@ export function LabResultsModal({
     >
       <DialogPopup className="sm:max-w-[600px]">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <FlaskConicalIcon className="size-4" />
-            </div>
-            <div>
-              <DialogTitle>{panelName}</DialogTitle>
-              <DialogDescription>
-                Lab results for order #{fulfillmentItemId.slice(0, 8)}
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogTitle className="flex items-center gap-2">
+            <FlaskConicalIcon className="size-4 text-muted-foreground" />
+            {panelName}
+          </DialogTitle>
+          <DialogDescription>Lab results for order #{fulfillmentItemId.slice(0, 8)}</DialogDescription>
         </DialogHeader>
 
         <DialogPanel className="flex flex-col gap-4">
@@ -159,53 +181,31 @@ export function LabResultsModal({
           )}
 
           {/* Results list */}
-          <div className="flex flex-col gap-3">
-            {!order || order.results.length === 0 ? (
-              <div className="rounded-lg border border-dashed p-6 text-center">
-                <DropletIcon className="mx-auto size-6 text-muted-foreground" />
-                <p className="mt-2 text-sm text-muted-foreground">
+          {!order || order.results.length === 0 ? (
+            <Empty className="py-6 md:py-6">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <DropletIcon />
+                </EmptyMedia>
+                <EmptyDescription>
                   No results yet. Results will appear here once entered.
-                </p>
-              </div>
-            ) : (
-              order.results.map((result) => (
-                <div
-                  key={result.id}
-                  className={`rounded-lg border p-3 ${
-                    result.value ? "bg-muted/30" : "border-dashed"
-                  }`}
-                >
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <Frame>
+              {order.results.map((result) => (
+                <FramePanel key={result.id} className="flex flex-col gap-2 p-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium">{result.test_name}</span>
-                      {result.test_code && (
-                        <Badge variant="outline" className="text-xs">
-                          {result.test_code}
-                        </Badge>
-                      )}
+                      {result.test_code && <Badge variant="outline">{result.test_code}</Badge>}
                     </div>
-                    {result.value ? (
-                      <Badge
-                        className={
-                          result.flag === "critical"
-                            ? "bg-destructive/10 text-destructive"
-                            : result.flag === "high" || result.flag === "low"
-                              ? "bg-muted text-muted-foreground"
-                              : "bg-primary/10 text-primary"
-                        }
-                      >
-                        {result.flag === "normal" ? (
-                          <CircleCheckIcon className="mr-1 size-3" />
-                        ) : null}
-                        {result.flag || "normal"}
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline">Pending</Badge>
-                    )}
+                    {result.value ? <FlagBadge flag={result.flag} /> : <Badge variant="outline">Pending</Badge>}
                   </div>
 
                   {result.value && (
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                    <div className="grid grid-cols-3 gap-2 text-xs">
                       <div>
                         <span className="text-muted-foreground">Value:</span>{" "}
                         <span className="font-medium">
@@ -226,26 +226,23 @@ export function LabResultsModal({
                   )}
 
                   {result.approved_at && (
-                    <div className="mt-1 text-xs text-primary">
-                      <CircleCheckIcon className="mr-1 inline size-3" />
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <CircleCheckIcon className="size-3" />
                       Approved {new Date(result.approved_at).toLocaleDateString()}
                     </div>
                   )}
 
                   {!result.approved_at && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="mt-2 h-7 text-xs"
-                      onClick={() => startEdit(result)}
-                    >
-                      {result.value ? "Edit Result" : "Enter Result"}
-                    </Button>
+                    <div>
+                      <Button variant="ghost" size="xs" onClick={() => startEdit(result)}>
+                        {result.value ? "Edit Result" : "Enter Result"}
+                      </Button>
+                    </div>
                   )}
-                </div>
-              ))
-            )}
-          </div>
+                </FramePanel>
+              ))}
+            </Frame>
+          )}
 
           {/* Edit result form */}
           {editingResult && (
@@ -256,28 +253,26 @@ export function LabResultsModal({
                   {editingResult.value ? "Edit" : "Enter"} {editingResult.test_name}
                 </h4>
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <Label className="text-xs">Value</Label>
+                  <Field>
+                    <FieldLabel>Value</FieldLabel>
                     <Input
                       value={value}
                       onChange={(e) => setValue(e.target.value)}
                       placeholder="e.g. 14.2"
                       required
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label className="text-xs">Unit</Label>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Unit</FieldLabel>
                     <Input
                       value={unit}
                       onChange={(e) => setUnit(e.target.value)}
                       placeholder="e.g. g/dL"
                       required
                     />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <Label htmlFor="lab-result-flag" className="text-xs">
-                      Flag
-                    </Label>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Flag</FieldLabel>
                     <Select
                       items={FLAG_ITEMS}
                       value={flag}
@@ -285,7 +280,7 @@ export function LabResultsModal({
                         if (v) setFlag(v);
                       }}
                     >
-                      <SelectTrigger id="lab-result-flag">
+                      <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectPopup>
@@ -296,21 +291,21 @@ export function LabResultsModal({
                         ))}
                       </SelectPopup>
                     </Select>
-                  </div>
+                  </Field>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Reference Range</Label>
+                <Field>
+                  <FieldLabel>Reference Range</FieldLabel>
                   <Input
                     value={refRange}
                     onChange={(e) => setRefRange(e.target.value)}
                     placeholder="e.g. 13.5-17.5"
                     required
                   />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Notes</Label>
+                </Field>
+                <Field>
+                  <FieldLabel>Notes</FieldLabel>
                   <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-                </div>
+                </Field>
                 <div className="flex gap-2">
                   <Button
                     type="button"
@@ -337,11 +332,7 @@ export function LabResultsModal({
             Close
           </Button>
           {status !== "completed" && allResultsEntered && (
-            <Button
-              onClick={() => approveResults.mutate()}
-              disabled={approveResults.isPending}
-              className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
-            >
+            <Button onClick={() => approveResults.mutate()} disabled={approveResults.isPending}>
               {approveResults.isPending ? "Approving..." : "Approve All Results"}
             </Button>
           )}

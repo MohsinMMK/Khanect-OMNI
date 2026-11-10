@@ -30,12 +30,8 @@ export const REVENUE_PERIOD_LABELS: Record<RevenuePeriodOption, string> = {
 
 export const REVENUE_PERIOD_OPTIONS = optionsFromRecord(REVENUE_PERIOD_LABELS);
 
-const CIRCLE_COLORS = [
-  "color-mix(in oklab, var(--primary) 15%, transparent)",
-  "color-mix(in oklab, var(--primary) 30%, transparent)",
-  "color-mix(in oklab, var(--primary) 50%, transparent)",
-  "color-mix(in oklab, var(--primary) 70%, transparent)",
-];
+/** Bubbles are the primary token at rising opacity (largest = lightest). */
+const CIRCLE_OPACITIES = [0.15, 0.3, 0.5, 0.7];
 
 const PERIOD_MULTIPLIERS: Record<RevenuePeriodOption, number> = {
   month: 1,
@@ -136,7 +132,8 @@ export function DepartmentRevenueCard({ data, href }: DepartmentRevenueCardProps
                     cx={cx}
                     cy={cy}
                     r={item.radius}
-                    fill={CIRCLE_COLORS[index % CIRCLE_COLORS.length]}
+                    fill="var(--primary)"
+                    fillOpacity={CIRCLE_OPACITIES[index % CIRCLE_OPACITIES.length]}
                     data-circle="revenue"
                   />
                   <text

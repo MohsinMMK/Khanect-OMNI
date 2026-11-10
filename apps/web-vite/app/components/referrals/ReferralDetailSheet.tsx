@@ -27,16 +27,17 @@ interface ReferralDetailSheetProps {
   direction: "sent" | "received";
 }
 
-function StatusBadge({ status }: { status: string }) {
+/** Referral status as a stock coss Badge; only a rejection is red. */
+export function ReferralStatusBadge({ status }: { status: string }) {
   switch (status) {
     case "pending":
-      return <Badge className="bg-muted text-muted-foreground">Pending</Badge>;
+      return <Badge variant="secondary">Pending</Badge>;
     case "accepted":
-      return <Badge className="bg-primary/10 text-primary">Accepted</Badge>;
+      return <Badge>Accepted</Badge>;
     case "rejected":
-      return <Badge className="bg-destructive/10 text-destructive">Rejected</Badge>;
+      return <Badge variant="error">Rejected</Badge>;
     case "completed":
-      return <Badge className="bg-primary/10 text-primary">Completed</Badge>;
+      return <Badge>Completed</Badge>;
     case "cancelled":
       return <Badge variant="outline">Cancelled</Badge>;
     default:
@@ -44,18 +45,15 @@ function StatusBadge({ status }: { status: string }) {
   }
 }
 
-function PriorityBadge({ priority }: { priority: string }) {
+/** Referral priority as a stock coss Badge; only an emergency is red. */
+export function ReferralPriorityBadge({ priority }: { priority: string }) {
   switch (priority) {
     case "emergency":
-      return <Badge className="bg-destructive/10 text-destructive text-xs">EMERGENCY</Badge>;
+      return <Badge variant="error">EMERGENCY</Badge>;
     case "urgent":
-      return <Badge className="bg-muted text-muted-foreground text-xs">URGENT</Badge>;
+      return <Badge variant="secondary">URGENT</Badge>;
     default:
-      return (
-        <Badge variant="outline" className="text-xs">
-          Routine
-        </Badge>
-      );
+      return <Badge variant="outline">Routine</Badge>;
   }
 }
 
@@ -103,7 +101,7 @@ export function ReferralDetailSheet({
         <DrawerHeader>
           <DrawerTitle className="flex items-center gap-2">
             Referral
-            <StatusBadge status={display.status} />
+            <ReferralStatusBadge status={display.status} />
           </DrawerTitle>
           <DrawerDescription>
             {direction === "sent" ? "Outgoing" : "Incoming"} referral details
@@ -112,8 +110,8 @@ export function ReferralDetailSheet({
 
         <DrawerPanel className="flex flex-col gap-5">
           {/* Patient */}
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
-            <UserIcon className="size-4 text-primary" />
+          <div className="flex items-center gap-2">
+            <UserIcon className="size-4 text-muted-foreground" />
             <span className="text-sm font-medium">{display.patient_name}</span>
           </div>
 
@@ -122,7 +120,7 @@ export function ReferralDetailSheet({
             <div>
               <p className="text-xs text-muted-foreground">Priority</p>
               <div className="mt-0.5">
-                <PriorityBadge priority={display.priority} />
+                <ReferralPriorityBadge priority={display.priority} />
               </div>
             </div>
             <div>
@@ -167,7 +165,7 @@ export function ReferralDetailSheet({
           {display.clinical_notes && (
             <div>
               <p className="text-xs text-muted-foreground mb-1">Clinical Notes</p>
-              <p className="text-sm rounded-md bg-muted p-3 text-muted-foreground">{display.clinical_notes}</p>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{display.clinical_notes}</p>
             </div>
           )}
 
@@ -181,7 +179,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("accepted")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <CircleCheckIcon className="mr-1" data-icon="inline-end" />
+                  <CircleCheckIcon data-icon="inline-start" />
                   Accept
                 </Button>
               )}
@@ -193,7 +191,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("rejected")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <CircleXIcon className="mr-1" data-icon="inline-end" />
+                  <CircleXIcon data-icon="inline-start" />
                   Reject
                 </Button>
               )}

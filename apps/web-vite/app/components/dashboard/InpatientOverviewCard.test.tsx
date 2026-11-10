@@ -159,6 +159,10 @@ describe("InpatientOverviewCard", () => {
     }
     const diagnosis = within(drawer).getByText("Respiratory Infections");
     expect(diagnosis.closest('[data-slot="card"]')).not.toBeNull();
+    // The rank marker is a coss Avatar fallback, not a tinted circle.
+    const rank = within(diagnosis.closest('[data-slot="card"]') as HTMLElement).getByText("1");
+    expect(rank.closest('[data-slot="avatar"]')).not.toBeNull();
+    expect(drawer.innerHTML).not.toContain("bg-primary/10");
     expect(drawer.innerHTML).not.toMatch(/border-border\/\d+|bg-card\/\d+|hover:bg-muted\/\d+/);
   });
 });

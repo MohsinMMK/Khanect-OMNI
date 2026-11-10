@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import {
+  Alert,
+  AlertDescription,
+  Badge,
   Drawer,
   DrawerDescription,
   DrawerHeader,
   DrawerPanel,
   DrawerPopup,
   DrawerTitle,
+  Field,
+  FieldLabel,
   Input,
-  Label,
   Separator,
   Textarea,
 } from "@khanect/ui";
@@ -92,68 +96,67 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
         </DrawerHeader>
 
         <DrawerPanel className="flex flex-col gap-5">
-          {/* Details Grid */}
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <p className="text-xs text-muted-foreground">Patient ID</p>
-              <p className="font-medium truncate text-muted-foreground">{displayClaim.patient_id}</p>
+          {/* Details */}
+          <dl className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">Patient ID</dt>
+              <dd className="font-medium truncate text-muted-foreground">{displayClaim.patient_id}</dd>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Policy ID</p>
-              <p className="font-medium text-muted-foreground">{displayClaim.insurance_policy_id}</p>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">Policy ID</dt>
+              <dd className="font-medium text-muted-foreground">{displayClaim.insurance_policy_id}</dd>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Claim Amount</p>
-              <p className="font-medium text-muted-foreground">{formatCurrency(displayClaim.claim_amount)}</p>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">Claim Amount</dt>
+              <dd className="font-medium text-muted-foreground">
+                {formatCurrency(displayClaim.claim_amount)}
+              </dd>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Approved Amount</p>
-              <p className="font-medium text-muted-foreground">
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">Approved Amount</dt>
+              <dd className="font-medium text-muted-foreground">
                 {displayClaim.approved_amount > 0
                   ? formatCurrency(displayClaim.approved_amount)
                   : "—"}
-              </p>
+              </dd>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Submission Date</p>
-              <p className="font-medium text-muted-foreground">{formatDate(displayClaim.submission_date)}</p>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">Submission Date</dt>
+              <dd className="font-medium text-muted-foreground">
+                {formatDate(displayClaim.submission_date)}
+              </dd>
             </div>
             {displayClaim.approval_date && (
-              <div>
-                <p className="text-xs text-muted-foreground">Approval Date</p>
-                <p className="font-medium text-muted-foreground">{formatDate(displayClaim.approval_date)}</p>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-xs text-muted-foreground">Approval Date</dt>
+                <dd className="font-medium text-muted-foreground">
+                  {formatDate(displayClaim.approval_date)}
+                </dd>
               </div>
             )}
-            <div>
-              <p className="text-xs text-muted-foreground">Resubmissions</p>
-              <p className="font-medium text-muted-foreground">{displayClaim.resubmission_count}</p>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">Resubmissions</dt>
+              <dd className="font-medium text-muted-foreground">{displayClaim.resubmission_count}</dd>
             </div>
-          </div>
-
-          {/* Invoice IDs */}
-          {displayClaim.invoice_ids && displayClaim.invoice_ids.length > 0 && (
-            <div>
-              <p className="text-xs text-muted-foreground mb-1.5">Linked Invoices</p>
-              <div className="flex flex-wrap gap-1.5">
-                {displayClaim.invoice_ids.map((id) => (
-                  <span
-                    key={id}
-                    className="inline-flex items-center rounded-md bg-muted px-2 py-1 text-xs font-medium"
-                  >
-                    {id}
-                  </span>
-                ))}
+            {displayClaim.invoice_ids && displayClaim.invoice_ids.length > 0 && (
+              <div className="col-span-2 flex flex-col gap-1.5">
+                <dt className="text-xs text-muted-foreground">Linked Invoices</dt>
+                <dd className="flex flex-wrap gap-1.5">
+                  {displayClaim.invoice_ids.map((id) => (
+                    <Badge key={id} variant="outline">
+                      {id}
+                    </Badge>
+                  ))}
+                </dd>
               </div>
-            </div>
-          )}
-
-          {/* Notes */}
-          {displayClaim.notes && (
-            <div>
-              <p className="text-xs text-muted-foreground mb-1.5">Notes</p>
-              <p className="text-sm rounded-md bg-muted p-3 text-muted-foreground">{displayClaim.notes}</p>
-            </div>
-          )}
+            )}
+            {displayClaim.notes && (
+              <div className="col-span-2 flex flex-col gap-1.5">
+                <dt className="text-xs text-muted-foreground">Notes</dt>
+                <dd className="text-muted-foreground">{displayClaim.notes}</dd>
+              </div>
+            )}
+          </dl>
 
           <Separator />
 
@@ -162,8 +165,8 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
             <p className="text-xs font-medium text-muted-foreground">Workflow</p>
 
             {nextStatuses.includes("approved") && (
-              <div className="flex flex-col gap-2">
-                <Label className="text-xs">Approved Amount (₹)</Label>
+              <Field>
+                <FieldLabel>Approved Amount (₹)</FieldLabel>
                 <Input
                   type="number"
                   min="0"
@@ -172,19 +175,19 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
                   onChange={(e) => setApprovedAmount(e.target.value)}
                   placeholder="Enter approved amount"
                 />
-              </div>
+              </Field>
             )}
 
             {nextStatuses.includes("rejected") && (
-              <div className="flex flex-col gap-2">
-                <Label className="text-xs">Rejection Reason</Label>
+              <Field>
+                <FieldLabel>Rejection Reason</FieldLabel>
                 <Textarea
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="Reason for rejection"
                   rows={2}
                 />
-              </div>
+              </Field>
             )}
 
             <ClaimWorkflowActions
@@ -195,10 +198,10 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <CircleAlertIcon className="size-4 shrink-0" />
-              {error}
-            </div>
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
         </DrawerPanel>
       </DrawerPopup>

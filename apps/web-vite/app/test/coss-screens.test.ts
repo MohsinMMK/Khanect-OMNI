@@ -1,0 +1,62 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { describe, expect, it } from "vite-plus/test";
+
+/**
+ * Stage 5 hard bans: authenticated screens are built from coss parts, never hand-built controls or
+ * surfaces. Out of scope: the schedule screens (Stage 6 replaces them with kloq) and the auth and
+ * landing pages (Stage 7).
+ */
+const appDir = resolve(import.meta.dirname, "..");
+const OUT_OF_SCOPE = [
+  /^components\/schedule\//,
+  /^components\/landing\//,
+  /^routes\/_auth\./,
+  /^routes\/(index|website)/,
+  /schedule/,
+];
+
+function* sourceFiles(dir: string): Generator<string> {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (["node_modules", "__tests__", "test", "e2e"].includes(entry.name) || entry.name.startsWith(".")) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) yield* sourceFiles(full);
+    else if (/\.tsx$/.test(entry.name) && !/\.test\.tsx$/.test(entry.name)) yield full;
+  }
+}
+
+const screens = [...sourceFiles(appDir)]
+  .map((file) => ({ rel: relative(appDir, file).replaceAll("\\", "/"), text: readFileSync(file, "utf8") }))
+  .filter(({ rel }) => !OUT_OF_SCOPE.some((re) => re.test(rel)));
+
+function offenders(re: RegExp) {
+  return screens.flatMap(({ rel, text }) =>
+    text.split("\n").flatMap((line, i) => (re.test(line) ? [`${rel}:${i + 1}`] : [])),
+  );
+}
+
+describe("authenticated screens use coss parts (Stage 5)", () => {
+  it("no raw <button> (use coss Button / ToolbarButton / MenuItem)", () => {
+    expect(offenders(/<button\b/)).toEqual([]);
+  });
+
+  it("no raw <input> except file and hidden inputs (use coss Input, Checkbox, Radio, Switch)", () => {
+    expect(offenders(/<input\b(?![^>]*type=["'](file|hidden)["'])/)).toEqual([]);
+  });
+
+  it("no raw <table> (use coss Table)", () => {
+    expect(offenders(/<table\b/)).toEqual([]);
+  });
+
+  it("no arbitrary pixel text sizes (coss and the Cal Sans guide sizes only)", () => {
+    expect(offenders(/\btext-\[\d+(\.\d+)?px\]/)).toEqual([]);
+  });
+
+  it("no color-mix() styling in components (coss tokens only)", () => {
+    expect(offenders(/color-mix\(/)).toEqual([]);
+  });
+
+  it("no custom shadows (coss components bring their own)", () => {
+    expect(offenders(/\bshadow-(sm|md|lg|xl|2xl)\b/)).toEqual([]);
+  });
+});

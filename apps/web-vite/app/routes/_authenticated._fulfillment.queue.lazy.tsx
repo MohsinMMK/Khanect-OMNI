@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, type KeyboardEvent, type ReactNode } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { fulfillmentQueueQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
@@ -19,24 +19,40 @@ import {
 } from "lucide-react";
 import { QueueTypeBadge } from "../components/fulfillment/QueueTypeBadge";
 import { useUpdateQueueItemStatusMutation } from "@khanect/data-layer";
-import { Alert, AlertDescription } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
-import { Separator } from "@khanect/ui";
 import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
   Drawer,
-  DrawerPopup,
-  DrawerHeader,
-  DrawerTitle,
+  DrawerClose,
   DrawerDescription,
   DrawerFooter,
+  DrawerHeader,
   DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Frame,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  ToggleGroup,
+  ToggleGroupItem,
+  toastManager,
 } from "@khanect/ui";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { toastManager } from "@khanect/ui";
-import { cn } from "@khanect/ui/lib/utils";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -170,50 +186,15 @@ function timeAgo(isoStr: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-function typeIconBg(type: FulfillmentQueueItem["type"]): string {
-  switch (type) {
-    case "pharmacy":
-      return "bg-primary/10 text-primary";
-    case "lab":
-      return "bg-muted text-muted-foreground";
-    case "diagnostic":
-      return "bg-secondary text-secondary-foreground";
-    case "service":
-      return "bg-muted text-muted-foreground";
-    case "prescription":
-      return "bg-primary/10 text-primary";
-    case "requisition":
-      return "bg-secondary text-secondary-foreground";
-    default:
-      return "bg-muted text-muted-foreground";
-  }
-}
-
-function queuePriorityAccent(priority: FulfillmentQueueItem["priority"]): string {
-  switch (priority) {
-    case "stat":
-      return "ring-destructive/20";
-    case "urgent":
-      return "ring-warning/20";
-    default:
-      return "ring-foreground/5 dark:ring-foreground/10";
-  }
-}
-
 function TypeIcon({ type, className }: { type: FulfillmentQueueItem["type"]; className?: string }) {
   switch (type) {
     case "pharmacy":
+    case "prescription":
       return <PackageIcon className={className} />;
     case "lab":
       return <DropletIcon className={className} />;
     case "diagnostic":
       return <StethoscopeIcon className={className} />;
-    case "service":
-      return <WrenchIcon className={className} />;
-    case "prescription":
-      return <PackageIcon className={className} />;
-    case "requisition":
-      return <WrenchIcon className={className} />;
     default:
       return <WrenchIcon className={className} />;
   }
@@ -237,47 +218,30 @@ const STATUS_LABELS: Record<StatusFilter, string> = {
   cancelled: "Cancelled",
 };
 
+const STATUS_FILTERS: StatusFilter[] = ["all", "pending", "in_progress", "completed", "cancelled"];
+const TYPE_FILTERS: TypeFilter[] = ["all", "pharmacy", "lab", "diagnostic", "service"];
+
 // ---------------------------------------------------------------------------
-// Priority Badge
+// Badges (stock coss variants; only STAT and cancelled were red, and stay red)
 // ---------------------------------------------------------------------------
 
 function PriorityBadge({ priority }: { priority: FulfillmentQueueItem["priority"] }) {
   switch (priority) {
     case "stat":
-      return (
-        <Badge className="bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/10">
-          STAT
-        </Badge>
-      );
+      return <Badge variant="error">STAT</Badge>;
     case "urgent":
-      return (
-        <Badge className="bg-muted text-muted-foreground border border-border/20 hover:bg-muted">
-          Urgent
-        </Badge>
-      );
+      return <Badge variant="outline">Urgent</Badge>;
     default:
       return <Badge variant="secondary">Routine</Badge>;
   }
 }
 
-// ---------------------------------------------------------------------------
-// Status Badge
-// ---------------------------------------------------------------------------
-
 function StatusBadge({ status }: { status: FulfillmentQueueItem["status"] }) {
   switch (status) {
     case "in_progress":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          In Progress
-        </Badge>
-      );
+      return <Badge>In Progress</Badge>;
     case "completed":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          Completed
-        </Badge>
-      );
+      return <Badge>Completed</Badge>;
     case "cancelled":
       return <Badge variant="destructive">Cancelled</Badge>;
     default:
@@ -289,38 +253,55 @@ function StatusBadge({ status }: { status: FulfillmentQueueItem["status"] }) {
 // Stat Tile (informational — no nav link on queue page)
 // ---------------------------------------------------------------------------
 
-function StatTile({
-  label,
-  count,
-  icon,
-  iconBg,
-  valueClass,
-}: {
-  label: string;
-  count: number;
-  icon: React.ReactNode;
-  iconBg?: string;
-  valueClass?: string;
-}) {
+function StatTile({ label, count, icon }: { label: string; count: number; icon: ReactNode }) {
   return (
     <Card>
-      <CardPanel className="flex items-center gap-3 p-4">
-        <div
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-2xl",
-            iconBg ?? "bg-muted",
-          )}
-        >
-          {icon}
-        </div>
-        <div className="min-w-0">
-          <p className={cn("text-muted-foreground", "text-xl font-semibold tabular-nums leading-none", valueClass)}>
-            {count}
-          </p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{label}</p>
-        </div>
-      </CardPanel>
+      <CardHeader>
+        <CardDescription>{label}</CardDescription>
+        <CardTitle className="text-2xl font-bold tabular-nums">{count}</CardTitle>
+        <CardAction className="text-muted-foreground">{icon}</CardAction>
+      </CardHeader>
     </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Filters: one-of coss ToggleGroup (pressing the selected option keeps it selected)
+// ---------------------------------------------------------------------------
+
+function FilterToggleGroup<T extends string>({
+  label,
+  options,
+  labels,
+  counts,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: T[];
+  labels: Record<T, string>;
+  counts: Record<T, number>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <ToggleGroup
+      aria-label={label}
+      aria-live="polite"
+      size="sm"
+      className="flex-wrap"
+      value={[value]}
+      onValueChange={(next) => {
+        if (next[0]) onChange(next[0] as T);
+      }}
+    >
+      {options.map((option) => (
+        <ToggleGroupItem key={option} value={option}>
+          {labels[option]}{" "}
+          <span className="tabular-nums text-muted-foreground">{counts[option]}</span>
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }
 
@@ -335,46 +316,39 @@ function QueueItemRow({
   item: FulfillmentQueueItem;
   onOpen: (item: FulfillmentQueueItem) => void;
 }) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onOpen(item);
+  }
+
   return (
-    <div
+    <FramePanel
       role="button"
       tabIndex={0}
       onClick={() => onOpen(item)}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen(item)}
-      className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        queuePriorityAccent(item.priority),
-      )}
+      onKeyDown={handleKeyDown}
+      className="flex cursor-pointer items-start gap-3 p-3 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
     >
-      {/* Type icon */}
-      <div
-        className={cn(
-          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
-          typeIconBg(item.type),
-        )}
-      >
-        <TypeIcon type={item.type} className="size-4" />
-      </div>
-
-      {/* Main content */}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium leading-snug text-muted-foreground">{item.patient_name}</p>
-        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{item.description}</p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <TypeIcon type={item.type} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="truncate text-sm font-medium">{item.patient_name}</p>
+        <p className="line-clamp-1 text-xs text-muted-foreground">{item.description}</p>
+        <div className="flex flex-wrap items-center gap-1.5">
           <PriorityBadge priority={item.priority} />
           {item.source_type && <QueueTypeBadge type={item.source_type} />}
           <StatusBadge status={item.status} />
-          <span className="text-[11px] text-muted-foreground">
-            <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
-          </span>
+          <time dateTime={item.created_at} className="text-xs text-muted-foreground">
+            {timeAgo(item.created_at)}
+          </time>
         </div>
       </div>
-    </div>
+    </FramePanel>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Queue Item Detail Sheet
+// Queue Item Detail Drawer
 // ---------------------------------------------------------------------------
 
 function QueueItemSheet({
@@ -394,99 +368,64 @@ function QueueItemSheet({
 }) {
   if (!item) return null;
 
+  function updateStatus(id: string, status: "in_progress" | "completed") {
+    updateQueueItemStatus.mutate(
+      { id, status },
+      {
+        onSuccess: () => {
+          toastManager.add({ type: "success", title: "Status updated" });
+          onStatusUpdated();
+        },
+      },
+    );
+  }
+
   return (
     <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onClose()} position="right">
-      <DrawerPopup showCloseButton className="flex w-full flex-col gap-0 p-0 sm:max-w-[460px]">
-        <DrawerHeader className="border-b border-border px-6 py-5">
-          <DrawerTitle className="text-base">{item.patient_name}</DrawerTitle>
+      <DrawerPopup showCloseButton className="sm:max-w-[460px]">
+        <DrawerHeader>
+          <DrawerTitle>{item.patient_name}</DrawerTitle>
           <DrawerDescription className="line-clamp-2">{item.description}</DrawerDescription>
         </DrawerHeader>
 
-        <DrawerPanel className="flex flex-col gap-5 px-6 py-5">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Type</span>
-              <div className="flex items-center gap-2">
-                <div
-                  className={cn(
-                    "flex size-6 items-center justify-center rounded",
-                    typeIconBg(item.type),
-                  )}
-                >
-                  <TypeIcon type={item.type} className="size-3.5" />
-                </div>
-                <span className="text-sm font-medium">{TYPE_LABELS[item.type]}</span>
-              </div>
+        <DrawerPanel>
+          <dl className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs text-muted-foreground">Type</dt>
+              <dd className="flex items-center gap-2 font-medium">
+                <TypeIcon type={item.type} className="size-4 text-muted-foreground" />
+                {TYPE_LABELS[item.type]}
+              </dd>
             </div>
-
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Status</span>
-              <div className="mt-0.5">
+            <div className="flex flex-col items-start gap-1">
+              <dt className="text-xs text-muted-foreground">Status</dt>
+              <dd>
                 <StatusBadge status={item.status} />
-              </div>
+              </dd>
             </div>
-
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Priority</span>
-              <div className="mt-0.5">
+            <div className="flex flex-col items-start gap-1">
+              <dt className="text-xs text-muted-foreground">Priority</dt>
+              <dd>
                 <PriorityBadge priority={item.priority} />
-              </div>
+              </dd>
             </div>
-
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Received</span>
-              <time dateTime={item.created_at} className="text-sm font-medium">
-                {timeAgo(item.created_at)}
-              </time>
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs text-muted-foreground">Received</dt>
+              <dd className="font-medium">
+                <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
+              </dd>
             </div>
-          </div>
+          </dl>
         </DrawerPanel>
 
-        <DrawerFooter className="mt-auto border-t border-border px-6 py-4">
-          <div className="flex w-full items-center justify-between">
-            <Button variant="outline" size="sm" onClick={onClose}>
-              Close
-            </Button>
-            <div className="flex gap-2">
-              {item.status === "pending" && (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    updateQueueItemStatus.mutate(
-                      { id: item.id, status: "in_progress" },
-                      {
-                        onSuccess: () => {
-                          toastManager.add({ type: "success", title: "Status updated" });
-                          onStatusUpdated();
-                        },
-                      },
-                    );
-                  }}
-                >
-                  Process Order
-                </Button>
-              )}
-              {item.status === "in_progress" && (
-                <Button
-                  size="sm"
-                  className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
-                  onClick={() => {
-                    updateQueueItemStatus.mutate(
-                      { id: item.id, status: "completed" },
-                      {
-                        onSuccess: () => {
-                          toastManager.add({ type: "success", title: "Status updated" });
-                          onStatusUpdated();
-                        },
-                      },
-                    );
-                  }}
-                >
-                  Mark Complete
-                </Button>
-              )}
-            </div>
-          </div>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+          {item.status === "pending" && (
+            <Button onClick={() => updateStatus(item.id, "in_progress")}>Process Order</Button>
+          )}
+          {item.status === "in_progress" && (
+            <Button onClick={() => updateStatus(item.id, "completed")}>Mark Complete</Button>
+          )}
         </DrawerFooter>
       </DrawerPopup>
     </Drawer>
@@ -496,6 +435,12 @@ function QueueItemSheet({
 // ---------------------------------------------------------------------------
 // Main Page
 // ---------------------------------------------------------------------------
+
+const PRIORITY_ORDER: Record<FulfillmentQueueItem["priority"], number> = {
+  stat: 0,
+  urgent: 1,
+  routine: 2,
+};
 
 function FulfillmentQueuePage() {
   const sessionQuery = useTenantSessionQuery(webRuntime);
@@ -515,18 +460,7 @@ function FulfillmentQueuePage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const updateQueueItemStatus = useUpdateQueueItemStatusMutation(webRuntime);
 
-  // Stats from full unfiltered list
-  const pendingCount = useMemo(() => items.filter((i) => i.status === "pending").length, [items]);
-  const inProgressCount = useMemo(
-    () => items.filter((i) => i.status === "in_progress").length,
-    [items],
-  );
-  const completedCount = useMemo(
-    () => items.filter((i) => i.status === "completed").length,
-    [items],
-  );
-
-  // Per-status and per-type counts from full list (absolute totals)
+  // Per-status and per-type counts from the full unfiltered list (absolute totals)
   const statusCounts = useMemo(
     () => ({
       all: items.length,
@@ -563,10 +497,9 @@ function FulfillmentQueuePage() {
     });
   }, [items, activeStatus, activeType, search]);
 
-  const priorityOrder = { stat: 0, urgent: 1, routine: 2 };
   const sortedItems = useMemo(() => {
     return [...filteredItems].sort((a, b) => {
-      const prioDiff = priorityOrder[a.priority] - priorityOrder[b.priority];
+      const prioDiff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
       if (prioDiff !== 0) return prioDiff;
       return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
     });
@@ -593,165 +526,90 @@ function FulfillmentQueuePage() {
 
         {queueQuery.error ? (
           <Alert>
-            <CircleAlertIcon className="size-4 text-muted-foreground" />
+            <CircleAlertIcon />
             <AlertDescription>
               Fulfillment queue could not be loaded. Check backend access and try again.
             </AlertDescription>
           </Alert>
         ) : null}
 
-        {/* ── Warning banner ──────────────────────────────────────── */}
         {warning && (
           <Alert>
-            <CircleAlertIcon className="size-4 text-muted-foreground" />
+            <CircleAlertIcon />
             <AlertDescription>{warning}</AlertDescription>
           </Alert>
         )}
 
-        {/* ── Stats strip ─────────────────────────────────────────── */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile
-            label="Total"
-            count={items.length}
-            icon={<ClipboardListIcon className="size-4 text-muted-foreground" />}
-          />
-          <StatTile
-            label="Pending"
-            count={pendingCount}
-            icon={
-              <ClockIcon
-                className={cn(
-                  "size-4",
-                  pendingCount > 0 ? "text-muted-foreground" : "text-muted-foreground",
-                )}
-              />
-            }
-            iconBg={pendingCount > 0 ? "bg-muted" : undefined}
-            valueClass={pendingCount > 0 ? "text-muted-foreground" : undefined}
-          />
+          <StatTile label="Total" count={items.length} icon={<ClipboardListIcon className="size-4" />} />
+          <StatTile label="Pending" count={statusCounts.pending} icon={<ClockIcon className="size-4" />} />
           <StatTile
             label="In Progress"
-            count={inProgressCount}
-            icon={
-              <UserIcon
-                className={cn(
-                  "size-4",
-                  inProgressCount > 0 ? "text-primary" : "text-muted-foreground",
-                )}
-              />
-            }
-            iconBg={inProgressCount > 0 ? "bg-primary/10" : undefined}
-            valueClass={inProgressCount > 0 ? "text-primary" : undefined}
+            count={statusCounts.in_progress}
+            icon={<UserIcon className="size-4" />}
           />
           <StatTile
             label="Completed Today"
-            count={completedCount}
-            icon={
-              <CircleCheckIcon
-                className={cn(
-                  "size-4",
-                  completedCount > 0 ? "text-primary" : "text-muted-foreground",
-                )}
-              />
-            }
-            iconBg={completedCount > 0 ? "bg-primary/10" : undefined}
-            valueClass={completedCount > 0 ? "text-primary" : undefined}
+            count={statusCounts.completed}
+            icon={<CircleCheckIcon className="size-4" />}
           />
         </div>
 
-        {/* ── Search ──────────────────────────────────────────────── */}
-        <InputGroup>
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search patients, orders…"
+        <div className="flex flex-col gap-3">
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search patients, orders…"
+            />
+          </InputGroup>
+          <FilterToggleGroup
+            label="Filter by status"
+            options={STATUS_FILTERS}
+            labels={STATUS_LABELS}
+            counts={statusCounts}
+            value={activeStatus}
+            onChange={setActiveStatus}
           />
-        </InputGroup>
+          <FilterToggleGroup
+            label="Filter by type"
+            options={TYPE_FILTERS}
+            labels={TYPE_LABELS}
+            counts={typeCounts}
+            value={activeType}
+            onChange={setActiveType}
+          />
+        </div>
 
-        {/* ── Status filter pills ──────────────────────────────────── */}
-        <div className="flex flex-wrap gap-1.5" aria-live="polite">
-          {(["all", "pending", "in_progress", "completed", "cancelled"] as StatusFilter[]).map(
-            (s) => (
-              <button
-                key={s}
-                onClick={() => setActiveStatus(s)}
-                className={cn(
-                  "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
-                  activeStatus === s
-                    ? "border-primary/30 bg-primary/10 text-primary"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {STATUS_LABELS[s]}
-                <span className="text-xs tabular-nums">{statusCounts[s]}</span>
-              </button>
-            ),
+        <Frame>
+          <FrameHeader className="flex-row items-center justify-between gap-2">
+            <FrameTitle>Queue Items</FrameTitle>
+            <Badge variant="secondary">{filteredItems.length}</Badge>
+          </FrameHeader>
+          {sortedItems.length === 0 ? (
+            <FramePanel>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <ClipboardListIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>No items match</EmptyTitle>
+                  <EmptyDescription>
+                    No queue items match the current filters. Try clearing filters or check back
+                    later.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </FramePanel>
+          ) : (
+            sortedItems.map((item) => <QueueItemRow key={item.id} item={item} onOpen={openItem} />)
           )}
-        </div>
-
-        {/* ── Type filter pills ────────────────────────────────────── */}
-        <div className="flex flex-wrap gap-1.5">
-          {(["all", "pharmacy", "lab", "diagnostic", "service"] as TypeFilter[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setActiveType(t)}
-              className={cn(
-                "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
-                activeType === t
-                  ? "border-primary/30 bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {TYPE_LABELS[t]}
-              <span className="text-xs tabular-nums">{typeCounts[t]}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* ── Queue items list ─────────────────────────────────────── */}
-        <Card className="overflow-hidden">
-          <CardHeader className="border-b border-border pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold">Queue Items</CardTitle>
-              <Badge variant="secondary">{filteredItems.length}</Badge>
-            </div>
-          </CardHeader>
-          <CardPanel className="p-0">
-            {sortedItems.length === 0 ? (
-              <div className="p-6">
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia>
-                      <ClipboardListIcon className="size-6 text-muted-foreground" />
-                    </EmptyMedia>
-                    <EmptyTitle>No items match</EmptyTitle>
-                    <EmptyDescription>
-                      No queue items match the current filters. Try clearing filters or check back
-                      later.
-                    </EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              </div>
-            ) : (
-              <div className="flex flex-col">
-                {sortedItems.map((item, i) => (
-                  <div key={item.id}>
-                    <div className="px-2">
-                      <QueueItemRow item={item} onOpen={openItem} />
-                    </div>
-                    {i < sortedItems.length - 1 && <Separator className="mx-4" />}
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardPanel>
-        </Card>
+        </Frame>
       </PageSurface>
 
-      {/* Queue item detail sheet */}
       <QueueItemSheet
         item={selectedItem}
         open={sheetOpen}

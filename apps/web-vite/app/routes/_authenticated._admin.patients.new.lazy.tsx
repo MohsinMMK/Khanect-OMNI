@@ -5,6 +5,8 @@ import { useAppForm } from "../components/forms/form-hook";
 import { patientKeys } from "@khanect/data-layer";
 import { createPatientServerFn } from "../lib/server-fns/patients";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { CircleAlertIcon } from "lucide-react";
 
 // Form-local schema that accepts empty strings for optional fields
 // (the UI components use empty string for unselected/unfilled optional inputs).
@@ -81,9 +83,10 @@ function NewPatientPage() {
       <PageHeader title="New Patient" description="Enter patient details to create a new record." />
 
       {mutation.error && (
-        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive mb-4">
-          {mutation.error.message}
-        </div>
+        <Alert variant="error">
+          <CircleAlertIcon />
+          <AlertDescription>{mutation.error.message}</AlertDescription>
+        </Alert>
       )}
 
       <form
@@ -91,7 +94,7 @@ function NewPatientPage() {
           e.preventDefault();
           form.handleSubmit();
         }}
-        className="gap-y-6"
+        className="flex flex-col gap-6"
       >
         <div className="flex w-full flex-col gap-7">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

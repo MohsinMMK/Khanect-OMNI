@@ -1,8 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vite-plus/test";
-import type { PlatformUser } from "../../lib/server-fns/platform";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
+import type { PlatformUser, PlatformUserListInput } from "../../lib/server-fns/platform";
 import { PlatformUsersTable } from "./platform-users-table";
+
+const { usersQueryOptionsMock, exportToCsvMock, queryState } = vi.hoisted(() => ({
+  usersQueryOptionsMock: vi.fn((input: unknown) => ({ queryKey: ["platform-users", input] })),
+  exportToCsvMock: vi.fn(),
+  queryState: { total: 4, hasMore: false },
+}));
 
 const USERS: PlatformUser[] = [
   {
@@ -39,6 +46,13 @@ const USERS: PlatformUser[] = [
   },
 ];
 
+vi.mock("../../lib/server-fns/platform", async () => {
+  const actual = await vi.importActual<typeof import("../../lib/server-fns/platform")>(
+    "../../lib/server-fns/platform",
+  );
+  return { ...actual, platformUsersQueryOptions: usersQueryOptionsMock };
+});
+
 vi.mock("@tanstack/react-query", async () => {
   const actual =
     await vi.importActual<typeof import("@tanstack/react-query")>("@tanstack/react-query");
@@ -47,10 +61,35 @@ vi.mock("@tanstack/react-query", async () => {
     useSuspenseQuery: () => ({
       data: {
         users: USERS,
-        pageInfo: { total: USERS.length, limit: 25, offset: 0, hasMore: false },
+        pageInfo: { total: queryState.total, limit: 25, offset: 0, hasMore: queryState.hasMore },
       },
     }),
   };
+});
+
+vi.mock("../../lib/csv-export", () => ({ exportToCsv: exportToCsvMock }));
+
+function lastInput() {
+  return usersQueryOptionsMock.mock.lastCall?.[0] as PlatformUserListInput;
+}
+
+function desktopTable() {
+  return screen.getByRole("table");
+}
+
+function headerCheckbox() {
+  return within(desktopTable()).getByRole("checkbox", { name: "Select all users on this page" });
+}
+
+function rowCheckbox(name: string) {
+  return within(desktopTable()).getByRole("checkbox", { name: `Select ${name}` });
+}
+
+afterEach(() => {
+  queryState.total = 4;
+  queryState.hasMore = false;
+  exportToCsvMock.mockReset();
+  vi.restoreAllMocks();
 });
 
 describe("PlatformUsersTable role filter", () => {
@@ -116,5 +155,103 @@ describe("PlatformUsersTable role filter", () => {
 
     expect(trigger).toHaveTextContent("All roles");
     expect(screen.getByText("4 visible")).toBeInTheDocument();
+  });
+});
+
+describe("PlatformUsersTable on TanStack Table v9", () => {
+  it("renders a coss card table with avatars and Badges", () => {
+    render(<PlatformUsersTable />);
+    const table = within(desktopTable());
+
+    expect(desktopTable().closest('[data-slot="card-frame"]')).not.toBeNull();
+    expect(desktopTable().querySelectorAll('[data-slot="avatar"]')).toHaveLength(USERS.length);
+    expect(table.getAllByText("doctor")[0]).toHaveAttribute("data-slot", "badge");
+    expect(table.getByText("Super Admin", { selector: "[data-slot=badge]" })).toBeInTheDocument();
+  });
+
+  it("sorts on the server from the coss sort buttons", async () => {
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+    const table = within(desktopTable());
+
+    expect(lastInput()).toMatchObject({ sortBy: "fullName", sortDirection: "asc" });
+    expect(table.getByRole("columnheader", { name: "User" })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
+
+    await user.click(table.getByRole("button", { name: "Tenant" }));
+    expect(lastInput()).toMatchObject({ sortBy: "tenantId", sortDirection: "asc" });
+
+    await user.click(table.getByRole("button", { name: "Tenant" }));
+    expect(lastInput()).toMatchObject({ sortBy: "tenantId", sortDirection: "desc" });
+    expect(table.getByRole("columnheader", { name: "Tenant" })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+  });
+
+  it("pages through the server results with coss Pagination", async () => {
+    queryState.total = 60;
+    queryState.hasMore = true;
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+
+    const frame = within(desktopTable().closest<HTMLElement>('[data-slot="card-frame"]')!);
+    expect(frame.getByText("Page 1 of 3")).toBeInTheDocument();
+    await user.click(frame.getByRole("button", { name: "Go to next page" }));
+    expect(lastInput()).toMatchObject({ offset: 25, limit: 25 });
+    expect(frame.getByText("Page 2 of 3")).toBeInTheDocument();
+  });
+
+  it("selects the page: checked at full selection, mixed when partial, and clears", async () => {
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+
+    await user.click(headerCheckbox());
+    expect(headerCheckbox()).toHaveAttribute("aria-checked", "true");
+    for (const user_ of USERS) {
+      expect(rowCheckbox(user_.fullName!)).toHaveAttribute("aria-checked", "true");
+    }
+
+    await user.click(rowCheckbox("Dev Patel"));
+    expect(headerCheckbox()).toHaveAttribute("aria-checked", "mixed");
+
+    await user.click(screen.getByRole("button", { name: "Clear selection" }));
+    expect(headerCheckbox()).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("does not range-select on Shift+click", async () => {
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+
+    await user.click(rowCheckbox("Asha Rao"));
+    await user.keyboard("{Shift>}");
+    await user.click(rowCheckbox("Dev Patel"));
+    await user.keyboard("{/Shift}");
+
+    expect(rowCheckbox("Bilal Khan")).toHaveAttribute("aria-checked", "false");
+    expect(rowCheckbox("Chitra Iyer")).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("searches on the server and clears the search", async () => {
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+
+    await user.type(screen.getByRole("textbox", { name: "Search platform users" }), "asha");
+    expect(lastInput()).toMatchObject({ search: "asha" });
+
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(lastInput().search).toBeUndefined();
+  });
+
+  it("exports the filtered users", async () => {
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-1");
+    const user = userEvent.setup();
+    render(<PlatformUsersTable />);
+
+    await user.click(screen.getByTestId("export-users-csv"));
+    expect(exportToCsvMock.mock.calls[0]?.[1]).toHaveLength(4);
+    expect(addToast).toHaveBeenCalledWith({ type: "success", title: "Exported 4 users" });
   });
 });

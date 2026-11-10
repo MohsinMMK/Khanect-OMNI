@@ -1,5 +1,5 @@
 import { createLazyFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, type KeyboardEvent, type ReactNode } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { fulfillmentBoardQueryOptions } from "../lib/server-fns/fulfillment";
@@ -22,22 +22,38 @@ import {
   StethoscopeIcon,
   WrenchIcon,
 } from "lucide-react";
-import { Alert, AlertDescription } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { Separator } from "@khanect/ui";
 import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
   Drawer,
-  DrawerPopup,
-  DrawerHeader,
-  DrawerTitle,
+  DrawerClose,
   DrawerDescription,
   DrawerFooter,
+  DrawerHeader,
   DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Frame,
+  FrameFooter,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+  ToggleGroup,
+  ToggleGroupItem,
+  cn,
 } from "@khanect/ui";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { cn } from "@khanect/ui/lib/utils";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment")({
@@ -145,6 +161,10 @@ type TypeFilter = "all" | "pharmacy" | "lab" | "diagnostic" | "service";
 // Helpers
 // ---------------------------------------------------------------------------
 
+/** Hover and keyboard focus for coss surfaces that act as a link or button. */
+const interactiveSurface =
+  "cursor-pointer outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background";
+
 function timeAgo(isoStr: string): string {
   const diff = Date.now() - new Date(isoStr).getTime();
   const mins = Math.floor(diff / 60_000);
@@ -155,50 +175,15 @@ function timeAgo(isoStr: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-function typeIconBg(type: FulfillmentQueueItem["type"]): string {
-  switch (type) {
-    case "pharmacy":
-      return "bg-primary/10 text-primary";
-    case "lab":
-      return "bg-muted text-muted-foreground";
-    case "diagnostic":
-      return "bg-secondary text-secondary-foreground";
-    case "service":
-      return "bg-muted text-muted-foreground";
-    case "prescription":
-      return "bg-primary/10 text-primary";
-    case "requisition":
-      return "bg-secondary text-secondary-foreground";
-    default:
-      return "bg-muted text-muted-foreground";
-  }
-}
-
-function queuePriorityAccent(priority: FulfillmentQueueItem["priority"]): string {
-  switch (priority) {
-    case "stat":
-      return "ring-destructive/20";
-    case "urgent":
-      return "ring-warning/20";
-    default:
-      return "ring-foreground/5 dark:ring-foreground/10";
-  }
-}
-
 function TypeIcon({ type, className }: { type: FulfillmentQueueItem["type"]; className?: string }) {
   switch (type) {
     case "pharmacy":
+    case "prescription":
       return <PackageIcon className={className} />;
     case "lab":
       return <DropletIcon className={className} />;
     case "diagnostic":
       return <StethoscopeIcon className={className} />;
-    case "service":
-      return <WrenchIcon className={className} />;
-    case "prescription":
-      return <PackageIcon className={className} />;
-    case "requisition":
-      return <WrenchIcon className={className} />;
     default:
       return <WrenchIcon className={className} />;
   }
@@ -219,12 +204,6 @@ function AlertTypeIcon({
     case "overdue":
       return <ClockIcon className={className} />;
   }
-}
-
-function alertIconBg(type: FulfillmentAlert["type"]): string {
-  return type === "urgent_order"
-    ? "bg-destructive/10 text-destructive"
-    : "bg-muted text-muted-foreground";
 }
 
 function alertTypeLabel(type: FulfillmentAlert["type"]): string {
@@ -254,47 +233,29 @@ const TYPE_LABELS: Record<FulfillmentQueueItem["type"] | "all", string> = {
   requisition: "Requisition",
 };
 
+const TYPE_FILTERS: TypeFilter[] = ["all", "pharmacy", "lab", "diagnostic", "service"];
+
 // ---------------------------------------------------------------------------
-// Priority Badge
+// Badges (stock coss variants; only STAT was red, and stays red)
 // ---------------------------------------------------------------------------
 
 function PriorityBadge({ priority }: { priority: FulfillmentQueueItem["priority"] }) {
   switch (priority) {
     case "stat":
-      return (
-        <Badge className="bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/10">
-          STAT
-        </Badge>
-      );
+      return <Badge variant="error">STAT</Badge>;
     case "urgent":
-      return (
-        <Badge className="bg-muted text-muted-foreground border border-border/20 hover:bg-muted">
-          Urgent
-        </Badge>
-      );
+      return <Badge variant="outline">Urgent</Badge>;
     default:
       return <Badge variant="secondary">Routine</Badge>;
   }
 }
 
-// ---------------------------------------------------------------------------
-// Status Badge
-// ---------------------------------------------------------------------------
-
 function StatusBadge({ status }: { status: FulfillmentQueueItem["status"] }) {
   switch (status) {
     case "in_progress":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          In Progress
-        </Badge>
-      );
+      return <Badge>In Progress</Badge>;
     case "completed":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          Completed
-        </Badge>
-      );
+      return <Badge>Completed</Badge>;
     case "cancelled":
       return <Badge variant="secondary">Cancelled</Badge>;
     default:
@@ -303,45 +264,30 @@ function StatusBadge({ status }: { status: FulfillmentQueueItem["status"] }) {
 }
 
 // ---------------------------------------------------------------------------
-// Stat Tile
+// Stat Tile: the coss Card is the link
 // ---------------------------------------------------------------------------
 
 function StatTile({
   label,
   count,
   icon,
-  iconBg,
   valueClass,
   href,
 }: {
   label: string;
   count: number;
-  icon: React.ReactNode;
-  iconBg?: string;
+  icon: ReactNode;
   valueClass?: string;
   href: string;
 }) {
   return (
-    <Link to={href} className="block">
-      <Card className="cursor-pointer transition-shadow ">
-        <CardPanel className="flex items-center gap-3 p-4">
-          <div
-            className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-2xl",
-              iconBg ?? "bg-muted",
-            )}
-          >
-            {icon}
-          </div>
-          <div className="min-w-0">
-            <p className={cn("text-muted-foreground", "text-xl font-semibold tabular-nums leading-none", valueClass)}>
-              {count}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{label}</p>
-          </div>
-        </CardPanel>
-      </Card>
-    </Link>
+    <Card render={<Link to={href} />} className={interactiveSurface}>
+      <CardHeader>
+        <CardDescription>{label}</CardDescription>
+        <CardTitle className={cn("text-2xl font-bold tabular-nums", valueClass)}>{count}</CardTitle>
+        <CardAction>{icon}</CardAction>
+      </CardHeader>
+    </Card>
   );
 }
 
@@ -356,40 +302,33 @@ function QueueItemRow({
   item: FulfillmentQueueItem;
   onOpen: (item: FulfillmentQueueItem) => void;
 }) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onOpen(item);
+  }
+
   return (
-    <div
+    <FramePanel
       role="button"
       tabIndex={0}
       onClick={() => onOpen(item)}
-      onKeyDown={(e) => e.key === "Enter" && onOpen(item)}
-      className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        queuePriorityAccent(item.priority),
-      )}
+      onKeyDown={handleKeyDown}
+      className={cn("flex items-start gap-3 p-3", interactiveSurface)}
     >
-      {/* Type icon */}
-      <div
-        className={cn(
-          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
-          typeIconBg(item.type),
-        )}
-      >
-        <TypeIcon type={item.type} className="size-4" />
-      </div>
-
-      {/* Main content */}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium leading-snug text-muted-foreground">{item.patient_name}</p>
-        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{item.description}</p>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+      <TypeIcon type={item.type} className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="truncate text-sm font-medium">{item.patient_name}</p>
+        <p className="line-clamp-1 text-xs text-muted-foreground">{item.description}</p>
+        <div className="flex flex-wrap items-center gap-1.5">
           <PriorityBadge priority={item.priority} />
           <Badge variant="outline">{TYPE_LABELS[item.type]}</Badge>
-          <span className="text-[11px] text-muted-foreground">
-            <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
-          </span>
+          <time dateTime={item.created_at} className="text-xs text-muted-foreground">
+            {timeAgo(item.created_at)}
+          </time>
         </div>
       </div>
-    </div>
+    </FramePanel>
   );
 }
 
@@ -399,30 +338,26 @@ function QueueItemRow({
 
 function AlertRow({ alert }: { alert: FulfillmentAlert }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl p-3">
-      <div
+    <FramePanel className="flex items-start gap-3 p-3">
+      <AlertTypeIcon
+        type={alert.type}
         className={cn(
-          "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
-          alertIconBg(alert.type),
+          "mt-0.5 size-4 shrink-0",
+          alert.type === "urgent_order" ? "text-destructive" : "text-muted-foreground",
         )}
-      >
-        <AlertTypeIcon type={alert.type} className="size-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium leading-snug text-muted-foreground">{alert.title}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          {alertTypeLabel(alert.type)}{" "}
-          <span className="text-[11px]">
-            · <time dateTime={alert.created_at}>{timeAgo(alert.created_at)}</time>
-          </span>
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="truncate text-sm font-medium">{alert.title}</p>
+        <p className="text-xs text-muted-foreground">
+          {alertTypeLabel(alert.type)} · <time dateTime={alert.created_at}>{timeAgo(alert.created_at)}</time>
         </p>
       </div>
-    </div>
+    </FramePanel>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Queue Item Detail Sheet
+// Queue Item Detail Drawer
 // ---------------------------------------------------------------------------
 
 function QueueItemSheet({
@@ -438,70 +373,46 @@ function QueueItemSheet({
 
   return (
     <Drawer open={open} onOpenChange={(isOpen) => !isOpen && onClose()} position="right">
-      <DrawerPopup showCloseButton className="flex w-full flex-col gap-0 p-0 sm:max-w-[460px]">
-        <DrawerHeader className="border-b border-border px-6 py-5">
-          <DrawerTitle className="text-base">{item.patient_name}</DrawerTitle>
+      <DrawerPopup showCloseButton className="sm:max-w-[460px]">
+        <DrawerHeader>
+          <DrawerTitle>{item.patient_name}</DrawerTitle>
           <DrawerDescription className="line-clamp-2">{item.description}</DrawerDescription>
         </DrawerHeader>
 
-        <DrawerPanel className="flex flex-col gap-5 px-6 py-5">
-          {/* Details grid */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Type</span>
-              <div className="flex items-center gap-2">
-                <div
-                  className={cn(
-                    "flex size-6 items-center justify-center rounded",
-                    typeIconBg(item.type),
-                  )}
-                >
-                  <TypeIcon type={item.type} className="size-3.5" />
-                </div>
-                <span className="text-sm font-medium">{TYPE_LABELS[item.type]}</span>
-              </div>
+        <DrawerPanel>
+          <dl className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs text-muted-foreground">Type</dt>
+              <dd className="flex items-center gap-2 font-medium">
+                <TypeIcon type={item.type} className="size-4 text-muted-foreground" />
+                {TYPE_LABELS[item.type]}
+              </dd>
             </div>
-
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Status</span>
-              <div className="mt-0.5">
+            <div className="flex flex-col items-start gap-1">
+              <dt className="text-xs text-muted-foreground">Status</dt>
+              <dd>
                 <StatusBadge status={item.status} />
-              </div>
+              </dd>
             </div>
-
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Priority</span>
-              <div className="mt-0.5">
+            <div className="flex flex-col items-start gap-1">
+              <dt className="text-xs text-muted-foreground">Priority</dt>
+              <dd>
                 <PriorityBadge priority={item.priority} />
-              </div>
+              </dd>
             </div>
-
-            <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
-              <span className="text-xs text-muted-foreground">Received</span>
-              <time dateTime={item.created_at} className="text-sm font-medium">
-                {timeAgo(item.created_at)}
-              </time>
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs text-muted-foreground">Received</dt>
+              <dd className="font-medium">
+                <time dateTime={item.created_at}>{timeAgo(item.created_at)}</time>
+              </dd>
             </div>
-          </div>
+          </dl>
         </DrawerPanel>
 
-        <DrawerFooter className="mt-auto border-t border-border px-6 py-4">
-          <div className="flex w-full items-center justify-between">
-            <Button variant="outline" size="sm" onClick={onClose}>
-              Close
-            </Button>
-            <div className="flex gap-2">
-              {item.status === "pending" && <Button size="sm">Process Order</Button>}
-              {item.status === "in_progress" && (
-                <Button
-                  size="sm"
-                  className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
-                >
-                  Mark Complete
-                </Button>
-              )}
-            </div>
-          </div>
+        <DrawerFooter>
+          <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
+          {item.status === "pending" && <Button>Process Order</Button>}
+          {item.status === "in_progress" && <Button>Mark Complete</Button>}
         </DrawerFooter>
       </DrawerPopup>
     </Drawer>
@@ -523,6 +434,7 @@ function FulfillmentBoardContent() {
     board.recent_queue.length === 0 &&
     board.recent_alerts.length === 0;
   const activeBoard = isEmpty ? DEMO_BOARD : board;
+  const hasAlerts = activeBoard.stats.alert_count > 0;
 
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [selectedItem, setSelectedItem] = useState<FulfillmentQueueItem | null>(null);
@@ -537,7 +449,7 @@ function FulfillmentBoardContent() {
     [activeBoard.recent_queue, typeFilter],
   );
 
-  // Per-type counts for filter pills
+  // Per-type counts for the type filter
   const typeCounts = useMemo(
     () => ({
       all: activeBoard.recent_queue.length,
@@ -568,16 +480,14 @@ function FulfillmentBoardContent() {
           }
         />
 
-        {/* ── Warning banner ──────────────────────────────────────── */}
         {board.warning && (
           <Alert>
-            <CircleAlertIcon className="size-4 text-muted-foreground" />
+            <CircleAlertIcon />
             <AlertDescription>{board.warning}</AlertDescription>
           </Alert>
         )}
 
-        {/* ── Stats strip ─────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatTile
             label="Pending Queue"
             count={activeBoard.stats.queue_count}
@@ -589,71 +499,51 @@ function FulfillmentBoardContent() {
             count={activeBoard.stats.alert_count}
             icon={
               <BellIcon
-                className={cn(
-                  "size-4",
-                  activeBoard.stats.alert_count > 0 ? "text-destructive" : "text-muted-foreground",
-                )}
+                className={cn("size-4", hasAlerts ? "text-destructive" : "text-muted-foreground")}
               />
             }
-            iconBg={activeBoard.stats.alert_count > 0 ? "bg-destructive/10" : "bg-muted"}
-            valueClass={activeBoard.stats.alert_count > 0 ? "text-destructive" : undefined}
+            valueClass={hasAlerts ? "text-destructive" : undefined}
             href="/alerts"
           />
           <StatTile
             label="Completed Today"
             count={activeBoard.stats.completed_today}
-            icon={
-              <CircleCheckIcon
-                className={cn(
-                  "size-4",
-                  activeBoard.stats.completed_today > 0 ? "text-primary" : "text-muted-foreground",
-                )}
-              />
-            }
-            iconBg={activeBoard.stats.completed_today > 0 ? "bg-primary/10" : "bg-muted"}
-            valueClass={activeBoard.stats.completed_today > 0 ? "text-primary" : undefined}
+            icon={<CircleCheckIcon className="size-4 text-muted-foreground" />}
             href="/fulfillment/schedule"
           />
         </div>
 
-        {/* ── Two-column operational grid ─────────────────────────── */}
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Queue panel */}
-          <Card className="overflow-hidden">
-            <CardHeader className="border-b border-border pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">Recent Queue Items</CardTitle>
+          <Frame>
+            <FrameHeader className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <FrameTitle>Recent Queue Items</FrameTitle>
                 <Badge variant="secondary">{activeBoard.stats.queue_count}</Badge>
               </div>
-            </CardHeader>
-            <CardPanel className="flex flex-col gap-0 p-4">
-              {/* Type filter pills */}
-              <div className="mb-3 flex flex-wrap gap-1.5" aria-live="polite">
-                {(["all", "pharmacy", "lab", "diagnostic", "service"] as TypeFilter[]).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setTypeFilter(t)}
-                    className={cn(
-                      "inline-flex h-7 items-center gap-1 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
-                      typeFilter === t
-                        ? "border-primary/30 bg-primary/10 text-primary"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {TYPE_LABELS[t]}
-                    <span className="text-xs tabular-nums">{typeCounts[t]}</span>
-                  </button>
+              <ToggleGroup
+                aria-label="Filter by type"
+                aria-live="polite"
+                size="sm"
+                className="flex-wrap"
+                value={[typeFilter]}
+                onValueChange={(next) => {
+                  if (next[0]) setTypeFilter(next[0] as TypeFilter);
+                }}
+              >
+                {TYPE_FILTERS.map((t) => (
+                  <ToggleGroupItem key={t} value={t}>
+                    {TYPE_LABELS[t]}{" "}
+                    <span className="tabular-nums text-muted-foreground">{typeCounts[t]}</span>
+                  </ToggleGroupItem>
                 ))}
-              </div>
-
-              <Separator className="mb-3" />
-
-              {/* Queue items */}
-              {filteredQueue.length === 0 ? (
+              </ToggleGroup>
+            </FrameHeader>
+            {filteredQueue.length === 0 ? (
+              <FramePanel>
                 <Empty>
                   <EmptyHeader>
-                    <EmptyMedia>
-                      <ClipboardListIcon className="size-6 text-muted-foreground" />
+                    <EmptyMedia variant="icon">
+                      <ClipboardListIcon />
                     </EmptyMedia>
                     <EmptyTitle>
                       No {typeFilter !== "all" ? TYPE_LABELS[typeFilter] : ""} items
@@ -661,73 +551,48 @@ function FulfillmentBoardContent() {
                     <EmptyDescription>No queue items match this filter.</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
-              ) : (
-                <div className="flex flex-col gap-0.5">
-                  {filteredQueue.map((item) => (
-                    <QueueItemRow key={item.id} item={item} onOpen={openItem} />
-                  ))}
-                </div>
-              )}
-            </CardPanel>
-            <div className="border-t border-border px-4 py-3">
-              <Link
-                to="/queue"
-                className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-              >
+              </FramePanel>
+            ) : (
+              filteredQueue.map((item) => <QueueItemRow key={item.id} item={item} onOpen={openItem} />)
+            )}
+            <FrameFooter className="py-2">
+              <Button variant="link" size="sm" className="px-0" render={<Link to="/queue" />}>
                 View all queue
-                <ArrowRightIcon className="size-3.5" />
-              </Link>
-            </div>
-          </Card>
+                <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+            </FrameFooter>
+          </Frame>
 
-          {/* Alerts panel */}
-          <Card className="overflow-hidden">
-            <CardHeader className="border-b border-border pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold">Active Alerts</CardTitle>
-                {activeBoard.stats.alert_count > 0 && (
-                  <Badge className="bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/10">
-                    {activeBoard.stats.alert_count}
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardPanel className="flex flex-col gap-0 p-4">
-              {activeBoard.recent_alerts.length === 0 ? (
+          <Frame>
+            <FrameHeader className="flex-row items-center justify-between gap-2">
+              <FrameTitle>Active Alerts</FrameTitle>
+              {hasAlerts && <Badge variant="error">{activeBoard.stats.alert_count}</Badge>}
+            </FrameHeader>
+            {activeBoard.recent_alerts.length === 0 ? (
+              <FramePanel>
                 <Empty>
                   <EmptyHeader>
-                    <EmptyMedia>
-                      <CircleCheckIcon className="size-6 text-primary" />
+                    <EmptyMedia variant="icon">
+                      <CircleCheckIcon />
                     </EmptyMedia>
                     <EmptyTitle>All clear</EmptyTitle>
                     <EmptyDescription>No active alerts at this time.</EmptyDescription>
                   </EmptyHeader>
                 </Empty>
-              ) : (
-                <div className="flex flex-col gap-0.5">
-                  {activeBoard.recent_alerts.map((alert, i) => (
-                    <div key={alert.id}>
-                      <AlertRow alert={alert} />
-                      {i < activeBoard.recent_alerts.length - 1 && <Separator className="mx-3" />}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardPanel>
-            <div className="border-t border-border px-4 py-3">
-              <Link
-                to="/alerts"
-                className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-              >
+              </FramePanel>
+            ) : (
+              activeBoard.recent_alerts.map((alert) => <AlertRow key={alert.id} alert={alert} />)
+            )}
+            <FrameFooter className="py-2">
+              <Button variant="link" size="sm" className="px-0" render={<Link to="/alerts" />}>
                 View all alerts
-                <ArrowRightIcon className="size-3.5" />
-              </Link>
-            </div>
-          </Card>
+                <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+            </FrameFooter>
+          </Frame>
         </div>
       </PageSurface>
 
-      {/* Queue item detail sheet */}
       <QueueItemSheet item={selectedItem} open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </>
   );

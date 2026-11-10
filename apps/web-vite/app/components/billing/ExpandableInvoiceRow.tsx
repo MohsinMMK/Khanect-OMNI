@@ -1,6 +1,7 @@
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@khanect/ui";
+import { useId } from "react";
 import { TableRow, TableCell } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
+import { Card, CardFooter, CardHeader, CardPanel, CardTitle } from "@khanect/ui";
 import { Avatar, AvatarFallback, AvatarImage } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
@@ -22,7 +23,6 @@ import {
   PrinterIcon,
 } from "lucide-react";
 import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
-import { cn } from "@khanect/ui";
 
 export interface InvoiceItem {
   id: string;
@@ -73,29 +73,18 @@ function formatDate(dateStr: string): string {
   });
 }
 
+/** Unpaid stays red (destructive); the paid states drop their tints for plain coss variants. */
 function getPaymentStatus(invoice: Invoice): {
   label: string;
-  variant: "default" | "secondary" | "destructive" | "outline";
-  className?: string;
+  variant: "secondary" | "destructive" | "outline";
 } {
   if (invoice.amount_paid === 0) {
-    return {
-      label: "UNPAID",
-      variant: "destructive",
-    };
+    return { label: "Unpaid", variant: "destructive" };
   }
   if (invoice.amount_paid >= invoice.total_amount) {
-    return {
-      label: "FULLY PAID",
-      variant: "default",
-      className: "bg-primary/10 text-primary hover:bg-primary/10",
-    };
+    return { label: "Fully paid", variant: "outline" };
   }
-  return {
-    label: "PARTIALLY PAID",
-    variant: "secondary",
-    className: "bg-muted text-muted-foreground hover:bg-muted",
-  };
+  return { label: "Partially paid", variant: "secondary" };
 }
 
 function getInitials(name: string): string {
@@ -118,201 +107,184 @@ export function ExpandableInvoiceRow({
   const status = getPaymentStatus(invoice);
   const paidCount = invoice.amount_paid > 0 ? 1 : 0;
   const totalBills = invoice.items.length || 1;
+  const detailsId = useId();
 
   return (
-    <Collapsible open={isExpanded} onOpenChange={onToggle}>
-      <CollapsibleTrigger>
-        <TableRow
-          className={cn(
-            "cursor-pointer transition-colors hover:bg-muted/50",
-            isExpanded && "bg-muted/50",
-          )}
-        >
-          <TableCell className="font-medium">
-            <div className="flex items-center gap-2">
-              <span>#{invoice.invoice_number}</span>
-              {isNew && (
-                <Badge
-                  variant="outline"
-                  className="text-xs bg-muted text-muted-foreground border-border/20"
-                >
-                  NEW
-                </Badge>
-              )}
-            </div>
-          </TableCell>
-          <TableCell>
-            <div className="flex items-center gap-3">
-              <Avatar className="size-8">
-                <AvatarImage src={invoice.patient_avatar || undefined} alt={invoice.patient_name} />
-                <AvatarFallback className="text-xs bg-primary/10 text-primary">
-                  {getInitials(invoice.patient_name)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="font-medium">{invoice.patient_name}</span>
-            </div>
-          </TableCell>
-          <TableCell className="text-center">
-            <span className="text-muted-foreground">
-              {paidCount}/{totalBills}
-            </span>
-          </TableCell>
-          <TableCell className="text-muted-foreground">
-            {formatDate(invoice.invoice_date)}
-          </TableCell>
-          <TableCell className="font-medium">{formatAmount(invoice.total_amount)}</TableCell>
-          <TableCell>
-            <Badge variant={status.variant} className={cn("text-xs", status.className)}>
-              {status.label}
-            </Badge>
-          </TableCell>
-          <TableCell>
-            <div className="flex items-center justify-end gap-2">
-              {pdfButton}
-              <Menu>
-                <MenuTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Invoice ${invoice.id} actions`}
-                    />
-                  }
-                >
-                  <EllipsisIcon data-icon="inline-start" />
-                </MenuTrigger>
-                <MenuPopup align="end">
-                  <MenuGroup>
-                    <MenuItem
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        exportInvoiceToPdf(invoice);
-                      }}
-                    >
-                      <FileDownIcon className="mr-2" />
-                      Export PDF
-                    </MenuItem>
-                    <MenuItem onClick={(e) => e.stopPropagation()}>
-                      <DownloadIcon className="mr-2" />
-                      Download
-                    </MenuItem>
-                    <MenuItem onClick={(e) => e.stopPropagation()}>
-                      <PrinterIcon className="mr-2" />
-                      Print
-                    </MenuItem>
-                  </MenuGroup>
-                </MenuPopup>
-              </Menu>
-              <Button variant="ghost" size="icon" className="size-8">
-                {isExpanded ? (
-                  <ChevronUpIcon data-icon="inline-end" />
-                ) : (
-                  <ChevronDownIcon data-icon="inline-end" />
-                )}
-              </Button>
-            </div>
-          </TableCell>
-        </TableRow>
-      </CollapsibleTrigger>
+    <>
+      {/* The whole row toggles on click; the chevron Button is the keyboard control. */}
+      <TableRow className="cursor-pointer" onClick={onToggle}>
+        <TableCell className="font-medium">
+          <div className="flex items-center gap-2">
+            <span>#{invoice.invoice_number}</span>
+            {isNew && <Badge variant="outline">New</Badge>}
+          </div>
+        </TableCell>
+        <TableCell>
+          <div className="flex items-center gap-3">
+            <Avatar className="size-8">
+              <AvatarImage src={invoice.patient_avatar || undefined} alt={invoice.patient_name} />
+              <AvatarFallback>{getInitials(invoice.patient_name)}</AvatarFallback>
+            </Avatar>
+            <span className="font-medium">{invoice.patient_name}</span>
+          </div>
+        </TableCell>
+        <TableCell className="text-center">
+          <span className="text-muted-foreground">
+            {paidCount}/{totalBills}
+          </span>
+        </TableCell>
+        <TableCell className="text-muted-foreground">{formatDate(invoice.invoice_date)}</TableCell>
+        <TableCell className="font-medium">{formatAmount(invoice.total_amount)}</TableCell>
+        <TableCell>
+          <Badge variant={status.variant}>{status.label}</Badge>
+        </TableCell>
+        <TableCell>
+          {/* Row actions handle their own clicks; they must not also toggle the row. */}
+          <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+            {pdfButton}
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Invoice ${invoice.id} actions`}
+                  />
+                }
+              >
+                <EllipsisIcon />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                <MenuGroup>
+                  <MenuItem onClick={() => exportInvoiceToPdf(invoice)}>
+                    <FileDownIcon />
+                    Export PDF
+                  </MenuItem>
+                  <MenuItem>
+                    <DownloadIcon />
+                    Download
+                  </MenuItem>
+                  <MenuItem>
+                    <PrinterIcon />
+                    Print
+                  </MenuItem>
+                </MenuGroup>
+              </MenuPopup>
+            </Menu>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-expanded={isExpanded}
+              aria-controls={isExpanded ? detailsId : undefined}
+              aria-label={`Show bill details for #${invoice.invoice_number}`}
+              onClick={onToggle}
+            >
+              {isExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
+            </Button>
+          </div>
+        </TableCell>
+      </TableRow>
 
-      <CollapsiblePanel>
-        <TableRow className="bg-muted/30 hover:bg-muted/30">
-          <TableCell colSpan={7} className="p-0">
-            <div className="px-4 py-4">
-              {/* Line Items */}
-              <div className="rounded-3xl border bg-card">
-                <div className="px-4 py-3 border-b bg-muted/50">
-                  <h4 className="text-sm font-semibold flex items-center gap-2">
+      {isExpanded && (
+        <TableRow id={detailsId} className="hover:bg-transparent">
+          <TableCell colSpan={7}>
+            <div className="flex flex-col gap-4 py-2">
+              {/* Line items */}
+              <Card>
+                <CardHeader className="border-b">
+                  <CardTitle className="flex items-center gap-2 text-sm">
                     <FileTextIcon className="size-4 text-muted-foreground" />
                     Bill Details
-                  </h4>
-                </div>
-                <div className="divide-y">
-                  {invoice.items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm text-muted-foreground">•</span>
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">{item.description}</p>
-                          <p className="text-xs text-muted-foreground">
+                  </CardTitle>
+                </CardHeader>
+                <CardPanel>
+                  <ul className="flex flex-col divide-y">
+                    {invoice.items.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div className="flex flex-col">
+                          <span className="text-sm font-medium text-muted-foreground">
+                            {item.description}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
                             Qty: {(item.quantity / 100).toFixed(2)}
-                          </p>
+                          </span>
                         </div>
-                      </div>
-                      <span className="text-sm font-medium">{formatAmount(item.total)}</span>
+                        <span className="text-sm font-medium">{formatAmount(item.total)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardPanel>
+                <CardFooter className="border-t">
+                  <dl className="flex w-full flex-col gap-1 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Subtotal</dt>
+                      <dd>{formatAmount(invoice.subtotal)}</dd>
                     </div>
-                  ))}
-                </div>
-                <div className="px-4 py-3 border-t bg-muted/30">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span>{formatAmount(invoice.subtotal)}</span>
-                  </div>
-                  {invoice.tax_amount > 0 && (
-                    <div className="flex justify-between text-sm mt-1">
-                      <span className="text-muted-foreground">Tax</span>
-                      <span>{formatAmount(invoice.tax_amount)}</span>
-                    </div>
-                  )}
-                  {invoice.discount_amount > 0 && (
-                    <div className="flex justify-between text-sm mt-1">
-                      <span className="text-muted-foreground">Discount</span>
-                      <span className="text-primary">-{formatAmount(invoice.discount_amount)}</span>
-                    </div>
-                  )}
-                  <Separator className="my-2" />
-                  <div className="flex justify-between font-semibold">
-                    <span>Total</span>
-                    <span>{formatAmount(invoice.total_amount)}</span>
-                  </div>
-                  {invoice.amount_paid > 0 && (
-                    <>
-                      <div className="flex justify-between text-sm mt-1">
-                        <span className="text-muted-foreground">Amount Paid</span>
-                        <span className="text-primary">{formatAmount(invoice.amount_paid)}</span>
+                    {invoice.tax_amount > 0 && (
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Tax</dt>
+                        <dd>{formatAmount(invoice.tax_amount)}</dd>
                       </div>
-                      <div className="flex justify-between text-sm mt-1">
-                        <span className="text-muted-foreground">Balance Due</span>
-                        <span className="text-destructive">
-                          {formatAmount(invoice.balance_due)}
-                        </span>
+                    )}
+                    {invoice.discount_amount > 0 && (
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Discount</dt>
+                        <dd className="text-primary">-{formatAmount(invoice.discount_amount)}</dd>
                       </div>
-                    </>
-                  )}
-                </div>
-              </div>
+                    )}
+                    <Separator className="my-1" />
+                    <div className="flex justify-between text-base font-semibold">
+                      <dt>Total</dt>
+                      <dd>{formatAmount(invoice.total_amount)}</dd>
+                    </div>
+                    {invoice.amount_paid > 0 && (
+                      <>
+                        <div className="flex justify-between">
+                          <dt className="text-muted-foreground">Amount Paid</dt>
+                          <dd className="text-primary">{formatAmount(invoice.amount_paid)}</dd>
+                        </div>
+                        <div className="flex justify-between">
+                          <dt className="text-muted-foreground">Balance Due</dt>
+                          <dd className="text-destructive">{formatAmount(invoice.balance_due)}</dd>
+                        </div>
+                      </>
+                    )}
+                  </dl>
+                </CardFooter>
+              </Card>
 
               {/* Actions */}
               {invoice.balance_due > 0 && (
-                <div className="flex gap-2 mt-4">
+                <div className="flex gap-2">
                   <Button onClick={() => onPaymentClick(invoice)} className="flex-1">
-                    <BanknoteIcon className="mr-2" data-icon="inline-end" />
+                    <BanknoteIcon data-icon="inline-start" />
                     Set Payment
                   </Button>
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      exportInvoiceToPdf(invoice);
-                    }}
+                    onClick={() => exportInvoiceToPdf(invoice)}
                     aria-label="Export invoice to PDF"
                   >
-                    <FileDownIcon data-icon="inline-end" />
+                    <FileDownIcon />
                   </Button>
-                  <Button variant="outline" size="icon">
-                    <DownloadIcon data-icon="inline-start" />
+                  <Button variant="outline" size="icon" aria-label="Download invoice">
+                    <DownloadIcon />
                   </Button>
-                  <Button variant="outline" size="icon">
-                    <PrinterIcon data-icon="inline-start" />
+                  <Button variant="outline" size="icon" aria-label="Print invoice">
+                    <PrinterIcon />
                   </Button>
                 </div>
               )}
             </div>
           </TableCell>
         </TableRow>
-      </CollapsiblePanel>
-    </Collapsible>
+      )}
+    </>
   );
 }

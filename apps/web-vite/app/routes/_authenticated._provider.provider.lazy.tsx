@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
   Card,
+  CardAction,
   CardPanel,
   CardDescription,
   CardHeader,
@@ -28,6 +29,7 @@ import {
   EmptyTitle,
   Frame,
   FrameDescription,
+  FrameHeader,
   FramePanel,
   FrameTitle,
   Progress,
@@ -133,8 +135,8 @@ function ProviderDashboardPage() {
         title="Provider Home"
         description="Clinical worklist, tasks, and alerts for the current shift."
       />
-      <section className="overflow-hidden rounded-3xl border border-border bg-card ">
-        <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
+      <Frame>
+        <FrameHeader className="gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col gap-3">
             <Badge variant="secondary" className="w-fit">
               <SparklesIcon data-icon="inline-start" />
@@ -144,42 +146,33 @@ function ProviderDashboardPage() {
               <h2 className="font-heading text-2xl font-bold">
                 {getGreeting()}, {providerName}
               </h2>
-              <p className="max-w-2xl text-sm text-muted-foreground">
+              <FrameDescription className="max-w-2xl">
                 Clinical worklist, pending tasks, and smart alerts for your shift at {tenantName}.
-              </p>
+              </FrameDescription>
             </div>
           </div>
-          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-background/70 p-3 text-sm">
+          <div className="flex flex-col gap-1 text-sm">
             <div className="flex items-center gap-2 font-medium">
-              <ClockIcon className="size-4 text-primary" />
+              <ClockIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               {formatDate(new Date())}
             </div>
             <div className="text-xs text-muted-foreground">Shift focus: 8:00 AM - 4:00 PM</div>
           </div>
-        </div>
+        </FrameHeader>
 
-        <div className="grid gap-3 border-t border-border bg-muted/20 p-4 md:grid-cols-3">
+        <div className="grid gap-1 md:grid-cols-3">
           {shiftSummary.map((item) => (
-            <Card
-              key={item.label}
-              className="border-border bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover: motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            >
-              <CardHeader className="flex flex-row items-center justify-between gap-3 pb-2">
-                <div className="flex flex-col gap-1">
-                  <CardDescription>{item.label}</CardDescription>
-                  <CardTitle className="text-2xl tabular-nums">{item.value}</CardTitle>
-                </div>
-                <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <item.icon className="size-4" />
-                </div>
-              </CardHeader>
-              <CardPanel className="pt-0 text-xs text-muted-foreground">
-                {item.detail}
-              </CardPanel>
-            </Card>
+            <FramePanel key={item.label} className="flex items-start justify-between gap-3 p-4">
+              <div className="flex flex-col gap-1">
+                <FrameDescription>{item.label}</FrameDescription>
+                <span className="font-heading text-2xl font-bold tabular-nums">{item.value}</span>
+                <span className="text-xs text-muted-foreground">{item.detail}</span>
+              </div>
+              <item.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+            </FramePanel>
           ))}
         </div>
-      </section>
+      </Frame>
 
       {scheduleResult.warning && (
         <Alert>
@@ -190,7 +183,7 @@ function ProviderDashboardPage() {
       )}
 
       <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.8fr)]">
-        <Card className="min-h-0 overflow-hidden border-border bg-card ">
+        <Card className="min-h-0 overflow-hidden">
           <CardHeader className="flex flex-col gap-3 pb-3 md:flex-row md:items-center md:justify-between">
             <div>
               <CardTitle>Clinical worklist</CardTitle>
@@ -203,7 +196,7 @@ function ProviderDashboardPage() {
           </CardHeader>
           <CardPanel className="min-h-0">
             {events.length === 0 ? (
-              <Empty className="min-h-64 border">
+              <Empty className="min-h-64">
                 <EmptyMedia variant="icon">
                   <CalendarCheckIcon />
                 </EmptyMedia>
@@ -225,7 +218,7 @@ function ProviderDashboardPage() {
         </Card>
 
         <div className="grid min-h-0 gap-4">
-          <Card className="border-border bg-card ">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle>Shift progress</CardTitle>
               <CardDescription>Task throughput and urgent attention load.</CardDescription>
@@ -272,14 +265,14 @@ function ProviderDashboardPage() {
             </div>
 
             <TabsPanel value="tasks" className="min-h-0">
-              <Card className="border-border bg-card ">
+              <Card>
                 <CardHeader className="pb-3">
                   <CardTitle>Task stream</CardTitle>
                   <CardDescription>Assigned tasks ordered for shift execution.</CardDescription>
                 </CardHeader>
                 <CardPanel>
                   {tasks.length === 0 ? (
-                    <Empty className="min-h-56 border">
+                    <Empty className="min-h-56">
                       <EmptyMedia variant="icon">
                         <ClipboardListIcon />
                       </EmptyMedia>
@@ -302,7 +295,7 @@ function ProviderDashboardPage() {
             </TabsPanel>
 
             <TabsPanel value="alerts" className="min-h-0">
-              <Card className="border-border bg-card ">
+              <Card>
                 <CardHeader className="pb-3">
                   <CardTitle>Smart alerts</CardTitle>
                   <CardDescription>
@@ -311,7 +304,7 @@ function ProviderDashboardPage() {
                 </CardHeader>
                 <CardPanel>
                   {alerts.length === 0 ? (
-                    <Empty className="min-h-56 border">
+                    <Empty className="min-h-56">
                       <EmptyMedia variant="icon">
                         <ShieldCheckIcon />
                       </EmptyMedia>
@@ -341,8 +334,7 @@ function ProviderDashboardPage() {
 
 // Layout for the worklist/task rows rendered as coss FramePanels inside a Frame list.
 const WORK_ITEM_PANEL_CLASS = "flex items-center gap-3 p-3";
-const WORK_ITEM_MEDIA_CLASS =
-  "flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4";
+const WORK_ITEM_MEDIA_CLASS = "flex size-8 shrink-0 items-center justify-center [&_svg]:size-4";
 const WORK_ITEM_CONTENT_CLASS = "flex min-w-0 flex-1 flex-col gap-1";
 const WORK_ITEM_ACTIONS_CLASS = "flex shrink-0 items-center gap-2";
 
@@ -356,7 +348,7 @@ function WorklistItem({ event, index }: { event: ScheduleEvent; index: number })
       )}
       style={{ animationDelay: `${index * 35}ms` }}
     >
-      <div className={cn(WORK_ITEM_MEDIA_CLASS, "bg-primary/10 text-primary")}>
+      <div className={cn(WORK_ITEM_MEDIA_CLASS, "text-muted-foreground")} aria-hidden="true">
         <StethoscopeIcon />
       </div>
       <div className={WORK_ITEM_CONTENT_CLASS}>
@@ -386,10 +378,9 @@ function TaskStreamItem({ task, index }: { task: Task; index: number }) {
       <div
         className={cn(
           WORK_ITEM_MEDIA_CLASS,
-          task.priority === "urgent"
-            ? "bg-destructive/10 text-destructive"
-            : "bg-primary/10 text-primary",
+          task.priority === "urgent" ? "text-destructive" : "text-muted-foreground",
         )}
+        aria-hidden="true"
       >
         {task.status === "completed" ? <CircleCheckIcon /> : <ClipboardListIcon />}
       </div>
@@ -421,13 +412,7 @@ function TaskStreamItem({ task, index }: { task: Task; index: number }) {
 function SmartAlertItem({ alert }: { alert: MobileAlert }) {
   const urgent = alert.severity === "urgent";
   return (
-    <Alert
-      variant={urgent ? "error" : "default"}
-      className={cn(
-        "transition-colors duration-200 motion-reduce:transition-none",
-        alert.severity === "high" && "border-border/20 bg-muted text-muted-foreground",
-      )}
-    >
+    <Alert variant={urgent ? "error" : "default"}>
       {urgent ? <TriangleAlertIcon /> : <InfoIcon />}
       <AlertTitle className="flex items-center justify-between gap-2">
         <span>{alert.title}</span>
@@ -477,26 +462,21 @@ function QuickActions() {
   ] as const;
 
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-3">
       {actions.map((action) => (
-        <Link
+        <Card
           key={action.to}
-          to={action.to}
-          className="group rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/40 hover: focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          render={<Link to={action.to} />}
+          className="outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <action.icon className="size-4" />
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium">{action.label}</span>
-                <span className="text-xs text-muted-foreground">{action.description}</span>
-              </div>
-            </div>
-            <ArrowRightIcon className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
-          </div>
-        </Link>
+          <CardHeader>
+            <CardTitle>{action.label}</CardTitle>
+            <CardDescription>{action.description}</CardDescription>
+            <CardAction>
+              <action.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+            </CardAction>
+          </CardHeader>
+        </Card>
       ))}
     </div>
   );

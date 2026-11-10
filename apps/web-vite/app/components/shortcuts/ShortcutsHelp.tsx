@@ -7,8 +7,16 @@ import {
   DialogPopup,
   DialogTitle,
 } from "@khanect/ui";
-import { Kbd, KbdGroup } from "@khanect/ui/components/kbd";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Kbd,
+  KbdGroup,
+} from "@khanect/ui";
 import { KeyboardIcon, SearchIcon } from "lucide-react";
 
 export interface ShortcutItem {
@@ -38,11 +46,9 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
 function ShortcutKeys({ keys }: { keys: string }) {
   const parts = keys.split(" ");
   return (
-    <KbdGroup className="gap-1">
+    <KbdGroup>
       {parts.map((part, i) => (
-        <Kbd key={i} className="h-5 min-w-5 px-1 text-xs">
-          {part}
-        </Kbd>
+        <Kbd key={i}>{part}</Kbd>
       ))}
     </KbdGroup>
   );
@@ -73,19 +79,18 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
       <DialogPopup className="sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <KeyboardIcon className="size-5 text-muted-foreground" />
+            <KeyboardIcon aria-hidden="true" className="size-5 text-muted-foreground" />
             <DialogTitle>Keyboard Shortcuts</DialogTitle>
           </div>
           <DialogDescription>
-            Press <Kbd className="h-4 min-w-4 px-1 text-[0.6rem]">?</Kbd> to toggle this overlay
-            from anywhere.
+            Press <Kbd>?</Kbd> to toggle this overlay from anywhere.
           </DialogDescription>
         </DialogHeader>
 
         <DialogPanel className="flex flex-col gap-6">
           <InputGroup>
             <InputGroupAddon>
-              <SearchIcon />
+              <SearchIcon aria-hidden="true" />
             </InputGroupAddon>
             <InputGroupInput
               type="text"
@@ -98,7 +103,7 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
           <div className="flex flex-col gap-5">
             {filteredGroups.map((group) => (
               <div key={group.name} className="flex flex-col gap-2">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <h3 className="text-xs font-medium text-muted-foreground">
                   {group.name}
                 </h3>
                 <div className="flex flex-col gap-1.5">
@@ -112,9 +117,11 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
               </div>
             ))}
             {filteredGroups.length === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-4">
-                No shortcuts match your search.
-              </p>
+              <Empty className="py-4 md:py-4">
+                <EmptyHeader>
+                  <EmptyDescription>No shortcuts match your search.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             )}
           </div>
         </DialogPanel>

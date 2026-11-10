@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vite-plus/test";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 
@@ -129,5 +130,50 @@ describe("AuditLogViewer empty state", () => {
     render(<AuditLogViewer runtime={mockRuntime} />);
 
     expect(screen.getByText("No audit entries found.")).toBeInTheDocument();
+  });
+});
+
+describe("AuditLogViewer coss composition", () => {
+  beforeEach(() => {
+    mockUseAuditLog.mockReturnValue({ data: { entries: mockEntries }, isLoading: false, error: null });
+  });
+
+  it("filters by event type with a coss toggle group", async () => {
+    const user = userEvent.setup();
+    render(<AuditLogViewer runtime={mockRuntime} />);
+
+    const group = screen.getByRole("group", { name: "Filter by event type" });
+    expect(within(group).getByRole("button", { name: "all" })).toHaveAttribute("aria-pressed", "true");
+
+    const login = within(group).getByRole("button", { name: "login" });
+    await user.click(login);
+    expect(login).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText("Data Access")).not.toBeInTheDocument();
+    expect(screen.getByText("authenticate")).toBeInTheDocument();
+
+    // Pressing the selected option again keeps the filter.
+    await user.click(login);
+    expect(login).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByText("Data Access")).toBeInTheDocument();
+  });
+
+  it("lists entries as coss Frame panels with outline action Badges", () => {
+    render(<AuditLogViewer runtime={mockRuntime} />);
+
+    const entry = screen.getByText("Data Access").closest('[data-slot="frame-panel"]');
+    expect(entry).not.toBeNull();
+    expect(entry!.closest('[data-slot="frame"]')).not.toBeNull();
+    expect(screen.getByText("read")).toHaveAttribute("data-slot", "badge");
+  });
+});
+
+describe("AuditLogViewer empty state (coss)", () => {
+  it("shows the empty state in coss Empty", () => {
+    mockUseAuditLog.mockReturnValue({ data: { entries: [] }, isLoading: false, error: null });
+    render(<AuditLogViewer runtime={mockRuntime} />);
+
+    expect(screen.getByText("No audit entries found.").closest('[data-slot="empty"]')).not.toBeNull();
   });
 });

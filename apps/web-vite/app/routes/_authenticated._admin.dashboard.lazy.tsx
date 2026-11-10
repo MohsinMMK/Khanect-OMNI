@@ -1,7 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useCallback, useRef } from "react";
-import { cn } from "@khanect/ui";
+import { Alert, AlertDescription, cn } from "@khanect/ui";
+import { CircleAlertIcon } from "lucide-react";
 
 import { DashboardGrid } from "../components/dashboard/DashboardGrid";
 import { EditModeToolbar } from "../components/dashboard/EditModeToolbar";
@@ -140,13 +141,10 @@ function DashboardPage() {
       />
 
       {layoutStatusError ? (
-        <div
-          role="alert"
-          data-testid="dashboard-layout-error"
-          className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-        >
-          {layoutStatusError}
-        </div>
+        <Alert variant="error" data-testid="dashboard-layout-error" className="shrink-0">
+          <CircleAlertIcon />
+          <AlertDescription>{layoutStatusError}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flex min-h-0 flex-1 flex-col">

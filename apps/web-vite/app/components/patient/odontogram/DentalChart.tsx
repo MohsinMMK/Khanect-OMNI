@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
+import { Badge, Card, cn } from "@khanect/ui";
 
 interface Tooth {
   number: number;
@@ -62,11 +61,12 @@ const UPPER_TEETH = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 // Lower arch teeth (17-32)
 const LOWER_TEETH = [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
 
+/** Neutral teeth use theme tokens; the two findings keep their legend colours. */
 const CONDITION_COLORS: Record<string, string> = {
-  healthy: "fill-white stroke-gray-300",
+  healthy: "fill-card stroke-border",
   caries: "fill-blue-200 stroke-blue-400",
-  filled: "fill-gray-200 stroke-gray-400",
-  missing: "fill-transparent stroke-gray-200",
+  filled: "fill-muted stroke-muted-foreground",
+  missing: "fill-transparent stroke-border",
   root_canal: "fill-purple-200 stroke-purple-400",
 };
 
@@ -111,11 +111,12 @@ function ToothShape({
         y={pos.cy}
         textAnchor="middle"
         dominantBaseline="middle"
+        fontSize={8}
         className={cn(
-          "text-[8px] font-medium select-none",
+          "font-medium select-none",
           tooth.condition === "caries" || tooth.condition === "root_canal"
             ? "fill-white"
-            : "fill-gray-600",
+            : "fill-muted-foreground",
         )}
         transform={`rotate(${-pos.angle}, ${pos.cx}, ${pos.cy})`}
       >
@@ -161,15 +162,15 @@ export function DentalChart({
   return (
     <div className="flex gap-8">
       {/* Odontogram SVG */}
-      <div className="flex-shrink-0">
-        <svg width="280" height="280" viewBox="0 0 280 280" className="bg-white rounded-3xl">
+      <Card className="shrink-0 overflow-hidden">
+        <svg width="280" height="280" viewBox="0 0 280 280">
           {/* Center divider lines */}
           <line
             x1="150"
             y1="40"
             x2="150"
             y2="240"
-            className="stroke-gray-200"
+            className="stroke-border"
             strokeDasharray="4"
           />
           <line
@@ -177,7 +178,7 @@ export function DentalChart({
             y1="150"
             x2="260"
             y2="150"
-            className="stroke-gray-200"
+            className="stroke-border"
             strokeDasharray="4"
           />
 
@@ -211,7 +212,7 @@ export function DentalChart({
             );
           })}
         </svg>
-      </div>
+      </Card>
 
       {/* Selected Tooth Info */}
       {selectedTooth && (
@@ -220,9 +221,9 @@ export function DentalChart({
             const tooth = demoTeeth.find((t) => t.number === selectedTooth);
             if (!tooth) return null;
             return (
-              <div className="gap-y-4">
+              <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-lg px-3 py-1">
+                  <Badge variant="outline" size="lg">
                     #{tooth.number}
                   </Badge>
                   <span className="font-medium">

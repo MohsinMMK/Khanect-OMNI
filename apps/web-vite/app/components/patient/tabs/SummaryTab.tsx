@@ -1,10 +1,13 @@
 "use client";
 
+import { useId } from "react";
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import {
   Badge,
   Button,
   Card,
+  CardAction,
+  CardDescription,
   CardPanel,
   CardHeader,
   CardTitle,
@@ -15,6 +18,10 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
@@ -50,8 +57,15 @@ function formatDateTime(dateStr: string): string {
   });
 }
 
+const chartConfig = {
+  pulse: { label: "Pulse (bpm)", color: "var(--chart-1)" },
+  spo2: { label: "SpO₂ (%)", color: "var(--chart-2)" },
+};
+
 export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
   const { vitals, diagnoses, tasks, appointments, clinicalNotes, documents } = record;
+  const appointmentsTitleId = useId();
+  const documentsTitleId = useId();
 
   const latestVital = vitals[0];
   const activeDx = diagnoses.filter((d) => d.status === "active");
@@ -71,19 +85,14 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
       spo2: v.oxygenSaturationPct ?? undefined,
     }));
 
-  const chartConfig = {
-    pulse: { label: "Pulse (bpm)", color: "hsl(var(--chart-1))" },
-    spo2: { label: "SpO₂ (%)", color: "hsl(var(--chart-2))" },
-  };
-
   return (
-    <div className="gap-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="flex flex-col gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* KPI row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <KpiCard
           label="Latest pulse"
           value={latestVital?.pulseBpm != null ? `${latestVital.pulseBpm} bpm` : "—"}
-          icon={<HeartPulseIcon className="size-5 text-chart-1" />}
+          icon={<HeartPulseIcon className="text-chart-1" />}
           sub={latestVital ? formatDate(latestVital.recordedAt) : undefined}
           onClick={() => onTabChange("vitals")}
         />
@@ -94,21 +103,21 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
               ? `${latestVital.systolicBp}/${latestVital.diastolicBp}`
               : "—"
           }
-          icon={<HeartPulseIcon className="size-5 text-destructive" />}
+          icon={<HeartPulseIcon className="text-destructive" />}
           sub={latestVital ? "mmHg" : undefined}
           onClick={() => onTabChange("vitals")}
         />
         <KpiCard
           label="Active diagnoses"
           value={String(activeDx.length)}
-          icon={<StethoscopeIcon className="size-5 text-chart-3" />}
+          icon={<StethoscopeIcon className="text-chart-3" />}
           sub={activeDx[0]?.label}
           onClick={() => onTabChange("clinical")}
         />
         <KpiCard
           label="Open tasks"
           value={String(openTasks.length)}
-          icon={<CircleCheckIcon className="size-5 text-primary" />}
+          icon={<CircleCheckIcon className="text-primary" />}
           sub={openTasks[0]?.title}
           onClick={() => onTabChange("visits")}
         />
@@ -117,29 +126,31 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
       {/* Vitals trend */}
       {chartData.length > 0 ? (
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">Pulse &amp; SpO₂ trend</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-base">Pulse &amp; SpO₂ trend</CardTitle>
           </CardHeader>
           <CardPanel>
-            <ChartContainer config={chartConfig} className="h-[180px] w-full">
+            <ChartContainer config={chartConfig} className="h-44 w-full">
               <AreaChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} width={32} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
+                <YAxis tickLine={false} axisLine={false} width={32} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Area
                   type="monotone"
                   dataKey="pulse"
-                  stroke="hsl(var(--chart-1))"
-                  fill="hsl(var(--chart-1)/0.1)"
+                  stroke="var(--color-pulse)"
+                  fill="var(--color-pulse)"
+                  fillOpacity={0.1}
                   strokeWidth={2}
                   dot={false}
                 />
                 <Area
                   type="monotone"
                   dataKey="spo2"
-                  stroke="hsl(var(--chart-2))"
-                  fill="hsl(var(--chart-2)/0.1)"
+                  stroke="var(--color-spo2)"
+                  fill="var(--color-spo2)"
+                  fillOpacity={0.1}
                   strokeWidth={2}
                   dot={false}
                 />
@@ -149,43 +160,45 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
         </Card>
       ) : (
         <Card>
-          <CardPanel className="py-8">
+          <CardPanel>
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>No vitals recorded</EmptyTitle>
+                <EmptyDescription>Use "Record vitals" to add the first reading.</EmptyDescription>
               </EmptyHeader>
-              <EmptyDescription>Use "Record vitals" to add the first reading.</EmptyDescription>
             </Empty>
           </CardPanel>
         </Card>
       )}
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
         {/* Upcoming appointments */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <CalendarIcon className="size-4 text-muted-foreground" />
+          <CardHeader>
+            <CardTitle id={appointmentsTitleId} className="flex items-center gap-2 text-base">
+              <CalendarIcon aria-hidden="true" className="size-4 text-muted-foreground" />
               Upcoming appointments
             </CardTitle>
           </CardHeader>
           <CardPanel>
             {upcomingAppts.length > 0 ? (
-              <ul className="gap-y-2">
+              <Frame role="list" aria-labelledby={appointmentsTitleId}>
                 {upcomingAppts.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
-                    <div>
-                      <p className="font-medium leading-tight text-muted-foreground">{a.reason ?? "Appointment"}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDateTime(a.scheduled_at)}
-                      </p>
+                  <FramePanel
+                    key={a.id}
+                    role="listitem"
+                    className="flex items-center justify-between gap-2 p-3"
+                  >
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <FrameTitle>{a.reason ?? "Appointment"}</FrameTitle>
+                      <FrameDescription>{formatDateTime(a.scheduled_at)}</FrameDescription>
                     </div>
-                    <Badge variant="secondary" className="text-xs shrink-0">
+                    <Badge variant="secondary" className="shrink-0">
                       {a.status}
                     </Badge>
-                  </li>
+                  </FramePanel>
                 ))}
-              </ul>
+              </Frame>
             ) : (
               <p className="text-sm text-muted-foreground">No upcoming appointments.</p>
             )}
@@ -194,22 +207,24 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
 
         {/* Recent notes */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">Recent notes</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-base">Recent notes</CardTitle>
           </CardHeader>
           <CardPanel>
             {clinicalNotes.length > 0 ? (
-              <ul className="gap-y-2">
+              <ul className="flex flex-col gap-2">
                 {clinicalNotes.slice(0, 3).map((note) => (
-                  <li
-                    key={note.id}
-                    className="cursor-pointer rounded-3xl border px-3 py-2 text-sm hover:bg-muted/50 transition-colors"
-                    onClick={() => onTabChange("notes")}
-                  >
-                    <p className="font-medium truncate text-muted-foreground">{note.title}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {note.noteType} · {formatDate(note.recordedAt)}
-                    </p>
+                  <li key={note.id}>
+                    <Button
+                      variant="outline"
+                      className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal p-3 text-left"
+                      onClick={() => onTabChange("notes")}
+                    >
+                      <span className="w-full truncate text-sm font-medium">{note.title}</span>
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {note.noteType} · {formatDate(note.recordedAt)}
+                      </span>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -222,25 +237,26 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
 
       {/* Documents */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <FileTextIcon className="size-4 text-muted-foreground" />
+        <CardHeader>
+          <CardTitle id={documentsTitleId} className="flex items-center gap-2 text-base">
+            <FileTextIcon aria-hidden="true" className="size-4 text-muted-foreground" />
             Documents
           </CardTitle>
         </CardHeader>
         <CardPanel>
           {documents.length > 0 ? (
-            <ul className="gap-y-2">
+            <Frame role="list" aria-labelledby={documentsTitleId}>
               {documents.slice(0, 5).map((doc) => (
-                <li
+                <FramePanel
                   key={doc.id}
-                  className="flex items-center justify-between gap-2 text-sm rounded-3xl border px-3 py-2"
+                  role="listitem"
+                  className="flex items-center justify-between gap-2 p-3"
                 >
-                  <div className="min-w-0">
-                    <p className="font-medium truncate text-muted-foreground">{doc.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <FrameTitle className="truncate">{doc.name}</FrameTitle>
+                    <FrameDescription>
                       {doc.type.replace("_", " ")} · {formatDate(doc.createdAt)}
-                    </p>
+                    </FrameDescription>
                   </div>
                   {runtime && (
                     <Button
@@ -259,9 +275,9 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                       Download
                     </Button>
                   )}
-                </li>
+                </FramePanel>
               ))}
-            </ul>
+            </Frame>
           ) : (
             <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
           )}
@@ -271,6 +287,11 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
   );
 }
 
+/**
+ * A KPI that opens its tab. The whole card is the mouse target and the action Button is the
+ * keyboard target. The Button has no handler of its own: its click bubbles to the card, so
+ * either path calls `onClick` exactly once.
+ */
 function KpiCard({
   label,
   value,
@@ -282,23 +303,20 @@ function KpiCard({
   value: string;
   icon: React.ReactNode;
   sub?: string;
-  onClick?: () => void;
+  onClick: () => void;
 }) {
   return (
-    <Card
-      className="cursor-pointer  motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.99]"
-      onClick={onClick}
-    >
-      <CardPanel className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-xs text-muted-foreground truncate">{label}</p>
-            <p className="text-2xl font-bold leading-tight mt-0.5 text-muted-foreground">{value}</p>
-            {sub && <p className="text-xs text-muted-foreground mt-0.5 truncate">{sub}</p>}
-          </div>
-          <div className="shrink-0 mt-0.5">{icon}</div>
-        </div>
-      </CardPanel>
+    <Card className="cursor-pointer" onClick={onClick}>
+      <CardHeader>
+        <CardDescription className="truncate">{label}</CardDescription>
+        <CardTitle className="text-2xl font-bold tabular-nums">{value}</CardTitle>
+        {sub && <CardDescription className="truncate">{sub}</CardDescription>}
+        <CardAction>
+          <Button variant="ghost" size="icon-sm" aria-label={`Open ${label}`}>
+            {icon}
+          </Button>
+        </CardAction>
+      </CardHeader>
     </Card>
   );
 }

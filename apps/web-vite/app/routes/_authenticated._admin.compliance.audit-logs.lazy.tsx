@@ -1,13 +1,36 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
-import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
-import { cn } from "@/lib/utils";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import {
+  Badge,
+  type BadgeProps,
+  Button,
+  Card,
+  CardAction,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@khanect/ui";
+import { DataCard, PageHeader, PageSurface } from "../components/shell/PageSurface";
 import {
   CalendarIcon,
   ClipboardListIcon,
@@ -121,11 +144,12 @@ const MOCK_ENTRIES: AuditEntry[] = [
   },
 ];
 
-const ACTION_COLORS: Record<string, string> = {
-  create: "bg-primary/10 text-primary border-primary/20",
-  update: "bg-muted text-muted-foreground dark:bg-muted dark:text-muted-foreground",
-  delete: "bg-destructive/10 text-destructive border-destructive/20",
-  view: "bg-muted text-muted-foreground border-border/20",
+/** coss Badge per action: deletes keep their red tint; nothing else gains a status colour. */
+const ACTION_BADGE_VARIANTS: Record<AuditEntry["action"], BadgeProps["variant"]> = {
+  create: "default",
+  update: "secondary",
+  delete: "error",
+  view: "outline",
 };
 
 function AuditLogsPage() {
@@ -167,40 +191,28 @@ function AuditLogsPage() {
 
   return (
     <PageSurface>
-      {/* Header */}
       <PageHeader
-        title={
-          <span className="inline-flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <ClipboardListIcon className="size-4" />
-            </span>
-            Audit Logs
-          </span>
-        }
+        title="Audit Logs"
         description="DPDP-compliant audit trail for all data access and modifications"
       />
 
-      {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-        <div className="flex items-center gap-2">
-          <FunnelIcon className="size-4 text-muted-foreground" />
-          <span className="text-sm font-medium">Filters</span>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <FunnelIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+            Filters
+          </CardTitle>
           {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="ml-auto h-7 gap-1.5 text-xs"
-              onClick={handleReset}
-            >
-              <RefreshCwIcon data-icon="inline-start" />
-              Reset
-            </Button>
+            <CardAction>
+              <Button variant="ghost" size="sm" onClick={handleReset}>
+                <RefreshCwIcon data-icon="inline-start" />
+                Reset
+              </Button>
+            </CardAction>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Search */}
-          <InputGroup className="flex-1 min-w-48">
+        </CardHeader>
+        <CardPanel className="flex flex-wrap items-center gap-3">
+          <InputGroup className="min-w-48 flex-1">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
@@ -212,13 +224,12 @@ function AuditLogsPage() {
             />
           </InputGroup>
 
-          {/* Action filter */}
           <Select
             items={ACTION_FILTER_ITEMS}
             value={actionFilter}
             onValueChange={(v) => setActionFilter(v ?? "all")}
           >
-            <SelectTrigger className="h-9 w-36 text-sm">
+            <SelectTrigger className="w-36">
               <SelectValue placeholder="Action" />
             </SelectTrigger>
             <SelectPopup>
@@ -230,7 +241,6 @@ function AuditLogsPage() {
             </SelectPopup>
           </Select>
 
-          {/* Date range */}
           <div className="flex items-center gap-2">
             <InputGroup className="w-36">
               <InputGroupAddon>
@@ -256,31 +266,31 @@ function AuditLogsPage() {
               />
             </InputGroup>
           </div>
-        </div>
-      </div>
+        </CardPanel>
+      </Card>
 
-      {/* Table */}
-      <div className="rounded-2xl border bg-card">
-        <div className="flex items-center justify-between px-4 py-3 border-b">
-          <span className="text-sm font-medium">
-            {filteredEntries.length} {filteredEntries.length === 1 ? "entry" : "entries"}
-          </span>
-        </div>
-
+      <DataCard
+        title={`${filteredEntries.length} ${filteredEntries.length === 1 ? "entry" : "entries"}`}
+        layout={filteredEntries.length === 0 ? "panel" : "table"}
+      >
         {filteredEntries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <ClipboardListIcon className="size-8 text-muted-foreground/50 mb-3" />
-            <p className="text-sm text-muted-foreground">
-              No audit entries match the current filters.
-            </p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ClipboardListIcon />
+              </EmptyMedia>
+              <EmptyDescription>No audit entries match the current filters.</EmptyDescription>
+            </EmptyHeader>
             {hasActiveFilters && (
-              <Button variant="ghost" size="sm" className="mt-2 h-7 text-xs" onClick={handleReset}>
-                Clear filters
-              </Button>
+              <EmptyContent>
+                <Button variant="outline" size="sm" onClick={handleReset}>
+                  Clear filters
+                </Button>
+              </EmptyContent>
             )}
-          </div>
+          </Empty>
         ) : (
-          <Table>
+          <Table variant="card">
             <TableHeader>
               <TableRow>
                 <TableHead>Timestamp</TableHead>
@@ -293,40 +303,29 @@ function AuditLogsPage() {
             <TableBody>
               {filteredEntries.map((entry) => (
                 <TableRow key={entry.id}>
-                  <TableCell>
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(entry.timestamp).toLocaleString("en-IN", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
+                  <TableCell className="text-muted-foreground">
+                    {new Date(entry.timestamp).toLocaleString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </TableCell>
+                  <TableCell className="font-medium">{entry.user}</TableCell>
                   <TableCell>
-                    <span className="text-sm font-medium">{entry.user}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="outline"
-                      className={cn("text-xs capitalize border-0", ACTION_COLORS[entry.action])}
-                    >
+                    <Badge variant={ACTION_BADGE_VARIANTS[entry.action]} className="capitalize">
                       {entry.action}
                     </Badge>
                   </TableCell>
-                  <TableCell>
-                    <span className="text-sm text-muted-foreground">{entry.resource}</span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-sm text-muted-foreground">{entry.details}</span>
-                  </TableCell>
+                  <TableCell className="text-muted-foreground">{entry.resource}</TableCell>
+                  <TableCell className="text-muted-foreground">{entry.details}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
-      </div>
+      </DataCard>
     </PageSurface>
   );
 }

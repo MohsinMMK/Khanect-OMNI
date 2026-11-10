@@ -8,7 +8,6 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  cn,
 } from "@khanect/ui";
 import {
   DashboardCardShell,
@@ -35,14 +34,6 @@ const CATEGORIES: Category[] = [
   "Mental Health",
   "Pregnancy",
 ];
-
-const CATEGORY_STYLES: Record<Exclude<Category, "All">, string> = {
-  Diabetes: "bg-secondary text-secondary-foreground",
-  Heart: "bg-muted text-muted-foreground",
-  Nutrition: "bg-primary/10 text-primary",
-  "Mental Health": "bg-accent text-accent-foreground",
-  Pregnancy: "bg-chart-2/15 text-foreground",
-};
 
 const MOCK_ARTICLES: Article[] = [
   {
@@ -171,26 +162,20 @@ export function HealthEducationWidget({ href }: { href?: string }) {
                 <CardPanel className="flex flex-col gap-1.5 p-3">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold leading-snug">{article.title}</h3>
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        "shrink-0 text-[10px] px-1.5 py-0 font-medium",
-                        CATEGORY_STYLES[article.category],
-                      )}
-                    >
+                    <Badge variant="outline" size="sm" className="shrink-0">
                       {article.category}
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground line-clamp-2">{article.description}</p>
                   <div className="flex items-center justify-between gap-2 mt-0.5">
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <ClockIcon className="size-3" />
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <ClockIcon aria-hidden="true" className="size-3" />
                       {article.readTime}
                     </div>
-                    <button className="flex items-center gap-0.5 text-xs text-primary font-medium hover:underline">
+                    <Button variant="link" size="xs" className="px-0">
                       Read more
-                      <ArrowRightIcon className="size-3" />
-                    </button>
+                      <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
+                    </Button>
                   </div>
                 </CardPanel>
               </Card>

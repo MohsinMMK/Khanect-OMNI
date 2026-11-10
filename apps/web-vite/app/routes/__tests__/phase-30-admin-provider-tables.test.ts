@@ -13,7 +13,7 @@ describe("phase 30 admin/provider table wave", () => {
     const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
     const providerPatientsLazy = read("../_authenticated._provider.provider_.patients.lazy.tsx");
 
-    expect(patientsTable).toContain("useReactTable");
+    expect(patientsTable).toContain("useTable(");
     expect(patientsTable).toContain("useVirtualizer");
     expect(patientsTable).toContain("md:hidden");
     expect(patientsTable).toContain("hidden md:block");
@@ -56,8 +56,7 @@ describe("phase 30 admin/provider table wave", () => {
     expect(patientToolbar).not.toContain("pl-9");
     expect(patientToolbar).not.toContain("h-10");
     expect(patientToolbar).toContain('className="gap-2"');
-    expect(viewToggle).toContain("h-9");
-    expect(viewToggle).toContain("p-0.5");
+    expect(viewToggle).toContain("<ToggleGroup");
   });
 
   it("does not keep unsupported patient filters in route state or chips", () => {
@@ -86,7 +85,7 @@ describe("phase 30 admin/provider table wave", () => {
     const staffLazy = read("../_authenticated._admin.staff.lazy.tsx");
     const scheduleLazy = read("../_authenticated._admin.schedule.lazy.tsx");
 
-    expect(staffTable).toContain("useReactTable");
+    expect(staffTable).toContain("useTable(");
     expect(staffTable).toContain("manualPagination");
     expect(staffTable).toContain("md:hidden");
     expect(schedulePage).toContain("scheduleWindowQueryOptions");

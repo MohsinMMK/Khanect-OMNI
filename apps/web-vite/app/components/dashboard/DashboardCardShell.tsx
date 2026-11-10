@@ -13,6 +13,7 @@
  * clip-paths it, which makes it a stacking context.
  */
 import {
+  Button,
   Card,
   CardFrame,
   CardFrameFooter,
@@ -97,19 +98,15 @@ export function DashboardCardShell({
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
                         data-slot="dashboard-card-info"
                         aria-label={descriptionAriaLabel(title, description)}
-                        className={cn(
-                          dashboardControlClass,
-                          "inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground",
-                          "transition-colors hover:bg-muted hover:text-foreground",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-                        )}
+                        className={cn(dashboardControlClass, "-my-1 text-muted-foreground")}
                       >
-                        <InfoIcon className="size-3.5" aria-hidden="true" />
-                      </button>
+                        <InfoIcon aria-hidden="true" />
+                      </Button>
                     }
                   />
                   <TooltipPopup side="top" align="start" className="max-w-xs text-left">

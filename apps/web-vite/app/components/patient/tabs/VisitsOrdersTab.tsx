@@ -1,9 +1,13 @@
 "use client";
 
+import { useId } from "react";
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import {
   Badge,
   Card,
+  CardFrame,
+  CardFrameHeader,
+  CardFrameTitle,
   CardPanel,
   CardHeader,
   CardTitle,
@@ -11,6 +15,10 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
   Table,
   TableBody,
   TableCell,
@@ -48,32 +56,36 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
   const { appointments, labResults, imagingStudies } = record;
   const upcoming = appointments.filter((a) => new Date(a.scheduled_at) >= new Date());
   const past = appointments.filter((a) => new Date(a.scheduled_at) < new Date()).slice(0, 10);
+  const upcomingTitleId = useId();
+  const pastTitleId = useId();
+  const imagingTitleId = useId();
 
   return (
-    <div className="gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="flex flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Upcoming */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">Upcoming appointments</CardTitle>
+        <CardHeader>
+          <CardTitle id={upcomingTitleId} className="text-base">
+            Upcoming appointments
+          </CardTitle>
         </CardHeader>
         <CardPanel>
           {upcoming.length > 0 ? (
-            <ul className="gap-y-2">
+            <Frame role="list" aria-labelledby={upcomingTitleId}>
               {upcoming.map((a) => (
-                <li
+                <FramePanel
                   key={a.id}
-                  className="flex items-center justify-between gap-3 rounded-3xl border px-3 py-2.5"
+                  role="listitem"
+                  className="flex items-center justify-between gap-3 p-3"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{a.reason ?? "Appointment"}</p>
-                    <p className="text-xs text-muted-foreground">{fmtDate(a.scheduled_at)}</p>
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <FrameTitle>{a.reason ?? "Appointment"}</FrameTitle>
+                    <FrameDescription>{fmtDate(a.scheduled_at)}</FrameDescription>
                   </div>
-                  <Badge variant={apptStatusVariant(a.status)} className="text-xs">
-                    {a.status}
-                  </Badge>
-                </li>
+                  <Badge variant={apptStatusVariant(a.status)}>{a.status}</Badge>
+                </FramePanel>
               ))}
-            </ul>
+            </Frame>
           ) : (
             <p className="text-sm text-muted-foreground">No upcoming appointments.</p>
           )}
@@ -83,108 +95,100 @@ export function VisitsOrdersTab({ record }: VisitsOrdersTabProps) {
       {/* Past */}
       {past.length > 0 && (
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">Past appointments</CardTitle>
+          <CardHeader>
+            <CardTitle id={pastTitleId} className="text-base">
+              Past appointments
+            </CardTitle>
           </CardHeader>
           <CardPanel>
-            <ul className="gap-y-2">
+            <Frame role="list" aria-labelledby={pastTitleId}>
               {past.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 text-sm">
+                <FramePanel
+                  key={a.id}
+                  role="listitem"
+                  className="flex items-center justify-between gap-3 p-3 text-sm"
+                >
                   <span className="text-muted-foreground">{fmtDate(a.scheduled_at)}</span>
-                  <span className="flex-1 text-center truncate">{a.reason ?? "Visit"}</span>
-                  <Badge variant={apptStatusVariant(a.status)} className="text-xs">
-                    {a.status}
-                  </Badge>
-                </li>
+                  <span className="flex-1 truncate text-center">{a.reason ?? "Visit"}</span>
+                  <Badge variant={apptStatusVariant(a.status)}>{a.status}</Badge>
+                </FramePanel>
               ))}
-            </ul>
+            </Frame>
           </CardPanel>
         </Card>
       )}
 
       {/* Lab results */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold">Lab results</CardTitle>
-        </CardHeader>
-        <CardPanel className="p-0 overflow-x-auto">
-          {labResults.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Test</TableHead>
-                  <TableHead>Result</TableHead>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Status</TableHead>
+      <CardFrame>
+        <CardFrameHeader>
+          <CardFrameTitle>Lab results</CardFrameTitle>
+        </CardFrameHeader>
+        {labResults.length > 0 ? (
+          <Table variant="card">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Test</TableHead>
+                <TableHead>Result</TableHead>
+                <TableHead>Reference</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {labResults.map((lr) => (
+                <TableRow key={lr.id}>
+                  <TableCell className="text-muted-foreground">{fmtDate(lr.resultedAt)}</TableCell>
+                  <TableCell className="font-medium">{lr.testName}</TableCell>
+                  <TableCell>
+                    {lr.resultValue ?? "—"}
+                    {lr.unit ? ` ${lr.unit}` : ""}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{lr.referenceRange ?? "—"}</TableCell>
+                  <TableCell>
+                    <Badge variant={labStatusVariant(lr.status)}>{lr.status}</Badge>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {labResults.map((lr) => (
-                  <TableRow key={lr.id}>
-                    <TableCell className="text-xs whitespace-nowrap">
-                      {fmtDate(lr.resultedAt)}
-                    </TableCell>
-                    <TableCell className="text-sm font-medium">{lr.testName}</TableCell>
-                    <TableCell className="text-sm">
-                      {lr.resultValue ?? "—"}
-                      {lr.unit ? ` ${lr.unit}` : ""}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {lr.referenceRange ?? "—"}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={labStatusVariant(lr.status)} className="text-xs">
-                        {lr.status}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <div className="p-4">
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <Card>
+            <CardPanel>
               <Empty>
                 <EmptyHeader>
-                  <EmptyTitle className="text-sm">No lab results</EmptyTitle>
+                  <EmptyTitle>No lab results</EmptyTitle>
+                  <EmptyDescription>Lab results ordered externally will appear here.</EmptyDescription>
                 </EmptyHeader>
-                <EmptyDescription>
-                  Lab results ordered externally will appear here.
-                </EmptyDescription>
               </Empty>
-            </div>
-          )}
-        </CardPanel>
-      </Card>
+            </CardPanel>
+          </Card>
+        )}
+      </CardFrame>
 
       {/* Imaging */}
       {imagingStudies.length > 0 && (
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">Imaging studies</CardTitle>
+          <CardHeader>
+            <CardTitle id={imagingTitleId} className="text-base">
+              Imaging studies
+            </CardTitle>
           </CardHeader>
-          <CardPanel className="gap-y-2">
-            {imagingStudies.map((img) => (
-              <div key={img.id} className="rounded-3xl border px-3 py-2.5 gap-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-muted-foreground">{img.title}</p>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant="outline" className="text-xs">
-                      {img.modality}
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      {img.status}
-                    </Badge>
+          <CardPanel>
+            <Frame role="list" aria-labelledby={imagingTitleId}>
+              {imagingStudies.map((img) => (
+                <FramePanel key={img.id} role="listitem" className="flex flex-col gap-1 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <FrameTitle>{img.title}</FrameTitle>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Badge variant="outline">{img.modality}</Badge>
+                      <Badge variant="secondary">{img.status}</Badge>
+                    </div>
                   </div>
-                </div>
-                <p className="text-xs text-muted-foreground">{fmtDate(img.performedAt)}</p>
-                {img.reportSummary && (
-                  <p className="text-xs text-muted-foreground border-t pt-1 mt-1">
-                    {img.reportSummary}
-                  </p>
-                )}
-              </div>
-            ))}
+                  <FrameDescription>{fmtDate(img.performedAt)}</FrameDescription>
+                  {img.reportSummary && <FrameDescription>{img.reportSummary}</FrameDescription>}
+                </FramePanel>
+              ))}
+            </Frame>
           </CardPanel>
         </Card>
       )}

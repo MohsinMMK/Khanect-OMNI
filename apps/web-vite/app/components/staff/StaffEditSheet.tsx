@@ -10,28 +10,24 @@ import {
   DrawerTitle,
 } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Input } from "@khanect/ui";
-import { Label } from "@khanect/ui";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
+import { Field, FieldLabel } from "@khanect/ui";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@khanect/ui";
 import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import {
   BriefcaseIcon,
-  BuildingIcon,
   CalendarIcon,
   CheckIcon,
   MailIcon,
   MapPinIcon,
-  PackageIcon,
   PhoneIcon,
   ShieldIcon,
-  StethoscopeIcon,
   UserIcon,
-  UsersIcon,
   XIcon,
 } from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
+import { StaffRoleBadge } from "./StaffViewSheet";
 
 interface StaffMemberWithUI extends StaffMember {
   job_title?: string;
@@ -51,37 +47,6 @@ interface StaffEditSheetProps {
   viewSheetOpen?: boolean;
   mode?: "add" | "edit";
 }
-
-const ROLE_CONFIG: Record<
-  string,
-  { icon: React.ComponentType; label: string; color: string; bg: string }
-> = {
-  admin: { icon: ShieldIcon, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
-  provider: {
-    icon: StethoscopeIcon,
-    label: "Healthcare Provider",
-    color: "text-primary",
-    bg: "bg-primary/10",
-  },
-  fulfillment: {
-    icon: PackageIcon,
-    label: "Fulfillment Staff",
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  },
-  facilities: {
-    icon: BuildingIcon,
-    label: "Facilities Staff",
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  },
-  super_admin: {
-    icon: ShieldIcon,
-    label: "Super Admin",
-    color: "text-destructive",
-    bg: "bg-destructive-subtle",
-  },
-};
 
 const STATUS_ITEMS = [
   { value: "active", label: "Active" },
@@ -128,14 +93,6 @@ export function StaffEditSheet({
 
   if (!formData) return null;
 
-  const roleConfig = ROLE_CONFIG[formData.role.toLowerCase()] || {
-    icon: UsersIcon,
-    label: formData.role.replace(/_/g, " "),
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  };
-  const RoleIcon = roleConfig.icon;
-
   const fullName = isAddMode ? "New Staff" : `${formData.first_name} ${formData.last_name}`;
   const initials = isAddMode
     ? "+"
@@ -175,74 +132,60 @@ export function StaffEditSheet({
         <DrawerTitle className="sr-only">{isAddMode ? "Add Staff" : "Edit Staff"}</DrawerTitle>
         <DrawerDescription className="sr-only">Edit details for {fullName}</DrawerDescription>
 
-        <DrawerPanel>
+        <DrawerPanel className="flex flex-col gap-4">
           {/* Profile Header - Compact in Edit Mode */}
-          <div className="flex items-center gap-4 mb-6">
-            <Avatar className="size-16 ring-2 ring-background">
-              <AvatarFallback className="text-xl font-medium bg-muted">{initials}</AvatarFallback>
+          <div className="flex items-center gap-4 pb-2">
+            <Avatar className="size-16">
+              <AvatarFallback className="text-xl">{initials}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-lg truncate text-muted-foreground">{fullName}</p>
-              <Badge
-                variant="secondary"
-                className={`mt-1 gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-xs`}
-              >
-                <RoleIcon />
-                {roleConfig.label}
-              </Badge>
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+              <p className="w-full truncate text-lg font-semibold">{fullName}</p>
+              <StaffRoleBadge role={formData.role} />
             </div>
           </div>
 
-          {/* Personal Information Card */}
-          <Card className="mb-4">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Personal Information
-              </CardTitle>
-            </CardHeader>
-            <CardPanel className="grid gap-4">
+          {/* Personal Information */}
+          <Frame>
+            <FrameHeader>
+              <FrameTitle>Personal Information</FrameTitle>
+            </FrameHeader>
+            <FramePanel className="grid gap-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="firstName" className="text-sm">
-                    First Name
-                  </Label>
+                <Field>
+                  <FieldLabel htmlFor="firstName">First Name</FieldLabel>
                   <Input
                     id="firstName"
                     value={formData.first_name}
                     onChange={(e) => updateField("first_name", e.target.value)}
                     placeholder="Enter first name"
                   />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="lastName" className="text-sm">
-                    Last Name
-                  </Label>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="lastName">Last Name</FieldLabel>
                   <Input
                     id="lastName"
                     value={formData.last_name}
                     onChange={(e) => updateField("last_name", e.target.value)}
                     placeholder="Enter last name"
                   />
-                </div>
+                </Field>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="jobTitle" className="text-sm flex items-center gap-2">
-                    <BriefcaseIcon />
+                <Field>
+                  <FieldLabel htmlFor="jobTitle">
+                    <BriefcaseIcon aria-hidden="true" />
                     Job Title
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="jobTitle"
                     value={formData.job_title || ""}
                     onChange={(e) => updateField("job_title", e.target.value)}
                     placeholder="Enter job title"
                   />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="status" className="text-sm">
-                    Status
-                  </Label>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="status">Status</FieldLabel>
                   <Select
                     items={STATUS_ITEMS}
                     value={formData.status || "active"}
@@ -261,24 +204,22 @@ export function StaffEditSheet({
                       ))}
                     </SelectPopup>
                   </Select>
-                </div>
+                </Field>
               </div>
-            </CardPanel>
-          </Card>
+            </FramePanel>
+          </Frame>
 
-          {/* Contact Information Card */}
-          <Card className="mb-4">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Contact Information
-              </CardTitle>
-            </CardHeader>
-            <CardPanel className="grid gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email" className="text-sm flex items-center gap-2">
-                  <MailIcon />
+          {/* Contact Information */}
+          <Frame>
+            <FrameHeader>
+              <FrameTitle>Contact Information</FrameTitle>
+            </FrameHeader>
+            <FramePanel className="grid gap-4">
+              <Field>
+                <FieldLabel htmlFor="email">
+                  <MailIcon aria-hidden="true" />
                   Email Address
-                </Label>
+                </FieldLabel>
                 <Input
                   id="email"
                   type="email"
@@ -286,86 +227,84 @@ export function StaffEditSheet({
                   onChange={(e) => updateField("email", e.target.value)}
                   placeholder="email@example.com"
                 />
-              </div>
+              </Field>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="phone" className="text-sm flex items-center gap-2">
-                    <PhoneIcon />
+                <Field>
+                  <FieldLabel htmlFor="phone">
+                    <PhoneIcon aria-hidden="true" />
                     Phone
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="phone"
                     value={formData.phone || ""}
                     onChange={(e) => updateField("phone", e.target.value)}
                     placeholder="+1 234 567 8900"
                   />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="location" className="text-sm flex items-center gap-2">
-                    <MapPinIcon />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="location">
+                    <MapPinIcon aria-hidden="true" />
                     Location
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="location"
                     value={formData.location || ""}
                     onChange={(e) => updateField("location", e.target.value)}
                     placeholder="City, Country"
                   />
-                </div>
+                </Field>
               </div>
-            </CardPanel>
-          </Card>
+            </FramePanel>
+          </Frame>
 
-          {/* Additional Details Card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Additional Details
-              </CardTitle>
-            </CardHeader>
-            <CardPanel className="grid gap-4">
+          {/* Additional Details */}
+          <Frame>
+            <FrameHeader>
+              <FrameTitle>Additional Details</FrameTitle>
+            </FrameHeader>
+            <FramePanel className="grid gap-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="nationality" className="text-sm flex items-center gap-2">
-                    <UserIcon />
+                <Field>
+                  <FieldLabel htmlFor="nationality">
+                    <UserIcon aria-hidden="true" />
                     Nationality
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="nationality"
                     value={formData.nationality || ""}
                     onChange={(e) => updateField("nationality", e.target.value)}
                     placeholder="e.g., American"
                   />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="joinDate" className="text-sm flex items-center gap-2">
-                    <CalendarIcon />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="joinDate">
+                    <CalendarIcon aria-hidden="true" />
                     Join Date
-                  </Label>
+                  </FieldLabel>
                   <Input
                     id="joinDate"
                     type="date"
                     value={formData.join_date || ""}
                     onChange={(e) => updateField("join_date", e.target.value)}
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="department" className="text-sm flex items-center gap-2">
-                  <ShieldIcon />
+              <Field>
+                <FieldLabel htmlFor="department">
+                  <ShieldIcon aria-hidden="true" />
                   Department
-                </Label>
+                </FieldLabel>
                 <Input
                   id="department"
                   value={formData.department || ""}
                   onChange={(e) => updateField("department", e.target.value)}
                   placeholder="e.g., General"
                 />
-              </div>
-            </CardPanel>
-          </Card>
+              </Field>
+            </FramePanel>
+          </Frame>
         </DrawerPanel>
 
         {/* Footer Actions */}
@@ -373,11 +312,11 @@ export function StaffEditSheet({
           <div className="flex flex-1 gap-3">
             <Button variant="outline" className="flex-1" onClick={handleCancel}>
               <XIcon data-icon="inline-start" />
-              <span className="ml-2">Cancel</span>
+              Cancel
             </Button>
             <Button className="flex-1" onClick={handleSave}>
               <CheckIcon data-icon="inline-start" />
-              <span className="ml-2">{isAddMode ? "Create" : "Save"}</span>
+              {isAddMode ? "Create" : "Save"}
             </Button>
           </div>
         </DrawerFooter>

@@ -21,30 +21,49 @@ import {
   WrenchIcon,
   XIcon,
 } from "lucide-react";
-import { Alert, AlertDescription } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Card, CardPanel } from "@khanect/ui";
-import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from "@khanect/ui";
 import {
-  Select,
-  SelectPopup,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@khanect/ui";
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription } from "@khanect/ui";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
-import { Separator } from "@khanect/ui";
-import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
   Drawer,
-  DrawerPopup,
-  DrawerHeader,
-  DrawerTitle,
   DrawerDescription,
   DrawerFooter,
+  DrawerHeader,
   DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  Select,
+  SelectGroup,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Separator,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
@@ -197,79 +216,43 @@ function CategoryIcon({ title, className }: { title: string; className?: string 
   return <ClipboardListIcon className={className} />;
 }
 
-function categoryPillClass(title: string): string {
-  const cat = inferCategory(title);
-  if (cat === "maintenance") return "bg-muted text-muted-foreground";
-  if (cat === "housekeeping") return "bg-primary/10 text-primary";
-  if (cat === "security") return "bg-muted text-muted-foreground";
-  return "bg-muted text-muted-foreground";
+function categoryIconClass(title: string): string {
+  return inferCategory(title) === "housekeeping" ? "text-primary" : "text-muted-foreground";
 }
 
-function priorityAccentClass(
-  priority: FacilitiesJob["priority"],
-  status: FacilitiesJob["status"],
-): string {
-  if (status === "overdue") return "ring-destructive/20";
-  switch (priority) {
-    case "urgent":
-      return "ring-destructive/20";
-    case "high":
-      return "ring-warning/20";
-    case "medium":
-      return "ring-primary/20";
-    default:
-      return "ring-foreground/5 dark:ring-foreground/10";
-  }
-}
+type JobBadge = { label: string; variant: "error" | "outline" | "secondary" };
+
+/** Status badge: only overdue is red (error); in progress and completed were primary tints. */
+const STATUS_BADGE: Record<FacilitiesJob["status"], JobBadge> = {
+  pending: { label: "Pending", variant: "secondary" },
+  in_progress: { label: "In Progress", variant: "outline" },
+  completed: { label: "Completed", variant: "outline" },
+  overdue: { label: "Overdue", variant: "error" },
+};
+
+/** Priority badge: only urgent is red (error); medium was a primary tint. */
+const PRIORITY_BADGE: Record<FacilitiesJob["priority"], JobBadge> = {
+  urgent: { label: "Urgent", variant: "error" },
+  high: { label: "High", variant: "secondary" },
+  medium: { label: "Medium", variant: "outline" },
+  low: { label: "Low", variant: "secondary" },
+};
 
 function StatusBadge({ status }: { status: FacilitiesJob["status"] }) {
-  switch (status) {
-    case "in_progress":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          In Progress
-        </Badge>
-      );
-    case "completed":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          Completed
-        </Badge>
-      );
-    case "overdue":
-      return (
-        <Badge className="bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/10">
-          Overdue
-        </Badge>
-      );
-    default:
-      return <Badge variant="secondary">Pending</Badge>;
-  }
+  const { label, variant } = STATUS_BADGE[status];
+  return <Badge variant={variant}>{label}</Badge>;
 }
 
 function PriorityBadge({ priority }: { priority: FacilitiesJob["priority"] }) {
-  switch (priority) {
-    case "urgent":
-      return (
-        <Badge className="bg-destructive/10 text-destructive border border-destructive/20 hover:bg-destructive/10">
-          Urgent
-        </Badge>
-      );
-    case "high":
-      return (
-        <Badge className="bg-muted text-muted-foreground border border-border/20 hover:bg-muted">
-          High
-        </Badge>
-      );
-    case "medium":
-      return (
-        <Badge className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/10">
-          Medium
-        </Badge>
-      );
-    default:
-      return <Badge variant="secondary">Low</Badge>;
-  }
+  const { label, variant } = PRIORITY_BADGE[priority];
+  return <Badge variant={variant}>{label}</Badge>;
+}
+
+/** Job stage as a percentage: assigned 0, in progress 50, done 100. */
+function jobProgress(status: FacilitiesJob["status"]): number {
+  if (status === "completed") return 100;
+  if (status === "in_progress") return 50;
+  return 0;
 }
 
 function formatDueTime(dueAt: string | undefined): { label: string; overdue: boolean } {
@@ -335,24 +318,11 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
   const due = formatDueTime(job.due_at);
 
   return (
-    <Card
-      className={cn(
-        "cursor-pointer overflow-hidden transition-all duration-200 hover:-translate-y-0.5",
-        priorityAccentClass(job.priority, job.status),
-      )}
-      onClick={() => onOpen(job)}
-    >
+    <Card className="cursor-pointer" onClick={() => onOpen(job)}>
       <CardPanel className="p-0">
         {/* Row 1: Title + badges */}
         <div className="flex items-start gap-3 p-4 pb-2">
-          <div
-            className={cn(
-              "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-2xl",
-              categoryPillClass(job.title),
-            )}
-          >
-            <CategoryIcon title={job.title} className="size-4" />
-          </div>
+          <CategoryIcon title={job.title} className={cn("mt-0.5 size-4 shrink-0", categoryIconClass(job.title))} />
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-sm font-semibold leading-snug">{job.title}</h3>
             {job.description && (
@@ -386,27 +356,17 @@ function JobCard({ job, onOpen }: { job: FacilitiesJob; onOpen: (job: Facilities
           </span>
           <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
             {job.status === "pending" && (
-              <Button size="sm" variant="outline" className="h-7 text-xs">
+              <Button size="xs" variant="outline">
                 Start Job
               </Button>
             )}
-            {job.status === "in_progress" && (
-              <Button
-                size="sm"
-                className={cn(
-                  "h-7 text-xs",
-                  "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20",
-                )}
-              >
-                Mark Done
-              </Button>
-            )}
+            {job.status === "in_progress" && <Button size="xs">Mark Done</Button>}
             {job.status === "overdue" && (
-              <Button size="sm" variant="destructive" className="h-7 text-xs">
+              <Button size="xs" variant="destructive">
                 Start Now
               </Button>
             )}
-            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => onOpen(job)}>
+            <Button size="xs" variant="ghost" onClick={() => onOpen(job)}>
               Details
             </Button>
           </div>
@@ -440,20 +400,13 @@ function JobSection({
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <CollapsibleTrigger className="flex w-full items-center gap-2 py-2 text-left">
+      <CollapsibleTrigger render={<Button variant="ghost" className="justify-start" />}>
         <ChevronRightIcon
-          className={cn(
-            "size-3.5 shrink-0 transition-transform duration-200 text-muted-foreground",
-            open && "rotate-90",
-          )}
+          className={cn("text-muted-foreground transition-transform duration-200", open && "rotate-90")}
         />
         {icon}
-        <span className={cn("text-xs font-semibold uppercase tracking-wide", labelClass)}>
-          {label}
-        </span>
-        <Badge variant="secondary" className="ml-1 text-xs">
-          {jobs.length}
-        </Badge>
+        <span className={labelClass}>{label}</span>
+        <Badge variant="secondary">{jobs.length}</Badge>
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <div className="flex flex-col gap-3 pb-2">
@@ -486,22 +439,15 @@ function JobDetailSheet({
 
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()} position="right">
-      <DrawerPopup showCloseButton className="flex w-[480px] flex-col gap-0 p-0 sm:max-w-[480px]">
+      <DrawerPopup showCloseButton>
         {/* Header */}
-        <DrawerHeader className="border-b border-border px-6 pb-4 pt-6">
+        <DrawerHeader>
           <div className="flex items-start gap-3 pr-8">
-            <div
-              className={cn(
-                "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-2xl",
-                categoryPillClass(job.title),
-              )}
-            >
-              <CategoryIcon title={job.title} className="size-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <DrawerTitle className="text-sm font-semibold leading-snug">{job.title}</DrawerTitle>
+            <CategoryIcon title={job.title} className={cn("mt-0.5 size-5 shrink-0", categoryIconClass(job.title))} />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <DrawerTitle>{job.title}</DrawerTitle>
               <DrawerDescription className="sr-only">Job details for {job.title}</DrawerDescription>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 <StatusBadge status={job.status} />
                 <PriorityBadge priority={job.priority} />
               </div>
@@ -510,7 +456,7 @@ function JobDetailSheet({
         </DrawerHeader>
 
         {/* Body */}
-        <DrawerPanel className="flex flex-1 flex-col gap-5 px-6 py-5">
+        <DrawerPanel className="flex flex-col gap-5">
           {/* Description */}
           {job.description && (
             <p className="text-sm leading-relaxed text-muted-foreground">{job.description}</p>
@@ -565,51 +511,23 @@ function JobDetailSheet({
           <Separator />
 
           {/* Status timeline */}
-          <div>
-            <p className="mb-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Progress
-            </p>
-            <div className="flex items-center gap-0">
-              {(["Assigned", "In Progress", "Done"] as const).map((step, i) => {
-                const reached =
-                  step === "Assigned"
-                    ? true
-                    : step === "In Progress"
-                      ? job.status === "in_progress" || job.status === "completed"
-                      : job.status === "completed";
-                return (
-                  <div key={step} className="flex items-center">
-                    <div className="flex flex-col items-center gap-1">
-                      <div
-                        className={cn(
-                          "size-2.5 rounded-full transition-colors",
-                          reached ? "bg-primary" : "bg-border",
-                        )}
-                      />
-                      <span className="text-xs text-muted-foreground">{step}</span>
-                    </div>
-                    {i < 2 && (
-                      <div
-                        className={cn(
-                          "mb-3.5 h-px w-16 transition-colors",
-                          reached &&
-                            (step === "Assigned"
-                              ? job.status !== "pending"
-                              : job.status === "completed")
-                            ? "bg-primary"
-                            : "bg-border",
-                        )}
-                      />
-                    )}
-                  </div>
-                );
-              })}
+          <Progress value={jobProgress(job.status)}>
+            <ProgressLabel>Progress</ProgressLabel>
+            <ProgressTrack>
+              <ProgressIndicator />
+            </ProgressTrack>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              {(["Assigned", "In Progress", "Done"] as const).map((step, i) => (
+                <span key={step} className={cn(jobProgress(job.status) >= i * 50 && "font-medium text-foreground")}>
+                  {step}
+                </span>
+              ))}
             </div>
-          </div>
+          </Progress>
         </DrawerPanel>
 
         {/* Footer */}
-        <DrawerFooter className="border-t border-border px-6 py-4">
+        <DrawerFooter>
           <div className="flex w-full items-center justify-between">
             <Button variant="outline" size="sm" onClick={onClose}>
               Close
@@ -621,12 +539,7 @@ function JobDetailSheet({
                   <Button variant="outline" size="sm">
                     Reassign
                   </Button>
-                  <Button
-                    size="sm"
-                    className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
-                  >
-                    Mark Done
-                  </Button>
+                  <Button size="sm">Mark Done</Button>
                 </>
               )}
               {job.status === "overdue" && (
@@ -664,17 +577,11 @@ function StatTile({
 }) {
   return (
     <Card>
-      <CardPanel className="flex items-center gap-3 p-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-muted">
-          {icon}
-        </div>
-        <div className="min-w-0">
-          <p className={cn("text-muted-foreground", "text-xl font-semibold tabular-nums leading-none", valueClass)}>
-            {count}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground truncate">{label}</p>
-        </div>
-      </CardPanel>
+      <CardHeader>
+        <CardDescription className="truncate">{label}</CardDescription>
+        <CardTitle className={cn("text-2xl tabular-nums", valueClass)}>{count}</CardTitle>
+        <CardAction>{icon}</CardAction>
+      </CardHeader>
     </Card>
   );
 }
@@ -763,7 +670,7 @@ function FacilitiesJobsContent() {
         description="Manage your housekeeping, maintenance, and security tasks"
         actions={
           <div className="flex items-center gap-2">
-          <InputGroup className="w-44 transition-all duration-200 focus-within:w-56">
+          <InputGroup className="w-44 focus-within:w-56">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
@@ -792,7 +699,7 @@ function FacilitiesJobsContent() {
               if (value) setSortKey(value as SortKey);
             }}
           >
-            <SelectTrigger aria-label="Sort jobs" className="h-9 min-w-40 text-sm">
+            <SelectTrigger aria-label="Sort jobs" className="min-w-40">
               <SlidersHorizontalIcon data-icon="inline-start" />
               <SelectValue />
             </SelectTrigger>
@@ -813,7 +720,7 @@ function FacilitiesJobsContent() {
       {/* Warning banner */}
       {data.warning && (
         <Alert>
-          <CircleAlertIcon className="size-4 text-muted-foreground" />
+          <CircleAlertIcon />
           <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       )}
@@ -845,70 +752,58 @@ function FacilitiesJobsContent() {
         />
       </div>
 
-      {/* Filter tabs */}
-      <div className="flex flex-wrap gap-1.5">
-        {(
-          [
-            { key: "all" as StatusFilter, label: "All", count: counts.all },
-            { key: "pending" as StatusFilter, label: "Pending", count: counts.pending },
-            { key: "in_progress" as StatusFilter, label: "In Progress", count: counts.in_progress },
-            { key: "overdue" as StatusFilter, label: "Overdue", count: counts.overdue },
-            { key: "completed" as StatusFilter, label: "Completed", count: counts.completed },
-          ] as const
-        ).map(({ key, label, count }) => (
-          <button
-            key={key}
-            onClick={() => setStatusFilter(key)}
-            className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
-              statusFilter === key
-                ? "border-primary/30 bg-primary/10 text-primary"
-                : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80",
-              key === "overdue" && count > 0 && statusFilter !== "overdue"
-                ? "border-destructive/20 text-destructive/70 hover:text-destructive"
-                : "",
-            )}
-          >
-            {label}
-            <span
-              className={cn(
-                "rounded-full px-1.5 py-0.5 text-xs tabular-nums",
-                statusFilter === key
-                  ? "bg-primary/20 text-primary"
-                  : "bg-muted text-muted-foreground",
-              )}
-            >
-              {count}
-            </span>
-          </button>
-        ))}
+      {/* Status filter */}
+      <div className="flex flex-wrap items-center gap-2">
+        <ToggleGroup
+          aria-label="Filter jobs by status"
+          className="flex-wrap"
+          size="sm"
+          value={[statusFilter]}
+          onValueChange={(value) => {
+            // Pressing the active filter again keeps it: a filter is always selected.
+            const next = value[0] as StatusFilter | undefined;
+            if (next) setStatusFilter(next);
+          }}
+        >
+          {(
+            [
+              { key: "all", label: "All", count: counts.all },
+              { key: "pending", label: "Pending", count: counts.pending },
+              { key: "in_progress", label: "In Progress", count: counts.in_progress },
+              { key: "overdue", label: "Overdue", count: counts.overdue },
+              { key: "completed", label: "Completed", count: counts.completed },
+            ] as const
+          ).map(({ key, label, count }) => (
+            <ToggleGroupItem key={key} value={key}>
+              {label}
+              <Badge variant={key === "overdue" && count > 0 ? "error" : "secondary"} className="tabular-nums">
+                {count}
+              </Badge>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
         {isFiltered && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setStatusFilter("all");
               setSearch("");
             }}
-            className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
           >
-            <XIcon className="size-3" />
+            <XIcon data-icon="inline-start" />
             Clear
-          </button>
+          </Button>
         )}
       </div>
 
       {/* Job list */}
       {showEmpty ? (
         <Card>
-          <CardPanel className="py-16">
+          <CardPanel>
             <Empty>
-              <EmptyMedia>
-                {isFiltered ? (
-                  <FunnelIcon className="size-10 text-muted-foreground" />
-                ) : (
-                  <ClipboardListIcon className="size-10 text-muted-foreground" />
-                )}
-              </EmptyMedia>
               <EmptyHeader>
+                <EmptyMedia variant="icon">{isFiltered ? <FunnelIcon /> : <ClipboardListIcon />}</EmptyMedia>
                 <EmptyTitle>
                   {isFiltered
                     ? `No ${statusFilter === "all" ? "" : statusFilter.replace("_", " ") + " "}jobs found`
@@ -921,16 +816,18 @@ function FacilitiesJobsContent() {
                 </EmptyDescription>
               </EmptyHeader>
               {isFiltered && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setStatusFilter("all");
-                    setSearch("");
-                  }}
-                >
-                  Clear filters
-                </Button>
+                <EmptyContent>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setStatusFilter("all");
+                      setSearch("");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                </EmptyContent>
               )}
             </Empty>
           </CardPanel>

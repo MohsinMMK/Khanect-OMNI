@@ -1,6 +1,6 @@
 import type { AnchorHTMLAttributes, ComponentType } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", async () => {
   const actual =
@@ -15,8 +15,10 @@ vi.mock("@tanstack/react-router", async () => {
     ...actual,
     // Expose the route options so the page component can be rendered directly.
     createLazyFileRoute: vi.fn(() => (options: unknown) => ({ options })),
-    Link: ({ children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-      <a {...props}>{children}</a>
+    Link: ({ children, to, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }) => (
+      <a href={to} {...props}>
+        {children}
+      </a>
     ),
   };
 });
@@ -43,7 +45,24 @@ const QUERY_DATA: Record<string, unknown> = {
       { id: "t4", title: "Discharge summary", status: "pending", priority: "normal" },
     ],
   },
-  alerts: { data: [] },
+  alerts: {
+    data: [
+      {
+        id: "a1",
+        title: "Sepsis risk",
+        description: "Lactate rising",
+        severity: "urgent",
+        createdAt: "2026-11-10T08:00:00.000Z",
+      },
+      {
+        id: "a2",
+        title: "Consent expiring",
+        description: "Renew consent",
+        severity: "high",
+        createdAt: "2026-11-10T09:00:00.000Z",
+      },
+    ],
+  },
 };
 
 function renderProviderDashboard() {
@@ -80,7 +99,7 @@ describe("provider dashboard shift progress", () => {
   it.each([
     ["Open", "2"],
     ["Done", "2"],
-    ["Urgent", "0"],
+    ["Urgent", "2"],
   ])("shows the %s task metric as its own coss Card", (label, value) => {
     renderProviderDashboard();
 
@@ -88,5 +107,54 @@ describe("provider dashboard shift progress", () => {
     const metric = metricLabel.parentElement;
     expect(metric).toHaveAttribute("data-slot", "card");
     expect(metric).toHaveTextContent(value);
+  });
+});
+
+describe("provider dashboard on coss parts", () => {
+  it("shows the shift summary as panels of one coss Frame", () => {
+    renderProviderDashboard();
+
+    const hero = screen.getByText("Provider workbench").closest('[data-slot="frame"]');
+    expect(hero).not.toBeNull();
+    const panels = hero!.querySelectorAll('[data-slot="frame-panel"]');
+    expect(panels).toHaveLength(3);
+    expect(panels[0]).toHaveTextContent("Appointments");
+    expect(panels[1]).toHaveTextContent("Open tasks");
+    expect(panels[1]).toHaveTextContent("2");
+    expect(panels[2]).toHaveTextContent("Smart alerts");
+    expect(panels[2]).toHaveTextContent("Needs review");
+  });
+
+  it.each([
+    ["Patients", "/provider/patients"],
+    ["Schedule", "/provider/schedule"],
+    ["Settings", "/provider/settings"],
+  ])("renders the %s quick action as a coss Card link", (label, to) => {
+    renderProviderDashboard();
+
+    const link = screen.getByRole("link", { name: new RegExp(`^${label}`) });
+    expect(link).toHaveAttribute("data-slot", "card");
+    expect(link).toHaveAttribute("href", to);
+  });
+
+  it("keeps urgent smart alerts red and gives high alerts the plain coss Alert", async () => {
+    const user = (await import("@testing-library/user-event")).default.setup();
+    renderProviderDashboard();
+
+    await user.click(screen.getByRole("tab", { name: "Smart alerts" }));
+
+    const alerts = screen.getAllByRole("alert");
+    const urgent = alerts.find((alert) => within(alert).queryByText("Sepsis risk"));
+    const high = alerts.find((alert) => within(alert).queryByText("Consent expiring"));
+    expect(urgent?.className).toContain("border-destructive");
+    expect(high?.className).not.toMatch(/bg-muted|border-border\//);
+  });
+
+  it("shows empty states as plain coss Empty without a hand-drawn border", () => {
+    renderProviderDashboard();
+
+    const empty = screen.getByText("No appointments scheduled").closest('[data-slot="empty"]');
+    expect(empty).not.toBeNull();
+    expect(empty!.className).not.toMatch(/(^|\s)border(\s|$)/);
   });
 });

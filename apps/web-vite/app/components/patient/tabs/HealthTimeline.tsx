@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   Badge,
   Button,
@@ -12,8 +12,15 @@ import {
   DrawerPanel,
   DrawerPopup,
   DrawerTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Separator,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@khanect/ui";
-import { cn } from "@khanect/ui";
 import {
   CalendarCheckIcon,
   FlaskConicalIcon,
@@ -40,53 +47,17 @@ const TYPE_META: Record<
   {
     label: string;
     Icon: typeof CalendarCheckIcon;
-    colorClass: string;
-    bgClass: string;
-    borderClass: string;
     badgeVariant: "default" | "secondary" | "outline" | "destructive";
   }
 > = {
-  visit: {
-    label: "Visit",
-    Icon: CalendarCheckIcon,
-    colorClass: "text-primary",
-    bgClass: "bg-primary/10",
-    borderClass: "border-primary/30",
-    badgeVariant: "default",
-  },
-  lab: {
-    label: "Lab",
-    Icon: FlaskConicalIcon,
-    colorClass: "text-secondary-foreground",
-    bgClass: "bg-secondary",
-    borderClass: "border-secondary",
-    badgeVariant: "secondary",
-  },
-  medication: {
-    label: "Medication",
-    Icon: PillIcon,
-    colorClass: "text-muted-foreground",
-    bgClass: "bg-muted",
-    borderClass: "border-border/30",
-    badgeVariant: "outline",
-  },
-  note: {
-    label: "Note",
-    Icon: NotepadTextIcon,
-    colorClass: "text-muted-foreground",
-    bgClass: "bg-muted",
-    borderClass: "border-muted-foreground/20",
-    badgeVariant: "outline",
-  },
-  vital: {
-    label: "Vital",
-    Icon: HeartPulseIcon,
-    colorClass: "text-primary",
-    bgClass: "bg-primary/10",
-    borderClass: "border-primary/30",
-    badgeVariant: "outline",
-  },
+  visit: { label: "Visit", Icon: CalendarCheckIcon, badgeVariant: "default" },
+  lab: { label: "Lab", Icon: FlaskConicalIcon, badgeVariant: "secondary" },
+  medication: { label: "Medication", Icon: PillIcon, badgeVariant: "outline" },
+  note: { label: "Note", Icon: NotepadTextIcon, badgeVariant: "outline" },
+  vital: { label: "Vital", Icon: HeartPulseIcon, badgeVariant: "outline" },
 };
+
+const ALL_TYPES: EventType[] = ["visit", "lab", "medication", "note", "vital"];
 
 const ZOOM_DAYS: Record<ZoomLevel, number> = {
   day: 1,
@@ -442,10 +413,10 @@ interface HealthTimelineProps {
 
 export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
   const [zoom, setZoom] = useState<ZoomLevel>("year");
-  const [selectedTypes, setSelectedTypes] = useState<Set<EventType>>(
-    new Set(["visit", "lab", "medication", "note", "vital"]),
-  );
+  const [selectedTypes, setSelectedTypes] = useState<Set<EventType>>(new Set(ALL_TYPES));
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
+  const zoomLabelId = useId();
+  const typesLabelId = useId();
 
   const now = useMemo(() => new Date(), []);
 
@@ -461,16 +432,15 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
     }).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [zoom, selectedTypes, now]);
 
-  function toggleType(type: EventType) {
-    setSelectedTypes((prev) => {
-      const next = new Set(prev);
-      if (next.has(type)) {
-        if (next.size > 1) next.delete(type);
-      } else {
-        next.add(type);
-      }
-      return next;
-    });
+  /** A zoom level is always set: pressing the active level again keeps it. */
+  function changeZoom(pressed: string[]) {
+    const next = pressed.at(-1);
+    if (next) setZoom(next as ZoomLevel);
+  }
+
+  /** At least one event type stays selected. */
+  function changeTypes(pressed: string[]) {
+    if (pressed.length > 0) setSelectedTypes(new Set(pressed as EventType[]));
   }
 
   // Group events by relative date label for visual grouping
@@ -484,51 +454,58 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
     return map;
   }, [filteredEvents]);
 
-  const allTypes: EventType[] = ["visit", "lab", "medication", "note", "vital"];
+  const selectedMeta = selectedEvent ? TYPE_META[selectedEvent.type] : null;
 
   return (
     <div className="flex flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Controls */}
       <Card>
-        <CardPanel className="p-4 flex flex-col gap-3">
-          {/* Zoom filters */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs text-muted-foreground mr-1">Zoom:</span>
-            {(Object.keys(ZOOM_LABELS) as ZoomLevel[]).map((z) => (
-              <Button
-                key={z}
-                variant={zoom === z ? "default" : "outline"}
-                size="sm"
-                className="h-7 text-xs"
-                onClick={() => setZoom(z)}
-              >
-                {ZOOM_LABELS[z]}
-              </Button>
-            ))}
+        <CardPanel className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span id={zoomLabelId} className="text-sm text-muted-foreground">
+              Zoom
+            </span>
+            <ToggleGroup
+              aria-labelledby={zoomLabelId}
+              variant="outline"
+              size="sm"
+              value={[zoom]}
+              onValueChange={changeZoom}
+            >
+              {(Object.keys(ZOOM_LABELS) as ZoomLevel[]).map((z) => (
+                <ToggleGroupItem key={z} value={z}>
+                  {ZOOM_LABELS[z]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
           </div>
 
-          {/* Type chips */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs text-muted-foreground mr-1">Filter:</span>
-            {allTypes.map((type) => {
-              const meta = TYPE_META[type];
-              const active = selectedTypes.has(type);
-              return (
-                <Button
-                  key={type}
-                  variant={active ? "default" : "outline"}
-                  size="sm"
-                  className={cn("h-7 text-xs gap-1.5", active && meta.colorClass)}
-                  onClick={() => toggleType(type)}
-                >
-                  <meta.Icon className="size-3.5" />
-                  {meta.label}
-                </Button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2">
+            <span id={typesLabelId} className="text-sm text-muted-foreground">
+              Event types
+            </span>
+            <ToggleGroup
+              aria-labelledby={typesLabelId}
+              multiple
+              variant="outline"
+              size="sm"
+              className="flex-wrap"
+              value={[...selectedTypes]}
+              onValueChange={changeTypes}
+            >
+              {ALL_TYPES.map((type) => {
+                const meta = TYPE_META[type];
+                return (
+                  <ToggleGroupItem key={type} value={type}>
+                    <meta.Icon aria-hidden="true" />
+                    {meta.label}
+                  </ToggleGroupItem>
+                );
+              })}
+            </ToggleGroup>
           </div>
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Showing {filteredEvents.length} event{filteredEvents.length !== 1 ? "s" : ""}
           </p>
         </CardPanel>
@@ -537,66 +514,57 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
       {/* Timeline */}
       {filteredEvents.length === 0 ? (
         <Card>
-          <CardPanel className="py-10 text-center">
-            <p className="text-sm text-muted-foreground">No events match the selected filters.</p>
+          <CardPanel>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <CalendarCheckIcon />
+                </EmptyMedia>
+                <EmptyTitle>No events</EmptyTitle>
+                <EmptyDescription>No events match the selected filters.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           </CardPanel>
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
           {Array.from(grouped.entries()).map(([groupLabel, events]) => (
-            <div key={groupLabel} className="flex flex-col gap-2">
+            <section key={groupLabel} aria-label={groupLabel} className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                  {groupLabel}
-                </span>
-                <span className="text-[11px] text-muted-foreground">
+                <h3 className="text-sm font-medium">{groupLabel}</h3>
+                <span className="text-xs text-muted-foreground">
                   {formatShortDate(events[0].date)}
                 </span>
-                <div className="flex-1 h-px bg-border" />
+                <Separator className="flex-1" />
               </div>
-              <div className="relative pl-4">
-                {/* Vertical line */}
-                <div className="absolute left-[11px] top-2 bottom-2 w-px bg-border" />
-                <div className="flex flex-col gap-3">
-                  {events.map((ev) => {
-                    const meta = TYPE_META[ev.type];
-                    return (
-                      <button
-                        key={ev.id}
+              <ul className="flex flex-col gap-2">
+                {events.map((ev) => {
+                  const meta = TYPE_META[ev.type];
+                  return (
+                    <li key={ev.id}>
+                      <Button
+                        variant="outline"
+                        className="h-auto w-full items-start justify-start gap-3 whitespace-normal p-3 text-left"
                         onClick={() => setSelectedEvent(ev)}
-                        className={cn(
-                          "relative flex items-start gap-3 text-left w-full rounded-3xl border p-3 transition-colors hover:bg-muted/40",
-                          meta.borderClass,
-                        )}
                       >
-                        {/* Dot */}
-                        <div
-                          className={cn(
-                            "relative z-10 mt-0.5 size-5 rounded-full flex items-center justify-center shrink-0",
-                            meta.bgClass,
-                          )}
-                        >
-                          <meta.Icon className={cn("size-3", meta.colorClass)} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="text-sm font-medium text-muted-foreground">{ev.title}</p>
-                            <Badge variant={meta.badgeVariant} className="text-[10px] h-5 px-1.5">
-                              {meta.label}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">{ev.description}</p>
-                          <p className="text-[11px] text-muted-foreground mt-1">
+                        <meta.Icon aria-hidden="true" className="mt-0.5 text-muted-foreground" />
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium">{ev.title}</span>
+                            <Badge variant={meta.badgeVariant}>{meta.label}</Badge>
+                          </span>
+                          <span className="text-xs text-muted-foreground">{ev.description}</span>
+                          <span className="text-xs text-muted-foreground">
                             {formatDateTime(ev.date)}
                             {ev.provider ? ` · ${ev.provider}` : ""}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+                          </span>
+                        </span>
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
         </div>
       )}
@@ -610,23 +578,11 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
         }}
       >
         <DrawerPopup showCloseButton className="w-full sm:max-w-md">
-          {selectedEvent && (
+          {selectedEvent && selectedMeta && (
             <>
               <DrawerHeader>
                 <div className="flex items-center gap-2">
-                  {(() => {
-                    const meta = TYPE_META[selectedEvent.type];
-                    return (
-                      <div
-                        className={cn(
-                          "size-8 rounded-full flex items-center justify-center",
-                          meta.bgClass,
-                        )}
-                      >
-                        <meta.Icon className={cn("size-4", meta.colorClass)} />
-                      </div>
-                    );
-                  })()}
+                  <selectedMeta.Icon aria-hidden="true" className="size-4 text-muted-foreground" />
                   <DrawerTitle>{selectedEvent.title}</DrawerTitle>
                 </div>
                 <DrawerDescription>
@@ -637,24 +593,18 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                 </DrawerDescription>
               </DrawerHeader>
               <DrawerPanel className="flex flex-col gap-4">
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                    Description
-                  </p>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-medium">Description</h3>
                   <p className="text-sm text-muted-foreground">{selectedEvent.description}</p>
                 </div>
                 {selectedEvent.detail && (
-                  <div>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-                      Details
-                    </p>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{selectedEvent.detail}</p>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-sm font-medium">Details</h3>
+                    <p className="text-sm text-muted-foreground">{selectedEvent.detail}</p>
                   </div>
                 )}
-                <div className="flex items-center gap-2 mt-2">
-                  <Badge variant={TYPE_META[selectedEvent.type].badgeVariant}>
-                    {TYPE_META[selectedEvent.type].label}
-                  </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant={selectedMeta.badgeVariant}>{selectedMeta.label}</Badge>
                   <span className="text-xs text-muted-foreground">
                     {relativeDateLabel(selectedEvent.date)}
                   </span>

@@ -69,3 +69,33 @@ describe("SmartAlertRules rules table", () => {
     expect(table.getByText(/No rules configured/).closest("td")).toHaveAttribute("colspan", "6");
   });
 });
+
+describe("SmartAlertRules triggered alerts (coss)", () => {
+  it("lists triggered alerts as coss Alerts; only the critical one is red", () => {
+    render(<SmartAlertRules />);
+
+    const list = screen.getByRole("list", { name: "Triggered alerts" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(3);
+    for (const item of items) expect(item).toHaveAttribute("data-slot", "alert");
+
+    const critical = items.find((item) => item.textContent?.includes("Aarav Sharma"))!;
+    expect(critical.className).toMatch(/border-destructive/);
+
+    const notify = items.find((item) => item.textContent?.includes("Priya Patel"))!;
+    expect(notify.className).not.toMatch(/destructive/);
+    expect(notify.className).not.toMatch(/bg-muted\/30/);
+  });
+
+  it("shows coss Empty once no enabled rule matches a reading", async () => {
+    const user = userEvent.setup();
+    render(<SmartAlertRules />);
+
+    for (const toggle of screen.getAllByRole("switch")) await user.click(toggle);
+
+    expect(
+      screen.getByText("No active alerts. All metrics within normal ranges.").closest('[data-slot="empty"]'),
+    ).not.toBeNull();
+    expect(screen.queryByRole("list", { name: "Triggered alerts" })).not.toBeInTheDocument();
+  });
+});

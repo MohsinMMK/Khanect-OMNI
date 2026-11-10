@@ -14,7 +14,7 @@ import {
 } from "../components/staff";
 import type { StaffMember } from "@khanect/data-layer";
 import { useState, useMemo } from "react";
-import { Button, toastManager } from "@khanect/ui";
+import { Button, Toolbar, ToolbarButton, ToolbarGroup, toastManager } from "@khanect/ui";
 import { DownloadIcon, UsersIcon, XIcon } from "lucide-react";
 import { exportToCsv } from "../lib/csv-export";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
@@ -54,6 +54,36 @@ function enhanceStaffData(staff: StaffMember[]): StaffMemberWithUI[] {
     nationality: nationalities[index % nationalities.length],
     location: locations[index % locations.length],
   }));
+}
+
+/** CSV export of staff rows (the whole filtered list, or the bulk selection). */
+function exportStaff(filePrefix: string, members: StaffMemberWithUI[]) {
+  exportToCsv(
+    `${filePrefix}-${new Date().toISOString().split("T")[0]}.csv`,
+    members.map((s) => ({
+      id: s.id,
+      name: `${s.first_name} ${s.last_name}`,
+      email: s.email,
+      role: s.role,
+      job_title: s.job_title ?? "",
+      phone: s.phone ?? "",
+      status: s.status ?? "",
+      nationality: s.nationality ?? "",
+      location: s.location ?? "",
+    })),
+    [
+      { key: "id", label: "ID" },
+      { key: "name", label: "Name" },
+      { key: "email", label: "Email" },
+      { key: "role", label: "Role" },
+      { key: "job_title", label: "Job Title" },
+      { key: "phone", label: "Phone" },
+      { key: "status", label: "Status" },
+      { key: "nationality", label: "Nationality" },
+      { key: "location", label: "Location" },
+    ],
+  );
+  toastManager.add({ type: "success", title: `Exported ${members.length} staff` });
 }
 
 // Search params type
@@ -226,6 +256,8 @@ function StaffPage() {
     setAddOpen(open);
   };
 
+  const directoryDescription = `${filteredStaff.length} member${filteredStaff.length === 1 ? "" : "s"}`;
+
   return (
     <PageSurface>
       {/* Page Header */}
@@ -238,37 +270,7 @@ function StaffPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              exportToCsv(
-                `staff-${new Date().toISOString().split("T")[0]}.csv`,
-                filteredStaff.map((s) => ({
-                  id: s.id,
-                  name: `${s.first_name} ${s.last_name}`,
-                  email: s.email,
-                  role: s.role,
-                  job_title: s.job_title ?? "",
-                  phone: s.phone ?? "",
-                  status: s.status ?? "",
-                  nationality: s.nationality ?? "",
-                  location: s.location ?? "",
-                })),
-                [
-                  { key: "id", label: "ID" },
-                  { key: "name", label: "Name" },
-                  { key: "email", label: "Email" },
-                  { key: "role", label: "Role" },
-                  { key: "job_title", label: "Job Title" },
-                  { key: "phone", label: "Phone" },
-                  { key: "status", label: "Status" },
-                  { key: "nationality", label: "Nationality" },
-                  { key: "location", label: "Location" },
-                ],
-              );
-              toastManager.add({
-                type: "success",
-                title: `Exported ${filteredStaff.length} staff`,
-              });
-            }}
+            onClick={() => exportStaff("staff", filteredStaff)}
             data-testid="export-staff-csv"
           >
             <DownloadIcon data-icon="inline-end" />
@@ -288,95 +290,63 @@ function StaffPage() {
 
       {/* Bulk selection toolbar */}
       {selectedIds.length > 0 && (
-        <div
-          className="flex items-center justify-between rounded-2xl border bg-card p-3"
+        <Toolbar
+          aria-label="Bulk actions"
+          className="items-center justify-between"
           data-testid="staff-bulk-toolbar"
         >
-          <div className="flex items-center gap-2 text-sm">
-            <UsersIcon className="size-4 text-muted-foreground" />
+          <div className="flex items-center gap-2 px-2 text-sm">
+            <UsersIcon className="size-4 text-muted-foreground" aria-hidden="true" />
             <span className="font-medium">{selectedIds.length} selected</span>
           </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setSelectedIds([])}>
-              <XIcon data-icon="inline-end" />
-              Clear
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const selectedStaffMembers = filteredStaff.filter((s) =>
-                  selectedIds.includes(s.id),
-                );
-                exportToCsv(
-                  `staff-selected-${new Date().toISOString().split("T")[0]}.csv`,
-                  selectedStaffMembers.map((s) => ({
-                    id: s.id,
-                    name: `${s.first_name} ${s.last_name}`,
-                    email: s.email,
-                    role: s.role,
-                    job_title: s.job_title ?? "",
-                    phone: s.phone ?? "",
-                    status: s.status ?? "",
-                    nationality: s.nationality ?? "",
-                    location: s.location ?? "",
-                  })),
-                  [
-                    { key: "id", label: "ID" },
-                    { key: "name", label: "Name" },
-                    { key: "email", label: "Email" },
-                    { key: "role", label: "Role" },
-                    { key: "job_title", label: "Job Title" },
-                    { key: "phone", label: "Phone" },
-                    { key: "status", label: "Status" },
-                    { key: "nationality", label: "Nationality" },
-                    { key: "location", label: "Location" },
-                  ],
-                );
-                toastManager.add({
-                  type: "success",
-                  title: `Exported ${selectedStaffMembers.length} staff`,
-                });
-              }}
+          <ToolbarGroup>
+            <ToolbarButton
+              render={<Button variant="outline" size="sm" />}
+              onClick={() => setSelectedIds([])}
             >
-              <DownloadIcon data-icon="inline-end" />
+              <XIcon data-icon="inline-start" />
+              Clear
+            </ToolbarButton>
+            <ToolbarButton
+              render={<Button variant="outline" size="sm" />}
+              onClick={() =>
+                exportStaff(
+                  "staff-selected",
+                  filteredStaff.filter((s) => selectedIds.includes(s.id)),
+                )
+              }
+            >
+              <DownloadIcon data-icon="inline-start" />
               Export
-            </Button>
-          </div>
-        </div>
+            </ToolbarButton>
+          </ToolbarGroup>
+        </Toolbar>
       )}
 
       <PageSection>
-      {viewMode === "table" ? (
-        <DataCard
-          title="Staff directory"
-          description={`${filteredStaff.length} member${filteredStaff.length === 1 ? "" : "s"}`}
-          contentClassName="px-0"
-        >
-        <StaffDataTable
-          staff={filteredStaff}
-          selectedIds={selectedIds}
-          onSelectionChange={setSelectedIds}
-          onView={handleViewStaff}
-          onEdit={handleEditStaff}
-          onDelete={handleDeleteStaff}
-          onEmail={handleEmailStaff}
-        />
-        </DataCard>
-      ) : (
-        <DataCard
-          title="Staff directory"
-          description={`${filteredStaff.length} member${filteredStaff.length === 1 ? "" : "s"}`}
-        >
-        <StaffGrid
-          staff={filteredStaff}
-          onView={handleViewStaff}
-          onEdit={handleEditStaff}
-          onDelete={handleDeleteStaff}
-          onEmail={handleEmailStaff}
-        />
-        </DataCard>
-      )}
+        {viewMode === "table" ? (
+          <DataCard title="Staff directory" description={directoryDescription} layout="table">
+            <StaffDataTable
+              staff={filteredStaff}
+              selectedIds={selectedIds}
+              onSelectionChange={setSelectedIds}
+              onView={handleViewStaff}
+              onEdit={handleEditStaff}
+              onDelete={handleDeleteStaff}
+              onEmail={handleEmailStaff}
+            />
+          </DataCard>
+        ) : (
+          <DataCard title="Staff directory" description={directoryDescription}>
+            <StaffGrid
+              staff={filteredStaff}
+              onView={handleViewStaff}
+              onEdit={handleEditStaff}
+              onDelete={handleDeleteStaff}
+              onEmail={handleEmailStaff}
+            />
+          </DataCard>
+        )}
       </PageSection>
 
       {/* View Sheet - Left Panel */}

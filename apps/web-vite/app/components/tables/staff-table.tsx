@@ -1,25 +1,40 @@
 import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
+  useTable,
   type PaginationState,
   type RowSelectionState,
   type SortingState,
-  type Updater,
 } from "@tanstack/react-table";
-import { type StaffListInput, staffListQueryOptions } from "@khanect/data-layer";
+import { type StaffListInput, type StaffMember, staffListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
-import { Card, CardPanel, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { cn } from "@khanect/ui";
-import { Alert, AlertDescription } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  CardFrame,
+  CardFrameFooter,
+  Input,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Table,
+} from "@khanect/ui";
+import { PageSection } from "../shell/page-kit";
+import {
+  DATA_TABLE_SELECTION_OPTIONS,
+  DataTableBody,
+  DataTableHeader,
+  DataTablePagination,
+  RecordCard,
+  RecordListEmpty,
+  RowSelectCheckbox,
+  dataTableFeatures,
+  selectionColumn,
+  type DataTableColumn,
+} from "./data-table";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
@@ -31,10 +46,6 @@ const OVERRIDE_FILTER_OPTIONS: ReadonlyArray<{ label: string; value: OverrideFil
   { label: "Overrides set", value: "set" },
   { label: "No override", value: "empty" },
 ];
-
-function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
-}
 
 function displayName(firstName: string, lastName: string) {
   return `${firstName} ${lastName}`.trim();
@@ -54,6 +65,8 @@ interface StaffTableProps {
 }
 
 export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) {
+  // TanStack builder reads (row.getIsSelected(), ...) hide state from the React Compiler.
+  "use no memo";
   const [search, setSearch] = React.useState("");
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "name", desc: false }]);
   const [pagination, setPagination] = React.useState<PaginationState>({
@@ -127,126 +140,87 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
   }, [search, sorting]);
 
-  const columns = React.useMemo<ColumnDef<(typeof resolvedData.staff)[number]>[]>(
+  const columns = React.useMemo<DataTableColumn<StaffMember>[]>(
     () => [
-      {
-        id: "select",
-        header: ({ table }) => (
-          <input
-            type="checkbox"
-            aria-label="Select all staff on this page"
-            checked={table.getIsAllPageRowsSelected()}
-            ref={(element) => {
-              if (element) {
-                element.indeterminate = table.getIsSomePageRowsSelected();
-              }
-            }}
-            onChange={table.getToggleAllPageRowsSelectedHandler()}
-          />
-        ),
-        cell: ({ row }) => (
-          <input
-            type="checkbox"
-            aria-label={`Select ${displayName(row.original.first_name, row.original.last_name)}`}
-            checked={row.getIsSelected()}
-            onChange={row.getToggleSelectedHandler()}
-          />
-        ),
-      },
+      selectionColumn<StaffMember>({
+        selectAllLabel: "Select all staff on this page",
+        rowLabel: (member) => `Select ${displayName(member.first_name, member.last_name)}`,
+      }),
       {
         accessorFn: (member) => displayName(member.first_name, member.last_name),
         id: "name",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Name
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Name",
         cell: ({ row }) => (
-          <div>
-            <div className="font-medium text-foreground">
+          <div className="flex flex-col gap-1">
+            <span className="font-medium text-foreground">
               {displayName(row.original.first_name, row.original.last_name)}
-            </div>
-            <div className="text-xs text-muted-foreground">{row.original.role}</div>
+            </span>
+            <span className="text-xs text-muted-foreground">{row.original.role}</span>
           </div>
         ),
       },
       {
         accessorKey: "email",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Email
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Email",
         cell: ({ row }) => row.original.email,
       },
       {
         accessorKey: "role",
         header: "Role",
+        enableSorting: false,
         cell: ({ row }) => <Badge variant="secondary">{row.original.role}</Badge>,
       },
       {
         accessorKey: "role_override",
         header: "Role Override",
+        enableSorting: false,
         cell: ({ row }) => row.original.role_override ?? "—",
       },
       {
         accessorKey: "created_at",
         id: "createdAt",
         header: "Created",
+        enableSorting: false,
         cell: ({ row }) => formatDate(row.original.created_at),
       },
     ],
     [],
   );
 
-  const table = useReactTable({
+  const pageCount = Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize));
+  const table = useTable({
+    features: dataTableFeatures,
     data: visibleRows,
     columns,
-    state: {
-      sorting,
-      pagination,
-      rowSelection,
-    },
+    state: { sorting, pagination, rowSelection },
     manualSorting: true,
     manualPagination: true,
-    enableRowSelection: true,
-    pageCount: Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize)),
-    getCoreRowModel: getCoreRowModel(),
+    ...DATA_TABLE_SELECTION_OPTIONS,
+    pageCount,
     getRowId: (row) => row.id,
-    onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
-    onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
-    onRowSelectionChange: (updater) =>
-      setRowSelection((current) => resolveUpdater(updater, current)),
+    onSortingChange: setSorting,
+    onPaginationChange: setPagination,
+    onRowSelectionChange: setRowSelection,
   });
+  const rows = table.getRowModel().rows;
+
+  const paginationProps = {
+    pageIndex: pagination.pageIndex,
+    pageCount,
+    canPreviousPage: pagination.pageIndex > 0,
+    canNextPage: resolvedData.pageInfo.hasMore && !isFetching,
+    onPreviousPage: () => table.previousPage(),
+    onNextPage: () => table.nextPage(),
+  };
 
   return (
-    <div className="gap-y-4">
+    <div className="flex flex-col gap-4">
       {!hideHeader && (
-        <div className="flex flex-col gap-3 rounded-3xl border bg-card shadow-xs p-4 md:flex-row md:items-end md:justify-between">
-          <div className="gap-y-1">
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-              Staff
-            </p>
-            <h2 className="font-heading text-2xl font-bold">Staff roster</h2>
-            <p className="text-sm text-muted-foreground">
-              Search, sort, and filter by role or override state.
-            </p>
-          </div>
-          <div className="grid gap-2 md:grid-cols-3 md:min-w-[42rem]">
+        <PageSection
+          title="Staff roster"
+          description="Search, sort, and filter by role or override state."
+        >
+          <div className="grid gap-2 md:grid-cols-3">
             <Input
               aria-label="Search staff"
               value={search}
@@ -279,11 +253,11 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
                 ))}
               </SelectPopup>
             </Select>
-            <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
+            <p className="self-center text-sm text-muted-foreground">
               {visibleRows.length} visible
-            </div>
+            </p>
           </div>
-        </div>
+        </PageSection>
       )}
 
       {resolvedData.warning ? (
@@ -292,175 +266,49 @@ export function StaffTable({ externalRoleFilter, hideHeader }: StaffTableProps) 
         </Alert>
       ) : null}
 
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>
-          {resolvedData.pageInfo.total} total staff members
-          {isFetching && !isPending ? " (updating…)" : ""}
-        </span>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setPagination((current) => ({
-                ...current,
-                pageIndex: Math.max(0, current.pageIndex - 1),
-              }))
-            }
-            disabled={pagination.pageIndex === 0}
-          >
-            Previous
-          </Button>
-          <span className="min-w-24 text-center">
-            Page {pagination.pageIndex + 1} of{" "}
-            {Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize))}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setPagination((current) => ({
-                ...current,
-                pageIndex: current.pageIndex + 1,
-              }))
-            }
-            disabled={!resolvedData.pageInfo.hasMore || isFetching}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        {resolvedData.pageInfo.total} total staff members
+        {isFetching && !isPending ? " (updating…)" : ""}
+      </p>
 
       <div className="hidden md:block">
-        <div className="overflow-hidden rounded-3xl border bg-card shadow-xs">
-          <Table>
-            <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="py-12 text-center text-muted-foreground"
-                  >
-                    No staff members found
-                  </TableCell>
-                </TableRow>
-              ) : (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    data-state={row.getIsSelected() ? "selected" : undefined}
-                    className="transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+        <CardFrame>
+          <Table variant="card">
+            <DataTableHeader table={table} />
+            <DataTableBody table={table} emptyText="No staff members found" />
           </Table>
-        </div>
+          <CardFrameFooter className="p-2">
+            <DataTablePagination {...paginationProps} />
+          </CardFrameFooter>
+        </CardFrame>
       </div>
 
-      <div className="gap-y-3 md:hidden">
-        {visibleRows.length === 0 ? (
-          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
-            No staff members found
-          </div>
+      <div className="flex flex-col gap-3 md:hidden">
+        {rows.length === 0 ? (
+          <RecordListEmpty>No staff members found</RecordListEmpty>
         ) : (
-          visibleRows.map((member) => {
-            const expanded = expandedId === member.id;
+          rows.map((row) => {
+            const member = row.original;
+            const name = displayName(member.first_name, member.last_name);
             return (
-              <Card
-                key={member.id}
-                className={cn(
-                  "overflow-hidden border border-border/70 transition-all duration-300",
-                  expanded && "ring-1 ring-primary/20",
-                )}
-              >
-                <CardHeader
-                  className="cursor-pointer"
-                  onClick={() => setExpandedId(expanded ? null : member.id)}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <CardTitle>{displayName(member.first_name, member.last_name)}</CardTitle>
-                      <CardDescription>{member.email}</CardDescription>
-                    </div>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${displayName(member.first_name, member.last_name)}`}
-                      checked={!!rowSelection[member.id]}
-                      onChange={(event) =>
-                        setRowSelection((current) => ({
-                          ...current,
-                          [member.id]: event.target.checked,
-                        }))
-                      }
-                    />
-                  </div>
-                </CardHeader>
-                <CardPanel>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Role
-                      </div>
-                      <div>{member.role}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Override
-                      </div>
-                      <div>{member.role_override ?? "—"}</div>
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      "grid overflow-hidden transition-all duration-300 ease-out",
-                      expanded
-                        ? "mt-4 grid-rows-[1fr] opacity-100"
-                        : "mt-0 grid-rows-[0fr] opacity-0",
-                    )}
-                  >
-                    <div className="min-h-0 text-sm text-muted-foreground">
-                      Created {formatDate(member.created_at)}
-                    </div>
-                  </div>
-                </CardPanel>
-                <CardFooter className="justify-between">
-                  <span className="text-xs text-muted-foreground">{member.role}</span>
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    className="h-auto px-0 text-xs"
-                    onClick={() => setExpandedId(expanded ? null : member.id)}
-                  >
-                    {expanded ? "Collapse" : "Expand"}
-                  </Button>
-                </CardFooter>
-              </Card>
+              <RecordCard
+                key={row.id}
+                title={name}
+                description={member.email}
+                aside={<RowSelectCheckbox row={row} label={`Select ${name}`} />}
+                fields={[
+                  { label: "Role", value: member.role },
+                  { label: "Override", value: member.role_override ?? "—" },
+                ]}
+                details={<span>Created {formatDate(member.created_at)}</span>}
+                footer={member.role}
+                expanded={expandedId === member.id}
+                onExpandedChange={(open) => setExpandedId(open ? member.id : null)}
+              />
             );
           })
         )}
+        <DataTablePagination {...paginationProps} />
       </div>
     </div>
   );

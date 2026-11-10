@@ -8,6 +8,9 @@ import {
   DialogPanel,
   DialogFooter,
   DialogTitle,
+  Alert,
+  AlertDescription,
+  Badge,
   Button,
   Label,
   Textarea,
@@ -16,6 +19,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  ToggleGroup,
+  ToggleGroupItem,
 } from "@khanect/ui";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -24,6 +29,9 @@ import {
   type DataLayerRuntime,
 } from "@khanect/data-layer";
 import { CircleAlertIcon, FlaskConicalIcon } from "lucide-react";
+
+const PRIORITIES = ["routine", "urgent", "stat"] as const;
+type Priority = (typeof PRIORITIES)[number];
 
 interface NewLabOrderDialogProps {
   open: boolean;
@@ -44,7 +52,7 @@ export function NewLabOrderDialog({
   const createMutation = useCreateLabOrderMutation(runtime);
 
   const [panelId, setPanelId] = useState<string>("");
-  const [priority, setPriority] = useState<"routine" | "urgent" | "stat">("routine");
+  const [priority, setPriority] = useState<Priority>("routine");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
 
@@ -91,9 +99,9 @@ export function NewLabOrderDialog({
 
         <DialogPanel className="flex flex-col gap-5">
           {/* Patient info */}
-          <div className="flex items-center gap-2 rounded-3xl bg-muted/50 p-3">
+          <div className="flex items-center gap-2">
             <span className="text-sm font-medium">{patientName}</span>
-            <span className="text-xs text-muted-foreground">({patientId.slice(0, 8)}...)</span>
+            <Badge variant="outline">{patientId.slice(0, 8)}...</Badge>
           </div>
 
           {/* Panel selector */}
@@ -132,12 +140,9 @@ export function NewLabOrderDialog({
             {selectedPanel && selectedPanel.tests.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {selectedPanel.tests.map((test: { id: string; test_name: string }) => (
-                  <span
-                    key={test.id}
-                    className="inline-flex items-center rounded-2xl bg-muted px-2 py-0.5 text-xs font-medium"
-                  >
+                  <Badge key={test.id} variant="secondary">
                     {test.test_name}
-                  </span>
+                  </Badge>
                 ))}
               </div>
             )}
@@ -146,25 +151,28 @@ export function NewLabOrderDialog({
           {/* Priority */}
           <div className="flex flex-col gap-1.5">
             <Label>Priority</Label>
-            <div className="flex gap-2">
-              {(["routine", "urgent", "stat"] as const).map((p) => (
-                <button
+            {/* One priority is always set: pressing the chosen one again keeps it. */}
+            <ToggleGroup
+              variant="outline"
+              size="sm"
+              aria-label="Priority"
+              value={[priority]}
+              onValueChange={(value: string[]) => {
+                const next = PRIORITIES.find((p) => p === value[0]);
+                if (next) setPriority(next);
+              }}
+            >
+              {PRIORITIES.map((p) => (
+                <ToggleGroupItem
                   key={p}
-                  onClick={() => setPriority(p)}
-                  className={`rounded-2xl px-3 py-1.5 text-xs font-medium transition-colors ${
-                    priority === p
-                      ? p === "stat"
-                        ? "bg-destructive/10 text-destructive"
-                        : p === "urgent"
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-primary/10 text-primary"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
+                  value={p}
+                  // STAT is the critical priority: it keeps its destructive colour when chosen.
+                  className={p === "stat" ? "data-pressed:text-destructive" : undefined}
                 >
                   {p.charAt(0).toUpperCase() + p.slice(1)}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
           {/* Notes */}
@@ -180,10 +188,10 @@ export function NewLabOrderDialog({
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
-              <CircleAlertIcon className="size-4 shrink-0" />
-              {error}
-            </div>
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
         </DialogPanel>
 

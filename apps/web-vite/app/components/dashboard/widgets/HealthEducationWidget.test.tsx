@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -38,5 +38,21 @@ describe("HealthEducationWidget", () => {
     await user.click(screen.getByRole("button", { name: "Pregnancy" }));
     expect(screen.getByText("Prenatal Care: Your First Trimester Checklist")).toBeInTheDocument();
     expect(screen.queryByText("Balanced Nutrition for Busy Professionals")).not.toBeInTheDocument();
+  });
+
+  it("uses coss parts for the article meta: a small outline Badge and a link Button", () => {
+    render(<HealthEducationWidget />);
+    const article = screen
+      .getByText("Understanding Type 2 Diabetes: A Patient Guide")
+      .closest('[data-slot="card"]') as HTMLElement;
+
+    const badge = within(article).getByText("Diabetes");
+    expect(badge).toHaveAttribute("data-slot", "badge");
+    expect(badge.className).not.toMatch(/text-\[\d+px\]|bg-primary\/|bg-chart/);
+
+    const readMore = within(article).getByRole("button", { name: "Read more" });
+    expect(readMore).toHaveAttribute("data-slot", "button");
+    expect(readMore).toHaveAttribute("type", "button");
+    expect(within(article).getByText("5 min").className).not.toMatch(/text-\[\d+px\]/);
   });
 });

@@ -74,19 +74,19 @@ export function NotificationItem({
         </Avatar>
       ) : (
         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-          <Icon className="size-4 text-muted-foreground" />
+          <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-foreground">{title}</span>
-          <Badge variant={config.variant as never} className="h-5 px-1.5 text-[10px]">
+          <Badge variant={config.variant} size="sm">
             {config.label}
           </Badge>
         </div>
         <p className="text-xs text-muted-foreground line-clamp-2">{message}</p>
-        <span className="text-[11px] text-muted-foreground">{timestamp}</span>
+        <span className="text-xs text-muted-foreground">{timestamp}</span>
       </div>
     </div>
   );

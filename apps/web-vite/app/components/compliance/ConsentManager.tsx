@@ -2,16 +2,25 @@
  * Consent Manager — admin view of patient consents.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentProps } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  Spinner,
+} from "@khanect/ui";
+import { DataCard } from "@/components/shell/page-kit";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { cn } from "@khanect/ui";
-import { HandshakeIcon, Loader2Icon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, HandshakeIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import {
   allConsentsQueryOptions,
   updateConsentServerFn,
@@ -51,16 +60,16 @@ const STATUS_FILTER_ITEMS = [
   { label: "Withdrawn", value: "withdrawn" },
 ];
 
+const STATUS_BADGE_VARIANT = {
+  active: "default",
+  expired: "secondary",
+  withdrawn: "error",
+} as const satisfies Record<ConsentRecord["status"], ComponentProps<typeof Badge>["variant"]>;
+
+/** Consent status as a stock coss Badge; only a withdrawal is red. */
 function StatusBadge({ status }: { status: ConsentRecord["status"] }) {
   return (
-    <Badge
-      className={cn(
-        "text-xs capitalize",
-        status === "active" && "bg-primary/10 text-primary",
-        status === "expired" && "bg-muted text-muted-foreground",
-        status === "withdrawn" && "bg-destructive/10 text-destructive",
-      )}
-    >
+    <Badge variant={STATUS_BADGE_VARIANT[status]} className="capitalize">
       {status}
     </Badge>
   );
@@ -114,155 +123,151 @@ export function ConsentManager() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2Icon className="size-6 animate-spin text-primary" />
-        <span className="ml-2 text-sm text-muted-foreground">Loading consents…</span>
+      <div className="flex items-center justify-center gap-2 py-10">
+        <Spinner />
+        <span className="text-sm text-muted-foreground">Loading consents…</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <Card>
-        <CardPanel className="py-10 text-center text-sm text-destructive">
-          Failed to load consents: {error.message}
-        </CardPanel>
-      </Card>
+      <Alert variant="error">
+        <CircleAlertIcon />
+        <AlertDescription>Failed to load consents: {error.message}</AlertDescription>
+      </Alert>
     );
   }
 
+  const filters = (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <InputGroup className="flex-1">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
+          placeholder="Search by patient name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </InputGroup>
+      <div className="flex items-center gap-2">
+        <SlidersHorizontalIcon className="size-4 text-muted-foreground" />
+        <Select
+          items={STATUS_FILTER_ITEMS}
+          value={statusFilter}
+          onValueChange={(v) => setStatusFilter(v ?? "all")}
+        >
+          <SelectTrigger aria-label="Status" className="w-36">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectPopup>
+            {STATUS_FILTER_ITEMS.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
+        <Select
+          items={CONSENT_TYPE_ITEMS}
+          value={typeFilter}
+          onValueChange={(v) => setTypeFilter(v ?? "All")}
+        >
+          <SelectTrigger aria-label="Consent type" className="w-44">
+            <SelectValue placeholder="Type" />
+          </SelectTrigger>
+          <SelectPopup>
+            {CONSENT_TYPE_ITEMS.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
+        {hasFilters && (
+          <Button variant="ghost" size="sm" onClick={clearFilters}>
+            <XIcon data-icon="inline-start" />
+            Clear
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <HandshakeIcon className="size-4 text-primary" />
-            <CardTitle className="text-sm font-semibold">Patient Consents</CardTitle>
-          </div>
+    <div className="flex flex-col gap-4">
+      {filters}
+      <DataCard
+        title={
+          <span className="flex items-center gap-2">
+            <HandshakeIcon className="size-4 text-muted-foreground" />
+            Patient Consents
+          </span>
+        }
+        action={
           <span className="text-xs text-muted-foreground">
             {filtered.length} of {consents.length} records
           </span>
-        </div>
-      </CardHeader>
-      <CardPanel>
-        <div className="flex flex-col gap-4">
-          {/* Filters */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <InputGroup className="flex-1">
-              <InputGroupAddon>
+        }
+        layout={filtered.length === 0 ? "panel" : "table"}
+      >
+        {filtered.length === 0 ? (
+          <Empty className="py-10 md:py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
                 <SearchIcon />
-              </InputGroupAddon>
-              <InputGroupInput
-                placeholder="Search by patient name..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </InputGroup>
-            <div className="flex items-center gap-2">
-              <SlidersHorizontalIcon className="size-4 text-muted-foreground" />
-              <Select
-                items={STATUS_FILTER_ITEMS}
-                value={statusFilter}
-                onValueChange={(v) => setStatusFilter(v ?? "all")}
-              >
-                <SelectTrigger className="h-9 w-36 text-xs">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectPopup>
-                  {STATUS_FILTER_ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
-              <Select
-                items={CONSENT_TYPE_ITEMS}
-                value={typeFilter}
-                onValueChange={(v) => setTypeFilter(v ?? "All")}
-              >
-                <SelectTrigger className="h-9 w-44 text-xs">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectPopup>
-                  {CONSENT_TYPE_ITEMS.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
-              {hasFilters && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-9 gap-1 px-2 text-xs"
-                  onClick={clearFilters}
-                >
-                  <XIcon data-icon="inline-start" />
-                  Clear
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Table */}
-          {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed py-10">
-              <SearchIcon className="size-6 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">No consents match your filters.</p>
-              {hasFilters && (
-                <Button variant="outline" size="sm" className="h-7 text-xs" onClick={clearFilters}>
+              </EmptyMedia>
+              <EmptyDescription>No consents match your filters.</EmptyDescription>
+            </EmptyHeader>
+            {hasFilters && (
+              <EmptyContent>
+                <Button variant="outline" size="sm" onClick={clearFilters}>
                   Clear filters
                 </Button>
-              )}
-            </div>
-          ) : (
-            <div className="overflow-x-auto rounded-3xl border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-xs">Patient</TableHead>
-                    <TableHead className="text-xs">Consent Type</TableHead>
-                    <TableHead className="text-xs">Status</TableHead>
-                    <TableHead className="text-xs">Date Given</TableHead>
-                    <TableHead className="text-xs">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filtered.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="text-sm font-medium">{c.patientName}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {c.consentType}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={c.status} />
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
-                        {new Date(c.dateGiven).toLocaleDateString("en-IN")}
-                      </TableCell>
-                      <TableCell>
-                        {c.status === "active" && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 text-xs"
-                            onClick={() => updateConsent.mutate({ id: c.id, status: "revoked" })}
-                            disabled={updateConsent.isPending}
-                          >
-                            Revoke
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </div>
-      </CardPanel>
-    </Card>
+              </EmptyContent>
+            )}
+          </Empty>
+        ) : (
+          <Table variant="card">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Patient</TableHead>
+                <TableHead>Consent Type</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date Given</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((c) => (
+                <TableRow key={c.id}>
+                  <TableCell className="font-medium">{c.patientName}</TableCell>
+                  <TableCell className="text-muted-foreground">{c.consentType}</TableCell>
+                  <TableCell>
+                    <StatusBadge status={c.status} />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {new Date(c.dateGiven).toLocaleDateString("en-IN")}
+                  </TableCell>
+                  <TableCell>
+                    {c.status === "active" && (
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => updateConsent.mutate({ id: c.id, status: "revoked" })}
+                        disabled={updateConsent.isPending}
+                      >
+                        Revoke
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </DataCard>
+    </div>
   );
 }

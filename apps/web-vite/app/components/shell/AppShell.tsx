@@ -26,7 +26,7 @@ interface AppShellProps {
  *
  *   SidebarProvider (bg-sidebar chrome)
  *     └── Sidebar variant="inset"
- *     └── SidebarInset (bg-background, m-2, rounded-2xl, shadow-sm)
+ *     └── SidebarInset (coss inset surface: background, margin, radius and shadow from coss)
  *           └── SiteHeader (border-b)
  *           └── @container/main
  *                 └── content (py-4 md:py-6, px-4 lg:px-6)

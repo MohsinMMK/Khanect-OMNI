@@ -1,5 +1,5 @@
 import { ClockIcon, PackageIcon, ShoppingCartIcon, TriangleAlertIcon } from "lucide-react";
-import { Button, cn } from "@khanect/ui";
+import { Badge, Button, cn } from "@khanect/ui";
 import {
   DashboardCardShell,
   dashboardControlClass,
@@ -17,24 +17,34 @@ interface InventoryAlert {
   unit: string;
 }
 
-const severityConfig: Record<Severity, { label: string; className: string; icon: typeof PackageIcon }> =
+const severityConfig: Record<
+  Severity,
   {
-    "reorder-required": {
-      label: "Reorder Required",
-      className: "text-destructive bg-destructive/10",
-      icon: TriangleAlertIcon,
-    },
-    "expiring-soon": {
-      label: "Expiring Soon",
-      className: "text-muted-foreground bg-muted",
-      icon: ClockIcon,
-    },
-    "low-stock": {
-      label: "Low Stock",
-      className: "text-muted-foreground bg-secondary",
-      icon: TriangleAlertIcon,
-    },
-  };
+    label: string;
+    badge: "error" | "outline" | "secondary";
+    iconClassName: string;
+    icon: typeof PackageIcon;
+  }
+> = {
+  "reorder-required": {
+    label: "Reorder Required",
+    badge: "error",
+    iconClassName: "text-destructive bg-destructive/10",
+    icon: TriangleAlertIcon,
+  },
+  "expiring-soon": {
+    label: "Expiring Soon",
+    badge: "outline",
+    iconClassName: "text-muted-foreground bg-muted",
+    icon: ClockIcon,
+  },
+  "low-stock": {
+    label: "Low Stock",
+    badge: "secondary",
+    iconClassName: "text-muted-foreground bg-secondary",
+    icon: TriangleAlertIcon,
+  },
+};
 
 const mockAlerts: InventoryAlert[] = [
   {
@@ -129,28 +139,23 @@ export function InventoryAlertWidget({ href }: { href?: string }) {
                 <div
                   className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-full",
-                    config.className,
+                    config.iconClassName,
                   )}
                 >
-                  <Icon className="size-4" />
+                  <Icon aria-hidden="true" className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium truncate text-muted-foreground">{alert.itemName}</p>
-                    <span
-                      className={cn(
-                        "text-[10px] font-medium px-1.5 py-0.5 rounded-full shrink-0",
-                        config.className,
-                      )}
-                    >
+                    <Badge variant={config.badge} size="sm">
                       {config.label}
-                    </span>
+                    </Badge>
                   </div>
                   <div className="flex items-center justify-between gap-2 mt-0.5">
                     <p className="text-xs text-muted-foreground">
                       {alert.currentQty} / {alert.threshold} {alert.unit}
                     </p>
-                    <Button variant="ghost" size="sm" className="h-6 gap-1 text-xs px-2">
+                    <Button variant="ghost" size="xs">
                       <ShoppingCartIcon data-icon="inline-start" />
                       Reorder
                     </Button>

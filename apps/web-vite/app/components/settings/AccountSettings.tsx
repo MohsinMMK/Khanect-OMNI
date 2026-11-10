@@ -13,7 +13,10 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  Label,
+  Button,
+  Field,
+  FieldDescription,
+  FieldLabel,
   Input,
   toastManager,
 } from "@khanect/ui";
@@ -130,7 +133,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
   };
 
   return (
-    <div className="gap-y-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Account</h1>
         <p className="text-sm text-muted-foreground">Manage your account settings and profile</p>
@@ -141,7 +144,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
           <CardTitle>Profile Information</CardTitle>
           <CardDescription>Update your profile details</CardDescription>
         </CardHeader>
-        <CardPanel className="gap-y-4">
+        <CardPanel className="flex flex-col gap-4">
           {(updateMutation.error || uploadMutation.error) && (
             <Alert variant="error">
               <AlertTitle>Update failed</AlertTitle>
@@ -159,36 +162,34 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
           )}
 
           {/* Avatar */}
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-            <button
-              type="button"
-              onClick={handleAvatarClick}
-              disabled={isUploading}
-              className="group relative cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Change avatar"
-            >
-              <Avatar className="size-24 ring-4 ring-background">
-                <AvatarImage src={avatarUrl || undefined} alt={profile.fullName || "User avatar"} />
-                <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
-                  {getInitials(profile.fullName)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                <CameraIcon className="size-6 text-white" />
-              </span>
-            </button>
-            <input
+          <div className="flex flex-col items-center gap-4 sm:flex-row">
+            <Avatar className="size-24">
+              <AvatarImage src={avatarUrl || undefined} alt={profile.fullName || "User avatar"} />
+              <AvatarFallback className="text-2xl">{getInitials(profile.fullName)}</AvatarFallback>
+            </Avatar>
+            <input type="file"
               ref={fileInputRef}
-              type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               onChange={handleFileChange}
               className="sr-only"
               aria-label="Upload avatar"
             />
-            <div className="flex flex-col gap-1 text-center sm:text-left">
-              <p className="text-sm font-medium text-muted-foreground">Profile photo</p>
+            <div className="flex flex-col items-center gap-2 sm:items-start">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleAvatarClick}
+                loading={isUploading}
+              >
+                <CameraIcon aria-hidden="true" data-icon="inline-start" />
+                Change avatar
+              </Button>
               <p className="text-xs text-muted-foreground">JPG, PNG, WebP or GIF. Max 2MB.</p>
-              {isUploading && <p className="text-xs text-muted-foreground">Uploading...</p>}
+              {isUploading && (
+                <p role="status" className="text-xs text-muted-foreground">
+                  Uploading...
+                </p>
+              )}
             </div>
           </div>
 
@@ -197,30 +198,18 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
               e.preventDefault();
               form.handleSubmit();
             }}
-            className="gap-y-4"
+            className="flex flex-col gap-4"
           >
-            <div className="flex w-full flex-col gap-4">
-              <form.AppField name="fullName">
-                {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
-              </form.AppField>
-            </div>
+            <form.AppField name="fullName">
+              {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
+            </form.AppField>
 
             {/* Email (read-only) */}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={profile.email}
-                disabled
-                readOnly
-                className="bg-muted opacity-70"
-                aria-readonly="true"
-              />
-              <p className="text-xs text-muted-foreground">
-                Email cannot be changed. Contact support to update.
-              </p>
-            </div>
+            <Field disabled>
+              <FieldLabel>Email</FieldLabel>
+              <Input id="email" type="email" value={profile.email} readOnly aria-readonly="true" />
+              <FieldDescription>Email cannot be changed. Contact support to update.</FieldDescription>
+            </Field>
 
             <form.AppForm>
               <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />

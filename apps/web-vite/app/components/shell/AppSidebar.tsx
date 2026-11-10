@@ -43,6 +43,8 @@ import {
   Avatar,
   AvatarFallback,
 } from "@khanect/ui";
+// Subpath import: AdminSidebar.test.tsx mocks the "@khanect/ui" barrel without Kbd.
+import { Kbd } from "@khanect/ui/components/kbd";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   CommandPalette,
@@ -207,9 +209,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     <span className="group-data-[collapsible=icon]:hidden flex-1 text-left">
                       Search
                     </span>
-                    <kbd className="hidden items-center gap-0.5 rounded-2xl border border-sidebar-border bg-sidebar/70 px-1.5 py-0.5 text-xs text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden sm:inline-flex">
-                      ⌘K
-                    </kbd>
+                    <Kbd className="hidden group-data-[collapsible=icon]:hidden sm:inline-flex">⌘K</Kbd>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -336,7 +336,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                       )}
                     >
                       <Avatar className="size-8 shrink-0">
-                        <AvatarFallback className="bg-accent/30 text-xs font-medium">
+                        <AvatarFallback className="text-xs">
                           {config.account.initialsFallback}
                         </AvatarFallback>
                       </Avatar>
@@ -360,7 +360,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                   {/* Header with avatar + name + email */}
                   <div className="flex items-center gap-2 p-2">
                     <Avatar className="size-8 shrink-0">
-                      <AvatarFallback className="bg-accent/30 text-xs font-medium">
+                      <AvatarFallback className="text-xs">
                         {config.account.initialsFallback}
                       </AvatarFallback>
                     </Avatar>

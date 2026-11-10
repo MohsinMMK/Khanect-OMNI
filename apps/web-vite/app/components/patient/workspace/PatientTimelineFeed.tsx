@@ -1,8 +1,8 @@
 "use client";
 
 import type { PatientRecordDetail } from "@khanect/data-layer";
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { CalendarIcon, HeartPulseIcon, NotepadTextIcon, StethoscopeIcon } from "lucide-react";
+import { DataCard } from "@/components/shell/page-kit";
 
 interface Props {
   record: PatientRecordDetail;
@@ -48,35 +48,30 @@ export function PatientTimelineFeed({ record }: Props) {
   const ICONS = { vital: HeartPulseIcon, note: NotepadTextIcon, diagnosis: StethoscopeIcon, appointment: CalendarIcon };
 
   return (
-    <Card className="rounded-2xl">
-      <CardHeader className="pb-2 pt-4 px-4">
-        <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-          Recent activity
-        </CardTitle>
-      </CardHeader>
-      <CardPanel className="px-4 pb-4 gap-y-2">
-        {events.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No recent activity.</p>
-        ) : (
-          events.map((ev) => {
+    <DataCard title="Recent activity">
+      {events.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No recent activity.</p>
+      ) : (
+        <ol aria-label="Recent activity" className="flex flex-col gap-2">
+          {events.map((ev) => {
             const Icon = ICONS[ev.kind];
             return (
-              <div key={ev.id} className="flex items-start gap-2 text-xs">
+              <li key={ev.id} className="flex items-start gap-2 text-xs">
                 <Icon className="size-3.5 mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-muted-foreground">{ev.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-muted-foreground">{ev.label}</span>
+                  <time dateTime={ev.occurredAt} className="text-muted-foreground">
                     {new Date(ev.occurredAt).toLocaleDateString("en-IN", {
                       day: "2-digit",
                       month: "short",
                     })}
-                  </p>
+                  </time>
                 </div>
-              </div>
+              </li>
             );
-          })
-        )}
-      </CardPanel>
-    </Card>
+          })}
+        </ol>
+      )}
+    </DataCard>
   );
 }

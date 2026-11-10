@@ -1,14 +1,6 @@
 import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type PaginationState,
-  type SortingState,
-  type Updater,
-} from "@tanstack/react-table";
+import { useTable, type PaginationState, type SortingState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   type InventoryItem,
@@ -18,30 +10,30 @@ import {
 } from "@khanect/data-layer";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import {
-  Card,
-  CardPanel,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   Alert,
   AlertDescription,
+  Badge,
+  Button,
+  CardFrame,
+  CardFrameFooter,
+  Input,
   Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  cn,
+  Toggle,
   toastManager,
 } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
 import { DownloadIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
 import { AdjustStockDialog } from "../fulfillment/AdjustStockDialog";
 import { differenceInDays, parseISO } from "date-fns";
+import {
+  DataTableBody,
+  DataTableHeader,
+  DataTablePagination,
+  RecordCard,
+  RecordListEmpty,
+  dataTableFeatures,
+  type DataTableColumn,
+} from "./data-table";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 25;
@@ -53,41 +45,32 @@ export const FULFILLMENT_INVENTORY_DEFAULT_INPUT: FulfillmentInventoryListInput 
   offset: 0,
 };
 
-function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
-}
-
 function isLowStock(item: InventoryItem) {
   const threshold = item.reorder_point ?? item.min_quantity ?? 0;
   return item.quantity <= threshold;
 }
 
+/** Expired keeps its red; expiring soon and in-date stay neutral. */
 function expiryBadge(item: InventoryItem) {
   if (!item.expiry_date) return <Badge variant="outline">—</Badge>;
   const days = differenceInDays(parseISO(item.expiry_date), new Date());
-  if (days < 0)
-    return (
-      <Badge className="bg-destructive/10 text-destructive border border-destructive/20">
-        Expired
-      </Badge>
-    );
-  if (days <= 30)
-    return (
-      <Badge className="bg-muted text-muted-foreground border border-border/20">
-        Expiring soon
-      </Badge>
-    );
-  return <Badge className="bg-primary/10 text-primary border border-primary/20">{days} days</Badge>;
+  if (days < 0) return <Badge variant="destructive">Expired</Badge>;
+  if (days <= 30) return <Badge variant="secondary">Expiring soon</Badge>;
+  return <Badge variant="outline">{days} days</Badge>;
+}
+
+function stockBadge(item: InventoryItem) {
+  return isLowStock(item) ? (
+    <Badge variant="secondary">Low stock</Badge>
+  ) : (
+    <Badge variant="outline">OK</Badge>
+  );
 }
 
 function formatDate(value?: string) {
   return value
     ? new Date(value).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" })
     : "—";
-}
-
-function stockTone(item: InventoryItem) {
-  return isLowStock(item) ? "bg-secondary/15 text-muted-foreground" : "bg-primary/15 text-primary";
 }
 
 export function FulfillmentInventoryTable() {
@@ -124,7 +107,7 @@ export function FulfillmentInventoryTable() {
     items: [],
     pageInfo: { total: 0, hasMore: false, limit: pagination.pageSize, offset: 0 },
   };
-  const rows = React.useMemo(
+  const visibleItems = React.useMemo(
     () => (lowStockOnly ? data.items.filter(isLowStock) : data.items),
     [data.items, lowStockOnly],
   );
@@ -133,79 +116,48 @@ export function FulfillmentInventoryTable() {
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
   }, [search, sorting]);
 
-  const columns = React.useMemo<ColumnDef<InventoryItem>[]>(
+  const columns = React.useMemo<DataTableColumn<InventoryItem>[]>(
     () => [
       {
         accessorKey: "name",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Item{" "}
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Item",
         cell: ({ row }) => (
-          <div className="min-w-0">
-            <div className="font-medium text-foreground">{row.original.name}</div>
-            <div className="text-xs text-muted-foreground">{row.original.category}</div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="font-medium text-foreground">{row.original.name}</span>
+            <span className="text-xs text-muted-foreground">{row.original.category}</span>
           </div>
         ),
       },
-      { accessorKey: "category", header: "Category", cell: ({ row }) => row.original.category },
+      {
+        accessorKey: "category",
+        header: "Category",
+        enableSorting: false,
+        cell: ({ row }) => row.original.category,
+      },
       {
         accessorKey: "quantity",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Quantity{" "}
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Quantity",
         cell: ({ row }) => (
-          <div className={cn("font-medium", isLowStock(row.original) && "text-muted-foreground")}>
+          <span className={isLowStock(row.original) ? "font-medium text-muted-foreground" : "font-medium"}>
             {row.original.quantity} {row.original.unit}
-          </div>
+          </span>
         ),
       },
       {
         accessorKey: "min_quantity",
         header: "Minimum",
+        enableSorting: false,
         cell: ({ row }) => row.original.min_quantity,
       },
       {
         id: "status",
         header: "Stock Status",
-        cell: ({ row }) => (
-          <Badge className={cn("border-transparent", stockTone(row.original))}>
-            {isLowStock(row.original) ? "Low stock" : "OK"}
-          </Badge>
-        ),
+        cell: ({ row }) => stockBadge(row.original),
       },
       {
         accessorKey: "last_restocked",
         id: "lastRestocked",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Last Restocked{" "}
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Last Restocked",
         cell: ({ row }) => formatDate(row.original.last_restocked),
       },
       {
@@ -233,32 +185,42 @@ export function FulfillmentInventoryTable() {
     [],
   );
 
-  const table = useReactTable({
-    data: rows,
+  const pageCount = Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize));
+  const table = useTable({
+    features: dataTableFeatures,
+    data: visibleItems,
     columns,
     state: { sorting, pagination },
     manualSorting: true,
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize)),
-    getCoreRowModel: getCoreRowModel(),
+    pageCount,
     getRowId: (row) => row.id,
-    onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
-    onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
+    onSortingChange: setSorting,
+    onPaginationChange: setPagination,
   });
 
-  const desktopRows = table.getRowModel().rows;
-  const shouldVirtualize = desktopRows.length > 24;
+  const rows = table.getRowModel().rows;
+  const shouldVirtualize = rows.length > 24;
   const rowVirtualizer = useVirtualizer({
-    count: desktopRows.length,
+    count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 84,
     overscan: 8,
     enabled: shouldVirtualize,
   });
 
+  const paginationProps = {
+    pageIndex: pagination.pageIndex,
+    pageCount,
+    canPreviousPage: pagination.pageIndex > 0,
+    canNextPage: data.pageInfo.hasMore,
+    onPreviousPage: () => table.previousPage(),
+    onNextPage: () => table.nextPage(),
+  };
+
   return (
-    <div className="gap-y-4">
-      <div className="flex flex-col gap-3 rounded-3xl border bg-card shadow-xs p-4 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Input
           aria-label="Search inventory"
           value={search}
@@ -267,21 +229,16 @@ export function FulfillmentInventoryTable() {
           className="md:max-w-md"
         />
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant={lowStockOnly ? "secondary" : "outline"}
-            onClick={() => setLowStockOnly((current) => !current)}
-          >
+          <Toggle variant="outline" pressed={lowStockOnly} onPressedChange={setLowStockOnly}>
             Low stock only
-          </Button>
+          </Toggle>
           <Button
             type="button"
             variant="outline"
-            className="gap-2"
             onClick={() => {
               exportToCsv(
                 `inventory-${new Date().toISOString().split("T")[0]}.csv`,
-                rows.map((item) => ({
+                visibleItems.map((item) => ({
                   id: item.id,
                   name: item.name,
                   category: item.category,
@@ -306,12 +263,12 @@ export function FulfillmentInventoryTable() {
               );
               toastManager.add({
                 type: "success",
-                title: `Exported ${rows.length} inventory items`,
+                title: `Exported ${visibleItems.length} inventory items`,
               });
             }}
             data-testid="export-inventory-csv"
           >
-            <DownloadIcon data-icon="inline-end" />
+            <DownloadIcon data-icon="inline-start" />
             Export
           </Button>
         </div>
@@ -325,215 +282,71 @@ export function FulfillmentInventoryTable() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-3 text-sm text-muted-foreground md:grid-cols-3">
-        <div className="rounded-3xl border bg-card px-4 py-3 shadow-xs">
-          {data.pageInfo.total} total items
-        </div>
-        <div className="rounded-3xl border bg-card px-4 py-3 shadow-xs">
-          {rows.filter(isLowStock).length} low-stock on this page
-        </div>
-        <div className="rounded-3xl border bg-card px-4 py-3 shadow-xs">
-          Page {pagination.pageIndex + 1} of{" "}
-          {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{rows.length} inventory items visible</span>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setPagination((current) => ({
-                ...current,
-                pageIndex: Math.max(0, current.pageIndex - 1),
-              }))
-            }
-            disabled={pagination.pageIndex === 0}
-          >
-            Previous
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setPagination((current) => ({ ...current, pageIndex: current.pageIndex + 1 }))
-            }
-            disabled={!data.pageInfo.hasMore}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        {data.pageInfo.total} total items · {visibleItems.filter(isLowStock).length} low-stock on
+        this page · {visibleItems.length} inventory items visible
+      </p>
 
       <div className="hidden md:block">
-        <div
-          ref={scrollRef}
-          className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs"
-        >
-          <Table>
-            <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody
-              className="relative"
-              style={
-                shouldVirtualize
-                  ? { display: "block", height: rowVirtualizer.getTotalSize() }
-                  : undefined
-              }
-            >
-              {desktopRows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="py-12 text-center text-muted-foreground"
-                  >
-                    No inventory items found
-                  </TableCell>
-                </TableRow>
-              ) : shouldVirtualize ? (
-                rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const row = desktopRows[virtualRow.index];
-                  const lowStock = isLowStock(row.original);
-                  return (
-                    <TableRow
-                      key={row.id}
-                      className={cn(
-                        "absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                        lowStock && "border-l-4 border-l-warning",
-                      )}
-                      style={{ transform: `translateY(${virtualRow.start}px)`, width: "100%" }}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="whitespace-nowrap">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-                })
-              ) : (
-                desktopRows.map((row) => {
-                  const lowStock = isLowStock(row.original);
-                  return (
-                    <TableRow
-                      key={row.id}
-                      className={cn(
-                        "transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                        lowStock && "border-l-4 border-l-warning bg-secondary/5",
-                      )}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="whitespace-nowrap">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
+        <CardFrame>
+          <Table
+            variant="card"
+            render={<div ref={scrollRef} className="max-h-[72vh] overflow-auto" />}
+          >
+            <DataTableHeader table={table} sticky />
+            <DataTableBody
+              table={table}
+              emptyText="No inventory items found"
+              rowVirtualizer={shouldVirtualize ? rowVirtualizer : null}
+            />
           </Table>
-        </div>
+          <CardFrameFooter className="p-2">
+            <DataTablePagination {...paginationProps} />
+          </CardFrameFooter>
+        </CardFrame>
       </div>
 
-      <div className="gap-y-3 md:hidden">
+      <div className="flex flex-col gap-3 md:hidden">
         {rows.length === 0 ? (
-          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
-            No inventory items found
-          </div>
+          <RecordListEmpty>No inventory items found</RecordListEmpty>
         ) : (
-          rows.map((item) => {
-            const expanded = expandedId === item.id;
-            const lowStock = isLowStock(item);
+          rows.map((row) => {
+            const item = row.original;
             return (
-              <Card
-                key={item.id}
-                className={cn(
-                  "overflow-hidden border border-border/70 transition-all duration-300",
-                  lowStock && "border-border/40 ring-1 ring-warning/20",
-                  expanded && "ring-1 ring-primary/20",
-                )}
-              >
-                <CardHeader
-                  className="cursor-pointer"
-                  onClick={() => setExpandedId(expanded ? null : item.id)}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <CardTitle>{item.name}</CardTitle>
-                      <CardDescription className="truncate">{item.category}</CardDescription>
-                    </div>
-                    <Badge className={cn("border-transparent", stockTone(item))}>
-                      {lowStock ? "Low stock" : "OK"}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardPanel>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Quantity
-                      </div>
-                      <div className={cn("font-medium", lowStock && "text-muted-foreground")}>
+              <RecordCard
+                key={row.id}
+                title={item.name}
+                description={item.category}
+                aside={stockBadge(item)}
+                fields={[
+                  {
+                    label: "Quantity",
+                    value: (
+                      <span className={isLowStock(item) ? "font-medium text-muted-foreground" : "font-medium"}>
                         {item.quantity} {item.unit}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Minimum
-                      </div>
-                      <div>{item.min_quantity}</div>
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      "grid overflow-hidden transition-all duration-300 ease-out",
-                      expanded
-                        ? "mt-4 grid-rows-[1fr] opacity-100"
-                        : "mt-0 grid-rows-[0fr] opacity-0",
-                    )}
-                  >
-                    <div className="min-h-0 gap-y-2 text-sm text-muted-foreground">
-                      <div>Category: {item.category}</div>
-                      <div>Last restocked: {formatDate(item.last_restocked)}</div>
-                    </div>
-                  </div>
-                </CardPanel>
-                <CardFooter className="justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    {item.last_restocked
-                      ? `Restocked ${formatDate(item.last_restocked)}`
-                      : "No restock date"}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    className="h-auto px-0 text-xs"
-                    onClick={() => setExpandedId(expanded ? null : item.id)}
-                  >
-                    {expanded ? "Collapse" : "Expand"}
-                  </Button>
-                </CardFooter>
-              </Card>
+                      </span>
+                    ),
+                  },
+                  { label: "Minimum", value: item.min_quantity },
+                ]}
+                details={
+                  <>
+                    <span>Category: {item.category}</span>
+                    <span>Last restocked: {formatDate(item.last_restocked)}</span>
+                  </>
+                }
+                footer={
+                  item.last_restocked
+                    ? `Restocked ${formatDate(item.last_restocked)}`
+                    : "No restock date"
+                }
+                expanded={expandedId === item.id}
+                onExpandedChange={(open) => setExpandedId(open ? item.id : null)}
+              />
             );
           })
         )}
+        <DataTablePagination {...paginationProps} />
       </div>
       <AdjustStockDialog
         open={adjustOpen}

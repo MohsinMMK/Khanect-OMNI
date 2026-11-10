@@ -2,7 +2,15 @@
  * Voice Escalation Metrics — P0 escalation statistics.
  */
 
-import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Frame,
+  FramePanel,
+} from "@khanect/ui";
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -28,69 +36,63 @@ export function VoiceEscalationMetricsPanel({ data }: VoiceEscalationMetricsProp
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-3xl bg-primary/10 text-primary">
-              <PhoneIcon className="size-4" />
+        <CardTitle className="flex items-center gap-2">
+          <PhoneIcon className="size-4 text-muted-foreground" />
+          Voice Escalations
+        </CardTitle>
+        <CardDescription>P0 case metrics</CardDescription>
+      </CardHeader>
+      <CardPanel>
+        <Frame>
+          {/* Primary metric */}
+          <FramePanel className="p-3 text-center">
+            <p className="text-xs text-muted-foreground">Avg Time to Escalation</p>
+            <p className="text-2xl font-semibold text-muted-foreground">{formatDuration(data.avg_time_to_escalation_sec)}</p>
+          </FramePanel>
+
+          {/* Secondary stats */}
+          <FramePanel className="grid grid-cols-2 gap-2 p-3 text-center">
+            <div>
+              <p className="text-xs text-muted-foreground">Total</p>
+              <p className="text-lg font-semibold text-muted-foreground">{data.total_escalations}</p>
             </div>
             <div>
-              <CardTitle className="text-sm font-semibold">Voice Escalations</CardTitle>
-              <CardDescription>P0 case metrics</CardDescription>
+              <p className="text-xs text-muted-foreground">Rate</p>
+              <p className="text-lg font-semibold text-muted-foreground">{(data.escalation_rate * 100).toFixed(1)}%</p>
             </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardPanel className="flex flex-col gap-3">
-        {/* Primary metric */}
-        <div className="rounded-3xl bg-muted/50 p-3 text-center">
-          <p className="text-xs text-muted-foreground">Avg Time to Escalation</p>
-          <p className="text-2xl font-semibold text-muted-foreground">
-            {formatDuration(data.avg_time_to_escalation_sec)}
-          </p>
-        </div>
+          </FramePanel>
 
-        {/* Secondary stats */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-3xl border p-2.5 text-center">
-            <p className="text-xs text-muted-foreground">Total</p>
-            <p className="text-lg font-semibold text-muted-foreground">{data.total_escalations}</p>
-          </div>
-          <div className="rounded-3xl border p-2.5 text-center">
-            <p className="text-xs text-muted-foreground">Rate</p>
-            <p className="text-lg font-semibold text-muted-foreground">{(data.escalation_rate * 100).toFixed(1)}%</p>
-          </div>
-        </div>
+          {/* Case status */}
+          <FramePanel className="flex items-center justify-between p-3">
+            <div className="flex items-center gap-1.5">
+              <CircleCheckIcon className="size-3.5 text-primary" />
+              <span className="text-xs">Resolved: {data.p0_cases_resolved}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <CircleAlertIcon className="size-3.5 text-muted-foreground" />
+              <span className="text-xs">Open: {data.p0_cases_open}</span>
+            </div>
+          </FramePanel>
 
-        {/* Case status */}
-        <div className="flex items-center justify-between rounded-3xl border p-2.5">
-          <div className="flex items-center gap-1.5">
-            <CircleCheckIcon className="size-3.5 text-primary" />
-            <span className="text-xs">Resolved: {data.p0_cases_resolved}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CircleAlertIcon className="size-3.5 text-muted-foreground" />
-            <span className="text-xs">Open: {data.p0_cases_open}</span>
-          </div>
-        </div>
-
-        {/* Trend */}
-        <div className="flex items-center justify-center gap-1 rounded-3xl border p-2">
-          {trendUp ? (
-            <>
-              <TrendingUpIcon className="size-4 text-destructive" />
-              <span className="text-xs font-medium text-destructive">
-                +{data.trend_vs_last_period.toFixed(1)}% vs last week
-              </span>
-            </>
-          ) : (
-            <>
-              <TrendingDownIcon className="size-4 text-primary" />
-              <span className="text-xs font-medium text-primary">
-                {data.trend_vs_last_period.toFixed(1)}% vs last week
-              </span>
-            </>
-          )}
-        </div>
+          {/* Trend: a rise in escalations stays red */}
+          <FramePanel className="flex items-center justify-center gap-1 p-2">
+            {trendUp ? (
+              <>
+                <TrendingUpIcon className="size-4 text-destructive" />
+                <span className="text-xs font-medium text-destructive">
+                  +{data.trend_vs_last_period.toFixed(1)}% vs last week
+                </span>
+              </>
+            ) : (
+              <>
+                <TrendingDownIcon className="size-4 text-primary" />
+                <span className="text-xs font-medium text-primary">
+                  {data.trend_vs_last_period.toFixed(1)}% vs last week
+                </span>
+              </>
+            )}
+          </FramePanel>
+        </Frame>
       </CardPanel>
     </Card>
   );

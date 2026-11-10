@@ -1,4 +1,12 @@
-import { Badge, cn } from "@khanect/ui";
+import {
+  Badge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@khanect/ui";
 import {
   DashboardCardShell,
   dashboardControlClass,
@@ -95,41 +103,44 @@ const statusConfig: Record<
 export function MedicationHistoryWidget({ href }: { href?: string }) {
   return (
     <DashboardCardShell title="Medication History" href={href} contentClassName="p-2">
-        <div className="flex flex-none items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-          <span className="flex-1">Medication</span>
-          <span className="w-16 text-center">Dosage</span>
-          <span className="w-24 text-center hidden sm:inline">Frequency</span>
-          <span className="w-24 text-center hidden md:inline">Doctor</span>
-          <span className="w-20 text-right">Status</span>
-        </div>
-        <div
-          data-slot="dashboard-list-body"
-          className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-0`}
-        >
-          {medications.map((med) => {
-            const config = statusConfig[med.status];
-            return (
-              <div
-                key={med.id}
-                className="flex items-center gap-2 border-b px-2 py-2 last:border-b-0"
-              >
-                <span className="flex-1 text-sm font-semibold truncate">{med.name}</span>
-                <span className="w-16 text-center text-sm text-muted-foreground">{med.dosage}</span>
-                <span className="w-24 text-center text-sm text-muted-foreground hidden sm:inline truncate">
-                  {med.frequency}
-                </span>
-                <span className="w-24 text-center text-sm text-muted-foreground hidden md:inline truncate">
-                  {med.doctor}
-                </span>
-                <span className="w-20 text-right">
-                  <Badge variant={config.variant} className={cn("text-[10px] px-1.5 py-0")}>
-                    {config.label}
-                  </Badge>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </DashboardCardShell>
+      <div
+        data-slot="dashboard-list-body"
+        className={`${dashboardControlClass} ${dashboardListBodyClass}`}
+      >
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Medication</TableHead>
+              <TableHead className="text-center">Dosage</TableHead>
+              <TableHead className="hidden text-center sm:table-cell">Frequency</TableHead>
+              <TableHead className="hidden text-center md:table-cell">Doctor</TableHead>
+              <TableHead className="text-right">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {medications.map((med) => {
+              const config = statusConfig[med.status];
+              return (
+                <TableRow key={med.id}>
+                  <TableCell className="font-medium">{med.name}</TableCell>
+                  <TableCell className="text-center text-muted-foreground">{med.dosage}</TableCell>
+                  <TableCell className="hidden text-center text-muted-foreground sm:table-cell">
+                    {med.frequency}
+                  </TableCell>
+                  <TableCell className="hidden text-center text-muted-foreground md:table-cell">
+                    {med.doctor}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={config.variant} size="sm">
+                      {config.label}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </DashboardCardShell>
   );
 }

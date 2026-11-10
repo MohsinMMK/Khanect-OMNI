@@ -1,9 +1,9 @@
 "use client";
 
-import { Button } from "@khanect/ui";
+import { Badge, type BadgeProps, Button } from "@khanect/ui";
 import type { ClaimStatus } from "@khanect/data-layer";
-import { cn } from "@/lib/utils";
 import {
+  ChevronRightIcon,
   CircleCheckIcon,
   CircleXIcon,
   CoinsIcon,
@@ -44,58 +44,55 @@ export const validTransitions: Record<ClaimStatus, ClaimStatus[]> = {
   closed: [],
 };
 
+/**
+ * Claim progress as coss Badges: done steps are secondary, the current step is the primary
+ * badge, upcoming steps are outline. A rejected claim marks its review step red (error), as
+ * the hand-built stepper did; nothing else carries a status colour.
+ */
+function stepVariant(
+  index: number,
+  resolvedIndex: number,
+  isCurrent: boolean,
+  isRejectedAtStep: boolean,
+  isRejected: boolean,
+): BadgeProps["variant"] {
+  if (isRejectedAtStep) return "error";
+  if (isCurrent) return "default";
+  if (!isRejected && resolvedIndex > index) return "secondary";
+  return "outline";
+}
+
 function StepIndicator({ currentStatus }: { currentStatus: ClaimStatus }) {
   const currentIndex = statusOrder.indexOf(currentStatus as (typeof statusOrder)[number]);
   const isRejected = currentStatus === "rejected";
   const resolvedIndex = currentIndex >= 0 ? currentIndex : -1;
 
   return (
-    <div className="flex flex-wrap items-start gap-y-2">
+    <ol aria-label="Claim workflow" className="flex flex-wrap items-center gap-1.5">
       {workflowSteps.map((step, index) => {
-        const isCompleted = !isRejected && resolvedIndex > index;
         const isCurrent = currentStatus === step.status;
-        const isUpcoming = !isRejected && resolvedIndex < index;
         const isRejectedAtStep = isRejected && step.status === "under_review";
 
         return (
-          <div key={step.status} className="flex items-center">
-            <div className="flex flex-col items-center gap-1.5 min-w-[56px]">
-              <div
-                className={cn(
-                  "flex items-center justify-center rounded-full border-2 size-8 transition-colors",
-                  isCompleted && "bg-primary border-primary text-primary-foreground",
-                  isCurrent && !isRejectedAtStep && "border-primary text-primary bg-primary/10",
-                  isUpcoming && "border-muted-foreground/25 text-muted-foreground",
-                  isRejectedAtStep && "border-destructive text-destructive bg-destructive/10",
-                )}
-              >
-                <step.icon className="size-4" />
-              </div>
-              <span
-                className={cn(
-                  "text-[11px] font-medium text-center leading-tight",
-                  isCompleted && "text-primary",
-                  isCurrent && !isRejectedAtStep && "text-primary",
-                  isUpcoming && "text-muted-foreground",
-                  isRejectedAtStep && "text-destructive",
-                )}
-              >
-                {step.label}
-              </span>
-            </div>
+          <li
+            key={step.status}
+            aria-current={isCurrent || isRejectedAtStep ? "step" : undefined}
+            className="flex items-center gap-1.5"
+          >
+            <Badge
+              size="lg"
+              variant={stepVariant(index, resolvedIndex, isCurrent, isRejectedAtStep, isRejected)}
+            >
+              <step.icon aria-hidden="true" />
+              {step.label}
+            </Badge>
             {index < workflowSteps.length - 1 && (
-              <div
-                className={cn(
-                  "h-0.5 w-4 sm:w-6 mt-4",
-                  isCompleted && "bg-primary",
-                  !isCompleted && "bg-muted",
-                )}
-              />
+              <ChevronRightIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
             )}
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
 
@@ -141,9 +138,8 @@ export function ClaimWorkflowActions({
                 size="sm"
                 onClick={() => onTransition(nextStatus)}
                 disabled={isPending}
-                className="gap-1.5"
               >
-                <config.icon className="size-3.5" />
+                <config.icon data-icon="inline-start" />
                 {config.label}
               </Button>
             );

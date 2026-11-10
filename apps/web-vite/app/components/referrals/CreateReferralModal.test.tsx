@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vite-plus/test";
 import { CreateReferralModal } from "./CreateReferralModal";
@@ -67,5 +67,49 @@ describe("CreateReferralModal", () => {
     await user.click(screen.getByRole("button", { name: "Emergency" }));
 
     expect(screen.getByText("Create Referral")).toBeInTheDocument();
+  });
+});
+
+describe("CreateReferralModal coss fields", () => {
+  it("picks priority from a coss toggle group (one pressed at a time)", async () => {
+    const user = userEvent.setup();
+    await renderCreateReferralModal();
+
+    const group = screen.getByRole("group", { name: "Priority" });
+    const routine = within(group).getByRole("button", { name: "Routine" });
+    const emergency = within(group).getByRole("button", { name: "Emergency" });
+    expect(routine).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(emergency);
+    expect(emergency).toHaveAttribute("aria-pressed", "true");
+    expect(routine).toHaveAttribute("aria-pressed", "false");
+
+    // Pressing the selected option again keeps a priority selected.
+    await user.click(emergency);
+    expect(emergency).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("labels the reason and notes fields through coss Field", async () => {
+    await renderCreateReferralModal();
+
+    expect(screen.getByLabelText("Reason for Referral")).toHaveAttribute(
+      "placeholder",
+      "e.g., Cardiac surgery required",
+    );
+    expect(screen.getByLabelText("Clinical Notes")).toHaveAttribute(
+      "placeholder",
+      "Patient history, current medications, etc.",
+    );
+  });
+
+  it("shows the validation error in a coss error Alert", async () => {
+    const user = userEvent.setup();
+    await renderCreateReferralModal();
+
+    await user.click(screen.getByRole("button", { name: "Send Referral" }));
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveAttribute("data-slot", "alert");
+    expect(alert).toHaveTextContent("Target hospital and reason are required");
   });
 });

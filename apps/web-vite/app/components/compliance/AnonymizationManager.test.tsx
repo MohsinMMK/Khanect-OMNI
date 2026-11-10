@@ -65,3 +65,19 @@ describe("AnonymizationManager dialogs", () => {
     expect(updateJob).toHaveBeenCalledWith({ data: { id: "job-1", status: "completed" } });
   });
 });
+
+describe("AnonymizationManager coss composition", () => {
+  it("lists requests as coss Frame panels with a neutral pending Badge", async () => {
+    renderWithProviders(<AnonymizationManager />);
+
+    const button = await screen.findByRole("button", { name: "View Details" });
+    const panel = button.closest('[data-slot="frame-panel"]');
+    expect(panel).not.toBeNull();
+    expect(panel!.closest('[data-slot="frame"]')).not.toBeNull();
+
+    const badge = within(panel as HTMLElement).getByText("pending");
+    expect(badge).toHaveAttribute("data-slot", "badge");
+    expect(badge).toHaveClass("bg-secondary");
+    expect(badge.className).not.toMatch(/border-border\/20/);
+  });
+});

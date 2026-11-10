@@ -2,8 +2,22 @@
  * Audit Log Viewer — display DPDP audit trail.
  */
 
-import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  Frame,
+  FramePanel,
+  ToggleGroup,
+  ToggleGroupItem,
+  toastManager,
+} from "@khanect/ui";
 import { useAuditLog } from "@khanect/data-layer";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import {
@@ -16,7 +30,6 @@ import {
   ScrollTextIcon,
   ShieldIcon,
 } from "lucide-react";
-import { Button, toastManager } from "@khanect/ui";
 import { exportToCsv } from "../../lib/csv-export";
 import { useState, useMemo } from "react";
 
@@ -89,71 +102,68 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ScrollTextIcon className="size-4 text-primary" />
-          <CardTitle className="text-sm font-semibold">Audit Log</CardTitle>
-        </div>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <ScrollTextIcon className="size-4 text-muted-foreground" />
+          Audit Log
+        </CardTitle>
         {entries.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 h-7 text-xs"
-            onClick={handleExport}
-          >
-            <DownloadIcon data-icon="inline-start" />
-            Export
-          </Button>
+          <CardAction>
+            <Button variant="outline" size="xs" onClick={handleExport}>
+              <DownloadIcon data-icon="inline-start" />
+              Export
+            </Button>
+          </CardAction>
         )}
       </CardHeader>
-      <CardPanel>
+      <CardPanel className="flex flex-col gap-3">
         {entries.length > 0 && eventTypes.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="text-xs text-muted-foreground uppercase tracking-wider">Filter:</span>
-            {eventTypes.map((t) => (
-              <Button
-                key={t}
-                variant={eventFilter === t ? "secondary" : "outline"}
-                size="sm"
-                className="h-6 text-xs capitalize px-2"
-                onClick={() => setEventFilter(t)}
-              >
-                {t.replace(/_/g, " ")}
-              </Button>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted-foreground">Filter</span>
+            <ToggleGroup
+              aria-label="Filter by event type"
+              className="flex-wrap"
+              variant="outline"
+              size="sm"
+              value={[eventFilter]}
+              onValueChange={(next) => {
+                if (next[0]) setEventFilter(next[0]);
+              }}
+            >
+              {eventTypes.map((t) => (
+                <ToggleGroupItem key={t} value={t} className="capitalize">
+                  {t.replace(/_/g, " ")}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
             {eventFilter !== "all" && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-6 text-xs px-2"
-                onClick={() => setEventFilter("all")}
-              >
+              <Button variant="ghost" size="xs" onClick={() => setEventFilter("all")}>
                 Clear
               </Button>
             )}
           </div>
         )}
         {entries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No audit entries found.</p>
+          <Empty className="py-6 md:py-6">
+            <EmptyDescription>No audit entries found.</EmptyDescription>
+          </Empty>
         ) : filteredEntries.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No audit entries match the selected filter.
-          </p>
+          <Empty className="py-6 md:py-6">
+            <EmptyDescription>No audit entries match the selected filter.</EmptyDescription>
+          </Empty>
         ) : (
-          <div className="flex flex-col gap-2">
+          <Frame>
             {filteredEntries.map((entry) => (
-              <div key={entry.id} className="flex items-start gap-3 rounded-3xl border p-3">
-                <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <FramePanel key={entry.id} className="flex items-start gap-3 p-3">
+                <span className="mt-0.5 shrink-0 text-muted-foreground">
                   {EVENT_ICONS[entry.event_type] ?? <EyeIcon className="size-3" />}
-                </div>
+                </span>
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium">
                       {EVENT_LABELS[entry.event_type] ?? entry.event_type}
                     </span>
-                    <Badge variant="outline" className="text-xs">
-                      {entry.action}
-                    </Badge>
+                    <Badge variant="outline">{entry.action}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {entry.resource_type}
@@ -164,9 +174,9 @@ export function AuditLogViewer({ runtime }: AuditLogViewerProps) {
                     {entry.ip_address && ` · ${entry.ip_address}`}
                   </p>
                 </div>
-              </div>
+              </FramePanel>
             ))}
-          </div>
+          </Frame>
         )}
       </CardPanel>
     </Card>

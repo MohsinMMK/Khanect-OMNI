@@ -14,7 +14,7 @@ describe("phase 30 facilities and fulfillment tables", () => {
     const lazy = read("routes/_authenticated._facilities.facilities.history.lazy.tsx");
 
     expect(component).toContain("FacilitiesHistoryTable");
-    expect(component).toContain("useReactTable");
+    expect(component).toContain("useTable(");
     expect(component).toContain("keepPreviousData");
     expect(component).toContain("md:hidden");
     expect(component).toContain("hidden md:block");
@@ -28,7 +28,7 @@ describe("phase 30 facilities and fulfillment tables", () => {
     const lazy = read("routes/_authenticated._fulfillment.inventory.lazy.tsx");
 
     expect(component).toContain("FulfillmentInventoryTable");
-    expect(component).toContain("useReactTable");
+    expect(component).toContain("useTable(");
     expect(component).toContain("keepPreviousData");
     expect(component).toContain("useVirtualizer");
     expect(component).toContain("md:hidden");

@@ -15,9 +15,26 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { Badge } from "@khanect/ui";
-import { Card, CardPanel } from "@khanect/ui";
-import { Button, toastManager } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Frame,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
+  toastManager,
+} from "@khanect/ui";
 import { AdjustStockDialog } from "../components/fulfillment/AdjustStockDialog";
 import { useState } from "react";
 import type { InventoryItem } from "@khanect/data-layer";
@@ -74,124 +91,119 @@ function FulfillmentAlertsContent() {
   return (
     <>
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="ring-warning/20">
-          <CardPanel className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Low Stock</p>
-                <p className="text-2xl font-bold text-muted-foreground">{lowStockCount}</p>
-              </div>
-              <TrendingDownIcon className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">Below reorder point</p>
-          </CardPanel>
+        <Card>
+          <CardHeader>
+            <CardDescription>Low Stock</CardDescription>
+            <CardAction>
+              <TrendingDownIcon className="size-5 text-muted-foreground" />
+            </CardAction>
+            <CardTitle className="text-2xl font-bold tabular-nums">{lowStockCount}</CardTitle>
+          </CardHeader>
+          <CardFooter className="text-sm text-muted-foreground">Below reorder point</CardFooter>
         </Card>
 
-        <Card className="ring-info/20">
-          <CardPanel className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Expiring Soon</p>
-                <p className="text-2xl font-bold text-muted-foreground">{expiringSoonCount}</p>
-              </div>
-              <TriangleAlertIcon className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">Within 30 days</p>
-          </CardPanel>
+        <Card>
+          <CardHeader>
+            <CardDescription>Expiring Soon</CardDescription>
+            <CardAction>
+              <TriangleAlertIcon className="size-5 text-muted-foreground" />
+            </CardAction>
+            <CardTitle className="text-2xl font-bold tabular-nums">{expiringSoonCount}</CardTitle>
+          </CardHeader>
+          <CardFooter className="text-sm text-muted-foreground">Within 30 days</CardFooter>
         </Card>
 
-        <Card className="ring-destructive/20">
-          <CardPanel className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Expired</p>
-                <p className="text-2xl font-bold text-muted-foreground">{expiredCount}</p>
-              </div>
-              <OctagonAlertIcon className="h-8 w-8 text-destructive" />
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">Past expiry date</p>
-          </CardPanel>
+        <Card>
+          <CardHeader>
+            <CardDescription>Expired</CardDescription>
+            <CardAction>
+              <OctagonAlertIcon className="size-5 text-destructive" />
+            </CardAction>
+            <CardTitle className="text-2xl font-bold tabular-nums">{expiredCount}</CardTitle>
+          </CardHeader>
+          <CardFooter className="text-sm text-muted-foreground">Past expiry date</CardFooter>
         </Card>
       </div>
 
-      <Card>
-        <CardPanel className="p-6">
-          <h2 className="mb-4 text-lg font-semibold">All Alerts</h2>
-          {alertsResult.items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12">
-              <CircleCheckIcon className="mb-4 h-12 w-12 text-primary" />
-              <h3 className="text-lg font-semibold">All Clear</h3>
-              <p className="text-sm text-muted-foreground">
-                No active alerts at this time. Stock levels are healthy and no items are expiring
-                soon.
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {alertsResult.items.map((alert) => {
-                const badgeClass =
-                  alert.type === "low_stock"
-                    ? "bg-muted text-muted-foreground border border-border/20"
-                    : alert.type === "expiring_soon"
-                      ? "bg-muted text-muted-foreground border border-border/20"
-                      : "bg-destructive/10 text-destructive border border-destructive/20";
-                return (
-                  <div
-                    key={alert.id}
-                    className="flex items-center justify-between rounded-3xl border px-4 py-3 transition-colors hover:bg-muted/50"
-                  >
-                    <div className="flex items-center gap-3">
-                      {alert.type === "low_stock" && (
-                        <TrendingDownIcon className="h-5 w-5 text-muted-foreground" />
-                      )}
-                      {alert.type === "expiring_soon" && (
-                        <TriangleAlertIcon className="h-5 w-5 text-muted-foreground" />
-                      )}
-                      {(alert.type === "expired" ||
-                        alert.type === "overdue" ||
-                        alert.type === "urgent_order") && (
-                        <OctagonAlertIcon className="h-5 w-5 text-destructive" />
-                      )}
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">{alert.title}</p>
-                        <p className="text-xs text-muted-foreground capitalize">
-                          {alert.type.replace("_", " ")} •{" "}
-                          {new Date(alert.created_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={badgeClass}>{alert.type.replace("_", " ")}</Badge>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleAdjustStock(alert.id)}
-                      >
-                        Adjust stock
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          acknowledgeAlert.mutate(
-                            { id: alert.id, status: "acknowledged" },
-                            {
-                              onSuccess: () =>
-                                toastManager.add({ type: "success", title: "Alert acknowledged" }),
-                            },
-                          );
-                        }}
-                      >
-                        Acknowledge
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardPanel>
-      </Card>
+      <Frame>
+        <FrameHeader>
+          <FrameTitle role="heading" aria-level={2}>
+            All Alerts
+          </FrameTitle>
+        </FrameHeader>
+        {alertsResult.items.length === 0 ? (
+          <FramePanel>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <CircleCheckIcon />
+                </EmptyMedia>
+                <EmptyTitle>All Clear</EmptyTitle>
+                <EmptyDescription>
+                  No active alerts at this time. Stock levels are healthy and no items are expiring
+                  soon.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          </FramePanel>
+        ) : (
+          alertsResult.items.map((alert) => (
+            <FramePanel
+              key={alert.id}
+              className="flex flex-wrap items-center justify-between gap-3 p-3"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                {alert.type === "low_stock" && (
+                  <TrendingDownIcon className="size-5 shrink-0 text-muted-foreground" />
+                )}
+                {alert.type === "expiring_soon" && (
+                  <TriangleAlertIcon className="size-5 shrink-0 text-muted-foreground" />
+                )}
+                {(alert.type === "expired" ||
+                  alert.type === "overdue" ||
+                  alert.type === "urgent_order") && (
+                  <OctagonAlertIcon className="size-5 shrink-0 text-destructive" />
+                )}
+                <div className="flex min-w-0 flex-col gap-0.5">
+                  <p className="text-sm font-medium">{alert.title}</p>
+                  <p className="text-xs text-muted-foreground capitalize">
+                    {alert.type.replace("_", " ")} •{" "}
+                    {new Date(alert.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {/* Only expired / overdue / urgent alerts were red, and stay red. */}
+                <Badge
+                  variant={
+                    alert.type === "low_stock" || alert.type === "expiring_soon" ? "outline" : "error"
+                  }
+                >
+                  {alert.type.replace("_", " ")}
+                </Badge>
+                <Button size="sm" variant="outline" onClick={() => handleAdjustStock(alert.id)}>
+                  Adjust stock
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    acknowledgeAlert.mutate(
+                      { id: alert.id, status: "acknowledged" },
+                      {
+                        onSuccess: () =>
+                          toastManager.add({ type: "success", title: "Alert acknowledged" }),
+                      },
+                    );
+                  }}
+                >
+                  Acknowledge
+                </Button>
+              </div>
+            </FramePanel>
+          ))
+        )}
+      </Frame>
 
       <AdjustStockDialog
         open={adjustOpen}

@@ -10,4 +10,11 @@ describe("KeyboardShortcutHelpDialog", () => {
     const shortcut = screen.getByText("Open command palette");
     expect(shortcut.closest('[data-slot="dialog-panel"]')).not.toBeNull();
   });
+
+  it("shows each key as a coss Kbd", () => {
+    render(<KeyboardShortcutHelpDialog open onOpenChange={() => {}} />);
+
+    expect(screen.getByText("Cmd/Ctrl+K")).toHaveAttribute("data-slot", "kbd");
+    expect(screen.getByText("Esc")).toHaveAttribute("data-slot", "kbd");
+  });
 });

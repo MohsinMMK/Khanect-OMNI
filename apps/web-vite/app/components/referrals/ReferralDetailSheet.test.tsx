@@ -74,3 +74,30 @@ describe("ReferralDetailSheet", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
 });
+
+describe("ReferralDetailSheet coss badges", () => {
+  it("shows status and priority as stock coss Badges, keeping red only for emergency and rejected", async () => {
+    await renderReferralDetailSheet({
+      referral: { ...mockReferral, priority: "emergency", status: "rejected" },
+    });
+
+    const emergency = screen.getByText("EMERGENCY");
+    const rejected = screen.getByText("Rejected");
+    for (const badge of [emergency, rejected]) {
+      expect(badge).toHaveAttribute("data-slot", "badge");
+      expect(badge).toHaveClass("text-destructive-foreground");
+      expect(badge.className).not.toMatch(/bg-destructive\/10/);
+    }
+  });
+
+  it("shows pending and urgent as neutral secondary Badges without washes", async () => {
+    await renderReferralDetailSheet({});
+
+    for (const text of ["Pending", "URGENT"]) {
+      const badge = screen.getByText(text);
+      expect(badge).toHaveAttribute("data-slot", "badge");
+      expect(badge).toHaveClass("bg-secondary");
+      expect(badge.className).not.toMatch(/bg-muted/);
+    }
+  });
+});

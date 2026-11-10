@@ -1,13 +1,17 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { queryAiServerFn } from "@/lib/server-fns/ai";
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  Avatar,
+  AvatarFallback,
   Card,
   CardPanel,
   CardHeader,
   CardTitle,
   Input,
   Button,
-  Badge,
   cn,
   AlertDialog,
   AlertDialogClose,
@@ -184,17 +188,17 @@ export function AIChatPanel({
             {PROMPT_TEMPLATES.map((t) => {
               const Icon = t.icon;
               return (
-                <Badge
+                <Button
                   key={t.label}
                   variant="outline"
-                  className="cursor-pointer gap-1.5 py-1.5 hover:bg-muted transition-colors"
+                  size="sm"
                   onClick={() => {
                     setInput(t.prompt);
                   }}
                 >
-                  <Icon className="size-3.5" />
+                  <Icon data-icon="inline-start" />
                   {t.label}
-                </Badge>
+                </Button>
               );
             })}
           </div>
@@ -215,11 +219,7 @@ export function AIChatPanel({
           )}
         >
           <div className="flex items-center gap-2">
-            {compact && (
-              <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                <BotIcon className="size-4" />
-              </div>
-            )}
+            {compact && <AssistantAvatar />}
             <CardTitle className={cn("text-sm", compact && "leading-none")}>
               {compact ? (
                 <span className="font-semibold">AI Assistant</span>
@@ -234,11 +234,10 @@ export function AIChatPanel({
             {messages.length > 1 && (
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-7 text-xs text-muted-foreground hover:text-destructive gap-1"
+                size="xs"
                 onClick={() => setClearDialogOpen(true)}
               >
-                <Trash2Icon data-icon="inline-end" />
+                <Trash2Icon data-icon="inline-start" />
                 Clear
               </Button>
             )}
@@ -246,7 +245,6 @@ export function AIChatPanel({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="h-7 w-7 text-muted-foreground hover:bg-muted"
                 onClick={onClose}
                 aria-label="Close assistant"
               >
@@ -268,17 +266,13 @@ export function AIChatPanel({
                 message.role === "user" ? "justify-end" : "justify-start",
               )}
             >
-              {message.role === "assistant" && (
-                <div className="flex-shrink-0 size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <BotIcon className="size-4" />
-                </div>
-              )}
+              {message.role === "assistant" && <AssistantAvatar />}
 
               <div
                 className={cn(
                   "max-w-[80%] rounded-lg px-4 py-2 text-sm whitespace-pre-wrap",
                   message.role === "user"
-                    ? "bg-primary/10 text-foreground"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-muted text-foreground",
                 )}
               >
@@ -287,15 +281,15 @@ export function AIChatPanel({
                 {message.role === "assistant" && index > 0 && (
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="xs"
                     onClick={() => handleCopy(message.content, index)}
-                    className="mt-1 h-auto px-0 py-0 text-xs text-muted-foreground hover:text-foreground gap-1"
+                    className="mt-1 flex"
                     aria-label="Copy response"
                   >
                     {copiedId === index ? (
-                      <CheckIcon data-icon="inline-end" />
+                      <CheckIcon data-icon="inline-start" />
                     ) : (
-                      <CopyIcon data-icon="inline-end" />
+                      <CopyIcon data-icon="inline-start" />
                     )}
                     {copiedId === index ? "Copied" : "Copy"}
                   </Button>
@@ -303,18 +297,16 @@ export function AIChatPanel({
               </div>
 
               {message.role === "user" && (
-                <div className="flex-shrink-0 size-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground">
-                  <span className="text-xs font-medium">You</span>
-                </div>
+                <Avatar>
+                  <AvatarFallback>You</AvatarFallback>
+                </Avatar>
               )}
             </div>
           ))}
 
           {isLoading && (
             <div className="flex justify-start gap-2">
-              <div className="flex-shrink-0 size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                <BotIcon className="size-4" />
-              </div>
+              <AssistantAvatar />
               <div className="flex items-center gap-2 rounded-lg bg-muted px-4 py-2">
                 <Spinner className="text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">Thinking...</span>
@@ -324,24 +316,20 @@ export function AIChatPanel({
         </CardPanel>
 
         {error && (
-          <div className="mx-4 mb-2 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive flex items-center gap-2 justify-between">
-            <span className="flex items-center gap-2">
-              <CircleAlertIcon className="size-4 shrink-0" />
-              {error}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={handleRetry}
-              disabled={isLoading}
-            >
-              <RefreshCwIcon
-                className={cn("size-3", isLoading && "animate-spin")}
-                data-icon="inline-start"
-              />
-              Retry
-            </Button>
+          <div className="px-4 pb-2">
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertDescription className="text-destructive">{error}</AlertDescription>
+              <AlertAction>
+                <Button variant="ghost" size="xs" onClick={handleRetry} disabled={isLoading}>
+                  <RefreshCwIcon
+                    className={cn(isLoading && "animate-spin")}
+                    data-icon="inline-start"
+                  />
+                  Retry
+                </Button>
+              </AlertAction>
+            </Alert>
           </div>
         )}
 
@@ -383,5 +371,16 @@ export function AIChatPanel({
         </AlertDialogPopup>
       </AlertDialog>
     </div>
+  );
+}
+
+/** The assistant's coss Avatar (bot icon fallback). */
+function AssistantAvatar() {
+  return (
+    <Avatar>
+      <AvatarFallback>
+        <BotIcon className="size-4" />
+      </AvatarFallback>
+    </Avatar>
   );
 }

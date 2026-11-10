@@ -40,6 +40,7 @@ describe("WidgetPicker", () => {
     const switches = screen.getAllByRole("switch");
     await userEvent.click(switches[1]);
     expect(onToggle).toHaveBeenCalledWith("staff-count");
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
   it("disables removing the last visible widget", () => {
@@ -98,5 +99,45 @@ describe("WidgetPicker", () => {
 
     await user.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.getByText("Total Patients")).toBeInTheDocument();
+  });
+
+  it("searches through a coss InputGroup with a search addon", () => {
+    render(
+      <WidgetPicker open={true} onOpenChange={vi.fn()} visibleWidgets={["patient-count"]} onToggleWidget={vi.fn()} />,
+    );
+    const search = screen.getByRole("searchbox", { name: "Search widgets" });
+    const group = search.closest('[data-slot="input-group"]');
+    expect(group).not.toBeNull();
+    expect(group!.querySelector('[data-slot="input-group-addon"] svg')).not.toBeNull();
+  });
+
+  it("shows no matches as a coss Empty with a coss Button to clear the search", async () => {
+    const user = userEvent.setup();
+    const { baseElement } = render(
+      <WidgetPicker open={true} onOpenChange={vi.fn()} visibleWidgets={["patient-count"]} onToggleWidget={vi.fn()} />,
+    );
+    await user.type(screen.getByPlaceholderText("Search widgets..."), "zzz");
+    const empty = baseElement.querySelector('[data-slot="empty"]');
+    expect(empty).not.toBeNull();
+    expect(within(empty as HTMLElement).getByText(/No widgets match/)).toBeInTheDocument();
+    expect(within(empty as HTMLElement).getByRole("button", { name: "Clear search" })).toHaveAttribute(
+      "data-slot",
+      "button",
+    );
+  });
+
+  it("makes each widget row a coss switch card: clicking its label toggles the widget", async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
+    render(
+      <WidgetPicker open={true} onOpenChange={vi.fn()} visibleWidgets={["patient-count"]} onToggleWidget={onToggle} />,
+    );
+    const title = screen.getByText("Total Staff");
+    const row = title.closest('[data-slot="label"]');
+    expect(row).not.toBeNull();
+    expect(row!.className).not.toMatch(/border-border\//);
+    await user.click(title);
+    expect(onToggle).toHaveBeenCalledWith("staff-count");
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,6 +2,10 @@
 
 import { useMemo, useState } from "react";
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
   Badge,
   Button,
   Dialog,
@@ -11,6 +15,10 @@ import {
   DialogHeader,
   DialogPanel,
   DialogTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
   Input,
   Label,
   Select,
@@ -202,7 +210,7 @@ function generateId() {
 
 function TriggeredAlertBadge({ action }: { action: ActionKey }) {
   return (
-    <Badge variant={ACTION_VARIANTS[action]} className="text-xs">
+    <Badge variant={ACTION_VARIANTS[action]}>
       {ACTION_LABELS[action]}
     </Badge>
   );
@@ -258,7 +266,7 @@ function RuleDialog({
 
           <DialogPanel className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="metric" className="text-xs font-medium">
+              <Label htmlFor="metric">
                 Metric
               </Label>
               <Select
@@ -284,7 +292,7 @@ function RuleDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="condition" className="text-xs font-medium">
+              <Label htmlFor="condition">
                 Condition
               </Label>
               <Select
@@ -310,7 +318,7 @@ function RuleDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="threshold" className="text-xs font-medium">
+              <Label htmlFor="threshold">
                 Threshold ({METRIC_UNITS[metric]})
               </Label>
               <Input
@@ -325,7 +333,7 @@ function RuleDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="action" className="text-xs font-medium">
+              <Label htmlFor="action">
                 Action
               </Label>
               <Select
@@ -440,49 +448,43 @@ export function SmartAlertRules() {
           <span className="flex items-center gap-2">
             <TriangleAlertIcon className="size-4 text-destructive" />
             Triggered Alerts
-            <Badge variant="destructive" className="text-xs">
-              {triggeredAlerts.length}
-            </Badge>
+            <Badge variant="destructive">{triggeredAlerts.length}</Badge>
           </span>
         }
         description="Live alerts triggered by mock patient readings against active rules"
       >
         {triggeredAlerts.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <BellIcon className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              No active alerts. All metrics within normal ranges.
-            </p>
-          </div>
+          <Empty className="py-8 md:py-8">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BellIcon />
+              </EmptyMedia>
+              <EmptyDescription>No active alerts. All metrics within normal ranges.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <div className="flex flex-col gap-3">
+          // A list of coss Alerts (role="listitem", not role="alert"): the readings are shown on
+          // load, so they must not be announced as live interruptions.
+          <div role="list" aria-label="Triggered alerts" className="flex flex-col gap-3">
             {triggeredAlerts.map(({ reading, rule }, idx) => (
-              <div
+              <Alert
                 key={`${reading.patientId}-${rule.id}-${idx}`}
-                className={cn(
-                  "flex items-center gap-4 rounded-lg border p-4",
-                  rule.action === "critical-alert"
-                    ? "border-destructive/20 bg-destructive/5"
-                    : rule.action === "auto-escalate"
-                      ? "border-border bg-muted/30"
-                      : "border-border bg-card",
-                )}
+                role="listitem"
+                variant={rule.action === "critical-alert" ? "error" : "default"}
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                  <BellIcon className="size-4 text-muted-foreground" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium">{reading.patientName}</span>
-                    <span className="text-xs text-muted-foreground">({reading.patientId})</span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {METRIC_LABELS[reading.metric]}: {reading.value} {METRIC_UNITS[reading.metric]}{" "}
-                    {rule.condition} threshold {rule.threshold} {METRIC_UNITS[reading.metric]}
-                  </p>
-                </div>
-                <TriggeredAlertBadge action={rule.action} />
-              </div>
+                <BellIcon />
+                <AlertTitle className="flex flex-wrap items-center gap-2">
+                  {reading.patientName}
+                  <span className="text-xs font-normal text-muted-foreground">({reading.patientId})</span>
+                </AlertTitle>
+                <AlertDescription className="text-xs">
+                  {METRIC_LABELS[reading.metric]}: {reading.value} {METRIC_UNITS[reading.metric]}{" "}
+                  {rule.condition} threshold {rule.threshold} {METRIC_UNITS[reading.metric]}
+                </AlertDescription>
+                <AlertAction>
+                  <TriggeredAlertBadge action={rule.action} />
+                </AlertAction>
+              </Alert>
             ))}
           </div>
         )}

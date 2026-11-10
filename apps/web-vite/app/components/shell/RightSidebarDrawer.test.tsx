@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+const navigate = vi.hoisted(() => vi.fn());
 
 vi.mock("@tanstack/react-query", async () => {
   const actual =
@@ -13,7 +16,7 @@ vi.mock("@tanstack/react-query", async () => {
 vi.mock("@tanstack/react-router", async () => {
   const actual =
     await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
-  return { ...actual, useNavigate: () => vi.fn() };
+  return { ...actual, useNavigate: () => navigate };
 });
 
 vi.mock("@khanect/data-layer", () => ({
@@ -47,11 +50,9 @@ describe("RightSidebarDrawer calendar source contracts", () => {
     expect(source).not.toContain('<div className="relative flex flex-col items-center">');
   });
 
-  it("uses inset-matching surface for the right tool panel (not sidebar chrome)", () => {
-    // Panel must sit on the content canvas language: background + border + soft shadow.
-    expect(source).toContain(
-      '"w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm"',
-    );
+  it("builds the right tool panel from a coss Card, not a hand-made surface", () => {
+    expect(source).not.toMatch(/\bshadow-(sm|md|lg|xl|2xl)\b/);
+    expect(source).not.toContain("rounded-2xl border bg-background");
     expect(source).not.toContain("bg-sidebar shadow-[0_0_44px");
     expect(source).not.toContain("rounded-4xl bg-sidebar");
   });
@@ -127,5 +128,62 @@ describe("RightSidebarDrawer calendar event markers", () => {
     expect(verticalEdge(todayDot)).toBe("bottom");
     expect(verticalEdge(eventMarker)).toBeDefined();
     expect(verticalEdge(eventMarker)).not.toBe(verticalEdge(todayDot));
+  });
+});
+
+const EVENT = {
+  id: "evt-9",
+  status: "scheduled",
+  scheduledAt: (() => {
+    const at = new Date();
+    at.setHours(10, 0, 0, 0);
+    return at.toISOString();
+  })(),
+  durationMinutes: 30,
+  reason: "Follow-up",
+  patientId: "pat-12345678",
+  providerId: "prov-1",
+};
+
+function renderDrawerWithEvent() {
+  vi.mocked(useQuery).mockReturnValue({
+    data: { events: [EVENT] },
+    isLoading: false,
+  } as unknown as ReturnType<typeof useQuery>);
+  return render(
+    <RightSidebarDrawerProvider>
+      <RightSidebarDrawer />
+    </RightSidebarDrawerProvider>,
+  );
+}
+
+describe("RightSidebarDrawer panel", () => {
+  it("floats the tool panel as a coss Card on the right", () => {
+    const { container } = renderDrawerWithEvent();
+    const panel = container.querySelector<HTMLElement>('[data-slot="right-sidebar-panel"]')!;
+    expect(panel).not.toBeNull();
+    for (const cls of ["fixed", "right-4", "w-[480px]", "overflow-hidden", "invisible"]) {
+      expect(panel.classList, cls).toContain(cls);
+    }
+    // coss Card surface (border, card fill, radius) instead of hand-set classes.
+    expect(panel.classList).toContain("bg-card");
+    expect(panel.classList).toContain("rounded-2xl");
+    expect(panel.className).not.toMatch(/\bshadow-sm\b/);
+  });
+
+  it("opens an event from the time grid through a coss Button", async () => {
+    const user = userEvent.setup();
+    navigate.mockClear();
+    renderDrawerWithEvent();
+    await user.click(screen.getByRole("button", { name: "Time", hidden: true }));
+
+    const block = screen.getByRole("button", { name: /Patient pat-12/, hidden: true });
+    expect(block).toHaveAttribute("data-slot", "button");
+    expect(block).toHaveAttribute("type", "button");
+    await user.click(block);
+    expect(navigate).toHaveBeenCalledWith({
+      to: "/schedule",
+      search: expect.objectContaining({ view: "day", eventId: "evt-9" }),
+    });
   });
 });

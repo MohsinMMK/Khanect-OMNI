@@ -150,7 +150,7 @@ export function RecentActivityWidget({ href }: { href?: string }) {
                       <span className="font-semibold">{activity.actor}</span> {activity.action}
                       {activity.target && <span className="font-semibold"> {activity.target}</span>}
                     </p>
-                    <span className="text-[11px] text-muted-foreground shrink-0">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {timeAgo(activity.timestamp)}
                     </span>
                   </div>

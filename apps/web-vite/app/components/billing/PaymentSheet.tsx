@@ -13,6 +13,9 @@ import { Badge } from "@khanect/ui";
 import { Separator } from "@khanect/ui";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@khanect/ui";
 import { Textarea } from "@khanect/ui";
+import { Card, CardHeader, CardPanel, CardTitle } from "@khanect/ui";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@khanect/ui";
+import { Field, FieldLabel } from "@khanect/ui";
 import {
   BanknoteIcon,
   BuildingIcon,
@@ -123,18 +126,18 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
       <DrawerPopup showCloseButton className="w-full sm:max-w-md flex flex-col">
         {step === "details" && (
           <>
-            <DrawerHeader className="gap-y-4">
+            <DrawerHeader>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">Bill ID</span>
                   <span className="font-semibold">#{invoice.invoice_number}</span>
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" className="size-8">
-                    <HistoryIcon data-icon="inline-start" />
+                  <Button variant="ghost" size="icon-sm" aria-label="Payment history">
+                    <HistoryIcon />
                   </Button>
-                  <Button variant="ghost" size="icon" className="size-8">
-                    <EllipsisIcon data-icon="inline-start" />
+                  <Button variant="ghost" size="icon-sm" aria-label="More options">
+                    <EllipsisIcon />
                   </Button>
                 </div>
               </div>
@@ -142,8 +145,8 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
             <DrawerPanel className="flex flex-col gap-6">
               {/* Account Selector */}
-              <div className="gap-y-2">
-                <label className="text-sm font-medium">Select Account</label>
+              <Field>
+                <FieldLabel>Select Account</FieldLabel>
                 <Select
                   items={ACCOUNT_ITEMS}
                   value={selectedAccount}
@@ -160,34 +163,32 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                           <div className="flex items-center gap-2">
                             <Icon className="size-4" />
                             <span>{account.name}</span>
-                            {account.isDefault && (
-                              <Badge variant="outline" className="text-xs">
-                                DEFAULT
-                              </Badge>
-                            )}
+                            {account.isDefault && <Badge variant="outline">Default</Badge>}
                           </div>
                         </SelectItem>
                       );
                     })}
                   </SelectPopup>
                 </Select>
-              </div>
+              </Field>
 
               {/* Line Items */}
-              <div className="gap-y-3">
-                {invoice.items.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between py-2">
-                    <div className="flex items-center gap-3">
-                      <ReceiptTextIcon className="size-4 text-muted-foreground" />
-                      <span className="text-sm">{item.description}</span>
-                      <span className="text-xs text-muted-foreground">
-                        ({(item.quantity / 100).toFixed(0)})
-                      </span>
-                    </div>
-                    <span className="text-sm font-medium">{formatAmount(item.total)}</span>
-                  </div>
-                ))}
-                <Button variant="ghost" size="sm" className="text-primary">
+              <div className="flex flex-col gap-1">
+                <ul className="flex flex-col">
+                  {invoice.items.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between py-2">
+                      <div className="flex items-center gap-3">
+                        <ReceiptTextIcon className="size-4 text-muted-foreground" />
+                        <span className="text-sm">{item.description}</span>
+                        <span className="text-xs text-muted-foreground">
+                          ({(item.quantity / 100).toFixed(0)})
+                        </span>
+                      </div>
+                      <span className="text-sm font-medium">{formatAmount(item.total)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button variant="link" size="sm" className="self-start">
                   View Details
                 </Button>
               </div>
@@ -195,27 +196,25 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               <Separator />
 
               {/* Summary */}
-              <div className="gap-y-2">
+              <dl className="flex flex-col gap-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>{formatAmount(invoice.subtotal)}</span>
+                  <dt className="text-muted-foreground">Subtotal</dt>
+                  <dd>{formatAmount(invoice.subtotal)}</dd>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Tax</span>
-                  <div className="flex items-center gap-1">
-                    <span>{formatAmount(invoice.tax_amount)}</span>
-                  </div>
+                  <dt className="text-muted-foreground">Tax</dt>
+                  <dd>{formatAmount(invoice.tax_amount)}</dd>
                 </div>
                 <Separator />
                 <div className="flex justify-between font-semibold text-lg">
-                  <span>Total</span>
-                  <span>{formatAmount(invoice.total_amount)}</span>
+                  <dt>Total</dt>
+                  <dd>{formatAmount(invoice.total_amount)}</dd>
                 </div>
-              </div>
+              </dl>
 
               {/* Note */}
-              <div className="gap-y-2">
-                <label className="text-sm font-medium">Add Note (Optional)</label>
+              <Field>
+                <FieldLabel>Add Note (Optional)</FieldLabel>
                 <Textarea
                   placeholder="Type a message..."
                   value={note}
@@ -223,7 +222,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                   className="resize-none"
                   rows={3}
                 />
-              </div>
+              </Field>
 
               {/* Security Note */}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -234,9 +233,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
 
             {/* Override coss DrawerFooter's sm:flex-row: the label stacks above the method list. */}
             <DrawerFooter className="flex-col gap-3 sm:flex-col sm:justify-start">
-              <div className="text-sm font-medium text-muted-foreground">
-                SELECT A PAYMENT METHOD
-              </div>
+              <div className="text-sm font-medium text-muted-foreground">Select a payment method</div>
               <div className="flex w-full flex-col gap-2">
                 {displayedMethods.map((method) => {
                   const Icon = method.icon;
@@ -257,9 +254,9 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 })}
                 {!showMoreMethods && (
                   <Button
-                    variant="ghost"
+                    variant="link"
                     size="sm"
-                    className="w-full text-primary"
+                    className="w-full"
                     onClick={() => setShowMoreMethods(true)}
                   >
                     Show More
@@ -318,16 +315,16 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                 <span className="text-2xl font-bold">{formatAmount(invoice.balance_due)}</span>
               </div>
 
-              <div className="gap-y-2">
-                <label className="text-sm font-medium">Cash</label>
-                <div className="flex items-center gap-2">
+              <dl className="flex flex-col gap-2">
+                <dt className="text-sm font-medium">Cash</dt>
+                <dd className="flex items-center gap-2">
                   <BanknoteIcon className="size-4 text-muted-foreground" />
                   <span className="text-sm text-muted-foreground">Cash</span>
-                </div>
-              </div>
+                </dd>
+              </dl>
 
-              <div className="gap-y-2">
-                <label className="text-sm font-medium">Input amount</label>
+              <Field>
+                <FieldLabel>Input amount</FieldLabel>
                 <InputGroup>
                   <InputGroupAddon>
                     <InputGroupText>₹</InputGroupText>
@@ -339,7 +336,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                     placeholder="0.00"
                   />
                 </InputGroup>
-              </div>
+              </Field>
 
               <div className="flex gap-2">
                 {[20, 30, 50, 100].map((amount) => (
@@ -368,68 +365,76 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
         )}
 
         {step === "success" && (
-          <DrawerPanel className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-6">
-              <CheckIcon className="size-10 text-primary" />
-            </div>
-            <h3 className="text-xl font-semibold mb-2">Payment successfully</h3>
-            <div className="gap-y-1 mb-8">
-              <p className="text-sm text-muted-foreground">Amount</p>
-              <p className="text-3xl font-bold text-muted-foreground">
-                {formatAmount(parseFloat(cashAmount) * 100 || invoice.balance_due)}
-              </p>
-            </div>
-            <div className="text-sm text-muted-foreground mb-8">
-              {new Date().toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}{" "}
-              • Bill ID: #{invoice.invoice_number}
-            </div>
-
-            <div className="w-full rounded-3xl border bg-card p-4 mb-6">
-              <h4 className="text-sm font-semibold mb-4">Payment Details</h4>
-              <div className="gap-y-2 text-sm">
-                {invoice.items.slice(0, 2).map((item) => (
-                  <div key={item.id} className="flex justify-between">
-                    <span className="text-muted-foreground">
-                      {item.description} ({(item.quantity / 100).toFixed(0)})
-                    </span>
-                    <span>{formatAmount(item.total)}</span>
-                  </div>
-                ))}
-                <Separator />
-                <div className="flex justify-between font-medium">
-                  <span>Amount paid</span>
-                  <span>{formatAmount(parseFloat(cashAmount) * 100 || invoice.balance_due)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Change money</span>
+          <DrawerPanel className="flex flex-col gap-6">
+            <Empty className="flex-none px-0 py-6 md:py-6">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <CheckIcon />
+                </EmptyMedia>
+                <EmptyTitle>Payment successfully</EmptyTitle>
+                <EmptyDescription className="flex flex-col items-center gap-1">
+                  <span>Amount</span>
+                  <span className="font-heading text-3xl font-bold text-foreground">
+                    {formatAmount(parseFloat(cashAmount) * 100 || invoice.balance_due)}
+                  </span>
                   <span>
-                    {formatAmount(
-                      Math.max(
-                        0,
-                        (parseFloat(cashAmount) * 100 || invoice.balance_due) - invoice.balance_due,
-                      ),
-                    )}
+                    {new Date().toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}{" "}
+                    • Bill ID: #{invoice.invoice_number}
                   </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Payment method</span>
-                  <span className="flex items-center gap-1">
-                    <BanknoteIcon className="size-3" /> Cash
-                  </span>
-                </div>
-              </div>
-            </div>
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm">Payment Details</CardTitle>
+              </CardHeader>
+              <CardPanel>
+                <dl className="flex flex-col gap-2 text-sm">
+                  {invoice.items.slice(0, 2).map((item) => (
+                    <div key={item.id} className="flex justify-between">
+                      <dt className="text-muted-foreground">
+                        {item.description} ({(item.quantity / 100).toFixed(0)})
+                      </dt>
+                      <dd>{formatAmount(item.total)}</dd>
+                    </div>
+                  ))}
+                  <Separator />
+                  <div className="flex justify-between font-medium">
+                    <dt>Amount paid</dt>
+                    <dd>{formatAmount(parseFloat(cashAmount) * 100 || invoice.balance_due)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Change money</dt>
+                    <dd>
+                      {formatAmount(
+                        Math.max(
+                          0,
+                          (parseFloat(cashAmount) * 100 || invoice.balance_due) - invoice.balance_due,
+                        ),
+                      )}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Payment method</dt>
+                    <dd className="flex items-center gap-1">
+                      <BanknoteIcon className="size-3" /> Cash
+                    </dd>
+                  </div>
+                </dl>
+              </CardPanel>
+            </Card>
 
             <div className="flex gap-3 w-full">
               <Button variant="outline" className="flex-1" onClick={resetAndClose}>
                 Back to Billing
               </Button>
               <Button variant="outline" className="flex-1">
-                <ReceiptTextIcon className="mr-2" data-icon="inline-start" />
+                <ReceiptTextIcon data-icon="inline-start" />
                 Print Receipt
               </Button>
             </div>

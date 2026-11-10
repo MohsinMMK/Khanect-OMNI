@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   Card,
+  CardAction,
   CardPanel,
   CardDescription,
   CardHeader,
@@ -17,6 +18,12 @@ import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
+  Empty,
+  EmptyDescription,
+  Field,
+  FieldLabel,
+  Frame,
+  FramePanel,
   Select,
   SelectPopup,
   SelectGroup,
@@ -35,7 +42,7 @@ import {
   TabsTab,
 } from "@khanect/ui";
 import { ChevronDownIcon, ChevronUpIcon, DownloadIcon, RefreshCwIcon } from "lucide-react";
-import { StatCard, StatCardGrid } from "@/components/shell/page-kit";
+import { DataCard, StatCard, StatCardGrid } from "@/components/shell/page-kit";
 import {
   Area,
   AreaChart,
@@ -265,18 +272,16 @@ export function StatisticsReportsDashboard({
               <div className="flex flex-col gap-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <CardTitle className="text-xl">{title}</CardTitle>
-                  <Badge variant="secondary" className="text-xs h-5">
-                    Live
-                  </Badge>
+                  <Badge variant="secondary">Live</Badge>
                 </div>
-                <CardDescription className="text-xs max-w-xl">{description}</CardDescription>
+                <CardDescription className="max-w-xl">{description}</CardDescription>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={onRefresh} className="h-8 gap-1.5">
+                <Button variant="outline" size="sm" onClick={onRefresh}>
                   <RefreshCwIcon data-icon="inline-start" />
                   <span className="hidden sm:inline">Refresh</span>
                 </Button>
-                <Button size="sm" onClick={onExport} disabled={isExporting} className="h-8 gap-1.5">
+                <Button size="sm" onClick={onExport} disabled={isExporting}>
                   <DownloadIcon data-icon="inline-start" />
                   {isExporting ? "Exporting..." : "Export"}
                 </Button>
@@ -285,10 +290,8 @@ export function StatisticsReportsDashboard({
 
             {/* Compact Inline Filters */}
             <div className="flex flex-wrap items-end gap-3 pt-1">
-              <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Date range
-                </span>
+              <Field className="min-w-[120px] flex-1">
+                <FieldLabel>Date range</FieldLabel>
                 <Select
                   items={DATE_RANGE_ITEMS}
                   value={filters.dateRange}
@@ -299,25 +302,23 @@ export function StatisticsReportsDashboard({
                     })
                   }
                 >
-                  <SelectTrigger aria-label="Date range" className="h-8 text-xs">
+                  <SelectTrigger aria-label="Date range" className="w-full">
                     <SelectValue placeholder="Date range" />
                   </SelectTrigger>
                   <SelectPopup>
                     <SelectGroup>
                       {DATE_RANGE_ITEMS.map((item) => (
-                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                        <SelectItem key={item.value} value={item.value} >
                           {item.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectPopup>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Persona
-                </span>
+              <Field className="min-w-[120px] flex-1">
+                <FieldLabel>Persona</FieldLabel>
                 <Select
                   items={personaItems}
                   value={filters.persona}
@@ -328,25 +329,23 @@ export function StatisticsReportsDashboard({
                     })
                   }
                 >
-                  <SelectTrigger aria-label="Persona" className="h-8 text-xs">
+                  <SelectTrigger aria-label="Persona" className="w-full">
                     <SelectValue placeholder="Persona" />
                   </SelectTrigger>
                   <SelectPopup>
                     <SelectGroup>
                       {personaItems.map((item) => (
-                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                        <SelectItem key={item.value} value={item.value} >
                           {item.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectPopup>
                 </Select>
-              </div>
+              </Field>
 
-              <div className="flex flex-col gap-1.5 min-w-[120px] flex-1">
-                <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                  Department
-                </span>
+              <Field className="min-w-[120px] flex-1">
+                <FieldLabel>Department</FieldLabel>
                 <Select
                   items={departmentItems}
                   value={filters.department}
@@ -357,20 +356,20 @@ export function StatisticsReportsDashboard({
                     })
                   }
                 >
-                  <SelectTrigger aria-label="Department" className="h-8 text-xs">
+                  <SelectTrigger aria-label="Department" className="w-full">
                     <SelectValue placeholder="Department" />
                   </SelectTrigger>
                   <SelectPopup>
                     <SelectGroup>
                       {departmentItems.map((item) => (
-                        <SelectItem key={item.value} value={item.value} className="text-xs">
+                        <SelectItem key={item.value} value={item.value} >
                           {item.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectPopup>
                 </Select>
-              </div>
+              </Field>
 
               <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap pb-2">
                 <span>Updated</span>
@@ -386,8 +385,8 @@ export function StatisticsReportsDashboard({
 
           {data.warning ? (
             <CardPanel className="p-4 pt-3">
-              <Alert className="py-2">
-                <AlertDescription className="text-xs">{data.warning}</AlertDescription>
+              <Alert>
+                <AlertDescription>{data.warning}</AlertDescription>
               </Alert>
             </CardPanel>
           ) : null}
@@ -395,66 +394,60 @@ export function StatisticsReportsDashboard({
       )}
 
       {headless && data.warning ? (
-        <Alert className="py-2">
-          <AlertDescription className="text-xs">{data.warning}</AlertDescription>
+        <Alert>
+          <AlertDescription>{data.warning}</AlertDescription>
         </Alert>
       ) : null}
 
-      {/* Collapsible Recent Exports */}
-      <Collapsible
-        open={exportsOpen}
-        onOpenChange={setExportsOpen}
-        className="rounded-3xl border bg-card shadow-xs"
-      >
-        <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between rounded-3xl p-3 text-left transition-colors hover:bg-muted/30">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">Recent exports</span>
-            <Badge variant="outline" className="text-xs h-5">
-              {exportHistory.length}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <span className="text-xs hidden sm:inline">
+      {/* Collapsible Recent Exports: the coss Card is the Collapsible root */}
+      <Card render={<Collapsible open={exportsOpen} onOpenChange={setExportsOpen} />}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <span>Recent exports</span>
+            <Badge variant="outline">{exportHistory.length}</Badge>
+          </CardTitle>
+          <CardAction>
+            <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
               {exportsOpen ? "Hide" : "Show"} history
-            </span>
-            {exportsOpen ? (
-              <ChevronUpIcon className="size-4" />
-            ) : (
-              <ChevronDownIcon className="size-4" />
-            )}
-          </div>
-        </CollapsibleTrigger>
+              {exportsOpen ? (
+                <ChevronUpIcon data-icon="inline-end" />
+              ) : (
+                <ChevronDownIcon data-icon="inline-end" />
+              )}
+            </CollapsibleTrigger>
+          </CardAction>
+        </CardHeader>
         <CollapsiblePanel>
-          <div className="px-3 pb-3">
+          <CardPanel>
             {exportHistory.length > 0 ? (
-              <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+              <Frame>
                 {exportHistory.map((item) => (
-                  <div key={item.id} className="rounded-2xl border bg-background p-3">
+                  <FramePanel key={item.id} className="flex flex-col gap-1 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium capitalize text-muted-foreground">{item.format}</p>
-                      <Badge variant="secondary" className="text-xs h-5">
-                        {item.reportType}
-                      </Badge>
+                      <Badge variant="secondary">{item.reportType}</Badge>
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">{item.periodLabel}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">{item.periodLabel}</p>
+                    <p className="text-xs text-muted-foreground">
                       {new Date(item.generatedAt).toLocaleString("en-IN", {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {item.fileSize != null ? `${item.fileSize} bytes` : "Size unavailable"}
                     </p>
-                  </div>
+                  </FramePanel>
                 ))}
-              </div>
+              </Frame>
             ) : (
-              <p className="text-xs text-muted-foreground py-2">No exports recorded yet</p>
+              <Empty className="py-4 md:py-4">
+                <EmptyDescription>No exports recorded yet</EmptyDescription>
+              </Empty>
             )}
-          </div>
+          </CardPanel>
         </CollapsiblePanel>
-      </Collapsible>
+      </Card>
 
       <Tabs defaultValue="overview" className="flex flex-col gap-4">
         <TabsList className="w-fit max-w-full overflow-x-auto">
@@ -487,7 +480,7 @@ export function StatisticsReportsDashboard({
           </StatCardGrid>
 
           <div className="grid gap-4 xl:grid-cols-[1.5fr_0.95fr]">
-            <Card className="min-h-[400px] shadow-xs">
+            <Card className="min-h-[400px]">
               <CardHeader>
                 <CardTitle className="text-lg">Operational momentum</CardTitle>
                 <CardDescription>
@@ -535,26 +528,28 @@ export function StatisticsReportsDashboard({
                   Signals worth checking before they become operational drag.
                 </CardDescription>
               </CardHeader>
-              <CardPanel className="flex flex-col gap-3">
+              <CardPanel>
                 {data.overview.alerts.length > 0 ? (
-                  data.overview.alerts.map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex items-center justify-between rounded-3xl border bg-muted/30 px-4 py-3"
-                    >
-                      <div className="flex flex-col gap-1">
-                        <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">
-                          Current count for the selected reporting slice.
-                        </p>
-                      </div>
-                      <Badge variant={item.value > 0 ? "outline" : "secondary"}>{item.value}</Badge>
-                    </div>
-                  ))
+                  <Frame>
+                    {data.overview.alerts.map((item) => (
+                      <FramePanel
+                        key={item.label}
+                        className="flex items-center justify-between gap-3 px-4 py-3"
+                      >
+                        <div className="flex flex-col gap-1">
+                          <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Current count for the selected reporting slice.
+                          </p>
+                        </div>
+                        <Badge variant={item.value > 0 ? "outline" : "secondary"}>{item.value}</Badge>
+                      </FramePanel>
+                    ))}
+                  </Frame>
                 ) : (
-                  <div className="rounded-3xl border border-dashed bg-muted/20 px-4 py-10 text-center text-sm text-muted-foreground">
-                    No alerting signals for this slice.
-                  </div>
+                  <Empty className="py-10 md:py-10">
+                    <EmptyDescription>No alerting signals for this slice.</EmptyDescription>
+                  </Empty>
                 )}
               </CardPanel>
             </Card>
@@ -602,37 +597,33 @@ function PersonaSection({ personas }: { personas: StatisticsPersonaSummary[] }) 
                   </div>
                   <Badge variant={getStatusVariant(persona.status)}>{persona.status}</Badge>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-4">
-                  <MetricPill label="Workload" value={persona.workload.toString()} />
-                  <MetricPill label="Throughput" value={persona.throughput.toString()} />
-                  <MetricPill label="Backlog" value={persona.backlog.toString()} />
-                  <MetricPill label="SLA" value={persona.sla} />
-                </div>
+                <MetricPanel
+                  className="sm:grid-cols-4"
+                  metrics={[
+                    { label: "Workload", value: persona.workload.toString() },
+                    { label: "Throughput", value: persona.throughput.toString() },
+                    { label: "Backlog", value: persona.backlog.toString() },
+                    { label: "SLA", value: persona.sla },
+                  ]}
+                />
               </CardHeader>
-              <CardPanel className="flex flex-col gap-4">
-                <div className="rounded-3xl border bg-muted/25 px-4 py-3">
-                  <p className="text-sm font-medium text-muted-foreground">{persona.highlight}</p>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {persona.metrics.map((metric) => (
-                    <div key={metric.label} className="rounded-3xl border bg-background px-4 py-3">
-                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                        {metric.label}
-                      </p>
-                      <p className="mt-2 text-lg font-semibold text-muted-foreground">{metric.value}</p>
-                    </div>
-                  ))}
-                </div>
+              <CardPanel>
+                <Frame>
+                  <FramePanel className="px-4 py-3">
+                    <p className="text-sm font-medium text-muted-foreground">{persona.highlight}</p>
+                  </FramePanel>
+                  <FramePanel className="grid gap-3 p-4 sm:grid-cols-2">
+                    {persona.metrics.map((metric) => (
+                      <Metric key={metric.label} label={metric.label} value={metric.value} />
+                    ))}
+                  </FramePanel>
+                </Frame>
               </CardPanel>
             </Card>
           ))}
         </div>
       ) : (
-        <Card className="border-dashed">
-          <CardPanel className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
-            No persona data available
-          </CardPanel>
-        </Card>
+        <SectionEmpty>No persona data available</SectionEmpty>
       )}
     </section>
   );
@@ -691,15 +682,12 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
             </CardPanel>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Department ledger</CardTitle>
-              <CardDescription>
-                Sortable view for staffing, volume, and risk review.
-              </CardDescription>
-            </CardHeader>
-            <CardPanel>
-              <Table>
+          <DataCard
+            title="Department ledger"
+            description="Sortable view for staffing, volume, and risk review."
+            layout="table"
+          >
+              <Table variant="card">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Department</TableHead>
@@ -736,15 +724,10 @@ function DepartmentSection({ departments }: { departments: StatisticsDepartmentS
                   ))}
                 </TableBody>
               </Table>
-            </CardPanel>
-          </Card>
+          </DataCard>
         </div>
       ) : (
-        <Card className="border-dashed">
-          <CardPanel className="flex min-h-[180px] items-center justify-center text-center text-sm text-muted-foreground">
-            No department data available
-          </CardPanel>
-        </Card>
+        <SectionEmpty>No department data available</SectionEmpty>
       )}
     </section>
   );
@@ -804,11 +787,16 @@ function FinancialComplianceSection({
             <CardHeader>
               <CardTitle className="text-lg">Finance snapshot</CardTitle>
             </CardHeader>
-            <CardPanel className="grid gap-3 sm:grid-cols-2">
-              <MetricPill label="Paid" value={formatCurrency(financial.paidRevenue)} />
-              <MetricPill label="Pending" value={formatCurrency(financial.pendingRevenue)} />
-              <MetricPill label="Overdue invoices" value={financial.overdueInvoices.toString()} />
-              <MetricPill label="Collection rate" value={`${financial.collectionRate}%`} />
+            <CardPanel>
+              <MetricPanel
+                className="sm:grid-cols-2"
+                metrics={[
+                  { label: "Paid", value: formatCurrency(financial.paidRevenue) },
+                  { label: "Pending", value: formatCurrency(financial.pendingRevenue) },
+                  { label: "Overdue invoices", value: financial.overdueInvoices.toString() },
+                  { label: "Collection rate", value: `${financial.collectionRate}%` },
+                ]}
+              />
             </CardPanel>
           </Card>
 
@@ -816,11 +804,16 @@ function FinancialComplianceSection({
             <CardHeader>
               <CardTitle className="text-lg">Compliance pulse</CardTitle>
             </CardHeader>
-            <CardPanel className="grid gap-3 sm:grid-cols-2">
-              <MetricPill label="Compliant" value={compliance.compliant.toString()} />
-              <MetricPill label="Non-compliant" value={compliance.nonCompliant.toString()} />
-              <MetricPill label="Due soon" value={compliance.dueSoon.toString()} />
-              <MetricPill label="Critical" value={compliance.critical.toString()} />
+            <CardPanel>
+              <MetricPanel
+                className="sm:grid-cols-2"
+                metrics={[
+                  { label: "Compliant", value: compliance.compliant.toString() },
+                  { label: "Non-compliant", value: compliance.nonCompliant.toString() },
+                  { label: "Due soon", value: compliance.dueSoon.toString() },
+                  { label: "Critical", value: compliance.critical.toString() },
+                ]}
+              />
             </CardPanel>
           </Card>
         </div>
@@ -831,21 +824,20 @@ function FinancialComplianceSection({
           <CardHeader>
             <CardTitle className="text-lg">Top outstanding balances</CardTitle>
           </CardHeader>
-          <CardPanel className="flex flex-col gap-3">
-            {financial.topOutstanding.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between rounded-3xl border bg-muted/25 px-4 py-3"
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Average invoice value {formatCurrency(financial.averageInvoiceValue)}
-                  </p>
-                </div>
-                <span className="text-sm font-semibold">{formatCurrency(item.value)}</span>
-              </div>
-            ))}
+          <CardPanel>
+            <Frame>
+              {financial.topOutstanding.map((item) => (
+                <FramePanel key={item.label} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Average invoice value {formatCurrency(financial.averageInvoiceValue)}
+                    </p>
+                  </div>
+                  <span className="text-sm font-semibold">{formatCurrency(item.value)}</span>
+                </FramePanel>
+              ))}
+            </Frame>
           </CardPanel>
         </Card>
 
@@ -853,21 +845,20 @@ function FinancialComplianceSection({
           <CardHeader>
             <CardTitle className="text-lg">Top compliance issues</CardTitle>
           </CardHeader>
-          <CardPanel className="flex flex-col gap-3">
-            {compliance.topIssues.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between rounded-3xl border bg-muted/25 px-4 py-3"
-              >
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Pending or non-compliant records to clear.
-                  </p>
-                </div>
-                <Badge variant={item.value > 0 ? "outline" : "secondary"}>{item.value}</Badge>
-              </div>
-            ))}
+          <CardPanel>
+            <Frame>
+              {compliance.topIssues.map((item) => (
+                <FramePanel key={item.label} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm font-medium text-muted-foreground">{item.label}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Pending or non-compliant records to clear.
+                    </p>
+                  </div>
+                  <Badge variant={item.value > 0 ? "outline" : "secondary"}>{item.value}</Badge>
+                </FramePanel>
+              ))}
+            </Frame>
           </CardPanel>
         </Card>
       </div>
@@ -875,11 +866,44 @@ function FinancialComplianceSection({
   );
 }
 
-function MetricPill({ label, value }: { label: string; value: string }) {
+/** A labelled value inside a metric FramePanel. */
+function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-3xl border bg-muted/20 px-4 py-3">
-      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
-      <p className="mt-2 text-lg font-semibold text-muted-foreground">{value}</p>
+    <div className="flex flex-col gap-1">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-lg font-semibold text-muted-foreground">{value}</p>
     </div>
+  );
+}
+
+/** A grid of metrics in one coss Frame panel; `className` sets the column count. */
+function MetricPanel({
+  metrics,
+  className,
+}: {
+  metrics: { label: string; value: string }[];
+  className?: string;
+}) {
+  return (
+    <Frame>
+      <FramePanel className={`grid gap-3 p-4 ${className ?? ""}`}>
+        {metrics.map((metric) => (
+          <Metric key={metric.label} label={metric.label} value={metric.value} />
+        ))}
+      </FramePanel>
+    </Frame>
+  );
+}
+
+/** An empty tab section: coss Empty in a Card. */
+function SectionEmpty({ children }: { children: React.ReactNode }) {
+  return (
+    <Card>
+      <CardPanel>
+        <Empty className="min-h-[180px] py-6 md:py-6">
+          <EmptyDescription>{children}</EmptyDescription>
+        </Empty>
+      </CardPanel>
+    </Card>
   );
 }

@@ -1,10 +1,13 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { DataLayerRuntime, InsuranceClaim } from "@khanect/data-layer";
 
+const mutateAsync = vi.fn();
+
 vi.mock("@khanect/data-layer", () => ({
   useClaimDetail: () => ({ data: undefined }),
-  useUpdateClaimStatusMutation: () => ({ mutateAsync: vi.fn() }),
+  useUpdateClaimStatusMutation: () => ({ mutateAsync, isPending: false }),
 }));
 
 import { ClaimDetailSheet } from "./ClaimDetailSheet";
@@ -48,5 +51,59 @@ describe("ClaimDetailSheet", () => {
     const title = screen.getByRole("heading", { name: /Claim CLM-2026-0042/ });
     expect(title.closest('[data-slot="drawer-header"]')).not.toBeNull();
     expect(isSwipeExempt(title)).toBe(true);
+  });
+
+  it("shows claim facts as a description list and linked invoices as badges", () => {
+    render(
+      <ClaimDetailSheet
+        claim={{ ...claim, invoice_ids: ["INV-1", "INV-2"] }}
+        open
+        onOpenChange={vi.fn()}
+        runtime={{} as DataLayerRuntime}
+      />,
+    );
+
+    const terms = screen.getAllByRole("term").map((term) => term.textContent);
+    expect(terms).toEqual(
+      expect.arrayContaining(["Patient ID", "Policy ID", "Claim Amount", "Submission Date"]),
+    );
+    expect(screen.getByText("INV-1")).toHaveAttribute("data-slot", "badge");
+    expect(screen.getByText("INV-2")).toHaveAttribute("data-slot", "badge");
+  });
+
+  it("labels the review inputs through coss Field", () => {
+    render(
+      <ClaimDetailSheet
+        claim={{ ...claim, status: "under_review" }}
+        open
+        onOpenChange={vi.fn()}
+        runtime={{} as DataLayerRuntime}
+      />,
+    );
+
+    expect(screen.getByLabelText("Approved Amount (₹)")).toHaveAttribute("type", "number");
+    expect(screen.getByLabelText("Rejection Reason")).toHaveAttribute(
+      "placeholder",
+      "Reason for rejection",
+    );
+  });
+
+  it("shows a failed status change as a coss error alert", async () => {
+    const user = userEvent.setup({ delay: null });
+    mutateAsync.mockRejectedValueOnce(new Error("Claim is locked"));
+    render(
+      <ClaimDetailSheet
+        claim={claim}
+        open
+        onOpenChange={vi.fn()}
+        runtime={{} as DataLayerRuntime}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Start Review" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveAttribute("data-slot", "alert");
+    expect(alert).toHaveTextContent("Claim is locked");
   });
 });

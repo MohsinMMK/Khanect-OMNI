@@ -76,7 +76,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
                   <div className="min-w-0 flex-1 gap-y-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-sm font-medium truncate text-muted-foreground">{alert.title}</p>
-                      <span className="text-[11px] text-muted-foreground shrink-0">
+                      <span className="shrink-0 text-xs text-muted-foreground">
                         {timeAgo(alert.created_at)}
                       </span>
                     </div>

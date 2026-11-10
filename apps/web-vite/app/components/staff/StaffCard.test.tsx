@@ -4,74 +4,6 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { StaffCard } from "./StaffCard";
 import type { StaffMember } from "@khanect/data-layer";
 
-// Mock UI primitives
-vi.mock("@khanect/ui", () => ({
-  Card: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
-    <div data-testid="card" onClick={onClick}>
-      {children}
-    </div>
-  ),
-  CardPanel: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="card-content">{children}</div>
-  ),
-  Avatar: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="avatar">{children}</div>
-  ),
-  AvatarFallback: ({ children }: { children: React.ReactNode }) => (
-    <span data-testid="avatar-fallback">{children}</span>
-  ),
-  Badge: ({ children }: { children: React.ReactNode }) => (
-    <span data-testid="badge">{children}</span>
-  ),
-  Button: ({ children, onClick }: { children: React.ReactNode; onClick?: () => void }) => (
-    <button data-testid="button" onClick={onClick}>
-      {children}
-    </button>
-  ),
-  buttonVariants: () => "mock-button",
-  Menu: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="dropdown">{children}</div>
-  ),
-  MenuTrigger: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="dropdown-trigger">{children}</div>
-  ),
-  MenuPopup: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="dropdown-content">{children}</div>
-  ),
-  MenuGroup: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="dropdown-group">{children}</div>
-  ),
-  MenuItem: ({
-    children,
-    onClick,
-  }: {
-    children: React.ReactNode;
-    onClick?: (e: any) => void;
-  }) => (
-    <div data-testid="dropdown-item" onClick={onClick}>
-      {children}
-    </div>
-  ),
-  MenuSeparator: () => <hr data-testid="dropdown-separator" />,
-}));
-
-// Mock icons
-vi.mock("lucide-react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("lucide-react")>()),
-  EllipsisIcon: () => <span data-testid="icon-dots">⋯</span>,
-  MailIcon: () => <span data-testid="icon-envelope">✉</span>,
-  PhoneIcon: () => <span data-testid="icon-phone">📞</span>,
-  PencilIcon: () => <span data-testid="icon-pencil">✎</span>,
-  Trash2Icon: () => <span data-testid="icon-trash">🗑</span>,
-  ShieldIcon: () => <span data-testid="icon-shield">🛡</span>,
-  StethoscopeIcon: () => <span data-testid="icon-stethoscope">🩺</span>,
-  PackageIcon: () => <span data-testid="icon-package">📦</span>,
-  BuildingIcon: () => <span data-testid="icon-building">🏢</span>,
-  UsersIcon: () => <span data-testid="icon-users">👥</span>,
-  ClockIcon: () => <span data-testid="icon-clock">🕐</span>,
-  CircleCheckIcon: () => <span data-testid="icon-check">✓</span>,
-}));
-
 function createStaff(overrides: Partial<StaffMember> = {}): StaffMember {
   return {
     id: "staff-001",
@@ -84,11 +16,17 @@ function createStaff(overrides: Partial<StaffMember> = {}): StaffMember {
   };
 }
 
+async function chooseAction(name: string) {
+  const user = userEvent.setup({ delay: null });
+  await user.click(screen.getByRole("button", { name: "Ravi Kumar actions" }));
+  await user.click(await screen.findByRole("menuitem", { name }));
+}
+
 describe("StaffCard", () => {
-  it("renders staff name and email", () => {
+  it("renders staff name and email in a coss card", () => {
     render(<StaffCard staff={createStaff()} />);
 
-    expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
+    expect(screen.getByText("Ravi Kumar").closest('[data-slot="card"]')).not.toBeNull();
     expect(screen.getByText("ravi@khanect.com")).toBeInTheDocument();
   });
 
@@ -98,10 +36,21 @@ describe("StaffCard", () => {
     expect(screen.getByText("RK")).toBeInTheDocument();
   });
 
-  it("renders role badge", () => {
+  it("renders the role as a coss badge without uppercase styling", () => {
     render(<StaffCard staff={createStaff({ role: "provider" })} />);
 
-    expect(screen.getByTestId("badge")).toHaveTextContent(/provider/i);
+    const badge = screen.getByText("provider");
+    expect(badge).toHaveAttribute("data-slot", "badge");
+    expect(badge.className).not.toContain("uppercase");
+  });
+
+  it("shows activity as a labelled coss meter", () => {
+    render(<StaffCard staff={createStaff()} />);
+
+    const meter = screen.getByRole("meter", { name: "Activity" });
+    const value = Number(meter.getAttribute("aria-valuenow"));
+    expect(value).toBeGreaterThanOrEqual(60);
+    expect(value).toBeLessThanOrEqual(100);
   });
 
   it("calls onView when card is clicked", async () => {
@@ -109,36 +58,37 @@ describe("StaffCard", () => {
     const onView = vi.fn();
     render(<StaffCard staff={createStaff()} onView={onView} />);
 
-    await user.click(screen.getByTestId("card"));
+    await user.click(screen.getByText("Ravi Kumar"));
     expect(onView).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onEdit when edit action is clicked", async () => {
-    const user = userEvent.setup({ delay: null });
+  it("calls onEdit from the actions menu without opening the card", async () => {
     const onEdit = vi.fn();
-    render(<StaffCard staff={createStaff()} onEdit={onEdit} />);
+    const onView = vi.fn();
+    render(<StaffCard staff={createStaff()} onEdit={onEdit} onView={onView} />);
 
-    const editItem = screen
-      .getAllByTestId("dropdown-item")
-      .find((el) => el.textContent?.includes("Edit"));
-    if (editItem) {
-      await user.click(editItem);
-      expect(onEdit).toHaveBeenCalledTimes(1);
-    }
+    await chooseAction("Edit");
+
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onView).not.toHaveBeenCalled();
   });
 
-  it("calls onDelete when delete action is clicked", async () => {
-    const user = userEvent.setup({ delay: null });
+  it("calls onDelete from the actions menu", async () => {
     const onDelete = vi.fn();
     render(<StaffCard staff={createStaff()} onDelete={onDelete} />);
 
-    const deleteItem = screen
-      .getAllByTestId("dropdown-item")
-      .find((el) => el.textContent?.includes("Delete"));
-    if (deleteItem) {
-      await user.click(deleteItem);
-      expect(onDelete).toHaveBeenCalledTimes(1);
-    }
+    await chooseAction("Delete");
+
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onEmail from the actions menu", async () => {
+    const onEmail = vi.fn();
+    render(<StaffCard staff={createStaff()} onEmail={onEmail} />);
+
+    await chooseAction("Send Email");
+
+    expect(onEmail).toHaveBeenCalledTimes(1);
   });
 
   it("shows role override indicator when present", () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, AvatarFallback, Badge, cn } from "@khanect/ui";
+import { Avatar, AvatarFallback, Badge, Card, CardPanel, Separator } from "@khanect/ui";
 import { ClockIcon } from "lucide-react";
 import { isToday, isTomorrow, differenceInDays } from "date-fns";
 
@@ -18,10 +18,11 @@ interface TaskCardProps extends TaskItem {
   onDragStart?: (e: React.DragEvent) => void;
 }
 
-const PRIORITY_CONFIG: Record<Priority, { label: string; color: string; bg: string }> = {
-  low: { label: "Low", color: "text-primary", bg: "bg-primary/10" },
-  medium: { label: "Medium", color: "text-muted-foreground", bg: "bg-muted" },
-  high: { label: "High", color: "text-destructive", bg: "bg-destructive/10" },
+/** Only high priority is red today; it maps to the coss `error` Badge. */
+const PRIORITY_CONFIG: Record<Priority, { label: string; variant: "outline" | "secondary" | "error" }> = {
+  low: { label: "Low", variant: "outline" },
+  medium: { label: "Medium", variant: "secondary" },
+  high: { label: "High", variant: "error" },
 };
 
 function formatDueDate(date: Date): string {
@@ -44,48 +45,40 @@ export function TaskCard({
   const priorityConfig = PRIORITY_CONFIG[priority];
 
   return (
-    <div
+    <Card
       draggable
       onDragStart={onDragStart}
       onClick={() => setExpanded((prev) => !prev)}
-      className={cn(
-        "group cursor-grab rounded-3xl border bg-card p-4 shadow-xs transition-shadow hover:shadow-sm",
-        "active:cursor-grabbing",
-      )}
+      className="cursor-grab active:cursor-grabbing"
     >
-      {/* Title */}
-      <h4 className="text-sm font-medium leading-snug text-foreground">{title}</h4>
+      <CardPanel className="flex flex-col gap-3 p-4">
+        <h4 className="text-sm font-medium leading-snug text-foreground">{title}</h4>
 
-      {/* Priority + Due date */}
-      <div className="mt-3 flex items-center gap-2">
-        <Badge
-          variant="secondary"
-          className={cn("border-0 text-xs font-medium", priorityConfig.bg, priorityConfig.color)}
-        >
-          {priorityConfig.label}
-        </Badge>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <ClockIcon className="size-3" />
-          {formatDueDate(dueDate)}
-        </span>
-      </div>
-
-      {/* Assignee */}
-      <div className="mt-3 flex items-center gap-2">
-        <Avatar className="size-6">
-          <AvatarFallback className="bg-primary/10 text-[10px] font-medium text-primary">
-            {assignee.initials}
-          </AvatarFallback>
-        </Avatar>
-        <span className="text-xs text-muted-foreground">{assignee.name}</span>
-      </div>
-
-      {/* Expanded details */}
-      {expanded && description && (
-        <div className="mt-3 border-t border-border pt-3">
-          <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+        {/* Priority + Due date */}
+        <div className="flex items-center gap-2">
+          <Badge variant={priorityConfig.variant}>{priorityConfig.label}</Badge>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <ClockIcon aria-hidden="true" className="size-3" />
+            {formatDueDate(dueDate)}
+          </span>
         </div>
-      )}
-    </div>
+
+        {/* Assignee */}
+        <div className="flex items-center gap-2">
+          <Avatar className="size-6">
+            <AvatarFallback className="text-xs">{assignee.initials}</AvatarFallback>
+          </Avatar>
+          <span className="text-xs text-muted-foreground">{assignee.name}</span>
+        </div>
+
+        {/* Expanded details */}
+        {expanded && description && (
+          <>
+            <Separator />
+            <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+          </>
+        )}
+      </CardPanel>
+    </Card>
   );
 }

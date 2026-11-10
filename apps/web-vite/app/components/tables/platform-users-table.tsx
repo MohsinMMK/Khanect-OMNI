@@ -1,14 +1,10 @@
 import * as React from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
+  useTable,
   type PaginationState,
   type RowSelectionState,
   type SortingState,
-  type Updater,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -17,29 +13,36 @@ import {
   platformUsersQueryOptions,
 } from "../../lib/server-fns/platform";
 import {
-  Card,
-  CardPanel,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  Avatar,
+  AvatarFallback,
+  Badge,
+  Button,
+  CardFrame,
+  CardFrameFooter,
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
   Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  cn,
-  Button,
   toastManager,
 } from "@khanect/ui";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, PlusIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
+import { PageSection } from "../shell/page-kit";
+import {
+  DATA_TABLE_SELECTION_OPTIONS,
+  DataTableBody,
+  DataTableHeader,
+  DataTablePagination,
+  RecordCard,
+  RecordListEmpty,
+  RowSelectCheckbox,
+  TableSearchInput,
+  dataTableFeatures,
+  selectionColumn,
+  type DataTableColumn,
+} from "./data-table";
 
 const DEFAULT_PAGE_SIZE = 25;
 
@@ -51,12 +54,12 @@ const DEFAULT_PAGE_SIZE = 25;
  */
 const ALL_ROLES = "__all__";
 
-function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
-}
-
 function displayName(user: PlatformUser) {
   return user.fullName || `User ${user.id.slice(0, 8)}`;
+}
+
+function tenantLabel(user: PlatformUser) {
+  return user.tenantName ?? user.tenantId?.slice(0, 8) ?? "—";
 }
 
 function initials(user: PlatformUser) {
@@ -121,57 +124,28 @@ export function PlatformUsersTable() {
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
   }, [roleFilter, search, sorting]);
 
-  const columns = React.useMemo<ColumnDef<PlatformUser>[]>(
+  const columns = React.useMemo<DataTableColumn<PlatformUser>[]>(
     () => [
-      {
-        id: "select",
+      selectionColumn<PlatformUser>({
+        selectAllLabel: "Select all users on this page",
+        rowLabel: (user) => `Select ${displayName(user)}`,
         size: 48,
-        header: ({ table }) => (
-          <input
-            type="checkbox"
-            aria-label="Select all users on this page"
-            checked={table.getIsAllPageRowsSelected()}
-            ref={(element) => {
-              if (element) element.indeterminate = table.getIsSomePageRowsSelected();
-            }}
-            onChange={table.getToggleAllPageRowsSelectedHandler()}
-          />
-        ),
-        cell: ({ row }) => (
-          <input
-            type="checkbox"
-            aria-label={`Select ${displayName(row.original)}`}
-            checked={row.getIsSelected()}
-            onChange={row.getToggleSelectedHandler()}
-          />
-        ),
-      },
+      }),
       {
         accessorKey: "fullName",
         id: "fullName",
         size: 240,
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            User
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "User",
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-              {initials(row.original)}
-            </div>
-            <div className="min-w-0">
-              <div className="truncate font-medium text-foreground">
+            <Avatar>
+              <AvatarFallback>{initials(row.original)}</AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="truncate font-medium text-foreground">
                 {displayName(row.original)}
-              </div>
-              <div className="text-xs text-muted-foreground">#{row.original.id.slice(0, 8)}</div>
+              </span>
+              <span className="text-xs text-muted-foreground">#{row.original.id.slice(0, 8)}</span>
             </div>
           </div>
         ),
@@ -180,67 +154,26 @@ export function PlatformUsersTable() {
         accessorKey: "role",
         id: "role",
         size: 160,
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Role
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
-        cell: ({ row }) => (
-          <span className="inline-flex rounded-full border border-input px-2 py-1 text-xs text-muted-foreground">
-            {row.original.role ?? "No role"}
-          </span>
-        ),
+        header: "Role",
+        cell: ({ row }) => <Badge variant="outline">{row.original.role ?? "No role"}</Badge>,
       },
       {
         accessorKey: "tenantId",
         id: "tenantId",
         size: 200,
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Tenant
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Tenant",
         cell: ({ row }) => (
-          <span className="text-xs text-muted-foreground">
-            {row.original.tenantName ?? row.original.tenantId?.slice(0, 8) ?? "—"}
-          </span>
+          <span className="text-xs text-muted-foreground">{tenantLabel(row.original)}</span>
         ),
       },
       {
         accessorKey: "isSuperAdmin",
         id: "isSuperAdmin",
         size: 160,
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Super Admin
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Super Admin",
         cell: ({ row }) =>
           row.original.isSuperAdmin ? (
-            <span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs font-medium text-foreground">
-              Super Admin
-            </span>
+            <Badge variant="secondary">Super Admin</Badge>
           ) : (
             <span className="text-xs text-muted-foreground">Standard</span>
           ),
@@ -249,33 +182,29 @@ export function PlatformUsersTable() {
     [],
   );
 
-  const table = useReactTable({
+  const pageCount = Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize));
+  const table = useTable({
+    features: dataTableFeatures,
     data: filteredRows,
     columns,
-    state: {
-      sorting,
-      pagination,
-      rowSelection,
-    },
+    state: { sorting, pagination, rowSelection },
     manualSorting: true,
     manualPagination: true,
-    enableRowSelection: true,
-    pageCount: Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize)),
-    getCoreRowModel: getCoreRowModel(),
+    ...DATA_TABLE_SELECTION_OPTIONS,
+    pageCount,
     getRowId: (row) => row.id,
-    onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
-    onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
-    onRowSelectionChange: (updater) =>
-      setRowSelection((current) => resolveUpdater(updater, current)),
+    onSortingChange: setSorting,
+    onPaginationChange: setPagination,
+    onRowSelectionChange: setRowSelection,
   });
 
-  const desktopRows = table.getRowModel().rows;
+  const rows = table.getRowModel().rows;
   const headerGroup = table.getHeaderGroups()[0];
   const columnCount = headerGroup?.headers.length ?? 0;
-  const shouldVirtualizeRows = desktopRows.length > 20;
+  const shouldVirtualizeRows = rows.length > 20;
   const shouldVirtualizeColumns = shouldVirtualizeRows && columnCount > 4;
   const rowVirtualizer = useVirtualizer({
-    count: desktopRows.length,
+    count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 76,
     overscan: 8,
@@ -285,44 +214,34 @@ export function PlatformUsersTable() {
     horizontal: true,
     count: columnCount,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (index) => headerGroup?.headers[index]?.getSize?.() ?? 180,
+    estimateSize: (index) => headerGroup?.headers[index]?.getSize() ?? 180,
     overscan: 3,
     enabled: shouldVirtualizeColumns,
   });
   const totalColumnSize = shouldVirtualizeColumns ? columnVirtualizer.getTotalSize() : undefined;
 
+  const paginationProps = {
+    pageIndex: pagination.pageIndex,
+    pageCount,
+    canPreviousPage: pagination.pageIndex > 0,
+    canNextPage: data.pageInfo.hasMore,
+    onPreviousPage: () => table.previousPage(),
+    onNextPage: () => table.nextPage(),
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-3xl border bg-card shadow-xs p-4 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Users
-          </p>
-          <h2 className="font-heading text-2xl font-bold">Cross-tenant directory</h2>
-          <p className="text-sm text-muted-foreground">
-            Search, filter, and coordinate users across all hospitals.
-          </p>
-        </div>
-        <div className="grid gap-2 md:min-w-[34rem] md:grid-cols-3">
-          <div className="relative md:col-span-3">
-            <input
-              aria-label="Search platform users"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name, role, tenant"
-              className="h-10 w-full rounded-md border border-input bg-background px-3 pr-9 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-            />
-            {search && (
-              <button
-                type="button"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-              >
-                ✕
-              </button>
-            )}
-          </div>
+    <PageSection
+      title="Cross-tenant directory"
+      description="Search, filter, and coordinate users across all hospitals."
+      actions={
+        <>
+          <TableSearchInput
+            label="Search platform users"
+            value={search}
+            onValueChange={setSearch}
+            placeholder="Search by name, role, tenant"
+            className="md:w-64"
+          />
           <Select
             items={roleFilterItems}
             value={roleFilter || ALL_ROLES}
@@ -331,7 +250,7 @@ export function PlatformUsersTable() {
               setRoleFilter(value === ALL_ROLES ? "" : value);
             }}
           >
-            <SelectTrigger aria-label="Filter users by role" className="h-10">
+            <SelectTrigger aria-label="Filter users by role" className="md:w-auto">
               <SelectValue />
             </SelectTrigger>
             <SelectPopup>
@@ -342,16 +261,13 @@ export function PlatformUsersTable() {
               ))}
             </SelectPopup>
           </Select>
-          <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
-            {filteredRows.length} visible
-          </div>
-          <Button type="button" className="h-10">
+          <Button type="button">
+            <PlusIcon data-icon="inline-start" />
             Add User
           </Button>
           <Button
             type="button"
             variant="outline"
-            className="h-10 gap-2"
             onClick={() => {
               exportToCsv(
                 `platform-users-${new Date().toISOString().split("T")[0]}.csv`,
@@ -359,7 +275,7 @@ export function PlatformUsersTable() {
                   id: u.id,
                   name: displayName(u),
                   role: u.role ?? "No role",
-                  tenant: u.tenantName ?? u.tenantId?.slice(0, 8) ?? "—",
+                  tenant: tenantLabel(u),
                   superAdmin: u.isSuperAdmin ? "Yes" : "No",
                 })),
                 [
@@ -374,288 +290,80 @@ export function PlatformUsersTable() {
             }}
             data-testid="export-users-csv"
           >
-            <DownloadIcon data-icon="inline-end" />
+            <DownloadIcon data-icon="inline-start" />
             Export
           </Button>
+        </>
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+          <span>{data.pageInfo.total} total users</span>
+          <span>{filteredRows.length} visible</span>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-        <span>{data.pageInfo.total} total users</span>
         {Object.keys(rowSelection).length > 0 ? (
-          <button
-            type="button"
-            className="rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-            onClick={() => setRowSelection({})}
-          >
+          <Button variant="outline" size="sm" onClick={() => setRowSelection({})}>
             Clear selection
-          </button>
+          </Button>
         ) : null}
       </div>
 
       <div className="hidden md:block">
-        <div
-          ref={scrollRef}
-          className={cn(
-            "max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs",
-            "[&_[data-slot=table-container]]:overflow-visible",
-          )}
-        >
-          <Table style={totalColumnSize ? { width: totalColumnSize } : undefined}>
-            <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
-              {table.getHeaderGroups().map((group) => (
-                <TableRow
-                  key={group.id}
-                  className={shouldVirtualizeColumns ? "relative" : undefined}
-                  style={shouldVirtualizeColumns ? { height: 44 } : undefined}
-                >
-                  {shouldVirtualizeColumns
-                    ? columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                        const header = group.headers[virtualColumn.index];
-                        return (
-                          <TableHead
-                            key={header.id}
-                            className="whitespace-nowrap"
-                            style={{
-                              position: "absolute",
-                              left: virtualColumn.start,
-                              width: virtualColumn.size,
-                            }}
-                          >
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(header.column.columnDef.header, header.getContext())}
-                          </TableHead>
-                        );
-                      })
-                    : group.headers.map((header) => (
-                        <TableHead key={header.id} className="whitespace-nowrap">
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(header.column.columnDef.header, header.getContext())}
-                        </TableHead>
-                      ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody
-              className="relative"
-              style={
-                shouldVirtualizeRows
-                  ? {
-                      display: "block",
-                      height: rowVirtualizer.getTotalSize(),
-                      width: totalColumnSize,
-                    }
-                  : totalColumnSize
-                    ? { width: totalColumnSize }
-                    : undefined
-              }
-            >
-              {desktopRows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="py-12 text-center text-muted-foreground"
-                  >
-                    No users found
-                  </TableCell>
-                </TableRow>
-              ) : shouldVirtualizeRows ? (
-                rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const row = desktopRows[virtualRow.index];
-                  return (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() ? "selected" : undefined}
-                      className={cn(
-                        "absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                        shouldVirtualizeColumns && "relative",
-                      )}
-                      style={{ transform: `translateY(${virtualRow.start}px)` }}
-                    >
-                      {shouldVirtualizeColumns
-                        ? columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                            const cell = row.getVisibleCells()[virtualColumn.index];
-                            return (
-                              <TableCell
-                                key={cell.id}
-                                style={{
-                                  position: "absolute",
-                                  left: virtualColumn.start,
-                                  width: virtualColumn.size,
-                                }}
-                              >
-                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                              </TableCell>
-                            );
-                          })
-                        : row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id} className="whitespace-nowrap">
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                            </TableCell>
-                          ))}
-                    </TableRow>
-                  );
-                })
-              ) : (
-                desktopRows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    data-state={row.getIsSelected() ? "selected" : undefined}
-                    className={cn(
-                      "transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50",
-                      shouldVirtualizeColumns && "relative",
-                    )}
-                  >
-                    {shouldVirtualizeColumns
-                      ? columnVirtualizer.getVirtualItems().map((virtualColumn) => {
-                          const cell = row.getVisibleCells()[virtualColumn.index];
-                          return (
-                            <TableCell
-                              key={cell.id}
-                              style={{
-                                position: "absolute",
-                                left: virtualColumn.start,
-                                width: virtualColumn.size,
-                              }}
-                            >
-                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                            </TableCell>
-                          );
-                        })
-                      : row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id} className="whitespace-nowrap">
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </TableCell>
-                        ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+        <CardFrame>
+          <Table
+            variant="card"
+            render={<div ref={scrollRef} className="max-h-[72vh] overflow-auto" />}
+            style={totalColumnSize ? { width: totalColumnSize } : undefined}
+          >
+            <DataTableHeader
+              table={table}
+              sticky
+              columnVirtualizer={shouldVirtualizeColumns ? columnVirtualizer : null}
+            />
+            <DataTableBody
+              table={table}
+              emptyText="No users found"
+              rowVirtualizer={shouldVirtualizeRows ? rowVirtualizer : null}
+              columnVirtualizer={shouldVirtualizeColumns ? columnVirtualizer : null}
+            />
           </Table>
-        </div>
+          <CardFrameFooter className="p-2">
+            <DataTablePagination {...paginationProps} />
+          </CardFrameFooter>
+        </CardFrame>
       </div>
 
       <div className="flex flex-col gap-3 md:hidden">
-        {filteredRows.length === 0 ? (
-          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
-            No users found
-          </div>
+        {rows.length === 0 ? (
+          <RecordListEmpty>No users found</RecordListEmpty>
         ) : (
-          filteredRows.map((user) => {
-            const expanded = expandedId === user.id;
+          rows.map((row) => {
+            const user = row.original;
             return (
-              <Card
-                key={user.id}
-                className={cn(
-                  "overflow-hidden border border-border/70 transition-all duration-300",
-                  expanded && "ring-1 ring-primary/20",
-                )}
-              >
-                <CardHeader
-                  className="cursor-pointer"
-                  onClick={() => setExpandedId(expanded ? null : user.id)}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <CardTitle>{displayName(user)}</CardTitle>
-                      <CardDescription className="truncate">
-                        {user.role ?? "No role assigned"}
-                      </CardDescription>
-                    </div>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${displayName(user)}`}
-                      checked={!!rowSelection[user.id]}
-                      onChange={(event) =>
-                        setRowSelection((current) => ({
-                          ...current,
-                          [user.id]: event.target.checked,
-                        }))
-                      }
-                    />
-                  </div>
-                </CardHeader>
-                <CardPanel>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Tenant
-                      </div>
-                      <div>{user.tenantName ?? user.tenantId?.slice(0, 8) ?? "—"}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Super Admin
-                      </div>
-                      <div>{user.isSuperAdmin ? "Yes" : "No"}</div>
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      "grid overflow-hidden transition-all duration-300 ease-out",
-                      expanded
-                        ? "mt-4 grid-rows-[1fr] opacity-100"
-                        : "mt-0 grid-rows-[0fr] opacity-0",
-                    )}
-                  >
-                    <div className="flex min-h-0 flex-col gap-2 text-sm text-muted-foreground">
-                      <div>ID #{user.id.slice(0, 12)}</div>
-                      <div>Role: {user.role ?? "No role assigned"}</div>
-                    </div>
-                  </div>
-                </CardPanel>
-                <CardFooter className="justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    {user.isSuperAdmin ? "Super admin user" : "Standard access"}
-                  </span>
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-primary"
-                    onClick={() => setExpandedId(expanded ? null : user.id)}
-                  >
-                    {expanded ? "Collapse" : "Expand"}
-                  </button>
-                </CardFooter>
-              </Card>
+              <RecordCard
+                key={row.id}
+                title={displayName(user)}
+                description={user.role ?? "No role assigned"}
+                aside={<RowSelectCheckbox row={row} label={`Select ${displayName(user)}`} />}
+                fields={[
+                  { label: "Tenant", value: tenantLabel(user) },
+                  { label: "Super Admin", value: user.isSuperAdmin ? "Yes" : "No" },
+                ]}
+                details={
+                  <>
+                    <span>ID #{user.id.slice(0, 12)}</span>
+                    <span>Role: {user.role ?? "No role assigned"}</span>
+                  </>
+                }
+                footer={user.isSuperAdmin ? "Super admin user" : "Standard access"}
+                expanded={expandedId === user.id}
+                onExpandedChange={(open) => setExpandedId(open ? user.id : null)}
+              />
             );
           })
         )}
+        <DataTablePagination {...paginationProps} />
       </div>
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <button
-          type="button"
-          className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
-          onClick={() =>
-            setPagination((current) => ({
-              ...current,
-              pageIndex: Math.max(0, current.pageIndex - 1),
-            }))
-          }
-          disabled={pagination.pageIndex === 0}
-        >
-          Previous
-        </button>
-        <span className="min-w-24 text-center">
-          Page {pagination.pageIndex + 1} of{" "}
-          {Math.max(1, Math.ceil(data.pageInfo.total / pagination.pageSize))}
-        </span>
-        <button
-          type="button"
-          className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
-          onClick={() =>
-            setPagination((current) => ({
-              ...current,
-              pageIndex: current.pageIndex + 1,
-            }))
-          }
-          disabled={!data.pageInfo.hasMore}
-        >
-          Next
-        </button>
-      </div>
-    </div>
+    </PageSection>
   );
 }

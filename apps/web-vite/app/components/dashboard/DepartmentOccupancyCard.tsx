@@ -51,34 +51,19 @@ function getSegmentGeometry(index: number, totalSegments: number) {
   return { x, y, rotation };
 }
 
-function getSegmentColor(index: number, activeSegments: number) {
+/** Primary-token fill opacity per active segment; the gauge fades along the arc. */
+const ACTIVE_OPACITY_STEPS = [
+  1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2, 0.15,
+];
+
+function getSegmentFill(index: number, activeSegments: number): { fill: string; fillOpacity?: number } {
   if (index >= activeSegments) {
-    return "var(--muted)";
+    return { fill: "var(--muted)" };
   }
-
-  // Official primary token with varying opacity for gauge fill
-  const opacitySteps = [
-    "1",
-    "0.95",
-    "0.9",
-    "0.85",
-    "0.8",
-    "0.75",
-    "0.7",
-    "0.65",
-    "0.6",
-    "0.55",
-    "0.5",
-    "0.45",
-    "0.4",
-    "0.35",
-    "0.3",
-    "0.25",
-    "0.2",
-    "0.15",
-  ];
-
-  return `color-mix(in oklab, var(--primary) ${parseFloat(opacitySteps[Math.min(index, opacitySteps.length - 1)]) * 100}%, transparent)`;
+  return {
+    fill: "var(--primary)",
+    fillOpacity: ACTIVE_OPACITY_STEPS[Math.min(index, ACTIVE_OPACITY_STEPS.length - 1)],
+  };
 }
 
 export function DepartmentOccupancyCard({
@@ -92,7 +77,7 @@ export function DepartmentOccupancyCard({
   const activeSegments = Math.max(1, Math.round((occupancy / 100) * TOTAL_SEGMENTS));
   const gaugeSegments = Array.from({ length: TOTAL_SEGMENTS }, (_, index) => ({
     index,
-    color: getSegmentColor(index, activeSegments),
+    ...getSegmentFill(index, activeSegments),
     ...getSegmentGeometry(index, TOTAL_SEGMENTS),
   }));
 
@@ -142,7 +127,8 @@ export function DepartmentOccupancyCard({
                   width={11}
                   height={28}
                   rx={5.5}
-                  fill={segment.color}
+                  fill={segment.fill}
+                  fillOpacity={segment.fillOpacity}
                   transform={`rotate(${segment.rotation} ${segment.x} ${segment.y})`}
                 />
               ))}
@@ -196,7 +182,7 @@ export function DepartmentOccupancyCard({
                         />
                         <p className="text-sm font-semibold text-foreground">{department.name}</p>
                       </div>
-                      <p className="pl-4 text-[11px] text-muted-foreground">{department.detail}</p>
+                      <p className="pl-4 text-xs text-muted-foreground">{department.detail}</p>
                     </div>
                     <span className="text-sm font-semibold text-foreground">
                       {department.occupancy}%

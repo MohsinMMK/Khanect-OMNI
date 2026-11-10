@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import {
+  Alert,
+  AlertDescription,
   Drawer,
   DrawerDescription,
   DrawerFooter,
@@ -10,8 +12,11 @@ import {
   DrawerPopup,
   DrawerTitle,
   Button,
+  Field,
+  FieldLabel,
+  Fieldset,
+  FieldsetLegend,
   Input,
-  Label,
   Textarea,
 } from "@khanect/ui";
 import { useCreateClaimMutation, type DataLayerRuntime } from "@khanect/data-layer";
@@ -101,31 +106,28 @@ export function CreateClaimSheet({
         </DrawerHeader>
 
         <DrawerPanel className="flex flex-col gap-5">
-          {/* Patient ID */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-patient-id">Patient ID</Label>
+          <Field>
+            <FieldLabel>Patient ID</FieldLabel>
             <Input
               id="claim-patient-id"
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
               placeholder="Enter patient UUID"
             />
-          </div>
+          </Field>
 
-          {/* Policy ID */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-policy-id">Insurance Policy ID</Label>
+          <Field>
+            <FieldLabel>Insurance Policy ID</FieldLabel>
             <Input
               id="claim-policy-id"
               value={policyId}
               onChange={(e) => setPolicyId(e.target.value)}
               placeholder="e.g., POL-123456"
             />
-          </div>
+          </Field>
 
-          {/* Claim Amount */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-amount">Claim Amount (₹)</Label>
+          <Field>
+            <FieldLabel>Claim Amount (₹)</FieldLabel>
             <Input
               id="claim-amount"
               type="number"
@@ -135,14 +137,15 @@ export function CreateClaimSheet({
               onChange={(e) => setClaimAmount(e.target.value)}
               placeholder="0.00"
             />
-          </div>
+          </Field>
 
-          {/* Invoice IDs */}
-          <div className="flex flex-col gap-2">
-            <Label>Invoice IDs</Label>
+          {/* Invoice IDs: one legend for the repeatable inputs (coss Fieldset). */}
+          <Fieldset className="flex flex-col gap-2">
+            <FieldsetLegend className="text-sm font-medium">Invoice IDs</FieldsetLegend>
             {invoiceIds.map((id, index) => (
               <div key={index} className="flex gap-2">
                 <Input
+                  aria-label={`Invoice ${index + 1}`}
                   value={id}
                   onChange={(e) => updateInvoiceField(index, e.target.value)}
                   placeholder={`Invoice #${index + 1}`}
@@ -152,22 +155,22 @@ export function CreateClaimSheet({
                     variant="ghost"
                     size="icon"
                     className="shrink-0"
+                    aria-label={`Remove invoice ${index + 1}`}
                     onClick={() => removeInvoiceField(index)}
                   >
-                    <XIcon data-icon="inline-end" />
+                    <XIcon />
                   </Button>
                 )}
               </div>
             ))}
             <Button variant="outline" size="sm" className="w-fit" onClick={addInvoiceField}>
-              <PlusIcon className="mr-1" data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               Add Invoice
             </Button>
-          </div>
+          </Fieldset>
 
-          {/* Notes */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-notes">Notes</Label>
+          <Field>
+            <FieldLabel>Notes</FieldLabel>
             <Textarea
               id="claim-notes"
               value={notes}
@@ -175,13 +178,13 @@ export function CreateClaimSheet({
               placeholder="Optional notes about the claim"
               rows={3}
             />
-          </div>
+          </Field>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <CircleAlertIcon className="size-4 shrink-0" />
-              {error}
-            </div>
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
         </DrawerPanel>
 

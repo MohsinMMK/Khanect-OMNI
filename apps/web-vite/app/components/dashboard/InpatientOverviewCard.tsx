@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
 import {
+  Avatar,
+  AvatarFallback,
   Card,
   CardPanel,
   cn,
@@ -348,9 +350,9 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
               {diagnoses.map((diagnosis, index) => (
                 <Card key={diagnosis.name}>
                   <CardPanel className="flex items-center gap-4 p-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                      {index + 1}
-                    </div>
+                    <Avatar className="size-8 shrink-0">
+                      <AvatarFallback className="font-semibold tabular-nums">{index + 1}</AvatarFallback>
+                    </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate text-muted-foreground">{diagnosis.name}</p>
                       <p className="text-xs text-muted-foreground">

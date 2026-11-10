@@ -188,7 +188,7 @@ describe("PaymentSheet", () => {
       />,
     );
 
-    const label = screen.getByText("SELECT A PAYMENT METHOD");
+    const label = screen.getByText("Select a payment method");
     const footer = label.closest('[data-slot="drawer-footer"]');
     expect(footer).not.toBeNull();
 
@@ -205,6 +205,46 @@ describe("PaymentSheet", () => {
     expect(methodList.className.split(/\s+/)).toEqual(
       expect.arrayContaining(["flex", "flex-col", "gap-2", "w-full"]),
     );
+  });
+
+  it("labels the note and amount fields through coss Field", async () => {
+    const user = userEvent.setup({ delay: null });
+    render(
+      <PaymentSheet
+        invoice={mockInvoice}
+        isOpen={true}
+        onClose={vi.fn()}
+        onPaymentComplete={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText("Add Note (Optional)")).toBe(
+      screen.getByPlaceholderText("Type a message..."),
+    );
+
+    await user.click(screen.getByText("Cash"));
+
+    expect(screen.getByLabelText("Input amount")).toBe(screen.getByPlaceholderText("0.00"));
+  });
+
+  it("confirms a payment with the coss empty-state pattern and a payment details card", async () => {
+    const user = userEvent.setup({ delay: null });
+    render(
+      <PaymentSheet
+        invoice={mockInvoice}
+        isOpen={true}
+        onClose={vi.fn()}
+        onPaymentComplete={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByText("Cash"));
+    await user.click(screen.getByRole("button", { name: "Pay" }));
+
+    const title = screen.getByText("Payment successfully");
+    expect(title).toHaveAttribute("data-slot", "empty-title");
+    const details = screen.getByText("Payment Details").closest('[data-slot="card"]');
+    expect(details).not.toBeNull();
   });
 
   it("returns null when invoice is null", () => {

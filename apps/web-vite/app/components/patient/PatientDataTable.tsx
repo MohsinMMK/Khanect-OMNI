@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
+import { CardFrame, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { Checkbox } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Button } from "@khanect/ui";
@@ -107,12 +107,14 @@ export function PatientDataTable({
           onUpdateStatus={(status) => onBulkUpdateStatus?.(selectedIds, status)}
         />
       )}
-      <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border">
-        <Table className="min-w-[1080px]">
+      {/* coss card table (p-table-4/8): CardFrame around Table variant="card" */}
+      <CardFrame className="min-w-0 max-w-full">
+        <Table variant="card" className="min-w-[1080px]">
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
+            <TableRow>
               <TableHead className="w-12">
                 <Checkbox
+                  aria-label="Select all patients"
                   checked={selectedIds.length === patients.length && patients.length > 0}
                   onCheckedChange={() => toggleAll()}
                 />
@@ -138,15 +140,18 @@ export function PatientDataTable({
               patients.map((patient) => {
                 const isSelected = selectedIds.includes(patient.id);
                 const isFavorite = favorites.has(patient.id);
+                const fullName = getFullName(patient);
 
                 return (
                   <TableRow
                     key={patient.id}
-                    className="cursor-pointer hover:bg-muted/50"
+                    className="cursor-pointer"
+                    data-state={isSelected ? "selected" : undefined}
                     onClick={() => handleRowClick(patient)}
                   >
                     <TableCell>
                       <Checkbox
+                        aria-label={`Select ${fullName}`}
                         checked={isSelected}
                         onClick={(e) => e.stopPropagation()}
                         onCheckedChange={() => toggleSelection(patient.id)}
@@ -155,11 +160,11 @@ export function PatientDataTable({
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar className="size-8">
-                          <AvatarFallback className="text-xs bg-primary/10">
+                          <AvatarFallback className="text-xs">
                             {getInitials(patient.first_name, patient.last_name)}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="font-medium">{getFullName(patient)}</span>
+                        <span className="font-medium">{fullName}</span>
                       </div>
                     </TableCell>
                     <TableCell>
@@ -187,8 +192,9 @@ export function PatientDataTable({
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="size-8"
+                          size="icon-sm"
+                          aria-label={`Favourite ${fullName}`}
+                          aria-pressed={isFavorite}
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleFavorite(patient.id);
@@ -208,8 +214,8 @@ export function PatientDataTable({
                             render={
                               <Button
                                 variant="ghost"
-                                size="icon"
-                                className="size-8"
+                                size="icon-sm"
+                                aria-label={`${fullName} actions`}
                                 onClick={(e: React.MouseEvent) => e.stopPropagation()}
                               >
                                 <EllipsisIcon data-icon="inline-end" />
@@ -238,7 +244,7 @@ export function PatientDataTable({
                               Edit
                             </MenuItem>
                             <MenuItem
-                              className="text-destructive focus:text-destructive"
+                              variant="destructive"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onDelete?.(patient);
@@ -257,7 +263,7 @@ export function PatientDataTable({
             )}
           </TableBody>
         </Table>
-      </div>
+      </CardFrame>
     </div>
   );
 }

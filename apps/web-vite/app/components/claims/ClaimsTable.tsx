@@ -2,7 +2,15 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { Button, toastManager } from "@khanect/ui";
-import { Skeleton } from "@khanect/ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Frame,
+  Skeleton,
+} from "@khanect/ui";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { DownloadIcon, EyeIcon, FileTextIcon } from "lucide-react";
@@ -29,10 +37,10 @@ function formatDate(dateStr: string): string {
 export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps) {
   if (isLoading) {
     return (
-      <div className="rounded-md border">
-        <Table>
+      <Frame className="w-full">
+        <Table variant="card">
           <TableHeader>
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableHead>Claim #</TableHead>
               <TableHead>Patient</TableHead>
               <TableHead>Amount</TableHead>
@@ -66,19 +74,21 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
             ))}
           </TableBody>
         </Table>
-      </div>
+      </Frame>
     );
   }
 
   if (claims.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-        <FileTextIcon className="size-8 text-muted-foreground" />
-        <p className="mt-3 text-sm font-medium text-muted-foreground">No claims found</p>
-        <p className="text-xs text-muted-foreground">
-          Create a new insurance claim to get started.
-        </p>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileTextIcon />
+          </EmptyMedia>
+          <EmptyTitle>No claims found</EmptyTitle>
+          <EmptyDescription>Create a new insurance claim to get started.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -112,15 +122,15 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
   return (
     <div className="flex flex-col gap-3">
       <div className="flex justify-end">
-        <Button variant="outline" size="sm" className="gap-1.5" onClick={handleExport}>
+        <Button variant="outline" size="sm" onClick={handleExport}>
           <DownloadIcon data-icon="inline-start" />
           Export
         </Button>
       </div>
-      <div className="rounded-md border">
-        <Table>
+      <Frame className="w-full">
+        <Table variant="card">
           <TableHeader>
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableHead>Claim #</TableHead>
               <TableHead>Patient ID</TableHead>
               <TableHead>Policy ID</TableHead>
@@ -156,19 +166,18 @@ export function ClaimsTable({ claims, isLoading, onViewClaim }: ClaimsTableProps
                 <TableCell>
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
+                    size="icon-sm"
                     aria-label="View claim"
                     onClick={() => onViewClaim?.(claim)}
                   >
-                    <EyeIcon data-icon="inline-end" />
+                    <EyeIcon />
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </div>
+      </Frame>
     </div>
   );
 }

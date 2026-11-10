@@ -195,6 +195,13 @@ describe("DashboardCardShell (coss CardFrame)", () => {
     // Above the stretched link so it stays hoverable / focusable.
     expect(info.classList).toContain("pointer-events-auto");
     expect(info.classList).toContain("z-[3]");
+    // A coss ghost icon Button, not a hand-built round button.
+    expect(info.tagName).toBe("BUTTON");
+    expect(info.getAttribute("type")).toBe("button");
+    for (const cls of ["hover:bg-accent", "border-transparent", "cursor-pointer"]) {
+      expect(info.classList, cls).toContain(cls);
+    }
+    expect(info.classList).not.toContain("rounded-full");
 
     const srOnly = header.querySelector(".sr-only");
     expect(srOnly?.textContent).toBe(description);

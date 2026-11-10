@@ -83,6 +83,38 @@ describe("PatientEditSheet validation messages", () => {
   });
 });
 
+describe("PatientEditSheet layout", () => {
+  it.each([
+    ["Personal", /full name/i],
+    ["Contact", /email address/i],
+    ["Medical", /allergies/i],
+    ["Emergency Contact", /contact name/i],
+  ])("groups the %s fields in a coss Fieldset", (legend, field) => {
+    renderSheet();
+
+    const group = screen.getByRole("group", { name: legend });
+    expect(group).toHaveAttribute("data-slot", "fieldset");
+    expect(group).toContainElement(screen.getByLabelText(field));
+  });
+
+  it("tags the profile with a coss Badge", () => {
+    renderSheet();
+
+    expect(screen.getByText("Patient").closest('[data-slot="badge"]')).not.toBeNull();
+  });
+
+  it("marks a valid field with a labelled check badge", async () => {
+    const user = renderSheet();
+
+    await replaceValue(user, /email address/i, "asha.rao@example.com");
+
+    const field = screen.getByLabelText(/email address/i).closest('[data-slot="input-group"]');
+    const check = field?.querySelector('[data-slot="badge"]');
+    expect(check).not.toBeNull();
+    expect(check).toHaveAccessibleName("Valid");
+  });
+});
+
 /**
  * coss InputGroupInput puts `className` on the `<span data-slot="input-control">` wrapper,
  * not on the `<input>` (which keeps coss's own height, padding and placeholder colour).
