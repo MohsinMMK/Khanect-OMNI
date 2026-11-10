@@ -200,7 +200,7 @@ export function StatCard({
 
   return (
     <Card
-      data-slot="stat-card"
+      data-kind="stat-card"
       data-appearance={appearance}
       className={cn(
         "@container/card h-full min-h-0",
@@ -269,6 +269,12 @@ export function StatCardGrid({ children, className, ...props }: StatCardGridProp
 /* -------------------------------------------------------------------------- */
 /* Content / data cards                                                       */
 /* -------------------------------------------------------------------------- */
+/*
+ * Page-kit cards identify themselves with `data-kind`, never `data-slot`:
+ * coss Card spaces CardHeader / CardPanel / CardFooter through ancestor
+ * selectors keyed on `data-slot="card"`, and StatCardGrid targets
+ * `*:data-[slot=card]`. Overriding the slot would silently drop both.
+ */
 
 interface ContentCardProps extends React.ComponentProps<typeof Card> {
   children: React.ReactNode;
@@ -278,7 +284,7 @@ interface ContentCardProps extends React.ComponentProps<typeof Card> {
 export function ContentCard({ className, children, ...props }: ContentCardProps) {
   return (
     <Card
-      data-slot="content-card"
+      data-kind="content-card"
       className={cn("@container/card shadow-xs", className)}
       {...props}
     >
@@ -306,7 +312,7 @@ export function DataCard({
   contentClassName,
 }: DataCardProps) {
   return (
-    <Card data-slot="data-card" className={cn("shadow-xs", className)}>
+    <Card data-kind="data-card" className={cn("shadow-xs", className)}>
       {(title || description || action) && (
         <CardHeader>
           {title ? <CardTitle>{title}</CardTitle> : null}

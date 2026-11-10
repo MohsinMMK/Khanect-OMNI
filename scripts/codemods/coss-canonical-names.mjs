@@ -37,9 +37,16 @@ export function transformSource(fileName, text, map) {
     throw new Error(`${message} in ${fileName}`);
   };
 
-  const uiImports = sf.statements.filter(
-    (s) => ts.isImportDeclaration(s) && ts.isStringLiteral(s.moduleSpecifier) && UI_MODULE_RE.test(s.moduleSpecifier.text),
-  );
+  const fromUi = (s) => s.moduleSpecifier && ts.isStringLiteral(s.moduleSpecifier) && UI_MODULE_RE.test(s.moduleSpecifier.text);
+  for (const stmt of sf.statements) {
+    if (!ts.isExportDeclaration(stmt) || !fromUi(stmt) || !stmt.exportClause || !ts.isNamedExports(stmt.exportClause)) continue;
+    for (const el of stmt.exportClause.elements) {
+      const exported = (el.propertyName ?? el.name).text;
+      if (map.aliases[exported]) fail(`unsupported re-export of legacy alias "${exported}"`);
+    }
+  }
+  // Side-effect imports (`import "@khanect/ui"`) bind nothing and are left alone.
+  const uiImports = sf.statements.filter((s) => ts.isImportDeclaration(s) && fromUi(s) && s.importClause);
   if (uiImports.length === 0) return text;
 
   /** @type {{ start: number, end: number, text: string }[]} */
@@ -50,10 +57,9 @@ export function transformSource(fileName, text, map) {
   // Canonical names already bound (unaliased) by @khanect/ui imports; an alias that maps onto one is dropped.
   const boundCanonical = new Set();
   for (const decl of uiImports) {
-    const named = decl.importClause?.namedBindings;
-    if (!decl.importClause || decl.importClause.name || !named || !ts.isNamedImports(named)) {
-      if (decl.importClause) fail(`unsupported import shape from "${decl.moduleSpecifier.text}"`);
-      continue;
+    const named = decl.importClause.namedBindings;
+    if (decl.importClause.name || !named || !ts.isNamedImports(named)) {
+      fail(`unsupported import shape from "${decl.moduleSpecifier.text}"`);
     }
     for (const el of named.elements) {
       if (!el.propertyName && !map.aliases[el.name.text]) boundCanonical.add(el.name.text);
@@ -100,6 +106,8 @@ export function transformSource(fileName, text, map) {
     }
 
     const elements = decl.importClause.namedBindings.elements;
+    /** Indices of alias specifiers dropped because their canonical name is already imported. */
+    const dropped = [];
     elements.forEach((el, i) => {
       const imported = (el.propertyName ?? el.name).text;
       const canonical = map.aliases[imported];
@@ -126,18 +134,37 @@ export function transformSource(fileName, text, map) {
       }
 
       if (boundCanonical.has(canonical)) {
-        // The canonical name is already imported: drop this specifier and its separator.
-        if (i < elements.length - 1) deletions.push([el.getStart(sf), elements[i + 1].getStart(sf)]);
-        else if (i > 0) deletions.push([elements[i - 1].end, el.end]);
-        else fail(`cannot drop the only specifier "${imported}"`);
+        dropped.push(i);
       } else {
         boundCanonical.add(canonical);
         edits.push({ start: el.getStart(sf), end: el.end, text: `${typePrefix}${canonical}` });
       }
     });
+    deletions.push(...dropRanges(elements, dropped, sf, fail));
   }
 
   return applyEdits(text, edits, deletions, fail);
+}
+
+/**
+ * Deletion ranges for dropped specifiers. Each contiguous run of dropped specifiers becomes one
+ * range together with its separators, so adjacent drops never overlap.
+ * @param {readonly ts.ImportSpecifier[]} elements
+ * @param {number[]} dropped ascending indices into `elements`
+ * @returns {[number, number][]}
+ */
+function dropRanges(elements, dropped, sf, fail) {
+  if (dropped.length === elements.length) fail("cannot drop every specifier of an import");
+  const ranges = [];
+  for (let k = 0; k < dropped.length; ) {
+    const first = dropped[k];
+    let last = first;
+    while (dropped[k + 1] === last + 1) last = dropped[++k];
+    k += 1;
+    if (last < elements.length - 1) ranges.push([elements[first].getStart(sf), elements[last + 1].getStart(sf)]);
+    else ranges.push([elements[first - 1].end, elements[last].end]);
+  }
+  return ranges;
 }
 
 function main(dirs) {

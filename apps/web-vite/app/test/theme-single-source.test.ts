@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 const appDir = resolve(import.meta.dirname, "..");
@@ -9,6 +9,15 @@ const uiThemeFile = resolve(appDir, "../../../packages/ui/src/styles/globals.css
 /** Mirrors the `@khanect/ui/*` → `packages/ui/src/*` path mapping in apps/web-vite/tsconfig.json, which Vite applies to CSS imports. */
 function resolveUiImport(specifier: string): string {
   return resolve(appDir, "../../../packages/ui/src", specifier.replace(/^@khanect\/ui\//, ""));
+}
+
+function* sourceFiles(dir: string): Generator<string> {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) yield* sourceFiles(full);
+    else if (/\.tsx?$/.test(entry.name)) yield full;
+  }
 }
 
 describe("app theme source", () => {
@@ -39,11 +48,15 @@ describe("app theme source", () => {
   });
 
   it("the coss ToastProvider is mounted once, at the root, and nothing else renders toasts", () => {
-    const rootRoute = readFileSync(resolve(appDir, "routes/__root.tsx"), "utf8");
-    const appShell = readFileSync(resolve(appDir, "components/shell/AppShell.tsx"), "utf8");
+    // A second provider subscribed to the shared toastManager would show every toast twice.
+    const PROVIDER = /<(ToastProvider|AnchoredToastProvider|Toast\.Provider|ToastPrimitive\.Provider|Toaster)\b/g;
+    const mounts = [...sourceFiles(appDir)]
+      .filter((file) => !/[\\/](__tests__|test)[\\/]/.test(file) && !/\.test\.tsx?$/.test(file))
+      .flatMap((file) =>
+        (readFileSync(file, "utf8").match(PROVIDER) ?? []).map((tag) => `${relative(appDir, file).replaceAll("\\", "/")} ${tag}`),
+      );
 
-    expect(rootRoute.match(/<ToastProvider\b/g) ?? []).toHaveLength(1);
-    expect(appShell).not.toMatch(/<(ToastProvider|Toaster)\b/);
+    expect(mounts).toEqual(["routes/__root.tsx <ToastProvider"]);
   });
 
   it("app css has no hard-coded md breakpoint (use @variant md so it follows --breakpoint-md)", () => {

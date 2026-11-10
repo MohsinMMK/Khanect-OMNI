@@ -6,8 +6,10 @@ import { useState } from "react";
 import {
   Button,
   Dialog,
-  DialogPopup,
+  DialogFooter,
   DialogHeader,
+  DialogPanel,
+  DialogPopup,
   DialogTitle,
   Select,
   SelectPopup,
@@ -76,7 +78,7 @@ export function CreateReferralModal({
         <DialogHeader>
           <DialogTitle>Create Referral</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-4 py-2">
+        <DialogPanel className="flex flex-col gap-4">
           {/* Patient info */}
           <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
             <UserIcon className="size-4 text-primary" />
@@ -159,16 +161,15 @@ export function CreateReferralModal({
               {error}
             </div>
           )}
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" size="sm" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button size="sm" onClick={handleSubmit} disabled={createMutation.isPending}>
-              {createMutation.isPending ? "Sending..." : "Send Referral"}
-            </Button>
-          </div>
-        </div>
+        </DialogPanel>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending}>
+            {createMutation.isPending ? "Sending..." : "Send Referral"}
+          </Button>
+        </DialogFooter>
       </DialogPopup>
     </Dialog>
   );

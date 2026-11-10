@@ -100,10 +100,10 @@ export function PatientViewSheet({
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup
         showCloseButton
-        data-nested-open={editOpen ? "" : undefined}
+        portalProps={{ render: <div data-drawer-stack={editOpen ? "behind" : undefined} /> }}
         className={cn(
-          "!w-[800px] !max-w-[800px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
-          editOpen && "z-[55]",
+          "!w-[800px] !max-w-[800px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl transition-all",
+          editOpen && "translate-x-[84%]",
         )}
         style={{
           width: "800px",
@@ -112,8 +112,6 @@ export function PatientViewSheet({
           bottom: "16px",
           height: "calc(100vh - 32px)",
           right: editOpen ? "0px" : "8px",
-          transform: editOpen ? "translateX(84%)" : "translateX(0)",
-          transition: "transform 300ms ease-in-out",
         }}
       >
         <DrawerHeader className="sr-only">

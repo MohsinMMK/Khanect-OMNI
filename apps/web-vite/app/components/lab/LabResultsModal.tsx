@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogPanel,
 } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Label } from "@khanect/ui";
@@ -134,7 +135,7 @@ export function LabResultsModal({
         if (!isOpen) onClose();
       }}
     >
-      <DialogPopup className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
+      <DialogPopup className="sm:max-w-[600px]">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -149,183 +150,187 @@ export function LabResultsModal({
           </div>
         </DialogHeader>
 
-        {error && (
-          <Alert variant="error">
-            <CircleAlertIcon className="size-4" />
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+        <DialogPanel className="flex flex-col gap-4">
+          {error && (
+            <Alert variant="error">
+              <CircleAlertIcon className="size-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-        {/* Results list */}
-        <div className="flex flex-col gap-3">
-          {!order || order.results.length === 0 ? (
-            <div className="rounded-lg border border-dashed p-6 text-center">
-              <DropletIcon className="mx-auto size-6 text-muted-foreground" />
-              <p className="mt-2 text-sm text-muted-foreground">
-                No results yet. Results will appear here once entered.
-              </p>
-            </div>
-          ) : (
-            order.results.map((result) => (
-              <div
-                key={result.id}
-                className={`rounded-lg border p-3 ${
-                  result.value ? "bg-muted/30" : "border-dashed"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">{result.test_name}</span>
-                    {result.test_code && (
-                      <Badge variant="outline" className="text-xs">
-                        {result.test_code}
+          {/* Results list */}
+          <div className="flex flex-col gap-3">
+            {!order || order.results.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-center">
+                <DropletIcon className="mx-auto size-6 text-muted-foreground" />
+                <p className="mt-2 text-sm text-muted-foreground">
+                  No results yet. Results will appear here once entered.
+                </p>
+              </div>
+            ) : (
+              order.results.map((result) => (
+                <div
+                  key={result.id}
+                  className={`rounded-lg border p-3 ${
+                    result.value ? "bg-muted/30" : "border-dashed"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">{result.test_name}</span>
+                      {result.test_code && (
+                        <Badge variant="outline" className="text-xs">
+                          {result.test_code}
+                        </Badge>
+                      )}
+                    </div>
+                    {result.value ? (
+                      <Badge
+                        className={
+                          result.flag === "critical"
+                            ? "bg-destructive/10 text-destructive"
+                            : result.flag === "high" || result.flag === "low"
+                              ? "bg-muted text-muted-foreground"
+                              : "bg-primary/10 text-primary"
+                        }
+                      >
+                        {result.flag === "normal" ? (
+                          <CircleCheckIcon className="mr-1 size-3" />
+                        ) : null}
+                        {result.flag || "normal"}
                       </Badge>
+                    ) : (
+                      <Badge variant="outline">Pending</Badge>
                     )}
                   </div>
-                  {result.value ? (
-                    <Badge
-                      className={
-                        result.flag === "critical"
-                          ? "bg-destructive/10 text-destructive"
-                          : result.flag === "high" || result.flag === "low"
-                            ? "bg-muted text-muted-foreground"
-                            : "bg-primary/10 text-primary"
-                      }
+
+                  {result.value && (
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                      <div>
+                        <span className="text-muted-foreground">Value:</span>{" "}
+                        <span className="font-medium">
+                          {result.value} {result.unit}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Reference:</span>{" "}
+                        <span>{result.reference_range}</span>
+                      </div>
+                      {result.entered_at && (
+                        <div>
+                          <span className="text-muted-foreground">Entered:</span>{" "}
+                          <span>{new Date(result.entered_at).toLocaleDateString()}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {result.approved_at && (
+                    <div className="mt-1 text-xs text-primary">
+                      <CircleCheckIcon className="mr-1 inline size-3" />
+                      Approved {new Date(result.approved_at).toLocaleDateString()}
+                    </div>
+                  )}
+
+                  {!result.approved_at && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 h-7 text-xs"
+                      onClick={() => startEdit(result)}
                     >
-                      {result.flag === "normal" ? <CircleCheckIcon className="mr-1 size-3" /> : null}
-                      {result.flag || "normal"}
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline">Pending</Badge>
+                      {result.value ? "Edit Result" : "Enter Result"}
+                    </Button>
                   )}
                 </div>
+              ))
+            )}
+          </div>
 
-                {result.value && (
-                  <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
-                    <div>
-                      <span className="text-muted-foreground">Value:</span>{" "}
-                      <span className="font-medium">
-                        {result.value} {result.unit}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-muted-foreground">Reference:</span>{" "}
-                      <span>{result.reference_range}</span>
-                    </div>
-                    {result.entered_at && (
-                      <div>
-                        <span className="text-muted-foreground">Entered:</span>{" "}
-                        <span>{new Date(result.entered_at).toLocaleDateString()}</span>
-                      </div>
-                    )}
+          {/* Edit result form */}
+          {editingResult && (
+            <>
+              <Separator />
+              <form onSubmit={handleSaveResult} className="flex flex-col gap-3">
+                <h4 className="text-sm font-medium">
+                  {editingResult.value ? "Edit" : "Enter"} {editingResult.test_name}
+                </h4>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <Label className="text-xs">Value</Label>
+                    <Input
+                      value={value}
+                      onChange={(e) => setValue(e.target.value)}
+                      placeholder="e.g. 14.2"
+                      required
+                    />
                   </div>
-                )}
-
-                {result.approved_at && (
-                  <div className="mt-1 text-xs text-primary">
-                    <CircleCheckIcon className="mr-1 inline size-3" />
-                    Approved {new Date(result.approved_at).toLocaleDateString()}
+                  <div className="flex flex-col gap-1">
+                    <Label className="text-xs">Unit</Label>
+                    <Input
+                      value={unit}
+                      onChange={(e) => setUnit(e.target.value)}
+                      placeholder="e.g. g/dL"
+                      required
+                    />
                   </div>
-                )}
-
-                {!result.approved_at && (
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="lab-result-flag" className="text-xs">
+                      Flag
+                    </Label>
+                    <Select
+                      items={FLAG_ITEMS}
+                      value={flag}
+                      onValueChange={(v) => {
+                        if (v) setFlag(v);
+                      }}
+                    >
+                      <SelectTrigger id="lab-result-flag">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {FLAG_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
+                    </Select>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label className="text-xs">Reference Range</Label>
+                  <Input
+                    value={refRange}
+                    onChange={(e) => setRefRange(e.target.value)}
+                    placeholder="e.g. 13.5-17.5"
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label className="text-xs">Notes</Label>
+                  <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+                </div>
+                <div className="flex gap-2">
                   <Button
-                    variant="ghost"
+                    type="button"
+                    variant="outline"
                     size="sm"
-                    className="mt-2 h-7 text-xs"
-                    onClick={() => startEdit(result)}
-                  >
-                    {result.value ? "Edit Result" : "Enter Result"}
-                  </Button>
-                )}
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Edit result form */}
-        {editingResult && (
-          <>
-            <Separator />
-            <form onSubmit={handleSaveResult} className="flex flex-col gap-3">
-              <h4 className="text-sm font-medium">
-                {editingResult.value ? "Edit" : "Enter"} {editingResult.test_name}
-              </h4>
-              <div className="grid grid-cols-3 gap-3">
-                <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Value</Label>
-                  <Input
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    placeholder="e.g. 14.2"
-                    required
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Unit</Label>
-                  <Input
-                    value={unit}
-                    onChange={(e) => setUnit(e.target.value)}
-                    placeholder="e.g. g/dL"
-                    required
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <Label htmlFor="lab-result-flag" className="text-xs">
-                    Flag
-                  </Label>
-                  <Select
-                    items={FLAG_ITEMS}
-                    value={flag}
-                    onValueChange={(v) => {
-                      if (v) setFlag(v);
+                    onClick={() => {
+                      setEditingResult(null);
+                      resetForm();
                     }}
                   >
-                    <SelectTrigger id="lab-result-flag">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectPopup>
-                      {FLAG_ITEMS.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectPopup>
-                  </Select>
+                    Cancel
+                  </Button>
+                  <Button type="submit" size="sm" disabled={enterResult.isPending}>
+                    {enterResult.isPending ? "Saving..." : "Save Result"}
+                  </Button>
                 </div>
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label className="text-xs">Reference Range</Label>
-                <Input
-                  value={refRange}
-                  onChange={(e) => setRefRange(e.target.value)}
-                  placeholder="e.g. 13.5-17.5"
-                  required
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label className="text-xs">Notes</Label>
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditingResult(null);
-                    resetForm();
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" disabled={enterResult.isPending}>
-                  {enterResult.isPending ? "Saving..." : "Save Result"}
-                </Button>
-              </div>
-            </form>
-          </>
-        )}
+              </form>
+            </>
+          )}
+        </DialogPanel>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>

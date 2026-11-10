@@ -47,9 +47,22 @@ function parse(file: string, text: string) {
   return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 }
 
+/** Named bindings a file imports or re-exports (`export { X } from "…"`), with their module. */
 function uiImports(sf: ts.SourceFile) {
   const imports: { module: string; name: string; local: string }[] = [];
   for (const st of sf.statements) {
+    if (
+      ts.isExportDeclaration(st) &&
+      st.moduleSpecifier &&
+      ts.isStringLiteral(st.moduleSpecifier) &&
+      st.exportClause &&
+      ts.isNamedExports(st.exportClause)
+    ) {
+      for (const el of st.exportClause.elements) {
+        imports.push({ module: st.moduleSpecifier.text, name: (el.propertyName ?? el.name).text, local: el.name.text });
+      }
+      continue;
+    }
     if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
     const module = st.moduleSpecifier.text;
     const named = st.importClause?.namedBindings;
@@ -128,6 +141,17 @@ describe("app uses the coss primitives", () => {
       };
       visit(sf);
     }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("every Dialog with a header puts its body in DialogPanel (coss DialogPopup has no padding of its own)", () => {
+    // Full-bleed media dialogs opt out explicitly.
+    const FULL_BLEED = new Set(["components/patient/modals/VideoCallDialog.tsx"]);
+    const offenders = sourceOnly
+      .filter(({ rel, text }) => !FULL_BLEED.has(rel) && /<DialogPopup\b/.test(text) && /<DialogHeader\b/.test(text))
+      .filter(({ text }) => !/<DialogPanel\b/.test(text))
+      .map(({ rel }) => rel);
 
     expect(offenders).toEqual([]);
   });

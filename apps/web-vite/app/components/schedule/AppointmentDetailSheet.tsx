@@ -10,6 +10,7 @@ import {
   Button,
   Group,
   Drawer,
+  DrawerContent,
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
@@ -109,8 +110,9 @@ export function AppointmentDetailSheet({
   return (
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup showCloseButton className="w-full sm:max-w-md">
-        {/* Hero with status accent */}
-        <div className="relative overflow-hidden border-b border-border/60 bg-card p-6">
+        {/* Hero with status accent. DrawerContent exempts it from swipe-to-dismiss so the
+            patient name and identifiers stay selectable with the mouse. */}
+        <DrawerContent className="relative overflow-hidden border-b border-border/60 bg-card p-6">
           <div
             aria-hidden
             className={cn(
@@ -162,7 +164,7 @@ export function AppointmentDetailSheet({
               </Group>
             </div>
           </div>
-        </div>
+        </DrawerContent>
 
         {/* Body details */}
         <DrawerPanel className="py-5">

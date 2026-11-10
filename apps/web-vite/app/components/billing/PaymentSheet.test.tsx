@@ -178,6 +178,35 @@ describe("PaymentSheet", () => {
     expect(screen.getByText("Select Payment Method")).toBeInTheDocument();
   });
 
+  it("keeps the payment-method label stacked above the method list at every breakpoint", () => {
+    render(
+      <PaymentSheet
+        invoice={mockInvoice}
+        isOpen={true}
+        onClose={vi.fn()}
+        onPaymentComplete={vi.fn()}
+      />,
+    );
+
+    const label = screen.getByText("SELECT A PAYMENT METHOD");
+    const footer = label.closest('[data-slot="drawer-footer"]');
+    expect(footer).not.toBeNull();
+
+    // coss DrawerFooter switches to `sm:flex-row sm:justify-end`; this footer must
+    // stay a column so the label is not squeezed beside the method buttons on desktop.
+    const footerClasses = footer!.className.split(/\s+/);
+    expect(footerClasses).toContain("flex-col");
+    expect(footerClasses).toContain("sm:flex-col");
+    expect(footerClasses).not.toContain("sm:flex-row");
+    expect(footerClasses).not.toContain("sm:justify-end");
+
+    // The method list is a real column so its gap applies between the buttons.
+    const methodList = screen.getByRole("button", { name: "Cash" }).parentElement!;
+    expect(methodList.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(["flex", "flex-col", "gap-2", "w-full"]),
+    );
+  });
+
   it("returns null when invoice is null", () => {
     const { container } = render(
       <PaymentSheet invoice={null} isOpen={true} onClose={vi.fn()} onPaymentComplete={vi.fn()} />,

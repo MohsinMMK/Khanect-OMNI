@@ -5,7 +5,6 @@ interface KeyboardShortcutsOptions {
   onGoTab: (tab: WorkspaceTab) => void;
   onNewNote: () => void;
   onRecordVitals: () => void;
-  onOpenPalette: () => void;
   onOpenHelp: () => void;
 }
 
@@ -18,11 +17,15 @@ const TAB_MAP: Record<string, WorkspaceTab> = {
   b: "billing",
 };
 
+/**
+ * Patient workspace single-key shortcuts. Cmd/Ctrl+K is not bound here: the
+ * shell's CommandPaletteProvider owns it, and PatientWorkspace takes the palette
+ * over with useCommandPaletteOverride, so one press opens exactly one palette.
+ */
 export function useKeyboardShortcuts({
   onGoTab,
   onNewNote,
   onRecordVitals,
-  onOpenPalette,
   onOpenHelp,
 }: KeyboardShortcutsOptions) {
   const pendingG = useRef(false);
@@ -50,13 +53,6 @@ export function useKeyboardShortcuts({
       }
 
       if (isEditable(target)) return;
-
-      // Cmd+K / Ctrl+K — command palette
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        onOpenPalette();
-        return;
-      }
 
       // g <letter> — go to tab
       if (pendingG.current) {
@@ -98,5 +94,5 @@ export function useKeyboardShortcuts({
       document.removeEventListener("keydown", handler);
       if (gTimer.current) clearTimeout(gTimer.current);
     };
-  }, [onGoTab, onNewNote, onOpenPalette, onRecordVitals, onOpenHelp]);
+  }, [onGoTab, onNewNote, onRecordVitals, onOpenHelp]);
 }

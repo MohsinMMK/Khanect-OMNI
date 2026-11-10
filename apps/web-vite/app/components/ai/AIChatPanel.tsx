@@ -9,12 +9,13 @@ import {
   Button,
   Badge,
   cn,
-  Dialog,
-  DialogPopup,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
   Spinner,
   toastManager,
 } from "@khanect/ui";
@@ -45,7 +46,11 @@ const PROMPT_TEMPLATES = [
     icon: CalendarCheckIcon,
     prompt: "What is the current bed occupancy rate across all wards?",
   },
-  { label: "Staff on duty", icon: UsersIcon, prompt: "How many staff members are currently on duty?" },
+  {
+    label: "Staff on duty",
+    icon: UsersIcon,
+    prompt: "How many staff members are currently on duty?",
+  },
   {
     label: "Revenue today",
     icon: TrendingUpIcon,
@@ -56,7 +61,11 @@ const PROMPT_TEMPLATES = [
     icon: ShieldIcon,
     prompt: "Are there any pending compliance or audit issues?",
   },
-  { label: "General help", icon: BrainIcon, prompt: "How can I optimize patient discharge workflows?" },
+  {
+    label: "General help",
+    icon: BrainIcon,
+    prompt: "How can I optimize patient discharge workflows?",
+  },
 ];
 
 interface AIChatPanelProps {
@@ -357,24 +366,22 @@ export function AIChatPanel({
         </div>
       </Card>
 
-      <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-        <DialogPopup>
-          <DialogHeader>
-            <DialogTitle>Clear conversation?</DialogTitle>
-            <DialogDescription>
+      <AlertDialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
+        <AlertDialogPopup>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Clear conversation?</AlertDialogTitle>
+            <AlertDialogDescription>
               This will remove all messages and start a fresh session. This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setClearDialogOpen(false)}>
-              Cancel
-            </Button>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
             <Button variant="destructive" onClick={handleClear}>
               Clear conversation
             </Button>
-          </DialogFooter>
-        </DialogPopup>
-      </Dialog>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialog>
     </div>
   );
 }

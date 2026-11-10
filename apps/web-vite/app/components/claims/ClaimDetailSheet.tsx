@@ -82,7 +82,8 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
   return (
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup showCloseButton className="sm:max-w-[520px]">
-        <DrawerHeader>
+        {/* allowSelection: the claim number is copied often; don't start a swipe on drag. */}
+        <DrawerHeader allowSelection>
           <DrawerTitle className="flex items-center gap-2">
             Claim {displayClaim.claim_number}
             <ClaimStatusBadge status={displayClaim.status} />

@@ -121,15 +121,16 @@ export function StaffViewSheet({
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup
         showCloseButton
-        data-nested-open={editOpen ? "" : undefined}
-        className={cn("!w-[620px] sm:max-w-none overflow-hidden rounded-4xl", editOpen && "z-[55]")}
+        portalProps={{ render: <div data-drawer-stack={editOpen ? "behind" : undefined} /> }}
+        className={cn(
+          "!w-[620px] sm:max-w-none overflow-hidden rounded-4xl transition-all",
+          editOpen && "translate-x-[84%]",
+        )}
         style={{
           top: "16px",
           bottom: "16px",
           height: "calc(100vh - 32px)",
           right: editOpen ? "0px" : "8px",
-          transform: editOpen ? "translateX(84%)" : "translateX(0)",
-          transition: "transform 300ms ease-in-out",
         }}
       >
         <DrawerTitle className="sr-only">Staff Details</DrawerTitle>

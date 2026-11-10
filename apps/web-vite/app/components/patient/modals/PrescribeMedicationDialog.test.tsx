@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { toastManager } from "@khanect/ui";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
+import { expectComposedDialogLayout, expectSameForm } from "./dialog-panel-layout.test-helpers";
 
 const { mockMutate, mockQueueMutate, mockIsPending } = vi.hoisted(() => ({
   mockMutate: vi.fn(),
@@ -48,6 +49,27 @@ describe("PrescribeMedicationDialog", () => {
     expect(screen.getByLabelText(/Route/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Duration/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Instructions/i)).toBeInTheDocument();
+  });
+
+  it("composes header, DialogPanel body and DialogFooter inside one form", () => {
+    renderWithProviders(
+      <PrescribeMedicationDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    const inputs = [/Medication name/i, /Dosage/i, /Frequency/i, /Duration/i, /Instructions/i].map(
+      (l) => screen.getByLabelText(l),
+    );
+    const submit = screen.getByRole("button", { name: /^Prescribe$/i });
+    expectComposedDialogLayout({
+      fields: [...inputs, screen.getByLabelText(/Route/i)],
+      actions: [submit, screen.getByRole("button", { name: "Cancel" })],
+    });
+    expectSameForm(submit, inputs);
   });
 
   it("does not render content when open=false", () => {

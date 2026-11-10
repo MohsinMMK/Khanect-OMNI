@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { cn } from "@khanect/ui";
 import {
   Drawer,
   DrawerDescription,
@@ -164,10 +163,8 @@ export function StaffEditSheet({
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup
         showCloseButton
-        className={cn(
-          "!w-[620px] sm:max-w-none overflow-hidden transition-all duration-300 rounded-4xl",
-          viewSheetOpen && "z-[60]",
-        )}
+        portalProps={{ render: <div data-drawer-stack={viewSheetOpen ? "front" : undefined} /> }}
+        className="!w-[620px] sm:max-w-none overflow-hidden transition-all duration-300 rounded-4xl"
         style={{
           right: isAddMode ? "8px" : viewSheetOpen ? "107px" : "0px",
           top: "16px",

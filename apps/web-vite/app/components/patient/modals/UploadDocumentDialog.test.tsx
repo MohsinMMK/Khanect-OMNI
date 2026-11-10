@@ -3,6 +3,7 @@ import { act, render, screen, fireEvent, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { toastManager } from "@khanect/ui";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
+import { expectComposedDialogLayout, expectSameForm } from "./dialog-panel-layout.test-helpers";
 
 const mockMutate = vi.fn();
 
@@ -43,6 +44,18 @@ describe("UploadDocumentDialog", () => {
     );
     expect(screen.getByLabelText(/file/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/document name/i)).toBeInTheDocument();
+  });
+
+  it("composes header, DialogPanel body and DialogFooter inside one form", () => {
+    renderOpen();
+
+    const inputs = [/document name/i, /file/i, /Notes/i].map((l) => screen.getByLabelText(l));
+    const submit = screen.getByRole("button", { name: /Upload document/i });
+    expectComposedDialogLayout({
+      fields: [...inputs, screen.getByLabelText(/^Type/i)],
+      actions: [submit, screen.getByRole("button", { name: "Cancel" })],
+    });
+    expectSameForm(submit, inputs);
   });
 
   it("shows error for oversized file", () => {

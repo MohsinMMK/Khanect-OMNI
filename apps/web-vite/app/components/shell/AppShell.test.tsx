@@ -91,9 +91,9 @@ vi.mock("./RightSidebarDrawer", () => ({
   }),
 }));
 
+// AppShell only provides the palette state; AppSidebar renders the palette.
 vi.mock("@/components/command-palette", () => ({
   CommandPaletteProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  CommandPalette: () => null,
 }));
 
 vi.mock("@/components/shortcuts", () => ({

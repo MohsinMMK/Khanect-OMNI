@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
   DialogTitle,
   Input,
   Label,
@@ -247,7 +248,7 @@ function RuleDialog({
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogPopup className="sm:max-w-md">
-        <form onSubmit={handleSubmit}>
+        <form className="contents" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{mode === "add" ? "Add Rule" : "Edit Rule"}</DialogTitle>
             <DialogDescription>
@@ -255,7 +256,7 @@ function RuleDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-4">
+          <DialogPanel className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="metric" className="text-xs font-medium">
                 Metric
@@ -348,7 +349,7 @@ function RuleDialog({
                 </SelectPopup>
               </Select>
             </div>
-          </div>
+          </DialogPanel>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
@@ -512,10 +513,7 @@ export function SmartAlertRules() {
             {rules.map((rule) => (
               <TableRow key={rule.id} className={cn(!rule.enabled && "opacity-50")}>
                 <TableCell>
-                  <Switch
-                    checked={rule.enabled}
-                    onCheckedChange={() => handleToggle(rule.id)}
-                  />
+                  <Switch checked={rule.enabled} onCheckedChange={() => handleToggle(rule.id)} />
                 </TableCell>
                 <TableCell className="text-sm font-medium">{METRIC_LABELS[rule.metric]}</TableCell>
                 <TableCell className="text-sm">{rule.condition}</TableCell>

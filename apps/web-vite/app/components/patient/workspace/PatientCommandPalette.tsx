@@ -1,21 +1,11 @@
 "use client";
 
-import { Fragment } from "react";
-import {
-  Command,
-  CommandCollection,
-  CommandDialog,
-  CommandDialogPopup,
-  CommandEmpty,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandPanel,
-  CommandSeparator,
-} from "@khanect/ui";
 import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
+import {
+  CommandMenuDialog,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+} from "@/components/command-palette/CommandPalette";
 import type { WorkspaceTab } from "./PatientWorkspace";
 import {
   ArrowLeftIcon,
@@ -26,7 +16,6 @@ import {
   FlaskConicalIcon,
   HeartPulseIcon,
   IndianRupeeIcon,
-  type LucideIcon,
   NotepadTextIcon,
   PillIcon,
   SendIcon,
@@ -50,28 +39,6 @@ interface PatientCommandPaletteProps {
   onNewAppointment: () => void;
   onNewLabOrder?: () => void;
   onCreateReferral?: () => void;
-}
-
-/**
- * One palette entry. `label` is the searchable text (Base UI Autocomplete
- * filters on it); `text` is what is rendered when it differs from `label`
- * (e.g. a diagnosis whose code is shown separately but still searchable).
- */
-interface PaletteItem {
-  value: string;
-  label: string;
-  text?: string;
-  /** Secondary detail rendered after the label (e.g. a diagnosis code). */
-  meta?: string;
-  icon?: LucideIcon;
-  muted?: boolean;
-  onSelect: () => void;
-}
-
-interface PaletteGroup {
-  value: string;
-  heading?: string;
-  items: PaletteItem[];
 }
 
 export function PatientCommandPalette({
@@ -105,7 +72,7 @@ export function PatientCommandPalette({
 
   const goTab = (tab: WorkspaceTab) => () => run(() => onGoTab(tab));
 
-  const actionItems: PaletteItem[] = [
+  const actionItems: CommandMenuItem[] = [
     {
       value: "record-vitals",
       label: "Record vitals",
@@ -161,33 +128,30 @@ export function PatientCommandPalette({
   }
 
   // Search in record — diagnoses + medications + notes
-  const recordItems: PaletteItem[] = [
+  const recordItems: CommandMenuItem[] = [
     ...record.diagnoses.map((dx) => ({
       value: `diagnosis-${dx.id}`,
-      label: dx.code ? `${dx.label} ${dx.code}` : dx.label,
-      text: dx.label,
+      label: dx.label,
       meta: dx.code ?? undefined,
       icon: StethoscopeIcon,
-      muted: true,
       onSelect: goTab("clinical"),
     })),
     ...medications.map((med) => ({
       value: `medication-${med.id}`,
-      label: `${med.name} ${med.dosage}`,
+      // Dosage is optional (null or missing): never render "Paracetamol null".
+      label: med.dosage ? `${med.name} ${med.dosage}` : med.name,
       icon: PillIcon,
-      muted: true,
       onSelect: goTab("clinical"),
     })),
     ...record.clinicalNotes.slice(0, 5).map((note) => ({
       value: `note-${note.id}`,
       label: note.title,
       icon: NotepadTextIcon,
-      muted: true,
       onSelect: goTab("notes"),
     })),
   ];
 
-  const copyItems: PaletteItem[] = [
+  const copyItems: CommandMenuItem[] = [
     {
       value: "copy-patient-id",
       label: "Copy patient ID",
@@ -204,10 +168,10 @@ export function PatientCommandPalette({
     });
   }
 
-  const groups: PaletteGroup[] = [
+  const groups: CommandMenuGroup[] = [
     {
       value: "navigate",
-      heading: "Navigate",
+      label: "Navigate",
       items: [
         { value: "tab-summary", label: "Summary", icon: ChartColumnIcon, onSelect: goTab("summary") },
         {
@@ -244,11 +208,11 @@ export function PatientCommandPalette({
         { value: "tab-admission", label: "Admission", icon: BedIcon, onSelect: goTab("admission") },
       ],
     },
-    { value: "actions", heading: "Actions", items: actionItems },
+    { value: "actions", label: "Actions", items: actionItems },
     ...(recordItems.length > 0
-      ? [{ value: "in-record", heading: "In this record", items: recordItems }]
+      ? [{ value: "in-record", label: "In this record", items: recordItems }]
       : []),
-    { value: "copy", heading: "Copy", items: copyItems },
+    { value: "copy", label: "Copy", items: copyItems },
     {
       value: "back",
       items: [
@@ -262,49 +226,13 @@ export function PatientCommandPalette({
     },
   ];
 
-  const lastGroupValue = groups[groups.length - 1]?.value;
-
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandDialogPopup aria-label="Patient command palette">
-        <Command items={groups}>
-          <CommandInput placeholder={`Search ${patientName}'s record…`} />
-          <CommandPanel>
-            <CommandEmpty>No results found.</CommandEmpty>
-            <CommandList>
-              {(group: PaletteGroup) => (
-                <Fragment key={group.value}>
-                  <CommandGroup items={group.items}>
-                    {group.heading ? <CommandGroupLabel>{group.heading}</CommandGroupLabel> : null}
-                    <CommandCollection>
-                      {(item: PaletteItem) => {
-                        const Icon = item.icon;
-                        return (
-                          <CommandItem key={item.value} value={item.value} onClick={item.onSelect} className="gap-2">
-                            {Icon ? (
-                              <Icon
-                                aria-hidden
-                                className={
-                                  item.muted ? "size-4 text-muted-foreground" : "size-4"
-                                }
-                              />
-                            ) : null}
-                            <span className="flex-1">{item.text ?? item.label}</span>
-                            {item.meta ? (
-                              <span className="text-xs text-muted-foreground">{item.meta}</span>
-                            ) : null}
-                          </CommandItem>
-                        );
-                      }}
-                    </CommandCollection>
-                  </CommandGroup>
-                  {group.value !== lastGroupValue ? <CommandSeparator /> : null}
-                </Fragment>
-              )}
-            </CommandList>
-          </CommandPanel>
-        </Command>
-      </CommandDialogPopup>
-    </CommandDialog>
+    <CommandMenuDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      groups={groups}
+      label="Patient command palette"
+      placeholder={`Search ${patientName}'s record…`}
+    />
   );
 }

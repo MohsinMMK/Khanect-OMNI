@@ -1,9 +1,15 @@
 import { useState, useMemo } from "react";
-import { Dialog, DialogPopup, DialogHeader, DialogTitle, DialogDescription } from "@khanect/ui";
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@khanect/ui";
 import { Kbd, KbdGroup } from "@khanect/ui/components/kbd";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { KeyboardIcon, SearchIcon } from "lucide-react";
-import { cn } from "@khanect/ui/lib/utils";
 
 export interface ShortcutItem {
   keys: string;
@@ -64,8 +70,8 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className={cn("sm:max-w-lg gap-6")}>
-        <DialogHeader className="gap-2">
+      <DialogPopup className="sm:max-w-lg">
+        <DialogHeader>
           <div className="flex items-center gap-2">
             <KeyboardIcon className="size-5 text-muted-foreground" />
             <DialogTitle>Keyboard Shortcuts</DialogTitle>
@@ -76,40 +82,42 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <InputGroup>
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="text"
-            placeholder="Search shortcuts..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </InputGroup>
+        <DialogPanel className="flex flex-col gap-6">
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="text"
+              placeholder="Search shortcuts..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </InputGroup>
 
-        <div className="flex flex-col gap-5 max-h-[60vh] overflow-y-auto pr-1">
-          {filteredGroups.map((group) => (
-            <div key={group.name} className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                {group.name}
-              </h3>
-              <div className="flex flex-col gap-1.5">
-                {group.items.map((item) => (
-                  <div key={item.keys} className="flex items-center justify-between gap-4 py-1">
-                    <span className="text-sm text-foreground">{item.description}</span>
-                    <ShortcutKeys keys={item.keys} />
-                  </div>
-                ))}
+          <div className="flex flex-col gap-5">
+            {filteredGroups.map((group) => (
+              <div key={group.name} className="flex flex-col gap-2">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  {group.name}
+                </h3>
+                <div className="flex flex-col gap-1.5">
+                  {group.items.map((item) => (
+                    <div key={item.keys} className="flex items-center justify-between gap-4 py-1">
+                      <span className="text-sm text-foreground">{item.description}</span>
+                      <ShortcutKeys keys={item.keys} />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-          {filteredGroups.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              No shortcuts match your search.
-            </p>
-          )}
-        </div>
+            ))}
+            {filteredGroups.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                No shortcuts match your search.
+              </p>
+            )}
+          </div>
+        </DialogPanel>
       </DialogPopup>
     </Dialog>
   );

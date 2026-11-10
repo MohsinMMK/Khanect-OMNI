@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { toastManager } from "@khanect/ui";
 import type { DataLayerRuntime } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
+import { expectComposedDialogLayout, expectSameForm } from "./dialog-panel-layout.test-helpers";
 
 const { mockMutate, mockIsPending } = vi.hoisted(() => ({
   mockMutate: vi.fn(),
@@ -102,7 +103,7 @@ describe("AddDiagnosisDialog", () => {
     mockIsPending.value = false;
   });
 
-  it("shows the selected labels in the System and Status triggers", () => {
+  it("composes header, DialogPanel body and DialogFooter inside one form", () => {
     renderWithProviders(
       <AddDiagnosisDialog
         open={true}
@@ -112,8 +113,41 @@ describe("AddDiagnosisDialog", () => {
       />,
     );
 
-    expect(screen.getByLabelText(/System/i)).toHaveTextContent("ICD-10");
-    expect(screen.getByLabelText(/Status/i)).toHaveTextContent("active");
+    const inputs = [/^Diagnosis/i, /Code/i, /Notes/i].map((l) => screen.getByLabelText(l));
+    const submit = screen.getByRole("button", { name: /Add diagnosis/i });
+    expectComposedDialogLayout({
+      fields: [...inputs, screen.getByLabelText(/System/i), screen.getByLabelText(/Status/i)],
+      actions: [submit, screen.getByRole("button", { name: "Cancel" })],
+    });
+    expectSameForm(submit, inputs);
+  });
+
+  it("shows the selected code system exactly in the System trigger", () => {
+    renderWithProviders(
+      <AddDiagnosisDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    // Code systems are proper names, so their label is the value itself.
+    expect(screen.getByLabelText(/System/i)).toHaveTextContent(/^ICD-10$/);
+  });
+
+  it("shows the display label, not the raw value, in the Status trigger", () => {
+    renderWithProviders(
+      <AddDiagnosisDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId={PATIENT_ID}
+        runtime={mockRuntime}
+      />,
+    );
+
+    // Case-sensitive and anchored: the raw value "active" must not leak through.
+    expect(screen.getByLabelText(/Status/i)).toHaveTextContent(/^Active$/);
   });
 
   it("submits the system and status chosen from the selects", async () => {
@@ -131,10 +165,10 @@ describe("AddDiagnosisDialog", () => {
     await user.click(screen.getByLabelText(/System/i));
     await user.click(await screen.findByRole("option", { name: "SNOMED" }));
     await user.click(screen.getByLabelText(/Status/i));
-    await user.click(await screen.findByRole("option", { name: "resolved" }));
+    await user.click(await screen.findByRole("option", { name: "Resolved" }));
 
-    expect(screen.getByLabelText(/System/i)).toHaveTextContent("SNOMED");
-    expect(screen.getByLabelText(/Status/i)).toHaveTextContent("resolved");
+    expect(screen.getByLabelText(/System/i)).toHaveTextContent(/^SNOMED$/);
+    expect(screen.getByLabelText(/Status/i)).toHaveTextContent(/^Resolved$/);
 
     await user.click(screen.getByRole("button", { name: /Add diagnosis/i }));
 

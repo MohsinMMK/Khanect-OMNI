@@ -113,4 +113,19 @@ describe("InpatientOverviewCard", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
+
+  it("keeps the drawer's monthly total large at every breakpoint", async () => {
+    const user = userEvent.setup();
+    render(<InpatientOverviewCard data={MOCK_DATA} />);
+
+    await user.click(screen.getByRole("button", { name: "View details for Jan: 118 admissions" }));
+
+    const drawer = await screen.findByRole("dialog", { name: "Jan 2024" });
+    const total = within(drawer).getByText("118");
+    // coss Badge adds `sm:text-xs sm:h-4.5`, which undoes a large text size on desktop.
+    expect(total).not.toHaveAttribute("data-slot", "badge");
+    const classes = total.className.split(/\s+/);
+    expect(classes).toContain("text-base");
+    expect(classes.some((cls) => /^\w+:(text-(xs|sm)|h-)/.test(cls))).toBe(false);
+  });
 });

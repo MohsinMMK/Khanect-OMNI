@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogPanel,
 } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { Label } from "@khanect/ui";
@@ -127,92 +128,94 @@ export function OrderLabModal({
       }}
     >
       <DialogPopup className="sm:max-w-[480px]">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <DropletIcon className="size-4" />
+        <form onSubmit={handleSubmit} className="contents">
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                <DropletIcon className="size-4" />
+              </div>
+              <div>
+                <DialogTitle>Order Lab Test</DialogTitle>
+                <DialogDescription>Order a lab panel for {patientName}</DialogDescription>
+              </div>
             </div>
-            <div>
-              <DialogTitle>Order Lab Test</DialogTitle>
-              <DialogDescription>Order a lab panel for {patientName}</DialogDescription>
+          </DialogHeader>
+
+          <DialogPanel className="flex flex-col gap-4">
+            {error && (
+              <Alert variant="error">
+                <CircleAlertIcon className="size-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            {/* Panel selection */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="panel">Lab Panel</Label>
+              <Select items={panelItems} value={panelId} onValueChange={handlePanelChange}>
+                <SelectTrigger id="panel">
+                  <SelectValue placeholder="Select a panel or type below" />
+                </SelectTrigger>
+                <SelectPopup>
+                  {panelsData?.panels.map((panel) => (
+                    <SelectItem key={panel.id} value={panel.id}>
+                      {panel.name}
+                      {panel.tests.length > 0 && (
+                        <span className="ml-1 text-muted-foreground">
+                          ({panel.tests.length} tests)
+                        </span>
+                      )}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
             </div>
-          </div>
-        </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-2">
-          {error && (
-            <Alert variant="error">
-              <CircleAlertIcon className="size-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+            {/* Custom panel name override */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="panelName">Panel Name</Label>
+              <Input
+                id="panelName"
+                value={panelName}
+                onChange={(e) => setPanelName(e.target.value)}
+                placeholder="e.g., CBC, RFT, LFT"
+                required
+              />
+            </div>
 
-          {/* Panel selection */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="panel">Lab Panel</Label>
-            <Select items={panelItems} value={panelId} onValueChange={handlePanelChange}>
-              <SelectTrigger id="panel">
-                <SelectValue placeholder="Select a panel or type below" />
-              </SelectTrigger>
-              <SelectPopup>
-                {panelsData?.panels.map((panel) => (
-                  <SelectItem key={panel.id} value={panel.id}>
-                    {panel.name}
-                    {panel.tests.length > 0 && (
-                      <span className="ml-1 text-muted-foreground">
-                        ({panel.tests.length} tests)
-                      </span>
-                    )}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          </div>
+            {/* Priority */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="priority">Priority</Label>
+              <Select
+                items={PRIORITY_ITEMS}
+                value={priority}
+                onValueChange={(v) => setPriority(v ?? "routine")}
+              >
+                <SelectTrigger id="priority">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectPopup>
+                  {PRIORITY_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </div>
 
-          {/* Custom panel name override */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="panelName">Panel Name</Label>
-            <Input
-              id="panelName"
-              value={panelName}
-              onChange={(e) => setPanelName(e.target.value)}
-              placeholder="e.g., CBC, RFT, LFT"
-              required
-            />
-          </div>
-
-          {/* Priority */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="priority">Priority</Label>
-            <Select
-              items={PRIORITY_ITEMS}
-              value={priority}
-              onValueChange={(v) => setPriority(v ?? "routine")}
-            >
-              <SelectTrigger id="priority">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectPopup>
-                {PRIORITY_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          </div>
-
-          {/* Notes */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="notes">Notes</Label>
-            <Textarea
-              id="notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Any special instructions for the lab..."
-              rows={3}
-            />
-          </div>
+            {/* Notes */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="notes">Notes</Label>
+              <Textarea
+                id="notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Any special instructions for the lab..."
+                rows={3}
+              />
+            </div>
+          </DialogPanel>
 
           <DialogFooter>
             <Button

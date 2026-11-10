@@ -94,3 +94,27 @@ test("the map covers every legacy alias the installed coss registry files export
   }
   assert.deepEqual(map.aliases, Object.fromEntries(Object.entries(registryAliases).sort(([a], [b]) => a.localeCompare(b))));
 });
+
+test("drops several adjacent aliases whose canonical names are already imported", () => {
+  const input = 'import { SelectPopup, DialogPopup, SelectContent, DialogContent } from "@khanect/ui";\nconst a = [SelectContent, DialogContent];\n';
+  assert.equal(run(input), 'import { SelectPopup, DialogPopup } from "@khanect/ui";\nconst a = [SelectPopup, DialogPopup];\n');
+});
+
+test("drops leading aliases before a kept canonical import", () => {
+  const input = 'import { SelectContent, DialogContent, SelectPopup, DialogPopup } from "@khanect/ui";\nconst a = [SelectContent, DialogContent];\n';
+  assert.equal(run(input), 'import { SelectPopup, DialogPopup } from "@khanect/ui";\nconst a = [SelectPopup, DialogPopup];\n');
+});
+
+test("ignores a side-effect import of @khanect/ui next to a named import", () => {
+  const input = 'import "@khanect/ui";\nimport { TabsTrigger } from "@khanect/ui";\nconst t = <TabsTrigger />;\n';
+  assert.equal(run(input), 'import "@khanect/ui";\nimport { TabsTab } from "@khanect/ui";\nconst t = <TabsTab />;\n');
+});
+
+test("throws on a re-export of a legacy alias instead of skipping it", () => {
+  assert.throws(() => run('export { DialogContent } from "@khanect/ui";\n'), /unsupported re-export.*DialogContent/);
+});
+
+test("allows re-exports of canonical names", () => {
+  const input = 'export { DialogPopup } from "@khanect/ui";\n';
+  assert.equal(run(input), input);
+});

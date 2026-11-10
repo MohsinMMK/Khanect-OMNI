@@ -1,4 +1,4 @@
-import { Card, CardPanel, CardHeader, CardTitle, Badge } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import type { StaffMember } from "@khanect/data-layer";
 
 interface StaffStatsCardProps {
@@ -19,16 +19,15 @@ export function StaffStatsCard({ role, staff }: StaffStatsCardProps) {
         </CardTitle>
       </CardHeader>
       <CardPanel>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {/* Plain metric text, not Badge: coss Badge's sm:text-xs would shrink values on desktop. */}
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col gap-1">
-              <span className="text-xs text-muted-foreground">{stat.label}</span>
-              <Badge variant="secondary" className="w-fit text-lg font-semibold">
-                {stat.value}
-              </Badge>
+              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+              <dd className="text-lg font-semibold tabular-nums">{stat.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </CardPanel>
     </Card>
   );

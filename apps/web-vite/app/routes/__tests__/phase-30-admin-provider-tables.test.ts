@@ -51,7 +51,9 @@ describe("phase 30 admin/provider table wave", () => {
     const patientToolbar = read("../../components/patient/PatientToolbar.tsx");
     const viewToggle = read("../../components/staff/ViewToggle.tsx");
 
-    expect(patientToolbar).toContain('className="pl-9 w-[200px] lg:w-[280px]"');
+    // coss InputGroup carries the width; the search icon is an addon, not padding on the input.
+    expect(patientToolbar).toContain('<InputGroup className="w-[200px] lg:w-[280px]">');
+    expect(patientToolbar).not.toContain("pl-9");
     expect(patientToolbar).not.toContain("h-10");
     expect(patientToolbar).toContain('className="gap-2"');
     expect(viewToggle).toContain("h-9");

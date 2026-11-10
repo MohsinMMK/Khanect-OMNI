@@ -232,11 +232,12 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
               </div>
             </DrawerPanel>
 
-            <DrawerFooter className="flex-col gap-3">
-              <div className="text-sm font-medium text-muted-foreground mb-2">
+            {/* Override coss DrawerFooter's sm:flex-row: the label stacks above the method list. */}
+            <DrawerFooter className="flex-col gap-3 sm:flex-col sm:justify-start">
+              <div className="text-sm font-medium text-muted-foreground">
                 SELECT A PAYMENT METHOD
               </div>
-              <div className="gap-y-2 w-full">
+              <div className="flex w-full flex-col gap-2">
                 {displayedMethods.map((method) => {
                   const Icon = method.icon;
                   return (

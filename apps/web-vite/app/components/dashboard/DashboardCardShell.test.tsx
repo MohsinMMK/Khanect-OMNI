@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { renderToStaticMarkup } from "react-dom/server";
+import { render } from "@testing-library/react";
 
 import { DashboardCardShell } from "./DashboardCardShell";
 import { DashboardModeProvider } from "./dashboard-mode-context";
@@ -370,5 +371,32 @@ describe("KpiMiniBars", () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain("bg-muted-foreground/25");
     expect(html).toContain("bg-foreground");
+  });
+});
+
+describe("DashboardCardShell coss slot opt-out", () => {
+  /*
+   * Unlike page-kit cards, the dashboard shell deliberately replaces the coss
+   * `data-slot="card"`: app/globals.css draws its shell-canvas hairline on
+   * `[data-slot="dashboard-card"]`, and the shell sets its own header/panel
+   * padding (fixed 36px header, 2px inset gap). The coss ancestor spacing
+   * selectors must therefore NOT reach its parts.
+   */
+  it("keeps data-slot=dashboard-card so coss pb-4 / pt-0 never apply to its parts", () => {
+    const { container } = render(
+      <DashboardModeProvider isEditing={false}>
+        <DashboardCardShell title="Census" footer={<span>foot</span>}>
+          <div>Body</div>
+        </DashboardCardShell>
+      </DashboardModeProvider>,
+    );
+    const header = container.querySelector<HTMLElement>('[data-slot="card-header"]')!;
+    const panel = container.querySelector<HTMLElement>('[data-slot="card-panel"]')!;
+    expect(header.parentElement?.getAttribute("data-slot")).toBe("dashboard-card");
+    expect(header.matches("[data-slot=card]:has(>[data-slot=card-panel]) *")).toBe(false);
+    expect(
+      panel.matches("[data-slot=card]:has(>[data-slot=card-header]:not(.border-b)) *"),
+    ).toBe(false);
+    expect(Array.from(header.classList)).toContain("py-0");
   });
 });

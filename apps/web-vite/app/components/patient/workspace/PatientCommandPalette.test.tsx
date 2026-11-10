@@ -54,6 +54,20 @@ const record: PatientRecordDetail = {
 
 const medications: PatientMedication[] = [];
 
+const medication: PatientMedication = {
+  id: "med-001",
+  prescribedAt: "2026-03-01T09:00:00Z",
+  name: "Metformin",
+  genericName: null,
+  dosage: "500mg",
+  frequency: "Twice daily",
+  route: "Oral",
+  durationDays: null,
+  status: "active",
+  instructions: null,
+  prescriberName: null,
+};
+
 type PaletteProps = Parameters<typeof PatientCommandPalette>[0];
 
 function renderPalette(overrides: Partial<PaletteProps> = {}) {
@@ -95,7 +109,7 @@ describe("PatientCommandPalette", () => {
 
     await screen.findByPlaceholderText(/Arjun Reddy/i);
     for (const heading of ["Navigate", "Actions", "In this record", "Copy"]) {
-      expect(screen.getByText(heading)).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: heading })).toBeInTheDocument();
     }
   });
 
@@ -190,6 +204,65 @@ describe("PatientCommandPalette", () => {
     expect(writeText).toHaveBeenCalledWith("+919876543210");
 
     writeText.mockRestore();
+  });
+
+  it("shows a medication without a dosage by name only, never 'null' or 'undefined'", async () => {
+    const user = userEvent.setup();
+    renderPalette({
+      medications: [
+        { ...medication, id: "med-null", name: "Paracetamol", dosage: null },
+        { ...medication, id: "med-missing", name: "Cetirizine", dosage: undefined },
+        { ...medication, id: "med-dosed", name: "Metformin", dosage: "500mg" },
+      ],
+    });
+
+    expect(await screen.findByRole("option", { name: "Paracetamol" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Cetirizine" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Metformin 500mg" })).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog", { name: "Patient command palette" });
+    expect(dialog).not.toHaveTextContent(/null|undefined/);
+
+    await user.type(screen.getByPlaceholderText(/Arjun Reddy/i), "null");
+    expect(screen.queryByRole("option", { name: /Paracetamol/ })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["rec vit", "Record vitals", "onRecordVitals"],
+    ["pres med", "Prescribe medication", "onPrescribe"],
+    ["new note", "New clinical note", "onNewNote"],
+    ["upl doc", "Upload document", "onUploadDoc"],
+  ] as const)(
+    "matches the multi-word query %j like cmdk did and runs %s on Enter",
+    async (query, option, handler) => {
+      const user = userEvent.setup();
+      const props = renderPalette();
+
+      await user.type(await screen.findByPlaceholderText(/Arjun Reddy/i), query);
+
+      expect(screen.getAllByRole("option")[0]).toHaveAccessibleName(option);
+      await user.keyboard("{Enter}");
+      expect(props[handler]).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("matches 'lab res' to Lab Results and runs it on Enter", async () => {
+    const user = userEvent.setup();
+    const props = renderPalette();
+
+    await user.type(await screen.findByPlaceholderText(/Arjun Reddy/i), "lab res");
+
+    expect(screen.getAllByRole("option")[0]).toHaveAccessibleName("Lab Results");
+    await user.keyboard("{Enter}");
+    expect(props.onGoTab).toHaveBeenCalledWith("lab_results");
+  });
+
+  it("finds a medication by its dosage, as cmdk matched the row text", async () => {
+    const user = userEvent.setup();
+    renderPalette({ medications: [{ ...medication, name: "Metformin", dosage: "500mg" }] });
+
+    await user.type(await screen.findByPlaceholderText(/Arjun Reddy/i), "500");
+
+    expect(screen.getAllByRole("option")[0]).toHaveAccessibleName("Metformin 500mg");
   });
 
   it("calls onBack when 'Back to patients list' is selected", async () => {

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { NewLabOrderDialog } from "./NewLabOrderDialog";
 import { renderWithProviders, createTestQueryClient } from "@/test/utils";
 import { createTestRuntime } from "@/test/create-test-runtime";
+import { expectComposedDialogLayout } from "./dialog-panel-layout.test-helpers";
 
 const mockPanels = [
   {
@@ -49,6 +50,23 @@ describe("NewLabOrderDialog", () => {
 
     expect(screen.getByText("New Lab Order")).toBeInTheDocument();
     expect(screen.getByText("Arjun Reddy")).toBeInTheDocument();
+  });
+
+  it("composes header, DialogPanel body and DialogFooter actions", async () => {
+    await renderNewLabOrderDialog();
+
+    expectComposedDialogLayout({
+      fields: [
+        screen.getByText("Arjun Reddy"),
+        screen.getByLabelText("Lab Panel"),
+        screen.getByRole("button", { name: "Urgent" }),
+        screen.getByLabelText("Notes"),
+      ],
+      actions: [
+        screen.getByRole("button", { name: "Create Order" }),
+        screen.getByRole("button", { name: "Cancel" }),
+      ],
+    });
   });
 
   it("shows validation error when panel not selected", async () => {

@@ -10,6 +10,7 @@ import { PatientTimelineFeed } from "./PatientTimelineFeed";
 import { PatientBreadcrumb } from "./PatientBreadcrumb";
 import { PatientAllergyBanner } from "./PatientAllergyBanner";
 import { PatientCommandPalette } from "./PatientCommandPalette";
+import { useCommandPaletteOverride } from "@/components/command-palette";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts";
 import { KeyboardShortcutHelpDialog } from "./KeyboardShortcutHelpDialog";
 import { SummaryTab } from "../tabs/SummaryTab";
@@ -64,7 +65,9 @@ export function PatientWorkspace({
 }: PatientWorkspaceProps) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("summary");
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  // The record palette replaces the shell palette here: Cmd/Ctrl+K and the
+  // sidebar Search button open it, and only it.
+  const { open: paletteOpen, setOpen: setPaletteOpen } = useCommandPaletteOverride();
   const [vitalsOpen, setVitalsOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const [diagnosisOpen, setDiagnosisOpen] = useState(false);
@@ -86,7 +89,6 @@ export function PatientWorkspace({
     onGoTab: setActiveTab,
     onNewNote: () => setNoteOpen(true),
     onRecordVitals: () => setVitalsOpen(true),
-    onOpenPalette: () => setPaletteOpen(true),
     onOpenHelp: () => setHelpOpen(true),
   });
 

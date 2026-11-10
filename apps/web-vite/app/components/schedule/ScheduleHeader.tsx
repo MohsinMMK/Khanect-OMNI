@@ -286,82 +286,110 @@ export function ScheduleHeader({
                 </Button>
               }
             />
-            <PopoverPopup align="end" className="w-80 gap-y-4 p-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-heading text-sm font-semibold">Refine results</h3>
-                {activeFilterCount ? (
-                  <Button
-                    variant="link"
-                    size="sm"
-                    className="h-auto px-0 text-xs"
-                    onClick={() => {
-                      onStatusChange("all");
-                      onProviderChange("");
-                      onPatientChange("");
-                    }}
-                  >
-                    Reset all
-                  </Button>
-                ) : null}
-              </div>
-
-              <div className="gap-y-1.5">
-                <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Status
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange("all")}
-                    className={cn(
-                      "inline-flex h-7 items-center rounded-full border border-border/70 px-3 text-xs font-medium transition-colors",
-                      statusFilter === "all"
-                        ? "border-primary/60 bg-primary/10 text-foreground"
-                        : "text-muted-foreground hover:bg-muted/60",
-                    )}
-                  >
-                    All
-                  </button>
-                  {STATUS_ORDER.map((status) => {
-                    const meta = STATUS_META[status];
-                    const active = statusFilter === status;
-                    return (
-                      <button
-                        key={status}
-                        type="button"
-                        onClick={() => onStatusChange(status)}
-                        className={cn(
-                          "inline-flex h-7 items-center gap-1.5 rounded-full border border-border/70 px-3 text-xs font-medium transition-all",
-                          active && meta.ring && "ring-2",
-                          active ? meta.badge : "text-muted-foreground hover:bg-muted/60",
-                        )}
-                      >
-                        <span className={cn("size-1.5 rounded-full", meta.bar)} />
-                        {meta.label}
-                      </button>
-                    );
-                  })}
+            <PopoverPopup align="end" className="w-80">
+              {/* coss PopoverPopup wraps children in a padded Viewport: stack the sections here. */}
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-heading text-sm font-semibold">Refine results</h3>
+                  {activeFilterCount ? (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="h-auto px-0 text-xs"
+                      onClick={() => {
+                        onStatusChange("all");
+                        onProviderChange("");
+                        onPatientChange("");
+                      }}
+                    >
+                      Reset all
+                    </Button>
+                  ) : null}
                 </div>
-              </div>
 
-              {showProviderFilter ? (
-                <div className="gap-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Provider
+                    Status
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onStatusChange("all")}
+                      className={cn(
+                        "inline-flex h-7 items-center rounded-full border border-border/70 px-3 text-xs font-medium transition-colors",
+                        statusFilter === "all"
+                          ? "border-primary/60 bg-primary/10 text-foreground"
+                          : "text-muted-foreground hover:bg-muted/60",
+                      )}
+                    >
+                      All
+                    </button>
+                    {STATUS_ORDER.map((status) => {
+                      const meta = STATUS_META[status];
+                      const active = statusFilter === status;
+                      return (
+                        <button
+                          key={status}
+                          type="button"
+                          onClick={() => onStatusChange(status)}
+                          className={cn(
+                            "inline-flex h-7 items-center gap-1.5 rounded-full border border-border/70 px-3 text-xs font-medium transition-all",
+                            active && meta.ring && "ring-2",
+                            active ? meta.badge : "text-muted-foreground hover:bg-muted/60",
+                          )}
+                        >
+                          <span className={cn("size-1.5 rounded-full", meta.bar)} />
+                          {meta.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {showProviderFilter ? (
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Provider
+                    </span>
+                    <Select
+                      items={providerItems}
+                      value={providerFilter || ALL_PROVIDERS}
+                      onValueChange={(value) =>
+                        onProviderChange(!value || value === ALL_PROVIDERS ? "" : value)
+                      }
+                    >
+                      <SelectTrigger aria-label="Filter by provider">
+                        <StethoscopeIcon data-icon="inline-start" />
+                        <SelectValue placeholder="All providers" />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {providerItems.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
+                    </Select>
+                  </div>
+                ) : null}
+
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Patient
                   </span>
                   <Select
-                    items={providerItems}
-                    value={providerFilter || ALL_PROVIDERS}
+                    items={patientItems}
+                    value={patientFilter || ALL_PATIENTS}
                     onValueChange={(value) =>
-                      onProviderChange(!value || value === ALL_PROVIDERS ? "" : value)
+                      onPatientChange(!value || value === ALL_PATIENTS ? "" : value)
                     }
                   >
-                    <SelectTrigger aria-label="Filter by provider">
-                      <StethoscopeIcon data-icon="inline-start" />
-                      <SelectValue placeholder="All providers" />
+                    <SelectTrigger aria-label="Filter by patient">
+                      <UserIcon data-icon="inline-start" />
+                      <SelectValue placeholder="All patients" />
                     </SelectTrigger>
                     <SelectPopup>
-                      {providerItems.map((item) => (
+                      {patientItems.map((item) => (
                         <SelectItem key={item.value} value={item.value}>
                           {item.label}
                         </SelectItem>
@@ -369,31 +397,6 @@ export function ScheduleHeader({
                     </SelectPopup>
                   </Select>
                 </div>
-              ) : null}
-
-              <div className="gap-y-1.5">
-                <span className="text-[0.625rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Patient
-                </span>
-                <Select
-                  items={patientItems}
-                  value={patientFilter || ALL_PATIENTS}
-                  onValueChange={(value) =>
-                    onPatientChange(!value || value === ALL_PATIENTS ? "" : value)
-                  }
-                >
-                  <SelectTrigger aria-label="Filter by patient">
-                    <UserIcon data-icon="inline-start" />
-                    <SelectValue placeholder="All patients" />
-                  </SelectTrigger>
-                  <SelectPopup>
-                    {patientItems.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
               </div>
             </PopoverPopup>
           </Popover>

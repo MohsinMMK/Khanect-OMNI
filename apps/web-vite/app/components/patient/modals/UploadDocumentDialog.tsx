@@ -7,6 +7,7 @@ import {
   Dialog,
   DialogPopup,
   DialogFooter,
+  DialogPanel,
   DialogHeader,
   DialogTitle,
   Input,
@@ -147,88 +148,90 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-3"
+          className="contents"
         >
-          <form.Field name="name">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="doc-name" className="text-xs">
-                  Document name *
-                </Label>
-                <Input
-                  id="doc-name"
-                  placeholder="e.g. Blood test report"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                  maxLength={255}
-                  required
-                />
-              </div>
-            )}
-          </form.Field>
+          <DialogPanel className="flex flex-col gap-3">
+            <form.Field name="name">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="doc-name" className="text-xs">
+                    Document name *
+                  </Label>
+                  <Input
+                    id="doc-name"
+                    placeholder="e.g. Blood test report"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                    maxLength={255}
+                    required
+                  />
+                </div>
+              )}
+            </form.Field>
 
-          <div className="gap-y-1">
-            <Label htmlFor="doc-file" className="text-xs">
-              File (optional)
-            </Label>
-            <Input
-              id="doc-file"
-              ref={inputRef}
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onChange={handleFileChange}
-            />
-            {file && (
-              <p className="text-xs text-muted-foreground">
-                Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
-              </p>
-            )}
-            {fileError && <p className="text-xs text-destructive">{fileError}</p>}
-          </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="doc-file" className="text-xs">
+                File (optional)
+              </Label>
+              <Input
+                id="doc-file"
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                onChange={handleFileChange}
+              />
+              {file && (
+                <p className="text-xs text-muted-foreground">
+                  Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
+                </p>
+              )}
+              {fileError && <p className="text-xs text-destructive">{fileError}</p>}
+            </div>
 
-          <form.Field name="type">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="doc-type" className="text-xs">
-                  Type
-                </Label>
-                <Select
-                  items={DOCUMENT_TYPE_ITEMS}
-                  value={f.state.value}
-                  onValueChange={(v) => {
-                    if (v !== null) f.handleChange(v);
-                  }}
-                >
-                  <SelectTrigger id="doc-type">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectPopup>
-                    {DOCUMENT_TYPE_ITEMS.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
-              </div>
-            )}
-          </form.Field>
-          <form.Field name="notes">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="doc-notes" className="text-xs">
-                  Notes
-                </Label>
-                <Textarea
-                  id="doc-notes"
-                  rows={3}
-                  placeholder="Optional notes"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                />
-              </div>
-            )}
-          </form.Field>
+            <form.Field name="type">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="doc-type" className="text-xs">
+                    Type
+                  </Label>
+                  <Select
+                    items={DOCUMENT_TYPE_ITEMS}
+                    value={f.state.value}
+                    onValueChange={(v) => {
+                      if (v !== null) f.handleChange(v);
+                    }}
+                  >
+                    <SelectTrigger id="doc-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {DOCUMENT_TYPE_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="notes">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="doc-notes" className="text-xs">
+                    Notes
+                  </Label>
+                  <Textarea
+                    id="doc-notes"
+                    rows={3}
+                    placeholder="Optional notes"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                  />
+                </div>
+              )}
+            </form.Field>
+          </DialogPanel>
           <DialogFooter>
             <Button
               type="button"

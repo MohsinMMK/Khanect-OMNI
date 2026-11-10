@@ -67,11 +67,31 @@
   box-shadow: none;
 }
 
-/* Nested sheet stack (patient/staff view + edit): hide parent overlay via official data-slot + data attr.
-   App sets data-nested-open on SheetContent (Popup) when a child edit surface is open. */
-[data-slot="sheet-overlay"]:has(+ [data-slot="sheet-content"][data-nested-open]) {
+/* Drawer stack (patient/staff view + edit): two sibling coss Drawers. Each portal holds
+   drawer-backdrop + drawer-viewport > drawer-popup; the view drawer's portal carries
+   data-drawer-stack="behind" and the edit drawer's data-drawer-stack="front" while both are open.
+   - The view backdrop is hidden, so the page is dimmed once (by the edit backdrop).
+   - Each viewport is a fixed z-50 stacking context, so the order is set on the viewports:
+     the view strip above the edit backdrop, the edit drawer above the view drawer.
+   - The full-screen viewports let clicks through to what is below; only the popups take them,
+     so the view strip beside the edit drawer stays clickable. */
+[data-drawer-stack="behind"] > [data-slot="drawer-backdrop"] {
   opacity: 0;
   pointer-events: none;
+}
+
+[data-drawer-stack="behind"] > [data-slot="drawer-viewport"] {
+  z-index: 55;
+  pointer-events: none;
+}
+
+[data-drawer-stack="front"] > [data-slot="drawer-viewport"] {
+  z-index: 60;
+  pointer-events: none;
+}
+
+[data-drawer-stack] > [data-slot="drawer-viewport"] > [data-slot="drawer-popup"] {
+  pointer-events: auto;
 }
 
 /* Collapsed rail — subtle background tint so it's never invisible */

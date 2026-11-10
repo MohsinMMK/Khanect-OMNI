@@ -1,4 +1,4 @@
-import { useState, Fragment } from "react";
+import { Fragment } from "react";
 import { Link, useRouterState, useRouter } from "@tanstack/react-router";
 import {
   Sidebar,
@@ -24,12 +24,14 @@ import {
 import { cn } from "@khanect/ui";
 import {
   BellIcon,
+  CalendarPlusIcon,
   ChevronDownIcon,
   ChevronsUpDownIcon,
   LogOutIcon,
   SearchIcon,
   SettingsIcon,
   UserIcon,
+  UserPlusIcon,
 } from "lucide-react";
 import {
   Menu,
@@ -42,7 +44,12 @@ import {
   AvatarFallback,
 } from "@khanect/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { CommandMenuDialog, type CommandMenuGroup } from "../command-palette/CommandPalette";
+import {
+  CommandPalette,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+} from "../command-palette/CommandPalette";
+import { useCommandPalette } from "../command-palette/CommandPaletteProvider";
 import type { FileRouteTypes } from "../../routeTree.gen";
 import type { SharedSidebarConfig, PersonaType, SidebarNavGroup } from "./sidebar-config";
 import { isRouteActive, isDropdownItem } from "./sidebar-config";
@@ -59,6 +66,32 @@ const personas = [
   { label: "Fulfillment", value: "fulfillment", path: "/fulfillment" },
   { label: "Platform", value: "platform", path: "/platform" },
 ] as const;
+
+interface CommandAction {
+  value: string;
+  label: string;
+  to: string;
+  icon: CommandMenuItem["icon"];
+  keywords?: readonly string[];
+}
+
+/**
+ * Persona commands that are not sidebar routes (shown as an "Actions" group
+ * before "Personas"). Admin keeps the actions its former hard-coded palette had.
+ */
+const personaCommandActions: Partial<Record<PersonaType, readonly CommandAction[]>> = {
+  admin: [
+    { value: "act-new-patient", label: "New Patient", to: "/patients/new", icon: UserPlusIcon },
+    {
+      value: "act-new-appointment",
+      label: "New Appointment",
+      to: "/schedule",
+      icon: CalendarPlusIcon,
+      keywords: ["book", "booking"],
+    },
+    { value: "act-settings", label: "Settings", to: "/settings", icon: SettingsIcon },
+  ],
+};
 
 function LogoutMenuItem() {
   const router = useRouter();
@@ -85,7 +118,10 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
   const router = useRouter();
   const { state } = useSidebar();
   const isCollapsed = state === "collapsed";
-  const [commandOpen, setCommandOpen] = useState(false);
+  // One palette per shell: CommandPaletteProvider owns the open state and the
+  // single Cmd/Ctrl+K binding, so this button and the ⌘K it advertises open the
+  // same palette (the patient workspace's palette while it is mounted).
+  const { setOpen: setCommandOpen } = useCommandPalette();
 
   const handlePersonaChange = (value: string | null) => {
     if (!value) return;
@@ -95,14 +131,17 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
     }
   };
 
-
   const handleCommandSelect = (to: string) => {
     setCommandOpen(false);
     router.navigate({ to: to as FileRouteTypes["to"] });
   };
 
   const sidebarGroups = mergeUnlabeledGroups(config.groups);
-  const commandGroups = buildCommandGroups(sidebarGroups, handleCommandSelect);
+  const commandGroups = buildCommandGroups(
+    sidebarGroups,
+    personaCommandActions[persona] ?? [],
+    handleCommandSelect,
+  );
 
   return (
     <>
@@ -361,11 +400,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
         <SidebarRail className="after:bg-transparent hover:after:bg-transparent" />
       </Sidebar>
 
-      <CommandMenuDialog
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        groups={commandGroups}
-      />
+      <CommandPalette groups={commandGroups} />
     </>
   );
 }
@@ -373,10 +408,12 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
 /**
  * Command palette groups mirror the sidebar: dropdown sub-items are flattened
  * into their group (sub-items without an icon inherit the dropdown's icon),
- * followed by a "Personas" group for switching persona.
+ * followed by the persona's extra "Actions" (if any) and a "Personas" group for
+ * switching persona.
  */
 function buildCommandGroups(
   sidebarGroups: SidebarNavGroup[],
+  actions: readonly CommandAction[],
   onNavigate: (to: string) => void,
 ): CommandMenuGroup[] {
   const navGroups = sidebarGroups.map<CommandMenuGroup>((group, index) => ({
@@ -402,8 +439,20 @@ function buildCommandGroups(
     ),
   }));
 
+  const actionGroups: CommandMenuGroup[] =
+    actions.length > 0
+      ? [
+          {
+            value: "actions",
+            label: "Actions",
+            items: actions.map(({ to, ...action }) => ({ ...action, onSelect: () => onNavigate(to) })),
+          },
+        ]
+      : [];
+
   return [
     ...navGroups,
+    ...actionGroups,
     {
       value: "personas",
       label: "Personas",

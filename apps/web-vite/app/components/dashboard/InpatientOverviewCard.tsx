@@ -11,7 +11,6 @@ import {
   DrawerDescription,
   DrawerPanel,
   Separator,
-  Badge,
 } from "@khanect/ui";
 import {
   DashboardCardShell,
@@ -280,7 +279,7 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
       position="right"
     >
       <DrawerPopup variant="inset" showCloseButton className="w-full sm:max-w-[750px]">
-        {/* pe-14 keeps the total badge clear of the close button. */}
+        {/* pe-14 keeps the monthly total clear of the close button. */}
         <DrawerHeader className="shrink-0 pb-4 pe-14">
           <div className="flex items-center justify-between gap-4">
             <div className="flex flex-col gap-1">
@@ -288,9 +287,8 @@ function MonthDetailSheet({ month, totalValue, onClose }: MonthDetailSheetProps)
               <DrawerDescription>Monthly Admission Overview</DrawerDescription>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant="default" className="text-base font-bold px-4 py-1.5">
-                {totalValue}
-              </Badge>
+              {/* Plain metric text, not Badge: coss Badge's sm:text-xs would shrink it on desktop. */}
+              <span className="text-base font-bold tabular-nums">{totalValue}</span>
             </div>
           </div>
         </DrawerHeader>

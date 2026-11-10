@@ -4,12 +4,19 @@ import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
   Dialog,
-  DialogPopup,
-  DialogHeader,
-  DialogTitle,
   DialogFooter,
-  DialogDescription,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
 import {
@@ -83,22 +90,20 @@ function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogPopup className="sm:max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
           <Button variant={actionVariant} onClick={onConfirm}>
             {actionLabel}
           </Button>
-        </DialogFooter>
-      </DialogPopup>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }
 
@@ -286,8 +291,8 @@ export function AnonymizationManager() {
             <DialogTitle>Anonymization Request</DialogTitle>
           </DialogHeader>
           {selectedRequest && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3">
+            <>
+              <DialogPanel className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Request ID</span>
                   <span className="text-sm font-medium">{selectedRequest.id}</span>
@@ -328,10 +333,10 @@ export function AnonymizationManager() {
                     </span>
                   </div>
                 )}
-              </div>
+              </DialogPanel>
 
               {selectedRequest.status === "pending" && (
-                <DialogFooter className="gap-2">
+                <DialogFooter>
                   <Button variant="outline" onClick={() => setSelectedRequest(null)}>
                     Close
                   </Button>
@@ -362,7 +367,7 @@ export function AnonymizationManager() {
                   </Button>
                 </DialogFooter>
               )}
-            </div>
+            </>
           )}
         </DialogPopup>
       </Dialog>

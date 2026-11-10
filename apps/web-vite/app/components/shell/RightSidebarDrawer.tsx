@@ -160,11 +160,12 @@ function useEventDateKeys(monthData: { events: Array<{ scheduledAt: string }> } 
 }
 
 /**
- * Event-day marker: a dot under the day number, drawn on the day button
- * (the day cell's child) so it follows the coss Calendar "today" dot pattern.
+ * Event-day marker: a dot in the day button's top-end corner (the day cell's child).
+ * The coss Calendar already draws its "today" dot under the day number via `*:after`,
+ * so the event marker uses `*:before` on a different edge to stay distinguishable.
  */
 const HAS_EVENTS_DAY_CLASS =
-  "*:before:pointer-events-none *:before:absolute *:before:bottom-1 *:before:start-1/2 *:before:size-1 *:before:-translate-x-1/2 *:before:rounded-full *:before:bg-primary [&[data-selected]>*]:before:bg-primary-foreground";
+  "*:before:pointer-events-none *:before:absolute *:before:top-1 *:before:end-1 *:before:size-1 *:before:rounded-full *:before:bg-primary [&[data-selected]>*]:before:bg-primary-foreground";
 
 type CalendarDrawerView = "agenda" | "time";
 

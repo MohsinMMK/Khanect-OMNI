@@ -5,6 +5,8 @@ import {
   Dialog,
   DialogPopup,
   DialogHeader,
+  DialogPanel,
+  DialogFooter,
   DialogTitle,
   Button,
   Label,
@@ -87,7 +89,7 @@ export function NewLabOrderDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="mt-4 flex flex-col gap-5">
+        <DialogPanel className="flex flex-col gap-5">
           {/* Patient info */}
           <div className="flex items-center gap-2 rounded-3xl bg-muted/50 p-3">
             <span className="text-sm font-medium">{patientName}</span>
@@ -183,16 +185,16 @@ export function NewLabOrderDialog({
               {error}
             </div>
           )}
+        </DialogPanel>
 
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={createMutation.isPending || panelsLoading}>
-              {createMutation.isPending ? "Creating..." : "Create Order"}
-            </Button>
-          </div>
-        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending || panelsLoading}>
+            {createMutation.isPending ? "Creating..." : "Create Order"}
+          </Button>
+        </DialogFooter>
       </DialogPopup>
     </Dialog>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { cn } from "@khanect/ui";
 import {
   Drawer,
   DrawerDescription,
@@ -16,7 +15,7 @@ import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { Field, FieldError, FieldLabel } from "@khanect/ui";
+import { Field, FieldLabel } from "@khanect/ui";
 import { Calendar as CalendarPicker, Popover, PopoverPopup, PopoverTrigger } from "@khanect/ui";
 import {
   Select,
@@ -47,6 +46,7 @@ import type {
   CreatePatientInput,
   UpdatePatientInput,
 } from "@khanect/data-layer";
+import { FieldErrors } from "../forms/field";
 
 type PatientWithDetail = Patient & Partial<Omit<PatientDetail, keyof Patient>>;
 type PatientFormData = PatientWithDetail;
@@ -151,7 +151,7 @@ function PatientTextField({
   const showValid = isValid && (required || hasValue);
 
   return (
-    <Field data-invalid={isInvalid || undefined} className="gap-1">
+    <Field invalid={isInvalid} className="gap-1">
       <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
         <InputGroupAddon
           align="inline-start"
@@ -170,7 +170,8 @@ function PatientTextField({
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
             aria-invalid={isInvalid || undefined}
-            className="h-auto p-0 text-sm font-semibold text-foreground placeholder:text-muted-foreground/60"
+            // coss puts className on the input-control span: style the <input> through it.
+            className="contents text-sm font-semibold text-foreground *:data-[slot=input]:h-auto *:data-[slot=input]:p-0! *:data-[slot=input]:leading-5 *:data-[slot=input]:placeholder:text-muted-foreground/60"
           />
         </div>
         {showValid && (
@@ -181,7 +182,7 @@ function PatientTextField({
           </InputGroupAddon>
         )}
       </InputGroup>
-      {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
+      {isInvalid && errorMessage && <FieldErrors errors={[errorMessage]} />}
     </Field>
   );
 }
@@ -403,10 +404,8 @@ export function PatientEditSheet({
     <Drawer open={open} onOpenChange={onOpenChange} position="right">
       <DrawerPopup
         showCloseButton
-        className={cn(
-          "!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl",
-          viewSheetOpen && "z-[60]",
-        )}
+        portalProps={{ render: <div data-drawer-stack={viewSheetOpen ? "front" : undefined} /> }}
+        className="!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl"
         style={{
           width: "1100px",
           maxWidth: "1100px",

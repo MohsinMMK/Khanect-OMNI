@@ -22,13 +22,14 @@ import {
 } from "lucide-react";
 import { useTheme } from "@/lib/theme";
 import {
-  Dialog,
-  DialogPopup,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogTrigger,
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@khanect/ui";
 import { PageHeader, PageSurface } from "../components/shell/PageSurface";
 
@@ -152,7 +153,11 @@ function PlatformSettingsPage() {
       {/* General Settings */}
       <Card>
         <CardHeader>
-          <SectionHeader icon={SettingsIcon} title="General" subtitle="Basic platform configuration" />
+          <SectionHeader
+            icon={SettingsIcon}
+            title="General"
+            subtitle="Basic platform configuration"
+          />
         </CardHeader>
         <CardPanel className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -234,7 +239,11 @@ function PlatformSettingsPage() {
       {/* Security */}
       <Card>
         <CardHeader>
-          <SectionHeader icon={ShieldIcon} title="Security" subtitle="Security and access settings" />
+          <SectionHeader
+            icon={ShieldIcon}
+            title="Security"
+            subtitle="Security and access settings"
+          />
         </CardHeader>
         <CardPanel className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
@@ -294,14 +303,21 @@ function PlatformSettingsPage() {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <SunIcon className={cn("size-4", !isDark ? "text-muted-foreground" : "text-muted-foreground")} />
+              <SunIcon
+                className={cn(
+                  "size-4",
+                  !isDark ? "text-muted-foreground" : "text-muted-foreground",
+                )}
+              />
               <Switch
                 id="dark-mode"
                 checked={isDark}
                 onCheckedChange={setIsDark}
                 data-testid="dark-mode-switch"
               />
-              <MoonIcon className={cn("size-4", isDark ? "text-primary" : "text-muted-foreground")} />
+              <MoonIcon
+                className={cn("size-4", isDark ? "text-primary" : "text-muted-foreground")}
+              />
             </div>
           </div>
 
@@ -332,35 +348,35 @@ function PlatformSettingsPage() {
 
       {/* Actions */}
       <div className="flex items-center justify-between">
-        <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-          <DialogTrigger>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-destructive"
-            >
-              <RotateCcwIcon data-icon="inline-start" />
-              Reset to defaults
-            </Button>
-          </DialogTrigger>
-          <DialogPopup>
-            <DialogHeader>
-              <DialogTitle>Reset to defaults?</DialogTitle>
-              <DialogDescription>
+        <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+          <AlertDialogTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-destructive"
+              />
+            }
+          >
+            <RotateCcwIcon data-icon="inline-start" />
+            Reset to defaults
+          </AlertDialogTrigger>
+          <AlertDialogPopup>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Reset to defaults?</AlertDialogTitle>
+              <AlertDialogDescription>
                 This will reset all platform settings to their default values. This action cannot be
                 undone.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setResetDialogOpen(false)}>
-                Cancel
-              </Button>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
               <Button variant="destructive" onClick={handleResetToDefaults}>
                 Reset
               </Button>
-            </DialogFooter>
-          </DialogPopup>
-        </Dialog>
+            </AlertDialogFooter>
+          </AlertDialogPopup>
+        </AlertDialog>
         <div className="flex justify-end gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={!hasChanges}>
             <XIcon data-icon="inline-start" />

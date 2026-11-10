@@ -31,6 +31,10 @@ import {
   FramePanel,
   FrameTitle,
   Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
   ScrollArea,
   Tabs,
   TabsPanel,
@@ -229,11 +233,13 @@ function ProviderDashboardPage() {
             <CardPanel className="flex flex-col gap-4">
               <Progress value={taskCompletion}>
                 <div className="flex w-full items-center justify-between gap-3">
-                  <span className="text-xs font-medium">Tasks completed</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {taskCompletion}%
-                  </span>
+                  <ProgressLabel className="text-xs">Tasks completed</ProgressLabel>
+                  <ProgressValue className="text-xs text-muted-foreground" />
                 </div>
+                {/* coss Progress renders children instead of its default track, so compose it. */}
+                <ProgressTrack>
+                  <ProgressIndicator />
+                </ProgressTrack>
               </Progress>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <MetricPill label="Open" value={openTasks.length} />

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { toastManager } from "@khanect/ui";
 import type { DataLayerRuntime, PatientDetail } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
+import { expectComposedDialogLayout, expectSameForm } from "./dialog-panel-layout.test-helpers";
 
 const { mockMutate, mockIsPending } = vi.hoisted(() => ({
   mockMutate: vi.fn(),
@@ -122,7 +123,7 @@ describe("EditPatientDialog", () => {
     mockIsPending.value = false;
   });
 
-  it("shows the selected label in the Gender trigger", () => {
+  it("composes header, DialogPanel body and DialogFooter inside one form", () => {
     renderWithProviders(
       <EditPatientDialog
         open={true}
@@ -132,7 +133,57 @@ describe("EditPatientDialog", () => {
       />,
     );
 
-    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent("male");
+    const inputs = [/First name/i, /Last name/i, /Date of birth/i, /Phone/i, /Email/i].map((l) =>
+      screen.getByLabelText(l),
+    );
+    const submit = screen.getByRole("button", { name: /Save changes/i });
+    expectComposedDialogLayout({
+      fields: [...inputs, screen.getByLabelText(/Gender/i)],
+      actions: [submit, screen.getByRole("button", { name: "Cancel" })],
+    });
+    expectSameForm(submit, inputs);
+  });
+
+  it("shows the selected label (exactly) in the Gender trigger", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={PATIENT}
+        runtime={mockRuntime}
+      />,
+    );
+
+    // Anchored: a bare "male" substring would also match "female".
+    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent(/^Male$/);
+  });
+
+  it("shows the display label, not the raw value, for a multi-word gender", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={{ ...PATIENT, gender: "prefer_not_to_say" } as PatientDetail}
+        runtime={mockRuntime}
+      />,
+    );
+
+    const trigger = screen.getByLabelText(/Gender/i);
+    expect(trigger).toHaveTextContent(/^Prefer not to say$/);
+    expect(trigger).not.toHaveTextContent("prefer_not_to_say");
+  });
+
+  it("shows the empty-option label when the patient has no gender", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={{ ...PATIENT, gender: null } as unknown as PatientDetail}
+        runtime={mockRuntime}
+      />,
+    );
+
+    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent(/^—$/);
   });
 
   it("submits the value chosen from the Gender select", async () => {
@@ -147,9 +198,9 @@ describe("EditPatientDialog", () => {
     );
 
     await user.click(screen.getByLabelText(/Gender/i));
-    await user.click(await screen.findByRole("option", { name: "female" }));
+    await user.click(await screen.findByRole("option", { name: "Female" }));
 
-    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent("female");
+    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent(/^Female$/);
 
     await user.click(screen.getByRole("button", { name: /Save changes/i }));
 

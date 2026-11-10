@@ -9,7 +9,7 @@ import { PlatformSidebar } from "./PlatformSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 import { TopNav } from "./TopNav";
-import { CommandPaletteProvider, CommandPalette } from "@/components/command-palette";
+import { CommandPaletteProvider } from "@/components/command-palette";
 import { ShortcutsHelp } from "@/components/shortcuts";
 
 import type { PersonaType } from "./sidebar-config";
@@ -130,7 +130,7 @@ export function AppShell({ persona }: AppShellProps) {
           </SidebarInset>
 
           <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-          <CommandPalette />
+          {/* The command palette is rendered once, by the persona sidebar (AppSidebar). */}
         </RightSidebarDrawerProvider>
       </SidebarProvider>
     </CommandPaletteProvider>

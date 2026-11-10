@@ -38,6 +38,19 @@ describe("CreateReferralModal", () => {
     expect(screen.getByText("Arjun Reddy")).toBeInTheDocument();
   });
 
+  it("puts the fields in DialogPanel and the actions in DialogFooter (coss DialogPopup has no padding)", async () => {
+    await renderCreateReferralModal();
+
+    const reason = screen.getByPlaceholderText("e.g., Cardiac surgery required");
+    expect(reason.closest('[data-slot="dialog-panel"]')).not.toBeNull();
+
+    for (const name of ["Cancel", "Send Referral"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button.closest('[data-slot="dialog-footer"]')).not.toBeNull();
+      expect(button.closest('[data-slot="dialog-panel"]')).toBeNull();
+    }
+  });
+
   it("shows validation error when required fields missing", async () => {
     const user = userEvent.setup();
     await renderCreateReferralModal();

@@ -5,6 +5,7 @@ import {
   DialogPopup,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
   DialogTitle,
   Input,
   Label,
@@ -71,78 +72,80 @@ export function AdjustStockDialog({ open, onOpenChange, item, runtime, onSuccess
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPopup className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Adjust stock</DialogTitle>
-        </DialogHeader>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-4"
+          className="contents"
         >
-          <div className="gap-y-1">
-            <Label className="text-xs">Current quantity</Label>
-            <Input type="number" value={item?.quantity ?? 0} disabled />
-          </div>
-          <form.Field name="newQuantity">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="adjust-qty" className="text-xs">
-                  New quantity
-                </Label>
-                <Input
-                  id="adjust-qty"
-                  type="number"
-                  min={0}
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(Number(e.target.value))}
-                />
-              </div>
-            )}
-          </form.Field>
-          <form.Field name="reason">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="adjust-reason" className="text-xs">
-                  Reason
-                </Label>
-                <Select
-                  items={REASON_ITEMS}
-                  value={f.state.value}
-                  onValueChange={(value) => {
-                    if (value) f.handleChange(value);
-                  }}
-                >
-                  <SelectTrigger id="adjust-reason">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectPopup>
-                    {REASON_ITEMS.map((reason) => (
-                      <SelectItem key={reason.value} value={reason.value}>
-                        {reason.label}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
-              </div>
-            )}
-          </form.Field>
-          <form.Field name="notes">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="adjust-notes" className="text-xs">
-                  Notes
-                </Label>
-                <Input
-                  id="adjust-notes"
-                  placeholder="Optional notes"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                />
-              </div>
-            )}
-          </form.Field>
+          <DialogHeader>
+            <DialogTitle>Adjust stock</DialogTitle>
+          </DialogHeader>
+          <DialogPanel className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <Label className="text-xs">Current quantity</Label>
+              <Input type="number" value={item?.quantity ?? 0} disabled />
+            </div>
+            <form.Field name="newQuantity">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="adjust-qty" className="text-xs">
+                    New quantity
+                  </Label>
+                  <Input
+                    id="adjust-qty"
+                    type="number"
+                    min={0}
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(Number(e.target.value))}
+                  />
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="reason">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="adjust-reason" className="text-xs">
+                    Reason
+                  </Label>
+                  <Select
+                    items={REASON_ITEMS}
+                    value={f.state.value}
+                    onValueChange={(value) => {
+                      if (value) f.handleChange(value);
+                    }}
+                  >
+                    <SelectTrigger id="adjust-reason">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {REASON_ITEMS.map((reason) => (
+                        <SelectItem key={reason.value} value={reason.value}>
+                          {reason.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="notes">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="adjust-notes" className="text-xs">
+                    Notes
+                  </Label>
+                  <Input
+                    id="adjust-notes"
+                    placeholder="Optional notes"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                  />
+                </div>
+              )}
+            </form.Field>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
