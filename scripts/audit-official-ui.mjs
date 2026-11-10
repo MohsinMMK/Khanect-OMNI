@@ -73,6 +73,8 @@ export const RULES = [
   { id: "sonner-import", re: /from ["']sonner["']/ },
   { id: "cmdk-import", re: /from ["']cmdk["']/ },
   { id: "react-day-picker-import", re: /from ["']react-day-picker(\/[^"']*)?["']/ },
+  // Base UI sets data-open/data-closed/data-starting-style, never Radix's data-state, so these never apply.
+  { id: "radix-data-state", re: /data-\[state=/ },
 ];
 
 /**

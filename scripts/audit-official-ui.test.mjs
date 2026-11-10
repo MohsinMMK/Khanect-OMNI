@@ -32,6 +32,11 @@ test("sonner, cmdk and react-day-picker imports are banned", () => {
   assert.deepEqual(ruleIds('import { DayPicker } from "@daypicker/react";'), []);
 });
 
+test("Radix data-state selectors are banned (Base UI sets data-open/data-closed instead)", () => {
+  assert.deepEqual(ruleIds('<DialogPopup className="motion-safe:data-[state=open]:slide-in-from-right-[400px]" />'), ["radix-data-state"]);
+  assert.deepEqual(ruleIds('<DialogPopup className="data-open:fade-in-0 data-starting-style:opacity-0" />'), []);
+});
+
 test("existing token rules still apply", () => {
   assert.deepEqual(ruleIds('<div className="bg-emerald-500" />'), ["bg-emerald"]);
   assert.deepEqual(ruleIds('<Badge variant="success" />'), ["variant-success"]);

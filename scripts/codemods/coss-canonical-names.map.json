@@ -26,6 +26,7 @@
     "DropdownMenuSub": "MenuSub",
     "DropdownMenuSubContent": "MenuSubPopup",
     "DropdownMenuSubTrigger": "MenuSubTrigger",
+    "DropdownMenuTrigger": "MenuTrigger",
     "HoverCard": "PreviewCard",
     "HoverCardContent": "PreviewCardPopup",
     "HoverCardTrigger": "PreviewCardTrigger",

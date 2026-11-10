@@ -76,3 +76,21 @@ test("returns files without @khanect/ui aliases unchanged", () => {
   const input = 'import { Button } from "@khanect/ui";\nconst b = <Button />;\n';
   assert.equal(run(input), input);
 });
+
+test("the map covers every legacy alias the installed coss registry files export", async () => {
+  const { readdirSync } = await import("node:fs");
+  const dir = new URL("../../packages/ui/src/components/", import.meta.url);
+  // Sheet* is banned outright in app code (Drawer replaces it); ToastPrimitive is the Base UI namespace, not an alias.
+  const notRenamed = new Set(["SheetContent", "SheetOverlay", "ToastPrimitive"]);
+  const registryAliases = {};
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx") && !f.includes(".test."))) {
+    const text = readFileSync(new URL(file, dir), "utf8");
+    for (const block of text.matchAll(/export\s*\{([^}]*)\}/g)) {
+      for (const part of block[1].split(",")) {
+        const m = part.trim().match(/^(?:type\s+)?(\w+)\s+as\s+(\w+)$/);
+        if (m && !notRenamed.has(m[2])) registryAliases[m[2]] = m[1];
+      }
+    }
+  }
+  assert.deepEqual(map.aliases, Object.fromEntries(Object.entries(registryAliases).sort(([a], [b]) => a.localeCompare(b))));
+});
