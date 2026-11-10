@@ -28,6 +28,15 @@ describe("icons (coss ui convention: lucide-react only)", () => {
     expect(offenders.map((file) => relative(srcDir, file))).toEqual([]);
   });
 
+  it("no ui component passes the Hugeicons-only weight prop to an icon", () => {
+    // lucide has no `weight`; it would be forwarded to the <svg> as an unknown attribute.
+    const offenders = [...sourceFiles(srcDir)]
+      .filter((file) => !file.endsWith(".test.ts") && !file.endsWith(".test.tsx"))
+      .filter((file) => /<[A-Z][\w.]*\b[^>]*\sweight=/.test(readFileSync(file, "utf8")));
+
+    expect(offenders.map((file) => relative(srcDir, file))).toEqual([]);
+  });
+
   it("@khanect/ui depends on lucide-react 1.70.0 and not on hugeicons", () => {
     const deps = {
       ...packageJson.dependencies,
