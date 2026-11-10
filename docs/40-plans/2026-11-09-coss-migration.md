@@ -445,3 +445,68 @@ Branch: `feat/coss-icons`, cut from `feat/coss-foundation`. The PR is stacked on
   - Expected: everything green and the grep empty.
 - [ ] **Step 3: Browser check** of `/dashboard`, `/patients`, `/schedule`, the sidebar and the command palette, in light and dark mode, against Stage 2 review focus 1–3. Take screenshots for the PR.
 - [ ] **Step 4:** Push `feat/coss-icons` and open a PR with base `feat/coss-foundation`, titled `refactor(ui): coss icons — Hugeicons → lucide-react`. List the 14 meaning fixes and the 3 call-site splits in the body.
+
+---
+
+## Stage 3: Primitives (every `@khanect/ui` component is the coss registry version)
+
+Branch: `feat/coss-primitives`, cut from `feat/coss-icons`. The PR is stacked on #14 and retargeted once it merges.
+
+**Inventory** (from a TypeScript scan of `apps/web-vite/app` and `packages/ui/src`, 2026-11-10):
+- The coss registry ships 57 `registry:ui` components. coss keeps legacy aliases for most renamed parts (`DialogContent`, `SheetContent`, `SelectContent`, `TabsTrigger`, `DropdownMenu*`, `ButtonGroup`, `HoverCard*`, `CardContent`, …).
+- Parts the app uses that coss does **not** ship: `FieldGroup`/`FieldContent`/`FieldLegend`/`FieldSeparator`/`FieldSet` (2 files), `InputGroupButton` (1), `Item*` (2), `NativeSelect` (9 files; the research note said 0, which was wrong), `CalendarDayButton` (1), `Card size` (9), the cmdk-based Command parts (3), Alert `destructive` (11) and TabsList `line` (1).
+- sonner: 35 files, 63 calls (`toast.success` 37, `toast.error` 28, `toast.info` 2), all with a plain message argument. One `<Toaster>` in `AppShell.tsx`.
+
+**Stage 3 global constraints (in addition to the plan's Global Constraints):**
+- `packages/ui/src/components` holds exactly the coss `registry:ui` components except `chat`, `composer` and the `ui`/`fonts` bundles (55 files), plus `chart.tsx` (the documented Recharts exception). Each is installed with `pnpm --dir packages/ui exec shadcn add @coss/<name> --overwrite --yes` and never hand-edited. The hooks are coss's `use-media-query` and `use-copy-to-clipboard`; `use-mobile` is removed.
+- Call sites use coss's **canonical** names (`DialogPopup`, `SheetPopup`→Drawer, `SelectPopup`, `TabsTab`/`TabsPanel`, `CardPanel`, `Menu*`, `Group`, `PreviewCard*`, `TooltipPopup`, `PopoverPopup`, `CollapsiblePanel`, `AccordionPanel`, `RadioGroupItem`→`Radio`). The legacy aliases stay in the registry files but the app does not use them.
+- No `sonner`, `cmdk`, `react-day-picker`, `input-otp` dependency or import remains in `apps/web-vite` or `packages/ui`.
+- Clinical colours: Alert `destructive` → `error`. Badge keeps `destructive`/`secondary`/`outline`/`default` as today; no call site gains `success`, `warning` or `info` (the audit's existing bans stay until Stage 8).
+- The sidebar primitive is replaced here, like every other primitive. Stage 4 keeps the shell and page-kit composition work.
+
+**Stage 3 review focus:**
+1. **Select labels.** Base UI's `SelectValue` shows the raw value unless the root gets `items`. Every Select (and every former NativeSelect) must show its label, never a value like `__all_providers__`. → per-file call-site work, plus a test that each `<Select` in the app passes `items`.
+2. **Sheet → Drawer.** Side panels keep opening from the right, keep scrolling long content, keep their close control and keep focus inside while open.
+3. **Toasts.** Every former `toast.success/error/info` still shows, with the same text and type, and the provider renders once.
+4. **Command palettes.** Keyboard filtering, groups, Enter-to-run and shortcuts still work in the global and patient palettes.
+5. **Forms.** Field/Fieldset rebuilds keep labels bound to their controls and errors announced.
+
+### Task 3.1: Guards (RED)
+
+**Files:**
+- Create `packages/ui/src/components/coss-registry.test.ts`: the components directory equals the allowed set above; `src/index.ts` exports each of them and nothing removed; no file imports `sonner`, `cmdk`, `react-day-picker` or `input-otp`; `package.json` has none of those dependencies and has `@daypicker/react`.
+- Create `apps/web-vite/app/test/coss-primitives.test.ts`: no app file imports `sonner`, `cmdk`, `react-day-picker`, or a removed component path (`sheet`, `dropdown-menu`, `hover-card`, `button-group`, `input-otp`, `native-select`, `item`, `sonner`, `direction`, `use-mobile`); no app file imports a legacy alias name from `@khanect/ui`; every `<Select` element passes `items`.
+- Modify `scripts/audit-official-ui.mjs` (+ its test): add `sonner-import`, `cmdk-import`, `react-day-picker-import` rules.
+
+- [ ] Write the tests; run them. Expected: FAIL.
+
+### Task 3.2: Install coss into `packages/ui`
+
+- [ ] Run the `shadcn add @coss/<name> --overwrite --yes` for the 55 components and two hooks; delete every other component file and `use-mobile`; rewrite `src/index.ts`; swap dependencies (`@daypicker/react` in, `sonner`/`cmdk`/`react-day-picker`/`input-otp`/`embla-carousel-react`/`react-resizable-panels`/`next-themes` out where unused).
+- [ ] Check `git diff packages/ui/src/styles/globals.css`: only additions the registry items declare (toast keyframes and the like) may land; tokens stay as Stage 1 set them.
+- [ ] Replace `badge.test.tsx`, `button.test.tsx`, `card.test.tsx` with tests of the coss behaviour the app relies on (Badge variants, Button `loading`, Card slots).
+- [ ] `pnpm --dir packages/ui run typecheck && pnpm --dir packages/ui run test`. Expected: green, and the Task 3.1 ui test passes.
+
+### Task 3.3: Canonical names codemod
+
+- [ ] Create `scripts/codemods/coss-canonical-names.mjs` (+ `node:test` tests), built like the Stage 2 codemod on the TypeScript rename service: for each import from `@khanect/ui` whose name is a legacy alias, rename it and every reference to the canonical name, merging imports. It throws on collisions.
+- [ ] Run it over `apps/web-vite/app`.
+
+### Task 3.4: Call-site migration (one workflow, files partitioned so no two agents touch a file)
+
+Per file, every applicable item:
+- `toast.<type>(msg)` → `toastManager.add({ type: "<type>", title: msg })` from `@khanect/ui`.
+- Sheet → `Drawer position="right"` with `DrawerPopup`/`DrawerHeader`/`DrawerTitle`/`DrawerDescription`/`DrawerPanel`/`DrawerFooter`.
+- Select roots get `items`; `NativeSelect` becomes coss `Select` with `items`.
+- Card `size` removed; Alert `destructive` → `error`; TabsList `line` → `underline`; Field parts rebuilt with `Fieldset`/`FieldsetLegend` and plain `div`s; `InputGroupButton` → `Button` inside `InputGroupAddon`; `Item*` rebuilt from `Frame`/`Card`.
+- Command palettes (`CommandPalette.tsx`, `PatientCommandPalette.tsx`) → the items-driven coss Command; Calendar call sites → coss `Calendar`.
+- Shared wiring done first, inline: `<ToastProvider position="bottom-right">` replaces `<Toaster>` in `AppShell.tsx`, and `isolate` is added to the root wrapper in `__root.tsx`.
+- Tests that mock `sonner` or query cmdk/sheet markup are updated to the coss behaviour.
+- [ ] Gate: `cd apps/web-vite && pnpm exec tsc --noEmit`, `pnpm exec vp lint`, the Task 3.1 tests and the full web suite are green.
+
+### Task 3.5: Review, verification and PR
+
+- [ ] Whole-branch review workflow (lenses: Select labels, Drawer behaviour, toasts, command palettes, forms, call-site API misuse), one adversarial verifier per finding; fix confirmed findings with a failing test first.
+- [ ] Full verification per the Global Constraints, plus a browser check (light and dark) of dashboard, patients (filters drawer, edit drawer), schedule (filter Selects), the command palette, a toast, and a dialog form.
+- [ ] Update `AGENTS.md` (Badges and UI package bullets) and `docs/20-design` references to removed components.
+- [ ] Push `feat/coss-primitives`; open a PR with base `feat/coss-icons`, titled `refactor(ui): coss primitives — registry components, toast, command, drawer`.
