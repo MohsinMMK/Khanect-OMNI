@@ -8,7 +8,9 @@ describe("patient routes use coss parts (Stage 5)", () => {
   it("new patient form shows a create error in a red coss Alert, not a hand-built box", () => {
     const source = read("_authenticated._admin.patients.new.lazy.tsx");
 
-    expect(source).toMatch(/<Alert variant="error">[\s\S]*?\{mutation\.error\.message\}[\s\S]*?<\/Alert>/);
+    // SafeMessage: a fixed message, never the server's text (behaviour covered in the route's own test).
+    expect(source).toMatch(/<Alert variant="error">[\s\S]*?Couldn&apos;t create the patient\.[\s\S]*?<\/Alert>/);
+    expect(source).not.toContain("mutation.error.message");
     expect(source).not.toMatch(/border-destructive\/\d+|bg-destructive\/\d+/);
     expect(source).not.toMatch(/\bgap-y-\d/);
   });

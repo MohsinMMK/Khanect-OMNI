@@ -88,12 +88,27 @@ describe("CreateHospitalSheet", () => {
     });
   });
 
-  it("shows a server error in the error Alert", async () => {
+  it("shows a fixed message, never the server's text, when creating fails", async () => {
     const user = userEvent.setup();
-    serverFailure.error = new Error("Slug already taken");
+    const raw = "Failed to create hospital: duplicate key value violates unique constraint tenants_slug_key";
+    serverFailure.error = new Error(raw);
     renderSheet();
     await user.type(screen.getByLabelText("Hospital Name"), "Apollo");
     await user.click(screen.getByRole("button", { name: "Create Hospital" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Slug already taken");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't create the hospital. Try again.");
+    expect(alert).not.toHaveTextContent("tenants_slug_key");
+    expect(alert).not.toHaveTextContent(raw);
+  });
+
+  it("keeps the server function's own duplicate-slug message", async () => {
+    const user = userEvent.setup();
+    serverFailure.error = new Error("A hospital with this slug already exists");
+    renderSheet();
+    await user.type(screen.getByLabelText("Hospital Name"), "Apollo");
+    await user.click(screen.getByRole("button", { name: "Create Hospital" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "A hospital with this slug already exists",
+    );
   });
 });

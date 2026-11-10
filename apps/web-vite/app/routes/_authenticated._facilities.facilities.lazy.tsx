@@ -776,7 +776,7 @@ function FacilitiesJobsContent() {
           ).map(({ key, label, count }) => (
             <ToggleGroupItem key={key} value={key}>
               {label}
-              <Badge variant={key === "overdue" && count > 0 ? "error" : "secondary"} className="tabular-nums">
+              <Badge variant="secondary" className="tabular-nums">
                 {count}
               </Badge>
             </ToggleGroupItem>

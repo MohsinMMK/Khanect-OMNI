@@ -44,4 +44,22 @@ describe("AppointmentDetailSheet", () => {
       expect(isSwipeExempt(element)).toBe(true);
     }
   });
+
+  it("shows a failed status change with a fixed message, never the server's text", () => {
+    const raw = 'update on table "appointments" violates check constraint appointments_status_check';
+    render(
+      <AppointmentDetailSheet
+        event={event}
+        open
+        onOpenChange={vi.fn()}
+        resolvePatient={() => "Ravi Kumar"}
+        error={new Error(raw)}
+      />,
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't update appointment");
+    expect(alert).toHaveTextContent("The change wasn't saved. Try again.");
+    expect(alert).not.toHaveTextContent("appointments_status_check");
+  });
 });

@@ -72,6 +72,55 @@ describe("BedTile", () => {
   });
 });
 
+/**
+ * Height overrides must also override the coss `sm:` height, or tailwind-merge keeps `sm:h-8` and the
+ * bed collapses to 32px above 640px. Beds without an onClick are read-only coss Cards, not dead buttons.
+ */
+const classTokens = (element: Element) => element.className.split(/\s+/);
+
+describe("BedCard sizing and interactivity", () => {
+  it("keeps its 120px height above the sm breakpoint when clickable", () => {
+    render(<BedCard bed={bed()} onClick={vi.fn()} />);
+    const tokens = classTokens(screen.getByRole("button", { name: /101/ }));
+
+    expect(tokens).not.toContain("sm:h-8");
+    expect(tokens).toEqual(expect.arrayContaining(["h-30", "sm:h-30"]));
+  });
+
+  it("is a read-only coss Card, out of the tab order, without an onClick", () => {
+    const { container } = render(<BedCard bed={bed({ status: "occupied" })} patientName="Jane Roe" />);
+
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("button, [tabindex]")).toBeNull();
+    const card = screen.getByText("101").closest("[data-slot=card]") as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(classTokens(card)).toContain("h-30");
+    expect(screen.getByText("Occupied")).toHaveAttribute("data-slot", "badge");
+    expect(screen.getByText("Jane Roe")).toBeInTheDocument();
+  });
+});
+
+describe("BedTile sizing and interactivity", () => {
+  it("keeps its content height above the sm breakpoint when clickable", () => {
+    render(<BedTile number="7" status="available" onClick={vi.fn()} />);
+    const tokens = classTokens(screen.getByRole("button", { name: /7.*Available/ }));
+
+    expect(tokens).not.toContain("sm:h-8");
+    expect(tokens).toEqual(expect.arrayContaining(["h-auto", "sm:h-auto", "min-h-24"]));
+  });
+
+  it("is a read-only coss Card, out of the tab order, without an onClick", () => {
+    const { container } = render(<BedTile number="7" status="cleaning" />);
+
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("button, [tabindex]")).toBeNull();
+    const card = screen.getByText("7").closest("[data-slot=card]") as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(classTokens(card)).toContain("min-h-24");
+    expect(screen.getByText("Cleaning")).toBeInTheDocument();
+  });
+});
+
 describe("WardBedsCard", () => {
   it("is a coss Card with the occupancy in the card action", () => {
     render(

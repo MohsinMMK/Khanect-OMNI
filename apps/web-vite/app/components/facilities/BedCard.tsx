@@ -11,14 +11,16 @@ import {
   CardHeader,
   CardPanel,
   CardTitle,
+  cn,
 } from "@khanect/ui";
 import { BedIcon, CircleCheckIcon, SparklesIcon, UserIcon, WrenchIcon, type LucideIcon } from "lucide-react";
 import type { WardBed } from "@khanect/data-layer";
 
 /**
  * Bed board parts shared by the facilities bed board (live data) and the admin bed board (demo
- * data): one status table, a bed tile (coss Button, so beds stay keyboard reachable) and a ward
- * card (coss Card with the occupancy in the card action). Only maintenance keeps a destructive tint.
+ * data): one status table, a bed tile (coss Button when clickable, so beds stay keyboard reachable)
+ * and a ward card (coss Card with the occupancy in the card action). Only maintenance keeps a
+ * destructive tint.
  */
 export type BedStatus = "occupied" | "available" | "cleaning" | "maintenance";
 
@@ -43,6 +45,43 @@ export function toBedStatus(status: string): BedStatus {
   return "maintenance";
 }
 
+/** Icon sizing the coss Button gives bare svgs, set explicitly so read-only Cards match. */
+const BED_ICON_CLASS = "size-4.5 opacity-80 sm:size-4";
+
+/**
+ * A bed is a coss Button when it opens something and a read-only coss Card otherwise, so keyboard
+ * users never tab through dead controls. `className` overrides the coss Button height, so it must
+ * set the `sm:` height too or tailwind-merge keeps `sm:h-8` (guarded by test/button-heights.test.ts).
+ */
+function BedSurface({
+  onClick,
+  className,
+  children,
+}: {
+  onClick?: () => void;
+  className: string;
+  children: ReactNode;
+}) {
+  const layout = cn("flex-col items-stretch justify-between p-3 text-left", className);
+  if (onClick) {
+    return (
+      <Button variant="outline" onClick={onClick} className={layout}>
+        {children}
+      </Button>
+    );
+  }
+  return (
+    <Card
+      className={cn(
+        "gap-2 rounded-lg font-medium text-base before:rounded-[calc(var(--radius-lg)-1px)] sm:text-sm",
+        layout,
+      )}
+    >
+      {children}
+    </Card>
+  );
+}
+
 export function BedTile({
   number,
   status,
@@ -50,23 +89,19 @@ export function BedTile({
 }: {
   number: string;
   status: string;
-  onClick: () => void;
+  onClick?: () => void;
 }) {
   const config = BED_STATUS[toBedStatus(status)];
   const Icon = config.icon;
 
   return (
-    <Button
-      variant="outline"
-      onClick={onClick}
-      className="h-auto min-h-24 w-full flex-col items-stretch justify-between p-3 text-left"
-    >
-      <Icon aria-hidden="true" className={config.iconClass} />
+    <BedSurface onClick={onClick} className="h-auto min-h-24 w-full sm:h-auto">
+      <Icon aria-hidden="true" className={cn(BED_ICON_CLASS, config.iconClass)} />
       <span className="flex min-w-0 flex-col gap-1">
         <span className="text-2xl font-semibold leading-none">{number}</span>
         <span className="truncate text-xs font-normal text-muted-foreground">{config.label}</span>
       </span>
-    </Button>
+    </BedSurface>
   );
 }
 
@@ -100,7 +135,7 @@ export function WardBedsCard({
 
 interface BedCardProps {
   bed: WardBed;
-  onClick: () => void;
+  onClick?: () => void;
   patientName?: string;
   patientAvatarUrl?: string;
 }
@@ -109,11 +144,7 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
   const config = BED_STATUS[toBedStatus(bed.status)];
 
   return (
-    <Button
-      variant="outline"
-      onClick={onClick}
-      className="h-30 w-35 flex-col items-stretch justify-between p-3 text-left"
-    >
+    <BedSurface onClick={onClick} className="h-30 w-35 sm:h-30">
       <span className="flex items-start">
         <Badge variant={config.badge}>{config.label}</Badge>
       </span>
@@ -128,12 +159,12 @@ export function BedCard({ bed, onClick, patientName, patientAvatarUrl }: BedCard
                 <AvatarFallback className="text-xs">{patientName.slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
             ) : (
-              <UserIcon aria-hidden="true" className="text-muted-foreground" />
+              <UserIcon aria-hidden="true" className={cn(BED_ICON_CLASS, "text-muted-foreground")} />
             )}
             <span className="truncate text-xs font-normal text-muted-foreground">{patientName}</span>
           </span>
         )}
       </span>
-    </Button>
+    </BedSurface>
   );
 }

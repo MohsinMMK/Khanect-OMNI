@@ -93,7 +93,8 @@ export function CreateClaimSheet({
       setInvoiceIds([""]);
       setNotes("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create claim");
+      console.error("Claim creation failed", e);
+      setError("Couldn't create the claim. Try again.");
     }
   }
 

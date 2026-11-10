@@ -83,9 +83,10 @@ export function ReminderSettings() {
       toastManager.add({ type: "success", title: "Reminder settings saved" });
     },
     onError: (error: Error) => {
+      console.error("Reminder settings save failed", error);
       toastManager.add({
         type: "error",
-        title: error.message || "Failed to save reminder settings",
+        title: "Couldn't save the reminder settings. Try again.",
       });
     },
   });

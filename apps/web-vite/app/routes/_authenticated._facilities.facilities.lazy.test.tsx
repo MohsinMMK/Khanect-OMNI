@@ -54,7 +54,8 @@ describe("facilities jobs page", () => {
 
     const overdueCount = within(within(filters).getByRole("button", { name: /^Overdue/ })).getByText("1");
     expect(overdueCount).toHaveAttribute("data-slot", "badge");
-    expect(overdueCount.className).toContain("destructive");
+    // The filter counts were never red; only the job badges carry overdue red.
+    expect(overdueCount.className).not.toContain("destructive");
 
     await user.click(within(filters).getByRole("button", { name: /^Overdue/ }));
     expect(within(filters).getByRole("button", { name: /^Overdue/ })).toHaveAttribute("aria-pressed", "true");
@@ -104,7 +105,7 @@ describe("facilities jobs page", () => {
     for (const label of ["Overdue", "Urgent"]) {
       const badge = within(boiler).getByText(label);
       expect(badge).toHaveAttribute("data-slot", "badge");
-      expect(badge.className).toContain("destructive");
+      expect(badge).toHaveClass("bg-destructive");
     }
 
     const security = screen.getByText("Security Patrol — Main Building Block C").closest("[data-slot=card]") as HTMLElement;

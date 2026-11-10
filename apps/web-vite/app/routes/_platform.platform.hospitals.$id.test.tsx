@@ -23,19 +23,21 @@ const ErrorComponent = (
 ).options.errorComponent;
 
 describe("platform hospital detail load error", () => {
-  it("reports the failure in a coss error Alert", () => {
-    render(<ErrorComponent error={new Error("Hospital not found")} />);
+  it("reports the failure in a coss error Alert with a fixed message (SafeMessage)", () => {
+    const raw = "Failed to load users: permission denied for table profiles";
+    render(<ErrorComponent error={new Error(raw)} />);
 
     const alert = screen.getByRole("alert");
     expect(alert).toHaveAttribute("data-slot", "alert");
     expect(alert.className).toContain("border-destructive");
     expect(alert).toHaveTextContent("Failed to load hospital");
-    expect(alert).toHaveTextContent("Hospital not found");
+    expect(alert).toHaveTextContent("Refresh the page or try again later.");
+    expect(alert).not.toHaveTextContent(raw);
   });
 
-  it("falls back to a generic message when the error has none", () => {
+  it("shows the same fixed message when the error has none", () => {
     render(<ErrorComponent error={new Error("")} />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("An unexpected error occurred");
+    expect(screen.getByRole("alert")).toHaveTextContent("Refresh the page or try again later.");
   });
 });

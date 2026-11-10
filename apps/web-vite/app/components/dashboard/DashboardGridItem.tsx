@@ -117,7 +117,7 @@ export function DashboardGridItem({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-7 text-muted-foreground hover:text-destructive"
+                  className="size-7 text-muted-foreground hover:text-destructive sm:size-7"
                   onClick={onRemove}
                   aria-label={`Remove ${title}`}
                 />
@@ -158,7 +158,7 @@ function NudgeButton({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-7 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="size-7 text-xs text-muted-foreground hover:bg-muted hover:text-foreground sm:size-7"
           onClick={onClick}
           aria-label={label}
         />

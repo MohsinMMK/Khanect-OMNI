@@ -1,14 +1,29 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { renderWithProviders } from "@/test/utils";
 import { createTestRuntime } from "@/test/create-test-runtime";
 import { LabResultsModal } from "./LabResultsModal";
 
+/**
+ * A server failure is returned outside a spy: a vi.fn whose result is a rejected promise fails
+ * the test even though the mutation handles the rejection.
+ */
+const serverFailure = vi.hoisted(() => ({ error: null as Error | null }));
+
 vi.mock("@/lib/server-fns/lab", () => ({
-  enterLabResultServerFn: vi.fn(),
-  approveLabResultsServerFn: vi.fn(),
+  enterLabResultServerFn: () =>
+    serverFailure.error ? Promise.reject(serverFailure.error) : Promise.resolve({}),
+  approveLabResultsServerFn: () =>
+    serverFailure.error ? Promise.reject(serverFailure.error) : Promise.resolve({}),
 }));
+
+/** What Supabase puts in an error: never shown to the user (SafeMessage). */
+const RAW_DB_ERROR = "duplicate key value violates unique constraint lab_results_pkey";
+
+afterEach(() => {
+  serverFailure.error = null;
+});
 
 const FULFILLMENT_ITEM_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -134,6 +149,34 @@ describe("LabResultsModal coss composition", () => {
     expect(screen.getByLabelText("Unit")).toHaveAttribute("placeholder", "e.g. g/dL");
     expect(screen.getByLabelText("Reference Range")).toHaveAttribute("placeholder", "e.g. 13.5-17.5");
     expect(screen.getByLabelText("Notes").tagName).toBe("TEXTAREA");
+  });
+
+  it("shows a fixed message, not the server's text, when saving a result fails", async () => {
+    serverFailure.error = new Error(RAW_DB_ERROR);
+    const user = userEvent.setup();
+    renderModalWithResults([{ id: "r-1", test_name: "Haemoglobin", value: null }]);
+
+    await user.click(await screen.findByRole("button", { name: "Enter Result" }));
+    await user.type(screen.getByLabelText("Value"), "14.2");
+    await user.type(screen.getByLabelText("Unit"), "g/dL");
+    await user.type(screen.getByLabelText("Reference Range"), "13.5-17.5");
+    await user.click(screen.getByRole("button", { name: "Save Result" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't save the lab result. Try again.");
+    expect(alert).not.toHaveTextContent(RAW_DB_ERROR);
+  });
+
+  it("shows a fixed message, not the server's text, when approving fails", async () => {
+    serverFailure.error = new Error(RAW_DB_ERROR);
+    const user = userEvent.setup();
+    renderModalWithResults([entered("r-1", "Haemoglobin", "normal")]);
+
+    await user.click(await screen.findByRole("button", { name: "Approve All Results" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't approve the lab results. Try again.");
+    expect(alert).not.toHaveTextContent(RAW_DB_ERROR);
   });
 
   it("shows no results in coss Empty", async () => {

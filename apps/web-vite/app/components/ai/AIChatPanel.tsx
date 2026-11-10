@@ -130,7 +130,9 @@ export function AIChatPanel({
         setSessionId(response.session_id);
         setMessages((prev) => [...prev, { role: "assistant", content: response.content }]);
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to get AI response";
+        // SafeMessage: the server's text can carry internals, so the user sees a fixed message.
+        console.error("AI query failed", err);
+        const message = "Couldn't get a response from the AI assistant. Try again.";
         setError(message);
         setFailedMessage(trimmed);
         toastManager.add({ type: "error", title: message });

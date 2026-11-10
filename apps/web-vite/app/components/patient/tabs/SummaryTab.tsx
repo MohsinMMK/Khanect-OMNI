@@ -217,7 +217,7 @@ export function SummaryTab({ record, onTabChange, runtime }: SummaryTabProps) {
                   <li key={note.id}>
                     <Button
                       variant="outline"
-                      className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal p-3 text-left"
+                      className="h-auto w-full flex-col items-start gap-0.5 whitespace-normal p-3 text-left sm:h-auto"
                       onClick={() => onTabChange("notes")}
                     >
                       <span className="w-full truncate text-sm font-medium">{note.title}</span>

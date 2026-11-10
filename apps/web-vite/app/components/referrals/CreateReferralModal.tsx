@@ -72,7 +72,8 @@ export function CreateReferralModal({
       });
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create referral");
+      console.error("Referral creation failed", e);
+      setError("Couldn't create the referral. Try again.");
     }
   }
 

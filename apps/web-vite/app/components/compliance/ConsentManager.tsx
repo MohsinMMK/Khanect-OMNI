@@ -63,7 +63,7 @@ const STATUS_FILTER_ITEMS = [
 const STATUS_BADGE_VARIANT = {
   active: "default",
   expired: "secondary",
-  withdrawn: "error",
+  withdrawn: "destructive",
 } as const satisfies Record<ConsentRecord["status"], ComponentProps<typeof Badge>["variant"]>;
 
 /** Consent status as a stock coss Badge; only a withdrawal is red. */

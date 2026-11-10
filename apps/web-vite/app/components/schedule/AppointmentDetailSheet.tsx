@@ -173,7 +173,7 @@ export function AppointmentDetailSheet({
               <Alert variant="error">
                 <CircleAlertIcon />
                 <AlertTitle>Couldn't update appointment</AlertTitle>
-                <AlertDescription>{error.message}</AlertDescription>
+                <AlertDescription>The change wasn&apos;t saved. Try again.</AlertDescription>
               </Alert>
             ) : null}
 

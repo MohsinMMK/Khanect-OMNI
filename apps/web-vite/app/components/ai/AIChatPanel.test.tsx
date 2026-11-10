@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
 import { AIChatPanel } from "./AIChatPanel";
 
 vi.mock("@/lib/server-fns/ai", () => ({
@@ -53,7 +54,9 @@ describe("AIChatPanel coss composition", () => {
 
   it("shows a failed request in a coss error Alert with a Retry action", async () => {
     const { queryAiServerFn } = await import("@/lib/server-fns/ai");
-    vi.mocked(queryAiServerFn).mockRejectedValueOnce(new Error("AI service unavailable"));
+    const raw = 'relation "ai_sessions" does not exist (SQLSTATE 42P01)';
+    vi.mocked(queryAiServerFn).mockRejectedValueOnce(new Error(raw));
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
     const user = userEvent.setup();
     render(<AIChatPanel />);
 
@@ -62,7 +65,14 @@ describe("AIChatPanel coss composition", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveAttribute("data-slot", "alert");
-    expect(alert).toHaveTextContent("AI service unavailable");
+    // SafeMessage: a fixed message, never the server's own text.
+    expect(alert).toHaveTextContent("Couldn't get a response from the AI assistant. Try again.");
+    expect(screen.queryByText(raw, { exact: false })).not.toBeInTheDocument();
+    expect(addToast).toHaveBeenCalledWith({
+      type: "error",
+      title: "Couldn't get a response from the AI assistant. Try again.",
+    });
+    addToast.mockRestore();
     const retry = within(alert).getByRole("button", { name: "Retry" });
     expect(retry.closest('[data-slot="alert-action"]')).not.toBeNull();
 

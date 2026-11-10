@@ -79,7 +79,8 @@ export function ClaimDetailSheet({ claim, open, onOpenChange, runtime }: ClaimDe
       setApprovedAmount("");
       setRejectionReason("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to update status");
+      console.error("Claim status update failed", e);
+      setError("Couldn't update the claim status. Try again.");
     }
   }
 

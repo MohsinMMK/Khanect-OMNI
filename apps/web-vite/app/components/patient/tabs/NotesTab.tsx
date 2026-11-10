@@ -114,7 +114,8 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
           cancelEdit();
         },
         onError: (err: Error) => {
-          toastManager.add({ type: "error", title: err.message || "Failed to update note" });
+          console.error("Clinical note update failed", err);
+          toastManager.add({ type: "error", title: "Couldn't update the note. Try again." });
         },
       },
     );
@@ -178,7 +179,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                     ) : (
                       <Button
                         variant="ghost"
-                        className="-m-2 h-auto min-w-0 flex-1 flex-col items-start gap-0.5 whitespace-normal p-2 text-left"
+                        className="-m-2 h-auto min-w-0 sm:h-auto flex-1 flex-col items-start gap-0.5 whitespace-normal p-2 text-left"
                         aria-expanded={isExpanded}
                         aria-controls={isExpanded ? bodyId : undefined}
                         onClick={() => toggle(note.id)}

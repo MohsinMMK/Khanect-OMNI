@@ -365,7 +365,7 @@ function PatientsListContent() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:text-foreground h-7 px-2"
+            className="text-muted-foreground hover:text-foreground h-7 px-2 sm:h-7"
             onClick={() => handleFiltersChange({})}
             data-testid="clear-all-filters"
           >

@@ -43,7 +43,7 @@ describe("audit logs page", () => {
 
     const deleteBadge = within(rowFor("Draft Report #R-3301")).getByText("delete");
     expect(deleteBadge).toHaveAttribute("data-slot", "badge");
-    expect(deleteBadge.className).toContain("text-destructive");
+    expect(deleteBadge).toHaveClass("bg-destructive");
 
     for (const [resource, action] of [
       ["Staff Account #S-4412", "create"],

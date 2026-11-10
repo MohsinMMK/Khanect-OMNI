@@ -219,7 +219,7 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
                 <Button
                   id={id}
                   variant="ghost"
-                  className="h-auto justify-start gap-2 p-0 text-left text-sm font-semibold text-muted-foreground hover:bg-transparent"
+                  className="h-auto justify-start gap-2 p-0 text-left text-sm font-semibold text-muted-foreground hover:bg-transparent sm:h-auto"
                 >
                   <span>{formatDisplayDate(value)}</span>
                   <ChevronsUpDownIcon data-icon="inline-end" />

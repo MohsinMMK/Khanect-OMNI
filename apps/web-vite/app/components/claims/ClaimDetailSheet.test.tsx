@@ -90,7 +90,9 @@ describe("ClaimDetailSheet", () => {
 
   it("shows a failed status change as a coss error alert", async () => {
     const user = userEvent.setup({ delay: null });
-    mutateAsync.mockRejectedValueOnce(new Error("Claim is locked"));
+    mutateAsync.mockRejectedValueOnce(
+      new Error('update or delete on table "claims" violates foreign key constraint claims_invoice_fk'),
+    );
     render(
       <ClaimDetailSheet
         claim={claim}
@@ -104,6 +106,7 @@ describe("ClaimDetailSheet", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveAttribute("data-slot", "alert");
-    expect(alert).toHaveTextContent("Claim is locked");
+    expect(alert).toHaveTextContent("Couldn't update the claim status. Try again.");
+    expect(alert).not.toHaveTextContent("claims_invoice_fk");
   });
 });

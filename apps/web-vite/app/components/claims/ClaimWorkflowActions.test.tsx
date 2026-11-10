@@ -30,7 +30,7 @@ describe("ClaimWorkflowActions", () => {
     render(<ClaimWorkflowActions status="rejected" onTransition={vi.fn()} />);
 
     const badges = steps().map((item) => item.querySelector('[data-slot="badge"]')!);
-    expect(badges[2].className).toContain("destructive");
+    expect(badges[2]).toHaveClass("bg-destructive");
     expect(badges.filter((badge) => badge.className.includes("destructive"))).toHaveLength(1);
     expect(screen.getByText("This claim has been rejected.")).toHaveClass("text-destructive");
   });

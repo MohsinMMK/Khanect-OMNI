@@ -1,14 +1,28 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
+
+const mutate = vi.hoisted(() => vi.fn());
 
 vi.mock("@khanect/data-layer", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@khanect/data-layer")>();
-  return { ...actual, useUpdateClinicalNoteMutation: () => ({ mutate: vi.fn(), isPending: false }) };
+  return { ...actual, useUpdateClinicalNoteMutation: () => ({ mutate, isPending: false }) };
 });
 
 import { NotesTab } from "./NotesTab";
 import { workspaceRecord, workspaceRuntime } from "../workspace/PatientWorkspace.fixtures";
+
+const AUTHOR_ID = "author-1";
+/** A note the current user wrote just now, so it can be edited. */
+const ownRecentRecord = {
+  ...workspaceRecord,
+  clinicalNotes: workspaceRecord.clinicalNotes.map((note) => ({
+    ...note,
+    authorId: AUTHOR_ID,
+    recordedAt: new Date().toISOString(),
+  })),
+};
 
 describe("NotesTab", () => {
   it("filters notes by type with a coss toggle group", async () => {
@@ -53,5 +67,43 @@ describe("NotesTab", () => {
 
     await user.click(screen.getByRole("button", { name: "New note" }));
     expect(onNewNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the note toggle grow above sm (h-auto must also override the Button's sm:h-8)", () => {
+    render(<NotesTab record={workspaceRecord} runtime={workspaceRuntime} onNewNote={vi.fn()} />);
+
+    const classes = screen.getByRole("button", { name: /Follow-up note/ }).className.split(/\s+/);
+    expect(classes).toContain("h-auto");
+    expect(classes).toContain("sm:h-auto");
+    expect(classes).not.toContain("sm:h-8");
+  });
+
+  it("toasts a fixed message, never the server's text, when saving an edit fails", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    render(
+      <NotesTab
+        record={ownRecentRecord}
+        runtime={workspaceRuntime}
+        currentUserId={AUTHOR_ID}
+        onNewNote={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(mutate).toHaveBeenCalledTimes(1);
+
+    const [, options] = mutate.mock.calls[0];
+    act(() => options.onError(new Error('permission denied for table "clinical_notes"')));
+
+    expect(addToast).toHaveBeenCalledWith({
+      type: "error",
+      title: "Couldn't update the note. Try again.",
+    });
+    expect(addToast).not.toHaveBeenCalledWith(
+      expect.objectContaining({ title: expect.stringContaining("clinical_notes") }),
+    );
+    addToast.mockRestore();
   });
 });

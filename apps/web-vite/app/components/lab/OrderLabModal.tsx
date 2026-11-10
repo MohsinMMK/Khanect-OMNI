@@ -69,7 +69,8 @@ export function OrderLabModal({
       onClose();
     },
     onError: (err: Error) => {
-      setError(err.message);
+      console.error("Lab order creation failed", err);
+      setError("Couldn't create the lab order. Try again.");
     },
   });
 

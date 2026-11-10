@@ -109,7 +109,10 @@ export function LabResultsModal({
       setEditingResult(null);
       resetForm();
     },
-    onError: (err: Error) => setError(err.message),
+    onError: (err: Error) => {
+      console.error("Lab result entry failed", err);
+      setError("Couldn't save the lab result. Try again.");
+    },
   });
 
   const approveResults = useMutation({
@@ -118,7 +121,10 @@ export function LabResultsModal({
     onSuccess: () => {
       onClose();
     },
-    onError: (err: Error) => setError(err.message),
+    onError: (err: Error) => {
+      console.error("Lab results approval failed", err);
+      setError("Couldn't approve the lab results. Try again.");
+    },
   });
 
   function resetForm() {

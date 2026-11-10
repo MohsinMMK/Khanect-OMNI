@@ -544,7 +544,7 @@ export function HealthTimeline({ patientId: _patientId }: HealthTimelineProps) {
                     <li key={ev.id}>
                       <Button
                         variant="outline"
-                        className="h-auto w-full items-start justify-start gap-3 whitespace-normal p-3 text-left"
+                        className="h-auto w-full items-start justify-start gap-3 whitespace-normal p-3 text-left sm:h-auto"
                         onClick={() => setSelectedEvent(ev)}
                       >
                         <meta.Icon aria-hidden="true" className="mt-0.5 text-muted-foreground" />

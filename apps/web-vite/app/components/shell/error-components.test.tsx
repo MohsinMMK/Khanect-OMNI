@@ -53,6 +53,31 @@ describe("AuthErrorComponent", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
+  it("never shows the raw error text in production builds (SafeMessage)", () => {
+    vi.stubEnv("DEV", false);
+    try {
+      renderWithProviders(
+        <AuthErrorComponent error={new Error("relation tenant_users does not exist (SQLSTATE 42P01)")} />,
+      );
+      expect(screen.getByText("Session could not be loaded")).toBeInTheDocument();
+      expect(screen.queryByText(/SQLSTATE/)).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("shows the raw error text in development to help debugging", () => {
+    vi.stubEnv("DEV", true);
+    try {
+      renderWithProviders(
+        <AuthErrorComponent error={new Error("relation tenant_users does not exist (SQLSTATE 42P01)")} />,
+      );
+      expect(screen.getByText(/SQLSTATE 42P01/)).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("keeps configuration errors on the page", () => {
     renderWithProviders(
       <AuthErrorComponent error={new Error("Supabase configuration missing. Set env vars.")} />,
@@ -129,7 +154,6 @@ describe("RouteErrorCard", () => {
     const alert = screen.getByRole("alert");
     expect(alert).toHaveAttribute("data-slot", "alert");
     expect(alert).toHaveTextContent("Could not load patient");
-    expect(alert).toHaveTextContent("Patient not found");
     expect(alert.className).not.toMatch(/rounded-2xl|bg-destructive\/5|border-destructive\/20/);
 
     const back = screen.getByRole("button", { name: "Go back" });
@@ -138,9 +162,17 @@ describe("RouteErrorCard", () => {
     expect(mockBack).toHaveBeenCalledTimes(1);
   });
 
-  it("falls back to a generic message", () => {
+  it("shows a fixed message, never the error's own text (SafeMessage)", () => {
+    const raw = 'permission denied for table patients (SQLSTATE 42501)';
+    renderWithProviders(<RouteErrorCard error={new Error(raw)} />);
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Error loading content");
+    expect(alert).toHaveTextContent("Refresh the page or try again later.");
+    expect(alert).not.toHaveTextContent(raw);
+  });
+
+  it("shows the same fixed message when the error has no text", () => {
     renderWithProviders(<RouteErrorCard error={new Error("")} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Error loading content");
-    expect(screen.getByRole("alert")).toHaveTextContent("An unexpected error occurred.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Refresh the page or try again later.");
   });
 });

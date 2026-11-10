@@ -176,7 +176,7 @@ function FulfillmentAlertsContent() {
                 {/* Only expired / overdue / urgent alerts were red, and stay red. */}
                 <Badge
                   variant={
-                    alert.type === "low_stock" || alert.type === "expiring_soon" ? "outline" : "error"
+                    alert.type === "low_stock" || alert.type === "expiring_soon" ? "outline" : "destructive"
                   }
                 >
                   {alert.type.replace("_", " ")}

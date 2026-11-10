@@ -70,4 +70,22 @@ describe("CreateClaimSheet", () => {
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("shows a fixed message, never the server's text, when creating fails", async () => {
+    const user = userEvent.setup({ delay: null });
+    const raw = 'insert on table "claims" violates foreign key constraint claims_policy_fk';
+    mutateAsync.mockRejectedValueOnce(new Error(raw));
+    const { onOpenChange } = renderSheet();
+
+    await user.type(screen.getByLabelText("Patient ID"), "p-1");
+    await user.type(screen.getByLabelText("Insurance Policy ID"), "POL-1");
+    await user.type(screen.getByLabelText("Claim Amount (₹)"), "250");
+    await user.type(screen.getByPlaceholderText("Invoice #1"), "INV-9");
+    await user.click(screen.getByRole("button", { name: "Create Claim" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't create the claim. Try again.");
+    expect(alert).not.toHaveTextContent("claims_policy_fk");
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
 });

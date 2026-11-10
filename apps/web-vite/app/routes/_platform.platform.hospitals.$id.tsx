@@ -16,11 +16,12 @@ export const Route = createFileRoute("/_platform/platform/hospitals/$id")({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(platformHospitalDetailQueryOptions(params.id));
   },
-  errorComponent: ({ error }: { error: Error }) => (
+  // SafeMessage: the error's own text can carry server internals, so it is never shown.
+  errorComponent: () => (
     <Alert variant="error">
       <CircleAlertIcon />
       <AlertTitle>Failed to load hospital</AlertTitle>
-      <AlertDescription>{error.message || "An unexpected error occurred"}</AlertDescription>
+      <AlertDescription>Refresh the page or try again later.</AlertDescription>
     </Alert>
   ),
   component: () => null,

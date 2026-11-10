@@ -253,8 +253,8 @@ export function DataTableHeader<TData extends RowData>({
 type RowProps = Omit<React.ComponentProps<typeof TableRow>, "children" | "key">;
 
 /**
- * Body rows with the empty state. With a row virtualizer only the visible rows render (absolutely
- * positioned); with a column virtualizer only the visible cells do.
+ * Body rows with the empty state. With a row virtualizer only the visible rows render, between
+ * spacer rows; with a column virtualizer only the visible cells do (absolutely positioned).
  */
 export function DataTableBody<TData extends RowData>({
   table,
@@ -272,13 +272,14 @@ export function DataTableBody<TData extends RowData>({
   "use no memo";
   const rows = table.getRowModel().rows;
   const width = columnVirtualizer ? columnVirtualizer.getTotalSize() : undefined;
+  const columnCount = table.getVisibleLeafColumns().length;
 
   if (rows.length === 0) {
     return (
       <TableBody>
         <TableRow>
           <TableCell
-            colSpan={table.getVisibleLeafColumns().length}
+            colSpan={columnCount}
             className="h-24 text-center text-muted-foreground"
           >
             {emptyText}
@@ -318,11 +319,7 @@ export function DataTableBody<TData extends RowData>({
         key={row.id}
         data-state={row.getIsSelected() ? "selected" : undefined}
         {...props}
-        className={cn(
-          style && "absolute inset-x-0",
-          columnVirtualizer && "relative",
-          props.className,
-        )}
+        className={cn(columnVirtualizer && "relative", props.className)}
         style={style ? { ...props.style, ...style } : props.style}
       >
         {renderCells(row)}
@@ -334,14 +331,29 @@ export function DataTableBody<TData extends RowData>({
     return <TableBody style={{ width }}>{rows.map((row) => renderRow(row))}</TableBody>;
   }
 
+  // Rows stay in table flow, so their cells share the header's columns. Spacer rows above and
+  // below the window keep the scroll height. Rows whose cells are all absolutely positioned
+  // (column virtualization) get their virtual height explicitly.
+  const virtualRows = rowVirtualizer.getVirtualItems();
+  const paddingTop = virtualRows[0]?.start ?? 0;
+  const paddingBottom = rowVirtualizer.getTotalSize() - (virtualRows.at(-1)?.end ?? 0);
   return (
-    <TableBody className="block" style={{ height: rowVirtualizer.getTotalSize(), width }}>
-      {rowVirtualizer
-        .getVirtualItems()
-        .map((virtualRow) =>
-          renderRow(rows[virtualRow.index], { transform: `translateY(${virtualRow.start}px)` }),
-        )}
+    <TableBody style={{ width }}>
+      {paddingTop > 0 && <SpacerRow height={paddingTop} colSpan={columnCount} />}
+      {virtualRows.map((virtualRow) =>
+        renderRow(rows[virtualRow.index], columnVirtualizer ? { height: virtualRow.size } : undefined),
+      )}
+      {paddingBottom > 0 && <SpacerRow height={paddingBottom} colSpan={columnCount} />}
     </TableBody>
+  );
+}
+
+/** Keeps the scroll height for virtual rows outside the window; hidden from assistive tech. */
+function SpacerRow({ height, colSpan }: { height: number; colSpan: number }) {
+  return (
+    <TableRow aria-hidden="true" style={{ height }}>
+      <TableCell colSpan={colSpan} className="p-0" />
+    </TableRow>
   );
 }
 
@@ -541,7 +553,7 @@ export function RecordCard({
         <span className="text-xs text-muted-foreground">{footer}</span>
         <CollapsibleTrigger
           onClick={stopPropagation}
-          render={<Button variant="link" size="sm" className="h-auto px-0" />}
+          render={<Button variant="link" size="sm" className="h-auto px-0 sm:h-auto" />}
         >
           {expanded ? "Collapse" : "Expand"}
         </CollapsibleTrigger>

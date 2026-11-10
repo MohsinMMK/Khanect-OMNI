@@ -65,7 +65,8 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       setTimeout(() => setSaved(false), 3000);
     },
     onError: (error: Error) => {
-      toastManager.add({ type: "error", title: error.message || "Failed to save profile" });
+      console.error("Profile save failed", error);
+      toastManager.add({ type: "error", title: "Couldn't save your profile. Try again." });
     },
   });
 
@@ -81,7 +82,8 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       toastManager.add({ type: "success", title: "Avatar uploaded" });
     },
     onError: (error: Error) => {
-      toastManager.add({ type: "error", title: error.message || "Failed to upload avatar" });
+      console.error("Avatar upload failed", error);
+      toastManager.add({ type: "error", title: "Couldn't upload the avatar. Try again." });
     },
     onSettled: () => {
       setIsUploading(false);
@@ -97,10 +99,14 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       onChange: AccountSettingsFormSchema,
     },
     onSubmit: async ({ value }) => {
-      await updateMutation.mutateAsync({
-        fullName: value.fullName,
-        avatarUrl: avatarUrl || undefined,
-      });
+      try {
+        await updateMutation.mutateAsync({
+          fullName: value.fullName,
+          avatarUrl: avatarUrl || undefined,
+        });
+      } catch {
+        // The mutation's onError already logged it and showed the fixed toast.
+      }
     },
   });
 

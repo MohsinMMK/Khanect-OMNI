@@ -148,7 +148,7 @@ const MOCK_ENTRIES: AuditEntry[] = [
 const ACTION_BADGE_VARIANTS: Record<AuditEntry["action"], BadgeProps["variant"]> = {
   create: "default",
   update: "secondary",
-  delete: "error",
+  delete: "destructive",
   view: "outline",
 };
 

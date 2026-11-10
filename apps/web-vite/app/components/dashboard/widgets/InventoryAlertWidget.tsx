@@ -21,14 +21,14 @@ const severityConfig: Record<
   Severity,
   {
     label: string;
-    badge: "error" | "outline" | "secondary";
+    badge: "destructive" | "outline" | "secondary";
     iconClassName: string;
     icon: typeof PackageIcon;
   }
 > = {
   "reorder-required": {
     label: "Reorder Required",
-    badge: "error",
+    badge: "destructive",
     iconClassName: "text-destructive bg-destructive/10",
     icon: TriangleAlertIcon,
   },

@@ -73,7 +73,8 @@ export function NotificationSettings() {
       toastManager.add({ type: "success", title: "Preference saved" });
     },
     onError: (err) => {
-      toastManager.add({ type: "error", title: err.message || "Failed to save preference" });
+      console.error("Notification preference save failed", err);
+      toastManager.add({ type: "error", title: "Couldn't save the preference. Try again." });
     },
   });
 

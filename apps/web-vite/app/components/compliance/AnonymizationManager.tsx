@@ -69,7 +69,7 @@ const STATUS_BADGE_VARIANT = {
   pending: "secondary",
   processing: "default",
   completed: "default",
-  failed: "error",
+  failed: "destructive",
 } as const satisfies Record<AnonymizationStatus, ComponentProps<typeof Badge>["variant"]>;
 
 /** Request status as a stock coss Badge; only a failure is red. */

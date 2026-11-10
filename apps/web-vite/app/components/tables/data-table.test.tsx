@@ -139,13 +139,59 @@ describe("data-table kit", () => {
     expect(screen.getByRole("cell", { name: "Nothing here" })).toHaveAttribute("colspan", "3");
   });
 
-  it("renders only the virtual rows, positioned by their offset", () => {
-    render(<Harness rowVirtualizer={fakeVirtualizer([{ index: 2, start: 80, size: 40 }], 120)} />);
+  it("renders only the virtual rows in table flow, between spacer rows that keep the scroll height", () => {
+    render(
+      <Harness
+        rowVirtualizer={fakeVirtualizer(
+          [
+            { index: 1, start: 40, size: 40 },
+            { index: 2, start: 80, size: 40 },
+          ],
+          200,
+        )}
+      />,
+    );
 
     const body = document.querySelector("tbody")!;
-    expect(body).toHaveStyle({ height: "120px" });
-    expect(wardOrder()).toEqual(["Oncology"]);
-    expect(body.querySelector("tr")).toHaveStyle({ transform: "translateY(80px)" });
+    const rows = Array.from(body.querySelectorAll("tr"));
+    // Top spacer, two virtual rows, bottom spacer.
+    expect(rows).toHaveLength(4);
+    const [top, , , bottom] = rows;
+    for (const spacer of [top, bottom]) {
+      expect(spacer).toHaveAttribute("aria-hidden", "true");
+      expect(spacer.querySelector("td")).toHaveAttribute("colspan", "3");
+    }
+    expect(top).toHaveStyle({ height: "40px" });
+    expect(bottom).toHaveStyle({ height: "80px" });
+
+    // Data rows stay table rows, so their cells share the header's columns.
+    expect(screen.getAllByRole("row").slice(1).map((row) => row.querySelectorAll("td")[1]?.textContent)).toEqual([
+      "Neurology",
+      "Oncology",
+    ]);
+    expect(body).not.toHaveClass("block");
+    for (const row of rows) {
+      expect(row).not.toHaveClass("absolute");
+      expect(row.style.transform).toBe("");
+    }
+  });
+
+  it("drops a spacer row when the window touches that edge", () => {
+    render(<Harness rowVirtualizer={fakeVirtualizer([{ index: 0, start: 0, size: 40 }], 40)} />);
+    expect(document.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(wardOrder()).toEqual(["Cardiology"]);
+  });
+
+  it("gives rows their virtual height when only some columns render", () => {
+    render(
+      <Harness
+        rowVirtualizer={fakeVirtualizer([{ index: 0, start: 0, size: 52 }], 52)}
+        columnVirtualizer={fakeVirtualizer([{ index: 1, start: 48, size: 160 }], 208)}
+      />,
+    );
+    const row = document.querySelector("tbody tr")!;
+    expect(row).toHaveStyle({ height: "52px" });
+    expect(row).toHaveClass("relative");
   });
 
   it("renders only the virtual columns, positioned by their offset", () => {

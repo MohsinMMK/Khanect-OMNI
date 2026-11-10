@@ -313,7 +313,7 @@ function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleA
               type="button"
               variant="ghost"
               className={cn(
-                "h-auto w-full justify-start rounded-3xl px-3 py-3 text-left ring-1",
+                "h-auto w-full justify-start rounded-3xl px-3 py-3 text-left ring-1 sm:h-auto",
                 meta.card,
               )}
               onClick={() => onSelectEvent(event)}
@@ -418,7 +418,7 @@ function ScheduleMiniTimeGrid({
                   variant="ghost"
                   onClick={() => onSelectEvent(item.event)}
                   className={cn(
-                    "absolute z-10 h-auto flex-col items-stretch justify-start gap-0 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 hover:z-20",
+                    "absolute z-10 h-auto flex-col items-stretch justify-start gap-0 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 hover:z-20 sm:h-auto",
                     meta.card,
                   )}
                   style={{

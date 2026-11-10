@@ -67,7 +67,7 @@ describe("ConsentManager", () => {
 
     const withdrawn = await screen.findByText("withdrawn");
     expect(withdrawn).toHaveAttribute("data-slot", "badge");
-    expect(withdrawn).toHaveClass("text-destructive-foreground");
+    expect(withdrawn).toHaveClass("bg-destructive");
 
     const active = screen.getByText("active");
     expect(active).toHaveAttribute("data-slot", "badge");

@@ -38,6 +38,19 @@ const PLAN_OPTIONS = [
   { value: "enterprise", label: "Enterprise" },
 ];
 
+/** The one failure createPlatformHospitalServerFn words for the user (Postgres 23505 on the slug). */
+const DUPLICATE_SLUG_MESSAGE = "A hospital with this slug already exists";
+
+/**
+ * SafeMessage: only ever returns one of these fixed strings, so a server error's own text
+ * (table names, constraints, SQL states) never reaches the screen.
+ */
+function createFailureMessage({ message }: Error): string {
+  return message === DUPLICATE_SLUG_MESSAGE
+    ? DUPLICATE_SLUG_MESSAGE
+    : "Couldn't create the hospital. Try again.";
+}
+
 export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetProps) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
@@ -57,7 +70,10 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
       resetForm();
       onOpenChange(false);
     },
-    onError: (err: Error) => setError(err.message),
+    onError: (err: Error) => {
+      console.error("Hospital creation failed", err);
+      setError(createFailureMessage(err));
+    },
   });
 
   function resetForm() {

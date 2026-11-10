@@ -83,7 +83,8 @@ export function NewLabOrderDialog({
       setPriority("routine");
       setNotes("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create lab order");
+      console.error("Lab order creation failed", e);
+      setError("Couldn't create the lab order. Try again.");
     }
   }
 

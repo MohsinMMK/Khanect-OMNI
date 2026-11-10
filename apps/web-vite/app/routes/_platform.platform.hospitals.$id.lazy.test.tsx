@@ -114,7 +114,9 @@ describe("platform hospital detail on coss parts", () => {
   });
 
   it("explains roles in a coss Alert and shows invite failures as an error Alert", async () => {
-    vi.mocked(createPlatformHospitalUserServerFn).mockRejectedValue(new Error("Email already invited"));
+    vi.mocked(createPlatformHospitalUserServerFn).mockRejectedValue(
+      new Error("Failed to invite user: duplicate key value violates unique constraint users_email_key"),
+    );
     const { user } = renderHospitalDetail();
 
     await user.click(screen.getByRole("button", { name: "Add User" }));
@@ -127,7 +129,8 @@ describe("platform hospital detail on coss parts", () => {
     await user.type(within(drawer).getByLabelText("Email"), "asha@hospital.in");
     await user.click(within(drawer).getByRole("button", { name: "Send Invite" }));
 
-    const error = await within(drawer).findByText("Email already invited");
+    const error = await within(drawer).findByText("Couldn't invite the user. Try again.");
+    expect(within(drawer).queryByText(/users_email_key/)).not.toBeInTheDocument();
     const errorAlert = error.closest('[data-slot="alert"]');
     expect(errorAlert).not.toBeNull();
     expect(errorAlert?.className).toContain("border-destructive");

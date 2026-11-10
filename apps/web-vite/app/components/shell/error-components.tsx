@@ -92,7 +92,8 @@ interface AuthErrorComponentProps {
 
 export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
   const router = useRouter();
-  const errorMessage = getErrorMessage(error);
+  // SafeMessage: the raw error text is a development aid only; production shows the fixed copy.
+  const errorMessage = import.meta.env.DEV ? getErrorMessage(error) : "";
   const isConfigError = isSupabaseConfigError(error);
   const isTransportError = isServerFnTransportError(error);
   const shouldRedirectToLogin = !isConfigError && isRecoverableAuthError(error);
@@ -173,19 +174,20 @@ export function NotFoundComponent() {
 }
 
 interface RouteErrorCardProps {
+  /** The router's error. Never shown: its text can carry server internals (SafeMessage). */
   error: Error;
   title?: string;
 }
 
 // In-page error card for route-specific errors
-export function RouteErrorCard({ error, title = "Error loading content" }: RouteErrorCardProps) {
+export function RouteErrorCard({ title = "Error loading content" }: RouteErrorCardProps) {
   const router = useRouter();
 
   return (
     <Alert variant="error">
       <CircleXIcon aria-hidden="true" />
       <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{error.message || "An unexpected error occurred."}</AlertDescription>
+      <AlertDescription>Refresh the page or try again later.</AlertDescription>
       <AlertAction>
         <Button size="xs" variant="outline" onClick={() => router.history.back()}>
           Go back

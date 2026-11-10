@@ -341,7 +341,7 @@ export function PatientFilterSheet({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-9 justify-start px-3 text-left"
+                    className="h-9 justify-start px-3 text-left sm:h-9"
                     onClick={() => applyPreset(preset.filters)}
                     data-testid={`preset-${preset.label.toLowerCase().replace(/\s+/g, "-")}`}
                   >

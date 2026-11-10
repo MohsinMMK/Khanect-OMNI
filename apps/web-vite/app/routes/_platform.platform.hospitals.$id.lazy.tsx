@@ -188,7 +188,8 @@ function PlatformHospitalDetailPage() {
       await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
       setAddUserOpen(false);
     } catch (error) {
-      setAddUserError(error instanceof Error ? error.message : "Failed to invite user");
+      console.error("Hospital user invite failed", error);
+      setAddUserError("Couldn't invite the user. Try again.");
     } finally {
       setIsAddingUser(false);
     }

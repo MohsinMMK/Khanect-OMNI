@@ -54,6 +54,7 @@ function NewPatientPage() {
       queryClient.invalidateQueries({ queryKey: patientKeys.list() });
       navigate({ to: "/patients" });
     },
+    onError: (error) => console.error("Patient creation failed", error),
   });
 
   const form = useAppForm({
@@ -74,7 +75,12 @@ function NewPatientPage() {
     onSubmit: async ({ value }) => {
       // Strip empty optional strings before sending
       const cleaned = Object.fromEntries(Object.entries(value).filter(([, val]) => val !== ""));
-      await mutation.mutateAsync(cleaned);
+      try {
+        await mutation.mutateAsync(cleaned);
+      } catch {
+        // Logged in onError and shown by the error Alert below; not rethrown, so the
+        // failure is not an unhandled rejection.
+      }
     },
   });
 
@@ -85,7 +91,9 @@ function NewPatientPage() {
       {mutation.error && (
         <Alert variant="error">
           <CircleAlertIcon />
-          <AlertDescription>{mutation.error.message}</AlertDescription>
+          <AlertDescription>
+            Couldn&apos;t create the patient. Check the details and try again.
+          </AlertDescription>
         </Alert>
       )}
 

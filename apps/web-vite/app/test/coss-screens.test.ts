@@ -65,4 +65,25 @@ describe("authenticated screens use coss parts (Stage 5)", () => {
     // Badge config maps ({ label, variant: "error" }) and their variant unions.
     expect(offenders(/\bvariant:\s*["'](error|success|warning|info)["']|variant:\s*["']error["']\s*\|/)).toEqual([]);
   });
+
+  it("no coss error red reaches a Badge through a ternary, return or keyed map", () => {
+    // In files that render Badges, any "error" literal is a Badge variant unless it is an Alert
+    // prop (an <Alert opened within the last few lines), a toast type or a comparison.
+    const ERROR_LITERAL = /["']error["']/;
+    const ALLOWED = /type:\s*["']error|[!=]==\s*["']error|toast|case\s+["']error/;
+    const hits = screens
+      .filter(({ text }) => /\bBadge\b/.test(text))
+      .flatMap(({ rel, text }) => {
+        const lines = text.split("\n");
+        return lines.flatMap((line, i) => {
+          if (!ERROR_LITERAL.test(line) || ALLOWED.test(line)) return [];
+          const opener = lines
+            .slice(Math.max(0, i - 4), i + 1)
+            .reverse()
+            .find((l: string) => /<(Alert|Badge)\b/.test(l));
+          return opener && /<Alert\b/.test(opener) ? [] : [`${rel}:${i + 1}`];
+        });
+      });
+    expect(hits).toEqual([]);
+  });
 });

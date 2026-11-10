@@ -241,7 +241,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                     <Button
                       key={method.id}
                       variant="outline"
-                      className="w-full justify-between h-12"
+                      className="w-full justify-between h-12 sm:h-12"
                       onClick={() => handleMethodSelect(method.id)}
                     >
                       <span className="flex items-center gap-3">
@@ -284,7 +284,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
                   <Button
                     key={method.id}
                     variant={selectedMethod === method.id ? "default" : "outline"}
-                    className="w-full justify-between h-14"
+                    className="w-full justify-between h-14 sm:h-14"
                     onClick={() => handleMethodSelect(method.id)}
                   >
                     <span className="flex items-center gap-3">
@@ -354,7 +354,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
             </DrawerPanel>
             <DrawerFooter>
               <Button
-                className="w-full h-12"
+                className="w-full h-12 sm:h-12"
                 onClick={handleCashPayment}
                 disabled={!cashAmount || parseFloat(cashAmount) <= 0}
               >

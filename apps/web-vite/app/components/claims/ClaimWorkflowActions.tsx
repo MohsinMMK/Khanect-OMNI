@@ -56,7 +56,7 @@ function stepVariant(
   isRejectedAtStep: boolean,
   isRejected: boolean,
 ): BadgeProps["variant"] {
-  if (isRejectedAtStep) return "error";
+  if (isRejectedAtStep) return "destructive";
   if (isCurrent) return "default";
   if (!isRejected && resolvedIndex > index) return "secondary";
   return "outline";

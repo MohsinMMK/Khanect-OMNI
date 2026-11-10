@@ -57,7 +57,7 @@ export function StaffToolbar({
         variant={activeFilterCount > 0 ? "default" : "outline"}
         size="sm"
         onClick={onFilter}
-        className="gap-2 h-10"
+        className="gap-2 h-10 sm:h-10"
         data-testid="staff-filter-btn"
       >
         <SlidersHorizontalIcon data-icon="inline-start" />
@@ -70,7 +70,7 @@ export function StaffToolbar({
       </Button>
 
       {/* Add Staff */}
-      <Button size="sm" onClick={onAdd} className="gap-2 h-10">
+      <Button size="sm" onClick={onAdd} className="gap-2 h-10 sm:h-10">
         <PlusIcon data-icon="inline-start" />
         Add Staff
       </Button>

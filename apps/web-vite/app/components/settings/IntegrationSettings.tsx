@@ -55,9 +55,10 @@ export function IntegrationSettings() {
       toastManager.add({ type: "success", title: "Integration settings saved" });
     },
     onError: (err: Error) => {
+      console.error("Integration settings save failed", err);
       toastManager.add({
         type: "error",
-        title: err.message || "Failed to save integration settings",
+        title: "Couldn't save the integration settings. Try again.",
       });
     },
   });
@@ -110,9 +111,10 @@ export function IntegrationSettings() {
       if (err instanceof Error && err.name === "AbortError") {
         toastManager.add({ type: "error", title: "Webhook test timed out after 10 seconds" });
       } else {
+        console.error("Webhook test failed", err);
         toastManager.add({
           type: "error",
-          title: `Webhook test failed: ${err instanceof Error ? err.message : "Unknown error"}`,
+          title: "Webhook test failed. Check that the URL is reachable and try again.",
         });
       }
     } finally {
@@ -237,7 +239,9 @@ export function IntegrationSettings() {
       {mutation.error && (
         <Alert variant="error">
           <AlertTitle>Save failed</AlertTitle>
-          <AlertDescription>{mutation.error.message}</AlertDescription>
+          <AlertDescription>
+            Your integration settings weren&apos;t saved. Try again.
+          </AlertDescription>
         </Alert>
       )}
     </div>
