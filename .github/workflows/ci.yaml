@@ -136,7 +136,9 @@ jobs:
           package-manager-cache: false
 
       - name: Run official UI audit
-        run: node scripts/audit-official-ui.mjs --strict
+        run: |
+          node --test scripts/audit-official-ui.test.mjs
+          node scripts/audit-official-ui.mjs --strict
 
   typescript:
     name: TypeScript (all checks)

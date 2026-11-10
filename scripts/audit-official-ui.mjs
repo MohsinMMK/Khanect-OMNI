@@ -3,8 +3,8 @@
  * Audit authenticated web UI for non-official shadcn patterns.
  *
  * Scope: apps/web-vite/app/{routes,components,lib} excluding landing/
- * Includes auth routes. Fails on hex colors and banned patterns that fight
- * preset b23PPibQOI / dashboard-01 composition.
+ * Includes auth routes. Fails on hex colors, non-lucide icon imports, and banned
+ * patterns that fight the coss ui theme.
  *
  * Usage:
  *   node scripts/audit-official-ui.mjs
@@ -13,6 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = path.join(ROOT, "apps/web-vite/app");
@@ -32,7 +33,7 @@ const EXCLUDE_PATH_RE = null;
 const HEX_RE = /(?:className|class|style)=\{?[`'"][^`'"]*#[0-9a-fA-F]{3,8}/g;
 const HEX_BARE_RE = /#[0-9a-fA-F]{6}\b/g;
 
-const BANNED_PATTERNS = [
+export const RULES = [
   { id: "space-y", re: /\bspace-y-/ },
   { id: "space-x", re: /\bspace-x-/ },
   { id: "asChild", re: /\basChild\b/ },
@@ -66,8 +67,25 @@ const BANNED_PATTERNS = [
     re: /\bvariant=\{(?:\s*["'](?:success|warning|critical|normal)["']|[^}\n]*[?:]\s*["'](?:success|warning|critical|normal)["'])/,
   },
   { id: "custom-glow-shadow", re: /shadow-\[0_0_/ },
-  { id: "lucide", re: /from ["']lucide-react["']/ },
+  // Icons: lucide-react only (coss ui convention), imported directly as `…Icon` names.
+  { id: "hugeicons-import", re: /from ["']@hugeicons\// },
+  { id: "icon-wrapper-import", re: /from ["'][^"']*\bicons\/hugeicons["']/ },
 ];
+
+/**
+ * Returns one violation per (line, rule) match in `text`.
+ * @param {string} text
+ * @returns {{ id: string, line: number, sample: string }[]}
+ */
+export function findViolations(text) {
+  const violations = [];
+  text.split("\n").forEach((line, i) => {
+    for (const { id, re } of RULES) {
+      if (re.test(line)) violations.push({ id, line: i + 1, sample: line.trim().slice(0, 120) });
+    }
+  });
+  return violations;
+}
 
 const EXT = new Set([".tsx", ".ts", ".css"]);
 
@@ -85,77 +103,65 @@ function* walk(dir) {
   }
 }
 
-const findings = [];
-
-for (const dir of SCAN_DIRS) {
-  for (const file of walk(dir)) {
-    // Skip marketing landing components (separate surface)
-    if (file.includes(`${path.sep}landing${path.sep}`)) continue;
-    if (EXCLUDE_PATH_RE && EXCLUDE_PATH_RE.test(file)) continue;
-    // globals.css is allowed layout tokens only — still flag hex outside land-
-    const text = fs.readFileSync(file, "utf8");
-    const rel = path.relative(ROOT, file);
-
-    if (file.endsWith("globals.css")) {
-      // Only flag non-official hex outside comments of land aliases (already tokenized)
-      continue;
-    }
-
-    for (const { id, re } of BANNED_PATTERNS) {
-      if (re.test(text)) {
-        const lines = text.split("\n");
-        lines.forEach((line, i) => {
-          if (re.test(line)) {
-            findings.push({ file: rel, line: i + 1, rule: id, sample: line.trim().slice(0, 120) });
-          }
-        });
-      }
-    }
-
-    // Hex in TSX class strings
-    linesWithHex(text, rel);
-  }
-}
-
-function linesWithHex(text, rel) {
-  const lines = text.split("\n");
-  lines.forEach((line, i) => {
+function hexFindings(text, rel) {
+  const findings = [];
+  text.split("\n").forEach((line, i) => {
     // skip pure comments
     if (/^\s*\/\//.test(line) || /^\s*\*/.test(line)) return;
     // skip test expectation strings that document bans
     if (line.includes("not.toContain") || line.includes("toContain('#'")) return;
-    const matches = line.match(HEX_BARE_RE);
-    if (!matches) return;
-    // allow #fff / #000 in SVG gradient noise only if rare — still flag
-    findings.push({
-      file: rel,
-      line: i + 1,
-      rule: "hex-color",
-      sample: line.trim().slice(0, 120),
-    });
+    if (!line.match(HEX_BARE_RE)) return;
+    findings.push({ file: rel, line: i + 1, rule: "hex-color", sample: line.trim().slice(0, 120) });
   });
+  return findings;
 }
 
-// Dedupe
-const key = (f) => `${f.file}:${f.line}:${f.rule}`;
-const unique = [...new Map(findings.map((f) => [key(f), f])).values()];
+function main() {
+  const findings = [];
 
-const strict = process.argv.includes("--strict");
+  for (const dir of SCAN_DIRS) {
+    for (const file of walk(dir)) {
+      // Skip marketing landing components (separate surface)
+      if (file.includes(`${path.sep}landing${path.sep}`)) continue;
+      if (EXCLUDE_PATH_RE && EXCLUDE_PATH_RE.test(file)) continue;
+      // globals.css holds layout tokens only
+      if (file.endsWith("globals.css")) continue;
 
-if (unique.length === 0) {
-  console.log("Official UI audit: clean (no banned patterns in app UI; landing excluded).");
+      const text = fs.readFileSync(file, "utf8");
+      const rel = path.relative(ROOT, file);
+
+      for (const { id, line, sample } of findViolations(text)) {
+        findings.push({ file: rel, line, rule: id, sample });
+      }
+      findings.push(...hexFindings(text, rel));
+    }
+  }
+
+  // Dedupe
+  const key = (f) => `${f.file}:${f.line}:${f.rule}`;
+  const unique = [...new Map(findings.map((f) => [key(f), f])).values()];
+
+  const strict = process.argv.includes("--strict");
+
+  if (unique.length === 0) {
+    console.log("Official UI audit: clean (no banned patterns in app UI; landing excluded).");
+    process.exit(0);
+  }
+
+  console.log(`Official UI audit: ${unique.length} finding(s)\n`);
+  for (const f of unique.slice(0, 80)) {
+    console.log(`${f.file}:${f.line}  [${f.rule}]  ${f.sample}`);
+  }
+  if (unique.length > 80) console.log(`… and ${unique.length - 80} more`);
+
+  if (strict) {
+    console.error("\nRe-run without --strict to list only. Fix findings before CI gate.");
+    process.exit(1);
+  }
+
   process.exit(0);
 }
 
-console.log(`Official UI audit: ${unique.length} finding(s)\n`);
-for (const f of unique.slice(0, 80)) {
-  console.log(`${f.file}:${f.line}  [${f.rule}]  ${f.sample}`);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
 }
-if (unique.length > 80) console.log(`… and ${unique.length - 80} more`);
-
-if (strict) {
-  console.error("\nRe-run without --strict to list only. Fix findings before CI gate.");
-  process.exit(1);
-}
-
-process.exit(0);
