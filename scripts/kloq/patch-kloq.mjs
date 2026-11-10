@@ -121,10 +121,13 @@ export function patchKloq(dir = KLOQ_DIR) {
   const changed = [];
   const edit = (rel, fn) => {
     const file = path.join(dir, rel);
-    const before = fs.readFileSync(file, "utf8");
+    // Anchors use "\n"; a Windows checkout (core.autocrlf) may hand back "\r\n".
+    const raw = fs.readFileSync(file, "utf8");
+    const crlf = raw.includes("\r\n");
+    const before = crlf ? raw.replace(/\r\n/g, "\n") : raw;
     const after = fn(before, rel);
     if (after !== before) {
-      fs.writeFileSync(file, after);
+      fs.writeFileSync(file, crlf ? after.replace(/\n/g, "\r\n") : after);
       changed.push(rel);
     }
   };
