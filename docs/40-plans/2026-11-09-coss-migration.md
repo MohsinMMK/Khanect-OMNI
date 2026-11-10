@@ -649,3 +649,67 @@ Patient, staff, billing/claims, statistics/analytics, compliance/referrals/AI/en
 - Run the review workflow and fix pass.
 - Run full verification, and a browser check (light and dark) of one screen per area.
 - Open the PR with base `feat/coss-shell`, titled `refactor(web): coss screens`.
+
+---
+## Stage 6: Scheduling on kloq
+
+Branch: `feat/coss-schedule`, cut from `feat/coss-screens`. The PR is stacked on #17.
+
+**What kloq is (research, 2026-11-10).** `@kloq/kloq` copies about 195 MIT files into the repo: the views, a drag engine, ⌘K, design mode, a recurrence builder, its own copies of 29 coss parts in `ui/`, and `styles/kloq.css`. Its only dependencies are React, Base UI, lucide, cva, clsx and tailwind-merge. It is roughly 147 KB gzipped and cannot be tree-shaken. **It has no viewer mode.**
+- The plan's kloq rule maps onto real props only in part: `storage={false}`, `designMode={false}`, `commandPalette={false}`, `displayTimeZone`, `locale`.
+- Drag-create, paste, duplicate, quick-create and the context-menu actions have no off switch. With controlled `events` and no `onEventsChange` they cannot change data, but the UI still runs them.
+- Clicking an event opens kloq's own editor panel, which includes ICS export.
+- `onEventClick` does not fire from month, agenda or timeline views.
+- `kloq.css` redefines every coss token inside `[data-kloq-root]` and the `--radius-*` scale globally.
+- `watchSystemScheme()` toggles `dark` on `<html>` when the OS scheme changes.
+- Event colours are Tailwind accent palettes: blue, violet, emerald, amber, rose.
+
+**Decision: kloq behind one viewer wrapper, plus three recorded vendor patches.**
+- kloq is installed from `apps/web-vite`, so it lands in `app/components/kloq/`, not `packages/ui`. It is vendored source that is never edited, except for these three patches:
+  1. drop the `watchSystemScheme` effect;
+  2. strip the token, theme and radius overrides from `kloq.css`, so the calendar inherits the coss tokens;
+  3. point `lib/event-palette.ts` at semantic tokens:
+     - `blue` → `primary`, for normal events;
+     - `rose` → `destructive`, for red, which today means only cancelled;
+     - the other keys → `muted`.
+- A test (`app/test/kloq-vendor.test.ts`) fails if a kloq update undoes any patch.
+- App code reaches kloq only through `components/schedule/ScheduleCalendar.tsx`, which owns the viewer rules:
+  - controlled `events`, always an array, every item `readOnly: true`, with no `onEventsChange`, `onCommit`, `onUndo` or `onRedo`;
+  - `storage={false}`, `defaultEvents={[]}`, `designMode={false}`, `commandPalette={false}`, `keymap={{ create: null, shortcuts: null }}`, `displayTimeZone="Asia/Kolkata"`, `locale="en-IN"`, and `scheme` from the app theme;
+  - the `EventPanel` slot replaced by a hand-off that calls `onOpenEvent(id)`, so every view opens our `AppointmentDetailSheet`;
+  - capture-phase guards that block pointer-down and double-click on grid surfaces, the context menu, and edit keys: ⌘/Ctrl+V/X/D/C/Z/Y, Backspace, Delete, ⌥+arrows, ⌥D. ⌘C is blocked so that patient data never reaches the clipboard;
+  - client-only rendering behind a Skeleton, and lazy-loaded where it sits in the shell.
+- The guards, audits, lint and icon tests exclude `components/kloq/**` as vendored. The Stage 5 hard bans now cover the schedule screens.
+
+**Scope.**
+- **Admin and provider schedule (`SchedulePageContent`):** kloq replaces `DayTimelineView`, `WeekTimelineView`, `MonthTimelineView` and `CurrentTimeIndicator`. `ScheduleHeader` keeps the view, date and filter controls, which drive kloq's controlled `view`/`date`.
+- **Facilities and fulfillment schedules:** a kloq week view replaces the hand-built week grids.
+- **OT schedule:** a kloq timeline with one lane per theatre. The page still uses its placeholder data, which has no server function yet. The raw date input and the dead Book/Staff buttons go.
+- **Right sidebar:** a kloq day view replaces the mini time grid. The agenda list uses coss parts.
+- **Removed:** `ShiftCalendar.tsx` (dead), and the `STATUS_META` card, ring and wash classes.
+- **Cleaned up:** `ScheduleHeader`, `ScheduleStats` and `AppointmentDetailSheet` move onto coss parts under the Stage 5 hard bans.
+
+**Stage 6 review focus:**
+1. **Nothing edits.** No gesture or key in any view changes data, opens kloq's editor, or puts patient data on the clipboard.
+2. **Theme.** In light and dark mode the calendar uses the coss tokens, the app's `rounded-*` scale is unchanged, and the OS scheme never flips the app theme.
+3. **Every view opens our sheet.** Day, week, month and timeline all open `AppointmentDetailSheet`, and the status actions still work.
+4. **Time zone.** Events land at the right IST time and the date nav is right around midnight IST.
+5. **Red only for cancelled.**
+
+### Task 6.1: Install, patches and guards (RED first)
+- Write `kloq-vendor.test.ts` (patches present; kloq imported only from `ScheduleCalendar`) and extend `coss-screens.test.ts` to the schedule screens. Both start RED.
+- Run `pnpm --dir apps/web-vite exec shadcn add @kloq/kloq`. Apply the three patches, and add the kloq stylesheet to the app's CSS.
+- Exclude `components/kloq/**` from the audits, lint and icon guard.
+
+### Task 6.2: `ScheduleCalendar` and the event mapping
+- `toKloqEvents(events, resolvePatient)` maps each event to `start = scheduledAt`, `end = + durationMinutes`, `readOnly: true`, and `color: "rose"` for cancelled or `"blue"` otherwise.
+- `ScheduleCalendar` follows the viewer recipe above. Its tests cover the guards, the hand-off to our sheet, the mapping and the controlled view/date.
+
+### Task 6.3: Screens (agents with disjoint files)
+- Admin/provider page, the facilities, fulfillment and OT routes, and the right sidebar.
+- Delete the old views and `ShiftCalendar`, and update the source tests that name them.
+
+### Task 6.4: Review, verification and PR
+- Review the three areas and fix test-first.
+- Full verification, plus a browser check of the schedule in light and dark at 1280px and 375px.
+- Open the PR with base `feat/coss-screens`, titled `feat(web): schedule on kloq`.
