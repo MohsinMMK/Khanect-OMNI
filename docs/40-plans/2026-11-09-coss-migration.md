@@ -578,3 +578,74 @@ The coss `sidebar` primitive already landed in Stage 3 (`variant="inset"` is in 
 - Run the review workflow and fix pass.
 - Run full verification and a browser check (light and dark) of the dashboard (including edit mode), patients, staff, billing and schedule.
 - Push `feat/coss-shell`. Open the PR with base `feat/coss-primitives`, titled `refactor(web): coss shell and page kit`.
+
+---
+
+## Stage 5: Screens by area
+
+Branch: `feat/coss-screens`, cut from `feat/coss-shell`. The PR is stacked on #16.
+
+**Decision: TanStack Table v9.** `@tanstack/react-table` 9 is stable on npm (`latest` 9.3.1), and the coss table particles (`p-table-4`, `p-table-8`) and the Cal.com members page are written against it. The 7 TanStack tables in `components/tables/` move to v9 and follow those particles, so the particles are used as written instead of being adapted to v8. The v9 behaviour changes the research flagged are kept explicit in tests:
+- `getIsSomePageRowsSelected()` returns true at full selection;
+- shift range selection is on by default.
+
+**Scope.** Every authenticated screen area: patient, staff, billing/claims/insurance, statistics/analytics, compliance, referrals, AI, engagement, lab/alerts, fulfillment, facilities, platform, provider, plus shared shell bits (error components, notifications, tasks, settings).
+- Out of scope: `components/schedule/**` and the schedule routes (Stage 6 replaces them with kloq), and the auth and landing pages (Stage 7).
+
+**Inventory (2026-11-10)**, counted by `surfaces.mjs` over that scope (the scope counts below exclude Stage 6/7 files):
+- About 880 hand-built-surface signals in total: bordered rounded boxes, `bg-*/N` washes, `border-*/N`, custom shadows, `color-mix`, arbitrary `text-[Npx]` and uppercase labels.
+- Hard cases in scope:
+  - raw `<button>` in 24 files;
+  - raw `<input>` in 11 files;
+  - raw `<table>` in 1 file;
+  - `text-[Npx]` in 16 files;
+  - `color-mix` in 2 files;
+  - custom shadows in 5 files.
+- The four operations worklists (facilities, platform, insurance/TPA, supply chain) are near-copies.
+
+**Stage 5 global constraints (in addition to the plan's Global Constraints):**
+- **Particles first.** Where a coss particle matches the need (`https://coss.com/ui/r/p-<family>-<n>.json`), the screen follows its composition. The particle source is the pattern; screens import parts only from `@khanect/ui` and do not install particles into `packages/ui`. Useful families:
+  - `table` (4 and 8 with TanStack);
+  - `frame` (settings sections);
+  - `field` / `form`;
+  - `date-picker`;
+  - `empty`;
+  - `alert`;
+  - `switch` (3 and 4, settings toggles);
+  - `radio-group` (4, option cards);
+  - `toast`;
+  - `avatar`;
+  - `badge`.
+- **No hand-built surfaces.** Cards, panels, list rows, pills, KPI tiles and settings rows use coss parts (`Card`, `CardFrame`, `Frame`/`FramePanel`, `Badge`, `Empty`, `Group`, `Toolbar`, `Table`) with layout classes only.
+  - Clinical tints that mark abnormal or critical values keep their current colour (`destructive`).
+  - Everything else drops its `bg-*/N` wash and custom border.
+- **Hard bans** in scope, enforced by test:
+  - raw `<button>`, `<input>` (except `type="file"`/`"hidden"`) and `<table>`;
+  - `text-[Npx]` sizes;
+  - `color-mix(` in TSX;
+  - `shadow-sm|md|lg|xl|2xl`.
+- **One worklist.** The four operations worklists become one shared `OperationsWorklist` composition, configured by columns and data hook.
+- **Behaviour and data unchanged.** Tenant isolation, server functions, routes, test ids and accessible names stay as they are.
+
+**Stage 5 review focus:**
+1. **Tables on v9.** Sorting, pagination, row selection (including the v9 changes), column visibility and row actions behave as before.
+2. **Clinical colours.** Abnormal vitals, critical alerts and overdue items keep their red, and nothing gains green or amber.
+3. **Dense screens** (fulfillment queue, facilities board, patient record) stay readable at 1280px and usable at 375px.
+4. **Interactive rows** that were raw `<button>`s keep keyboard access and focus styles as coss `Button`s.
+
+### Task 5.1: Guards and the shared worklist
+- `app/test/coss-screens.test.ts` (RED): enforces the hard bans over the scope.
+- `OperationsWorklist`: one component plus tests. The four worklists become thin configurations of it.
+
+### Task 5.2: TanStack Table v9
+- Bump to `@tanstack/react-table@9.3.1`.
+- Move the 7 tables to the v9 API and the `p-table-4`/`p-table-8` composition (CardFrame, `Table variant="card"`, coss sort headers, Pagination, Checkbox).
+- Keep their tests green and add tests for sorting, pagination and selection.
+
+### Task 5.3: Screen areas (one workflow, disjoint file groups)
+Patient, staff, billing/claims, statistics/analytics, compliance/referrals/AI/engagement/lab/alerts, fulfillment, facilities, platform/provider/shell bits. Each group writes its tests first, and the gate is that the guard passes for its files.
+
+### Task 5.4: Review, verification and PR
+- Run the review workflow and fix pass.
+- Run full verification, and a browser check (light and dark) of one screen per area.
+- Open the PR with base `feat/coss-shell`, titled `refactor(web): coss screens`.
