@@ -7,7 +7,7 @@ Base: integration of the coss UI stack (`feat/coss-schedule`) with `codex/securi
 |Package|Advisory|Exposure|Remediation|
 |---|---|---|---|
 |@tanstack/react-start, start-server-core|GHSA-qx66-fv34-fjm8 (critical)|production web server|react-start 1.169.4 / start-server-core 1.169.45, react-router 1.170.46|
-|seroval|GHSA-97r2-qh9m-474h, GHSA-wp97-x4hv-qvhp, GHSA-7rv5-mrxv-xcr9|production web SSR serialization|override 1.6.12|
+|seroval|GHSA-97r2-qh9m-474h, GHSA-wp97-x4hv-qvhp, GHSA-7rv5-mrxv-xcr9|production web SSR serialization|1.8.2 (`seroval@<1.8.0` converged so seroval-plugins 1.8 resolves)|
 |vite-plus, vite|GHSA-587h-7wmj-h5pm|development server|Vite+ 1.7.0 (core 8.3.8000, Vitest 5.1.0); bare Vite 8.2.6|
 |happy-dom|GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8|test environment|21.0.4|
 |zod|GHSA-mrhx-c7xc-m3w5|apps ^4.6.7; zod 3 came only from dev CLIs|`@tanstack/cli` removed (unused); shadcn 4.23.0; Expo CLI 57.0.34 (expo ~57.0.33)|
