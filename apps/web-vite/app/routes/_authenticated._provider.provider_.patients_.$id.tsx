@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import * as v from "valibot";
 import { patientMedicationsListQueryOptions, patientRecordQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
@@ -31,6 +31,6 @@ export const Route = createFileRoute("/_authenticated/_provider/provider_/patien
   errorComponent: PatientDetailError,
 });
 
-function PatientDetailError({ error }: { error: Error }) {
+function PatientDetailError({ error }: ErrorComponentProps) {
   return <RouteErrorCard title="Patient Not Found" error={error} />;
 }

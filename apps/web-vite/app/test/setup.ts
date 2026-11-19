@@ -1,6 +1,9 @@
-import "@testing-library/jest-dom";
+import * as jestDomMatchers from "@testing-library/jest-dom/matchers";
 import { cleanup } from "@testing-library/react";
-import { vi, beforeAll, afterEach, afterAll } from "vite-plus/test";
+import { expect, vi, beforeAll, afterEach, afterAll } from "vite-plus/test";
+
+// Types: ./jest-dom-matchers.d.ts (Vitest 5 has no global jest.Matchers bridge).
+expect.extend(jestDomMatchers);
 import { server } from "./mocks/server";
 
 // jsdom has no Web Animations API. Base UI ScrollArea (inside coss DrawerPanel, CommandList,

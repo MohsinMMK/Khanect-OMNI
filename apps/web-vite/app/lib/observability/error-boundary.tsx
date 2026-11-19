@@ -142,10 +142,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 /**
  * Simple error component for route-level error handling.
  */
-export function RouteErrorComponent({ error }: { error: Error }): React.ReactElement {
+export function RouteErrorComponent({ error }: { error: unknown }): React.ReactElement {
   const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-  logger.error("Route error", error, { errorId });
+  logger.error("Route error", error instanceof Error ? error : new Error(String(error)), { errorId });
 
   return (
     <div className="flex min-h-[400px] items-center justify-center p-4">

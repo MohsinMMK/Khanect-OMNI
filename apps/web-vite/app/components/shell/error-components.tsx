@@ -63,7 +63,7 @@ function generateCorrelationId(): string {
 }
 
 interface RootErrorComponentProps {
-  error?: Error;
+  error?: unknown;
   reset?: () => void;
 }
 
@@ -87,7 +87,7 @@ export function RootErrorComponent(_props: RootErrorComponentProps) {
 
 // Auth error component for _authenticated.tsx
 interface AuthErrorComponentProps {
-  error?: Error;
+  error?: unknown;
 }
 
 export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
@@ -175,7 +175,7 @@ export function NotFoundComponent() {
 
 interface RouteErrorCardProps {
   /** The router's error. Never shown: its text can carry server internals (SafeMessage). */
-  error: Error;
+  error: unknown;
   title?: string;
 }
 
