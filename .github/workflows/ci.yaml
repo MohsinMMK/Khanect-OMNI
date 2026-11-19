@@ -373,7 +373,7 @@ jobs:
         with:
           # October stdlib fixes, including HTTP/2 DoS and template escaping.
           # https://pkg.go.dev/vuln/GO-2026-6603
-          go-version: "1.26.9"
+          go-version: "1.26.11"
           cache-dependency-path: services/backend/go.sum
 
       - name: Install Encore CLI
@@ -432,7 +432,7 @@ jobs:
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: "1.26.9"
+          go-version: "1.26.11"
           cache-dependency-path: services/backend/go.sum
 
       - name: Install Encore CLI

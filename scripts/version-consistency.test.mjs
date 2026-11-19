@@ -22,7 +22,7 @@ function createInput() {
     'babel-preset-expo': '57.0.3',
     'react-test-renderer': '19.2.3',
     typescript: '~6.0.3',
-    vitest: '4.1.10',
+    vitest: '5.1.0',
   }
   const workspaceBase = {
     version: '0.1.0',

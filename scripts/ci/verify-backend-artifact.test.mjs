@@ -58,10 +58,10 @@ else if (args[0] !== 'rm') process.exit(99);
 }
 
 test('artifact proof extracts without execution and records patched compiler', () => {
-  inspectFixture('go1.27.2-encore', null, (result, dir) => {
+  inspectFixture('go1.27.3-encore', null, (result, dir) => {
     assert.equal(result.status, 0, result.stderr)
     const evidence = JSON.parse(readFileSync(join(dir, 'artifact-evidence.json'), 'utf8'))
-    assert.equal(evidence.compiler, 'go1.27.2-encore')
+    assert.equal(evidence.compiler, 'go1.27.3-encore')
     assert.equal(evidence.application_started, false)
     assert.equal(evidence.pushed, false)
     assert.deepEqual(evidence.redis_clusters, [])
@@ -74,26 +74,26 @@ test('artifact proof rejects vulnerable embedded compiler and cleans up stopped 
 })
 
 test('artifact proof rejects embedded config drift and cleans up stopped container', () => {
-  inspectFixture('go1.27.2-encore', config => { config.sql_servers[0].host = 'unexpected.invalid:5432' }, result => assert.notEqual(result.status, 0))
+  inspectFixture('go1.27.3-encore', config => { config.sql_servers[0].host = 'unexpected.invalid:5432' }, result => assert.notEqual(result.status, 0))
 })
 
 test('artifact proof retains a metadata-declared hosted cache and checks exact dummy credentials', () => {
-  inspectFixture('go1.27.2-encore', null, (result, dir) => {
+  inspectFixture('go1.27.3-encore', null, (result, dir) => {
     assert.equal(result.status, 0, result.stderr)
     const evidence = JSON.parse(readFileSync(join(dir, 'artifact-evidence.json'), 'utf8'))
     assert.deepEqual(evidence.redis_clusters, ['security'])
     assert.deepEqual(evidence.pruned_unused_redis_clusters, [])
   }, true)
-  inspectFixture('go1.27.2-encore', config => { config.redis.security.auth.password = 'unexpected-credential' }, result => assert.notEqual(result.status, 0), true)
+  inspectFixture('go1.27.3-encore', config => { config.redis.security.auth.password = 'unexpected-credential' }, result => assert.notEqual(result.status, 0), true)
 })
 
 test('artifact proof rejects missing metadata-declared cache or secret', () => {
-  inspectFixture('go1.27.2-encore', config => { delete config.redis }, result => assert.notEqual(result.status, 0), true)
-  inspectFixture('go1.27.2-encore', config => { delete config.secrets.SupabaseJWTSecret }, result => assert.notEqual(result.status, 0))
+  inspectFixture('go1.27.3-encore', config => { delete config.redis }, result => assert.notEqual(result.status, 0), true)
+  inspectFixture('go1.27.3-encore', config => { delete config.secrets.SupabaseJWTSecret }, result => assert.notEqual(result.status, 0))
 })
 
 test('artifact proof rejects required database missing from fixture even if embedded config contains it', () => {
-  inspectFixture('go1.27.2-encore', null, result => {
+  inspectFixture('go1.27.3-encore', null, result => {
     assert.notEqual(result.status, 0)
     assert.match(result.stderr, /Required fixture database missing: agent/)
   }, false, config => { delete config.sql_servers[0].databases.agent })

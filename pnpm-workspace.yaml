@@ -9,9 +9,9 @@ allowBuilds:
 
 overrides:
   # Vite+ trio intentionally aligned — do not split (vite / vite-plus / vitest).
-  vite: npm:@voidzero-dev/vite-plus-core@0.2.9
-  "vite@>=8.0.0 <8.2.1": 8.2.1
-  vitest: 4.1.10
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
+  "vite@>=8.0.0 <8.2.6": 8.2.6
+  vitest: 5.1.0
   "@types/react": ^19.2.17
   # coss ui targets Base UI 1.9.0; pin it workspace-wide so registry items (e.g. @coss/chat pins 1.8.0) cannot split versions.
   "@base-ui/react": 1.9.0
@@ -31,14 +31,14 @@ overrides:
   "nanoid@": 3.3.18
   "postcss@": 8.5.23
   "shell-quote@": 1.11.0
-  "undici@": 7.29.1
+  "undici@": 7.30.2
   # Narrow selectors for exact-pinned parents that convergence cannot rewrite.
   "axios@<1.20.0": 1.20.0
   "brace-expansion@>=5.0.0 <5.0.12": 5.0.12
   "ip-address@<10.3.1": 10.3.1
   "postcss@>=8.0.0 <8.5.23": 8.5.23
   # Same-major patches for critical advisories discovered in the October audit.
-  "seroval@>=0.12.0 <=1.6.2": 1.6.3
+  "seroval@>=0.12.0 <1.6.12": 1.6.12
   "proxy-addr@>=1.1.0 <2.0.8": 2.0.8
   "tinypool@>=2.0.0 <2.1.2": 2.1.2
   # Preserve major lines while applying the published high-advisory fixes.
@@ -47,7 +47,12 @@ overrides:
   "smol-toml@>=1.0.0 <1.7.1": 1.7.1
   "source-map-js@>=1.0.0 <1.2.2": 1.2.2
   "compression@>=1.0.0 <1.8.2": 1.8.2
-  "@modelcontextprotocol/sdk@>=1.12.0 <1.31.0": 1.31.0
+  "@modelcontextprotocol/sdk@>=1.12.0 <1.32.2": 1.32.2
+  # November 2026 audit: same-major patches for newly published high advisories.
+  "node-forge@<1.4.3": 1.4.3
+  "follow-redirects@>=1.16.0 <1.16.3": 1.16.3
+  "body-parser@>=2.0.0 <2.4.0": 2.4.0
+  "undici@>=7.0.0 <7.30.2": 7.30.2
   diff: ">=8.0.3"
   qs: ">=6.15.2"
   uuid: ">=11.1.1"
@@ -72,3 +77,6 @@ overrides:
 minimumReleaseAgeExclude:
   - "expo-*"
   - "@expo/*"
+
+patchedDependencies:
+  decode-uri-component@0.2.2: patches/decode-uri-component@0.2.2.patch

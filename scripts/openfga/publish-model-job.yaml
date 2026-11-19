@@ -9,7 +9,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: publisher
-          image: golang:1.26.9-alpine
+          image: golang:1.26.11-alpine
           command:
             - sh
             - -c

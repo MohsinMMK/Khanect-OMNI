@@ -24,7 +24,7 @@ try {
   command('docker', ['cp', `${container}:/encore/infra.config.json`, embeddedConfig])
   command('docker', ['cp', `${container}:/encore/meta`, embeddedMetadata])
   const compiler = command('go', ['version', '-m', binary])
-  assert.match(compiler.split('\n')[0], /: go1\.27\.2-encore$/)
+  assert.match(compiler.split('\n')[0], /: go1\.27\.3-encore$/)
   const embedded = JSON.parse(readFileSync(embeddedConfig, 'utf8'))
   const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'))
   assert.ok(embedded.hosted_services.length > 0)
