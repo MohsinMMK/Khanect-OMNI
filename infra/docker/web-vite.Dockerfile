@@ -9,7 +9,7 @@
 # 5. Single-stage because pnpm's symlinked node_modules don't survive cross-stage COPY
 
 FROM node:25-alpine
-RUN npm install -g pnpm@10.33.0
+RUN npm install -g pnpm@11.13.1
 WORKDIR /app
 
 ENV NODE_ENV=production

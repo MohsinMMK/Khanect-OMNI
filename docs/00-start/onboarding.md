@@ -23,9 +23,11 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 |------|---------|-----------------|--------------|
 | **Node.js** | 24.18.0 (see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
 | **pnpm** | 11.13.1 (see `packageManager`) | `corepack enable` | `pnpm --version` |
-| **Go** | 1.26 | [Download](https://go.dev/dl/) | `go version` |
-| **Encore CLI** | latest | `brew install encoredev/tap/encore` | `encore version` |
+| **Go** | 1.26.0 language minimum; install patched **1.26.9** or **1.27.2** | [Download](https://go.dev/dl/) | `go version` |
+| **Encore CLI** | 1.57.5 | [Pinned release](https://github.com/encoredev/encore/releases/tag/v1.57.5) | `encore version` |
 | **Git** | any | [Download](https://git-scm.com/) | `git --version` |
+
+Encore 1.57.5 includes an older Go fork. Build with the verified official `encore-go1.27.2` fork selected through `ENCORE_GOROOT` before starting the daemon. CI and fresh production builds use `scripts/ci/prepare-encore-go.sh` to verify and select the fork. Do not restart a shared daemon while another build is running.
 
 ### Optional but Recommended
 

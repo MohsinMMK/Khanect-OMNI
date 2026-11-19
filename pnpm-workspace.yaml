@@ -9,8 +9,8 @@ allowBuilds:
 
 overrides:
   # Vite+ trio intentionally aligned — do not split (vite / vite-plus / vitest).
-  # Residual GHSA-fx2h-pf6j-xcff: Vite+ 0.2.4 embeds Vite 8.0.7; advisory needs Vite >=8.0.16.
-  vite: npm:@voidzero-dev/vite-plus-core@0.2.4
+  vite: npm:@voidzero-dev/vite-plus-core@0.2.9
+  "vite@>=8.0.0 <8.2.1": 8.2.1
   vitest: 4.1.10
   "@types/react": ^19.2.17
   # coss ui targets Base UI 1.9.0; pin it workspace-wide so registry items (e.g. @coss/chat pins 1.8.0) cannot split versions.
@@ -20,29 +20,53 @@ overrides:
   "@expo/metro-runtime": "57.0.5"
   "@expo/log-box": "57.0.1"
   "@babel/runtime": ">=7.26.10"
-  "@xmldom/xmldom": "0.8.13"
+  "@xmldom/xmldom": "0.8.15"
   # Exact convergence (pkg@) — rewrite only edges whose range admits the target.
-  "axios@": 1.18.0
-  "brace-expansion@": 5.0.9
-  "fast-uri@": 3.1.5
+  "axios@": 1.20.0
+  "brace-expansion@": 5.0.12
+  "fast-uri@": 3.1.8
   "hono@": 4.12.34
   "ip-address@": 10.3.1
-  "js-yaml@": 4.3.1
+  "js-yaml@": 4.3.2
   "nanoid@": 3.3.18
   "postcss@": 8.5.23
-  "shell-quote@": 1.9.0
-  "undici@": 7.29.0
+  "shell-quote@": 1.11.0
+  "undici@": 7.29.1
   # Narrow selectors for exact-pinned parents that convergence cannot rewrite.
-  "axios@<1.18.0": 1.18.0
-  "brace-expansion@>=5.0.0 <5.0.9": 5.0.9
+  "axios@<1.20.0": 1.20.0
+  "brace-expansion@>=5.0.0 <5.0.12": 5.0.12
   "ip-address@<10.3.1": 10.3.1
   "postcss@>=8.0.0 <8.5.23": 8.5.23
+  # Same-major patches for critical advisories discovered in the October audit.
+  "seroval@>=0.12.0 <=1.6.2": 1.6.3
+  "proxy-addr@>=1.1.0 <2.0.8": 2.0.8
+  "tinypool@>=2.0.0 <2.1.2": 2.1.2
+  # Preserve major lines while applying the published high-advisory fixes.
+  "brace-expansion@>=2.0.0 <2.1.7": 2.1.7
+  "browserslist@>=4.0.0 <4.28.7": 4.28.7
+  "smol-toml@>=1.0.0 <1.7.1": 1.7.1
+  "source-map-js@>=1.0.0 <1.2.2": 1.2.2
+  "compression@>=1.0.0 <1.8.2": 1.8.2
+  "@modelcontextprotocol/sdk@>=1.12.0 <1.31.0": 1.31.0
   diff: ">=8.0.3"
   qs: ">=6.15.2"
   uuid: ">=11.1.1"
   ws: ">=8.20.1"
-  # image-size intentionally not overridden: GHSA-w3rx-r6r6-pgpr + GHSA-5p2g-fcmc-qvqq
-  # require >=2.0.3 but no such npm release exists; Metro/Expo still resolves 1.2.1.
+  # Metro 0.84.5 removes vulnerable image-size, retaining the supported asset API.
+  "metro@>=0.84.0 <0.84.5": 0.84.5
+  "metro-babel-transformer@>=0.84.0 <0.84.5": 0.84.5
+  "metro-cache@>=0.84.0 <0.84.5": 0.84.5
+  "metro-cache-key@>=0.84.0 <0.84.5": 0.84.5
+  "metro-config@>=0.84.0 <0.84.5": 0.84.5
+  "metro-core@>=0.84.0 <0.84.5": 0.84.5
+  "metro-file-map@>=0.84.0 <0.84.5": 0.84.5
+  "metro-minify-terser@>=0.84.0 <0.84.5": 0.84.5
+  "metro-resolver@>=0.84.0 <0.84.5": 0.84.5
+  "metro-runtime@>=0.84.0 <0.84.5": 0.84.5
+  "metro-source-map@>=0.84.0 <0.84.5": 0.84.5
+  "metro-symbolicate@>=0.84.0 <0.84.5": 0.84.5
+  "metro-transform-plugins@>=0.84.0 <0.84.5": 0.84.5
+  "metro-transform-worker@>=0.84.0 <0.84.5": 0.84.5
 
 # pnpm 11 default is 1440m (1 day). Allow freshly published Expo SDK line during upgrades.
 minimumReleaseAgeExclude:

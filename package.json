@@ -42,10 +42,10 @@
     "@supabase/supabase-js": "^2.110.6",
     "@tanstack/cli": "^0.69.3",
     "@types/node": "^26.0.0",
-    "nx": "23.1.0",
+    "nx": "23.1.2",
     "playwright": "^1.61.0",
     "typescript": "^6.0.3",
-    "vite-plus": "0.2.4"
+    "vite-plus": "0.2.9"
   },
   "packageManager": "pnpm@11.13.1"
 }

@@ -73,8 +73,8 @@ jobs:
             echo "typescript=false" >> "$GITHUB_OUTPUT"
           fi
 
-          # Backend: services/backend/ changed
-          if echo "$CHANGED" | grep -qE '^services/backend/' || echo "$CHANGED" | grep -q "force-all"; then
+          # Backend source, compiler/build helpers or its CI orchestration changed.
+          if echo "$CHANGED" | grep -qE '^(services/backend/|scripts/ci/.*(encore|backend).*|scripts/verify-encore-infra\.cjs|\.github/workflows/ci\.yaml)' || echo "$CHANGED" | grep -q "force-all"; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
@@ -94,15 +94,12 @@ jobs:
 
       - name: Run version audit
         run: |
+          node --test scripts/deployment-gates.test.mjs scripts/ci/nx-base.test.mjs scripts/ci/prepare-encore.test.mjs scripts/ci/prepare-backend-build-fixture.test.mjs scripts/ci/verify-backend-artifact.test.mjs
           node --test scripts/version-consistency.test.mjs
           node scripts/audit-versions.mjs --strict
 
-  # Always-on high/critical dependency gate. Evaluates `pnpm audit --json` in
-  # process (no --ignore) so default audit stays unignored and pnpm config is
-  # never mutated. Allows only these residual unfixable/toolchain GHSAs:
-  # - GHSA-w3rx-r6r6-pgpr — image-size ICNS DoS; fix needs >=2.0.3 (unpublished)
-  # - GHSA-5p2g-fcmc-qvqq — image-size JXL/HEIF DoS; same unpublished fix
-  # - GHSA-fx2h-pf6j-xcff — Vite server.fs.deny Windows bypass; Vite+ 0.2.4 embeds 8.0.7
+  # Always-on high/critical dependency gate; no advisory exceptions.
+  # Evaluate the unignored audit without mutating workspace audit policy.
   audit-deps-high:
     name: Dependency audit (high+)
     runs-on: ubuntu-latest
@@ -358,6 +355,7 @@ jobs:
 
   backend:
     name: Backend (Encore)
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     needs: changes
     if: ${{ needs.changes.outputs.backend == 'true' }}
@@ -366,15 +364,16 @@ jobs:
         working-directory: services/backend
     env:
       ENCORE_AUTH_KEY: ${{ secrets.ENCORE_AUTH_KEY }}
+      GOMAXPROCS: "2"
+      GOFLAGS: "-p=1"
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          # Stdlib advisories fixed in go1.26.6 (govulncheck): GO-2026-6218, 6091, 6090,
-          # 6089, 6088, 5972, 5026 (and earlier GO-2026-5856 crypto/tls ECH in 1.26.5).
-          # https://pkg.go.dev/vuln/GO-2026-6218
-          go-version: "1.26.6"
+          # October stdlib fixes, including HTTP/2 DoS and template escaping.
+          # https://pkg.go.dev/vuln/GO-2026-6603
+          go-version: "1.26.9"
           cache-dependency-path: services/backend/go.sum
 
       - name: Install Encore CLI
@@ -384,6 +383,10 @@ jobs:
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
           "$HOME/.encore/bin/encore" version
 
+      - name: Install patched Encore Go toolchain
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-go.sh
+
       - name: Authenticate Encore CLI
         run: |
           if [ -n "$ENCORE_AUTH_KEY" ]; then
@@ -392,24 +395,73 @@ jobs:
             echo "::notice::Skipping Encore auth because ENCORE_AUTH_KEY is not configured."
           fi
 
+      - name: Prepare Encore PostgreSQL image
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-postgres.sh
+
       - name: Run Encore schema checks
         run: encore check
 
-      - name: Verify Docker (required for Encore tests)
-        run: |
-          if ! docker info &> /dev/null; then
-            echo "::error::Docker daemon is not available. Encore tests require Docker."
-            echo ""
-            echo "GitHub-hosted ubuntu-latest normally provides Docker. Check runner health or service containers."
-            echo "Optional DOKS actions-runner (infra/k8s/ci/actions-runner.yaml) is not used by this job."
-            exit 1
-          fi
-          echo "Docker available: $(docker --version)"
-
       - name: Run Encore tests
-        run: encore test ./...
+        run: encore test ./... -timeout 5m
 
       - name: Run Go vulnerability scan
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.3.0
+          go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
           govulncheck ./...
+
+  # Build-only production path. No deployment environment, secret references,
+  # Encore login, registry credentials, push or application/container startup.
+  backend-artifact:
+    name: Backend production-shape artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [changes, backend]
+    if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.backend == 'true' }}
+    defaults:
+      run:
+        working-directory: services/backend
+    env:
+      GOMAXPROCS: "2"
+      GOFLAGS: "-p=1"
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          # Artifact evidence must name the reviewed PR head, not a merge ref.
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.9"
+          cache-dependency-path: services/backend/go.sum
+
+      - name: Install Encore CLI
+        run: |
+          curl -fLsS https://encore.dev/install.sh | bash -s -- 1.57.5
+          echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+          "$HOME/.encore/bin/encore" version
+
+      - name: Install patched Encore Go toolchain
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-go.sh
+
+      - name: Prepare nonsecret production-shape config
+        run: |
+          node ../../scripts/verify-encore-infra.cjs infra-config.production.json
+          node ../../scripts/ci/prepare-backend-build-fixture.mjs infra-config.production.json "$RUNNER_TEMP/backend-build-fixture.json"
+          node ../../scripts/verify-encore-infra.cjs "$RUNNER_TEMP/backend-build-fixture.json"
+
+      - name: Build local Docker artifact without authentication or push
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PR_HEAD"
+          docker info > /dev/null
+          timeout 15m encore build docker --config "$RUNNER_TEMP/backend-build-fixture.json" "khanect-backend-build-fixture:$PR_HEAD"
+
+      - name: Inspect compiler and embedded config without starting artifact
+        working-directory: .
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node scripts/ci/verify-backend-artifact.mjs "khanect-backend-build-fixture:$PR_HEAD" "$RUNNER_TEMP/backend-build-fixture.json" "$RUNNER_TEMP"
