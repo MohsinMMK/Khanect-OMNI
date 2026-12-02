@@ -21,9 +21,6 @@ env:
   # pnpm: setup-node cache (cache: pnpm + cache-dependency-path) on install jobs.
   # NX_CACHE_DIRECTORY via scripts/ci/nx-cache-dir.sh + actions/cache restore on TypeScript job.
   NODE_OPTIONS: "--max-old-space-size=4096"
-  NEXT_BUILD_WORKERS: "2"
-  NEXT_TURBO: "1"
-  NEXT_GENERATE_SOURCEMAP: "false"
 
 jobs:
   # Detect what changed — skip TS CI for infra-only changes
@@ -40,12 +37,11 @@ jobs:
 
       - id: filter
         run: |
-          # Compare against parent commit (push) or base branch (PR)
-          if [ "${{ github.event_name }}" == "pull_request" ]; then
-            BASE="origin/${{ github.base_ref }}"
-          else
-            BASE="HEAD~1"
-          fi
+          # Push: compare with the parent commit. Pull request: actions/checkout
+          # checks out the PR merge commit, whose first parent is the base branch
+          # tip, so HEAD^1 is the base (origin/<base_ref> is never fetched with
+          # fetch-depth 2, which used to force a full run on every PR).
+          BASE="HEAD^1"
 
           CHANGED=$(git diff --name-only "$BASE" HEAD 2>/dev/null || echo "force-all")
 
