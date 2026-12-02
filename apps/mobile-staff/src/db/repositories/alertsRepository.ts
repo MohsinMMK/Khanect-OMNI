@@ -1,7 +1,7 @@
 import type { MobileAlert as Alert } from '@khanect/data-layer';
 import { getStaffDatabase } from '../database';
 import { AlertModel } from '../models';
-import { asString, RawRecord, toTimestamp } from './utils';
+import { asString, RawRecord, toTimestamp, registerRepositoryCache } from './utils';
 
 // Re-export the shared contract type for consumers that import Alert from here
 export type { MobileAlert as Alert } from '@khanect/data-layer';
@@ -52,6 +52,10 @@ function writeAlertRaw(raw: RawRecord, alert: Alert): void {
 
 const alertCache = new Map<string, Alert>();
 let hydrated = false;
+registerRepositoryCache(() => {
+  alertCache.clear();
+  hydrated = false;
+});
 
 async function hydrateCache(): Promise<void> {
   if (hydrated) {

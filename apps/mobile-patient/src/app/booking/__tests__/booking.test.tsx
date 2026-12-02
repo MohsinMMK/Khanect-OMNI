@@ -28,10 +28,7 @@ const routeParams = vi.hoisted(() => ({
 }));
 
 const authState = vi.hoisted(() => ({
-  user: null as {
-    user_metadata?: { patient_id?: string };
-    app_metadata?: { patient_id?: string };
-  } | null,
+  patientId: null as string | null,
 }));
 
 vi.mock('expo-router', () => ({
@@ -59,8 +56,8 @@ vi.mock('../../../lib/appointment-api', () => ({
 }));
 
 vi.mock('../../../stores/authStore', () => ({
-  useAuthStore: (selector: (state: { user: typeof authState.user }) => unknown) =>
-    selector({ user: authState.user }),
+  useAuthStore: (selector: (state: { patientId: string | null }) => unknown) =>
+    selector({ patientId: authState.patientId }),
 }));
 
 vi.mock('../../../hooks/useHaptics', () => ({
@@ -132,7 +129,7 @@ describe('BookingScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     routeParams.params = {};
-    authState.user = null;
+    authState.patientId = null;
   });
 
   it('renders provider input and date input', () => {
@@ -195,7 +192,7 @@ describe('SlotsScreen', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     routeParams.params = { providerId: 'prov-123', date: '2026-05-10' };
-    authState.user = null;
+    authState.patientId = null;
   });
 
   it('renders available slots as buttons', async () => {
@@ -296,9 +293,7 @@ describe('ConfirmScreen', () => {
       startTime: '09:00:00',
       endTime: '09:30:00',
     };
-    authState.user = {
-      user_metadata: { patient_id: 'pat-456' },
-    };
+    authState.patientId = 'pat-456';
   });
 
   it('renders summary with provider, date, and time', () => {
@@ -385,7 +380,7 @@ describe('ConfirmScreen', () => {
   });
 
   it('shows error when patientId is missing', () => {
-    authState.user = null;
+    authState.patientId = null;
 
     render(<ConfirmScreen />);
 

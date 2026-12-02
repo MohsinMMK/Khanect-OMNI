@@ -1,4 +1,4 @@
-import { colors } from '../../constants/colors';
+import { colors } from '../../../constants/colors';
 import { View, Text, TouchableOpacity, ScrollView, RefreshControl, ActivityIndicator } from 'react-native';
 import { EmptyState } from '@khanect/shared/mobile-ui';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -6,9 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Suspense, useCallback, useState } from 'react';
 import { usePatientRecordQuery } from '@khanect/data-layer';
 import type { PatientRecordDetail } from '@khanect/data-layer';
-import { DiagnosisList } from '../../components/diagnoses/DiagnosisList';
-import { MedicationList } from '../../components/mar/MedicationList';
-import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
+import { DiagnosisList } from '../../../components/diagnoses/DiagnosisList';
+import { MedicationList } from '../../../components/mar/MedicationList';
+import { createMobileStaffRuntime } from '../../../lib/data-layer/runtime';
 
 const runtime = createMobileStaffRuntime();
 

@@ -7,10 +7,14 @@
  */
 
 import { Alert } from 'react-native';
+import { signOutWithLocalFallback } from '@khanect/shared/auth';
 import { supabase } from '../supabase';
 import { clearTokens } from './token-storage';
 import { revokeBiometricCredential } from './biometric';
 import { useAuthStore } from '../../stores/authStore';
+import { queryClient } from '../query-client';
+import { stopStaffSyncWorker, waitForStaffSyncIdle } from '../sync/worker';
+import { wipeStaffLocalData } from '../../db/reset';
 import * as SecureStore from 'expo-secure-store';
 
 const DPDP_CONSENT_KEY = 'dpdp.staff_consent_given';
@@ -22,17 +26,32 @@ async function clearSecureStore(): Promise<void> {
 }
 
 /**
- * End the current shift: sign out, wipe local data, and clear credentials.
+ * End the current shift: stop syncing, wipe local PHI (WatermelonDB, repository
+ * caches, React Query cache), sign out, and clear credentials.
+ *
+ * Unsynced offline writes are deleted with the database — the confirmation
+ * dialog warns about this.
  */
 export async function endShift(): Promise<void> {
   try {
-    // 1. Sign out from Supabase
-    await supabase.auth.signOut();
+    // 1. Stop the sync worker and let an in-flight drain finish, so nothing
+    //    writes into the database while (or after) it is wiped.
+    stopStaffSyncWorker();
+    await waitForStaffSyncIdle();
 
-    // 2. Clear all secure storage (tokens, consent, biometric)
+    // 2. Wipe local patient data: unencrypted SQLite + in-memory caches.
+    await wipeStaffLocalData();
+
+    // 3. Drop cached query results (not keyed by user/tenant).
+    queryClient.clear();
+
+    // 4. Sign out (falls back to a local sign-out when offline).
+    await signOutWithLocalFallback(supabase.auth);
+
+    // 5. Clear all secure storage (tokens, consent, biometric)
     await clearSecureStore();
 
-    // 3. Reset auth store state
+    // 6. Reset auth store state
     useAuthStore.setState({
       user: null,
       session: null,
@@ -55,7 +74,7 @@ export async function endShift(): Promise<void> {
 export function confirmEndShift(onConfirm: () => void): void {
   Alert.alert(
     'End Shift?',
-    'This will sign you out and delete all local patient data from this device.',
+    'This will sign you out and delete all local patient data from this device, including any changes that have not synced yet.',
     [
       { text: 'Cancel', style: 'cancel' },
       {

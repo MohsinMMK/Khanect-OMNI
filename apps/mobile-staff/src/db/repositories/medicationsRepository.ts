@@ -1,7 +1,7 @@
 import type { PatientMedication } from '@khanect/data-layer';
 import { getStaffDatabase } from '../database';
 import { MedicationModel } from '../models';
-import { asNumber, asString, RawRecord, toTimestamp } from './utils';
+import { asNumber, asString, RawRecord, toTimestamp, registerRepositoryCache } from './utils';
 
 function parseMedication(raw: RawRecord): PatientMedication | null {
   const id = asString(raw.id);
@@ -39,6 +39,10 @@ function writeMedicationRaw(raw: RawRecord, medication: PatientMedication): void
 
 const medicationCache = new Map<string, PatientMedication>();
 let hydrated = false;
+registerRepositoryCache(() => {
+  medicationCache.clear();
+  hydrated = false;
+});
 
 async function hydrateCache(): Promise<void> {
   if (hydrated) {

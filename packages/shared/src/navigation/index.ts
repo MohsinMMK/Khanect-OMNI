@@ -21,12 +21,16 @@ export type {
 // Deep link parser
 export {
   DEEP_LINK_SCHEME,
+  DEEP_LINK_FALLBACK_PATH,
   parseDeepLink,
+  resolveDeepLinkPath,
   AppIdentifierSchema,
+  DeepLinkIdSchema,
   DeepLinkPayloadSchema,
 } from './deep-link.js';
 export type {
   AppIdentifier,
+  DeepLinkErrorCode,
   DeepLinkPayload,
   DeepLinkResult,
 } from './deep-link.js';

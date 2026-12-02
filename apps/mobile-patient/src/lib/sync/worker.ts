@@ -14,6 +14,7 @@ import {
   markSyncQueueItemProcessing,
   replaceSyncQueueEntityId,
   removeSyncQueueItem,
+  resetStaleProcessingSyncQueueItems,
   type SyncQueueItem,
 } from '../../db/syncQueue';
 import { recordPatientReconciliationTelemetryEvent } from './reconciliationTelemetry';
@@ -28,7 +29,8 @@ type SyncableScheduleStatus = (typeof VALID_SCHEDULE_STATUSES)[number];
 const validScheduleStatusSet = new Set<SyncableScheduleStatus>(VALID_SCHEDULE_STATUSES);
 
 let workerInterval: ReturnType<typeof setInterval> | null = null;
-let drainInProgress = false;
+let activeDrain: Promise<void> | null = null;
+let hasRecoveredStaleItems = false;
 
 interface SyncTelemetryEvent {
   itemId: string;
@@ -200,9 +202,8 @@ export async function drainPatientSyncQueue(): Promise<void> {
   const items = await listPendingSyncQueueDue(Date.now(), MAX_RETRY_ATTEMPTS);
 
   for (const item of items) {
-    await markSyncQueueItemProcessing(item.id);
-
     try {
+      await markSyncQueueItemProcessing(item.id);
       await processItem(item);
       await removeSyncQueueItem(item.id);
       await emitTelemetry({
@@ -213,43 +214,69 @@ export async function drainPatientSyncQueue(): Promise<void> {
         outcome: 'completed',
       });
     } catch (error) {
-      const attempt = item.attempts + 1;
-      const hasRemainingRetries = attempt < MAX_RETRY_ATTEMPTS;
-      const retryInMs = hasRemainingRetries ? calculateRetryDelayMs(attempt) : undefined;
-      const errorMessage = toErrorMessage(error);
-      const nextAttemptAt = retryInMs === undefined ? null : Date.now() + retryInMs;
-      const nextAttemptAtIso = nextAttemptAt === null ? undefined : new Date(nextAttemptAt).toISOString();
-      await markSyncQueueItemFailed(item.id, errorMessage, nextAttemptAt);
-      await emitTelemetry({
-        itemId: item.id,
-        entityType: item.entityType,
-        operation: item.operation,
-        attempt,
-        outcome: hasRemainingRetries ? 'retry_scheduled' : 'max_retries_reached',
-        reason: errorMessage,
-        retry: {
-          maxAttempts: MAX_RETRY_ATTEMPTS,
-          retryInMs,
-          nextAttemptAt: nextAttemptAtIso,
-          attemptsRemaining: Math.max(MAX_RETRY_ATTEMPTS - attempt, 0),
-        },
-      });
-      console.warn('[mobile-patient-sync] queue item failed', item.id, error);
+      await recordItemFailure(item, error);
     }
   }
 }
 
-async function drainWithLock(): Promise<void> {
-  if (drainInProgress) {
-    return;
+async function recordItemFailure(item: SyncQueueItem, error: unknown): Promise<void> {
+  const attempt = item.attempts + 1;
+  const hasRemainingRetries = attempt < MAX_RETRY_ATTEMPTS;
+  const retryInMs = hasRemainingRetries ? calculateRetryDelayMs(attempt) : undefined;
+  const errorMessage = toErrorMessage(error);
+  const nextAttemptAt = retryInMs === undefined ? null : Date.now() + retryInMs;
+  const nextAttemptAtIso = nextAttemptAt === null ? undefined : new Date(nextAttemptAt).toISOString();
+
+  try {
+    await markSyncQueueItemFailed(item.id, errorMessage, nextAttemptAt);
+    await emitTelemetry({
+      itemId: item.id,
+      entityType: item.entityType,
+      operation: item.operation,
+      attempt,
+      outcome: hasRemainingRetries ? 'retry_scheduled' : 'max_retries_reached',
+      reason: errorMessage,
+      retry: {
+        maxAttempts: MAX_RETRY_ATTEMPTS,
+        retryInMs,
+        nextAttemptAt: nextAttemptAtIso,
+        attemptsRemaining: Math.max(MAX_RETRY_ATTEMPTS - attempt, 0),
+      },
+    });
+  } catch (bookkeepingError) {
+    // The item may stay `processing`; the next app start recovers it.
+    console.warn('[mobile-patient-sync] failed to record queue item failure', item.id, bookkeepingError);
   }
 
-  drainInProgress = true;
-  try {
-    await drainPatientSyncQueue();
-  } finally {
-    drainInProgress = false;
+  console.warn('[mobile-patient-sync] queue item failed', item.id, error);
+}
+
+/**
+ * Run one drain at a time; concurrent callers share the in-flight drain.
+ * The first drain of the process first recovers items left `processing` by a
+ * previous (crashed) process. Never rejects, so fire-and-forget callers
+ * cannot produce unhandled promise rejections.
+ */
+function drainWithLock(): Promise<void> {
+  if (activeDrain) {
+    return activeDrain;
   }
+
+  activeDrain = (async () => {
+    if (!hasRecoveredStaleItems) {
+      await resetStaleProcessingSyncQueueItems();
+      hasRecoveredStaleItems = true;
+    }
+    await drainPatientSyncQueue();
+  })()
+    .catch((error: unknown) => {
+      console.warn('[mobile-patient-sync] drain failed', error);
+    })
+    .finally(() => {
+      activeDrain = null;
+    });
+
+  return activeDrain;
 }
 
 export function startPatientSyncWorker(intervalMs = DEFAULT_SYNC_INTERVAL_MS): () => void {

@@ -1,7 +1,7 @@
 import type { Shift } from '@khanect/data-layer';
 import { getStaffDatabase } from '../database';
 import { ShiftModel } from '../models';
-import { asString, RawRecord, toTimestamp } from './utils';
+import { asString, RawRecord, toTimestamp, registerRepositoryCache } from './utils';
 
 const SHIFT_STATUSES: Shift['status'][] = ['scheduled', 'confirmed', 'in_progress', 'completed', 'cancelled'];
 const SHIFT_TYPES: Shift['shift_type'][] = ['day', 'night', 'on_call'];
@@ -60,6 +60,10 @@ function writeShiftRaw(raw: RawRecord, shift: Shift): void {
 
 const shiftCache = new Map<string, Shift>();
 let shiftsHydrated = false;
+registerRepositoryCache(() => {
+  shiftCache.clear();
+  shiftsHydrated = false;
+});
 
 async function hydrateShiftsCache(): Promise<void> {
   if (shiftsHydrated) {

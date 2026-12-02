@@ -6,8 +6,14 @@
  * - Managing tenant context for multi-tenant requests
  * - Providing consistent token refresh behavior
  * - Storing tokens securely via expo-secure-store (atomic blob)
+ *
+ * The Supabase client session is the source of truth. The gateway bundle in
+ * secure storage is a mirror kept in sync by `syncTokensFromSession()`, which
+ * the auth store calls on startup, sign-in and every `onAuthStateChange` event.
  */
 
+import type { Session } from '@supabase/supabase-js';
+import { isTerminalRefreshError, type RefreshOutcome } from '@khanect/shared/auth';
 import { supabase } from '../supabase';
 import {
   storeTokens,
@@ -15,7 +21,6 @@ import {
   getAccessToken,
   clearTokens as clearTokensBase,
   hasValidTokens as hasValidTokensBase,
-  shouldRefreshToken,
   type StoredTokens,
   TokenStorageError,
 } from './token-storage';
@@ -23,6 +28,9 @@ import { decodeJwtRole, decodeJwtStaffId, decodeJwtTenantId } from './decode-jwt
 
 // Token refresh threshold (5 minutes before expiry)
 const TOKEN_REFRESH_THRESHOLD_SECONDS = 300;
+
+// Fallback lifetime when a session carries neither expires_at nor expires_in
+const DEFAULT_SESSION_LIFETIME_SECONDS = 3600;
 
 // Error types for auth gateway
 export class TokenError extends Error {
@@ -56,8 +64,44 @@ export interface AuthHeaders {
   'X-Client-Version': string;
 }
 
+/** The subset of a Supabase session the gateway bundle is derived from. */
+export type GatewaySessionSource = Pick<Session, 'access_token' | 'refresh_token'> &
+  Partial<Pick<Session, 'expires_at' | 'expires_in'>>;
+
 // Singleton refresh gate to prevent concurrent refresh races
-let refreshPromise: Promise<boolean> | null = null;
+let refreshPromise: Promise<RefreshOutcome> | null = null;
+
+/**
+ * Build the gateway bundle for a Supabase session. Tenant, staff and role
+ * context come exclusively from the access token's trusted claims.
+ */
+export function storedTokensFromSession(
+  session: GatewaySessionSource,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): StoredTokens {
+  const expiresIn = session.expires_in ?? DEFAULT_SESSION_LIFETIME_SECONDS;
+  return {
+    accessToken: session.access_token,
+    refreshToken: session.refresh_token,
+    expiresAt: session.expires_at ?? nowSeconds + expiresIn,
+    issuedAt: nowSeconds,
+    tenantId: decodeJwtTenantId(session.access_token) ?? undefined,
+    staffId: decodeJwtStaffId(session.access_token) ?? undefined,
+    role: decodeJwtRole(session.access_token) ?? undefined,
+  };
+}
+
+/**
+ * Mirror the Supabase session into the gateway bundle.
+ * A missing/incomplete session clears the bundle (signed out).
+ */
+export async function syncTokensFromSession(session: GatewaySessionSource | null | undefined): Promise<void> {
+  if (!session?.access_token || !session.refresh_token) {
+    await clearTokensBase();
+    return;
+  }
+  await storeTokens(storedTokensFromSession(session));
+}
 
 /**
  * Store tokens with gateway alignment
@@ -102,17 +146,25 @@ export async function getGatewayTokens(): Promise<GatewayTokens | null> {
 }
 
 /**
- * Get valid access token for API calls
- * Refreshes if token is expired or about to expire
+ * Get valid access token for API calls.
+ * Refreshes if the token is expired or about to expire. When the refresh fails
+ * only transiently (offline / 5xx) and the current token has not expired yet,
+ * the current token is still returned so the app keeps working.
  */
 export async function getValidAccessToken(): Promise<string> {
-  const needsRefresh = await shouldRefreshToken();
+  const tokens = await getStoredTokens();
+  if (!tokens?.accessToken) {
+    throw new TokenError('Not authenticated', 'UNAUTHORIZED', 401);
+  }
 
-  if (needsRefresh) {
-    const refreshed = await refreshAccessToken();
-    if (!refreshed) {
-      throw new TokenError('Session expired. Please sign in again.', 'TOKEN_EXPIRED', 401);
-    }
+  const now = Math.floor(Date.now() / 1000);
+  if (tokens.expiresAt - now >= TOKEN_REFRESH_THRESHOLD_SECONDS) {
+    return tokens.accessToken;
+  }
+
+  const outcome = await refreshAccessTokenWithOutcome();
+
+  if (outcome === 'refreshed') {
     const token = await getAccessToken();
     if (!token) {
       throw new TokenError('Not authenticated', 'UNAUTHORIZED', 401);
@@ -120,11 +172,14 @@ export async function getValidAccessToken(): Promise<string> {
     return token;
   }
 
-  const token = await getAccessToken();
-  if (!token) {
-    throw new TokenError('Not authenticated', 'UNAUTHORIZED', 401);
+  if (outcome === 'transient_failure') {
+    if (tokens.expiresAt > now) {
+      return tokens.accessToken;
+    }
+    throw new TokenError('Unable to refresh session. Check your connection and try again.', 'NETWORK_ERROR');
   }
-  return token;
+
+  throw new TokenError('Session expired. Please sign in again.', 'TOKEN_EXPIRED', 401);
 }
 
 /**
@@ -202,50 +257,37 @@ export async function buildAuthHeaders(): Promise<AuthHeaders> {
 }
 
 /**
- * Refresh the access token using Supabase
- * Returns true if refresh was successful
- * Singleton gate prevents concurrent refresh races
+ * Refresh the access token using Supabase and report what happened.
+ *
+ * - `refreshed`         - new session mirrored into the bundle
+ * - `session_invalid`   - genuine auth failure (revoked/expired refresh token): bundle cleared
+ * - `transient_failure` - network / 5xx / unknown error: saved session KEPT for a later retry
+ *
+ * Singleton gate prevents concurrent refresh races.
  */
-export async function refreshAccessToken(): Promise<boolean> {
+export async function refreshAccessTokenWithOutcome(): Promise<RefreshOutcome> {
   if (refreshPromise) {
     return refreshPromise;
   }
 
-  refreshPromise = (async (): Promise<boolean> => {
+  refreshPromise = (async (): Promise<RefreshOutcome> => {
     try {
-      const existingTokens = await getStoredTokens();
       const { data, error } = await supabase.auth.refreshSession();
 
-      if (error || !data.session) {
-        console.error('Token refresh failed:', error);
-        await clearTokensBase();
-        return false;
+      if (error) {
+        return await handleRefreshFailure(error);
       }
 
-      // Calculate expiry
-      const expiresIn = (data.session as { expires_in?: number }).expires_in ?? 3600;
-      const issuedAt = Math.floor(Date.now() / 1000);
+      if (!data.session?.access_token || !data.session.refresh_token) {
+        // No error but no usable session: nothing valid left to keep.
+        await clearTokensBase();
+        return 'session_invalid';
+      }
 
-      // Preserve existing context
-      const tenantId = existingTokens?.tenantId || '';
-      const staffId = existingTokens?.staffId;
-      const role = existingTokens?.role;
-
-      await storeTokens({
-        accessToken: data.session.access_token,
-        refreshToken: data.session.refresh_token!,
-        expiresAt: issuedAt + expiresIn,
-        issuedAt,
-        tenantId,
-        staffId,
-        role,
-      });
-
-      return true;
+      await syncTokensFromSession(data.session);
+      return 'refreshed';
     } catch (error) {
-      console.error('Token refresh error:', error);
-      await clearTokensBase();
-      return false;
+      return await handleRefreshFailure(error);
     }
   })();
 
@@ -257,31 +299,21 @@ export async function refreshAccessToken(): Promise<boolean> {
 }
 
 /**
- * Initialize tokens from Supabase session
- * Call this after successful login
+ * Refresh the access token. Returns true only when a new session was stored.
  */
-export async function initializeFromSession(): Promise<void> {
-  const { data: { session } } = await supabase.auth.getSession();
+export async function refreshAccessToken(): Promise<boolean> {
+  return (await refreshAccessTokenWithOutcome()) === 'refreshed';
+}
 
-  if (session?.access_token && session?.refresh_token) {
-    const expiresIn = (session as { expires_in?: number }).expires_in ?? 3600;
-    const issuedAt = Math.floor(Date.now() / 1000);
-
-    // Extract claims from JWT payload
-    const tenantId = decodeJwtTenantId(session.access_token) || '';
-    const staffId = decodeJwtStaffId(session.access_token) || undefined;
-    const role = decodeJwtRole(session.access_token) || undefined;
-
-    await storeTokens({
-      accessToken: session.access_token,
-      refreshToken: session.refresh_token,
-      expiresAt: issuedAt + expiresIn,
-      issuedAt,
-      tenantId,
-      staffId,
-      role,
-    });
+async function handleRefreshFailure(error: unknown): Promise<RefreshOutcome> {
+  if (isTerminalRefreshError(error)) {
+    console.warn('Token refresh rejected by auth server; clearing saved session.');
+    await clearTokensBase();
+    return 'session_invalid';
   }
+
+  console.warn('Token refresh failed transiently; keeping saved session.', error);
+  return 'transient_failure';
 }
 
 /**

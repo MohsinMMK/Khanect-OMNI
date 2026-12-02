@@ -31,10 +31,7 @@ export default function ConfirmScreen() {
   const router = useRouter();
   const haptics = useHaptics();
   const { showToast } = useToast();
-  const user = useAuthStore((state) => state.user);
-  const patientId = (
-    user?.user_metadata?.patient_id || user?.app_metadata?.patient_id
-  ) as string | undefined;
+  const patientId = useAuthStore((state) => state.patientId);
 
   const { providerId, date, startTime, endTime } = useLocalSearchParams<{
     providerId: string;

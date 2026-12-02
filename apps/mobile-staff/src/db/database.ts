@@ -1,5 +1,6 @@
 import { Database } from '@nozbe/watermelondb';
 import { Platform } from 'react-native';
+import { staffDbMigrations } from './migrations';
 import { staffDbModels } from './models';
 import { staffDbSchema } from './schema';
 
@@ -24,6 +25,7 @@ export function getStaffDatabase(): Database | null {
       const LokiJSAdapter = require('@nozbe/watermelondb/adapters/lokijs').default;
       adapter = new LokiJSAdapter({
         schema: staffDbSchema,
+        migrations: staffDbMigrations,
         useWebWorker: false,
         useIncrementalIndexedDB: false,
       });
@@ -32,6 +34,7 @@ export function getStaffDatabase(): Database | null {
       const SQLiteAdapter = require('@nozbe/watermelondb/adapters/sqlite').default;
       adapter = new SQLiteAdapter({
         schema: staffDbSchema,
+        migrations: staffDbMigrations,
         onSetUpError: (error: unknown) => {
           console.log('WatermelonDB setup failed. Falling back to memory cache.', error);
         },

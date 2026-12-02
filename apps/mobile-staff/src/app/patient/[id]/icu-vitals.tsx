@@ -4,9 +4,9 @@ import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Suspense } from 'react';
 import { usePatientRecordQuery } from '@khanect/data-layer';
-import { createMobileStaffRuntime } from '../../lib/data-layer/runtime';
-import { IcuVitalForm } from '../../components/vitals/IcuVitalForm';
-import { colors } from '../../constants/colors';
+import { createMobileStaffRuntime } from '../../../lib/data-layer/runtime';
+import { IcuVitalForm } from '../../../components/vitals/IcuVitalForm';
+import { colors } from '../../../constants/colors';
 
 const runtime = createMobileStaffRuntime();
 

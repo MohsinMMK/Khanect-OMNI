@@ -77,14 +77,14 @@ function extractSessionMetadata(
     if (!isRecord(parsed)) return { expiresAt: 0, tenantId: '', role: undefined, staffId: undefined };
 
     const user = isRecord(parsed.user) ? parsed.user : undefined;
+    // app_metadata only: user_metadata is user-editable and never trusted for context.
     const appMetadata = isRecord(user?.app_metadata) ? user.app_metadata : undefined;
-    const userMetadata = isRecord(user?.user_metadata) ? user.user_metadata : undefined;
 
     return {
       expiresAt: asUnixSeconds(parsed.expires_at) ?? 0,
-      tenantId: asString(parsed.tenantId) ?? asString(appMetadata?.tenant_id) ?? asString(userMetadata?.tenant_id) ?? '',
-      role: asString(parsed.role) ?? asString(appMetadata?.role) ?? asString(userMetadata?.role),
-      staffId: asString(parsed.staffId) ?? asString(appMetadata?.staff_id) ?? asString(userMetadata?.staff_id) ?? asString(user?.id),
+      tenantId: asString(parsed.tenantId) ?? asString(appMetadata?.tenant_id) ?? '',
+      role: asString(parsed.role) ?? asString(appMetadata?.role),
+      staffId: asString(parsed.staffId) ?? asString(appMetadata?.staff_id) ?? asString(user?.id),
     };
   } catch {
     return { expiresAt: 0, tenantId: '', role: undefined, staffId: undefined };

@@ -3,33 +3,12 @@ import {
   LOADING_CLINICAL_SUMMARY_STATE,
   buildClinicalSummaryCardState,
   loadClinicalSummaryCardState,
-  resolvePatientRecordId,
 } from './clinical-summary';
 
 describe('clinical-summary', () => {
   it('keeps a stable loading state copy', () => {
     expect(LOADING_CLINICAL_SUMMARY_STATE.kind).toBe('loading');
     expect(LOADING_CLINICAL_SUMMARY_STATE.title).toContain('clinical summary');
-  });
-
-  it('resolves the patient record id from auth metadata', () => {
-    expect(
-      resolvePatientRecordId({
-        id: 'user-1',
-        app_metadata: {},
-        user_metadata: { patient_id: 'patient-42' },
-      } as never),
-    ).toBe('patient-42');
-
-    expect(
-      resolvePatientRecordId({
-        id: 'user-1',
-        app_metadata: { patientId: 'patient-43' },
-        user_metadata: {},
-      } as never),
-    ).toBe('patient-43');
-
-    expect(resolvePatientRecordId(null)).toBeNull();
   });
 
   it('builds a ready state with explanatory highlights', () => {

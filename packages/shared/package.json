@@ -30,6 +30,10 @@
       "types": "./dist/navigation/index.d.ts",
       "default": "./dist/navigation/index.js"
     },
+    "./auth": {
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
+    },
     "./push": {
       "types": "./dist/push/index.d.ts",
       "default": "./dist/push/index.js"
@@ -48,9 +52,9 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.110.6",
-    "expo-notifications": "~57.0.9",
-    "valibot": "^1.4.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "expo-notifications": "~57.0.26",
+    "valibot": "^1.5.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -68,11 +72,11 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
-    "@types/node": "^26.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "~19.2.17",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "react-native": "0.86.2",
+    "react-native": "0.86.3",
     "typescript": "~6.0.3"
   }
 }

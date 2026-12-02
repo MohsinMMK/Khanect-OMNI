@@ -19,3 +19,26 @@ export function toTimestamp(value: string | undefined): number {
 export function createQueueId(): string {
   return `sync_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }
+
+// ---------------------------------------------------------------------------
+// In-memory cache registry
+// ---------------------------------------------------------------------------
+
+const repositoryCacheResetters = new Set<() => void>();
+
+/**
+ * Register a repository's in-memory cache (and its "hydrated" flag) so that
+ * End Shift can drop it together with the WatermelonDB contents. Without this,
+ * PHI and the previous user's queued writes would survive in memory after the
+ * database is wiped.
+ */
+export function registerRepositoryCache(reset: () => void): void {
+  repositoryCacheResetters.add(reset);
+}
+
+/** Clear every registered repository cache and force re-hydration on next access. */
+export function resetRepositoryCaches(): void {
+  for (const reset of repositoryCacheResetters) {
+    reset();
+  }
+}

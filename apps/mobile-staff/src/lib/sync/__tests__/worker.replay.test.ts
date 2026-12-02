@@ -19,6 +19,8 @@ function createQueueItem(overrides: Partial<SyncQueueItem> = {}): SyncQueueItem 
     nextAttemptAt: overrides.nextAttemptAt,
     createdAt: overrides.createdAt ?? new Date().toISOString(),
     updatedAt: overrides.updatedAt ?? new Date().toISOString(),
+    staffId: 'staffId' in overrides ? overrides.staffId : 'staff-1',
+    tenantId: 'tenantId' in overrides ? overrides.tenantId : 'tenant-1',
   };
 }
 
@@ -97,6 +99,7 @@ function createHarness(items: SyncQueueItem[], mutate = vi.fn()) {
 
   return {
     deps: {
+      getCurrentAuthor: vi.fn().mockResolvedValue({ staffId: 'staff-1', tenantId: 'tenant-1' }),
       listPendingSyncItems,
       markSyncItemProcessing,
       markSyncItemCompleted,

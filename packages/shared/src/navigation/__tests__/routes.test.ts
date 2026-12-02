@@ -18,43 +18,38 @@ describe('Route Constants', () => {
       expect(PATIENT_ROUTES.PROFILE).toBe('profile');
     });
 
-    it('should define patient detail routes', () => {
+    it('should define only detail routes that exist in the patient app', () => {
       expect(PATIENT_ROUTES.APPOINTMENT_DETAIL).toBe('appointments/[id]');
-      expect(PATIENT_ROUTES.RECORD_DETAIL).toBe('records/[id]');
+      expect(Object.values(PATIENT_ROUTES)).not.toContain('records/[id]');
     });
 
-    it('should have exactly the expected number of routes', () => {
-      const routeValues = Object.values(PATIENT_ROUTES);
-      expect(routeValues.length).toBeGreaterThanOrEqual(7);
-      // All values should be non-empty strings
-      for (const route of routeValues) {
-        expect(typeof route).toBe('string');
-        expect(route.length).toBeGreaterThan(0);
-      }
+    it('should contain exactly the allowlisted routes', () => {
+      expect(Object.values(PATIENT_ROUTES).sort()).toEqual(
+        ['appointments', 'appointments/[id]', 'care', 'index', 'profile', 'records'].sort()
+      );
     });
   });
 
   describe('STAFF_ROUTES', () => {
-    it('should define all five staff tab routes', () => {
+    it('should define all staff tab routes', () => {
       expect(STAFF_ROUTES.ROUNDS).toBe('index');
+      expect(STAFF_ROUTES.PATIENTS).toBe('patients');
       expect(STAFF_ROUTES.TASKS).toBe('tasks');
       expect(STAFF_ROUTES.SCHEDULE).toBe('schedule');
       expect(STAFF_ROUTES.ALERTS).toBe('alerts');
       expect(STAFF_ROUTES.PROFILE).toBe('profile');
     });
 
-    it('should define staff detail routes', () => {
-      expect(STAFF_ROUTES.PATIENT_DETAIL).toBe('patients/[id]');
-      expect(STAFF_ROUTES.TASK_DETAIL).toBe('tasks/[id]');
+    it('should point patient detail at the real `patient/[id]` screen', () => {
+      expect(STAFF_ROUTES.PATIENT_DETAIL).toBe('patient/[id]');
+      expect(Object.values(STAFF_ROUTES)).not.toContain('patients/[id]');
+      expect(Object.values(STAFF_ROUTES)).not.toContain('tasks/[id]');
     });
 
-    it('should have exactly the expected number of routes', () => {
-      const routeValues = Object.values(STAFF_ROUTES);
-      expect(routeValues.length).toBeGreaterThanOrEqual(7);
-      for (const route of routeValues) {
-        expect(typeof route).toBe('string');
-        expect(route.length).toBeGreaterThan(0);
-      }
+    it('should contain exactly the allowlisted routes', () => {
+      expect(Object.values(STAFF_ROUTES).sort()).toEqual(
+        ['alerts', 'index', 'patient/[id]', 'patients', 'profile', 'schedule', 'tasks'].sort()
+      );
     });
   });
 
@@ -73,9 +68,16 @@ describe('Route Constants', () => {
       );
     });
 
-    it('should substitute multiple params', () => {
-      expect(getPatientRoute('records/[id]', { id: 'rec-456' })).toBe(
-        '/records/rec-456'
+    it('should percent-encode param values so they cannot add path segments', () => {
+      expect(getPatientRoute('appointments/[id]', { id: '../profile' })).toBe(
+        '/appointments/..%2Fprofile'
+      );
+    });
+
+    it('should throw when a required param is missing', () => {
+      expect(() => getPatientRoute('appointments/[id]')).toThrow(/Missing route param "id"/);
+      expect(() => getPatientRoute('appointments/[id]', { other: 'x' })).toThrow(
+        /Missing route param "id"/
       );
     });
   });
@@ -90,9 +92,11 @@ describe('Route Constants', () => {
     });
 
     it('should substitute route params', () => {
-      expect(getStaffRoute('patients/[id]', { id: 'pat-789' })).toBe(
-        '/patients/pat-789'
-      );
+      expect(getStaffRoute('patient/[id]', { id: 'pat-789' })).toBe('/patient/pat-789');
+    });
+
+    it('should throw when a required param is missing', () => {
+      expect(() => getStaffRoute('patient/[id]')).toThrow(/Missing route param "id"/);
     });
   });
 
@@ -100,6 +104,7 @@ describe('Route Constants', () => {
     it('should return true for valid patient routes', () => {
       expect(isValidPatientRoute('index')).toBe(true);
       expect(isValidPatientRoute('appointments')).toBe(true);
+      expect(isValidPatientRoute('appointments/[id]')).toBe(true);
       expect(isValidPatientRoute('records')).toBe(true);
       expect(isValidPatientRoute('care')).toBe(true);
       expect(isValidPatientRoute('profile')).toBe(true);
@@ -109,12 +114,15 @@ describe('Route Constants', () => {
       expect(isValidPatientRoute('unknown')).toBe(false);
       expect(isValidPatientRoute('')).toBe(false);
       expect(isValidPatientRoute('rounds')).toBe(false);
+      expect(isValidPatientRoute('records/[id]')).toBe(false);
     });
   });
 
   describe('isValidStaffRoute', () => {
     it('should return true for valid staff routes', () => {
       expect(isValidStaffRoute('index')).toBe(true);
+      expect(isValidStaffRoute('patients')).toBe(true);
+      expect(isValidStaffRoute('patient/[id]')).toBe(true);
       expect(isValidStaffRoute('tasks')).toBe(true);
       expect(isValidStaffRoute('schedule')).toBe(true);
       expect(isValidStaffRoute('alerts')).toBe(true);
@@ -125,6 +133,8 @@ describe('Route Constants', () => {
       expect(isValidStaffRoute('unknown')).toBe(false);
       expect(isValidStaffRoute('')).toBe(false);
       expect(isValidStaffRoute('care')).toBe(false);
+      expect(isValidStaffRoute('patients/[id]')).toBe(false);
+      expect(isValidStaffRoute('tasks/[id]')).toBe(false);
     });
   });
 });

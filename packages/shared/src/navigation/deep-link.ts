@@ -1,14 +1,28 @@
 /**
  * Deep link parser for the `khanect://` URL scheme.
  *
- * Pattern: `khanect://{app}/{route}/{params}`
+ * Pattern: `khanect://{app}/{route}[/{id}]`
  * Where `app` is `patient` or `staff`.
+ *
+ * Security posture (deep links are attacker-controlled input — any app or web
+ * page can open them):
+ *   - only routes in the per-app allowlist (`PATIENT_ROUTES` / `STAFF_ROUTES`)
+ *     resolve; unknown segments are rejected instead of being passed to the router;
+ *   - `[id]` params must be UUIDs;
+ *   - malformed percent-encoding is reported as a failure, never thrown.
  *
  * Uses Valibot for runtime validation of the parsed payload.
  */
 
 import * as v from 'valibot';
-import { PATIENT_ROUTES, STAFF_ROUTES } from './routes.js';
+import {
+  getPatientRoute,
+  getStaffRoute,
+  isValidPatientRoute,
+  isValidStaffRoute,
+  type PatientRouteName,
+  type StaffRouteName,
+} from './routes.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -17,12 +31,18 @@ import { PATIENT_ROUTES, STAFF_ROUTES } from './routes.js';
 /** The deep link scheme used across both mobile apps. */
 export const DEEP_LINK_SCHEME = 'khanect://';
 
+/** Path every app falls back to when a link addressed to it cannot be resolved. */
+export const DEEP_LINK_FALLBACK_PATH = '/';
+
 // ---------------------------------------------------------------------------
 // Valibot Schemas
 // ---------------------------------------------------------------------------
 
 export const AppIdentifierSchema = v.picklist(['patient', 'staff']);
 export type AppIdentifier = v.InferOutput<typeof AppIdentifierSchema>;
+
+/** Dynamic `[id]` route params must be UUIDs (all entity ids are UUIDs server-side). */
+export const DeepLinkIdSchema = v.pipe(v.string(), v.uuid());
 
 export const DeepLinkPayloadSchema = v.object({
   app: AppIdentifierSchema,
@@ -36,52 +56,34 @@ export type DeepLinkPayload = v.InferOutput<typeof DeepLinkPayloadSchema>;
 // Result type
 // ---------------------------------------------------------------------------
 
+/**
+ * - `invalid_url`   — not a `khanect://{app}` URL at all
+ * - `unknown_app`   — `khanect://` URL whose first segment is not an app (e.g. auth callbacks)
+ * - `unknown_route` — addressed to an app, but the route is not in its allowlist
+ * - `invalid_param` — allowlisted route, but the id is malformed (bad encoding / not a UUID)
+ */
+export type DeepLinkErrorCode = 'invalid_url' | 'unknown_app' | 'unknown_route' | 'invalid_param';
+
 export type DeepLinkResult =
   | { success: true; data: DeepLinkPayload }
-  | { success: false; error: string };
+  | {
+      success: false;
+      error: string;
+      code: DeepLinkErrorCode;
+      /** The app the link was addressed to, when that much could be parsed. */
+      app?: AppIdentifier;
+    };
 
 // ---------------------------------------------------------------------------
-// Route resolution maps
+// Per-app allowlists
 // ---------------------------------------------------------------------------
 
-/**
- * Maps a path segment (the first part after the app identifier) to a route
- * name + whether the next segment is a dynamic param named `id`.
- */
-interface RouteMapping {
-  route: string;
-  hasIdParam: boolean;
-}
+const ROUTE_ALLOWLIST: Record<AppIdentifier, (route: string) => boolean> = {
+  patient: isValidPatientRoute,
+  staff: isValidStaffRoute,
+};
 
-function buildRouteMappings(
-  routes: Record<string, string>
-): Map<string, RouteMapping> {
-  const map = new Map<string, RouteMapping>();
-
-  for (const route of Object.values(routes)) {
-    if (route === 'index') {
-      // Root is handled separately
-      continue;
-    }
-
-    const segments = route.split('/');
-    const base = segments[0]!;
-    const hasIdParam = segments.length > 1 && segments[1] === '[id]';
-
-    // Only store the mapping once per base segment
-    if (!map.has(base)) {
-      map.set(base, { route: hasIdParam ? route : base, hasIdParam });
-    } else if (hasIdParam) {
-      // Prefer the detail route so we can match both base and detail
-      map.set(base, { route, hasIdParam: true });
-    }
-  }
-
-  return map;
-}
-
-const PATIENT_ROUTE_MAP = buildRouteMappings(PATIENT_ROUTES);
-const STAFF_ROUTE_MAP = buildRouteMappings(STAFF_ROUTES);
+const ID_ROUTE_SUFFIX = '/[id]';
 
 // ---------------------------------------------------------------------------
 // Parser
@@ -91,80 +93,118 @@ const STAFF_ROUTE_MAP = buildRouteMappings(STAFF_ROUTES);
  * Parse a `khanect://` deep link URL into a validated payload.
  *
  * @param url - The full deep link URL string
- * @returns A discriminated result: `{ success: true, data }` or `{ success: false, error }`
+ * @returns A discriminated result: `{ success: true, data }` or `{ success: false, error, code }`
  *
  * @example
- * parseDeepLink('khanect://patient/appointments/abc-123')
- * // { success: true, data: { app: 'patient', route: 'appointments/[id]', params: { id: 'abc-123' } } }
+ * parseDeepLink('khanect://patient/appointments/0b6f3c1e-1d2a-4c55-9e7a-2f1b8c9d0e11')
+ * // { success: true, data: { app: 'patient', route: 'appointments/[id]', params: { id: '0b6f…' } } }
  */
 export function parseDeepLink(url: string): DeepLinkResult {
   if (!url || typeof url !== 'string') {
-    return { success: false, error: 'URL is empty or not a string' };
+    return failure('invalid_url', 'URL is empty or not a string');
   }
 
   if (!url.startsWith(DEEP_LINK_SCHEME)) {
-    return {
-      success: false,
-      error: `URL does not start with ${DEEP_LINK_SCHEME}`,
-    };
+    return failure('invalid_url', `URL does not start with ${DEEP_LINK_SCHEME}`);
   }
 
-  // Strip scheme and any query string
+  // Strip scheme, query string and fragment
   const withoutScheme = url.slice(DEEP_LINK_SCHEME.length);
-  const [pathPart] = withoutScheme.split('?');
-  if (!pathPart) {
-    return { success: false, error: 'Missing app identifier in URL' };
-  }
+  const [pathPart = ''] = withoutScheme.split(/[?#]/);
 
   // Split path into segments, filtering empty strings from trailing slashes
   const segments = pathPart.split('/').filter((s) => s.length > 0);
+  const [appRaw, ...routeSegments] = segments;
 
-  if (segments.length === 0) {
-    return { success: false, error: 'Missing app identifier in URL' };
+  if (!appRaw) {
+    return failure('invalid_url', 'Missing app identifier in URL');
   }
 
-  // Validate app identifier
-  const appRaw = segments[0]!;
   const appResult = v.safeParse(AppIdentifierSchema, appRaw);
   if (!appResult.success) {
-    return {
-      success: false,
-      error: `Unknown app identifier: "${appRaw}". Expected "patient" or "staff".`,
-    };
+    return failure('unknown_app', `Unknown app identifier: "${appRaw}". Expected "patient" or "staff".`);
   }
   const app = appResult.output;
-
-  // Resolve route
-  const routeMap =
-    app === 'patient' ? PATIENT_ROUTE_MAP : STAFF_ROUTE_MAP;
+  const isAllowed = ROUTE_ALLOWLIST[app];
 
   // No route segments after app — means home/index
-  if (segments.length === 1) {
+  if (routeSegments.length === 0) {
     return buildSuccess(app, 'index', {});
   }
 
-  const baseSegment = segments[1]!;
-  const mapping = routeMap.get(baseSegment);
-
-  if (!mapping) {
-    // Unknown route segment, but still structurally valid — return as-is
-    // so the app can handle its own fallback (toast + redirect to home)
-    return buildSuccess(app, baseSegment, {});
+  if (routeSegments.length === 1) {
+    const route = routeSegments[0]!;
+    if (route.includes('[') || !isAllowed(route)) {
+      return failure('unknown_route', `Unknown ${app} route: "${route}"`, app);
+    }
+    return buildSuccess(app, route, {});
   }
 
-  // If there's a third segment and the route supports [id], extract it
-  if (segments.length >= 3 && mapping.hasIdParam) {
-    const idValue = decodeURIComponent(segments[2]!);
-    return buildSuccess(app, mapping.route, { id: idValue });
+  if (routeSegments.length === 2) {
+    const route = `${routeSegments[0]!}${ID_ROUTE_SUFFIX}`;
+    if (!isAllowed(route)) {
+      return failure('unknown_route', `Unknown ${app} route: "${route}"`, app);
+    }
+
+    const id = safeDecodeURIComponent(routeSegments[1]!);
+    if (id === null) {
+      return failure('invalid_param', 'Route id is not valid percent-encoding', app);
+    }
+    if (!v.safeParse(DeepLinkIdSchema, id).success) {
+      return failure('invalid_param', 'Route id must be a UUID', app);
+    }
+
+    return buildSuccess(app, route, { id });
   }
 
-  // Base route without params
-  return buildSuccess(app, baseSegment, {});
+  return failure('unknown_route', `Too many path segments for ${app} deep link`, app);
+}
+
+/**
+ * Resolve a deep link into a navigable path for one app.
+ *
+ * @returns
+ * - the validated path when the link targets an allowlisted route of `app`;
+ * - `DEEP_LINK_FALLBACK_PATH` (home) when the link is addressed to `app` but is
+ *   malformed, unknown, or carries an invalid id;
+ * - `null` when the link is not for this app (other scheme, other app, or
+ *   non-app `khanect://` URLs such as auth callbacks) — callers should ignore it.
+ */
+export function resolveDeepLinkPath(url: string, app: AppIdentifier): string | null {
+  const result = parseDeepLink(url);
+
+  if (!result.success) {
+    return result.app === app ? DEEP_LINK_FALLBACK_PATH : null;
+  }
+
+  if (result.data.app !== app) {
+    return null;
+  }
+
+  try {
+    return app === 'patient'
+      ? getPatientRoute(result.data.route as PatientRouteName, result.data.params)
+      : getStaffRoute(result.data.route as StaffRouteName, result.data.params);
+  } catch {
+    return DEEP_LINK_FALLBACK_PATH;
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Internal
 // ---------------------------------------------------------------------------
+
+function safeDecodeURIComponent(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
+function failure(code: DeepLinkErrorCode, error: string, app?: AppIdentifier): DeepLinkResult {
+  return app === undefined ? { success: false, error, code } : { success: false, error, code, app };
+}
 
 function buildSuccess(
   app: AppIdentifier,
@@ -176,10 +216,7 @@ function buildSuccess(
   // Final Valibot validation of the assembled payload
   const result = v.safeParse(DeepLinkPayloadSchema, payload);
   if (!result.success) {
-    return {
-      success: false,
-      error: 'Deep link payload validation failed',
-    };
+    return failure('invalid_url', 'Deep link payload validation failed', app);
   }
 
   return { success: true, data: result.output };

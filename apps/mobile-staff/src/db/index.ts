@@ -1,4 +1,5 @@
 export { getStaffDatabase } from './database';
+export { wipeStaffLocalData } from './reset';
 export { staffDbSchema } from './schema';
 export * from './repositories';
 export {
