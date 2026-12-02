@@ -11,7 +11,7 @@
 
 ## Stack
 
-- Expo 56 / React Native 0.85.3 (React 19.2.3 — Expo SDK pin; web uses 19.2.7)
+- Expo 57 / React Native 0.86.3 (React 19.2.3 — Expo SDK pin; web uses 19.3.1)
 - Data layer: `@khanect/data-layer` via `createMobileStaffRuntime()` / `createMobilePatientRuntime()`
 - Offline: WatermelonDB + sync worker (`apps/mobile-staff/src/lib/sync/`)
 

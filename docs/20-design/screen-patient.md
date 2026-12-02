@@ -69,12 +69,12 @@ Unified entry point for all care interactions. Groups messages, AI assistant, vo
 ### Composition
 
 - Header with title "Care" and subtitle
-- Primary CTA card: "Start Care Session" (Phone icon) â†’ `/voice-call`
+- Primary CTA card: "Start Care Session" (Phone icon) → `/voice-call`
 - Care actions list:
-  - Messages (ChatCircle icon) â†’ `/care/messages`
-  - AI Assistant (Robot icon) â†’ `/care/ai`
-  - Voice Call (Phone icon) â†’ `/voice-call`
-  - Emergency (FirstAid icon, destructive variant) â†’ `/emergency`
+  - Messages (ChatCircle icon) → `/care/messages`
+  - AI Assistant (Robot icon) → `/care/ai`
+  - Voice Call (Phone icon) → `/voice-call`
+  - Emergency (FirstAid icon, destructive variant) → `/emergency`
 - Empty state hint card
 
 ## Patient Compliance Screen

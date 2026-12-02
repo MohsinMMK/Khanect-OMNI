@@ -433,9 +433,8 @@ export const tenantFunctionMiddleware = createMiddleware().handler(
 
 ```
 supabase/migrations/
-├── 001_rls_policies.sql           -- Core RLS setup
-├── 002_tenants.sql                -- Tenant table
-├── 003_profiles.sql               -- User profiles
+├── 004_rls_policies.sql           -- Core RLS setup (earliest file)
+├── 005_rbac_system.sql            -- RBAC system
 ├── 006_core_schema_patients.sql   -- Patient tables
 ├── 20260228160000_inventory_and_reports_tables.sql  -- Timestamped migrations
 └── ...
@@ -445,7 +444,8 @@ supabase/migrations/
 
 ```bash
 # Local development (if using Docker PostgreSQL)
-psql -h localhost -U postgres -d khanect -f supabase/migrations/001_rls_policies.sql
+# Apply every migration in filename order (starts at 004_rls_policies.sql)
+for f in supabase/migrations/*.sql; do psql -h localhost -U postgres -d khanect -f "$f"; done
 
 # Supabase CLI (if using Supabase local)
 supabase db reset

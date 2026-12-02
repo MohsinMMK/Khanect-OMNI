@@ -12,9 +12,9 @@
 | Component | Tech | Location |
 |-----------|------|----------|
 | Web | TanStack Start + Vite+ (`vp`) + React 19 | `apps/web-vite/` |
-| Patient / Staff Mobile | Expo 57 / RN 0.86.2 (React 19.2.3) | `apps/mobile-patient/`, `apps/mobile-staff/` |
+| Patient / Staff Mobile | Expo 57 / RN 0.86.3 (React 19.2.3) | `apps/mobile-patient/`, `apps/mobile-staff/` |
 | Backend | Go 1.26.0 language minimum; patched Go 1.26.11 / 1.27.3; Encore.go v1.57.5 with official encore-go1.27.3 fork | `services/backend/` |
-| AI / Voice | Genkit Go v1.9.0 + LiveKit | `services/backend/agent/` |
+| AI / Voice | Genkit Go v1.10.0 + LiveKit | `services/backend/agent/` |
 | Database | PostgreSQL 16 (CloudNativePG) | Self-hosted Supabase on DOKS BLR1 |
 
 ---
@@ -26,9 +26,8 @@ Developed in **[Pi](https://pi.dev)** (`@earendil-works/pi-coding-agent`). `AGEN
 | Path | Purpose |
 |------|---------|
 | `.pi/settings.json` | Project Pi settings |
-| `.pi/agent/skills/graphify/` | Graphify skill (v0.9.16) |
-| `.pi/extensions/` | Extensions: taskplane, pi-mcp-adapter, pi-subagents, pi-web-access |
-| `.agents/skills/` | Ancestor skills up to git root |
+| `.pi/agent/skills/graphify/` | Graphify skill (synced from graphify CLI v0.9.124 via `graphify pi install`) |
+| `.pi/extensions/` | Local Pi extensions (gitignored — per developer machine) |
 
 **Key skills:** `graphify`, `gsd-next` / `gsd-plan-phase` / `gsd-execute-phase`, `shadcn`, `coss-ui-ux`, `livekit-agents`, `verification-before-completion`, `test-driven-development`
 
@@ -43,7 +42,9 @@ Developed in **[Pi](https://pi.dev)** (`@earendil-works/pi-coding-agent`). `AGEN
 
 ### Graphify
 
-Query `graphify-out/graph.json` before broad architecture questions. **~16.2k nodes · ~36.5k edges** (no `graph.html` — graph too large).
+Query `graphify-out/graph.json` before broad architecture questions. **~21.9k nodes · ~62k edges** (Dec 2026; code + SQL migrations + Terraform). `graph.html` is an aggregated community view only (graph exceeds the 5k-node limit).
+
+Setup (once per machine): `uv tool install "graphifyy[sql,terraform]"` then `graphify hook install` (post-commit/checkout/merge/rewrite hooks rebuild the code graph).
 
 ```bash
 graphify query "how does authentication work"
@@ -53,7 +54,7 @@ graphify cluster-only . --no-viz        # re-cluster + GRAPH_REPORT.md
 /graphify --update                    # full incremental (docs need API key)
 ```
 
-Post-commit hook rebuilds graph async — commit `graphify-out/GRAPH_REPORT.md` when dirty (`graph.json` is gitignored; regenerate locally with `graphify update .`).
+Post-commit hook rebuilds graph async — commit `graphify-out/GRAPH_REPORT.md` when dirty. Everything else in `graphify-out/` (`graph.json`, `graph.html`, caches) is gitignored; regenerate locally with `graphify update .`.
 
 **Rules:** Graph for navigation; source files for edits. Trust code over graph; refresh after changes. No legacy planning packets.
 
@@ -72,7 +73,7 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 | **Data** | `@khanect/data-layer` runtime → server-fns → `*-data.ts` → Supabase. |
 | **Backend** | Encore monolith. **Services:** `auth`, `patients`, `appointments`, `billing`, `inventory`, `fulfillment`, `reports`, `abdm`, `jobs`, `agent`, `inpatient`, `mobile`, `referrals`, `compliance`, `engagement`, `idempotency`. **Libs:** `tenant`, `rbac`, `security`, `observability`, `auditlog`. |
 | **Auth** | Supabase JWT + OpenFGA (`config/openfga/`, **shadow** in prod). |
-| **DB** | PG 16 in-cluster; 8 Encore DBs + 1 Supabase web DB. Migrations: `supabase/migrations/`, `services/backend/*/migrations/`. |
+| **DB** | PG 16 in-cluster; 16 Encore service DBs + 1 Supabase web DB. Migrations: `supabase/migrations/`, `services/backend/*/migrations/`. |
 
 ### Key Folders
 
@@ -89,24 +90,25 @@ Client (web/mobile) -> Server Functions -> Supabase + Go backend
 
 ## Design System
 
-- **Preset:** shadcn **Luma / Base UI** — code `b23PPibQOI` (`base-luma`, taupe, radius small `0.45rem`). Light + dark only. No accent themes (emerald/sky/teal), no clinical color tokens.
-- **Composition (authenticated app):** Official **dashboard-01** style. Use page kit in `apps/web-vite/app/components/shell/page-kit.tsx` (`PageSurface`, `PageHeader`, `StatCard`, `StatCardGrid`, `ContentCard`, `DataCard`). Prefer stock `@khanect/ui` primitives over bespoke surfaces.
-- **Shell:** `Sidebar variant="inset"` + stock `SidebarInset` (`bg-background`, `rounded-2xl`, `shadow-sm`) on `bg-sidebar` chrome. Content stack: `@container/main` → `py-4 md:py-6` → `px-4 lg:px-6`.
+Web app (`apps/web-vite`, `packages/ui`) follows **coss ui** (coss.com, Base UI 1.9) end to end. Spec: `docs/superpowers/specs/2026-11-09-coss-migration-design.md`; plan/status: `docs/40-plans/2026-11-09-coss-migration.md`.
+
+- **Theme:** coss neutral tokens are the single source of truth in `packages/ui/src/styles/globals.css` (radius `0.625rem`, light + dark, `md` breakpoint `50rem` = 800px to match coss `useIsMobile`). Semantic tokens only (`bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `text-destructive`, `chart-*`). No hex or raw palette classes in authenticated routes/components.
+- **Fonts:** Cal Sans (body + headings, Cal Sans typography guide, no letter-spacing) and Paper Mono (mono).
+- **UI package:** `packages/ui/` → `@khanect/ui` holds exactly the coss ui registry components (`pnpm --dir packages/ui exec shadcn add @coss/<name> --overwrite`), never hand-edited, plus `chart` (Recharts — the one documented exception, styled with `--chart-1..5`). Import coss canonical names (`DialogPopup`, `SelectPopup`, `Menu*`, `TabsTab`, `CardPanel`, …), not legacy aliases. Side panels use `Drawer` (not Sheet), toasts use `toastManager`, every `Select` passes `items`. Use `render={...}`, never Radix `asChild`. Gated by `coss-registry.test.ts` and `app/test/coss-primitives.test.ts`.
+- **Composition (authenticated app):** `Sidebar variant="inset"` + `SidebarInset` on `bg-sidebar` chrome; content stack `@container/main` → `py-4 md:py-6` → `px-4 lg:px-6`. Page kit in `apps/web-vite/app/components/shell/page-kit.tsx` (`PageSurface`, `PageHeader`, `PageSection`, `StatCard`, `StatCardGrid`, `ContentCard`, `DataCard`, `SettingsSection`) — thin compositions of coss Card/CardFrame/Frame. Tables use TanStack Table v9 (`components/tables/data-table.tsx`); the four operations areas share `components/operations/OperationsWorklist.tsx`.
+- **Scheduling:** kloq (`app/components/kloq/`, vendored from `coss.com/kloq/r`, patched by script — do not hand-edit) as a **read-only viewer**: every instance is controlled with `storage={false}` and `defaultEvents={[]}` so no PHI lands in `localStorage`; schedule times are Asia/Kolkata.
 - **Spacing:** `gap-*` only (not `space-y-*` / `space-x-*`).
-- **Tokens:** Semantic only (`bg-card`, `text-foreground`, `text-muted-foreground`, `bg-primary`, `text-destructive`, `chart-*`). No hex colors in authenticated routes/components.
-- **Badges / Alerts:** coss variants. Badge: `default | secondary | outline | destructive` today (coss also ships `error | info | success | warning`, but clinical statuses keep their current colours). Alert: `default | error` (no `destructive`).
-- **Icons:** `lucide-react` only (coss ui convention), imported directly as `…Icon` names (`import { BellIcon } from "lucide-react"`) — no Hugeicons, Phosphor or Radix icons, no app-level icon wrapper. Gated by `audit-official-ui`.
-- **Fonts:** IBM Plex Sans, Raleway headings, JetBrains Mono.
-- **UI package:** `packages/ui/` → `@khanect/ui` holds exactly the coss ui registry components (`pnpm --dir packages/ui exec shadcn add @coss/<name> --overwrite`), never hand-edited, plus `chart` (Recharts). Import coss canonical names (`DialogPopup`, `SelectPopup`, `Menu*`, `TabsTab`, `CardPanel`, …), not the legacy aliases. Side panels use `Drawer` (not Sheet), toasts use `toastManager`, every `Select` passes `items`. Use `render={...}` not Radix `asChild`. Gated by `coss-registry.test.ts` and `app/test/coss-primitives.test.ts`.
-- **Auth:** Stock semantic tokens + Card/Button (gated by `audit-official-ui`).
-- **Landing/marketing:** Still a separate surface (`components/landing/`); uses preset tokens via `.landing-root` but marketing layout remains out of the app shell redesign.
+- **Badges / Alerts:** Badge `default | secondary | outline | destructive` for clinical statuses (coss also ships `error | info | success | warning`; clinical status colours keep their meaning, no amber/green triage). Alert `default | error` (no `destructive`).
+- **Icons:** `lucide-react` only on web, imported directly as `…Icon` names (`import { BellIcon } from "lucide-react"`) — no Hugeicons/Radix icons, no wrapper. (Mobile apps use `phosphor-react-native`; this rule is web-only.) Gated by `audit-official-ui`.
+- **Auth:** stock semantic tokens + Card/Button (gated by `audit-official-ui`).
+- **Landing/marketing:** still a separate surface (`components/landing/`) excluded from `audit-official-ui`; its coss rebuild is Stage 7 of the coss plan (pending).
 
 ```bash
-cd apps/web-vite && pnpm dlx shadcn@latest add button card dialog  # installs to packages/ui/
-pnpm audit:official-ui:strict        # banned hex / classes / invalid Badge variants (CI gate)
+pnpm --dir packages/ui exec shadcn add @coss/<name> --overwrite   # add/refresh a coss component
+pnpm audit:official-ui:strict        # banned hex / palette classes / icons / Badge variants (CI gate)
 ```
 
-Use the `shadcn` skill before adding or fixing components.
+Use the `shadcn` and `coss-ui-ux` skills before adding or fixing components.
 
 ---
 
@@ -132,7 +134,7 @@ Use the `shadcn` skill before adding or fixing components.
 
 ## Current State
 
-**v0.5–v0.7 complete** · **v0.8 docs-aligned router refactor complete** (`9a4dc3f6`) · **v0.9 perf pass complete** (`a50f163a`)
+**v0.5–v0.7 complete** · **v0.8 docs-aligned router refactor complete** (`9a4dc3f6`) · **v0.9 perf pass complete** (`a50f163a`) · **coss UI migration Stages 1–6** (PR #18, Dec 2026; Stage 7 auth/marketing pending)
 
 ### Recent performance work (Jun 2026)
 | Area | What |
@@ -141,11 +143,12 @@ Use the `shadcn` skill before adding or fixing components.
 | RLS | `(select auth.uid())` wrappers + `scripts/audit-rls-performance.mjs`, `scripts/audit-tenant-filters.mjs` |
 | Web SSR | Admin routes: `ssr: "data-only"` + `admin-route-prefetch.ts` loaders |
 | Web build | React Compiler (`babel-plugin-react-compiler`, disabled in test mode) |
-| Web UX | `keepPreviousData` on paginated tables; `<Activity>` in RightSidebar |
+| Web UX | `keepPreviousData` on paginated tables; `<Activity>` in `RightSidebarDrawer` |
 | Backend | `reports/analytics_cache.go` read-through cache (15min TTL) |
 | Mobile | EAS prod: `EXPO_UNSTABLE_TREE_SHAKING=1`, `EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1` |
 
 ### Blockers
+- Backend auth wiring: service middlewares lack `target=` (tenant context never set through the Encore runtime) and the revocation check reads an auth-DB `profiles` table nothing writes — see Dec 2026 review
 - OpenFGA enforce (shadow-log review)
 - ABDM sandbox credentials
 - Mobile EAS store accounts (Apple/Google)
@@ -156,15 +159,16 @@ Use the `shadcn` skill before adding or fixing components.
 - Supabase: `db.khanect.com` · CI: GitHub-hosted `ubuntu-latest`
 
 ### Tests
-- Web: ~101 Vitest files, ~379 tests (2-shard CI) · 12 Playwright specs (local)
-- Backend: ~95 `*_test.go`, 21 packages
-- Mobile: 18 test files · Monorepo: `pnpm nx run-many -t test --all` — 8/8 green
+- Web: ~230 Vitest files, ~1,730 tests (2-shard CI) · 12 Playwright specs (local)
+- Backend: ~103 `*_test.go`, 25 packages (`encore test ./...`)
+- Mobile: ~50 test files (patient ~227 tests, staff ~187) · shared ~136 · data-layer ~146
+- Monorepo: `pnpm nx run-many -t test --all` (Dec 2026)
 
 ### Versioning policy
 - Workspace `package.json` files stay at **0.1.0** until a release cut.
 - Mobile store build numbers use EAS `appVersionSource: remote` (not `package.json` semver).
 - Production container images deploy by **git SHA**; K8s base manifests use `sha-required` placeholders.
-- React: web **19.2.7**, mobile **19.2.3** (Expo SDK 57 pin).
+- React: web **19.3.1**, mobile **19.2.3** (Expo SDK 57 pin).
 
 ---
 
@@ -172,7 +176,7 @@ Use the `shadcn` skill before adding or fixing components.
 
 ```bash
 # Dev
-pnpm nx run web-vite:dev
+pnpm nx run @khanect/web-vite:dev
 pnpm nx run mobile-patient:dev
 cd services/backend && encore run
 
@@ -245,7 +249,7 @@ Pi MCP is extension-provided — verify `mcp` tool exists in session. Profile-ba
 
 ## GSD
 
-**Trigger:** `GSD START` → load `.claude/commands/gsd/` + `.claude/get-shit-done/workflows/`; default `gsd:next`. State active command and workflow step. Loop: Context → Discuss → Plan → Execute → Verify → Complete.
+**Trigger:** `GSD START` → load `.pi/gsd/` (`workflows/`, `prompts/`, `references/`); default `gsd:next`. State active command and workflow step. Loop: Context → Discuss → Plan → Execute → Verify → Complete.
 
 ---
 

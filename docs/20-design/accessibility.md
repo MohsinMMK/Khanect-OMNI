@@ -12,10 +12,10 @@ See also: [`../graphify.md`](../graphify.md)
 ### Don't Rely on Color Alone
 
 ```tsx
-// âŒ Bad - Color only
+// ❌ Bad - Color only
 <Badge className="bg-red-500">Critical</Badge>
 
-// âœ… Good - Color + icon + text
+// ✅ Good - Color + icon + text
 <Badge variant="destructive">
   <AlertIcon className="size-4" />
   Critical
@@ -67,12 +67,12 @@ See also: [`../graphify.md`](../graphify.md)
 Never animate critical information:
 
 ```tsx
-// âœ… Critical alert appears immediately
+// ✅ Critical alert appears immediately
 <Alert variant="destructive" className="animate-none">
   <AlertTitle>Patient Critical</AlertTitle>
 </Alert>
 
-// âœ… Vitals update without animation
+// ✅ Vitals update without animation
 <VitalSign 
   value={heartRate} 
   className="transition-none"

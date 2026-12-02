@@ -42,8 +42,7 @@ Encore 1.57.5 includes an older Go fork. Build with the verified official `encor
 
 ```
 - Tailwind CSS IntelliSense
-- ESLint
-- Prettier
+- oxc (oxlint/oxfmt — lint and format run via `vp lint` / `vp fmt`)
 - Go
 - PostgreSQL
 - Kubernetes
@@ -155,7 +154,7 @@ encore version
 
 ```bash
 # Terminal 1: Start web development server
-pnpm nx run web-vite:dev
+pnpm nx run @khanect/web-vite:dev
 ```
 
 The web app will be available at `http://localhost:3000`.
@@ -192,8 +191,8 @@ After starting all services, run these checks:
 # Full TypeScript verification
 pnpm nx run-many -t lint,typecheck,test,build --all
 
-# Go backend tests
-cd services/backend && go test ./...
+# Go backend tests (Encore runtime required; plain `go test ./...` fails)
+./scripts/test-backend.sh ./...
 
 # Web-vite specific tests (from apps/web-vite/)
 cd apps/web-vite && pnpm exec vp test --run
@@ -250,7 +249,7 @@ encore run
 **Fix**: 
 - Ensure `VITE_SUPABASE_URL` points to a Supabase instance that allows `http://localhost:3000`
 - For cloud Supabase: Add `http://localhost:3000` to allowed origins in Supabase Dashboard > Authentication > URL Configuration
-- For self-hosted: See [`30-runbooks/deployment.md`](../../30-runbooks/deployment.md)
+- For self-hosted: See [`30-runbooks/deployment.md`](../30-runbooks/deployment.md)
 
 ### Issue 5: "Unauthorized: No active session" in server functions
 
@@ -298,10 +297,10 @@ Khanect-OMNI/
 │   ├── mobile-patient/     # Expo patient app
 │   └── mobile-staff/       # Expo staff app
 ├── packages/
-│   ├── api-client/         # tRPC types, Zod schemas
+│   ├── api-client/         # Mobile tRPC contract, Zod schemas
 │   ├── data-layer/         # TanStack Query hooks
 │   ├── shared/             # Shared utilities
-│   └── ui/                 # shadcn/ui components
+│   └── ui/                 # coss ui registry components
 ├── services/
 │   └── backend/            # Go Encore backend
 ├── supabase/

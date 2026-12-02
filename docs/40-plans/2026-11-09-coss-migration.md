@@ -46,16 +46,16 @@
 
 Each stage is one PR to `master`, merged when CI is green. Stages 2–8 each get a detailed task plan, appended to this file, right before they start. That plan is written against the code as it is after the previous stage merges.
 
-| Stage | Deliverable | Visible change |
-|---|---|---|
-| **1. Foundation** (detailed below) | coss tokens, Cal Sans + Paper Mono, Base UI 1.9.0, `components.json` registries, 800px breakpoint, one theme source | Whole app turns neutral coss with the new fonts |
-| **2. Icons** | All 169 Hugeicons files move to lucide-react; `app/components/icons/hugeicons.tsx` and `@hugeicons/*` are deleted; the audit stops banning lucide and starts banning `@hugeicons` | Icons only |
-| **3. Primitives** | Every `packages/ui` component is replaced by `shadcn add @coss/<name>`. Renames: menu, preview-card, group, otp-field, drawer, toast. The 23 unused components and those with no coss counterpart are removed. Toast moves to `toastManager` (36 files, about 67 calls), then `isolate` is added to the root wrapper in `__root.tsx` (deferred from Stage 1 because sonner renders in-tree), cmdk to coss Command, react-day-picker to `@daypicker/react`. Badge and Alert variants are mapped per the clinical-colour rule, and the audit is updated to the coss variants. | Component shapes and density |
-| **4. Shell and page kit** | `Sidebar variant="inset"` from `@coss/sidebar`. `page-kit.tsx` is rebuilt from coss Card, CardFrame, Frame and Table `variant="card"`. The Cal Sans typography guide is applied to page headings and body. The dashboard hairline CSS is replaced by coss Card. The global `p { color }` rule is dropped. | Layout chrome |
-| **5. Screens** | Each area (admin, provider, facilities, fulfillment, platform, voice) moves to coss particles wherever one fits. Tables follow the TanStack Table decision (upgrade to v9, or adapt the particles to v8). | Per screen |
-| **6. Scheduling on kloq** | `@kloq/kloq` sits in front of the existing schedule data as a read-only viewer. The custom Day/Week/Month timeline views and the dead `ShiftCalendar.tsx` are deleted. | Schedule screens |
-| **7. Auth and marketing** | Auth screens use the auth-card and OTP particles. The landing pages are rebuilt as neutral coss (brand hex palette removed), and the audit covers `landing/`. | Login and website |
-| **8. Rules and docs** | The `AGENTS.md` Design System section, `docs/20-design/*` and the final `audit-official-ui` rules all enforce coss. Then the production deploy. | None |
+| Stage | Deliverable | Visible change | Status |
+|---|---|---|---|
+| **1. Foundation** (detailed below) | coss tokens, Cal Sans + Paper Mono, Base UI 1.9.0, `components.json` registries, 800px breakpoint, one theme source | Whole app turns neutral coss with the new fonts | Done |
+| **2. Icons** | All 169 Hugeicons files move to lucide-react; `app/components/icons/hugeicons.tsx` and `@hugeicons/*` are deleted; the audit stops banning lucide and starts banning `@hugeicons` | Icons only | Done |
+| **3. Primitives** | Every `packages/ui` component is replaced by `shadcn add @coss/<name>`. Renames: menu, preview-card, group, otp-field, drawer, toast. The 23 unused components and those with no coss counterpart are removed. Toast moves to `toastManager` (36 files, about 67 calls), then `isolate` is added to the root wrapper in `__root.tsx` (deferred from Stage 1 because sonner renders in-tree), cmdk to coss Command, react-day-picker to `@daypicker/react`. Badge and Alert variants are mapped per the clinical-colour rule, and the audit is updated to the coss variants. | Component shapes and density | Done |
+| **4. Shell and page kit** | `Sidebar variant="inset"` from `@coss/sidebar`. `page-kit.tsx` is rebuilt from coss Card, CardFrame, Frame and Table `variant="card"`. The Cal Sans typography guide is applied to page headings and body. The dashboard hairline CSS is replaced by coss Card. The global `p { color }` rule is dropped. | Layout chrome | Done |
+| **5. Screens** | Each area (admin, provider, facilities, fulfillment, platform, voice) moves to coss particles wherever one fits. Tables follow the TanStack Table decision (upgrade to v9, or adapt the particles to v8). | Per screen | Done |
+| **6. Scheduling on kloq** | `@kloq/kloq` sits in front of the existing schedule data as a read-only viewer. The custom Day/Week/Month timeline views and the dead `ShiftCalendar.tsx` are deleted. | Schedule screens | Done |
+| **7. Auth and marketing** | Auth screens use the auth-card and OTP particles. The landing pages are rebuilt as neutral coss (brand hex palette removed), and the audit covers `landing/`. | Login and website | Pending |
+| **8. Rules and docs** | The `AGENTS.md` Design System section, `docs/20-design/*` and the final `audit-official-ui` rules all enforce coss. Then the production deploy. | None | Docs done; audit + deploy pending |
 
 The audit rules change in the stage that needs them (Stages 2, 3 and 7), so CI stays green throughout. Stage 8 is the final consolidation.
 

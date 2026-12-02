@@ -57,6 +57,15 @@ graphify query "mobile patient billing compliance screens"
 3. Do not recreate `docs/reference/` route inventories — graphify replaces them.
 4. After doc or code changes, refresh: `graphify update .` (post-commit hook also rebuilds).
 
+## Setup
+
+```bash
+uv tool install "graphifyy[sql,terraform]"   # CLI with SQL migration + Terraform extractors
+graphify hook install                        # post-commit hook (async graph rebuild)
+graphify pi install                          # Pi agent skill
+graphify install --platform claude           # Claude Code agent skill
+```
+
 ## Refresh
 
 ```bash
@@ -65,7 +74,7 @@ graphify query "your question here"
 graphify explain "NodeName"
 ```
 
-Graph size (approx): ~16.2k nodes · ~36.5k edges. `graph.html` is skipped when over 5k nodes.
+Graph size (approx, Dec 2026): ~21.9k nodes · ~62k edges, including SQL migrations and Terraform via `graphifyy[sql,terraform]`. `graph.html` is skipped when over 5k nodes.
 
 ---
 
@@ -91,7 +100,7 @@ git rev-parse HEAD   # compare to graphify-out/GRAPH_REPORT.md "Built from commi
 | 6 | **React Compiler** | Grep `apps/web-vite/package.json` for `babel-plugin-react-compiler` | `apps/web-vite/vite.config.ts`, `apps/web-vite/package.json` | [react.dev — Compiler installation](https://react.dev/learn/react-compiler/installation) |
 | 7 | **`analytics_cache` (Go)** | `graphify explain ".getAnalyticsCache()"` | `services/backend/reports/analytics_cache.go`, `analytics_cache_test.go` | [Encore — Caching patterns](https://encore.dev/docs/go/primitives/caching) |
 | 8 | **Expo tree shaking** | Grep `eas.json` for `EXPO_UNSTABLE_TREE_SHAKING` | `apps/mobile-patient/eas.json`, `apps/mobile-staff/eas.json` | [Expo — Tree shaking](https://docs.expo.dev/guides/tree-shaking/) |
-| 9 | **`keepPreviousData` pagination** | Read `staff-table.tsx` | `apps/web-vite/app/components/tables/staff-table.tsx`, `facilities-history-table.tsx`, `fulfillment-inventory-table.tsx` | [TanStack Query — Paginated queries](https://tanstack.com/query/latest/docs/framework/react/guides/paginated-queries) |
+| 9 | **`keepPreviousData` pagination** | Read `facilities-history-table.tsx` | `facilities-history-table.tsx`, `fulfillment-inventory-table.tsx` | [TanStack Query — Paginated queries](https://tanstack.com/query/latest/docs/framework/react/guides/paginated-queries) |
 | 10 | **React `<Activity>` panels** | `graphify explain "RightSidebarDrawer()"` | `apps/web-vite/app/components/shell/RightSidebarDrawer.tsx` | [react.dev — `<Activity>`](https://react.dev/reference/react/Activity) |
 | 11 | **Lint/typecheck `^build`** | Grep `nx.json` for `"dependsOn": ["^build"]` | `nx.json`, `packages/shared/package.json` | [Nx — `dependsOn`](https://nx.dev/reference/project-configuration#dependson) |
 | 12 | **pnpm cache (setup-node)** | Grep `cache: pnpm` in `ci.yaml` | `.github/workflows/ci.yaml` (`setup-node` + `cache-dependency-path: pnpm-lock.yaml`) | [setup-node — caching](https://github.com/actions/setup-node#caching-global-packages-data) |
@@ -141,5 +150,4 @@ graphify explain "DataLayerRuntime"
 ## Maintenance notes
 
 - Prefer `graphify update .` / `graphify cluster-only . --no-viz` for the monorepo graph.
-- `graphify-out/run_batch.py`, `merge_supergraph.py`, and `BATCH_INDEX.md` are **legacy** batch helpers from early multi-shard builds; do not use them for new refreshes.
 - Commit `GRAPH_REPORT.md` when dirty; `graph.json` is gitignored (local agent navigation).

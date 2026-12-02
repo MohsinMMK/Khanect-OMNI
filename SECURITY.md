@@ -30,7 +30,7 @@ This is a healthcare application handling PHI (Protected Health Information):
 
 - All data must remain in India (DPDP Act 2023 compliance)
 - Multi-tenant isolation is enforced via RLS policies
-- OpenFGA handles fine-grained authorization
+- OpenFGA fine-grained authorization runs in `shadow` mode (decisions are logged, not enforced); `enforce` is blocked pending shadow-log review (see `config/openfga/lifecycle.json`)
 - All PHI access is logged for audit
 
 ## Responsible Disclosure

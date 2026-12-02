@@ -11,7 +11,7 @@
 
 ## Status (2026-04-23)
 
-**PRODUCTION DEPLOYED** â€” LiveKit server is running on DOKS BLR1 in `voice` namespace with 2 replicas. Staging environment has been fully decommissioned.
+**PRODUCTION DEPLOYED** — LiveKit server is running on DOKS BLR1 in `voice` namespace with 2 replicas. Staging environment has been fully decommissioned.
 
 ### What is ready
 
@@ -23,22 +23,22 @@
 | Mobile patient voice UI | Implemented | 21 files in `apps/mobile-patient/src/` (hooks, stores, screens, components) |
 | Helm values | Deployed (production) | `infra/livekit/values.production.yaml` updated for official chart v1.9.0 |
 | CI workflow integration | Ready | `LIVEKIT_URL/API_KEY/API_SECRET` referenced in `deploy-production.yaml` |
-| Observability manifests | Applied | `infra/observability/livekit/{alerts.yaml,prometheus-scrape.yaml,livekit-dashboard.json}` â€” namespace `observability` |
+| Observability manifests | Applied | `infra/observability/livekit/{alerts.yaml,prometheus-scrape.yaml,livekit-dashboard.json}` — namespace `observability` |
 | Infra-config templates | Ready | `services/backend/infra-config.production.json` includes `LiveKitURL/APIKey/APISecret` |
 | Production K8s secret | Created | `livekit-credentials` in `voice` namespace |
 | Production LoadBalancer | Provisioned | TURN LB `livekit-turn-blr1` at `209.38.127.32` |
 | Production Ingress | Created | `voice.khanect.com` via ingress-nginx |
-| TURN DNS | Active | `turn.voice.khanect.com` â†’ `209.38.127.32` |
+| TURN DNS | Active | `turn.voice.khanect.com` → `209.38.127.32` |
 | Backend integration | Configured | `LIVEKIT_URL=http://livekit-livekit-server.voice.svc.cluster.local:80` in `apps-production` |
 
 ### Remaining Blockers
 
-1. **DOKS node firewall** â€” UDP range 50000-60000 must be opened on DOKS nodes for hostNetwork WebRTC media (DigitalOcean cloud firewall).
-2. **Physical device testing required** â€” Expo Go does not support WebRTC. Need Expo development build APK on Android 12+.
-3. ~~DNS records~~ **RESOLVED** â€” `voice.khanect.com` and `turn.voice.khanect.com` configured.
-4. ~~Production namespace~~ **RESOLVED** â€” `voice` namespace deployed with Helm release.
-5. ~~GitHub Secrets~~ **RESOLVED** â€” Secrets populated and backend patched.
-6. ~~Observability namespace mismatch~~ **RESOLVED** â€” Manifests target `observability` namespace. Applied and verified. |
+1. **DOKS node firewall** — UDP range 50000-60000 must be opened on DOKS nodes for hostNetwork WebRTC media (DigitalOcean cloud firewall).
+2. **Physical device testing required** — Expo Go does not support WebRTC. Need Expo development build APK on Android 12+.
+3. ~~DNS records~~ **RESOLVED** — `voice.khanect.com` and `turn.voice.khanect.com` configured.
+4. ~~Production namespace~~ **RESOLVED** — `voice` namespace deployed with Helm release.
+5. ~~GitHub Secrets~~ **RESOLVED** — Secrets populated and backend patched.
+6. ~~Observability namespace mismatch~~ **RESOLVED** — Manifests target `observability` namespace. Applied and verified. |
 
 ## Purpose
 
@@ -73,28 +73,28 @@ This runbook documents the production voice media-plane deployment for Khanect O
 
 ```
 Internet
-    â”‚
-    â–¼
-â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚  DO LoadBalancer (UDP/TCP) - BLR1       â”‚
-â”‚  Ports: 7880, 7881, 3478, 50000-60000   â”‚
-â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-               â”‚
-    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-    â”‚  ingress-nginx      â”‚ (platform namespace)
-    â”‚  voice.khanect.com  â”‚
-    â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-               â”‚
-    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-    â”‚  LiveKit Server     â”‚ (voice namespace)
-    â”‚  - 2+ replicas      â”‚
-    â”‚  - Host networking  â”‚
-    â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-               â”‚
-    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â–¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-    â”‚  Redis              â”‚ (data namespace)
-    â”‚  - Session state    â”‚
-    â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+    │
+    ▼
+┌─────────────────────────────────────────┐
+│  DO LoadBalancer (UDP/TCP) - BLR1       │
+│  Ports: 7880, 7881, 3478, 50000-60000   │
+└──────────────┬──────────────────────────┘
+               │
+    ┌──────────▼──────────┐
+    │  ingress-nginx      │ (platform namespace)
+    │  voice.khanect.com  │
+    └──────────┬──────────┘
+               │
+    ┌──────────▼──────────┐
+    │  LiveKit Server     │ (voice namespace)
+    │  - 2+ replicas      │
+    │  - Host networking  │
+    └──────────┬──────────┘
+               │
+    ┌──────────▼──────────┐
+    │  Redis              │ (data namespace)
+    │  - Session state    │
+    └─────────────────────┘
 ```
 
 ## Prerequisites
@@ -236,7 +236,7 @@ helm upgrade --install livekit livekit/livekit-server \
 
 ### Scenario 3: Emergency Fallback to LiveKit Cloud
 
-**âš ï¸ DPDP Compliance Impact:** Using LiveKit Cloud changes the data residency narrative. Document this decision.
+**⚠️ DPDP Compliance Impact:** Using LiveKit Cloud changes the data residency narrative. Document this decision.
 
 ```bash
 # 1. Activate Cloud credentials
@@ -418,8 +418,8 @@ kubectl -n voice describe certificate livekit-voice-tls
 
 - [LiveKit Self-Hosting Docs](https://docs.livekit.io/transport/self-hosting/)
 - [LiveKit Kubernetes](https://docs.livekit.io/transport/self-hosting/kubernetes/)
-- [infra/livekit/values.production.yaml](../../../infra/livekit/values.production.yaml)
-- [infra/livekit/values.staging.yaml](../../../infra/livekit/values.staging.yaml)
+- [infra/livekit/values.production.yaml](../../infra/livekit/values.production.yaml)
+- [infra/livekit/README.md](../../infra/livekit/README.md)
 - [Voice runbook](./voice.md)
 
 ---
@@ -447,15 +447,15 @@ kubectl -n voice describe certificate livekit-voice-tls
 - Staging node drain resilience verified: ~31s downtime (well under 120s SLA).
 - Backend HA confirmed: production manifest updated to 2 replicas; CNPG HA overlay created for 3 instances.
 - ABDM callback security automated: HMAC and ECDSA verification paths fully covered by Go tests.
-- ~~Observability namespace mismatch~~ **RESOLVED** â€” manifests already target `observability` namespace.
+- ~~Observability namespace mismatch~~ **RESOLVED** — manifests already target `observability` namespace.
 
 ### Blockers Remaining
-- **DOKS node firewall UDP range:** Ports 50000â€“60000 need to be opened on DigitalOcean cloud firewall for hostNetwork WebRTC media.
+- **DOKS node firewall UDP range:** Ports 50000–60000 need to be opened on DigitalOcean cloud firewall for hostNetwork WebRTC media.
 - **Physical device testing:** No Android 12+ device available; must be retried manually with Expo development build.
 - **Staging decommissioned:** `voice-staging` namespace removed as part of v0.6-op staging cleanup.
 
 ### Next Steps
-- Open DigitalOcean cloud firewall for UDP 50000â€“60000 on DOKS worker nodes.
+- Open DigitalOcean cloud firewall for UDP 50000–60000 on DOKS worker nodes.
 - Conduct iOS physical device testing in a future phase.
 - Retry Android 5-minute stability test with `voice.khanect.com` and a physical device.
 
@@ -468,7 +468,7 @@ kubectl -n voice describe certificate livekit-voice-tls
 
 ## Status (2026-04-23)
 
-**PARTIALLY EXECUTABLE** â€” LiveKit server is deployed in `voice` namespace (2 replicas). Observability manifests are ready but Prometheus/Grafana deployment status in `observability` namespace is unconfirmed. Physical device testing still blocked.
+**PARTIALLY EXECUTABLE** — LiveKit server is deployed in `voice` namespace (2 replicas). Observability manifests are ready but Prometheus/Grafana deployment status in `observability` namespace is unconfirmed. Physical device testing still blocked.
 
 ### Implementation readiness
 
@@ -485,10 +485,10 @@ kubectl -n voice describe certificate livekit-voice-tls
 
 ### Blockers
 
-1. ~~**LiveKit server not deployed**~~ **RESOLVED** â€” `voice` namespace exists with Helm release, 2 replicas running.
-2. ~~**LiveKit secrets not set**~~ **RESOLVED** â€” Secrets populated in K8s (`livekit-credentials` in `voice` namespace) and backend patched with internal service URL.
-3. **Physical Android device required** â€” Expo Go does not support WebRTC; need Expo development build on Android 12+.
-4. **Observability stack deployment unconfirmed** â€” Prometheus Operator + Grafana need to be running in the `observability` namespace before ServiceMonitor/PrometheusRule can take effect.
+1. ~~**LiveKit server not deployed**~~ **RESOLVED** — `voice` namespace exists with Helm release, 2 replicas running.
+2. ~~**LiveKit secrets not set**~~ **RESOLVED** — Secrets populated in K8s (`livekit-credentials` in `voice` namespace) and backend patched with internal service URL.
+3. **Physical Android device required** — Expo Go does not support WebRTC; need Expo development build on Android 12+.
+4. **Observability stack deployment unconfirmed** — Prometheus Operator + Grafana need to be running in the `observability` namespace before ServiceMonitor/PrometheusRule can take effect.
 
 ### Namespace correction
 
@@ -508,7 +508,7 @@ Before starting voice tests, confirm the infrastructure is ready:
 |-------|---------------|-----------------|
 | LiveKit pod running | `kubectl get pods -n voice` (or `-n livekit` depending on deploy) | 1+ pods in `Running` state |
 | Prometheus scraping | `kubectl get servicemonitor -n observability livekit-metrics` | ServiceMonitor exists |
-| Dashboard imported | Grafana UI â†’ Dashboards â†’ "LiveKit Voice Health" | Dashboard loads without errors |
+| Dashboard imported | Grafana UI → Dashboards → "LiveKit Voice Health" | Dashboard loads without errors |
 | Alert rules active | `kubectl get prometheusrule -n observability livekit-alerts` | PrometheusRule exists |
 
 ---
@@ -529,7 +529,7 @@ Query these panels in the "LiveKit Voice Health" dashboard immediately after the
 
 | Panel | Query/Metric | Expected Pattern |
 |-------|--------------|------------------|
-| Active Voice Sessions | `khanect_agent_livekit_active_rooms` | Starts at 0 â†’ 1 â†’ 0 |
+| Active Voice Sessions | `khanect_agent_livekit_active_rooms` | Starts at 0 → 1 → 0 |
 | Room Join Rate | `khanect_agent_livekit_room_joins_total{status="success"}` | Increments by 1 |
 | Audio Publish Failures | `khanect_agent_livekit_audio_publish_failures_total` | Remains at 0 |
 | Room Disconnect Reasons | `khanect_agent_livekit_room_disconnects_total` | One entry with `reason="normal"` |
@@ -553,7 +553,7 @@ Capture the following dashboard sections:
 ### Steps
 
 1. **Start voice call** on Android app (WiFi)
-2. **Trigger reconnect:** Disable WiFi â†’ switch to 4G
+2. **Trigger reconnect:** Disable WiFi → switch to 4G
 3. **Wait 5-10 seconds** for reconnect
 4. **Trigger second reconnect:** Re-enable WiFi
 5. **Complete booking** or end call normally
@@ -646,19 +646,19 @@ For each triggered alert, verify:
 
 | Panel ID | Name | Purpose | Booking Test | Reconnect Test |
 |----------|------|---------|--------------|----------------|
-| 1 | Active Voice Sessions | Current sessions | âœ… | âœ… |
-| 2 | Room Join Rate | Join success/failure | âœ… | - |
-| 3 | Audio Publish Failures | Critical TTS health | âœ… | âœ… |
-| 4 | Reconnection Activity | Reconnect patterns | - | âœ… |
-| 5 | Room Disconnect Reasons | Why sessions end | âœ… | âœ… |
-| 6 | Escalation Rate | Human handoff rate | âœ… | âœ… |
-| 7 | Voice Sessions Over Time | Session outcomes | âœ… | - |
+| 1 | Active Voice Sessions | Current sessions | ✅ | ✅ |
+| 2 | Room Join Rate | Join success/failure | ✅ | - |
+| 3 | Audio Publish Failures | Critical TTS health | ✅ | ✅ |
+| 4 | Reconnection Activity | Reconnect patterns | - | ✅ |
+| 5 | Room Disconnect Reasons | Why sessions end | ✅ | ✅ |
+| 6 | Escalation Rate | Human handoff rate | ✅ | ✅ |
+| 7 | Voice Sessions Over Time | Session outcomes | ✅ | - |
 | 8 | Circuit Breaker State | STT/TTS health | - | - |
-| 9 | P0 Emergency Triggers | Safety monitoring | âœ… | âœ… |
+| 9 | P0 Emergency Triggers | Safety monitoring | ✅ | ✅ |
 | 10 | Request Latency | Backend performance | - | - |
 | 11 | Tool Call Rate | Agent tool usage | - | - |
-| 12 | Booking Verification Panel | Test guidance | âœ… | - |
-| 13 | Reconnect Verification Panel | Test guidance | - | âœ… |
+| 12 | Booking Verification Panel | Test guidance | ✅ | - |
+| 13 | Reconnect Verification Panel | Test guidance | - | ✅ |
 
 ---
 
@@ -690,7 +690,7 @@ STOP and escalate if:
 After completing all tests:
 
 1. **Upload screenshots** to `docs/30-runbooks/evidence/livekit/`
-2. **Save dashboard snapshot** in Grafana (Share â†’ Snapshot)
+2. **Save dashboard snapshot** in Grafana (Share → Snapshot)
 3. **Record any anomalies** in this checklist with timestamps
 4. **Sign off** with operator name and date
 
@@ -707,7 +707,7 @@ Last updated: 2026-04-23*
 
 # Phase 20 - Voice Pilot Rollout Runbook
 
-**Status:** PARTIALLY READY â€” LiveKit deployed; blocked on Android device validation and observability stack confirmation
+**Status:** PARTIALLY READY — LiveKit deployed; blocked on Android device validation and observability stack confirmation
 **Policy:** Per-tenant enablement, single-hospital-first, 24/7 pilot
 **Target Completion:** Within 1 week of Android validation
 
@@ -715,7 +715,7 @@ Last updated: 2026-04-23*
 
 | Gate | Status | Dependency |
 |------|--------|------------|
-| LiveKit server deployed to DOKS | âœ… **COMPLETE** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
+| LiveKit server deployed to DOKS | ✅ **COMPLETE** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
 | Android device validation checklist | **BLOCKED** | Needs physical Android 12+ device + Expo dev build |
 | Observability stack operational | **BLOCKED** | Prometheus ServiceMonitor + Grafana dashboard not applied |
 | Feature flag system | Ready | `AGENT_VOICE_ENABLED` implemented in `services/backend/agent/feature_flags.go` |
@@ -802,7 +802,7 @@ Before enabling any tenant, the following must be complete:
 Run this checklist immediately before enablement:
 
 ```bash
-# Verify production LiveKit is healthy (namespace TBD â€” voice or livekit)
+# Verify production LiveKit is healthy (namespace TBD — voice or livekit)
 kubectl get pods -n voice
 
 # Verify backend can connect to LiveKit
@@ -838,7 +838,7 @@ curl -X POST https://api.khanect.com/api/feature-flags/tenant/$TENANT_ID \
 - **Enabled by:** ___________________
 - **Date/Time:** ___________________
 - **Tenant ID:** ___________________
-- **Rollback command saved:** â˜
+- **Rollback command saved:** ☐
 
 ### Step 3: Post-Enablement Verification
 
@@ -860,13 +860,13 @@ Within 30 minutes of enablement:
 
 | Day | Morning Check (9 AM) | Evening Check (6 PM) | Issues |
 |-----|---------------------|---------------------|--------|
-| 1 | â˜ | â˜ | |
-| 2 | â˜ | â˜ | |
-| 3 | â˜ | â˜ | |
-| 4 | â˜ | â˜ | |
-| 5 | â˜ | â˜ | |
-| 6 | â˜ | â˜ | |
-| 7 | â˜ | â˜ | |
+| 1 | ☐ | ☐ | |
+| 2 | ☐ | ☐ | |
+| 3 | ☐ | ☐ | |
+| 4 | ☐ | ☐ | |
+| 5 | ☐ | ☐ | |
+| 6 | ☐ | ☐ | |
+| 7 | ☐ | ☐ | |
 
 **Morning Check:**
 - [ ] No overnight incidents reported
@@ -909,7 +909,7 @@ All must be true before expanding:
 ### Expansion Decision Record
 
 **Decision Date:** ___________________  
-**Decision:** â˜ Expand to second hospital | â˜ Continue pilot | â˜ Rollback  
+**Decision:** ☐ Expand to second hospital | ☐ Continue pilot | ☐ Rollback  
 **Decision Maker:** ___________________  
 **Rationale:**
 ```
@@ -966,18 +966,18 @@ Rollback immediately if:
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| Engineering Lead | | â˜ | |
-| Hospital Admin | | â˜ | |
-| Compliance Officer | | â˜ | |
-| Operations Lead | | â˜ | |
+| Engineering Lead | | ☐ | |
+| Hospital Admin | | ☐ | |
+| Compliance Officer | | ☐ | |
+| Operations Lead | | ☐ | |
 
 ### Pilot Completion Sign-Off
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| Engineering Lead | | â˜ | |
-| Hospital Admin | | â˜ | |
-| Operations Lead | | â˜ | |
+| Engineering Lead | | ☐ | |
+| Hospital Admin | | ☐ | |
+| Operations Lead | | ☐ | |
 
 ---
 
@@ -985,10 +985,10 @@ Rollback immediately if:
 
 | Tenant ID | Hospital Name | Enabled Date | Enabled By | Status | Notes |
 |-----------|---------------|--------------|------------|--------|-------|
-| | | | | â˜ Active â˜ Disabled | |
-| | | | | â˜ Active â˜ Disabled | |
-| | | | | â˜ Active â˜ Disabled | |
-| | | | | â˜ Active â˜ Disabled | |
+| | | | | ☐ Active ☐ Disabled | |
+| | | | | ☐ Active ☐ Disabled | |
+| | | | | ☐ Active ☐ Disabled | |
+| | | | | ☐ Active ☐ Disabled | |
 
 ---
 
@@ -996,17 +996,17 @@ Rollback immediately if:
 
 | Date | Time | Severity | Description | Action Taken | Resolution |
 |------|------|----------|-------------|--------------|------------|
-| | | â˜ Critical â˜ High â˜ Medium â˜ Low | | | |
-| | | â˜ Critical â˜ High â˜ Medium â˜ Low | | | |
+| | | ☐ Critical ☐ High ☐ Medium ☐ Low | | | |
+| | | ☐ Critical ☐ High ☐ Medium ☐ Low | | | |
 
 ---
 
 ## Appendix C: Reference Links
 
-- Android Checklist: `docs/operations/voice/phase-20-android-checklist.md`
-- LiveKit Production Runbook: `docs/operations/voice/livekit-production-runbook.md`
-- LiveKit Observability Checklist: `docs/operations/voice/livekit-observability-checklist.md`
-- LiveKit Helm Values: `infra/livekit/values.{staging,production}.yaml`
+- Android Checklist: [Phase 20 - Android Device Validation Checklist](#phase-20---android-device-validation-checklist) (this runbook)
+- LiveKit Production Runbook: [LiveKit Production Runbook](#livekit-production-runbook) (this runbook)
+- LiveKit Observability Checklist: [LiveKit Observability Smoke Checklist - Phase 20](#livekit-observability-smoke-checklist---phase-20) (this runbook)
+- LiveKit Helm Values: `infra/livekit/values.production.yaml`
 - Feature Flags: `services/backend/agent/feature_flags.go`
 - Voice Token Flow: `services/backend/agent/livekit_token.go`
 - Monitoring Dashboard JSON: `infra/observability/livekit/livekit-dashboard.json`
@@ -1039,11 +1039,11 @@ Rollback immediately if:
 | Backend voice agent | Done | `services/backend/agent/livekit_{config,token,agent}.go` |
 | Voice pipeline (STT/LLM/TTS) | Done | `services/backend/agent/genkit_voice_pipeline.go` |
 | Expo development build APK | **NOT BUILT** | Expo Go does not support WebRTC; need `eas build` |
-| LiveKit server deployed | âœ… **DEPLOYED** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
-| LiveKit secrets configured | âœ… **SET** | Secrets in K8s, backend patched with internal service URL |
+| LiveKit server deployed | ✅ **DEPLOYED** | `voice` namespace, 2 replicas, TURN LB at `209.38.127.32` |
+| LiveKit secrets configured | ✅ **SET** | Secrets in K8s, backend patched with internal service URL |
 | STT/TTS (Sarvam) credentials | **UNVERIFIED** | Need production Sarvam API keys |
 | Physical Android device | **NEEDED** | Android 12+ (API 31+), 4GB+ RAM |
-| DOKS node firewall UDP range | **NEEDED** | Ports 50000â€“60000 for hostNetwork WebRTC media |
+| DOKS node firewall UDP range | **NEEDED** | Ports 50000–60000 for hostNetwork WebRTC media |
 
 **Remaining blockers:** Physical Android device, Expo dev build, Sarvam credentials, and DOKS UDP firewall before this checklist can be executed.**
 
@@ -1176,7 +1176,7 @@ Rollback immediately if:
 - [ ] If max attempts reached: "Connection Lost - Contact Reception" appears
 
 **Record:**
-- [ ] Wi-Fi â†’ 4G switch: `VOICE_reconnect_wifi_to_4g.mp4`
+- [ ] Wi-Fi → 4G switch: `VOICE_reconnect_wifi_to_4g.mp4`
 - [ ] Airplane mode test: `VOICE_reconnect_airplane.mp4`
 
 **Note:** This is the most critical scenario for production readiness.
@@ -1249,9 +1249,9 @@ Rollback immediately if:
 
 | Scenario | English Wi-Fi | English 4G | Hindi Wi-Fi | Hindi 4G | Telugu Wi-Fi | Telugu 4G |
 |----------|---------------|------------|-------------|----------|--------------|-----------|
-| Booking | â˜ | â˜ | â˜ | â˜ | â˜ | â˜ |
-| Escalation | â˜ | â˜ | â˜ | â˜ | â˜ | â˜ |
-| Reconnect | â˜ | â˜ | - | - | - | - |
+| Booking | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Escalation | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Reconnect | ☐ | ☐ | - | - | - | - |
 
 ---
 
@@ -1276,12 +1276,12 @@ All of the following must pass for Phase 20 completion:
 All recordings must be archived in:
 ```
 /shared/phase-20-validation/
-â”œâ”€â”€ booking/
-â”œâ”€â”€ escalation/
-â”œâ”€â”€ emergency/
-â”œâ”€â”€ reconnect/
-â”œâ”€â”€ disabled-tenant/
-â””â”€â”€ index.md (summary)
+├── booking/
+├── escalation/
+├── emergency/
+├── reconnect/
+├── disabled-tenant/
+└── index.md (summary)
 ```
 
 ---

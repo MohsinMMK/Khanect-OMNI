@@ -38,7 +38,7 @@ Placeholder claims document upload screen for MOB-06 / BILL-02. Demonstrates `ex
 
 ### Purpose
 
-Primary navigation for the staff mobile app using the native tab bar (Expo SDK 56). Provides hardware-accelerated, platform-native tab switching with SF Symbols on iOS and Material Symbols on Android.
+Primary navigation for the staff mobile app using the native tab bar (Expo SDK 57). Provides hardware-accelerated, platform-native tab switching with SF Symbols on iOS and Material Symbols on Android.
 
 ## Staff Rounds Screen
 
@@ -97,7 +97,7 @@ Clinical note entry/editing form for a specific patient. Supports writing new SO
 
 ### Composition
 
-- Back button ("â† Back")
+- Back button ("← Back")
 - Title "Clinical Note"
 - `NoteForm` component (main content)
 
@@ -109,7 +109,7 @@ Vitals data entry form for a specific patient. Accessible from the Patient chart
 
 ### Composition
 
-- Back button ("â† Back")
+- Back button ("← Back")
 - Title "Record Vitals"
 - Patient initials avatar (top-right, if name available)
 - `VitalsForm` component (main content)

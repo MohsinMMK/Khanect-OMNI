@@ -27,7 +27,7 @@ Placeholder facilities map route for future floor-plan and location workflows.
 
 ### Purpose
 
-Primary landing surface for facilities staff. Surfaces the worker's active job queue â€” housekeeping, maintenance, and security tasks â€” with priority-driven visual hierarchy, quick-action controls, and a filterable/sortable list that keeps the most urgent work visible without cognitive overhead.
+Primary landing surface for facilities staff. Surfaces the worker's active job queue — housekeeping, maintenance, and security tasks — with priority-driven visual hierarchy, quick-action controls, and a filterable/sortable list that keeps the most urgent work visible without cognitive overhead.
 
 The screen is intentionally high-signal and low-noise: overdue and urgent jobs dominate the top of the view; completed work fades to secondary weight. Every card action (Start / Mark Done) is reachable in one tap to support both desktop and tablet use.
 

@@ -104,9 +104,9 @@ The compliance page is defined **inline** in the lazy route file. It includes:
 - Compliance item list with title, status badge, category, last checked date, and due date
 
 ### Status Badge Variants
-- `compliant` â†’ `secondary`
-- `non_compliant` â†’ `destructive`
-- `in_progress` / other â†’ `outline`
+- `compliant` → `secondary`
+- `non_compliant` → `destructive`
+- `in_progress` / other → `outline`
 
 ## Admin Dashboard
 
@@ -184,7 +184,7 @@ The settings page displays a left sidebar navigation and right content area:
 - Visual preview with actual font rendering
 
 #### 3. Placeholder Sections
-- General, Notifications, Reminders, Integrations, Upgrade to Pro â€” all show "Coming Soon" placeholder cards
+- General, Notifications, Reminders, Integrations, Upgrade to Pro — all show "Coming Soon" placeholder cards
 
 ## Admin Staff
 
@@ -196,4 +196,4 @@ Admin staff management page for viewing, filtering, and managing hospital person
 
 ### Purpose
 
-Tenant-scoped reporting hub for operational personas, department health, finance, and compliance. This is the sole admin reporting workspace â€” the former `/analytics` executive view has been merged in.
+Tenant-scoped reporting hub for operational personas, department health, finance, and compliance. This is the sole admin reporting workspace — the former `/analytics` executive view has been merged in.

@@ -13,14 +13,14 @@ Provider landing surface for daily clinical work, pending tasks, and smart alert
 
 ### Implementation
 
-The dashboard is a single large inline lazy route (~545 lines). All sub-UI is defined as inline functions within the route file â€” there are no standalone page-content or panel components.
+The dashboard is a single large inline lazy route (~545 lines). All sub-UI is defined as inline functions within the route file — there are no standalone page-content or panel components.
 
 ### Data Queries
 
-- `useTenantSessionQuery` â€” provider greeting and identity display
-- `scheduleWindowQueryOptions` â€” today's schedule window
-- `tasksListQueryOptions` â€” assigned tasks (limit 12)
-- `alertsListQueryOptions` â€” smart alerts (limit 8)
+- `useTenantSessionQuery` — provider greeting and identity display
+- `scheduleWindowQueryOptions` — today's schedule window
+- `tasksListQueryOptions` — assigned tasks (limit 12)
+- `alertsListQueryOptions` — smart alerts (limit 8)
 
 ### Inline Sub-Components
 
@@ -35,18 +35,18 @@ The dashboard is a single large inline lazy route (~545 lines). All sub-UI is de
 
 ### Layout Structure
 
-1. **Hero section** â€” greeting badge, provider name + tenant name, date/shift widget
-2. **Shift summary cards** â€” Appointments, Open tasks, Smart alerts (3-column grid)
+1. **Hero section** — greeting badge, provider name + tenant name, date/shift widget
+2. **Shift summary cards** — Appointments, Open tasks, Smart alerts (3-column grid)
 3. **Main content grid** (2-column on `xl`):
    - **Left:** Clinical worklist card with `WorklistItem` list (scrollable, max 10 items)
    - **Right:**
      - Shift progress card (task completion % + metric pills)
      - Tabs (`tasks` / `alerts`) containing Task stream and Smart alerts cards
-4. **QuickActions** â€” 3-column link grid at the bottom
+4. **QuickActions** — 3-column link grid at the bottom
 
 ### Key Behaviors
 
-- `getTodayWindow()` computes 00:00â€“23:59 for the current day
+- `getTodayWindow()` computes 00:00–23:59 for the current day
 - `getGreeting()` returns morning/afternoon/evening based on local time
 - Tasks are filtered into "open" (not completed/cancelled) for metrics
 - Alerts are filtered into "urgent" (urgent or high severity) for metrics
@@ -61,7 +61,7 @@ Provider view of the patient directory and individual patient workspace.
 
 ### Implementation
 
-### `/provider/patients` â€” Patient Directory
+### `/provider/patients` — Patient Directory
 
 Inline route component `ProviderPatientsPage` (~85 lines):
 
@@ -72,7 +72,7 @@ Inline route component `ProviderPatientsPage` (~85 lines):
 - `onNavigate` handler pushes to `/provider/patients/$id`
 - UI includes search input, patient count, and a "Provider View" read-only badge
 
-### `/provider/patients/$id` â€” Patient Detail
+### `/provider/patients/$id` — Patient Detail
 
 Inline route component `ProviderPatientDetailPage` (~32 lines):
 
@@ -103,7 +103,7 @@ function ProviderSchedulePage() {
 
 - `pendingComponent` is `ContentSkeleton`
 - The actual schedule UI lives in the shared `SchedulePageContent` component
-- **Note:** the import path is `components/schedule/SchedulePageContent.tsx` â€” not `components/schedule/pages/SchedulePageContent.tsx`
+- **Note:** the import path is `components/schedule/SchedulePageContent.tsx` — not `components/schedule/pages/SchedulePageContent.tsx`
 
 ## Provider Settings
 
@@ -113,7 +113,7 @@ Provider route for profile preferences, notifications, and availability settings
 
 ### Implementation
 
-The settings page is an inline lazy route (~102 lines). All UI is defined directly in the route file â€” there is no standalone page-content component.
+The settings page is an inline lazy route (~102 lines). All UI is defined directly in the route file — there is no standalone page-content component.
 
 ### Data
 
@@ -121,13 +121,13 @@ The settings page is an inline lazy route (~102 lines). All UI is defined direct
 
 ### Sections
 
-1. **Profile Information** â€” read-only-ish form with Full Name and Email fields
-2. **Notifications** â€” checkboxes for:
+1. **Profile Information** — read-only-ish form with Full Name and Email fields
+2. **Notifications** — checkboxes for:
    - Email notifications for new appointments
    - SMS alerts for urgent patient updates
    - Daily schedule summary
-3. **Availability** â€” time inputs for Working Hours Start (08:00) and End (16:00)
-4. **Save Changes** â€” demo-only button that alerts "Settings saved! (Demo only)"
+3. **Availability** — time inputs for Working Hours Start (08:00) and End (16:00)
+4. **Save Changes** — demo-only button that alerts "Settings saved! (Demo only)"
 
 ### Key Behaviors
 
