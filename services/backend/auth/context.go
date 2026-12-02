@@ -30,10 +30,24 @@ func WithUserContext(ctx context.Context, uc *UserContext) context.Context {
 	return context.WithValue(ctx, userContextKey, uc)
 }
 
-// UserContextFrom extracts user context from a context.
+// UserContextFrom returns the authenticated user for the current request.
+//
+// A user placed on ctx with WithUserContext (by service middleware, or by
+// tests) takes precedence. Otherwise it falls back to the *UserContext that
+// EncoreAuthHandler returned for this request, which the Encore runtime
+// exposes through auth.Data() — including on service-to-service calls, where
+// the caller's auth data is propagated. It reports false when the request is
+// unauthenticated.
 func UserContextFrom(ctx context.Context) (*UserContext, bool) {
-	uc, ok := ctx.Value(userContextKey).(*UserContext)
-	return uc, ok
+	if ctx != nil {
+		if uc, ok := ctx.Value(userContextKey).(*UserContext); ok && uc != nil {
+			return uc, true
+		}
+	}
+	if uc, ok := auth.Data().(*UserContext); ok && uc != nil {
+		return uc, true
+	}
+	return nil, false
 }
 
 // RequireUserContext extracts user context or returns an error.

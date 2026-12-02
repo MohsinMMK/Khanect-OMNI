@@ -4,6 +4,7 @@ package auth
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
 	"encore.dev/rlog"
+	"github.com/google/uuid"
 )
 
 // secrets holds the JWT secrets injected by Encore.
@@ -90,7 +92,30 @@ func ExtractBearerToken(r *http.Request) (string, error) {
 // access tokens (GOTRUE_JWT_AUD default).
 const supabaseUserAudience = "authenticated"
 
+// postgresRoles are the values Supabase puts in the top-level "role" claim: the
+// PostgREST database role, not the application role (which lives in
+// app_metadata.role).
+var postgresRoles = map[string]bool{
+	"authenticated": true,
+	"anon":          true,
+	"service_role":  true,
+}
+
+// blockedStatuses are profile statuses that deny access even with a
+// cryptographically valid token.
+var blockedStatuses = map[string]bool{
+	"revoked":   true,
+	"suspended": true,
+	"inactive":  true,
+}
+
 // EncoreAuthHandler implements Encore's auth handler.
+//
+// Error codes matter to the Encore runtime: Unauthenticated (401) means "no
+// valid credentials", and on public endpoints the request then proceeds
+// unauthenticated; any other code aborts the request. So bad or expired tokens
+// return Unauthenticated, a revoked account PermissionDenied (403), and an
+// unavailable dependency Unavailable (503).
 //
 //encore:authhandler
 func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContext, error) {
@@ -110,35 +135,34 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 		// Fallback to emergency token validation
 		emergencyClaims, emErr := ValidateEmergencyToken(token)
 		if emErr != nil {
-			return "", nil, err
+			if errors.Is(err, errJWKSUnavailable) {
+				rlog.Error("JWKS unavailable during token validation")
+				return "", nil, &errs.Error{Code: errs.Unavailable, Message: "Authentication temporarily unavailable"}
+			}
+			return "", nil, &errs.Error{Code: errs.Unauthenticated, Message: "invalid or expired token"}
 		}
 		claims = emergencyClaims
 	}
 
 	// Every authenticated request must be attributable to a user. A token
 	// without a subject is a credential problem (401), not an outage.
-	if strings.TrimSpace(claims.Sub) == "" {
+	// Supabase and emergency subjects are UUIDs; anything else is a
+	// credential problem, not something to look up.
+	if _, err := uuid.Parse(strings.TrimSpace(claims.Sub)); err != nil {
 		return "", nil, &errs.Error{Code: errs.Unauthenticated, Message: "invalid token claims"}
 	}
 
 	userCtx := &UserContext{
 		UserID:      claims.Sub,
 		Email:       claims.Email,
-		Role:        claims.Role,
+		Role:        applicationRole(claims),
 		TenantID:    claims.TenantID,
 		IsEmergency: claims.IsEmergency,
 	}
-
-	// Extract from app_metadata if needed
-	if userCtx.Role == "" && claims.AppMetadata != nil {
-		if role, ok := claims.AppMetadata["role"].(string); ok {
-			userCtx.Role = role
-		}
-	}
-	if userCtx.TenantID == "" && claims.AppMetadata != nil {
-		if tenantID, ok := claims.AppMetadata["tenant_id"].(string); ok {
-			userCtx.TenantID = tenantID
-		}
+	// app_metadata is administrator-controlled (users cannot edit it), so it is
+	// the authoritative tenant source for Supabase tokens.
+	if tenantID, ok := claims.AppMetadata["tenant_id"].(string); ok && tenantID != "" {
+		userCtx.TenantID = tenantID
 	}
 
 	// Authorization identities come only from administrator-controlled metadata.
@@ -150,21 +174,30 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 	if err != nil {
 		// A valid JWT does not establish that access has not been revoked.
 		// Fail closed with a retryable status when that check is unavailable.
-		rlog.Error("Authentication status lookup failed")
+		rlog.Error("Authentication status lookup failed", "error", err.Error())
 		return "", nil, &errs.Error{Code: errs.Unavailable, Message: "Authentication status temporarily unavailable"}
 	}
 	userCtx.Status = status
 
-	blockedStatuses := map[string]bool{
-		"revoked":   true,
-		"suspended": true,
-		"inactive":  true,
-	}
 	if blockedStatuses[status] {
-		return "", nil, NewAuthError(ErrAccountInactive, http.StatusForbidden, "Account access revoked")
+		return "", nil, &errs.Error{Code: errs.PermissionDenied, Message: "Account access revoked"}
 	}
 
 	return auth.UID(userCtx.UserID), userCtx, nil
+}
+
+// applicationRole returns the caller's application role. For Supabase tokens
+// it comes from app_metadata.role; the top-level "role" claim is the Postgres
+// role ("authenticated") and is only used when it is not one of those, which
+// is the case for emergency break-glass tokens.
+func applicationRole(claims *JWTClaims) string {
+	if role, ok := claims.AppMetadata["role"].(string); ok && role != "" {
+		return role
+	}
+	if postgresRoles[claims.Role] {
+		return ""
+	}
+	return claims.Role
 }
 
 // ErrorResponse returns a JSON error response.

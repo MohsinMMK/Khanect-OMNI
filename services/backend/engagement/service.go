@@ -4,10 +4,12 @@ package engagement
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
 	"encore.dev/beta/errs"
+	"encore.dev/rlog"
 	"encore.dev/storage/sqldb"
 	"github.com/google/uuid"
 
@@ -120,7 +122,7 @@ type GetHealthTimelineResponse struct {
 
 // GetHealthTimeline returns the health timeline for a patient.
 //
-//encore:api method=GET path=/engagement/timeline/:patientID
+//encore:api auth method=GET path=/engagement/timeline/:patientID
 func (s *Service) GetHealthTimeline(ctx context.Context, patientID string) (*GetHealthTimelineResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -140,7 +142,7 @@ func (s *Service) GetHealthTimeline(ctx context.Context, patientID string) (*Get
 		LIMIT 200
 	`, tenantID, pid)
 	if err != nil {
-		return nil, fmt.Errorf("query timeline: %w", err)
+		return nil, dbError("query timeline", err)
 	}
 	defer rows.Close()
 
@@ -150,7 +152,7 @@ func (s *Service) GetHealthTimeline(ctx context.Context, patientID string) (*Get
 		var metaBytes []byte
 		err := rows.Scan(&ev.ID, &ev.TenantID, &ev.PatientID, &ev.EventType, &ev.EventDate, &ev.Title, &ev.Description, &ev.Provider, &ev.Department, &metaBytes, &ev.CreatedAt)
 		if err != nil {
-			return nil, fmt.Errorf("scan timeline event: %w", err)
+			return nil, dbError("scan timeline event", err)
 		}
 		if len(metaBytes) > 0 {
 			_ = metaBytes // TODO: parse JSON
@@ -178,7 +180,7 @@ type CreateTimelineEventRequest struct {
 
 // CreateTimelineEvent creates a new health timeline event.
 //
-//encore:api method=POST path=/engagement/timeline
+//encore:api auth method=POST path=/engagement/timeline
 func (s *Service) CreateTimelineEvent(ctx context.Context, req *CreateTimelineEventRequest) (*HealthTimelineEvent, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -208,7 +210,7 @@ func (s *Service) CreateTimelineEvent(ctx context.Context, req *CreateTimelineEv
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 	`, ev.ID, ev.TenantID, ev.PatientID, ev.EventType, ev.EventDate, ev.Title, ev.Description, ev.Provider, ev.Department, "{}", ev.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("insert timeline event: %w", err)
+		return nil, dbError("insert timeline event", err)
 	}
 
 	return ev, nil
@@ -226,7 +228,7 @@ type ListRemindersResponse struct {
 
 // ListReminders returns reminders for a patient.
 //
-//encore:api method=GET path=/engagement/reminders/:patientID
+//encore:api auth method=GET path=/engagement/reminders/:patientID
 func (s *Service) ListReminders(ctx context.Context, patientID string) (*ListRemindersResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -246,7 +248,7 @@ func (s *Service) ListReminders(ctx context.Context, patientID string) (*ListRem
 		LIMIT 100
 	`, tenantID, pid)
 	if err != nil {
-		return nil, fmt.Errorf("query reminders: %w", err)
+		return nil, dbError("query reminders", err)
 	}
 	defer rows.Close()
 
@@ -257,7 +259,7 @@ func (s *Service) ListReminders(ctx context.Context, patientID string) (*ListRem
 		var sentAt sql.NullTime
 		err := rows.Scan(&r.ID, &r.TenantID, &r.PatientID, &aptID, &r.Type, &r.Status, &r.ScheduledAt, &sentAt, &r.Content, &r.CreatedAt)
 		if err != nil {
-			return nil, fmt.Errorf("scan reminder: %w", err)
+			return nil, dbError("scan reminder", err)
 		}
 		if aptID.Valid {
 			id, _ := uuid.Parse(aptID.String)
@@ -283,7 +285,7 @@ type CreateReminderRequest struct {
 
 // CreateReminder creates a new reminder.
 //
-//encore:api method=POST path=/engagement/reminders
+//encore:api auth method=POST path=/engagement/reminders
 func (s *Service) CreateReminder(ctx context.Context, req *CreateReminderRequest) (*Reminder, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -322,7 +324,7 @@ func (s *Service) CreateReminder(ctx context.Context, req *CreateReminderRequest
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 	`, r.ID, r.TenantID, r.PatientID, aptID, r.Type, r.Status, r.ScheduledAt, r.Content, r.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("insert reminder: %w", err)
+		return nil, dbError("insert reminder", err)
 	}
 
 	return r, nil
@@ -336,7 +338,7 @@ type UpdateReminderRequest struct {
 
 // UpdateReminder updates a reminder.
 //
-//encore:api method=PATCH path=/engagement/reminders/:id
+//encore:api auth method=PATCH path=/engagement/reminders/:id
 func (s *Service) UpdateReminder(ctx context.Context, id string, req *UpdateReminderRequest) (*Reminder, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -354,7 +356,7 @@ func (s *Service) UpdateReminder(ctx context.Context, id string, req *UpdateRemi
 		WHERE id = $2 AND tenant_id = $3
 	`, req.Status, rid, tenantID)
 	if err != nil {
-		return nil, fmt.Errorf("update reminder: %w", err)
+		return nil, dbError("update reminder", err)
 	}
 
 	return s.getReminderByID(ctx, tenantID, rid)
@@ -370,7 +372,7 @@ func (s *Service) getReminderByID(ctx context.Context, tenantID, id uuid.UUID) (
 		WHERE id = $1 AND tenant_id = $2
 	`, id, tenantID).Scan(&r.ID, &r.TenantID, &r.PatientID, &aptID, &r.Type, &r.Status, &r.ScheduledAt, &sentAt, &r.Content, &r.CreatedAt)
 	if err != nil {
-		return nil, fmt.Errorf("get reminder: %w", err)
+		return nil, dbError("get reminder", err)
 	}
 	if aptID.Valid {
 		id, _ := uuid.Parse(aptID.String)
@@ -389,7 +391,7 @@ type ListAllRemindersResponse struct {
 
 // ListAllReminders returns all reminders for a tenant (admin view).
 //
-//encore:api method=GET path=/engagement/reminders
+//encore:api auth method=GET path=/engagement/reminders
 func (s *Service) ListAllReminders(ctx context.Context) (*ListAllRemindersResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -404,7 +406,7 @@ func (s *Service) ListAllReminders(ctx context.Context) (*ListAllRemindersRespon
 		LIMIT 200
 	`, tenantID)
 	if err != nil {
-		return nil, fmt.Errorf("query reminders: %w", err)
+		return nil, dbError("query reminders", err)
 	}
 	defer rows.Close()
 
@@ -415,7 +417,7 @@ func (s *Service) ListAllReminders(ctx context.Context) (*ListAllRemindersRespon
 		var sentAt sql.NullTime
 		err := rows.Scan(&r.ID, &r.TenantID, &r.PatientID, &aptID, &r.Type, &r.Status, &r.ScheduledAt, &sentAt, &r.Content, &r.CreatedAt)
 		if err != nil {
-			return nil, fmt.Errorf("scan reminder: %w", err)
+			return nil, dbError("scan reminder", err)
 		}
 		if aptID.Valid {
 			id, _ := uuid.Parse(aptID.String)
@@ -432,7 +434,7 @@ func (s *Service) ListAllReminders(ctx context.Context) (*ListAllRemindersRespon
 
 // DeleteReminder deletes a reminder.
 //
-//encore:api method=DELETE path=/engagement/reminders/:id
+//encore:api auth method=DELETE path=/engagement/reminders/:id
 func (s *Service) DeleteReminder(ctx context.Context, id string) error {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -446,7 +448,7 @@ func (s *Service) DeleteReminder(ctx context.Context, id string) error {
 
 	_, err = s.db.Exec(ctx, `DELETE FROM appointment_reminders WHERE id = $1 AND tenant_id = $2`, rid, tenantID)
 	if err != nil {
-		return fmt.Errorf("delete reminder: %w", err)
+		return dbError("delete reminder", err)
 	}
 	return nil
 }
@@ -464,7 +466,7 @@ type ListHealthEducationResponse struct {
 
 // ListHealthEducation returns health education articles.
 //
-//encore:api method=GET path=/engagement/education
+//encore:api auth method=GET path=/engagement/education
 func (s *Service) ListHealthEducation(ctx context.Context, req *ListHealthEducationRequest) (*ListHealthEducationResponse, error) {
 	tenantID, err := requireTenant(ctx)
 	if err != nil {
@@ -494,7 +496,7 @@ func (s *Service) ListHealthEducation(ctx context.Context, req *ListHealthEducat
 
 	rows, err := s.db.Query(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("query articles: %w", err)
+		return nil, dbError("query articles", err)
 	}
 	defer rows.Close()
 
@@ -504,7 +506,7 @@ func (s *Service) ListHealthEducation(ctx context.Context, req *ListHealthEducat
 		var tags []string
 		err := rows.Scan(&a.ID, &a.TenantID, &a.Title, &a.Content, &a.Language, &a.Category, &tags, &a.Author, &a.PublishedAt, &a.ReadTimeMinutes, &a.IsActive, &a.CreatedAt)
 		if err != nil {
-			return nil, fmt.Errorf("scan article: %w", err)
+			return nil, dbError("scan article", err)
 		}
 		a.Tags = tags
 		articles = append(articles, a)
@@ -514,7 +516,19 @@ func (s *Service) ListHealthEducation(ctx context.Context, req *ListHealthEducat
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	return requireTenantFromAuthData(ctx)
+	return resolveTenant(ctx)
 }
 
-var requireTenantFromAuthData = requestctx.RequireTenantUUIDFromAuthData
+// resolveTenant is swappable in tests.
+var resolveTenant = requestctx.RequireTenantUUID
+
+// dbError turns a database failure into a SafeMessage error. Engagement
+// endpoints are exposed to the internet, so driver and SQL text must never
+// reach the client: it is logged server-side only. A missing row is NotFound.
+func dbError(op string, err error) error {
+	if errors.Is(err, sql.ErrNoRows) {
+		return &errs.Error{Code: errs.NotFound, Message: "not found"}
+	}
+	rlog.Error("engagement database operation failed", "op", op, "error", err.Error())
+	return &errs.Error{Code: errs.Internal, Message: "engagement request failed"}
+}
