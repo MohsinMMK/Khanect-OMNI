@@ -1,31 +1,18 @@
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardFooter, CardPanel } from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { cn } from "@khanect/ui/lib/utils";
+import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from "@khanect/ui";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  Menu,
+  MenuPopup,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "@khanect/ui";
-import {
-  DotsThree,
-  Envelope,
-  Phone,
-  Pencil,
-  Trash,
-  Shield,
-  Stethoscope,
-  Package,
-  Building,
-  Users,
-  Clock,
-  CheckCircle,
-} from "@/components/icons/hugeicons";
+import { ClockIcon, EllipsisIcon, MailIcon, PencilIcon, PhoneIcon, Trash2Icon } from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
+import { StaffRoleBadge } from "./staff-badges";
 
 interface StaffCardProps {
   staff: StaffMember;
@@ -35,147 +22,91 @@ interface StaffCardProps {
   onView?: (staff: StaffMember) => void;
 }
 
-const ROLE_CONFIG: Record<
-  string,
-  { icon: React.ComponentType<{ className?: string }>; color: string; bg: string }
-> = {
-  admin: { icon: Shield, color: "text-primary", bg: "bg-primary/10" },
-  provider: { icon: Stethoscope, color: "text-primary", bg: "bg-primary/10" },
-  fulfillment: { icon: Package, color: "text-muted-foreground", bg: "bg-muted" },
-  facilities: { icon: Building, color: "text-muted-foreground", bg: "bg-muted" },
-  super_admin: { icon: Shield, color: "text-destructive", bg: "bg-destructive-subtle" },
-};
-
 export function StaffCard({ staff, onEdit, onDelete, onEmail, onView }: StaffCardProps) {
-  const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
-    icon: Users,
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  };
-  const RoleIcon = roleConfig.icon;
-
   const fullName = `${staff.first_name} ${staff.last_name}`;
   const initials = `${staff.first_name[0]}${staff.last_name[0]}`.toUpperCase();
 
   const activityLevel = Math.floor(Math.random() * 40) + 60; // Mock activity 60-100%
 
   return (
-    <Card
-      className="group relative overflow-hidden transition-all duration-200  cursor-pointer"
-      onClick={() => onView?.(staff)}
-    >
-      <CardContent className="p-5">
-        {/* Header with menu */}
-        <div className="absolute right-3 top-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger
+    <Card className="group cursor-pointer overflow-hidden" onClick={() => onView?.(staff)}>
+      <CardPanel className="relative flex flex-col gap-4">
+        {/* Actions menu: its clicks (and its portalled items) must not open the card. */}
+        <div className="absolute right-3 top-3" onClick={(e) => e.stopPropagation()}>
+          <Menu>
+            <MenuTrigger
               render={
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  className="opacity-0 transition-opacity group-hover:opacity-100"
+                  className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
                   aria-label={`${fullName} actions`}
                 />
               }
             >
-              <DotsThree data-icon="inline-start" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => onEmail?.(staff)}>
-                  <Envelope className="mr-2" />
+              <EllipsisIcon />
+            </MenuTrigger>
+            <MenuPopup align="end">
+              <MenuGroup>
+                <MenuItem onClick={() => onEmail?.(staff)}>
+                  <MailIcon />
                   Send Email
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
-                  <Phone className="mr-2" />
+                </MenuItem>
+                <MenuItem>
+                  <PhoneIcon />
                   Call
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit?.(staff);
-                  }}
-                >
-                  <Pencil className="mr-2" />
+                </MenuItem>
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuItem onClick={() => onEdit?.(staff)}>
+                  <PencilIcon />
                   Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete?.(staff);
-                  }}
-                >
-                  <Trash className="mr-2" />
+                </MenuItem>
+                <MenuItem variant="destructive" onClick={() => onDelete?.(staff)}>
+                  <Trash2Icon />
                   Delete
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </MenuItem>
+              </MenuGroup>
+            </MenuPopup>
+          </Menu>
         </div>
 
         {/* Avatar and Name */}
-        <div className="flex flex-col items-center text-center">
-          <div className="relative">
-            <Avatar className="size-20 ring-4 ring-background">
-              <AvatarFallback className="text-lg font-medium bg-muted">{initials}</AvatarFallback>
-            </Avatar>
-            {staff.role_override && (
-              <div className="absolute -bottom-1 -right-1 rounded-full bg-secondary p-1">
-                <Clock className="size-3 text-background" />
-              </div>
-            )}
-          </div>
-
-          <h3 className="mt-3 font-semibold text-base">{fullName}</h3>
+        <div className="flex flex-col items-center gap-1 text-center">
+          <Avatar className="mb-2 size-20">
+            <AvatarFallback className="text-lg">{initials}</AvatarFallback>
+          </Avatar>
+          <h3 className="text-base font-semibold">{fullName}</h3>
           <p className="text-xs text-muted-foreground">{staff.email}</p>
-
-          {/* Role Badge */}
-          <Badge
-            variant="secondary"
-            className={cn(
-              "mt-3 gap-1.5 border-0 font-medium uppercase text-xs tracking-wide",
-              roleConfig.bg,
-              roleConfig.color,
-            )}
-          >
-            <RoleIcon className="size-3" />
-            {staff.role.replace(/_/g, " ")}
-          </Badge>
-        </div>
-
-        {/* Activity Bar */}
-        <div className="mt-4 gap-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <CheckCircle className="size-3" />
-              <span>Activity</span>
-            </div>
-            <span className="font-medium">{activityLevel}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${activityLevel}%` }}
-            />
+          <div className="mt-2">
+            <StaffRoleBadge role={staff.role} label={staff.role.replace(/_/g, " ")} />
           </div>
         </div>
 
-        {/* Footer Info */}
-        <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
-          <span>ID: {staff.id.slice(-6).toUpperCase()}</span>
-          {staff.role_override && (
-            <span className="flex items-center gap-1 text-muted-foreground">
-              <Clock className="size-3" />
-              Override
-            </span>
-          )}
-        </div>
-      </CardContent>
+        {/* Activity */}
+        <Meter value={activityLevel}>
+          <div className="flex items-center justify-between gap-2">
+            <MeterLabel className="text-xs font-normal text-muted-foreground">Activity</MeterLabel>
+            <MeterValue className="text-xs font-medium">{() => `${activityLevel}%`}</MeterValue>
+          </div>
+          <MeterTrack>
+            <MeterIndicator />
+          </MeterTrack>
+        </Meter>
+      </CardPanel>
+
+      {/* Footer Info */}
+      <CardFooter className="justify-between border-t text-xs text-muted-foreground">
+        <span>ID: {staff.id.slice(-6).toUpperCase()}</span>
+        {staff.role_override && (
+          <span className="flex items-center gap-1">
+            <ClockIcon className="size-3" aria-hidden="true" />
+            Override
+          </span>
+        )}
+      </CardFooter>
     </Card>
   );
 }

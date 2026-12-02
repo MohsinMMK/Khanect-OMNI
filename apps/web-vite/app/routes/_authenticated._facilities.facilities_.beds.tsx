@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import { wardsListQueryOptions } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { RouteErrorComponent } from "../lib/observability";
+import { RouteErrorCard } from "../components/shell/error-components";
 
 const webRuntime = createWebRuntime();
 
@@ -11,6 +11,10 @@ export const Route = createFileRoute("/_authenticated/_facilities/facilities_/be
     await context.queryClient.ensureQueryData(wardsListQueryOptions(webRuntime));
   },
   pendingComponent: ContentSkeleton,
-  errorComponent: RouteErrorComponent,
+  errorComponent: BedsRouteError,
   component: () => null,
 });
+
+function BedsRouteError({ error }: ErrorComponentProps) {
+  return <RouteErrorCard title="Could not load beds" error={error} />;
+}

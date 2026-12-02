@@ -1,16 +1,17 @@
 /**
  * Dashboard-local compact Select composition (base-luma / @khanect/ui).
  *
- * - Official anatomy: Select > SelectTrigger size="sm" > SelectValue;
- *   SelectContent > SelectGroup > SelectItem
+ * - coss anatomy: Select(items) > SelectTrigger size="sm" > SelectValue;
+ *   SelectPopup > SelectGroup > SelectItem
  * - Passes `items` so closed SelectValue shows the matching option label
  *   (not raw value / placeholder drift)
- * - Content-width trigger (stock w-fit + max-w-full); no fixed 8.5rem/9.5rem
+ * - Content-width trigger (w-fit + max-w-full, overriding coss w-full/min-w-36);
+ *   no fixed 8.5rem/9.5rem
  * - Does not restyle packages/ui Select globally
  */
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -58,18 +59,21 @@ export function DashboardSelect<T extends string>({
       <SelectTrigger
         id={id}
         size="sm"
+        // coss SelectTrigger does not emit data-size; keep it as a stable hook for
+        // dashboard card tests and data-[size] selectors.
+        data-size="sm"
         aria-label={ariaLabel}
         className={cn(
-          // Stock sm = h-8 (32px). w-fit is built into SelectTrigger.
-          // Cap to toolbar; avoid oversized fixed rem widths.
-          "max-w-full min-w-0",
+          // coss sm = min-h-8 (min-h-7 on sm+). coss defaults to w-full min-w-36;
+          // dense toolbars want content width capped to the toolbar instead.
+          "w-fit max-w-full min-w-0",
           triggerClassName,
           className,
         )}
       >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent
+      <SelectPopup
         // Filters sit in a dense toolbar — drop item-aligned overlap so the
         // popup opens cleanly without clipping inside rounded inset cards.
         alignItemWithTrigger={false}
@@ -83,7 +87,7 @@ export function DashboardSelect<T extends string>({
             </SelectItem>
           ))}
         </SelectGroup>
-      </SelectContent>
+      </SelectPopup>
     </Select>
   );
 }

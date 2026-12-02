@@ -1,26 +1,46 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogDescription,
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  Frame,
+  FramePanel,
 } from "@khanect/ui";
-import { cn } from "@khanect/ui";
 import {
-  EyeSlash,
-  CheckCircle,
-  XCircle,
-  Eye,
-  Calendar,
-  User,
-  Spinner,
-} from "@/components/icons/hugeicons";
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  Dialog,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@khanect/ui";
+import {
+  CalendarIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  EyeIcon,
+  EyeOffIcon,
+  Loader2Icon,
+  PlusIcon,
+  UserIcon,
+  CircleAlertIcon,
+} from "lucide-react";
 import {
   anonymizationJobsQueryOptions,
   createAnonymizationJobServerFn,
@@ -45,18 +65,17 @@ function toUIStatus(status: string): AnonymizationStatus {
   return "pending";
 }
 
+const STATUS_BADGE_VARIANT = {
+  pending: "secondary",
+  processing: "default",
+  completed: "default",
+  failed: "destructive",
+} as const satisfies Record<AnonymizationStatus, ComponentProps<typeof Badge>["variant"]>;
+
+/** Request status as a stock coss Badge; only a failure is red. */
 function StatusBadge({ status }: { status: AnonymizationStatus }) {
   return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "text-xs capitalize",
-        status === "pending" && "border-border/20 bg-muted text-muted-foreground",
-        status === "processing" && "border-primary/20 bg-primary/10 text-primary",
-        status === "completed" && "border-primary/20 bg-primary/10 text-primary",
-        status === "failed" && "border-destructive/20 bg-destructive/10 text-destructive",
-      )}
-    >
+    <Badge variant={STATUS_BADGE_VARIANT[status]} className="capitalize">
       {status}
     </Badge>
   );
@@ -82,22 +101,20 @@ function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogPopup className="sm:max-w-md">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
           <Button variant={actionVariant} onClick={onConfirm}>
             {actionLabel}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogPopup>
+    </AlertDialog>
   );
 }
 
@@ -154,7 +171,7 @@ export function AnonymizationManager() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <Spinner className="size-6 animate-spin text-primary" />
+        <Loader2Icon className="size-6 animate-spin text-primary" />
         <span className="ml-2 text-sm text-muted-foreground">Loading anonymization jobs…</span>
       </div>
     );
@@ -162,11 +179,10 @@ export function AnonymizationManager() {
 
   if (error) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center text-sm text-destructive">
-          Failed to load anonymization jobs: {error.message}
-        </CardContent>
-      </Card>
+      <Alert variant="error">
+        <CircleAlertIcon />
+        <AlertDescription>Failed to load anonymization jobs. Refresh the page or try again later.</AlertDescription>
+      </Alert>
     );
   }
 
@@ -174,14 +190,13 @@ export function AnonymizationManager() {
     <>
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <EyeSlash className="size-4 text-primary" />
-              <CardTitle className="text-sm font-semibold">Anonymization Requests</CardTitle>
-            </div>
+          <CardTitle className="flex items-center gap-2">
+            <EyeOffIcon className="size-4 text-muted-foreground" />
+            Anonymization Requests
+          </CardTitle>
+          <CardAction>
             <Button
-              size="sm"
-              className="h-7 text-xs"
+              size="xs"
               onClick={() =>
                 createJob.mutate({
                   patient_ids: [crypto.randomUUID()],
@@ -191,25 +206,25 @@ export function AnonymizationManager() {
               disabled={createJob.isPending}
             >
               {createJob.isPending ? (
-                <Spinner className="mr-1 animate-spin" data-icon="inline-end" />
+                <Loader2Icon className="animate-spin" data-icon="inline-start" />
               ) : (
-                <CheckCircle className="mr-1" data-icon="inline-end" />
+                <PlusIcon data-icon="inline-start" />
               )}
               New Request
             </Button>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {requests.length === 0 ? (
-            <div className="py-6 text-center text-sm text-muted-foreground">
-              No anonymization requests found.
-            </div>
+            <Empty className="py-6 md:py-6">
+              <EmptyDescription>No anonymization requests found.</EmptyDescription>
+            </Empty>
           ) : (
-            <div className="flex flex-col gap-3">
+            <Frame>
               {requests.map((request) => (
-                <div
+                <FramePanel
                   key={request.id}
-                  className="flex flex-col gap-3 rounded-3xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
@@ -218,7 +233,7 @@ export function AnonymizationManager() {
                     </div>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Calendar className="size-3" />
+                        <CalendarIcon className="size-3" />
                         {new Date(request.requestDate).toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
@@ -226,51 +241,44 @@ export function AnonymizationManager() {
                         })}
                       </span>
                       <span className="flex items-center gap-1">
-                        <User className="size-3" />
+                        <UserIcon className="size-3" />
                         {request.requestedBy}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 gap-1 text-xs"
-                      onClick={() => setSelectedRequest(request)}
-                    >
-                      <Eye data-icon="inline-end" />
+                    <Button variant="outline" size="xs" onClick={() => setSelectedRequest(request)}>
+                      <EyeIcon data-icon="inline-start" />
                       View Details
                     </Button>
                     {request.status === "pending" && (
                       <>
                         <Button
-                          size="sm"
-                          className="h-7 gap-1 text-xs"
+                          size="xs"
                           onClick={() => setConfirmDialog({ open: true, type: "approve", request })}
                           disabled={updateJob.isPending}
                         >
-                          <CheckCircle data-icon="inline-end" />
+                          <CircleCheckIcon data-icon="inline-start" />
                           Approve
                         </Button>
                         <Button
                           variant="destructive"
-                          size="sm"
-                          className="h-7 gap-1 text-xs"
+                          size="xs"
                           onClick={() => setConfirmDialog({ open: true, type: "reject", request })}
                           disabled={updateJob.isPending}
                         >
-                          <XCircle data-icon="inline-end" />
+                          <CircleXIcon data-icon="inline-start" />
                           Reject
                         </Button>
                       </>
                     )}
                   </div>
-                </div>
+                </FramePanel>
               ))}
-            </div>
+            </Frame>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* View Details Dialog */}
@@ -280,13 +288,13 @@ export function AnonymizationManager() {
           if (!open) setSelectedRequest(null);
         }}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogPopup className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Anonymization Request</DialogTitle>
           </DialogHeader>
           {selectedRequest && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3">
+            <>
+              <DialogPanel className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Request ID</span>
                   <span className="text-sm font-medium">{selectedRequest.id}</span>
@@ -327,10 +335,10 @@ export function AnonymizationManager() {
                     </span>
                   </div>
                 )}
-              </div>
+              </DialogPanel>
 
               {selectedRequest.status === "pending" && (
-                <DialogFooter className="gap-2">
+                <DialogFooter>
                   <Button variant="outline" onClick={() => setSelectedRequest(null)}>
                     Close
                   </Button>
@@ -361,9 +369,9 @@ export function AnonymizationManager() {
                   </Button>
                 </DialogFooter>
               )}
-            </div>
+            </>
           )}
-        </DialogContent>
+        </DialogPopup>
       </Dialog>
 
       {/* Confirmation Dialogs */}

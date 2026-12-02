@@ -20,6 +20,8 @@ jobs:
           curl -L https://encore.dev/install.sh | bash -s -- 1.57.5
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
           "$HOME/.encore/bin/encore" version
+      - name: Install patched Encore Go toolchain
+        run: bash scripts/ci/prepare-encore-go.sh
       - name: Generate OpenAPI spec
         run: |
           cd services/backend

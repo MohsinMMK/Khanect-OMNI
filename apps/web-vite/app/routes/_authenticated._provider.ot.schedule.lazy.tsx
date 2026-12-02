@@ -1,103 +1,108 @@
-// @ts-nocheck
+import * as React from "react";
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
+import { CalendarNav } from "../components/schedule/CalendarNav";
+import {
+  ScheduleCalendar,
+  type ScheduleCalendarItem,
+  type ScheduleCalendarLane,
+  type ScheduleCalendarProps,
+} from "../components/schedule/ScheduleCalendar";
+import { dayKeyOf, istDateAt, istToday } from "../components/schedule/schedule-utils";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/ot/schedule")({
   component: OTSchedulePage,
 });
 
+type OTStatus = "scheduled" | "in_progress" | "completed";
+
 interface OTSchedule {
   id: string;
   room_name: string;
-  schedule_date: string;
+  /** IST wall-clock times, HH:MM. */
   start_time: string;
   end_time: string;
-  status: string;
+  status: OTStatus;
 }
 
-function statusVariant(status: string): "destructive" | "secondary" | "outline" {
-  if (status === "in_progress") return "destructive";
-  if (status === "completed") return "secondary";
-  return "outline";
+const STATUS_LABEL: Record<OTStatus, string> = {
+  scheduled: "Scheduled",
+  in_progress: "In progress",
+  completed: "Completed",
+};
+
+/** The theatre day the timeline shows, in IST. */
+const DAY_START_HOUR = 8;
+const DAY_END_HOUR = 20;
+const SLOT_MINUTES = 30;
+
+// TODO: wire to server function. Placeholder bookings, the same for every day.
+const PLACEHOLDER_SCHEDULES: readonly OTSchedule[] = [
+  { id: "1", room_name: "OT-1", start_time: "08:00", end_time: "10:00", status: "scheduled" },
+  { id: "2", room_name: "OT-2", start_time: "10:00", end_time: "12:00", status: "in_progress" },
+  { id: "3", room_name: "OT-1", start_time: "14:00", end_time: "16:00", status: "scheduled" },
+];
+
+function istInstant(dayKey: string, hhmm: string): Date {
+  const [hours, minutes] = hhmm.split(":").map(Number);
+  return istDateAt(dayKey, hours, minutes);
 }
+
+/** One lane per theatre, in name order (OT-1, OT-2, …). */
+function theatreLanes(schedules: readonly OTSchedule[]): ScheduleCalendarLane[] {
+  const rooms = [...new Set(schedules.map((schedule) => schedule.room_name))];
+  rooms.sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  return rooms.map((room) => ({ id: room, label: room }));
+}
+
+/** Bookings on the timeline: red only while a theatre is in use, as the badge was before. */
+function theatreItems(schedules: readonly OTSchedule[], dayKey: string): ScheduleCalendarItem[] {
+  return schedules.map((schedule) => ({
+    id: schedule.id,
+    title: STATUS_LABEL[schedule.status],
+    start: istInstant(dayKey, schedule.start_time).toISOString(),
+    end: istInstant(dayKey, schedule.end_time).toISOString(),
+    red: schedule.status === "in_progress",
+    laneId: schedule.room_name,
+  }));
+}
+
+function noop() {}
 
 function OTSchedulePage() {
-  const [schedules, setSchedules] = useState<OTSchedule[]>([]);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  // `date` is an anchor for the IST day shown (see schedule-utils), as kloq and CalendarNav read it.
+  const [date, setDate] = React.useState(istToday);
+  const dayKey = dayKeyOf(date);
+  const schedules = PLACEHOLDER_SCHEDULES;
 
-  useEffect(() => {
-    // TODO: wire to server function
-    setSchedules([
-      {
-        id: "1",
-        room_name: "OT-1",
-        schedule_date: date,
-        start_time: "08:00",
-        end_time: "10:00",
-        status: "scheduled",
-      },
-      {
-        id: "2",
-        room_name: "OT-2",
-        schedule_date: date,
-        start_time: "10:00",
-        end_time: "12:00",
-        status: "in_progress",
-      },
-      {
-        id: "3",
-        room_name: "OT-1",
-        schedule_date: date,
-        start_time: "14:00",
-        end_time: "16:00",
-        status: "scheduled",
-      },
-    ]);
-  }, [date]);
+  const lanes = React.useMemo(() => theatreLanes(schedules), [schedules]);
+  const items = React.useMemo(() => theatreItems(schedules, dayKey), [schedules, dayKey]);
+  const timelineWindow = React.useMemo<NonNullable<ScheduleCalendarProps["timelineWindow"]>>(
+    () => ({
+      start: istDateAt(dayKey, DAY_START_HOUR),
+      end: istDateAt(dayKey, DAY_END_HOUR),
+      slotMinutes: SLOT_MINUTES,
+    }),
+    [dayKey],
+  );
 
   return (
     <PageSurface>
-      <PageHeader
-        title="OT Schedule"
-        description="Operating theatre daily schedule"
-        actions={
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
-          />
-        }
-      />
+      <PageHeader title="OT Schedule" description="Operating theatre daily schedule" />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {schedules.map((s) => (
-          <Card key={s.id} className="shadow-xs">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-base">{s.room_name}</CardTitle>
-                <Badge variant={statusVariant(s.status)} className="capitalize">
-                  {s.status.replaceAll("_", " ")}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <p className="text-sm text-muted-foreground">
-                {s.start_time} — {s.end_time}
-              </p>
-              <div className="mt-3 flex gap-2">
-                <Button size="sm" variant="outline">
-                  Book
-                </Button>
-                <Button size="sm" variant="ghost">
-                  Staff
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      <CalendarNav unit="day" date={date} onDateChange={setDate} />
+
+      <div className="h-96">
+        {/* Bookings have no detail view yet, so choosing one opens nothing. */}
+        <ScheduleCalendar
+          items={items}
+          view="timeline"
+          date={date}
+          lanes={lanes}
+          timelineWindow={timelineWindow}
+          onOpenItem={noop}
+          onDateChange={setDate}
+        />
       </div>
     </PageSurface>
   );

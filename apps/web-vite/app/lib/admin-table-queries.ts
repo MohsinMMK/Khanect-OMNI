@@ -4,6 +4,12 @@ import {
   staffListQueryOptions,
   tasksListQueryOptions,
 } from "@khanect/data-layer";
+import {
+  type ScheduleViewMode,
+  anchorFromDayKey,
+  istToday,
+  scheduleWindowInput,
+} from "@/components/schedule/schedule-utils";
 import { createWebRuntime } from "./data-layer/runtime";
 
 export const adminTableRuntime = createWebRuntime();
@@ -22,13 +28,18 @@ export const adminStaffTableInput = {
   offset: 0,
 };
 
-export function getAdminScheduleTodayWindow() {
-  const now = new Date();
-  const dayStart = new Date(now);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(now);
-  dayEnd.setHours(23, 59, 59, 999);
-  return { from: dayStart.toISOString(), to: dayEnd.toISOString() };
+/** Where the admin schedule opens: its validated `?view=` and `?date=` (a `YYYY-MM-DD` IST day). */
+export interface AdminScheduleLocation {
+  view?: ScheduleViewMode;
+  date?: string;
+}
+
+/**
+ * The exact query the admin schedule asks for first: the view and day of its deep link, else
+ * today's IST day. SchedulePageContent builds its first input the same way.
+ */
+export function getAdminScheduleWindow({ view = "day", date }: AdminScheduleLocation = {}) {
+  return scheduleWindowInput(view, date ? anchorFromDayKey(date) : istToday());
 }
 
 export function adminPatientsListQuery() {
@@ -39,8 +50,8 @@ export function adminStaffListQuery() {
   return staffListQueryOptions(adminTableRuntime, adminStaffTableInput);
 }
 
-export function adminScheduleWindowQuery() {
-  return scheduleWindowQueryOptions(adminTableRuntime, getAdminScheduleTodayWindow());
+export function adminScheduleWindowQuery(location: AdminScheduleLocation = {}) {
+  return scheduleWindowQueryOptions(adminTableRuntime, getAdminScheduleWindow(location));
 }
 
 export function adminTasksListQuery() {

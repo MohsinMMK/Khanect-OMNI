@@ -261,6 +261,38 @@ export async function listPendingSyncQueueDue(
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
+/**
+ * Return items stuck in `processing` to `pending`.
+ *
+ * Must only run before the first drain of a process: at that point any
+ * `processing` item belongs to a drain that died with the previous process
+ * (crash / force-quit mid-request) and would otherwise never be retried.
+ *
+ * @returns the number of recovered items
+ */
+export async function resetStaleProcessingSyncQueueItems(): Promise<number> {
+  const queue = await readSyncQueue();
+  const now = Date.now();
+  let recovered = 0;
+  const next = queue.map((entry) => {
+    if (entry.status !== 'processing') {
+      return entry;
+    }
+
+    recovered += 1;
+    return {
+      ...entry,
+      status: 'pending' as const,
+      updatedAt: now,
+    };
+  });
+
+  if (recovered > 0) {
+    await writeSyncQueue(next);
+  }
+  return recovered;
+}
+
 export async function markSyncQueueItemProcessing(itemId: string): Promise<void> {
   const queue = await readSyncQueue();
   const next = queue.map((entry) => {

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
+import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { CircleAlertIcon } from "lucide-react";
 import { platformHospitalDetailQueryOptions } from "../lib/server-fns/platform";
 
 // UUID validation schema for $id param
@@ -14,15 +16,13 @@ export const Route = createFileRoute("/_platform/platform/hospitals/$id")({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(platformHospitalDetailQueryOptions(params.id));
   },
-  errorComponent: ({ error }: { error: Error }) => (
-    <div className="p-6">
-      <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
-        <h2 className="text-base font-semibold text-destructive mb-2">Failed to load hospital</h2>
-        <p className="text-sm text-muted-foreground">
-          {error.message || "An unexpected error occurred"}
-        </p>
-      </div>
-    </div>
+  // SafeMessage: the error's own text can carry server internals, so it is never shown.
+  errorComponent: () => (
+    <Alert variant="error">
+      <CircleAlertIcon />
+      <AlertTitle>Failed to load hospital</AlertTitle>
+      <AlertDescription>Refresh the page or try again later.</AlertDescription>
+    </Alert>
   ),
   component: () => null,
 });

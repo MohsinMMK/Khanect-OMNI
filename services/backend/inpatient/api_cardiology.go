@@ -37,16 +37,36 @@ func (s *Service) ListCardioECG(ctx context.Context) (*CardioECGListResponse, er
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ECGDate, &i.ECGType, &hr, &rhythm, &pri, &qrsd, &qti, &axis, &findings, &diagnosis, &technicianID, &reviewedBy, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ECG"}
 		}
-		if hr.Valid { i.HeartRate = &hr.V }
-		if rhythm.Valid { i.Rhythm = &rhythm.V }
-		if pri.Valid { i.PRInterval = &pri.V }
-		if qrsd.Valid { i.QRSDuration = &qrsd.V }
-		if qti.Valid { i.QTInterval = &qti.V }
-		if axis.Valid { i.Axis = &axis.V }
-		if findings.Valid { i.Findings = &findings.V }
-		if diagnosis.Valid { i.Diagnosis = &diagnosis.V }
-		if technicianID.Valid { i.TechnicianID = &technicianID.V }
-		if reviewedBy.Valid { i.ReviewedBy = &reviewedBy.V }
+		if hr.Valid {
+			i.HeartRate = &hr.V
+		}
+		if rhythm.Valid {
+			i.Rhythm = &rhythm.V
+		}
+		if pri.Valid {
+			i.PRInterval = &pri.V
+		}
+		if qrsd.Valid {
+			i.QRSDuration = &qrsd.V
+		}
+		if qti.Valid {
+			i.QTInterval = &qti.V
+		}
+		if axis.Valid {
+			i.Axis = &axis.V
+		}
+		if findings.Valid {
+			i.Findings = &findings.V
+		}
+		if diagnosis.Valid {
+			i.Diagnosis = &diagnosis.V
+		}
+		if technicianID.Valid {
+			i.TechnicianID = &technicianID.V
+		}
+		if reviewedBy.Valid {
+			i.ReviewedBy = &reviewedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -80,18 +100,42 @@ func (s *Service) ListCardioEcho(ctx context.Context) (*CardioEchoListResponse, 
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EchoDate, &i.EchoType, &lvef, &las, &ar, &mv, &av, &tv, &pv, &pericardium, &findings, &diagnosis, &technicianID, &cardiologistID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan echo"}
 		}
-		if lvef.Valid { i.LeftVentricleEF = &lvef.V }
-		if las.Valid { i.LeftAtriumSize = &las.V }
-		if ar.Valid { i.AorticRoot = &ar.V }
-		if mv.Valid { i.MitralValve = &mv.V }
-		if av.Valid { i.AorticValve = &av.V }
-		if tv.Valid { i.TricuspidValve = &tv.V }
-		if pv.Valid { i.PulmonaryValve = &pv.V }
-		if pericardium.Valid { i.Pericardium = &pericardium.V }
-		if findings.Valid { i.Findings = &findings.V }
-		if diagnosis.Valid { i.Diagnosis = &diagnosis.V }
-		if technicianID.Valid { i.TechnicianID = &technicianID.V }
-		if cardiologistID.Valid { i.CardiologistID = &cardiologistID.V }
+		if lvef.Valid {
+			i.LeftVentricleEF = &lvef.V
+		}
+		if las.Valid {
+			i.LeftAtriumSize = &las.V
+		}
+		if ar.Valid {
+			i.AorticRoot = &ar.V
+		}
+		if mv.Valid {
+			i.MitralValve = &mv.V
+		}
+		if av.Valid {
+			i.AorticValve = &av.V
+		}
+		if tv.Valid {
+			i.TricuspidValve = &tv.V
+		}
+		if pv.Valid {
+			i.PulmonaryValve = &pv.V
+		}
+		if pericardium.Valid {
+			i.Pericardium = &pericardium.V
+		}
+		if findings.Valid {
+			i.Findings = &findings.V
+		}
+		if diagnosis.Valid {
+			i.Diagnosis = &diagnosis.V
+		}
+		if technicianID.Valid {
+			i.TechnicianID = &technicianID.V
+		}
+		if cardiologistID.Valid {
+			i.CardiologistID = &cardiologistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -125,19 +169,45 @@ func (s *Service) ListCardioStressTests(ctx context.Context) (*CardioStressTestL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TestDate, &i.TestType, &bhr, &phr, &bbp, &pbp, &mw, &dm, &symptoms, &ecgChanges, &imagingFindings, &testResult, &conclusion, &conductedBy, &reviewedBy, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan stress test"}
 		}
-		if bhr.Valid { i.BaselineHR = &bhr.V }
-		if phr.Valid { i.PeakHR = &phr.V }
-		if bbp.Valid { i.BaselineBP = &bbp.V }
-		if pbp.Valid { i.PeakBP = &pbp.V }
-		if mw.Valid { i.MaxWorkload = &mw.V }
-		if dm.Valid { i.DurationMinutes = &dm.V }
-		if symptoms.Valid { i.Symptoms = &symptoms.V }
-		if ecgChanges.Valid { i.ECGChanges = &ecgChanges.V }
-		if imagingFindings.Valid { i.ImagingFindings = &imagingFindings.V }
-		if testResult.Valid { i.TestResult = &testResult.V }
-		if conclusion.Valid { i.Conclusion = &conclusion.V }
-		if conductedBy.Valid { i.ConductedBy = &conductedBy.V }
-		if reviewedBy.Valid { i.ReviewedBy = &reviewedBy.V }
+		if bhr.Valid {
+			i.BaselineHR = &bhr.V
+		}
+		if phr.Valid {
+			i.PeakHR = &phr.V
+		}
+		if bbp.Valid {
+			i.BaselineBP = &bbp.V
+		}
+		if pbp.Valid {
+			i.PeakBP = &pbp.V
+		}
+		if mw.Valid {
+			i.MaxWorkload = &mw.V
+		}
+		if dm.Valid {
+			i.DurationMinutes = &dm.V
+		}
+		if symptoms.Valid {
+			i.Symptoms = &symptoms.V
+		}
+		if ecgChanges.Valid {
+			i.ECGChanges = &ecgChanges.V
+		}
+		if imagingFindings.Valid {
+			i.ImagingFindings = &imagingFindings.V
+		}
+		if testResult.Valid {
+			i.TestResult = &testResult.V
+		}
+		if conclusion.Valid {
+			i.Conclusion = &conclusion.V
+		}
+		if conductedBy.Valid {
+			i.ConductedBy = &conductedBy.V
+		}
+		if reviewedBy.Valid {
+			i.ReviewedBy = &reviewedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -172,13 +242,27 @@ func (s *Service) ListCardioCathLab(ctx context.Context) (*CardioCathLabListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ScheduledDate, &i.ProcedureType, &i.Urgency, &operatorID, &assistantID, &anesthesiaPlan, &contrastAllergy, &anticoagulationStatus, &renalFunction, &scheduledBy, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cath lab"}
 		}
-		if operatorID.Valid { i.OperatorID = &operatorID.V }
-		if assistantID.Valid { i.AssistantID = &assistantID.V }
-		if anesthesiaPlan.Valid { i.AnesthesiaPlan = &anesthesiaPlan.V }
-		if contrastAllergy.Valid { i.ContrastAllergy = &contrastAllergy.V }
-		if anticoagulationStatus.Valid { i.AnticoagulationStatus = &anticoagulationStatus.V }
-		if renalFunction.Valid { i.RenalFunction = &renalFunction.V }
-		if scheduledBy.Valid { i.ScheduledBy = &scheduledBy.V }
+		if operatorID.Valid {
+			i.OperatorID = &operatorID.V
+		}
+		if assistantID.Valid {
+			i.AssistantID = &assistantID.V
+		}
+		if anesthesiaPlan.Valid {
+			i.AnesthesiaPlan = &anesthesiaPlan.V
+		}
+		if contrastAllergy.Valid {
+			i.ContrastAllergy = &contrastAllergy.V
+		}
+		if anticoagulationStatus.Valid {
+			i.AnticoagulationStatus = &anticoagulationStatus.V
+		}
+		if renalFunction.Valid {
+			i.RenalFunction = &renalFunction.V
+		}
+		if scheduledBy.Valid {
+			i.ScheduledBy = &scheduledBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -212,16 +296,36 @@ func (s *Service) ListCardioAngiography(ctx context.Context) (*CardioAngiography
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ProcedureDate, &accessSite, &cv, &lm, &lad, &lcx, &rca, &graftFindings, &complications, &recommendation, &operatorID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan angiography"}
 		}
-		if accessSite.Valid { i.AccessSite = &accessSite.V }
-		if cv.Valid { i.ContrastVolume = &cv.V }
-		if lm.Valid { i.LMStenosis = &lm.V }
-		if lad.Valid { i.LADStenosis = &lad.V }
-		if lcx.Valid { i.LCXStenosis = &lcx.V }
-		if rca.Valid { i.RCAStenosis = &rca.V }
-		if graftFindings.Valid { i.GraftFindings = &graftFindings.V }
-		if complications.Valid { i.Complications = &complications.V }
-		if recommendation.Valid { i.Recommendation = &recommendation.V }
-		if operatorID.Valid { i.OperatorID = &operatorID.V }
+		if accessSite.Valid {
+			i.AccessSite = &accessSite.V
+		}
+		if cv.Valid {
+			i.ContrastVolume = &cv.V
+		}
+		if lm.Valid {
+			i.LMStenosis = &lm.V
+		}
+		if lad.Valid {
+			i.LADStenosis = &lad.V
+		}
+		if lcx.Valid {
+			i.LCXStenosis = &lcx.V
+		}
+		if rca.Valid {
+			i.RCAStenosis = &rca.V
+		}
+		if graftFindings.Valid {
+			i.GraftFindings = &graftFindings.V
+		}
+		if complications.Valid {
+			i.Complications = &complications.V
+		}
+		if recommendation.Valid {
+			i.Recommendation = &recommendation.V
+		}
+		if operatorID.Valid {
+			i.OperatorID = &operatorID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -256,17 +360,39 @@ func (s *Service) ListCardioPacemaker(ctx context.Context) (*CardioPacemakerList
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ImplantDate, &i.DeviceType, &deviceModel, &serialNumber, &manufacturer, &leadConfiguration, &lrl, &url, &mode, &implantingPhysician, &lastInterrogation, &batteryStatus, &notes, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pacemaker"}
 		}
-		if deviceModel.Valid { i.DeviceModel = &deviceModel.V }
-		if serialNumber.Valid { i.SerialNumber = &serialNumber.V }
-		if manufacturer.Valid { i.Manufacturer = &manufacturer.V }
-		if leadConfiguration.Valid { i.LeadConfiguration = &leadConfiguration.V }
-		if lrl.Valid { i.LowerRateLimit = &lrl.V }
-		if url.Valid { i.UpperRateLimit = &url.V }
-		if mode.Valid { i.Mode = &mode.V }
-		if implantingPhysician.Valid { i.ImplantingPhysician = &implantingPhysician.V }
-		if lastInterrogation.Valid { i.LastInterrogation = &lastInterrogation.V }
-		if batteryStatus.Valid { i.BatteryStatus = &batteryStatus.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if deviceModel.Valid {
+			i.DeviceModel = &deviceModel.V
+		}
+		if serialNumber.Valid {
+			i.SerialNumber = &serialNumber.V
+		}
+		if manufacturer.Valid {
+			i.Manufacturer = &manufacturer.V
+		}
+		if leadConfiguration.Valid {
+			i.LeadConfiguration = &leadConfiguration.V
+		}
+		if lrl.Valid {
+			i.LowerRateLimit = &lrl.V
+		}
+		if url.Valid {
+			i.UpperRateLimit = &url.V
+		}
+		if mode.Valid {
+			i.Mode = &mode.V
+		}
+		if implantingPhysician.Valid {
+			i.ImplantingPhysician = &implantingPhysician.V
+		}
+		if lastInterrogation.Valid {
+			i.LastInterrogation = &lastInterrogation.V
+		}
+		if batteryStatus.Valid {
+			i.BatteryStatus = &batteryStatus.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -302,17 +428,39 @@ func (s *Service) ListCardioRehab(ctx context.Context) (*CardioRehabListResponse
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EnrollmentDate, &i.ProgramPhase, &sc, &ts, &ecb, &ecc, &wc, &bpControl, &diabetesControl, &smokingStatus, &ma, &psychosocialNotes, &rehabSpecialist, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan rehab"}
 		}
-		if sc.Valid { i.SessionsCompleted = &sc.V }
-		if ts.Valid { i.TotalSessions = &ts.V }
-		if ecb.Valid { i.ExerciseCapacityBaseline = &ecb.V }
-		if ecc.Valid { i.ExerciseCapacityCurrent = &ecc.V }
-		if wc.Valid { i.WeightChange = &wc.V }
-		if bpControl.Valid { i.BPControl = &bpControl.V }
-		if diabetesControl.Valid { i.DiabetesControl = &diabetesControl.V }
-		if smokingStatus.Valid { i.SmokingStatus = &smokingStatus.V }
-		if ma.Valid { i.MedicationsAdherence = &ma.V }
-		if psychosocialNotes.Valid { i.PsychosocialNotes = &psychosocialNotes.V }
-		if rehabSpecialist.Valid { i.RehabSpecialist = &rehabSpecialist.V }
+		if sc.Valid {
+			i.SessionsCompleted = &sc.V
+		}
+		if ts.Valid {
+			i.TotalSessions = &ts.V
+		}
+		if ecb.Valid {
+			i.ExerciseCapacityBaseline = &ecb.V
+		}
+		if ecc.Valid {
+			i.ExerciseCapacityCurrent = &ecc.V
+		}
+		if wc.Valid {
+			i.WeightChange = &wc.V
+		}
+		if bpControl.Valid {
+			i.BPControl = &bpControl.V
+		}
+		if diabetesControl.Valid {
+			i.DiabetesControl = &diabetesControl.V
+		}
+		if smokingStatus.Valid {
+			i.SmokingStatus = &smokingStatus.V
+		}
+		if ma.Valid {
+			i.MedicationsAdherence = &ma.V
+		}
+		if psychosocialNotes.Valid {
+			i.PsychosocialNotes = &psychosocialNotes.V
+		}
+		if rehabSpecialist.Valid {
+			i.RehabSpecialist = &rehabSpecialist.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -346,14 +494,30 @@ func (s *Service) ListCardioCatheterization(ctx context.Context) (*CardioCathete
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ProcedureDate, &i.Indication, &accessSite, &hemodynamics, &osd, &shuntAssessment, &biopsyPerformed, &biopsyFindings, &complications, &operatorID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan catheterization"}
 		}
-		if accessSite.Valid { i.AccessSite = &accessSite.V }
-		if hemodynamics.Valid { i.Hemodynamics = &hemodynamics.V }
-		if osd.Valid { i.OxygenSaturationData = &osd.V }
-		if shuntAssessment.Valid { i.ShuntAssessment = &shuntAssessment.V }
-		if biopsyPerformed.Valid { i.BiopsyPerformed = &biopsyPerformed.V }
-		if biopsyFindings.Valid { i.BiopsyFindings = &biopsyFindings.V }
-		if complications.Valid { i.Complications = &complications.V }
-		if operatorID.Valid { i.OperatorID = &operatorID.V }
+		if accessSite.Valid {
+			i.AccessSite = &accessSite.V
+		}
+		if hemodynamics.Valid {
+			i.Hemodynamics = &hemodynamics.V
+		}
+		if osd.Valid {
+			i.OxygenSaturationData = &osd.V
+		}
+		if shuntAssessment.Valid {
+			i.ShuntAssessment = &shuntAssessment.V
+		}
+		if biopsyPerformed.Valid {
+			i.BiopsyPerformed = &biopsyPerformed.V
+		}
+		if biopsyFindings.Valid {
+			i.BiopsyFindings = &biopsyFindings.V
+		}
+		if complications.Valid {
+			i.Complications = &complications.V
+		}
+		if operatorID.Valid {
+			i.OperatorID = &operatorID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -388,18 +552,42 @@ func (s *Service) ListCardioHolter(ctx context.Context) (*CardioHolterListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.MonitoringDate, &dh, &tb, &ahr, &mhr, &mxhr, &ve, &se, &pauses, &stChanges, &symptomsCorrelation, &technicianID, &interpretingPhysician, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan holter"}
 		}
-		if dh.Valid { i.DurationHours = &dh.V }
-		if tb.Valid { i.TotalBeats = &tb.V }
-		if ahr.Valid { i.AvgHR = &ahr.V }
-		if mhr.Valid { i.MinHR = &mhr.V }
-		if mxhr.Valid { i.MaxHR = &mxhr.V }
-		if ve.Valid { i.VentricularEpisodes = &ve.V }
-		if se.Valid { i.SupraventricularEpisodes = &se.V }
-		if pauses.Valid { i.Pauses = &pauses.V }
-		if stChanges.Valid { i.STChanges = &stChanges.V }
-		if symptomsCorrelation.Valid { i.SymptomsCorrelation = &symptomsCorrelation.V }
-		if technicianID.Valid { i.TechnicianID = &technicianID.V }
-		if interpretingPhysician.Valid { i.InterpretingPhysician = &interpretingPhysician.V }
+		if dh.Valid {
+			i.DurationHours = &dh.V
+		}
+		if tb.Valid {
+			i.TotalBeats = &tb.V
+		}
+		if ahr.Valid {
+			i.AvgHR = &ahr.V
+		}
+		if mhr.Valid {
+			i.MinHR = &mhr.V
+		}
+		if mxhr.Valid {
+			i.MaxHR = &mxhr.V
+		}
+		if ve.Valid {
+			i.VentricularEpisodes = &ve.V
+		}
+		if se.Valid {
+			i.SupraventricularEpisodes = &se.V
+		}
+		if pauses.Valid {
+			i.Pauses = &pauses.V
+		}
+		if stChanges.Valid {
+			i.STChanges = &stChanges.V
+		}
+		if symptomsCorrelation.Valid {
+			i.SymptomsCorrelation = &symptomsCorrelation.V
+		}
+		if technicianID.Valid {
+			i.TechnicianID = &technicianID.V
+		}
+		if interpretingPhysician.Valid {
+			i.InterpretingPhysician = &interpretingPhysician.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -435,18 +623,42 @@ func (s *Service) ListCardioSurgery(ctx context.Context) (*CardioSurgeryListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SurgeryDate, &i.SurgeryType, &surgeonID, &assistantSurgeon, &anesthesiaType, &bt, &cct, &valveReplaced, &vs, &gu, &iabp, &complications, &icu, &outcome, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan surgery"}
 		}
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
-		if assistantSurgeon.Valid { i.AssistantSurgeon = &assistantSurgeon.V }
-		if anesthesiaType.Valid { i.AnesthesiaType = &anesthesiaType.V }
-		if bt.Valid { i.BypassTime = &bt.V }
-		if cct.Valid { i.CrossClampTime = &cct.V }
-		if valveReplaced.Valid { i.ValveReplaced = &valveReplaced.V }
-		if vs.Valid { i.ValveSize = &vs.V }
-		if gu.Valid { i.GraftsUsed = &gu.V }
-		if iabp.Valid { i.IABPUsed = &iabp.V }
-		if complications.Valid { i.Complications = &complications.V }
-		if icu.Valid { i.ICUStayHours = &icu.V }
-		if outcome.Valid { i.Outcome = &outcome.V }
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
+		if assistantSurgeon.Valid {
+			i.AssistantSurgeon = &assistantSurgeon.V
+		}
+		if anesthesiaType.Valid {
+			i.AnesthesiaType = &anesthesiaType.V
+		}
+		if bt.Valid {
+			i.BypassTime = &bt.V
+		}
+		if cct.Valid {
+			i.CrossClampTime = &cct.V
+		}
+		if valveReplaced.Valid {
+			i.ValveReplaced = &valveReplaced.V
+		}
+		if vs.Valid {
+			i.ValveSize = &vs.V
+		}
+		if gu.Valid {
+			i.GraftsUsed = &gu.V
+		}
+		if iabp.Valid {
+			i.IABPUsed = &iabp.V
+		}
+		if complications.Valid {
+			i.Complications = &complications.V
+		}
+		if icu.Valid {
+			i.ICUStayHours = &icu.V
+		}
+		if outcome.Valid {
+			i.Outcome = &outcome.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -481,21 +693,51 @@ func (s *Service) ListCardioHeartFailure(ctx context.Context) (*CardioHeartFailu
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &nyha, &weight, &bp, &hr, &jvp, &edema, &lungSounds, &efc, &bnp, &creatinine, &sodium, &medChanges, &deviceTherapy, &followUpPlan, &cardiologistID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan heart failure"}
 		}
-		if nyha.Valid { i.NYHAClass = &nyha.V }
-		if weight.Valid { i.Weight = &weight.V }
-		if bp.Valid { i.BP = &bp.V }
-		if hr.Valid { i.HR = &hr.V }
-		if jvp.Valid { i.JVP = &jvp.V }
-		if edema.Valid { i.Edema = &edema.V }
-		if lungSounds.Valid { i.LungSounds = &lungSounds.V }
-		if efc.Valid { i.EFCurrent = &efc.V }
-		if bnp.Valid { i.BNPLevel = &bnp.V }
-		if creatinine.Valid { i.Creatinine = &creatinine.V }
-		if sodium.Valid { i.Sodium = &sodium.V }
-		if medChanges.Valid { i.MedicationChanges = &medChanges.V }
-		if deviceTherapy.Valid { i.DeviceTherapy = &deviceTherapy.V }
-		if followUpPlan.Valid { i.FollowUpPlan = &followUpPlan.V }
-		if cardiologistID.Valid { i.CardiologistID = &cardiologistID.V }
+		if nyha.Valid {
+			i.NYHAClass = &nyha.V
+		}
+		if weight.Valid {
+			i.Weight = &weight.V
+		}
+		if bp.Valid {
+			i.BP = &bp.V
+		}
+		if hr.Valid {
+			i.HR = &hr.V
+		}
+		if jvp.Valid {
+			i.JVP = &jvp.V
+		}
+		if edema.Valid {
+			i.Edema = &edema.V
+		}
+		if lungSounds.Valid {
+			i.LungSounds = &lungSounds.V
+		}
+		if efc.Valid {
+			i.EFCurrent = &efc.V
+		}
+		if bnp.Valid {
+			i.BNPLevel = &bnp.V
+		}
+		if creatinine.Valid {
+			i.Creatinine = &creatinine.V
+		}
+		if sodium.Valid {
+			i.Sodium = &sodium.V
+		}
+		if medChanges.Valid {
+			i.MedicationChanges = &medChanges.V
+		}
+		if deviceTherapy.Valid {
+			i.DeviceTherapy = &deviceTherapy.V
+		}
+		if followUpPlan.Valid {
+			i.FollowUpPlan = &followUpPlan.V
+		}
+		if cardiologistID.Valid {
+			i.CardiologistID = &cardiologistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -531,20 +773,48 @@ func (s *Service) ListCardioArrhythmia(ctx context.Context) (*CardioArrhythmiaLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &i.ArrhythmiaType, &frequency, &duration, &symptoms, &triggers, &ekgFindings, &ablationOffered, &ablationPerformed, &ablationDate, &deviceIndicated, &deviceImplanted, &antiarrhythmicDrugs, &anticoagulation, &strokeRiskScore, &cardiologistID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan arrhythmia"}
 		}
-		if frequency.Valid { i.Frequency = &frequency.V }
-		if duration.Valid { i.Duration = &duration.V }
-		if symptoms.Valid { i.Symptoms = &symptoms.V }
-		if triggers.Valid { i.Triggers = &triggers.V }
-		if ekgFindings.Valid { i.EKGFindings = &ekgFindings.V }
-		if ablationOffered.Valid { i.AblationOffered = &ablationOffered.V }
-		if ablationPerformed.Valid { i.AblationPerformed = &ablationPerformed.V }
-		if ablationDate.Valid { i.AblationDate = &ablationDate.V }
-		if deviceIndicated.Valid { i.DeviceIndicated = &deviceIndicated.V }
-		if deviceImplanted.Valid { i.DeviceImplanted = &deviceImplanted.V }
-		if antiarrhythmicDrugs.Valid { i.AntiarrhythmicDrugs = &antiarrhythmicDrugs.V }
-		if anticoagulation.Valid { i.Anticoagulation = &anticoagulation.V }
-		if strokeRiskScore.Valid { i.StrokeRiskScore = &strokeRiskScore.V }
-		if cardiologistID.Valid { i.CardiologistID = &cardiologistID.V }
+		if frequency.Valid {
+			i.Frequency = &frequency.V
+		}
+		if duration.Valid {
+			i.Duration = &duration.V
+		}
+		if symptoms.Valid {
+			i.Symptoms = &symptoms.V
+		}
+		if triggers.Valid {
+			i.Triggers = &triggers.V
+		}
+		if ekgFindings.Valid {
+			i.EKGFindings = &ekgFindings.V
+		}
+		if ablationOffered.Valid {
+			i.AblationOffered = &ablationOffered.V
+		}
+		if ablationPerformed.Valid {
+			i.AblationPerformed = &ablationPerformed.V
+		}
+		if ablationDate.Valid {
+			i.AblationDate = &ablationDate.V
+		}
+		if deviceIndicated.Valid {
+			i.DeviceIndicated = &deviceIndicated.V
+		}
+		if deviceImplanted.Valid {
+			i.DeviceImplanted = &deviceImplanted.V
+		}
+		if antiarrhythmicDrugs.Valid {
+			i.AntiarrhythmicDrugs = &antiarrhythmicDrugs.V
+		}
+		if anticoagulation.Valid {
+			i.Anticoagulation = &anticoagulation.V
+		}
+		if strokeRiskScore.Valid {
+			i.StrokeRiskScore = &strokeRiskScore.V
+		}
+		if cardiologistID.Valid {
+			i.CardiologistID = &cardiologistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

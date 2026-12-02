@@ -7,9 +7,7 @@ base_ref="${2:-master}"
 
 if [ "$event_name" = "pull_request" ]; then
   echo "origin/${base_ref}"
-elif [ "$event_name" = "workflow_dispatch" ]; then
-  # Manual runs compare against the remote default branch tip.
-  echo "origin/${base_ref}"
 else
+  # Manual runs on master must not compare HEAD to the same remote tip.
   echo "HEAD~1"
 fi

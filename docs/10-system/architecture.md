@@ -57,7 +57,7 @@ The Omni Health agent platform uses a central orchestrator pattern. All AI reque
 
 - `agent/api.go`: request ingress, JWT validation, tenant-context creation, booking endpoints, deep-work jobs, response delivery
 - `agent/query.go`: intent routing, dispatch sequencing, agent name selection, result aggregation
-- `agent/genkit.go`: Genkit v1.9.0 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
+- `agent/genkit.go`: Genkit v1.10.0 integration, Anthropic + Google providers, model selection, streaming, deterministic fallback
 - `agent/safety.go`: input sanitization, PII detection, blocked content screening, jailbreak heuristics
 - `agent/triage.go`: symptom assessment, urgency scoring, department recommendation
 - `agent/context.go`: tenant context propagation, identity resolution, session state
@@ -744,7 +744,7 @@ This means that long "autonomous" workflows are not reliably autonomous in pract
 **Orchestrator and agent core**:
 - `services/backend/agent/api.go` — HTTP/Encore entry points, JWT validation, query dispatch, booking CRUD, deep-work jobs
 - `services/backend/agent/query.go` — intent routing, dispatch sequencing, deterministic query runtime, agent name selection
-- `services/backend/agent/genkit.go` — Genkit v1.9.0 integration, Anthropic + Google providers, model selection, streaming
+- `services/backend/agent/genkit.go` — Genkit v1.10.0 integration, Anthropic + Google providers, model selection, streaming
 - `services/backend/agent/triage.go` — symptom assessment, urgency scoring, department recommendation
 - `services/backend/agent/safety.go` — input sanitization, PII detection, blocked content screening, jailbreak heuristics
 - `services/backend/agent/context.go` — tenant context propagation, identity resolution, session state
@@ -837,7 +837,7 @@ This means that long "autonomous" workflows are not reliably autonomous in pract
 
 ### Testing Coverage
 
-The agent service has 14 test files covering: unit tests for safety logic, escalation triggers, context management, circuit breakers; booking confirmation service tests; role-based access tests for each agent type; voice session lifecycle tests; STT/TTS client tests with mock mode; language detector tests; notification queue tests; Sentry integration tests; pricing/usage tracker tests; query API tests; type validation tests.
+The agent service has 33 test files (`services/backend/agent/**/*_test.go`) covering: unit tests for safety logic, escalation triggers, context management, circuit breakers; booking confirmation service tests; role-based access tests for each agent type; voice session lifecycle tests; STT/TTS client tests with mock mode; language detector tests; notification queue tests; Sentry integration tests; pricing/usage tracker tests; query API tests; type validation tests.
 
 Deterministic mock-provider behavior (`AI_PROVIDER_MODE=mock`) enables full end-to-end testing without live LLM providers.
 

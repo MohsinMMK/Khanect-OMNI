@@ -2,8 +2,8 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription, Button } from "@khanect/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
-import { Plus } from "@/components/icons/hugeicons";
+import { Tabs, TabsPanel, TabsList, TabsTab } from "@khanect/ui";
+import { PlusIcon } from "lucide-react";
 import { StatsCards } from "../components/billing/StatsCards";
 import { BillingTable } from "../components/billing/BillingTable";
 import { PaymentSheet } from "../components/billing/PaymentSheet";
@@ -21,7 +21,7 @@ import { ClaimDetailSheet } from "../components/claims/ClaimDetailSheet";
 import { claimsListQueryOptions, claimKeys } from "../lib/server-fns/claims";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,
@@ -77,7 +77,7 @@ function BillingPage() {
       <PageHeader title="Sales" description="Manage invoices and payments" />
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertDescription>Failed to load billing data. Please try again.</AlertDescription>
         </Alert>
       )}
@@ -98,32 +98,32 @@ function BillingPage() {
       <PageSection>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="w-full sm:w-auto">
-            <TabsTrigger value="bills" className="flex-1 sm:flex-none">
+            <TabsTab value="bills" className="flex-1 sm:flex-none">
               Bill
-            </TabsTrigger>
-            <TabsTrigger value="payments" className="flex-1 sm:flex-none">
+            </TabsTab>
+            <TabsTab value="payments" className="flex-1 sm:flex-none">
               Payment Received
-            </TabsTrigger>
-            <TabsTrigger value="claims" className="flex-1 sm:flex-none">
+            </TabsTab>
+            <TabsTab value="claims" className="flex-1 sm:flex-none">
               Claims
-            </TabsTrigger>
+            </TabsTab>
           </TabsList>
 
-          <TabsContent value="bills" className="mt-6">
+          <TabsPanel value="bills" className="mt-6">
             <BillingTable
               invoices={data?.invoices || []}
               isLoading={isLoading}
               onPaymentClick={handlePaymentClick}
             />
-          </TabsContent>
+          </TabsPanel>
 
-          <TabsContent value="payments" className="mt-6">
+          <TabsPanel value="payments" className="mt-6">
             <PaymentLedgerTab />
-          </TabsContent>
+          </TabsPanel>
 
-          <TabsContent value="claims" className="mt-6">
+          <TabsPanel value="claims" className="mt-6">
             <ClaimsTab />
-          </TabsContent>
+          </TabsPanel>
         </Tabs>
       </PageSection>
 
@@ -182,13 +182,13 @@ function ClaimsTab() {
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button size="sm" onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1.5" data-icon="inline-end" />
+          <PlusIcon className="mr-1.5" data-icon="inline-end" />
           New Claim
         </Button>
       </div>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertDescription>Failed to load claims. Please try again.</AlertDescription>
         </Alert>
       )}

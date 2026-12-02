@@ -1,25 +1,34 @@
 "use client";
 
+import { useId } from "react";
 import type { PatientRecordDetail, PatientMedication, DataLayerRuntime } from "@khanect/data-layer";
 import {
   Accordion,
-  AccordionContent,
+  AccordionPanel,
   AccordionItem,
   AccordionTrigger,
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Badge,
   Button,
   Card,
-  CardContent,
+  CardAction,
+  CardPanel,
   CardHeader,
   CardTitle,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
+  toastManager,
 } from "@khanect/ui";
-import { Plus, Pill, Stethoscope, Warning } from "@/components/icons/hugeicons";
+import { PillIcon, PlusIcon, StethoscopeIcon, TriangleAlertIcon } from "lucide-react";
 import { useUpdateDiagnosisMutation } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface ClinicalTabProps {
   record: PatientRecordDetail;
@@ -54,114 +63,101 @@ export function ClinicalTab({
   const activeMeds = medications.filter((m) => m.status === "active");
 
   const updateDxMutation = useUpdateDiagnosisMutation(runtime, patientId);
+  const problemsTitleId = useId();
+  const medicationsTitleId = useId();
 
   function resolveDiagnosis(id: string) {
     updateDxMutation.mutate(
       { id, patientId, status: "resolved" },
       {
-        onSuccess: () => toast.success("Diagnosis resolved"),
-        onError: () => toast.error("Failed to update diagnosis"),
+        onSuccess: () => toastManager.add({ type: "success", title: "Diagnosis resolved" }),
+        onError: () => toastManager.add({ type: "error", title: "Failed to update diagnosis" }),
       },
     );
   }
 
   return (
-    <div className="gap-y-5 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+    <div className="flex flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Active problems */}
       <Card>
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Stethoscope className="size-4 text-muted-foreground" />
-              Active problems
-            </CardTitle>
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5 h-7 text-xs"
-              onClick={onAddDiagnosis}
-            >
-              <Plus data-icon="inline-start" />
+        <CardHeader>
+          <CardTitle id={problemsTitleId} className="flex items-center gap-2 text-base">
+            <StethoscopeIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+            Active problems
+          </CardTitle>
+          <CardAction>
+            <Button size="sm" variant="outline" onClick={onAddDiagnosis}>
+              <PlusIcon data-icon="inline-start" />
               Add
             </Button>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {activeDx.length > 0 ? (
-            <ul className="gap-y-2">
+            <Frame role="list" aria-labelledby={problemsTitleId}>
               {activeDx.map((dx) => (
-                <li
+                <FramePanel
                   key={dx.id}
-                  className="flex items-start justify-between gap-3 rounded-3xl border px-3 py-2.5"
+                  role="listitem"
+                  className="flex items-start justify-between gap-3 p-3"
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-medium text-sm">{dx.label}</p>
-                      {dx.code && (
-                        <span className="text-xs text-muted-foreground font-mono">{dx.code}</span>
-                      )}
-                      <Badge variant={statusColor(dx.status)} className="text-xs">
-                        {dx.status}
-                      </Badge>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <FrameTitle>{dx.label}</FrameTitle>
+                      {dx.code && <span className="text-xs text-muted-foreground">{dx.code}</span>}
+                      <Badge variant={statusColor(dx.status)}>{dx.status}</Badge>
                     </div>
-                    {dx.notes && <p className="text-xs text-muted-foreground mt-0.5">{dx.notes}</p>}
+                    {dx.notes && <FrameDescription>{dx.notes}</FrameDescription>}
                   </div>
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="shrink-0 h-7 text-xs text-muted-foreground hover:text-foreground"
+                    className="shrink-0"
                     onClick={() => resolveDiagnosis(dx.id)}
                     disabled={updateDxMutation.isPending}
                   >
                     Resolve
                   </Button>
-                </li>
+                </FramePanel>
               ))}
-            </ul>
+            </Frame>
           ) : (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle className="text-sm">No active problems</EmptyTitle>
+                <EmptyTitle>No active problems</EmptyTitle>
+                <EmptyDescription>Add a diagnosis to begin the problem list.</EmptyDescription>
               </EmptyHeader>
-              <EmptyDescription>Add a diagnosis to begin the problem list.</EmptyDescription>
             </Empty>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
       {/* Medications */}
       <Card>
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Pill className="size-4 text-muted-foreground" />
-              Medications
-            </CardTitle>
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1.5 h-7 text-xs"
-              onClick={onPrescribe}
-            >
-              <Plus data-icon="inline-start" />
+        <CardHeader>
+          <CardTitle id={medicationsTitleId} className="flex items-center gap-2 text-base">
+            <PillIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+            Medications
+          </CardTitle>
+          <CardAction>
+            <Button size="sm" variant="outline" onClick={onPrescribe}>
+              <PlusIcon data-icon="inline-start" />
               Prescribe
             </Button>
-          </div>
+          </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           {activeMeds.length > 0 ? (
-            <ul className="gap-y-2">
+            <Frame role="list" aria-labelledby={medicationsTitleId}>
               {activeMeds.map((med) => (
-                <li key={med.id} className="rounded-3xl border px-3 py-2.5 gap-y-0.5">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <p className="font-medium text-sm">
+                <FramePanel key={med.id} role="listitem" className="flex flex-col gap-1 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <FrameTitle>
                       {med.name} {med.dosage}
-                    </p>
-                    <Badge variant={medStatusColor(med.status)} className="text-xs">
-                      {med.status}
-                    </Badge>
+                    </FrameTitle>
+                    <Badge variant={medStatusColor(med.status)}>{med.status}</Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <FrameDescription>
                     {[
                       med.frequency,
                       med.route,
@@ -169,61 +165,53 @@ export function ClinicalTab({
                     ]
                       .filter(Boolean)
                       .join(" · ")}
-                  </p>
-                  {med.instructions && (
-                    <p className="text-xs text-muted-foreground">{med.instructions}</p>
-                  )}
-                </li>
+                  </FrameDescription>
+                  {med.instructions && <FrameDescription>{med.instructions}</FrameDescription>}
+                </FramePanel>
               ))}
-            </ul>
+            </Frame>
           ) : (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle className="text-sm">No active medications</EmptyTitle>
+                <EmptyTitle>No active medications</EmptyTitle>
+                <EmptyDescription>
+                  Prescribe a medication to start the medication list.
+                </EmptyDescription>
               </EmptyHeader>
-              <EmptyDescription>
-                Prescribe a medication to start the medication list.
-              </EmptyDescription>
             </Empty>
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
 
-      {/* Allergies */}
+      {/* Allergies (red, as before) */}
       {record.patient.allergies && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Warning className="size-4 text-destructive" weight="fill" />
-              Allergies
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-destructive font-medium">{record.patient.allergies}</p>
-          </CardContent>
-        </Card>
+        <Alert variant="error">
+          <TriangleAlertIcon />
+          <AlertTitle>Allergies</AlertTitle>
+          <AlertDescription className="font-medium text-destructive">
+            {record.patient.allergies}
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* Past diagnoses */}
       {resolvedDx.length > 0 && (
         <Accordion>
           <AccordionItem value="past">
-            <AccordionTrigger className="text-sm font-semibold">
-              Past / resolved diagnoses ({resolvedDx.length})
-            </AccordionTrigger>
-            <AccordionContent>
-              <ul className="gap-y-2 pt-2">
+            <AccordionTrigger>Past / resolved diagnoses ({resolvedDx.length})</AccordionTrigger>
+            <AccordionPanel>
+              <ul className="flex flex-col gap-2">
                 {resolvedDx.map((dx) => (
                   <li key={dx.id} className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <Badge variant="secondary" className="text-xs shrink-0">
+                    <Badge variant="secondary" className="shrink-0">
                       {dx.status}
                     </Badge>
                     <span>{dx.label}</span>
-                    {dx.code && <span className="font-mono text-xs">{dx.code}</span>}
+                    {dx.code && <span className="text-xs">{dx.code}</span>}
                   </li>
                 ))}
               </ul>
-            </AccordionContent>
+            </AccordionPanel>
           </AccordionItem>
         </Accordion>
       )}

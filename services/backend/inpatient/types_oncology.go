@@ -9,42 +9,42 @@ import (
 // ── 01 Cancer Registry ───────────────────────────────────────────────
 
 type OncoCancerRegistry struct {
-	ID                 uuid.UUID       `json:"id"`
-	TenantID           uuid.UUID       `json:"tenant_id"`
-	PatientID          uuid.UUID       `json:"patient_id"`
-	DiagnosisDate      time.Time       `json:"diagnosis_date"`
-	CancerType         string          `json:"cancer_type"`
-	CancerSite         *string         `json:"cancer_site,omitempty"`
-	Histology          *string         `json:"histology,omitempty"`
-	Grade              *string         `json:"grade,omitempty"`
-	Stage              *string         `json:"stage,omitempty"`
-	TnmStage           *string         `json:"tnm_stage,omitempty"`
-	Biomarkers         []byte          `json:"biomarkers,omitempty"`
-	StagingSystem      *string         `json:"staging_system,omitempty"`
-	PrimaryPhysicianID *uuid.UUID      `json:"primary_physician_id,omitempty"`
-	Status             string          `json:"status"`
-	CreatedAt          time.Time       `json:"created_at"`
-	UpdatedAt          time.Time       `json:"updated_at"`
+	ID                 uuid.UUID  `json:"id"`
+	TenantID           uuid.UUID  `json:"tenant_id"`
+	PatientID          uuid.UUID  `json:"patient_id"`
+	DiagnosisDate      time.Time  `json:"diagnosis_date"`
+	CancerType         string     `json:"cancer_type"`
+	CancerSite         *string    `json:"cancer_site,omitempty"`
+	Histology          *string    `json:"histology,omitempty"`
+	Grade              *string    `json:"grade,omitempty"`
+	Stage              *string    `json:"stage,omitempty"`
+	TnmStage           *string    `json:"tnm_stage,omitempty"`
+	Biomarkers         []byte     `json:"biomarkers,omitempty"`
+	StagingSystem      *string    `json:"staging_system,omitempty"`
+	PrimaryPhysicianID *uuid.UUID `json:"primary_physician_id,omitempty"`
+	Status             string     `json:"status"`
+	CreatedAt          time.Time  `json:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at"`
 }
 
 // ── 02 Chemo Protocols ───────────────────────────────────────────────
 
 type OncoChemoProtocol struct {
-	ID                    uuid.UUID  `json:"id"`
-	TenantID              uuid.UUID  `json:"tenant_id"`
-	ProtocolName          string     `json:"protocol_name"`
-	CancerType            string     `json:"cancer_type"`
-	Regimen               string     `json:"regimen"`
-	CycleCount            int        `json:"cycle_count"`
-	CycleLengthDays       *int       `json:"cycle_length_days,omitempty"`
-	Drugs                 []byte     `json:"drugs,omitempty"`
-	PreMedications        []byte     `json:"pre_medications,omitempty"`
-	EligibilityCriteria   *string    `json:"eligibility_criteria,omitempty"`
-	Contraindications     *string    `json:"contraindications,omitempty"`
-	ReferenceStudy        *string    `json:"reference_study,omitempty"`
-	Status                string     `json:"status"`
-	CreatedAt             time.Time  `json:"created_at"`
-	UpdatedAt             time.Time  `json:"updated_at"`
+	ID                  uuid.UUID `json:"id"`
+	TenantID            uuid.UUID `json:"tenant_id"`
+	ProtocolName        string    `json:"protocol_name"`
+	CancerType          string    `json:"cancer_type"`
+	Regimen             string    `json:"regimen"`
+	CycleCount          int       `json:"cycle_count"`
+	CycleLengthDays     *int      `json:"cycle_length_days,omitempty"`
+	Drugs               []byte    `json:"drugs,omitempty"`
+	PreMedications      []byte    `json:"pre_medications,omitempty"`
+	EligibilityCriteria *string   `json:"eligibility_criteria,omitempty"`
+	Contraindications   *string   `json:"contraindications,omitempty"`
+	ReferenceStudy      *string   `json:"reference_study,omitempty"`
+	Status              string    `json:"status"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 }
 
 // ── 03 Day Care Chemo ────────────────────────────────────────────────
@@ -96,21 +96,21 @@ type OncoRadiationTherapy struct {
 // ── 05 Tumor Board ───────────────────────────────────────────────────
 
 type OncoTumorBoard struct {
-	ID                     uuid.UUID  `json:"id"`
-	TenantID               uuid.UUID  `json:"tenant_id"`
-	MeetingDate            time.Time  `json:"meeting_date"`
-	CasePatientID          uuid.UUID  `json:"case_patient_id"`
-	CancerType             string     `json:"cancer_type"`
-	Stage                  *string    `json:"stage,omitempty"`
-	PresentingPhysicianID  *uuid.UUID `json:"presenting_physician_id,omitempty"`
-	DiscussionSummary      *string    `json:"discussion_summary,omitempty"`
-	Recommendations        []byte     `json:"recommendations,omitempty"`
-	Attendees              []byte     `json:"attendees,omitempty"`
-	FollowUpRequired       *bool      `json:"follow_up_required,omitempty"`
-	FollowUpDate           *time.Time `json:"follow_up_date,omitempty"`
-	Status                 string     `json:"status"`
-	CreatedAt              time.Time  `json:"created_at"`
-	UpdatedAt              time.Time  `json:"updated_at"`
+	ID                    uuid.UUID  `json:"id"`
+	TenantID              uuid.UUID  `json:"tenant_id"`
+	MeetingDate           time.Time  `json:"meeting_date"`
+	CasePatientID         uuid.UUID  `json:"case_patient_id"`
+	CancerType            string     `json:"cancer_type"`
+	Stage                 *string    `json:"stage,omitempty"`
+	PresentingPhysicianID *uuid.UUID `json:"presenting_physician_id,omitempty"`
+	DiscussionSummary     *string    `json:"discussion_summary,omitempty"`
+	Recommendations       []byte     `json:"recommendations,omitempty"`
+	Attendees             []byte     `json:"attendees,omitempty"`
+	FollowUpRequired      *bool      `json:"follow_up_required,omitempty"`
+	FollowUpDate          *time.Time `json:"follow_up_date,omitempty"`
+	Status                string     `json:"status"`
+	CreatedAt             time.Time  `json:"created_at"`
+	UpdatedAt             time.Time  `json:"updated_at"`
 }
 
 // ── 06 Biopsy Tracking ───────────────────────────────────────────────
@@ -138,22 +138,22 @@ type OncoBiopsyTracking struct {
 // ── 07 Palliative Care ───────────────────────────────────────────────
 
 type OncoPalliativeCare struct {
-	ID                  uuid.UUID  `json:"id"`
-	TenantID            uuid.UUID  `json:"tenant_id"`
-	PatientID           uuid.UUID  `json:"patient_id"`
-	EnrollmentDate      time.Time  `json:"enrollment_date"`
-	ReferralReason      *string    `json:"referral_reason,omitempty"`
-	PainScore           *int       `json:"pain_score,omitempty"`
-	Symptoms            []byte     `json:"symptoms,omitempty"`
-	QualityOfLifeScore  *int       `json:"quality_of_life_score,omitempty"`
-	CarePlan            []byte     `json:"care_plan,omitempty"`
-	FamilyMeetingDate   *time.Time `json:"family_meeting_date,omitempty"`
-	AdvanceDirectives   *bool      `json:"advance_directives,omitempty"`
-	DNRStatus           *bool      `json:"dnr_status,omitempty"`
-	PalliativeTeam      []byte     `json:"palliative_team,omitempty"`
-	Status              string     `json:"status"`
-	CreatedAt           time.Time  `json:"created_at"`
-	UpdatedAt           time.Time  `json:"updated_at"`
+	ID                 uuid.UUID  `json:"id"`
+	TenantID           uuid.UUID  `json:"tenant_id"`
+	PatientID          uuid.UUID  `json:"patient_id"`
+	EnrollmentDate     time.Time  `json:"enrollment_date"`
+	ReferralReason     *string    `json:"referral_reason,omitempty"`
+	PainScore          *int       `json:"pain_score,omitempty"`
+	Symptoms           []byte     `json:"symptoms,omitempty"`
+	QualityOfLifeScore *int       `json:"quality_of_life_score,omitempty"`
+	CarePlan           []byte     `json:"care_plan,omitempty"`
+	FamilyMeetingDate  *time.Time `json:"family_meeting_date,omitempty"`
+	AdvanceDirectives  *bool      `json:"advance_directives,omitempty"`
+	DNRStatus          *bool      `json:"dnr_status,omitempty"`
+	PalliativeTeam     []byte     `json:"palliative_team,omitempty"`
+	Status             string     `json:"status"`
+	CreatedAt          time.Time  `json:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at"`
 }
 
 // ── 08 Immunotherapy ─────────────────────────────────────────────────
@@ -179,22 +179,22 @@ type OncoImmunotherapy struct {
 // ── 09 Hormone Therapy ───────────────────────────────────────────────
 
 type OncoHormoneTherapy struct {
-	ID              uuid.UUID  `json:"id"`
-	TenantID        uuid.UUID  `json:"tenant_id"`
-	PatientID       uuid.UUID  `json:"patient_id"`
-	StartDate       time.Time  `json:"start_date"`
-	DrugName        string     `json:"drug_name"`
-	Dose            *string    `json:"dose,omitempty"`
-	Route           *string    `json:"route,omitempty"`
-	Frequency       *string    `json:"frequency,omitempty"`
-	Indication      *string    `json:"indication,omitempty"`
-	MenopausalStatus *string   `json:"menopausal_status,omitempty"`
-	ReceptorStatus  []byte     `json:"receptor_status,omitempty"`
-	SideEffects     []byte     `json:"side_effects,omitempty"`
-	OncologistID    *uuid.UUID `json:"oncologist_id,omitempty"`
-	Status          string     `json:"status"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID               uuid.UUID  `json:"id"`
+	TenantID         uuid.UUID  `json:"tenant_id"`
+	PatientID        uuid.UUID  `json:"patient_id"`
+	StartDate        time.Time  `json:"start_date"`
+	DrugName         string     `json:"drug_name"`
+	Dose             *string    `json:"dose,omitempty"`
+	Route            *string    `json:"route,omitempty"`
+	Frequency        *string    `json:"frequency,omitempty"`
+	Indication       *string    `json:"indication,omitempty"`
+	MenopausalStatus *string    `json:"menopausal_status,omitempty"`
+	ReceptorStatus   []byte     `json:"receptor_status,omitempty"`
+	SideEffects      []byte     `json:"side_effects,omitempty"`
+	OncologistID     *uuid.UUID `json:"oncologist_id,omitempty"`
+	Status           string     `json:"status"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
 }
 
 // ── 10 Stem Cell Transplant ──────────────────────────────────────────
@@ -242,34 +242,58 @@ type OncoSupportiveCare struct {
 // ── 12 Oncology Pharmacy ─────────────────────────────────────────────
 
 type OncoPharmacy struct {
-	ID               uuid.UUID  `json:"id"`
-	TenantID         uuid.UUID  `json:"tenant_id"`
-	DrugName         string     `json:"drug_name"`
-	GenericName      *string    `json:"generic_name,omitempty"`
-	Category         *string    `json:"category,omitempty"`
-	DosageForms      []byte     `json:"dosage_forms,omitempty"`
-	StorageConditions *string   `json:"storage_conditions,omitempty"`
-	StockQuantity    int        `json:"stock_quantity"`
-	ReorderLevel     *int       `json:"reorder_level,omitempty"`
-	SupplierID       *uuid.UUID `json:"supplier_id,omitempty"`
-	CostPerUnit      *float64   `json:"cost_per_unit,omitempty"`
-	ExpiryTracking   *bool      `json:"expiry_tracking,omitempty"`
-	Narcotic         *bool      `json:"narcotic,omitempty"`
-	Status           string     `json:"status"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
+	ID                uuid.UUID  `json:"id"`
+	TenantID          uuid.UUID  `json:"tenant_id"`
+	DrugName          string     `json:"drug_name"`
+	GenericName       *string    `json:"generic_name,omitempty"`
+	Category          *string    `json:"category,omitempty"`
+	DosageForms       []byte     `json:"dosage_forms,omitempty"`
+	StorageConditions *string    `json:"storage_conditions,omitempty"`
+	StockQuantity     int        `json:"stock_quantity"`
+	ReorderLevel      *int       `json:"reorder_level,omitempty"`
+	SupplierID        *uuid.UUID `json:"supplier_id,omitempty"`
+	CostPerUnit       *float64   `json:"cost_per_unit,omitempty"`
+	ExpiryTracking    *bool      `json:"expiry_tracking,omitempty"`
+	Narcotic          *bool      `json:"narcotic,omitempty"`
+	Status            string     `json:"status"`
+	CreatedAt         time.Time  `json:"created_at"`
+	UpdatedAt         time.Time  `json:"updated_at"`
 }
 
 // Response wrappers
-type OncoCancerRegistryListResponse struct{ Data []OncoCancerRegistry `json:"data"` }
-type OncoChemoProtocolListResponse struct{ Data []OncoChemoProtocol `json:"data"` }
-type OncoDayCareChemoListResponse struct{ Data []OncoDayCareChemo `json:"data"` }
-type OncoRadiationTherapyListResponse struct{ Data []OncoRadiationTherapy `json:"data"` }
-type OncoTumorBoardListResponse struct{ Data []OncoTumorBoard `json:"data"` }
-type OncoBiopsyTrackingListResponse struct{ Data []OncoBiopsyTracking `json:"data"` }
-type OncoPalliativeCareListResponse struct{ Data []OncoPalliativeCare `json:"data"` }
-type OncoImmunotherapyListResponse struct{ Data []OncoImmunotherapy `json:"data"` }
-type OncoHormoneTherapyListResponse struct{ Data []OncoHormoneTherapy `json:"data"` }
-type OncoStemCellTransplantListResponse struct{ Data []OncoStemCellTransplant `json:"data"` }
-type OncoSupportiveCareListResponse struct{ Data []OncoSupportiveCare `json:"data"` }
-type OncoPharmacyListResponse struct{ Data []OncoPharmacy `json:"data"` }
+type OncoCancerRegistryListResponse struct {
+	Data []OncoCancerRegistry `json:"data"`
+}
+type OncoChemoProtocolListResponse struct {
+	Data []OncoChemoProtocol `json:"data"`
+}
+type OncoDayCareChemoListResponse struct {
+	Data []OncoDayCareChemo `json:"data"`
+}
+type OncoRadiationTherapyListResponse struct {
+	Data []OncoRadiationTherapy `json:"data"`
+}
+type OncoTumorBoardListResponse struct {
+	Data []OncoTumorBoard `json:"data"`
+}
+type OncoBiopsyTrackingListResponse struct {
+	Data []OncoBiopsyTracking `json:"data"`
+}
+type OncoPalliativeCareListResponse struct {
+	Data []OncoPalliativeCare `json:"data"`
+}
+type OncoImmunotherapyListResponse struct {
+	Data []OncoImmunotherapy `json:"data"`
+}
+type OncoHormoneTherapyListResponse struct {
+	Data []OncoHormoneTherapy `json:"data"`
+}
+type OncoStemCellTransplantListResponse struct {
+	Data []OncoStemCellTransplant `json:"data"`
+}
+type OncoSupportiveCareListResponse struct {
+	Data []OncoSupportiveCare `json:"data"`
+}
+type OncoPharmacyListResponse struct {
+	Data []OncoPharmacy `json:"data"`
+}

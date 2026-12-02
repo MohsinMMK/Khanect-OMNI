@@ -4,16 +4,36 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
+  DialogPanel,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  toastManager,
 } from "@khanect/ui";
 import { useAddDiagnosisMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { toast } from "sonner";
+
+type DiagnosisSystem = "ICD-10" | "ICD-11" | "SNOMED";
+type DiagnosisStatus = "active" | "resolved" | "inactive";
+
+const SYSTEM_ITEMS: { value: DiagnosisSystem; label: string }[] = [
+  { value: "ICD-10", label: "ICD-10" },
+  { value: "ICD-11", label: "ICD-11" },
+  { value: "SNOMED", label: "SNOMED" },
+];
+
+const STATUS_ITEMS: { value: DiagnosisStatus; label: string }[] = [
+  { value: "active", label: "Active" },
+  { value: "resolved", label: "Resolved" },
+  { value: "inactive", label: "Inactive" },
+];
 
 interface Props {
   open: boolean;
@@ -28,8 +48,8 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
     defaultValues: {
       label: "",
       code: "",
-      system: "ICD-10" as const,
-      status: "active" as const,
+      system: "ICD-10" as DiagnosisSystem,
+      status: "active" as DiagnosisStatus,
       notes: "",
     },
     onSubmit: async ({ value }) => {
@@ -39,24 +59,24 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
           patientId,
           label: value.label.trim(),
           code: value.code.trim() || undefined,
-          system: value.system as "ICD-10",
-          status: value.status as "active",
+          system: value.system,
+          status: value.status,
           notes: value.notes.trim() || undefined,
         },
         {
           onSuccess: () => {
-            toast.success("Diagnosis added");
+            toastManager.add({ type: "success", title: "Diagnosis added" });
             form.reset();
             onOpenChange(false);
           },
-          onError: () => toast.error("Failed to add diagnosis"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to add diagnosis" }),
         },
       );
     },
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add diagnosis</DialogTitle>
         </DialogHeader>
@@ -65,96 +85,112 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-3"
+          className="contents"
         >
-          <form.Field name="label">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="dx-label" className="text-xs">
-                  Diagnosis *
-                </Label>
-                <Input
-                  id="dx-label"
-                  placeholder="e.g. Essential hypertension"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                  required
-                />
-              </div>
-            )}
-          </form.Field>
-          <div className="grid grid-cols-2 gap-3">
-            <form.Field name="code">
+          <DialogPanel className="flex flex-col gap-3">
+            <form.Field name="label">
               {(f) => (
-                <div className="gap-y-1">
-                  <Label htmlFor="dx-code" className="text-xs">
-                    Code
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="dx-label" className="text-xs">
+                    Diagnosis *
                   </Label>
                   <Input
-                    id="dx-code"
-                    placeholder="e.g. I10"
+                    id="dx-label"
+                    placeholder="e.g. Essential hypertension"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+            </form.Field>
+            <div className="grid grid-cols-2 gap-3">
+              <form.Field name="code">
+                {(f) => (
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="dx-code" className="text-xs">
+                      Code
+                    </Label>
+                    <Input
+                      id="dx-code"
+                      placeholder="e.g. I10"
+                      value={f.state.value}
+                      onChange={(e) => f.handleChange(e.target.value)}
+                    />
+                  </div>
+                )}
+              </form.Field>
+              <form.Field name="system">
+                {(f) => (
+                  <div className="flex flex-col gap-1">
+                    <Label htmlFor="dx-system" className="text-xs">
+                      System
+                    </Label>
+                    <Select
+                      items={SYSTEM_ITEMS}
+                      value={f.state.value}
+                      onValueChange={(v) => {
+                        if (v !== null) f.handleChange(v);
+                      }}
+                    >
+                      <SelectTrigger id="dx-system">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {SYSTEM_ITEMS.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectPopup>
+                    </Select>
+                  </div>
+                )}
+              </form.Field>
+            </div>
+            <form.Field name="status">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="dx-status" className="text-xs">
+                    Status
+                  </Label>
+                  <Select
+                    items={STATUS_ITEMS}
+                    value={f.state.value}
+                    onValueChange={(v) => {
+                      if (v !== null) f.handleChange(v);
+                    }}
+                  >
+                    <SelectTrigger id="dx-status">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {STATUS_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="notes">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="dx-notes" className="text-xs">
+                    Notes
+                  </Label>
+                  <Input
+                    id="dx-notes"
+                    placeholder="Optional clinical notes"
                     value={f.state.value}
                     onChange={(e) => f.handleChange(e.target.value)}
                   />
                 </div>
               )}
             </form.Field>
-            <form.Field name="system">
-              {(f) => (
-                <div className="gap-y-1">
-                  <Label htmlFor="dx-system" className="text-xs">
-                    System
-                  </Label>
-                  <NativeSelect
-                    id="dx-system"
-                    value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value as never)}
-                  >
-                    {["ICD-10", "ICD-11", "SNOMED"].map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </div>
-              )}
-            </form.Field>
-          </div>
-          <form.Field name="status">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="dx-status" className="text-xs">
-                  Status
-                </Label>
-                <NativeSelect
-                  id="dx-status"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value as never)}
-                >
-                  {["active", "resolved", "inactive"].map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            )}
-          </form.Field>
-          <form.Field name="notes">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="dx-notes" className="text-xs">
-                  Notes
-                </Label>
-                <Input
-                  id="dx-notes"
-                  placeholder="Optional clinical notes"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                />
-              </div>
-            )}
-          </form.Field>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
@@ -164,7 +200,7 @@ export function AddDiagnosisDialog({ open, onOpenChange, patientId, runtime }: P
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

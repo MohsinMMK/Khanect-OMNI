@@ -38,14 +38,13 @@
     "test:audit-deps": "node --test scripts/audit-dependencies.test.mjs"
   },
   "devDependencies": {
-    "@openfga/syntax-transformer": "^0.2.1",
-    "@supabase/supabase-js": "^2.110.6",
-    "@tanstack/cli": "^0.69.3",
-    "@types/node": "^26.0.0",
-    "nx": "23.1.0",
-    "playwright": "^1.61.0",
+    "@openfga/syntax-transformer": "^0.2.3",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^26.6.11",
+    "nx": "23.1.2",
+    "playwright": "^1.65.1",
     "typescript": "^6.0.3",
-    "vite-plus": "0.2.4"
+    "vite-plus": "1.8.0"
   },
   "packageManager": "pnpm@11.13.1"
 }

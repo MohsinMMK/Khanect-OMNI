@@ -12,6 +12,7 @@ import {
   voiceEscalationMetricsQueryOptions,
 } from "./server-fns/analytics";
 import {
+  type AdminScheduleLocation,
   adminPatientsListQuery,
   adminScheduleWindowQuery,
   adminStaffListQuery,
@@ -49,8 +50,11 @@ export async function prefetchAdminStaff(queryClient: QueryClient) {
   await queryClient.ensureQueryData(adminStaffListQuery());
 }
 
-export async function prefetchAdminSchedule(queryClient: QueryClient) {
-  await queryClient.ensureQueryData(adminScheduleWindowQuery());
+export async function prefetchAdminSchedule(
+  queryClient: QueryClient,
+  location: AdminScheduleLocation = {},
+) {
+  await queryClient.ensureQueryData(adminScheduleWindowQuery(location));
 }
 
 export async function prefetchAdminTasks(queryClient: QueryClient) {

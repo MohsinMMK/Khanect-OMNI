@@ -4,19 +4,31 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  toastManager,
 } from "@khanect/ui";
 import { useCreateQueueItemMutation } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { toast } from "sonner";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
+
+type Urgency = "routine" | "urgent" | "stat";
+
+const URGENCY_ITEMS: ReadonlyArray<{ label: string; value: Urgency }> = [
+  { label: "Routine", value: "routine" },
+  { label: "Urgent", value: "urgent" },
+  { label: "STAT", value: "stat" },
+];
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/requisitions")({
   component: WardRequisitionsPage,
@@ -33,7 +45,7 @@ function WardRequisitionsPage() {
       itemName: "",
       sku: "",
       quantity: 1,
-      urgency: "routine" as const,
+      urgency: "routine" as Urgency,
       notes: "",
     },
     onSubmit: async ({ value }) => {
@@ -50,10 +62,10 @@ function WardRequisitionsPage() {
         },
         {
           onSuccess: () => {
-            toast.success("Request sent to pharmacy");
+            toastManager.add({ type: "success", title: "Request sent to pharmacy" });
             form.reset();
           },
-          onError: () => toast.error("Failed to send request"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to send request" }),
         },
       );
     },
@@ -77,7 +89,7 @@ function WardRequisitionsPage() {
         <CardHeader>
           <CardTitle className="text-base">New requisition</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -171,15 +183,24 @@ function WardRequisitionsPage() {
                   <Label htmlFor="urgency" className="text-xs">
                     Urgency
                   </Label>
-                  <NativeSelect
-                    id="urgency"
+                  <Select
+                    items={URGENCY_ITEMS}
                     value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value as never)}
+                    onValueChange={(v) => {
+                      if (v) f.handleChange(v);
+                    }}
                   >
-                    <option value="routine">Routine</option>
-                    <option value="urgent">Urgent</option>
-                    <option value="stat">STAT</option>
-                  </NativeSelect>
+                    <SelectTrigger id="urgency">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {URGENCY_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
                 </div>
               )}
             </form.Field>
@@ -204,7 +225,7 @@ function WardRequisitionsPage() {
               </Button>
             </div>
           </form>
-        </CardContent>
+        </CardPanel>
       </Card>
     </PageSurface>
   );

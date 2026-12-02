@@ -36,13 +36,27 @@ func (s *Service) ListResearchStudies(ctx context.Context) (*ResearchStudyListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyTitle, &i.StudyCode, &protocolNumber, &phase, &i.Status, &sponsor, &principalInvestigatorID, &startDate, &endDate, &i.TargetEnrollment, &i.ActualEnrollment, &description, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan research study"}
 		}
-		if protocolNumber.Valid { i.ProtocolNumber = &protocolNumber.V }
-		if phase.Valid { i.Phase = &phase.V }
-		if sponsor.Valid { i.Sponsor = &sponsor.V }
-		if principalInvestigatorID.Valid { i.PrincipalInvestigatorID = &principalInvestigatorID.V }
-		if startDate.Valid { i.StartDate = &startDate.V }
-		if endDate.Valid { i.EndDate = &endDate.V }
-		if description.Valid { i.Description = &description.V }
+		if protocolNumber.Valid {
+			i.ProtocolNumber = &protocolNumber.V
+		}
+		if phase.Valid {
+			i.Phase = &phase.V
+		}
+		if sponsor.Valid {
+			i.Sponsor = &sponsor.V
+		}
+		if principalInvestigatorID.Valid {
+			i.PrincipalInvestigatorID = &principalInvestigatorID.V
+		}
+		if startDate.Valid {
+			i.StartDate = &startDate.V
+		}
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
+		if description.Valid {
+			i.Description = &description.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -74,7 +88,9 @@ func (s *Service) ListResearchParticipants(ctx context.Context) (*ResearchPartic
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.PatientID, &i.ParticipantCode, &i.EnrollmentDate, &i.Status, &withdrawalReason, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan research participant"}
 		}
-		if withdrawalReason.Valid { i.WithdrawalReason = &withdrawalReason.V }
+		if withdrawalReason.Valid {
+			i.WithdrawalReason = &withdrawalReason.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -107,9 +123,15 @@ func (s *Service) ListResearchInformedConsent(ctx context.Context) (*ResearchInf
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.ParticipantID, &i.ConsentVersion, &i.ConsentDate, &i.ConsentStatus, &consentDocumentURL, &witnessID, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan informed consent"}
 		}
-		if consentDocumentURL.Valid { i.ConsentDocumentURL = &consentDocumentURL.V }
-		if witnessID.Valid { i.WitnessID = &witnessID.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if consentDocumentURL.Valid {
+			i.ConsentDocumentURL = &consentDocumentURL.V
+		}
+		if witnessID.Valid {
+			i.WitnessID = &witnessID.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -142,10 +164,18 @@ func (s *Service) ListResearchAdverseEvents(ctx context.Context) (*ResearchAdver
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.ParticipantID, &i.EventDescription, &i.Severity, &causality, &i.OnsetDate, &resolutionDate, &outcome, &i.ReportedToRegulator, &reportDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan adverse event"}
 		}
-		if causality.Valid { i.Causality = &causality.V }
-		if resolutionDate.Valid { i.ResolutionDate = &resolutionDate.V }
-		if outcome.Valid { i.Outcome = &outcome.V }
-		if reportDate.Valid { i.ReportDate = &reportDate.V }
+		if causality.Valid {
+			i.Causality = &causality.V
+		}
+		if resolutionDate.Valid {
+			i.ResolutionDate = &resolutionDate.V
+		}
+		if outcome.Valid {
+			i.Outcome = &outcome.V
+		}
+		if reportDate.Valid {
+			i.ReportDate = &reportDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -177,7 +207,9 @@ func (s *Service) ListResearchRandomization(ctx context.Context) (*ResearchRando
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.ParticipantID, &i.RandomizationCode, &i.ArmAssignment, &i.RandomizationDate, &stratificationFactors, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan randomization"}
 		}
-		if len(stratificationFactors) > 0 { i.StratificationFactors = stratificationFactors }
+		if len(stratificationFactors) > 0 {
+			i.StratificationFactors = stratificationFactors
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -211,9 +243,15 @@ func (s *Service) ListResearchRegulatorySubmissions(ctx context.Context) (*Resea
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.SubmissionType, &i.AuthorityName, &i.SubmissionDate, &approvalDate, &approvalReference, &i.Status, &documents, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan regulatory submission"}
 		}
-		if approvalDate.Valid { i.ApprovalDate = &approvalDate.V }
-		if approvalReference.Valid { i.ApprovalReference = &approvalReference.V }
-		if len(documents) > 0 { i.Documents = documents }
+		if approvalDate.Valid {
+			i.ApprovalDate = &approvalDate.V
+		}
+		if approvalReference.Valid {
+			i.ApprovalReference = &approvalReference.V
+		}
+		if len(documents) > 0 {
+			i.Documents = documents
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -246,9 +284,15 @@ func (s *Service) ListResearchDataCollection(ctx context.Context) (*ResearchData
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.ParticipantID, &i.VisitNumber, &i.VisitDate, &i.DataPoint, &dataValue, &dataType, &collectedBy, &i.Verified, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan data collection"}
 		}
-		if dataValue.Valid { i.DataValue = &dataValue.V }
-		if dataType.Valid { i.DataType = &dataType.V }
-		if collectedBy.Valid { i.CollectedBy = &collectedBy.V }
+		if dataValue.Valid {
+			i.DataValue = &dataValue.V
+		}
+		if dataType.Valid {
+			i.DataType = &dataType.V
+		}
+		if collectedBy.Valid {
+			i.CollectedBy = &collectedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -280,7 +324,9 @@ func (s *Service) ListResearchProtocols(ctx context.Context) (*ResearchProtocolL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.ProtocolVersion, &i.ProtocolDocumentURL, &i.EffectiveDate, &i.Status, &amendmentReason, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan protocol"}
 		}
-		if amendmentReason.Valid { i.AmendmentReason = &amendmentReason.V }
+		if amendmentReason.Valid {
+			i.AmendmentReason = &amendmentReason.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -313,8 +359,12 @@ func (s *Service) ListResearchEthicsApproval(ctx context.Context) (*ResearchEthi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.EthicsCommittee, &i.ApprovalNumber, &i.ApprovalDate, &expiryDate, &i.Status, &conditions, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ethics approval"}
 		}
-		if expiryDate.Valid { i.ExpiryDate = &expiryDate.V }
-		if conditions.Valid { i.Conditions = &conditions.V }
+		if expiryDate.Valid {
+			i.ExpiryDate = &expiryDate.V
+		}
+		if conditions.Valid {
+			i.Conditions = &conditions.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -347,10 +397,18 @@ func (s *Service) ListResearchPublications(ctx context.Context) (*ResearchPublic
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.Title, &i.Authors, &journalName, &publicationDate, &doi, &pubmedID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan publication"}
 		}
-		if journalName.Valid { i.JournalName = &journalName.V }
-		if publicationDate.Valid { i.PublicationDate = &publicationDate.V }
-		if doi.Valid { i.DOI = &doi.V }
-		if pubmedID.Valid { i.PubMedID = &pubmedID.V }
+		if journalName.Valid {
+			i.JournalName = &journalName.V
+		}
+		if publicationDate.Valid {
+			i.PublicationDate = &publicationDate.V
+		}
+		if doi.Valid {
+			i.DOI = &doi.V
+		}
+		if pubmedID.Valid {
+			i.PubMedID = &pubmedID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -382,8 +440,12 @@ func (s *Service) ListResearchGrants(ctx context.Context) (*ResearchGrantListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.GrantTitle, &i.FundingAgency, &i.GrantAmount, &i.Currency, &startDate, &endDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan grant"}
 		}
-		if startDate.Valid { i.StartDate = &startDate.V }
-		if endDate.Valid { i.EndDate = &endDate.V }
+		if startDate.Valid {
+			i.StartDate = &startDate.V
+		}
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -415,7 +477,9 @@ func (s *Service) ListResearchAnalytics(ctx context.Context) (*ResearchAnalyticL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StudyID, &i.MetricName, &i.MetricValue, &metricUnit, &i.Period, &i.CalculatedAt, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan research analytic"}
 		}
-		if metricUnit.Valid { i.MetricUnit = &metricUnit.V }
+		if metricUnit.Valid {
+			i.MetricUnit = &metricUnit.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

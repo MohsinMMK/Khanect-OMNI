@@ -15,7 +15,7 @@ describe("phase 30 platform table wave", () => {
     expect(overviewRoute).toContain("PlatformHospitalsTable");
     expect(hospitalsRoute).toContain("ensureQueryData");
     expect(hospitalsLazy).toContain("PlatformHospitalsTable");
-    expect(hospitalsTable).toContain("useReactTable");
+    expect(hospitalsTable).toContain("useTable(");
     expect(hospitalsTable).toContain("md:hidden");
   });
 
@@ -29,7 +29,7 @@ describe("phase 30 platform table wave", () => {
 
     expect(usersRoute).toContain("ensureQueryData");
     expect(usersLazy).toContain("PlatformUsersTable");
-    expect(usersTable).toContain("useReactTable");
+    expect(usersTable).toContain("useTable(");
     expect(usersTable).toContain("useVirtualizer");
     expect(usersTable).toContain("md:hidden");
     expect(hospitalDetailRoute).toContain("ensureQueryData");
@@ -41,7 +41,7 @@ describe("phase 30 platform table wave", () => {
     expect(hospitalDetailLazy).toContain("handleSaveEdit");
     expect(hospitalDetailLazy).toContain("handleAddUser");
     expect(hospitalDetailLazy).toContain("Send Invite");
-    expect(hospitalDetailLazy).toContain("Sheet");
+    expect(hospitalDetailLazy).toContain("<Drawer");
     expect(hospitalUsersTable).toContain("TableHead");
   });
 });

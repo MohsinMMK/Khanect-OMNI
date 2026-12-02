@@ -4,8 +4,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ShieldCheck } from 'phosphor-react-native';
 import * as SecureStore from 'expo-secure-store';
-import { supabase } from '../lib/supabase';
-import { clearTokens } from '../lib/auth/token';
+import { useAuthStore } from '../stores/authStore';
 import { colors } from '../constants/colors';
 
 const CONSENT_KEY = 'dpdp.staff_consent_given';
@@ -29,8 +28,8 @@ export default function ConsentScreen() {
   const handleDecline = async () => {
     try {
       setIsSubmitting(true);
-      await supabase.auth.signOut();
-      await clearTokens();
+      // Store sign-out also clears the gateway token bundle and query cache.
+      await useAuthStore.getState().signOut();
       await SecureStore.deleteItemAsync(CONSENT_KEY);
       Alert.alert(
         'Consent Required',

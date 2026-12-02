@@ -564,6 +564,12 @@ type ABDMConfig struct {
 	CallbackBaseURL      string
 	RequestTimeout       time.Duration
 	MaxRetries           int
+	// DataPushAllowedHosts restricts which HIU hosts may receive encrypted
+	// health data (ABDM_DATA_PUSH_ALLOWED_HOSTS, comma-separated; "*.host" matches subdomains).
+	DataPushAllowedHosts []string
+	// RequireDataPushAllowlist rejects every data push URL when the allowlist is
+	// empty. It is forced on in production.
+	RequireDataPushAllowlist bool
 }
 
 type HIPFHIRDocumentInput struct {

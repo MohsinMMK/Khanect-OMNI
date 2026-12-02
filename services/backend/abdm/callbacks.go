@@ -55,7 +55,7 @@ func (s *Service) HandleHIPConsent(ctx context.Context, req *http.Request) error
 	if err := json.Unmarshal(body, &consentReq); err != nil {
 		return &errs.Error{
 			Code:    errs.InvalidArgument,
-			Message: "invalid JSON: " + err.Error(),
+			Message: "invalid JSON payload",
 		}
 	}
 
@@ -158,7 +158,7 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 	if err := json.Unmarshal(body, &dataReq); err != nil {
 		return nil, &errs.Error{
 			Code:    errs.InvalidArgument,
-			Message: "invalid JSON: " + err.Error(),
+			Message: "invalid JSON payload",
 		}
 	}
 
@@ -235,6 +235,23 @@ func (s *Service) HandleHIPDataRequest(ctx context.Context, req *http.Request) (
 			Error: &ErrorDetail{
 				Code:    400,
 				Message: "Consent is not active",
+			},
+		}, nil
+	}
+
+	// dataPushUrl comes from the callback body: validate it before any PHI is
+	// assembled, so an untrusted URL never becomes an exfiltration target.
+	if err := ValidateDataPushURL(dataReq.HIRequest.DataPushURL, s.config.DataPushAllowedHosts, s.config.RequireDataPushAllowlist); err != nil {
+		safeWarn("rejected HIP data push URL", "error", err, "transaction_id", dataReq.TransactionID)
+		return &HIPDataResponse{
+			RequestID:     dataReq.RequestID,
+			TransactionID: dataReq.TransactionID,
+			ConsentID:     dataReq.ConsentID,
+			Timestamp:     time.Now(),
+			Status:        "ERROR",
+			Error: &ErrorDetail{
+				Code:    400,
+				Message: "invalid data push URL",
 			},
 		}, nil
 	}
@@ -351,7 +368,7 @@ func (s *Service) HandleHIUNotify(ctx context.Context, req *http.Request) error 
 	if err := json.Unmarshal(body, &notifyReq); err != nil {
 		return &errs.Error{
 			Code:    errs.InvalidArgument,
-			Message: "invalid JSON: " + err.Error(),
+			Message: "invalid JSON payload",
 		}
 	}
 
@@ -448,11 +465,20 @@ func (s *Service) HandleGatewayError(ctx context.Context, req *http.Request) err
 		}
 	}
 
+	// Unverified error callbacks would let anyone inject fake gateway errors into logs/alerts.
+	if err := s.security.VerifyRequestAuthenticity(req, body); err != nil {
+		safeWarn("signature verification failed", "error", err)
+		return &errs.Error{
+			Code:    errs.PermissionDenied,
+			Message: "signature verification failed",
+		}
+	}
+
 	var errorReq GatewayErrorRequest
 	if err := json.Unmarshal(body, &errorReq); err != nil {
 		return &errs.Error{
 			Code:    errs.InvalidArgument,
-			Message: "invalid JSON: " + err.Error(),
+			Message: "invalid JSON payload",
 		}
 	}
 

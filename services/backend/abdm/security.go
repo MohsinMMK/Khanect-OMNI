@@ -13,12 +13,14 @@ import (
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
-	"encoding/json"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io"
 	"math/big"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"golang.org/x/crypto/hkdf"
@@ -74,13 +76,26 @@ func (sm *SecurityManager) VerifyCallbackSignature(r *http.Request, body []byte,
 		return fmt.Errorf("missing signature header")
 	}
 
-	if sm.callbackPublicKey == nil {
-		// Fall back to HMAC verification if no public key set
-		return sm.verifyHMACSignature(body, signature)
+	if sm.callbackPublicKey != nil {
+		return sm.verifyECDSASignature(body, signature)
 	}
 
-	// ECDSA signature verification
-	return sm.verifyECDSASignature(body, signature)
+	// Without the ABDM public key the only remaining verifier is the shared
+	// HMAC secret. An empty secret would make HMAC(key="") signatures that
+	// anyone can forge, so fail closed instead.
+	if sm.clientSecret == "" {
+		return errNoCallbackVerificationKey
+	}
+	return sm.verifyHMACSignature(body, signature)
+}
+
+// errNoCallbackVerificationKey is returned when verification is enabled but
+// neither a valid ABDM callback public key nor a non-empty client secret is set.
+var errNoCallbackVerificationKey = errors.New("no callback verification key configured")
+
+// HasVerificationKey reports whether callbacks can be verified at all.
+func (sm *SecurityManager) HasVerificationKey() bool {
+	return sm.callbackPublicKey != nil || sm.clientSecret != ""
 }
 
 // verifyHMACSignature verifies HMAC signature (for development/testing).
@@ -398,37 +413,6 @@ func IsSecurityError(err error) (*SecurityError, bool) {
 	return nil, false
 }
 
-// CallbackAuthMiddleware creates middleware for callback authentication.
-func CallbackAuthMiddleware(securityMgr *SecurityManager) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !securityMgr.enableVerification {
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			// Read body
-			body := make([]byte, r.ContentLength)
-			if _, err := r.Body.Read(body); err != nil && err.Error() != "EOF" {
-				http.Error(w, `{"error": "failed to read body"}`, http.StatusBadRequest)
-				return
-			}
-
-			// Verify signature
-			if err := securityMgr.VerifyRequestAuthenticity(r, body); err != nil {
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusUnauthorized)
-				json.NewEncoder(w).Encode(map[string]string{
-					"error": err.Error(),
-				})
-				return
-			}
-
-			next.ServeHTTP(w, r)
-		})
-	}
-}
-
 // HashSensitiveData creates a hash of sensitive data for logging (without storing actual value).
 func HashSensitiveData(data string) string {
 	hash := sha256.Sum256([]byte(data))
@@ -475,4 +459,77 @@ func SanitizeForLogging(data map[string]any) map[string]any {
 	}
 
 	return sanitized
+}
+
+// errInvalidDataPushURL is returned when an HIU-supplied dataPushUrl must not be
+// contacted. Callers surface a fixed message; the wrapped detail is server-side only.
+var errInvalidDataPushURL = errors.New("invalid data push URL")
+
+// ValidateDataPushURL checks an HIU-supplied dataPushUrl before encrypted
+// health data is sent to it. The URL arrives in the callback body, so it is
+// attacker-influenced input that must not become an SSRF or PHI exfiltration sink:
+//   - only absolute https URLs without embedded credentials are accepted;
+//   - when allowedHosts is non-empty the host must match an entry exactly, or a
+//     "*.example.org" entry matches any subdomain of example.org;
+//   - when requireAllowlist is true (production) an empty allowlist rejects everything.
+func ValidateDataPushURL(rawURL string, allowedHosts []string, requireAllowlist bool) error {
+	if strings.TrimSpace(rawURL) == "" {
+		return fmt.Errorf("%w: empty", errInvalidDataPushURL)
+	}
+
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return fmt.Errorf("%w: unparseable", errInvalidDataPushURL)
+	}
+	if !strings.EqualFold(parsed.Scheme, "https") {
+		return fmt.Errorf("%w: scheme must be https", errInvalidDataPushURL)
+	}
+	if parsed.User != nil {
+		return fmt.Errorf("%w: credentials in URL are not allowed", errInvalidDataPushURL)
+	}
+
+	host := strings.ToLower(strings.TrimSuffix(parsed.Hostname(), "."))
+	if host == "" {
+		return fmt.Errorf("%w: missing host", errInvalidDataPushURL)
+	}
+
+	if len(allowedHosts) == 0 {
+		if requireAllowlist {
+			return fmt.Errorf("%w: no data push host allowlist configured", errInvalidDataPushURL)
+		}
+		return nil
+	}
+
+	for _, allowed := range allowedHosts {
+		if dataPushHostMatches(host, allowed) {
+			return nil
+		}
+	}
+	return fmt.Errorf("%w: host is not allowlisted", errInvalidDataPushURL)
+}
+
+func dataPushHostMatches(host, allowed string) bool {
+	allowed = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(allowed), "."))
+	if allowed == "" {
+		return false
+	}
+	if suffix, ok := strings.CutPrefix(allowed, "*."); ok {
+		if suffix == "" {
+			return false
+		}
+		return strings.HasSuffix(host, "."+suffix)
+	}
+	return host == allowed
+}
+
+// ParseDataPushAllowedHosts parses a comma-separated host allowlist, dropping blanks.
+func ParseDataPushAllowedHosts(raw string) []string {
+	var hosts []string
+	for _, part := range strings.Split(raw, ",") {
+		part = strings.ToLower(strings.TrimSpace(part))
+		if part != "" {
+			hosts = append(hosts, part)
+		}
+	}
+	return hosts
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type {
   PatientRecordDetail,
   DataLayerRuntime,
@@ -10,17 +10,20 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardPanel,
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
   Input,
+  Separator,
   Textarea,
+  ToggleGroup,
+  ToggleGroupItem,
+  toastManager,
 } from "@khanect/ui";
-import { Plus } from "@/components/icons/hugeicons";
+import { PlusIcon } from "lucide-react";
 import { useUpdateClinicalNoteMutation } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface NotesTabProps {
   record: PatientRecordDetail;
@@ -54,6 +57,7 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
   const [editTitle, setEditTitle] = useState("");
   const [editBody, setEditBody] = useState("");
   const mutation = useUpdateClinicalNoteMutation(runtime, record.patient.id);
+  const bodyIdPrefix = useId();
 
   const isOwnRecent = (note: PatientClinicalNote) =>
     note.authorId != null &&
@@ -68,6 +72,12 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
     Date.now() - new Date(note.recordedAt).getTime() >= 24 * 60 * 60 * 1000;
 
   const notes = record.clinicalNotes.filter((n) => filter === "all" || n.noteType === filter);
+
+  /** A filter is always set: pressing the active one again keeps it. */
+  function changeFilter(pressed: string[]) {
+    const next = pressed.at(-1);
+    if (next) setFilter(next as NoteFilter);
+  }
 
   function toggle(id: string) {
     setExpanded((prev) => {
@@ -100,90 +110,87 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
       },
       {
         onSuccess: () => {
-          toast.success("Note updated");
+          toastManager.add({ type: "success", title: "Note updated" });
           cancelEdit();
         },
         onError: (err: Error) => {
-          toast.error(err.message || "Failed to update note");
+          console.error("Clinical note update failed", err);
+          toastManager.add({ type: "error", title: "Couldn't update the note. Try again." });
         },
       },
     );
   }
 
   return (
-    <div className="gap-y-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-1.5 flex-wrap">
+    <div className="flex flex-col gap-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ToggleGroup
+          aria-label="Note type"
+          variant="outline"
+          size="sm"
+          className="flex-wrap"
+          value={[filter]}
+          onValueChange={changeFilter}
+        >
           {FILTERS.map((f) => (
-            <Button
-              key={f.value}
-              variant={filter === f.value ? "default" : "outline"}
-              size="sm"
-              className="h-7 text-xs"
-              onClick={() => setFilter(f.value)}
-            >
+            <ToggleGroupItem key={f.value} value={f.value}>
               {f.label}
-            </Button>
+            </ToggleGroupItem>
           ))}
-        </div>
-        <Button onClick={onNewNote} size="sm" className="gap-1.5">
-          <Plus data-icon="inline-start" />
+        </ToggleGroup>
+        <Button onClick={onNewNote} size="sm">
+          <PlusIcon data-icon="inline-start" />
           New note
         </Button>
       </div>
 
       {notes.length === 0 ? (
         <Card>
-          <CardContent className="py-10">
+          <CardPanel>
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>No notes</EmptyTitle>
+                <EmptyDescription>Add a clinical note to document this encounter.</EmptyDescription>
               </EmptyHeader>
-              <EmptyDescription>Add a clinical note to document this encounter.</EmptyDescription>
             </Empty>
-          </CardContent>
+          </CardPanel>
         </Card>
       ) : (
-        <div className="gap-y-3">
+        <div className="flex flex-col gap-3">
           {notes.map((note) => {
             const isExpanded = expanded.has(note.id);
             const isEditing = editingId === note.id;
+            const bodyId = `${bodyIdPrefix}-${note.id}`;
+            const byline = `${note.authorName ?? "Unknown"} · ${fmtDate(note.recordedAt)}`;
             return (
-              <Card
-                key={note.id}
-                className="cursor-pointer transition-colors hover:bg-muted/30"
-                onClick={() => !isEditing && toggle(note.id)}
-              >
-                <CardContent className="p-4 gap-y-2">
+              <Card key={note.id}>
+                <CardPanel className="flex flex-col gap-3 p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
+                    {isEditing ? (
+                      <div className="flex min-w-0 flex-1 flex-col gap-2">
+                        <Input
+                          aria-label="Note title"
+                          value={editTitle}
+                          onChange={(e) => setEditTitle(e.target.value)}
+                          placeholder="Note title"
+                        />
+                        <p className="text-xs text-muted-foreground">{byline}</p>
+                      </div>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        className="-m-2 h-auto min-w-0 sm:h-auto flex-1 flex-col items-start gap-0.5 whitespace-normal p-2 text-left"
+                        aria-expanded={isExpanded}
+                        aria-controls={isExpanded ? bodyId : undefined}
+                        onClick={() => toggle(note.id)}
+                      >
+                        <span className="w-full truncate text-sm font-semibold">{note.title}</span>
+                        <span className="text-xs font-normal text-muted-foreground">{byline}</span>
+                      </Button>
+                    )}
+                    <div className="flex shrink-0 items-center gap-2">
                       {isEditing ? (
-                        <div className="gap-y-2" onClick={(e) => e.stopPropagation()}>
-                          <Input
-                            value={editTitle}
-                            onChange={(e) => setEditTitle(e.target.value)}
-                            className="text-sm"
-                            placeholder="Note title"
-                          />
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
-                          </p>
-                        </div>
-                      ) : (
                         <>
-                          <p className="font-semibold text-sm">{note.title}</p>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {note.authorName ?? "Unknown"} · {fmtDate(note.recordedAt)}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isEditing ? (
-                        <div
-                          className="flex items-center gap-2"
-                          onClick={(e) => e.stopPropagation()}
-                        >
                           <Button size="xs" variant="outline" onClick={cancelEdit}>
                             Cancel
                           </Button>
@@ -194,18 +201,11 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                           >
                             {mutation.isPending ? "Saving…" : "Save"}
                           </Button>
-                        </div>
+                        </>
                       ) : (
                         <>
                           {isOwnRecent(note) ? (
-                            <Button
-                              size="xs"
-                              variant="ghost"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                startEdit(note);
-                              }}
-                            >
+                            <Button size="xs" variant="ghost" onClick={() => startEdit(note)}>
                               Edit
                             </Button>
                           ) : null}
@@ -219,30 +219,30 @@ export function NotesTab({ record, runtime, currentUserId, onNewNote }: NotesTab
                               Append addendum
                             </Button>
                           ) : null}
-                          <Badge variant="outline" className="text-xs capitalize">
+                          <Badge variant="outline" className="capitalize">
                             {note.noteType}
                           </Badge>
                         </>
                       )}
                     </div>
                   </div>
-                  {(isExpanded || isEditing) &&
-                    (isEditing ? (
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <Textarea
-                          value={editBody}
-                          onChange={(e) => setEditBody(e.target.value)}
-                          rows={6}
-                          className="text-sm"
-                          placeholder="Note body"
-                        />
-                      </div>
-                    ) : (
-                      <pre className="whitespace-pre-wrap text-sm font-sans leading-relaxed text-muted-foreground border-t pt-3 mt-2">
+                  {isEditing ? (
+                    <Textarea
+                      aria-label="Note body"
+                      value={editBody}
+                      onChange={(e) => setEditBody(e.target.value)}
+                      rows={6}
+                      placeholder="Note body"
+                    />
+                  ) : isExpanded ? (
+                    <>
+                      <Separator />
+                      <p id={bodyId} className="whitespace-pre-wrap text-sm text-muted-foreground">
                         {note.body}
-                      </pre>
-                    ))}
-                </CardContent>
+                      </p>
+                    </>
+                  ) : null}
+                </CardPanel>
               </Card>
             );
           })}

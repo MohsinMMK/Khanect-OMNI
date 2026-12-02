@@ -75,6 +75,28 @@ describe("DepartmentOccupancyCard", () => {
     expect(container.querySelectorAll("[data-segment='department-gauge-pill']")).toHaveLength(24);
   });
 
+  it("fills gauge segments with the primary token and an opacity step, never color-mix", () => {
+    const { container } = render(
+      <DepartmentOccupancyCard occupancy={50} comparisonLabel="from yesterday" departments={DEPTS} />,
+    );
+    const pills = Array.from(container.querySelectorAll("[data-segment='department-gauge-pill']"));
+    const active = pills.filter((pill) => pill.getAttribute("fill") === "var(--primary)");
+    expect(active).toHaveLength(12);
+    expect(active[0].getAttribute("fill-opacity")).toBe("1");
+    expect(active[11].getAttribute("fill-opacity")).toBe("0.45");
+    const idle = pills.filter((pill) => pill.getAttribute("fill") === "var(--muted)");
+    expect(idle).toHaveLength(12);
+    expect(idle[0].getAttribute("fill-opacity")).toBeNull();
+    expect(container.innerHTML).not.toContain("color-mix");
+  });
+
+  it("sets department detail in the coss xs size, not an arbitrary pixel size", () => {
+    render(<DepartmentOccupancyCard occupancy={22} comparisonLabel="from yesterday" departments={DEPTS} />);
+    const detail = screen.getByText("21 / 25 beds");
+    expect(detail.classList).toContain("text-xs");
+    expect(detail.className).not.toMatch(/text-\[/);
+  });
+
   it("replaces the empty department list canvas with an informative empty state", () => {
     const { container } = render(
       <DepartmentOccupancyCard occupancy={0} comparisonLabel="from yesterday" departments={[]} />,

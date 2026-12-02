@@ -37,17 +37,39 @@ func (s *Service) ListWasteBioWaste(ctx context.Context) (*WasteBioWasteListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.WasteCategory, &i.WasteType, &qk, &gd, &rn, &ct, &cb, &sc, &cc, &dm, &mn, &dv, &dd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan bio-waste"}
 		}
-		if qk.Valid { i.QuantityKg = &qk.V }
-		if gd.Valid { i.GeneratingDept = &gd.V }
-		if rn.Valid { i.RoomNumber = &rn.V }
-		if ct.Valid { i.CollectionTime = &ct.V }
-		if cb.Valid { i.CollectedBy = &cb.V }
-		if sc.Valid { i.SegregationCorrect = &sc.V }
-		if cc.Valid { i.ColorCode = &cc.V }
-		if dm.Valid { i.DisposalMethod = &dm.V }
-		if mn.Valid { i.ManifestNumber = &mn.V }
-		if dv.Valid { i.DisposalVendor = &dv.V }
-		if dd.Valid { i.DisposalDate = &dd.V }
+		if qk.Valid {
+			i.QuantityKg = &qk.V
+		}
+		if gd.Valid {
+			i.GeneratingDept = &gd.V
+		}
+		if rn.Valid {
+			i.RoomNumber = &rn.V
+		}
+		if ct.Valid {
+			i.CollectionTime = &ct.V
+		}
+		if cb.Valid {
+			i.CollectedBy = &cb.V
+		}
+		if sc.Valid {
+			i.SegregationCorrect = &sc.V
+		}
+		if cc.Valid {
+			i.ColorCode = &cc.V
+		}
+		if dm.Valid {
+			i.DisposalMethod = &dm.V
+		}
+		if mn.Valid {
+			i.ManifestNumber = &mn.V
+		}
+		if dv.Valid {
+			i.DisposalVendor = &dv.V
+		}
+		if dd.Valid {
+			i.DisposalDate = &dd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -82,19 +104,45 @@ func (s *Service) ListWasteCssdWorkflow(ctx context.Context) (*WasteCssdWorkflow
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InstrumentSet, &i.BatchNumber, &rf, &rb, &rt, &cs, &ce, &ss, &se, &sm, &cn, &bip, &cip, &dt, &dpt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan CSSD workflow"}
 		}
-		if rf.Valid { i.ReceivedFrom = &rf.V }
-		if rb.Valid { i.ReceivedBy = &rb.V }
-		if rt.Valid { i.ReceivedTime = &rt.V }
-		if cs.Valid { i.CleaningStart = &cs.V }
-		if ce.Valid { i.CleaningEnd = &ce.V }
-		if ss.Valid { i.SterilizationStart = &ss.V }
-		if se.Valid { i.SterilizationEnd = &se.V }
-		if sm.Valid { i.SterilizationMethod = &sm.V }
-		if cn.Valid { i.CycleNumber = &cn.V }
-		if bip.Valid { i.BiologicalIndicatorPassed = &bip.V }
-		if cip.Valid { i.ChemicalIndicatorPassed = &cip.V }
-		if dt.Valid { i.DispatchedTo = &dt.V }
-		if dpt.Valid { i.DispatchTime = &dpt.V }
+		if rf.Valid {
+			i.ReceivedFrom = &rf.V
+		}
+		if rb.Valid {
+			i.ReceivedBy = &rb.V
+		}
+		if rt.Valid {
+			i.ReceivedTime = &rt.V
+		}
+		if cs.Valid {
+			i.CleaningStart = &cs.V
+		}
+		if ce.Valid {
+			i.CleaningEnd = &ce.V
+		}
+		if ss.Valid {
+			i.SterilizationStart = &ss.V
+		}
+		if se.Valid {
+			i.SterilizationEnd = &se.V
+		}
+		if sm.Valid {
+			i.SterilizationMethod = &sm.V
+		}
+		if cn.Valid {
+			i.CycleNumber = &cn.V
+		}
+		if bip.Valid {
+			i.BiologicalIndicatorPassed = &bip.V
+		}
+		if cip.Valid {
+			i.ChemicalIndicatorPassed = &cip.V
+		}
+		if dt.Valid {
+			i.DispatchedTo = &dt.V
+		}
+		if dpt.Valid {
+			i.DispatchTime = &dpt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -130,15 +178,33 @@ func (s *Service) ListWasteSterilization(ctx context.Context) (*WasteSterilizati
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AutoclaveID, &i.CycleNumber, &i.SterilizationMethod, &tc, &pk, &dm, &ld, &oid, &st, &et, &bir, &cir, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan sterilization"}
 		}
-		if tc.Valid { i.TemperatureC = &tc.V }
-		if pk.Valid { i.PressureKpa = &pk.V }
-		if dm.Valid { i.DurationMinutes = &dm.V }
-		if ld.Valid { i.LoadDescription = &ld.V }
-		if oid.Valid { i.OperatorID = &oid.V }
-		if st.Valid { i.StartTime = &st.V }
-		if et.Valid { i.EndTime = &et.V }
-		if bir.Valid { i.BiologicalIndicatorResult = &bir.V }
-		if cir.Valid { i.ChemicalIndicatorResult = &cir.V }
+		if tc.Valid {
+			i.TemperatureC = &tc.V
+		}
+		if pk.Valid {
+			i.PressureKpa = &pk.V
+		}
+		if dm.Valid {
+			i.DurationMinutes = &dm.V
+		}
+		if ld.Valid {
+			i.LoadDescription = &ld.V
+		}
+		if oid.Valid {
+			i.OperatorID = &oid.V
+		}
+		if st.Valid {
+			i.StartTime = &st.V
+		}
+		if et.Valid {
+			i.EndTime = &et.V
+		}
+		if bir.Valid {
+			i.BiologicalIndicatorResult = &bir.V
+		}
+		if cir.Valid {
+			i.ChemicalIndicatorResult = &cir.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -172,15 +238,33 @@ func (s *Service) ListWasteInstrumentTrace(ctx context.Context) (*WasteInstrumen
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InstrumentName, &ic, &sn, &cbid, &scid, &lupid, &lp, &lut, &cl, &nm, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan instrument trace"}
 		}
-		if ic.Valid { i.InstrumentCode = &ic.V }
-		if sn.Valid { i.SerialNumber = &sn.V }
-		if cbid.Valid { i.CssdBatchID = &cbid.V }
-		if scid.Valid { i.SterilizationCycleID = &scid.V }
-		if lupid.Valid { i.LastUsedPatientID = &lupid.V }
-		if lp.Valid { i.LastUsedProcedure = &lp.V }
-		if lut.Valid { i.LastUsedTime = &lut.V }
-		if cl.Valid { i.CurrentLocation = &cl.V }
-		if nm.Valid { i.NextMaintenance = &nm.V }
+		if ic.Valid {
+			i.InstrumentCode = &ic.V
+		}
+		if sn.Valid {
+			i.SerialNumber = &sn.V
+		}
+		if cbid.Valid {
+			i.CssdBatchID = &cbid.V
+		}
+		if scid.Valid {
+			i.SterilizationCycleID = &scid.V
+		}
+		if lupid.Valid {
+			i.LastUsedPatientID = &lupid.V
+		}
+		if lp.Valid {
+			i.LastUsedProcedure = &lp.V
+		}
+		if lut.Valid {
+			i.LastUsedTime = &lut.V
+		}
+		if cl.Valid {
+			i.CurrentLocation = &cl.V
+		}
+		if nm.Valid {
+			i.NextMaintenance = &nm.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -215,15 +299,33 @@ func (s *Service) ListWasteAutoclaveMonitoring(ctx context.Context) (*WasteAutoc
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AutoclaveName, &am, &l, &lc, &nc, &tc, &fc, &md, &tid, &at, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan autoclave monitoring"}
 		}
-		if am.Valid { i.AutoclaveModel = &am.V }
-		if l.Valid { i.Location = &l.V }
-		if lc.Valid { i.LastCalibration = &lc.V }
-		if nc.Valid { i.NextCalibration = &nc.V }
-		if tc.Valid { i.TotalCycles = &tc.V }
-		if fc.Valid { i.FailedCycles = &fc.V }
-		if md.Valid { i.MaintenanceDue = &md.V }
-		if tid.Valid { i.TechnicianID = &tid.V }
-		if at.Valid { i.AlertThreshold = &at.V }
+		if am.Valid {
+			i.AutoclaveModel = &am.V
+		}
+		if l.Valid {
+			i.Location = &l.V
+		}
+		if lc.Valid {
+			i.LastCalibration = &lc.V
+		}
+		if nc.Valid {
+			i.NextCalibration = &nc.V
+		}
+		if tc.Valid {
+			i.TotalCycles = &tc.V
+		}
+		if fc.Valid {
+			i.FailedCycles = &fc.V
+		}
+		if md.Valid {
+			i.MaintenanceDue = &md.V
+		}
+		if tid.Valid {
+			i.TechnicianID = &tid.V
+		}
+		if at.Valid {
+			i.AlertThreshold = &at.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -257,12 +359,24 @@ func (s *Service) ListWasteSterilityIndicators(ctx context.Context) (*WasteSteri
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IndicatorType, &i.BatchNumber, &scid, &tr, &tt, &tb, &ed, &s, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan sterility indicators"}
 		}
-		if scid.Valid { i.SterilizationCycleID = &scid.V }
-		if tr.Valid { i.TestResult = &tr.V }
-		if tt.Valid { i.TestTime = &tt.V }
-		if tb.Valid { i.TestedBy = &tb.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if s.Valid { i.Supplier = &s.V }
+		if scid.Valid {
+			i.SterilizationCycleID = &scid.V
+		}
+		if tr.Valid {
+			i.TestResult = &tr.V
+		}
+		if tt.Valid {
+			i.TestTime = &tt.V
+		}
+		if tb.Valid {
+			i.TestedBy = &tb.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if s.Valid {
+			i.Supplier = &s.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -297,15 +411,33 @@ func (s *Service) ListWasteSegregationAudit(ctx context.Context) (*WasteSegregat
 		if err := rows.Scan(&i.ID, &i.TenantID, &ad, &a, &d, &cc, &wc, &sc, &lc, &ccnd, &i.IssuesFound, &i.CorrectiveActions, &s, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan segregation audit"}
 		}
-		if ad.Valid { i.AuditDate = &ad.V }
-		if a.Valid { i.Auditor = &a.V }
-		if d.Valid { i.Department = &d.V }
-		if cc.Valid { i.ColorCode = &cc.V }
-		if wc.Valid { i.WasteCategory = &wc.V }
-		if sc.Valid { i.SegregationCorrect = &sc.V }
-		if lc.Valid { i.LabelingCorrect = &lc.V }
-		if ccnd.Valid { i.ContainerCondition = &ccnd.V }
-		if s.Valid { i.Score = &s.V }
+		if ad.Valid {
+			i.AuditDate = &ad.V
+		}
+		if a.Valid {
+			i.Auditor = &a.V
+		}
+		if d.Valid {
+			i.Department = &d.V
+		}
+		if cc.Valid {
+			i.ColorCode = &cc.V
+		}
+		if wc.Valid {
+			i.WasteCategory = &wc.V
+		}
+		if sc.Valid {
+			i.SegregationCorrect = &sc.V
+		}
+		if lc.Valid {
+			i.LabelingCorrect = &lc.V
+		}
+		if ccnd.Valid {
+			i.ContainerCondition = &ccnd.V
+		}
+		if s.Valid {
+			i.Score = &s.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -340,14 +472,30 @@ func (s *Service) ListWasteCssdQuality(ctx context.Context) (*WasteCssdQualityLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &bid, &i.TestType, &td, &tb, &r, &i.Parameters, &al, &dn, &sr, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan CSSD quality"}
 		}
-		if bid.Valid { i.BatchID = &bid.V }
-		if td.Valid { i.TestDate = &td.V }
-		if tb.Valid { i.TestedBy = &tb.V }
-		if r.Valid { i.Result = &r.V }
-		if al.Valid { i.AcceptableLimits = &al.V }
-		if dn.Valid { i.DeviationNotes = &dn.V }
-		if sr.Valid { i.SupervisorReview = &sr.V }
-		if sid.Valid { i.SupervisorID = &sid.V }
+		if bid.Valid {
+			i.BatchID = &bid.V
+		}
+		if td.Valid {
+			i.TestDate = &td.V
+		}
+		if tb.Valid {
+			i.TestedBy = &tb.V
+		}
+		if r.Valid {
+			i.Result = &r.V
+		}
+		if al.Valid {
+			i.AcceptableLimits = &al.V
+		}
+		if dn.Valid {
+			i.DeviationNotes = &dn.V
+		}
+		if sr.Valid {
+			i.SupervisorReview = &sr.V
+		}
+		if sid.Valid {
+			i.SupervisorID = &sid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -381,14 +529,30 @@ func (s *Service) ListWasteDisposalVendor(ctx context.Context) (*WasteDisposalVe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.VendorName, &cp, &p, &e, &ln, &le, &i.ServiceAreas, &i.WasteCategories, &cs, &ce, &r, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan disposal vendor"}
 		}
-		if cp.Valid { i.ContactPerson = &cp.V }
-		if p.Valid { i.Phone = &p.V }
-		if e.Valid { i.Email = &e.V }
-		if ln.Valid { i.LicenseNumber = &ln.V }
-		if le.Valid { i.LicenseExpiry = &le.V }
-		if cs.Valid { i.ContractStart = &cs.V }
-		if ce.Valid { i.ContractEnd = &ce.V }
-		if r.Valid { i.Rating = &r.V }
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if p.Valid {
+			i.Phone = &p.V
+		}
+		if e.Valid {
+			i.Email = &e.V
+		}
+		if ln.Valid {
+			i.LicenseNumber = &ln.V
+		}
+		if le.Valid {
+			i.LicenseExpiry = &le.V
+		}
+		if cs.Valid {
+			i.ContractStart = &cs.V
+		}
+		if ce.Valid {
+			i.ContractEnd = &ce.V
+		}
+		if r.Valid {
+			i.Rating = &r.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -424,13 +588,27 @@ func (s *Service) ListWasteIncineratorLog(ctx context.Context) (*WasteIncinerato
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IncineratorID, &bd, &oid, &wc, &qk, &btc, &bdm, &awk, &i.EmissionReadings, &i.ManifestNumbers, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan incinerator log"}
 		}
-		if bd.Valid { i.BurnDate = &bd.V }
-		if oid.Valid { i.OperatorID = &oid.V }
-		if wc.Valid { i.WasteCategory = &wc.V }
-		if qk.Valid { i.QuantityKg = &qk.V }
-		if btc.Valid { i.BurnTemperatureC = &btc.V }
-		if bdm.Valid { i.BurnDurationMinutes = &bdm.V }
-		if awk.Valid { i.AshWeightKg = &awk.V }
+		if bd.Valid {
+			i.BurnDate = &bd.V
+		}
+		if oid.Valid {
+			i.OperatorID = &oid.V
+		}
+		if wc.Valid {
+			i.WasteCategory = &wc.V
+		}
+		if qk.Valid {
+			i.QuantityKg = &qk.V
+		}
+		if btc.Valid {
+			i.BurnTemperatureC = &btc.V
+		}
+		if bdm.Valid {
+			i.BurnDurationMinutes = &bdm.V
+		}
+		if awk.Valid {
+			i.AshWeightKg = &awk.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -466,13 +644,27 @@ func (s *Service) ListWasteCssdTraining(ctx context.Context) (*WasteCssdTraining
 		if err := rows.Scan(&i.ID, &i.TenantID, &sid, &i.StaffName, &i.TrainingType, &td, &t, &ca, &as, &ntd, &cn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan CSSD training"}
 		}
-		if sid.Valid { i.StaffID = &sid.V }
-		if td.Valid { i.TrainingDate = &td.V }
-		if t.Valid { i.Trainer = &t.V }
-		if ca.Valid { i.CompetencyAssessed = &ca.V }
-		if as.Valid { i.AssessmentScore = &as.V }
-		if ntd.Valid { i.NextTrainingDue = &ntd.V }
-		if cn.Valid { i.CertificateNumber = &cn.V }
+		if sid.Valid {
+			i.StaffID = &sid.V
+		}
+		if td.Valid {
+			i.TrainingDate = &td.V
+		}
+		if t.Valid {
+			i.Trainer = &t.V
+		}
+		if ca.Valid {
+			i.CompetencyAssessed = &ca.V
+		}
+		if as.Valid {
+			i.AssessmentScore = &as.V
+		}
+		if ntd.Valid {
+			i.NextTrainingDue = &ntd.V
+		}
+		if cn.Valid {
+			i.CertificateNumber = &cn.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -506,12 +698,24 @@ func (s *Service) ListWasteReports(ctx context.Context) (*WasteReportsListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &rp, &rt, &twk, &i.WasteByCategory, &dc, &cs, &i.Findings, &i.Recommendations, &gb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan waste report"}
 		}
-		if rp.Valid { i.ReportPeriod = &rp.V }
-		if rt.Valid { i.ReportType = &rt.V }
-		if twk.Valid { i.TotalWasteKg = &twk.V }
-		if dc.Valid { i.DisposalCost = &dc.V }
-		if cs.Valid { i.ComplianceScore = &cs.V }
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if rp.Valid {
+			i.ReportPeriod = &rp.V
+		}
+		if rt.Valid {
+			i.ReportType = &rt.V
+		}
+		if twk.Valid {
+			i.TotalWasteKg = &twk.V
+		}
+		if dc.Valid {
+			i.DisposalCost = &dc.V
+		}
+		if cs.Valid {
+			i.ComplianceScore = &cs.V
+		}
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

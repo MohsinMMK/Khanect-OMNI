@@ -23,7 +23,7 @@ import {
   canRenderWithoutRuntimeConfig,
   hasRequiredRuntimeConfig,
 } from "../lib/config/route-access";
-import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
+import { Alert, AlertDescription, AlertTitle, ToastProvider } from "@khanect/ui";
 import { ThemeProvider } from "../lib/theme";
 import { themeInitScript } from "../lib/theme/init-script";
 import { queryClient } from "../lib/query-client";
@@ -89,7 +89,7 @@ function RootComponent() {
         <head>
           <HeadContent />
         </head>
-        <body>
+        <body className="relative">
           <div className="flex min-h-screen items-center justify-center bg-background p-4 text-center">
             <div className="max-w-md">
               <h1 className="text-xl font-semibold">Configuration Error</h1>
@@ -112,19 +112,21 @@ function RootComponent() {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="relative">
         <ThemeProvider>
-          <div className="min-h-screen bg-background text-foreground">
-            <ErrorBoundary>
-              <QueryClientProvider client={queryClient}>
-                {!hasConfig ? <RuntimeConfigWarning /> : null}
-                <Outlet />
-                <React.Suspense>
-                  <TanStackRouterDevtools />
-                </React.Suspense>
-              </QueryClientProvider>
-            </ErrorBoundary>
-          </div>
+          <ToastProvider position="bottom-right">
+            <div className="isolate min-h-screen bg-background text-foreground">
+              <ErrorBoundary>
+                <QueryClientProvider client={queryClient}>
+                  {!hasConfig ? <RuntimeConfigWarning /> : null}
+                  <Outlet />
+                  <React.Suspense>
+                    <TanStackRouterDevtools />
+                  </React.Suspense>
+                </QueryClientProvider>
+              </ErrorBoundary>
+            </div>
+          </ToastProvider>
         </ThemeProvider>
         <Scripts />
       </body>

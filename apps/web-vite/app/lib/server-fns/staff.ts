@@ -46,7 +46,7 @@ export const listStaffServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(StaffListInputSchema, input))
+  .validator((input: unknown) => v.parse(StaffListInputSchema, input))
   .handler(async ({ context, data }): Promise<StaffListResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantStaff({
@@ -64,7 +64,7 @@ export const createStaffServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateStaffInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateStaffInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: CreateStaffInput }) => {
       const ctx = context as TenantFunctionContext;
@@ -86,7 +86,7 @@ export const createStaffServerFn = createServerFn({ method: "POST" })
 
 export const updateStaffServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(UpdateStaffInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateStaffInputSchema, input))
   .handler(
     async ({ context, data }: { context: TenantFunctionContext; data: UpdateStaffInput }) => {
       const ctx = context as TenantFunctionContext;
@@ -124,7 +124,7 @@ export const updateStaffServerFn = createServerFn({ method: "POST" })
 
 export const deleteStaffServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(StaffByIdInputSchema, input))
+  .validator((input: unknown) => v.parse(StaffByIdInputSchema, input))
   .handler(
     async ({
       context,

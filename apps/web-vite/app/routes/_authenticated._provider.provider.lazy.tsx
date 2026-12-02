@@ -17,7 +17,8 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
+  CardAction,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -26,45 +27,49 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
   Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
   ScrollArea,
   Tabs,
-  TabsContent,
+  TabsPanel,
   TabsList,
-  TabsTrigger,
+  TabsTab,
   Tooltip,
-  TooltipContent,
+  TooltipPopup,
   TooltipProvider,
   TooltipTrigger,
   cn,
 } from "@khanect/ui";
 
 import {
-  ArrowRight,
-  Bell,
-  CalendarCheck,
-  CheckCircle,
-  ClipboardText,
-  Clock,
-  Info,
-  Robot,
-  ShieldCheck,
-  Sparkle,
-  Stethoscope,
-  Users,
-  Warning,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  BellIcon,
+  BotIcon,
+  CalendarCheckIcon,
+  CircleCheckIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  InfoIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  StethoscopeIcon,
+  TriangleAlertIcon,
+  UsersIcon,
+} from "lucide-react";
 
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { IST_TIME_ZONE, istGreeting, istToday, scheduleWindowInput } from "../components/schedule/schedule-utils";
 
 const webRuntime = createWebRuntime();
 
@@ -74,7 +79,8 @@ export const Route = createLazyFileRoute("/_authenticated/_provider/provider")({
 });
 
 function ProviderDashboardPage() {
-  const todayWindow = getTodayWindow();
+  // Today is the IST day on the server and in every browser; the loader prefetched this exact input.
+  const todayWindow = scheduleWindowInput("day", istToday());
   const sessionQuery = useTenantSessionQuery(webRuntime);
   const { data: scheduleResult } = useSuspenseQuery(
     scheduleWindowQueryOptions(webRuntime, todayWindow),
@@ -107,19 +113,19 @@ function ProviderDashboardPage() {
         label: "Appointments",
         value: events.length,
         detail: nextEvent ? `Next ${formatTime(nextEvent.scheduledAt)}` : "No upcoming visits",
-        icon: CalendarCheck,
+        icon: CalendarCheckIcon,
       },
       {
         label: "Open tasks",
         value: openTasks.length,
         detail: `${taskCompletion}% completed today`,
-        icon: ClipboardText,
+        icon: ClipboardListIcon,
       },
       {
         label: "Smart alerts",
         value: urgentAlerts.length,
         detail: urgentAlerts.length > 0 ? "Needs review" : "No urgent alerts",
-        icon: Bell,
+        icon: BellIcon,
       },
     ],
     [events.length, nextEvent, openTasks.length, taskCompletion, urgentAlerts.length],
@@ -131,64 +137,55 @@ function ProviderDashboardPage() {
         title="Provider Home"
         description="Clinical worklist, tasks, and alerts for the current shift."
       />
-      <section className="overflow-hidden rounded-3xl border border-border bg-card ">
-        <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-end lg:justify-between">
+      <Frame>
+        <FrameHeader className="gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col gap-3">
             <Badge variant="secondary" className="w-fit">
-              <Sparkle data-icon="inline-start" />
+              <SparklesIcon data-icon="inline-start" />
               Provider workbench
             </Badge>
             <div className="flex flex-col gap-1">
-              <h2 className="text-2xl font-semibold tracking-tight">
-                {getGreeting()}, {providerName}
+              <h2 className="font-heading text-2xl font-bold">
+                {istGreeting()}, {providerName}
               </h2>
-              <p className="max-w-2xl text-sm text-muted-foreground">
+              <FrameDescription className="max-w-2xl">
                 Clinical worklist, pending tasks, and smart alerts for your shift at {tenantName}.
-              </p>
+              </FrameDescription>
             </div>
           </div>
-          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-background/70 p-3 text-sm">
+          <div className="flex flex-col gap-1 text-sm">
             <div className="flex items-center gap-2 font-medium">
-              <Clock className="size-4 text-primary" />
+              <ClockIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               {formatDate(new Date())}
             </div>
             <div className="text-xs text-muted-foreground">Shift focus: 8:00 AM - 4:00 PM</div>
           </div>
-        </div>
+        </FrameHeader>
 
-        <div className="grid gap-3 border-t border-border bg-muted/20 p-4 md:grid-cols-3">
+        <div className="grid gap-1 md:grid-cols-3">
           {shiftSummary.map((item) => (
-            <Card
-              key={item.label}
-              className="border-border bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover: motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            >
-              <CardHeader className="flex flex-row items-center justify-between gap-3 pb-2">
-                <div className="flex flex-col gap-1">
-                  <CardDescription>{item.label}</CardDescription>
-                  <CardTitle className="text-2xl tabular-nums">{item.value}</CardTitle>
-                </div>
-                <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <item.icon className="size-4" />
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0 text-xs text-muted-foreground">
-                {item.detail}
-              </CardContent>
-            </Card>
+            <FramePanel key={item.label} className="flex items-start justify-between gap-3 p-4">
+              <div className="flex flex-col gap-1">
+                <FrameDescription>{item.label}</FrameDescription>
+                <span className="font-heading text-2xl font-bold tabular-nums">{item.value}</span>
+                <span className="text-xs text-muted-foreground">{item.detail}</span>
+              </div>
+              <item.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+            </FramePanel>
           ))}
         </div>
-      </section>
+      </Frame>
 
       {scheduleResult.warning && (
         <Alert>
-          <Info />
+          <InfoIcon />
           <AlertTitle>Partial schedule data</AlertTitle>
           <AlertDescription>{scheduleResult.warning}</AlertDescription>
         </Alert>
       )}
 
       <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.8fr)]">
-        <Card className="min-h-0 overflow-hidden border-border bg-card ">
+        <Card className="min-h-0 overflow-hidden">
           <CardHeader className="flex flex-col gap-3 pb-3 md:flex-row md:items-center md:justify-between">
             <div>
               <CardTitle>Clinical worklist</CardTitle>
@@ -196,14 +193,14 @@ function ProviderDashboardPage() {
             </div>
             <Button variant="outline" size="sm" render={<Link to="/provider/schedule" />}>
               View schedule
-              <ArrowRight data-icon="inline-end" />
+              <ArrowRightIcon data-icon="inline-end" />
             </Button>
           </CardHeader>
-          <CardContent className="min-h-0">
+          <CardPanel className="min-h-0">
             {events.length === 0 ? (
-              <Empty className="min-h-64 border">
+              <Empty className="min-h-64">
                 <EmptyMedia variant="icon">
-                  <CalendarCheck />
+                  <CalendarCheckIcon />
                 </EmptyMedia>
                 <EmptyHeader>
                   <EmptyTitle>No appointments scheduled</EmptyTitle>
@@ -212,44 +209,46 @@ function ProviderDashboardPage() {
               </Empty>
             ) : (
               <ScrollArea className="h-[28rem] pr-3">
-                <ItemGroup>
+                <Frame role="list">
                   {events.slice(0, 10).map((event, index) => (
                     <WorklistItem key={event.id} event={event} index={index} />
                   ))}
-                </ItemGroup>
+                </Frame>
               </ScrollArea>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <div className="grid min-h-0 gap-4">
-          <Card className="border-border bg-card ">
+          <Card>
             <CardHeader className="pb-3">
               <CardTitle>Shift progress</CardTitle>
               <CardDescription>Task throughput and urgent attention load.</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            <CardPanel className="flex flex-col gap-4">
               <Progress value={taskCompletion}>
                 <div className="flex w-full items-center justify-between gap-3">
-                  <span className="text-xs font-medium">Tasks completed</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {taskCompletion}%
-                  </span>
+                  <ProgressLabel className="text-xs">Tasks completed</ProgressLabel>
+                  <ProgressValue className="text-xs text-muted-foreground" />
                 </div>
+                {/* coss Progress renders children instead of its default track, so compose it. */}
+                <ProgressTrack>
+                  <ProgressIndicator />
+                </ProgressTrack>
               </Progress>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <MetricPill label="Open" value={openTasks.length} />
                 <MetricPill label="Done" value={completedTasks} />
                 <MetricPill label="Urgent" value={urgentAlerts.length} />
               </div>
-            </CardContent>
+            </CardPanel>
           </Card>
 
           <Tabs defaultValue="tasks" className="min-h-0">
             <div className="flex items-center justify-between gap-3">
               <TabsList>
-                <TabsTrigger value="tasks">Task stream</TabsTrigger>
-                <TabsTrigger value="alerts">Smart alerts</TabsTrigger>
+                <TabsTab value="tasks">Task stream</TabsTab>
+                <TabsTab value="alerts">Smart alerts</TabsTab>
               </TabsList>
               <TooltipProvider delay={100}>
                 <Tooltip>
@@ -258,26 +257,26 @@ function ProviderDashboardPage() {
                       <Button variant="ghost" size="icon-sm" aria-label="Provider assistant hint" />
                     }
                   >
-                    <Robot />
+                    <BotIcon />
                   </TooltipTrigger>
-                  <TooltipContent>
+                  <TooltipPopup>
                     Use the right rail assistant for clinical copilot workflows.
-                  </TooltipContent>
+                  </TooltipPopup>
                 </Tooltip>
               </TooltipProvider>
             </div>
 
-            <TabsContent value="tasks" className="min-h-0">
-              <Card className="border-border bg-card ">
+            <TabsPanel value="tasks" className="min-h-0">
+              <Card>
                 <CardHeader className="pb-3">
                   <CardTitle>Task stream</CardTitle>
                   <CardDescription>Assigned tasks ordered for shift execution.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   {tasks.length === 0 ? (
-                    <Empty className="min-h-56 border">
+                    <Empty className="min-h-56">
                       <EmptyMedia variant="icon">
-                        <ClipboardText />
+                        <ClipboardListIcon />
                       </EmptyMedia>
                       <EmptyHeader>
                         <EmptyTitle>No assigned tasks</EmptyTitle>
@@ -286,30 +285,30 @@ function ProviderDashboardPage() {
                     </Empty>
                   ) : (
                     <ScrollArea className="h-[22rem] pr-3">
-                      <ItemGroup>
+                      <Frame role="list">
                         {tasks.map((task, index) => (
                           <TaskStreamItem key={task.id} task={task} index={index} />
                         ))}
-                      </ItemGroup>
+                      </Frame>
                     </ScrollArea>
                   )}
-                </CardContent>
+                </CardPanel>
               </Card>
-            </TabsContent>
+            </TabsPanel>
 
-            <TabsContent value="alerts" className="min-h-0">
-              <Card className="border-border bg-card ">
+            <TabsPanel value="alerts" className="min-h-0">
+              <Card>
                 <CardHeader className="pb-3">
                   <CardTitle>Smart alerts</CardTitle>
                   <CardDescription>
                     Clinical and compliance signals that need review.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardPanel>
                   {alerts.length === 0 ? (
-                    <Empty className="min-h-56 border">
+                    <Empty className="min-h-56">
                       <EmptyMedia variant="icon">
-                        <ShieldCheck />
+                        <ShieldCheckIcon />
                       </EmptyMedia>
                       <EmptyHeader>
                         <EmptyTitle>All clear</EmptyTitle>
@@ -323,9 +322,9 @@ function ProviderDashboardPage() {
                       ))}
                     </div>
                   )}
-                </CardContent>
+                </CardPanel>
               </Card>
-            </TabsContent>
+            </TabsPanel>
           </Tabs>
         </div>
       </div>
@@ -335,55 +334,66 @@ function ProviderDashboardPage() {
   );
 }
 
+// Layout for the worklist/task rows rendered as coss FramePanels inside a Frame list.
+const WORK_ITEM_PANEL_CLASS = "flex items-center gap-3 p-3";
+const WORK_ITEM_MEDIA_CLASS = "flex size-8 shrink-0 items-center justify-center [&_svg]:size-4";
+const WORK_ITEM_CONTENT_CLASS = "flex min-w-0 flex-1 flex-col gap-1";
+const WORK_ITEM_ACTIONS_CLASS = "flex shrink-0 items-center gap-2";
+
 function WorklistItem({ event, index }: { event: ScheduleEvent; index: number }) {
   return (
-    <Item
-      variant="outline"
-      className="animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none"
+    <FramePanel
+      role="listitem"
+      className={cn(
+        WORK_ITEM_PANEL_CLASS,
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none",
+      )}
       style={{ animationDelay: `${index * 35}ms` }}
     >
-      <ItemMedia variant="icon" className="bg-primary/10 text-primary">
-        <Stethoscope />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>{event.reason ?? "General consultation"}</ItemTitle>
-        <ItemDescription>
+      <div className={cn(WORK_ITEM_MEDIA_CLASS, "text-muted-foreground")} aria-hidden="true">
+        <StethoscopeIcon />
+      </div>
+      <div className={WORK_ITEM_CONTENT_CLASS}>
+        <FrameTitle>{event.reason ?? "General consultation"}</FrameTitle>
+        <FrameDescription className="line-clamp-2">
           {event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned patient"} at{" "}
           {formatTime(event.scheduledAt)} for {event.durationMinutes} min
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
+        </FrameDescription>
+      </div>
+      <div className={WORK_ITEM_ACTIONS_CLASS}>
         <Badge variant={getScheduleBadgeVariant(event.status)}>{formatLabel(event.status)}</Badge>
-      </ItemActions>
-    </Item>
+      </div>
+    </FramePanel>
   );
 }
 
 function TaskStreamItem({ task, index }: { task: Task; index: number }) {
   return (
-    <Item
-      variant="muted"
-      className="animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none"
+    <FramePanel
+      role="listitem"
+      className={cn(
+        WORK_ITEM_PANEL_CLASS,
+        "animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-200 motion-reduce:animate-none",
+      )}
       style={{ animationDelay: `${index * 35}ms` }}
     >
-      <ItemMedia
-        variant="icon"
+      <div
         className={cn(
-          task.priority === "urgent"
-            ? "bg-destructive/10 text-destructive"
-            : "bg-primary/10 text-primary",
+          WORK_ITEM_MEDIA_CLASS,
+          task.priority === "urgent" ? "text-destructive" : "text-muted-foreground",
         )}
+        aria-hidden="true"
       >
-        {task.status === "completed" ? <CheckCircle /> : <ClipboardText />}
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>{task.title}</ItemTitle>
-        <ItemDescription>
+        {task.status === "completed" ? <CircleCheckIcon /> : <ClipboardListIcon />}
+      </div>
+      <div className={WORK_ITEM_CONTENT_CLASS}>
+        <FrameTitle>{task.title}</FrameTitle>
+        <FrameDescription className="line-clamp-2">
           {task.description ?? "No task notes"}{" "}
           {task.due_at ? `Due ${formatRelativeDate(task.due_at)}` : "No due time"}
-        </ItemDescription>
-      </ItemContent>
-      <ItemActions>
+        </FrameDescription>
+      </div>
+      <div className={WORK_ITEM_ACTIONS_CLASS}>
         <Badge
           variant={
             task.priority === "urgent"
@@ -396,22 +406,16 @@ function TaskStreamItem({ task, index }: { task: Task; index: number }) {
           {formatLabel(task.priority)}
         </Badge>
         <Badge variant="outline">{formatLabel(task.status)}</Badge>
-      </ItemActions>
-    </Item>
+      </div>
+    </FramePanel>
   );
 }
 
 function SmartAlertItem({ alert }: { alert: MobileAlert }) {
   const urgent = alert.severity === "urgent";
   return (
-    <Alert
-      variant={urgent ? "destructive" : "default"}
-      className={cn(
-        "transition-colors duration-200 motion-reduce:transition-none",
-        alert.severity === "high" && "border-border/20 bg-muted text-muted-foreground",
-      )}
-    >
-      {urgent ? <Warning /> : <Info />}
+    <Alert variant={urgent ? "error" : "default"}>
+      {urgent ? <TriangleAlertIcon /> : <InfoIcon />}
       <AlertTitle className="flex items-center justify-between gap-2">
         <span>{alert.title}</span>
         <Badge
@@ -430,10 +434,10 @@ function SmartAlertItem({ alert }: { alert: MobileAlert }) {
 
 function MetricPill({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-4xl border border-border bg-background/70 p-3">
+    <Card className="gap-1 p-3">
       <span className="text-lg font-semibold tabular-nums">{value}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
-    </div>
+    </Card>
   );
 }
 
@@ -443,66 +447,46 @@ function QuickActions() {
       to: "/provider/patients",
       label: "Patients",
       description: "Open patient records",
-      icon: Users,
+      icon: UsersIcon,
     },
     {
       to: "/provider/schedule",
       label: "Schedule",
       description: "Manage clinical availability",
-      icon: CalendarCheck,
+      icon: CalendarCheckIcon,
     },
     {
       to: "/provider/settings",
       label: "Settings",
       description: "Configure provider preferences",
-      icon: ShieldCheck,
+      icon: SettingsIcon,
     },
   ] as const;
 
   return (
-    <div className="grid gap-3 md:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-3">
       {actions.map((action) => (
-        <Link
+        <Card
           key={action.to}
-          to={action.to}
-          className="group rounded-2xl border border-border bg-card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/40 hover: focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          render={<Link to={action.to} />}
+          className="outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
         >
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <action.icon className="size-4" />
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium">{action.label}</span>
-                <span className="text-xs text-muted-foreground">{action.description}</span>
-              </div>
-            </div>
-            <ArrowRight className="size-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
-          </div>
-        </Link>
+          <CardHeader>
+            <CardTitle>{action.label}</CardTitle>
+            <CardDescription>{action.description}</CardDescription>
+            <CardAction>
+              <action.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+            </CardAction>
+          </CardHeader>
+        </Card>
       ))}
     </div>
   );
 }
 
-function getTodayWindow() {
-  const now = new Date();
-  const dayStart = new Date(now);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(now);
-  dayEnd.setHours(23, 59, 59, 999);
-  return { from: dayStart.toISOString(), to: dayEnd.toISOString() };
-}
-
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 function formatTime(value: string) {
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
@@ -510,6 +494,7 @@ function formatTime(value: string) {
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TIME_ZONE,
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -520,6 +505,7 @@ function formatRelativeDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "time unavailable";
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TIME_ZONE,
     day: "numeric",
     month: "short",
     hour: "2-digit",

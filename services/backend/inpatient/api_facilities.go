@@ -35,9 +35,15 @@ func (s *Service) ListFacilitiesHousekeepingRoster(ctx context.Context) (*Facili
 		if err := rows.Scan(&i.ID, &i.TenantID, &sid, &i.StaffName, &i.Designation, &i.Shift, &af, &i.AssignedWards, &cn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan housekeeping roster"}
 		}
-		if sid.Valid { i.StaffID = &sid.V }
-		if af.Valid { i.AssignedFloor = &af.V }
-		if cn.Valid { i.ContactNumber = &cn.V }
+		if sid.Valid {
+			i.StaffID = &sid.V
+		}
+		if af.Valid {
+			i.AssignedFloor = &af.V
+		}
+		if cn.Valid {
+			i.ContactNumber = &cn.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -71,11 +77,21 @@ func (s *Service) ListFacilitiesRoomCleaning(ctx context.Context) (*FacilitiesRo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RoomNumber, &w, &i.CleaningType, &cb, &cs, &ce, &i.ChecklistItems, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan room cleaning"}
 		}
-		if w.Valid { i.Ward = &w.V }
-		if cb.Valid { i.CleanedBy = &cb.V }
-		if cs.Valid { i.CleaningStart = &cs.V }
-		if ce.Valid { i.CleaningEnd = &ce.V }
-		if sid.Valid { i.SupervisorID = &sid.V }
+		if w.Valid {
+			i.Ward = &w.V
+		}
+		if cb.Valid {
+			i.CleanedBy = &cb.V
+		}
+		if cs.Valid {
+			i.CleaningStart = &cs.V
+		}
+		if ce.Valid {
+			i.CleaningEnd = &ce.V
+		}
+		if sid.Valid {
+			i.SupervisorID = &sid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -109,12 +125,24 @@ func (s *Service) ListFacilitiesInfectionControl(ctx context.Context) (*Faciliti
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RoomNumber, &i.IsolationType, &ca, &cb, &cd, &sr, &sd, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan infection control"}
 		}
-		if ca.Valid { i.CleaningAgent = &ca.V }
-		if cb.Valid { i.CleanedBy = &cb.V }
-		if cd.Valid { i.CleaningDate = &cd.V }
-		if sr.Valid { i.SwabResult = &sr.V }
-		if sd.Valid { i.SwabDate = &sd.V }
-		if sid.Valid { i.SupervisorID = &sid.V }
+		if ca.Valid {
+			i.CleaningAgent = &ca.V
+		}
+		if cb.Valid {
+			i.CleanedBy = &cb.V
+		}
+		if cd.Valid {
+			i.CleaningDate = &cd.V
+		}
+		if sr.Valid {
+			i.SwabResult = &sr.V
+		}
+		if sd.Valid {
+			i.SwabDate = &sd.V
+		}
+		if sid.Valid {
+			i.SupervisorID = &sid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -148,11 +176,21 @@ func (s *Service) ListFacilitiesLinenManagement(ctx context.Context) (*Facilitie
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LinenType, &i.Quantity, &w, &rn, &cd, &cb, &colb, &i.LaundryStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan linen management"}
 		}
-		if w.Valid { i.Ward = &w.V }
-		if rn.Valid { i.RoomNumber = &rn.V }
-		if cd.Valid { i.ChangeDate = &cd.V }
-		if cb.Valid { i.ChangedBy = &cb.V }
-		if colb.Valid { i.CollectedBy = &colb.V }
+		if w.Valid {
+			i.Ward = &w.V
+		}
+		if rn.Valid {
+			i.RoomNumber = &rn.V
+		}
+		if cd.Valid {
+			i.ChangeDate = &cd.V
+		}
+		if cb.Valid {
+			i.ChangedBy = &cb.V
+		}
+		if colb.Valid {
+			i.CollectedBy = &colb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -188,14 +226,30 @@ func (s *Service) ListFacilitiesHvacMonitoring(ctx context.Context) (*Facilities
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ZoneName, &t, &h, &aqi, &fs, &ls, &nsd, &tid, &at, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan HVAC monitoring"}
 		}
-		if t.Valid { i.Temperature = &t.V }
-		if h.Valid { i.Humidity = &h.V }
-		if aqi.Valid { i.AirQualityIndex = &aqi.V }
-		if fs.Valid { i.FilterStatus = &fs.V }
-		if ls.Valid { i.LastServiced = &ls.V }
-		if nsd.Valid { i.NextServiceDue = &nsd.V }
-		if tid.Valid { i.TechnicianID = &tid.V }
-		if at.Valid { i.AlertThreshold = &at.V }
+		if t.Valid {
+			i.Temperature = &t.V
+		}
+		if h.Valid {
+			i.Humidity = &h.V
+		}
+		if aqi.Valid {
+			i.AirQualityIndex = &aqi.V
+		}
+		if fs.Valid {
+			i.FilterStatus = &fs.V
+		}
+		if ls.Valid {
+			i.LastServiced = &ls.V
+		}
+		if nsd.Valid {
+			i.NextServiceDue = &nsd.V
+		}
+		if tid.Valid {
+			i.TechnicianID = &tid.V
+		}
+		if at.Valid {
+			i.AlertThreshold = &at.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -228,11 +282,21 @@ func (s *Service) ListFacilitiesFireSafety(ctx context.Context) (*FacilitiesFire
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentType, &i.Location, &id, &li, &ni, &ib, &ed, &i.MaintenanceHistory, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan fire safety"}
 		}
-		if id.Valid { i.InstallationDate = &id.V }
-		if li.Valid { i.LastInspection = &li.V }
-		if ni.Valid { i.NextInspection = &ni.V }
-		if ib.Valid { i.InspectedBy = &ib.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
+		if id.Valid {
+			i.InstallationDate = &id.V
+		}
+		if li.Valid {
+			i.LastInspection = &li.V
+		}
+		if ni.Valid {
+			i.NextInspection = &ni.V
+		}
+		if ib.Valid {
+			i.InspectedBy = &ib.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -266,16 +330,36 @@ func (s *Service) ListFacilitiesVisitorManagement(ctx context.Context) (*Facilit
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.VisitorName, &vp, &vit, &vin, &pid, &vpup, &ci, &co, &ab, &w, &rn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan visitor management"}
 		}
-		if vp.Valid { i.VisitorPhone = &vp.V }
-		if vit.Valid { i.VisitorIDType = &vit.V }
-		if vin.Valid { i.VisitorIDNumber = &vin.V }
-		if pid.Valid { i.PatientID = &pid.V }
-		if vpup.Valid { i.VisitPurpose = &vpup.V }
-		if ci.Valid { i.CheckIn = &ci.V }
-		if co.Valid { i.CheckOut = &co.V }
-		if ab.Valid { i.AccompaniedBy = &ab.V }
-		if w.Valid { i.Ward = &w.V }
-		if rn.Valid { i.RoomNumber = &rn.V }
+		if vp.Valid {
+			i.VisitorPhone = &vp.V
+		}
+		if vit.Valid {
+			i.VisitorIDType = &vit.V
+		}
+		if vin.Valid {
+			i.VisitorIDNumber = &vin.V
+		}
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if vpup.Valid {
+			i.VisitPurpose = &vpup.V
+		}
+		if ci.Valid {
+			i.CheckIn = &ci.V
+		}
+		if co.Valid {
+			i.CheckOut = &co.V
+		}
+		if ab.Valid {
+			i.AccompaniedBy = &ab.V
+		}
+		if w.Valid {
+			i.Ward = &w.V
+		}
+		if rn.Valid {
+			i.RoomNumber = &rn.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -310,12 +394,24 @@ func (s *Service) ListFacilitiesPestControl(ctx context.Context) (*FacilitiesPes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.Area, &pt, &td, &tb, &i.ChemicalsUsed, &fud, &er, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pest control"}
 		}
-		if pt.Valid { i.PestType = &pt.V }
-		if td.Valid { i.TreatmentDate = &td.V }
-		if tb.Valid { i.TreatedBy = &tb.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if er.Valid { i.EffectivenessRating = &er.V }
-		if sid.Valid { i.SupervisorID = &sid.V }
+		if pt.Valid {
+			i.PestType = &pt.V
+		}
+		if td.Valid {
+			i.TreatmentDate = &td.V
+		}
+		if tb.Valid {
+			i.TreatedBy = &tb.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if er.Valid {
+			i.EffectivenessRating = &er.V
+		}
+		if sid.Valid {
+			i.SupervisorID = &sid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -348,10 +444,18 @@ func (s *Service) ListFacilitiesLandscaping(ctx context.Context) (*FacilitiesLan
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AreaName, &i.TaskType, &sd, &cd, &ast, &i.MaterialsUsed, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan landscaping"}
 		}
-		if sd.Valid { i.ScheduledDate = &sd.V }
-		if cd.Valid { i.CompletedDate = &cd.V }
-		if ast.Valid { i.AssignedStaff = &ast.V }
-		if sid.Valid { i.SupervisorID = &sid.V }
+		if sd.Valid {
+			i.ScheduledDate = &sd.V
+		}
+		if cd.Valid {
+			i.CompletedDate = &cd.V
+		}
+		if ast.Valid {
+			i.AssignedStaff = &ast.V
+		}
+		if sid.Valid {
+			i.SupervisorID = &sid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -386,15 +490,33 @@ func (s *Service) ListFacilitiesEquipmentMaintenance(ctx context.Context) (*Faci
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentName, &i.EquipmentType, &sn, &loc, &pd, &we, &lm, &nm, &mt, &mb, &c, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan equipment maintenance"}
 		}
-		if sn.Valid { i.SerialNumber = &sn.V }
-		if loc.Valid { i.Location = &loc.V }
-		if pd.Valid { i.PurchaseDate = &pd.V }
-		if we.Valid { i.WarrantyExpiry = &we.V }
-		if lm.Valid { i.LastMaintenance = &lm.V }
-		if nm.Valid { i.NextMaintenance = &nm.V }
-		if mt.Valid { i.MaintenanceType = &mt.V }
-		if mb.Valid { i.MaintainedBy = &mb.V }
-		if c.Valid { i.Cost = &c.V }
+		if sn.Valid {
+			i.SerialNumber = &sn.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		if pd.Valid {
+			i.PurchaseDate = &pd.V
+		}
+		if we.Valid {
+			i.WarrantyExpiry = &we.V
+		}
+		if lm.Valid {
+			i.LastMaintenance = &lm.V
+		}
+		if nm.Valid {
+			i.NextMaintenance = &nm.V
+		}
+		if mt.Valid {
+			i.MaintenanceType = &mt.V
+		}
+		if mb.Valid {
+			i.MaintainedBy = &mb.V
+		}
+		if c.Valid {
+			i.Cost = &c.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -428,10 +550,18 @@ func (s *Service) ListFacilitiesSafetyInspections(ctx context.Context) (*Facilit
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InspectionType, &i.Area, &id, &ib, &i.Findings, &i.Recommendations, &i.CorrectiveActions, &s, &ni, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan safety inspection"}
 		}
-		if id.Valid { i.InspectionDate = &id.V }
-		if ib.Valid { i.InspectedBy = &ib.V }
-		if s.Valid { i.Score = &s.V }
-		if ni.Valid { i.NextInspection = &ni.V }
+		if id.Valid {
+			i.InspectionDate = &id.V
+		}
+		if ib.Valid {
+			i.InspectedBy = &ib.V
+		}
+		if s.Valid {
+			i.Score = &s.V
+		}
+		if ni.Valid {
+			i.NextInspection = &ni.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -465,11 +595,21 @@ func (s *Service) ListFacilitiesStaffSchedules(ctx context.Context) (*Facilities
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StaffID, &i.StaffName, &i.ShiftDate, &ss, &se, &i.Role, &aa, &sid, &i.AttendanceStatus, &notes, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan staff schedule"}
 		}
-		if ss.Valid { i.ShiftStart = &ss.V }
-		if se.Valid { i.ShiftEnd = &se.V }
-		if aa.Valid { i.AssignedArea = &aa.V }
-		if sid.Valid { i.SupervisorID = &sid.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if ss.Valid {
+			i.ShiftStart = &ss.V
+		}
+		if se.Valid {
+			i.ShiftEnd = &se.V
+		}
+		if aa.Valid {
+			i.AssignedArea = &aa.V
+		}
+		if sid.Valid {
+			i.SupervisorID = &sid.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

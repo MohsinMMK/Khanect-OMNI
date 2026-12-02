@@ -57,14 +57,30 @@ describe("FieldError component logic", () => {
     expect(typeof FieldError).toBe("function");
   });
 
-  // Test 6: FieldError component is exportable and named correctly
-  it("field.tsx exports Field, FieldLabel, FieldError, FieldGroup, FieldDescription, FieldSet", async () => {
+  // Test 6: field.tsx re-exports the coss field parts (coss has no FieldGroup/FieldSet)
+  it("field.tsx exports Field, FieldLabel, FieldError, FieldDescription, Fieldset, FieldsetLegend", async () => {
     const fieldModule = await import("../field");
-    expect(typeof fieldModule.Field).toBe("function");
-    expect(typeof fieldModule.FieldLabel).toBe("function");
-    expect(typeof fieldModule.FieldError).toBe("function");
-    expect(typeof fieldModule.FieldGroup).toBe("function");
-    expect(typeof fieldModule.FieldDescription).toBe("function");
-    expect(typeof fieldModule.FieldSet).toBe("function");
+    for (const name of ["Field", "FieldLabel", "FieldError", "FieldDescription", "Fieldset", "FieldsetLegend"] as const) {
+      expect(typeof fieldModule[name], name).toBe("function");
+    }
+    expect("FieldGroup" in fieldModule).toBe(false);
+  });
+});
+
+describe("getFieldErrorMessages", () => {
+  it("normalises strings, Standard Schema issues and other values", async () => {
+    const { getFieldErrorMessages } = await import("../field");
+    expect(getFieldErrorMessages(["Required", { message: "Too short" }, 42])).toEqual([
+      "Required",
+      "Too short",
+      "42",
+    ]);
+  });
+
+  it("drops empty values and de-duplicates messages", async () => {
+    const { getFieldErrorMessages } = await import("../field");
+    expect(getFieldErrorMessages([null, undefined, "", { message: "" }, "Required", { message: "Required" }])).toEqual([
+      "Required",
+    ]);
   });
 });

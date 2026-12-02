@@ -36,18 +36,42 @@ func (s *Service) ListInsuranceTPAMasters(ctx context.Context) (*InsuranceTPAMas
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAName, &tc, &ln, &ad, &ci, &st, &pc, &cp, &ce, &cph, &asd, &aed, &cr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA master"}
 		}
-		if tc.Valid { i.TPACode = &tc.V }
-		if ln.Valid { i.LicenseNumber = &ln.V }
-		if ad.Valid { i.Address = &ad.V }
-		if ci.Valid { i.City = &ci.V }
-		if st.Valid { i.State = &st.V }
-		if pc.Valid { i.Pincode = &pc.V }
-		if cp.Valid { i.ContactPerson = &cp.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if cph.Valid { i.ContactPhone = &cph.V }
-		if asd.Valid { i.AgreementStartDate = &asd.V }
-		if aed.Valid { i.AgreementEndDate = &aed.V }
-		if cr.Valid { i.CommissionRate = &cr.V }
+		if tc.Valid {
+			i.TPACode = &tc.V
+		}
+		if ln.Valid {
+			i.LicenseNumber = &ln.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if ci.Valid {
+			i.City = &ci.V
+		}
+		if st.Valid {
+			i.State = &st.V
+		}
+		if pc.Valid {
+			i.Pincode = &pc.V
+		}
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if cph.Valid {
+			i.ContactPhone = &cph.V
+		}
+		if asd.Valid {
+			i.AgreementStartDate = &asd.V
+		}
+		if aed.Valid {
+			i.AgreementEndDate = &aed.V
+		}
+		if cr.Valid {
+			i.CommissionRate = &cr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -80,16 +104,36 @@ func (s *Service) ListInsuranceTPAClaims(ctx context.Context) (*InsuranceTPAClai
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.PatientID, &i.ClaimNumber, &pn, &i.ClaimType, &i.ClaimAmount, &i.ApprovedAmount, &i.PaidAmount, &i.DeductibleAmount, &i.CoPayAmount, &ad, &dd, &diag, &td, &ds, &i.ClaimStatus, &rr, &sd, &apd, &sed, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA claim"}
 		}
-		if pn.Valid { i.PolicyNumber = &pn.V }
-		if ad.Valid { i.AdmissionDate = &ad.V }
-		if dd.Valid { i.DischargeDate = &dd.V }
-		if diag.Valid { i.Diagnosis = &diag.V }
-		if td.Valid { i.TreatmentDetails = &td.V }
-		if ds.Valid { i.DocumentsSubmitted = &ds.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
-		if sd.Valid { i.SubmittedDate = &sd.V }
-		if apd.Valid { i.ApprovedDate = &apd.V }
-		if sed.Valid { i.SettledDate = &sed.V }
+		if pn.Valid {
+			i.PolicyNumber = &pn.V
+		}
+		if ad.Valid {
+			i.AdmissionDate = &ad.V
+		}
+		if dd.Valid {
+			i.DischargeDate = &dd.V
+		}
+		if diag.Valid {
+			i.Diagnosis = &diag.V
+		}
+		if td.Valid {
+			i.TreatmentDetails = &td.V
+		}
+		if ds.Valid {
+			i.DocumentsSubmitted = &ds.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
+		if sd.Valid {
+			i.SubmittedDate = &sd.V
+		}
+		if apd.Valid {
+			i.ApprovedDate = &apd.V
+		}
+		if sed.Valid {
+			i.SettledDate = &sed.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -123,16 +167,36 @@ func (s *Service) ListInsuranceTPAPreauth(ctx context.Context) (*InsuranceTPAPre
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.PatientID, &i.PreauthNumber, &pn, &i.RequestedAmount, &i.ApprovedAmount, &tt, &ed, &dn, &dr, &da, &i.PreauthStatus, &rr, &rd, &ad, &ved, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA preauth"}
 		}
-		if pn.Valid { i.PolicyNumber = &pn.V }
-		if tt.Valid { i.TreatmentType = &tt.V }
-		if ed.Valid { i.EstimatedDays = &ed.V }
-		if dn.Valid { i.DoctorName = &dn.V }
-		if dr.Valid { i.DoctorRemarks = &dr.V }
-		if da.Valid { i.DocumentsAttached = &da.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
-		if rd.Valid { i.RequestedDate = &rd.V }
-		if ad.Valid { i.ApprovedDate = &ad.V }
-		if ved.Valid { i.ValidityEndDate = &ved.V }
+		if pn.Valid {
+			i.PolicyNumber = &pn.V
+		}
+		if tt.Valid {
+			i.TreatmentType = &tt.V
+		}
+		if ed.Valid {
+			i.EstimatedDays = &ed.V
+		}
+		if dn.Valid {
+			i.DoctorName = &dn.V
+		}
+		if dr.Valid {
+			i.DoctorRemarks = &dr.V
+		}
+		if da.Valid {
+			i.DocumentsAttached = &da.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
+		if rd.Valid {
+			i.RequestedDate = &rd.V
+		}
+		if ad.Valid {
+			i.ApprovedDate = &ad.V
+		}
+		if ved.Valid {
+			i.ValidityEndDate = &ved.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -168,13 +232,27 @@ func (s *Service) ListInsuranceTPACashless(ctx context.Context) (*InsuranceTPACa
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.PatientID, &hid, &cn, &pn, &eid, &ad, &i.EstimatedAmount, &i.ApprovedAmount, &da, &i.FinalBillAmount, &i.SettledAmount, &i.CashlessStatus, &rr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA cashless"}
 		}
-		if hid.Valid { i.HospitalID = &hid.V }
-		if cn.Valid { i.CardNumber = &cn.V }
-		if pn.Valid { i.PolicyNumber = &pn.V }
-		if eid.Valid { i.EmpID = &eid.V }
-		if ad.Valid { i.AdmissionDate = &ad.V }
-		if da.Valid { i.DischargeApproved = &da.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
+		if hid.Valid {
+			i.HospitalID = &hid.V
+		}
+		if cn.Valid {
+			i.CardNumber = &cn.V
+		}
+		if pn.Valid {
+			i.PolicyNumber = &pn.V
+		}
+		if eid.Valid {
+			i.EmpID = &eid.V
+		}
+		if ad.Valid {
+			i.AdmissionDate = &ad.V
+		}
+		if da.Valid {
+			i.DischargeApproved = &da.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -209,14 +287,30 @@ func (s *Service) ListInsuranceTPADenials(ctx context.Context) (*InsuranceTPADen
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &cid, &pid, &dc, &i.DenialReason, &dcat, &ra, &af, &ad, &ao, &i.FinalStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA denial"}
 		}
-		if cid.Valid { i.ClaimID = &cid.V }
-		if pid.Valid { i.PreauthID = &pid.V }
-		if dc.Valid { i.DenialCode = &dc.V }
-		if dcat.Valid { i.DenialCategory = &dcat.V }
-		if ra.Valid { i.RemedyAction = &ra.V }
-		if af.Valid { i.AppealFiled = &af.V }
-		if ad.Valid { i.AppealDate = &ad.V }
-		if ao.Valid { i.AppealOutcome = &ao.V }
+		if cid.Valid {
+			i.ClaimID = &cid.V
+		}
+		if pid.Valid {
+			i.PreauthID = &pid.V
+		}
+		if dc.Valid {
+			i.DenialCode = &dc.V
+		}
+		if dcat.Valid {
+			i.DenialCategory = &dcat.V
+		}
+		if ra.Valid {
+			i.RemedyAction = &ra.V
+		}
+		if af.Valid {
+			i.AppealFiled = &af.V
+		}
+		if ad.Valid {
+			i.AppealDate = &ad.V
+		}
+		if ao.Valid {
+			i.AppealOutcome = &ao.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -249,11 +343,21 @@ func (s *Service) ListInsuranceTPASettlements(ctx context.Context) (*InsuranceTP
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.ClaimID, &sn, &i.BilledAmount, &i.ApprovedAmount, &i.TDSAmount, &i.NetPayable, &i.PaidAmount, &pd, &pm, &pr, &utr, &i.ReconciliationStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA settlement"}
 		}
-		if sn.Valid { i.SettlementNumber = &sn.V }
-		if pd.Valid { i.PaymentDate = &pd.V }
-		if pm.Valid { i.PaymentMode = &pm.V }
-		if pr.Valid { i.PaymentReference = &pr.V }
-		if utr.Valid { i.UTRNumber = &utr.V }
+		if sn.Valid {
+			i.SettlementNumber = &sn.V
+		}
+		if pd.Valid {
+			i.PaymentDate = &pd.V
+		}
+		if pm.Valid {
+			i.PaymentMode = &pm.V
+		}
+		if pr.Valid {
+			i.PaymentReference = &pr.V
+		}
+		if utr.Valid {
+			i.UTRNumber = &utr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -288,15 +392,33 @@ func (s *Service) ListInsuranceTPAPolicies(ctx context.Context) (*InsuranceTPAPo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.PolicyNumber, &phn, &pt, &i.SumInsured, &i.PremiumAmount, &psd, &ped, &wpd, &pedc, &mc, &dcc, &oc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA policy"}
 		}
-		if phn.Valid { i.PolicyHolderName = &phn.V }
-		if pt.Valid { i.PolicyType = &pt.V }
-		if psd.Valid { i.PolicyStartDate = &psd.V }
-		if ped.Valid { i.PolicyEndDate = &ped.V }
-		if wpd.Valid { i.WaitingPeriodDays = &wpd.V }
-		if pedc.Valid { i.PreExistingDiseaseCover = &pedc.V }
-		if mc.Valid { i.MaternityCover = &mc.V }
-		if dcc.Valid { i.DayCareCover = &dcc.V }
-		if oc.Valid { i.OPDCover = &oc.V }
+		if phn.Valid {
+			i.PolicyHolderName = &phn.V
+		}
+		if pt.Valid {
+			i.PolicyType = &pt.V
+		}
+		if psd.Valid {
+			i.PolicyStartDate = &psd.V
+		}
+		if ped.Valid {
+			i.PolicyEndDate = &ped.V
+		}
+		if wpd.Valid {
+			i.WaitingPeriodDays = &wpd.V
+		}
+		if pedc.Valid {
+			i.PreExistingDiseaseCover = &pedc.V
+		}
+		if mc.Valid {
+			i.MaternityCover = &mc.V
+		}
+		if dcc.Valid {
+			i.DayCareCover = &dcc.V
+		}
+		if oc.Valid {
+			i.OPDCover = &oc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -330,17 +452,39 @@ func (s *Service) ListInsuranceTPANetworkHospitals(ctx context.Context) (*Insura
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.HospitalName, &hc, &ad, &ci, &st, &cp, &cph, &ce, &at, &atc, &dp, &ia, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA network hospital"}
 		}
-		if hc.Valid { i.HospitalCode = &hc.V }
-		if ad.Valid { i.Address = &ad.V }
-		if ci.Valid { i.City = &ci.V }
-		if st.Valid { i.State = &st.V }
-		if cp.Valid { i.ContactPerson = &cp.V }
-		if cph.Valid { i.ContactPhone = &cph.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if at.Valid { i.AgreementType = &at.V }
-		if atc.Valid { i.AgreedTariffCategory = &atc.V }
-		if dp.Valid { i.DiscountPercentage = &dp.V }
-		if ia.Valid { i.IsActive = &ia.V }
+		if hc.Valid {
+			i.HospitalCode = &hc.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if ci.Valid {
+			i.City = &ci.V
+		}
+		if st.Valid {
+			i.State = &st.V
+		}
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if cph.Valid {
+			i.ContactPhone = &cph.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if at.Valid {
+			i.AgreementType = &at.V
+		}
+		if atc.Valid {
+			i.AgreedTariffCategory = &atc.V
+		}
+		if dp.Valid {
+			i.DiscountPercentage = &dp.V
+		}
+		if ia.Valid {
+			i.IsActive = &ia.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -374,13 +518,27 @@ func (s *Service) ListInsuranceTPAGrievances(ctx context.Context) (*InsuranceTPA
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &pid, &cid, &i.GrievanceNumber, &gt, &i.Description, &er, &at, &res, &rd, &i.EscalationLevel, &i.GrievanceStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA grievance"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if cid.Valid { i.ClaimID = &cid.V }
-		if gt.Valid { i.GrievanceType = &gt.V }
-		if er.Valid { i.ExpectedResolution = &er.V }
-		if at.Valid { i.AssignedTo = &at.V }
-		if res.Valid { i.Resolution = &res.V }
-		if rd.Valid { i.ResolutionDate = &rd.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if cid.Valid {
+			i.ClaimID = &cid.V
+		}
+		if gt.Valid {
+			i.GrievanceType = &gt.V
+		}
+		if er.Valid {
+			i.ExpectedResolution = &er.V
+		}
+		if at.Valid {
+			i.AssignedTo = &at.V
+		}
+		if res.Valid {
+			i.Resolution = &res.V
+		}
+		if rd.Valid {
+			i.ResolutionDate = &rd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -414,11 +572,21 @@ func (s *Service) ListInsuranceTPAReconciliation(ctx context.Context) (*Insuranc
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &rp, &i.TotalClaims, &i.TotalBilled, &i.TotalApproved, &i.TotalPaid, &i.DifferenceAmount, &i.MatchedCount, &i.MismatchCount, &rn, &fby, &fb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA reconciliation"}
 		}
-		if rp.Valid { i.ReconciliationPeriod = &rp.V }
-		if rn.Valid { i.ReconciliationNotes = &rn.V }
-		if fby.Valid { i.FinalizedBy = &fby.V }
-		if fb.Valid { i.FinalizedDate = &fb.V }
-		if fd.Valid { i.FinalizedDate = &fd.V }
+		if rp.Valid {
+			i.ReconciliationPeriod = &rp.V
+		}
+		if rn.Valid {
+			i.ReconciliationNotes = &rn.V
+		}
+		if fby.Valid {
+			i.FinalizedBy = &fby.V
+		}
+		if fb.Valid {
+			i.FinalizedDate = &fb.V
+		}
+		if fd.Valid {
+			i.FinalizedDate = &fd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -452,11 +620,21 @@ func (s *Service) ListInsuranceTPADocuments(ctx context.Context) (*InsuranceTPAD
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &cid, &i.DocumentType, &dn, &fu, &ub, &ud, &i.VerificationStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA document"}
 		}
-		if cid.Valid { i.ClaimID = &cid.V }
-		if dn.Valid { i.DocumentName = &dn.V }
-		if fu.Valid { i.FileURL = &fu.V }
-		if ub.Valid { i.UploadedBy = &ub.V }
-		if ud.Valid { i.UploadedDate = &ud.V }
+		if cid.Valid {
+			i.ClaimID = &cid.V
+		}
+		if dn.Valid {
+			i.DocumentName = &dn.V
+		}
+		if fu.Valid {
+			i.FileURL = &fu.V
+		}
+		if ub.Valid {
+			i.UploadedBy = &ub.V
+		}
+		if ud.Valid {
+			i.UploadedDate = &ud.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -490,11 +668,21 @@ func (s *Service) ListInsuranceTPAReports(ctx context.Context) (*InsuranceTPARep
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TPAID, &i.ReportName, &rp, &rt, &i.TotalClaims, &i.ApprovedClaims, &i.RejectedClaims, &i.PendingClaims, &i.TotalBilled, &i.TotalSettled, &tat, &cr, &gb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan insurance TPA report"}
 		}
-		if rp.Valid { i.ReportPeriod = &rp.V }
-		if rt.Valid { i.ReportType = &rt.V }
-		if tat.Valid { i.AverageTATDays = &tat.V }
-		if cr.Valid { i.ClaimRatio = &cr.V }
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if rp.Valid {
+			i.ReportPeriod = &rp.V
+		}
+		if rt.Valid {
+			i.ReportType = &rt.V
+		}
+		if tat.Valid {
+			i.AverageTATDays = &tat.V
+		}
+		if cr.Valid {
+			i.ClaimRatio = &cr.V
+		}
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

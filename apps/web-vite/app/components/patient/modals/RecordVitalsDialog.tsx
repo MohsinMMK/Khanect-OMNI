@@ -4,15 +4,16 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
+  DialogPanel,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
+  toastManager,
 } from "@khanect/ui";
 import { useRecordVitalMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface RecordVitalsDialogProps {
   open: boolean;
@@ -54,11 +55,11 @@ export function RecordVitalsDialog({
         },
         {
           onSuccess: () => {
-            toast.success("Vitals recorded");
+            toastManager.add({ type: "success", title: "Vitals recorded" });
             form.reset();
             onOpenChange(false);
           },
-          onError: () => toast.error("Failed to record vitals"),
+          onError: () => toastManager.add({ type: "error", title: "Failed to record vitals" }),
         },
       );
     },
@@ -66,7 +67,7 @@ export function RecordVitalsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Record vitals</DialogTitle>
         </DialogHeader>
@@ -75,57 +76,58 @@ export function RecordVitalsDialog({
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-4"
+          className="contents"
         >
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: "Temperature (°C)", field: "temperatureC" as const, placeholder: "36.8" },
-              { label: "Pulse (bpm)", field: "pulseBpm" as const, placeholder: "72" },
-              { label: "Systolic BP", field: "systolicBp" as const, placeholder: "120" },
-              { label: "Diastolic BP", field: "diastolicBp" as const, placeholder: "80" },
-              { label: "SpO₂ (%)", field: "oxygenSaturationPct" as const, placeholder: "98" },
-              {
-                label: "Resp. rate (/min)",
-                field: "respiratoryRateBpm" as const,
-                placeholder: "16",
-              },
-            ].map(({ label, field, placeholder }) => (
-              <form.Field key={field} name={field}>
-                {(f) => (
-                  <div className="gap-y-1">
-                    <Label htmlFor={field} className="text-xs">
-                      {label}
-                    </Label>
-                    <Input
-                      id={field}
-                      type="number"
-                      step="any"
-                      placeholder={placeholder}
-                      value={f.state.value}
-                      onChange={(e) => f.handleChange(e.target.value)}
-                    />
-                  </div>
-                )}
-              </form.Field>
-            ))}
-          </div>
+          <DialogPanel className="flex flex-col gap-4">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: "Temperature (°C)", field: "temperatureC" as const, placeholder: "36.8" },
+                { label: "Pulse (bpm)", field: "pulseBpm" as const, placeholder: "72" },
+                { label: "Systolic BP", field: "systolicBp" as const, placeholder: "120" },
+                { label: "Diastolic BP", field: "diastolicBp" as const, placeholder: "80" },
+                { label: "SpO₂ (%)", field: "oxygenSaturationPct" as const, placeholder: "98" },
+                {
+                  label: "Resp. rate (/min)",
+                  field: "respiratoryRateBpm" as const,
+                  placeholder: "16",
+                },
+              ].map(({ label, field, placeholder }) => (
+                <form.Field key={field} name={field}>
+                  {(f) => (
+                    <div className="flex flex-col gap-1">
+                      <Label htmlFor={field} className="text-xs">
+                        {label}
+                      </Label>
+                      <Input
+                        id={field}
+                        type="number"
+                        step="any"
+                        placeholder={placeholder}
+                        value={f.state.value}
+                        onChange={(e) => f.handleChange(e.target.value)}
+                      />
+                    </div>
+                  )}
+                </form.Field>
+              ))}
+            </div>
 
-          <form.Field name="notes">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="notes" className="text-xs">
-                  Notes (optional)
-                </Label>
-                <Input
-                  id="notes"
-                  placeholder="Any observations…"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                />
-              </div>
-            )}
-          </form.Field>
-
+            <form.Field name="notes">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="notes" className="text-xs">
+                    Notes (optional)
+                  </Label>
+                  <Input
+                    id="notes"
+                    placeholder="Any observations…"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                  />
+                </div>
+              )}
+            </form.Field>
+          </DialogPanel>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
@@ -135,7 +137,7 @@ export function RecordVitalsDialog({
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

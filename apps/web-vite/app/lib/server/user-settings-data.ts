@@ -9,6 +9,7 @@
 
 import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
+import { safeServerError } from "./safe-error";
 
 interface UserSettingsRow {
   id: string;
@@ -69,7 +70,7 @@ export async function fetchUserSettings({
         .single();
 
       if (insertError) {
-        throw new Error(`Failed to create user settings: ${insertError.message}`);
+        throw safeServerError("Failed to create user settings", insertError);
       }
 
       const row = inserted as UserSettingsRow;
@@ -84,7 +85,7 @@ export async function fetchUserSettings({
       };
     }
 
-    throw new Error(`Failed to fetch user settings: ${error.message}`);
+    throw safeServerError("Failed to fetch user settings", error);
   }
 
   const row = data as UserSettingsRow;
@@ -145,7 +146,7 @@ export async function updateUserSettings({
     .eq("tenant_id", tenantId);
 
   if (error) {
-    throw new Error(`Failed to update user settings: ${error.message}`);
+    throw safeServerError("Failed to update user settings", error);
   }
 
   return { success: true };

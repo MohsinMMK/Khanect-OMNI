@@ -2,9 +2,9 @@
  * Network Satisfaction Chart — patient ratings across hospitals.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Star } from "@/components/icons/hugeicons";
+import { StarIcon } from "lucide-react";
 import type { NetworkSatisfactionResponse } from "@khanect/data-layer";
 
 interface NetworkSatisfactionChartProps {
@@ -23,17 +23,17 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
             <CardDescription>30-day ratings</CardDescription>
           </div>
           <Badge variant="outline" className="text-xs">
-            <Star className="mr-1 size-3 text-muted-foreground" />
+            <StarIcon className="mr-1 size-3 text-muted-foreground" />
             {data.network_avg_rating.toFixed(1)} avg
           </Badge>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <div className="flex flex-col gap-3">
           {data.hospitals.map((h) => (
             <div key={h.hospital_id} className="flex items-center gap-3">
               <div className="w-32 shrink-0">
-                <p className="text-xs font-medium truncate">{h.hospital_name}</p>
+                <p className="text-xs font-medium truncate text-muted-foreground">{h.hospital_name}</p>
                 <p className="text-xs text-muted-foreground">{h.total_reviews} reviews</p>
               </div>
               <div className="flex-1">
@@ -53,7 +53,7 @@ export function NetworkSatisfactionChart({ data }: NetworkSatisfactionChartProps
             </div>
           ))}
         </div>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

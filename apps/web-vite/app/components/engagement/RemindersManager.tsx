@@ -5,24 +5,47 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "@khanect/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import {
-  Bell,
-  Calendar,
-  PaperPlaneRight,
-  CheckCircle,
-  XCircle,
-  Plus,
-  Pencil,
-  Envelope,
-  DeviceMobile,
-  MessageSquare,
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  Frame,
+  FramePanel,
   Spinner,
-} from "@/components/icons/hugeicons";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+} from "@khanect/ui";
+import { DataCard } from "@/components/shell/page-kit";
+import {
+  BellIcon,
+  CalendarIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  Loader2Icon,
+  MailIcon,
+  MessageSquareIcon,
+  PencilIcon,
+  PlusIcon,
+  SendIcon,
+  SmartphoneIcon,
+} from "lucide-react";
 import {
   allRemindersQueryOptions,
   createReminderServerFn,
@@ -50,60 +73,54 @@ function inferChannel(type: string): Channel {
 function ChannelIcon({ channel, className }: { channel: Channel; className?: string }) {
   switch (channel) {
     case "sms":
-      return <MessageSquare className={cn("size-3", className)} />;
+      return <MessageSquareIcon className={cn("size-3", className)} />;
     case "email":
-      return <Envelope className={cn("size-3", className)} />;
+      return <MailIcon className={cn("size-3", className)} />;
     case "push":
-      return <DeviceMobile className={cn("size-3", className)} />;
+      return <SmartphoneIcon className={cn("size-3", className)} />;
     default:
-      return <Bell className={cn("size-3", className)} />;
+      return <BellIcon className={cn("size-3", className)} />;
   }
 }
 
+/** Channel as a stock coss Badge. */
 function ChannelBadge({ channel }: { channel: Channel }) {
   switch (channel) {
     case "sms":
-      return <Badge className="bg-primary/10 text-primary text-xs">SMS</Badge>;
+      return <Badge>SMS</Badge>;
     case "email":
-      return <Badge className="bg-muted text-muted-foreground text-xs">Email</Badge>;
+      return <Badge variant="secondary">Email</Badge>;
     case "push":
-      return <Badge className="bg-muted text-muted-foreground text-xs">Push</Badge>;
+      return <Badge variant="secondary">Push</Badge>;
     default:
-      return (
-        <Badge variant="outline" className="text-xs">
-          {channel}
-        </Badge>
-      );
+      return <Badge variant="outline">{channel}</Badge>;
   }
 }
 
 function StatusIcon({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return <CheckCircle className="size-3 text-primary" />;
+      return <CircleCheckIcon className="size-3 text-primary" />;
     case "failed":
-      return <XCircle className="size-3 text-destructive" />;
+      return <CircleXIcon className="size-3 text-destructive" />;
     case "scheduled":
-      return <PaperPlaneRight className="size-3 text-muted-foreground" />;
+      return <SendIcon className="size-3 text-muted-foreground" />;
     default:
       return null;
   }
 }
 
+/** Delivery status as a stock coss Badge; only a failure is red. */
 function StatusBadge({ status }: { status: string }) {
   switch (status) {
     case "sent":
-      return <Badge className="bg-primary/10 text-primary text-xs">Delivered</Badge>;
+      return <Badge>Delivered</Badge>;
     case "failed":
-      return <Badge className="bg-destructive/10 text-destructive text-xs">Failed</Badge>;
+      return <Badge variant="destructive">Failed</Badge>;
     case "scheduled":
-      return <Badge className="bg-primary/10 text-primary text-xs">Pending</Badge>;
+      return <Badge>Pending</Badge>;
     default:
-      return (
-        <Badge variant="outline" className="text-xs">
-          {status}
-        </Badge>
-      );
+      return <Badge variant="outline">{status}</Badge>;
   }
 }
 
@@ -225,43 +242,45 @@ export function RemindersManager() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Spinner className="size-6 animate-spin text-primary" />
-        <span className="ml-2 text-sm text-muted-foreground">Loading reminders…</span>
+      <div className="flex items-center justify-center gap-2 py-10">
+        <Spinner />
+        <span className="text-sm text-muted-foreground">Loading reminders…</span>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 text-sm text-destructive">Failed to load reminders: {error.message}</div>
+      <Alert variant="error">
+        <CircleAlertIcon />
+        <AlertDescription>Failed to load reminders. Refresh the page or try again later.</AlertDescription>
+      </Alert>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col gap-4">
-        <TabsList variant="line" className="w-full justify-start">
-          <TabsTrigger value="schedule" className="flex items-center gap-2">
-            <Calendar className="size-4" />
+        <TabsList variant="underline" className="w-full justify-start">
+          <TabsTab value="schedule" className="flex items-center gap-2">
+            <CalendarIcon className="size-4" />
             Schedule
-          </TabsTrigger>
-          <TabsTrigger value="log" className="flex items-center gap-2">
-            <PaperPlaneRight className="size-4" />
+          </TabsTab>
+          <TabsTab value="log" className="flex items-center gap-2">
+            <SendIcon className="size-4" />
             Delivery Log
-          </TabsTrigger>
-          <TabsTrigger value="templates" className="flex items-center gap-2">
-            <Bell className="size-4" />
+          </TabsTab>
+          <TabsTab value="templates" className="flex items-center gap-2">
+            <BellIcon className="size-4" />
             Templates
-          </TabsTrigger>
+          </TabsTab>
         </TabsList>
 
-        <TabsContent value="schedule" className="flex flex-col gap-4">
+        <TabsPanel value="schedule" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Upcoming Reminders</h2>
             <Button
               size="sm"
-              className="flex items-center gap-2"
               onClick={() =>
                 createReminder.mutate({
                   patient_id: crypto.randomUUID(),
@@ -273,25 +292,25 @@ export function RemindersManager() {
               disabled={createReminder.isPending}
             >
               {createReminder.isPending ? (
-                <Spinner className="animate-spin" data-icon="inline-end" />
+                <Loader2Icon className="animate-spin" data-icon="inline-start" />
               ) : (
-                <Plus data-icon="inline-end" />
+                <PlusIcon data-icon="inline-start" />
               )}
               Add Reminder
             </Button>
           </div>
           {scheduleReminders.length === 0 ? (
-            <div className="py-6 text-center text-sm text-muted-foreground">
-              No upcoming reminders.
-            </div>
+            <Empty className="py-6 md:py-6">
+              <EmptyDescription>No upcoming reminders.</EmptyDescription>
+            </Empty>
           ) : (
             <div className="flex flex-col gap-4">
               {groupByDate(scheduleReminders).map(([date, items]) => (
                 <div key={date} className="flex flex-col gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="flex size-8 items-center justify-center rounded-3xl bg-primary/10 text-primary">
-                      <span className="text-xs font-semibold">{new Date(date).getDate()}</span>
-                    </div>
+                    <Badge variant="outline" size="lg" className="tabular-nums">
+                      {new Date(date).getDate()}
+                    </Badge>
                     <span className="text-sm font-medium">
                       {new Date(date).toLocaleDateString("en-IN", {
                         weekday: "long",
@@ -300,9 +319,9 @@ export function RemindersManager() {
                       })}
                     </span>
                   </div>
-                  <div className="flex flex-col gap-2 pl-10">
+                  <Frame className="ms-10">
                     {items.map((reminder) => (
-                      <Card key={reminder.id} className="flex items-center justify-between p-3">
+                      <FramePanel key={reminder.id} className="flex items-center justify-between p-3">
                         <div className="flex flex-col gap-1">
                           <span className="text-sm font-medium">{reminder.patient}</span>
                           <div className="flex items-center gap-2">
@@ -316,29 +335,29 @@ export function RemindersManager() {
                           </span>
                           <Button
                             variant="ghost"
-                            size="icon"
-                            className="size-7"
+                            size="icon-sm"
+                            aria-label="Delete reminder"
                             onClick={() => deleteReminder.mutate(reminder.id)}
                             disabled={deleteReminder.isPending}
                           >
-                            <XCircle className="text-destructive" data-icon="inline-end" />
+                            <CircleXIcon className="text-destructive" />
                           </Button>
                         </div>
-                      </Card>
+                      </FramePanel>
                     ))}
-                  </div>
+                  </Frame>
                 </div>
               ))}
             </div>
           )}
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="log" className="flex flex-col gap-4">
+        <TabsPanel value="log" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Delivery Log</h2>
           </div>
-          <Card>
-            <Table>
+          <DataCard layout="table">
+            <Table variant="card">
               <TableHeader>
                 <TableRow>
                   <TableHead>Patient</TableHead>
@@ -372,38 +391,42 @@ export function RemindersManager() {
                 ))}
               </TableBody>
             </Table>
-          </Card>
-        </TabsContent>
+          </DataCard>
+        </TabsPanel>
 
-        <TabsContent value="templates" className="flex flex-col gap-4">
+        <TabsPanel value="templates" className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold">Recent Templates</h2>
           </div>
           {templates.length === 0 ? (
-            <div className="py-6 text-center text-sm text-muted-foreground">
-              No templates yet. Reminders will appear here as they are created.
-            </div>
+            <Empty className="py-6 md:py-6">
+              <EmptyDescription>
+                No templates yet. Reminders will appear here as they are created.
+              </EmptyDescription>
+            </Empty>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {templates.map((template) => (
-                <Card key={template.id} className="flex flex-col">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm font-semibold">{template.name}</CardTitle>
-                      <Button variant="ghost" size="icon" className="size-7">
-                        <Pencil data-icon="inline-start" />
-                      </Button>
+                <Card key={template.id}>
+                  <CardHeader>
+                    <CardTitle>{template.name}</CardTitle>
+                    <div>
+                      <ChannelBadge channel={template.channel} />
                     </div>
-                    <ChannelBadge channel={template.channel} />
+                    <CardAction>
+                      <Button variant="ghost" size="icon-sm" aria-label="Edit template">
+                        <PencilIcon />
+                      </Button>
+                    </CardAction>
                   </CardHeader>
-                  <CardContent className="pt-0">
+                  <CardPanel>
                     <p className="text-xs text-muted-foreground line-clamp-3">{template.content}</p>
-                  </CardContent>
+                  </CardPanel>
                 </Card>
               ))}
             </div>
           )}
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </div>
   );

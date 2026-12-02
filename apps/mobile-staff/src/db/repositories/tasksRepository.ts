@@ -1,7 +1,7 @@
 import type { Task } from '@khanect/data-layer';
 import { getStaffDatabase } from '../database';
 import { TaskModel } from '../models';
-import { asString, RawRecord, toTimestamp } from './utils';
+import { asString, RawRecord, toTimestamp, registerRepositoryCache } from './utils';
 
 const TASK_STATUSES: Task['status'][] = ['pending', 'in_progress', 'completed', 'cancelled'];
 const TASK_PRIORITIES: Task['priority'][] = ['low', 'medium', 'high', 'urgent'];
@@ -68,6 +68,10 @@ function writeTaskRaw(raw: RawRecord, task: Task): void {
 
 const taskCache = new Map<string, Task>();
 let hydrated = false;
+registerRepositoryCache(() => {
+  taskCache.clear();
+  hydrated = false;
+});
 
 async function hydrateCache(): Promise<void> {
   if (hydrated) {

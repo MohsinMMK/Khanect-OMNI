@@ -1,2 +1,13 @@
-export { CommandPaletteProvider, useCommandPalette } from "./CommandPaletteProvider";
-export { CommandPalette } from "./CommandPalette";
+export {
+  CommandPaletteProvider,
+  useCommandPalette,
+  useCommandPaletteOverride,
+  useShellCommandPalette,
+} from "./CommandPaletteProvider";
+export {
+  CommandMenuDialog,
+  CommandPalette,
+  rankCommandGroups,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+} from "./CommandPalette";

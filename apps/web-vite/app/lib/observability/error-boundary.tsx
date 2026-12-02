@@ -1,8 +1,20 @@
-import React, { Component, type ReactNode, type ErrorInfo } from "react";
+import { Component, type ReactNode, type ErrorInfo } from "react";
 import { createLogger } from "./logging";
-import { Button } from "@khanect/ui";
-import { Alert, AlertDescription, AlertTitle } from "@khanect/ui";
-import { Warning } from "@/components/icons/hugeicons";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Card,
+  CardPanel,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@khanect/ui";
+import { TriangleAlertIcon } from "lucide-react";
 
 const logger = createLogger("ErrorBoundary");
 
@@ -70,76 +82,61 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       // Default error UI - safe, no internal details
       return (
         <div className="flex min-h-screen items-center justify-center bg-background p-4">
-          <div className="flex w-full max-w-md flex-col gap-6 rounded-xl border bg-card p-8 text-center shadow-sm">
-            <div className="flex justify-center">
-              <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-                <Warning className="size-8" aria-hidden="true" />
-              </div>
-            </div>
+          <Card className="w-full max-w-md">
+            <CardPanel className="flex flex-col gap-6">
+              <Empty className="px-0 py-0 md:py-0">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <TriangleAlertIcon aria-hidden="true" className="text-destructive" />
+                  </EmptyMedia>
+                  <EmptyTitle role="heading" aria-level={1}>
+                    Something went wrong
+                  </EmptyTitle>
+                  <EmptyDescription>
+                    Please try again or contact support if the problem persists.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                    <Button onClick={this.handleReload}>Reload Page</Button>
+                    <Button variant="outline" onClick={this.handleGoHome}>
+                      Go to Dashboard
+                    </Button>
+                  </div>
+                </EmptyContent>
+              </Empty>
 
-            <div className="flex flex-col gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
-              <p className="text-sm text-muted-foreground">
-                Please try again or contact support if the problem persists.
-              </p>
-            </div>
+              {this.state.errorId && (
+                <Alert>
+                  <AlertTitle>Reference ID</AlertTitle>
+                  <AlertDescription>
+                    <code>{this.state.errorId}</code>
+                  </AlertDescription>
+                </Alert>
+              )}
 
-            {this.state.errorId && (
-              <Alert>
-                <AlertTitle>Reference ID</AlertTitle>
-                <AlertDescription>
-                  <code className="font-mono text-xs">{this.state.errorId}</code>
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button onClick={this.handleReload}>Reload Page</Button>
-              <Button variant="outline" onClick={this.handleGoHome}>
-                Go to Dashboard
-              </Button>
-            </div>
-
-            {import.meta.env.DEV && this.state.error && (
-              <details className="rounded-lg border bg-destructive/5 p-4 text-left">
-                <summary className="cursor-pointer font-medium text-destructive">
-                  Development Error Details
-                </summary>
-                <pre className="mt-4 overflow-auto text-xs text-destructive">
-                  {this.state.error.stack}
-                </pre>
-              </details>
-            )}
-          </div>
+              {import.meta.env.DEV && this.state.error && (
+                <Alert variant="error">
+                  <AlertDescription>
+                    <details>
+                      <summary className="cursor-pointer font-medium text-destructive">
+                        Development Error Details
+                      </summary>
+                      <pre className="mt-4 overflow-auto text-xs text-destructive">
+                        {this.state.error.stack}
+                      </pre>
+                    </details>
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardPanel>
+          </Card>
         </div>
       );
     }
 
     return this.props.children;
   }
-}
-
-/**
- * Simple error component for route-level error handling.
- */
-export function RouteErrorComponent({ error }: { error: Error }): React.ReactElement {
-  const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-  logger.error("Route error", error, { errorId });
-
-  return (
-    <div className="flex min-h-[400px] items-center justify-center p-4">
-      <div className="text-center">
-        <h2 className="mb-2 text-xl font-semibold">Unable to load this page</h2>
-        <p className="mb-4 text-muted-foreground">
-          There was a problem loading this content. Please try again.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Reference: <code>{errorId}</code>
-        </p>
-      </div>
-    </div>
-  );
 }
 
 /**

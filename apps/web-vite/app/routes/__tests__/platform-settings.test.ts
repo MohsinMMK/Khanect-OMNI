@@ -29,7 +29,7 @@ describe("platform settings source contract", () => {
     expect(source).not.toContain("setAccent");
     expect(source).not.toContain("bg-secondary");
     expect(source).not.toContain("bg-primary/10");
-    expect(source).toContain("official taupe preset");
+    expect(source).toContain("coss neutral theme");
   });
 
   it("does not contain the old broken light/dark/system theme select", () => {
@@ -44,9 +44,9 @@ describe("platform settings source contract", () => {
     expect(source).toContain('data-testid="email-error"');
   });
 
-  it("imports Sun and Moon Hugeicons icons", () => {
-    expect(source).toContain("Sun");
-    expect(source).toContain("Moon");
+  it("imports Sun and Moon lucide icons", () => {
+    expect(source).toContain("SunIcon");
+    expect(source).toContain("MoonIcon");
   });
 
   it("persists non-theme settings to localStorage", () => {

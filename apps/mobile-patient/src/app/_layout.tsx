@@ -19,7 +19,7 @@ import { startPatientSyncWorker, stopPatientSyncWorker } from '../lib/sync/worke
 import { VoiceProvider } from '../contexts/VoiceContext';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
 import { voiceAnalytics } from '../lib/analytics/voice';
-import { parseDeepLink, getPatientRoute } from '@khanect/shared/navigation';
+import { resolveDeepLinkPath } from '@khanect/shared/navigation';
 import { setupSupabaseAutoRefresh } from '../lib/supabase';
 import { resolvePatientAuthRedirect } from '../lib/auth/route-guard';
 
@@ -133,37 +133,16 @@ export default function RootLayout() {
     };
   }, [isAuthenticated]);
 
-  // Deep link handler — resolves khanect:// URLs into validated navigation targets
+  // Deep link handler — resolves khanect:// URLs into validated navigation targets.
+  // Only allowlisted patient routes with UUID ids resolve; malformed links for
+  // this app fall back to home; links for other apps/schemes (including auth
+  // callbacks such as khanect://reset-password) are ignored here.
   const handleDeepLink = useCallback(
     (url: string) => {
       if (!isAuthenticated) return;
 
-      const appointmentsMatch = url.match(/^khanect:\/\/appointments\/(.+)$/);
-      if (appointmentsMatch) {
-        const id = appointmentsMatch[1];
-        router.replace(`/appointments/${id}`);
-        return;
-      }
-
-      const result = parseDeepLink(url);
-      if (!result.success) {
-        // Invalid deep link — stay on current screen
-        return;
-      }
-
-      // Only handle links targeting the patient app
-      if (result.data.app !== 'patient') return;
-
-      try {
-        const path = getPatientRoute(
-          result.data.route as Parameters<typeof getPatientRoute>[0],
-          result.data.params,
-        );
-        router.replace(path);
-      } catch {
-        // Unknown route — fall back to home
-        router.replace('/');
-      }
+      const path = resolveDeepLinkPath(url, 'patient');
+      if (path) router.replace(path);
     },
     [isAuthenticated, router],
   );

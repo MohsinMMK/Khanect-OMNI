@@ -5,20 +5,42 @@ import { useForm } from "@tanstack/react-form";
 import {
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogFooter,
+  DialogPanel,
   DialogHeader,
   DialogTitle,
   Input,
   Label,
-  NativeSelect,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
   Textarea,
+  toastManager,
 } from "@khanect/ui";
 import { useUploadPatientDocumentMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 const TEN_MB = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+
+type DocumentType =
+  | "lab_report"
+  | "imaging"
+  | "prescription"
+  | "discharge_summary"
+  | "consent"
+  | "other";
+
+const DOCUMENT_TYPE_ITEMS: { value: DocumentType; label: string }[] = [
+  { value: "lab_report", label: "lab report" },
+  { value: "imaging", label: "imaging" },
+  { value: "prescription", label: "prescription" },
+  { value: "discharge_summary", label: "discharge summary" },
+  { value: "consent", label: "consent" },
+  { value: "other", label: "other" },
+];
 
 interface Props {
   open: boolean;
@@ -47,7 +69,7 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
   const inputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
-    defaultValues: { name: "", type: "lab_report" as const, notes: "" },
+    defaultValues: { name: "", type: "lab_report" as DocumentType, notes: "" },
     onSubmit: async ({ value }) => {
       if (!value.name.trim()) return;
 
@@ -72,20 +94,23 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
           payload.contentType = file.type;
           payload.sizeBytes = file.size;
         } catch {
-          toast.error("Failed to read file");
+          toastManager.add({ type: "error", title: "Failed to read file" });
           return;
         }
       }
 
       mutation.mutate(payload, {
         onSuccess: () => {
-          toast.success(file ? "Document uploaded" : "Document attached");
+          toastManager.add({
+            type: "success",
+            title: file ? "Document uploaded" : "Document attached",
+          });
           form.reset();
           setFile(null);
           setFileError(null);
           onOpenChange(false);
         },
-        onError: () => toast.error("Failed to upload document"),
+        onError: () => toastManager.add({ type: "error", title: "Failed to upload document" }),
       });
     },
   });
@@ -114,7 +139,7 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md motion-safe:data-[state=open]:slide-in-from-right-[400px] motion-safe:data-[state=open]:duration-300 motion-safe:data-[state=open]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:data-[state=closed]:slide-out-to-right-[400px] motion-safe:data-[state=closed]:duration-300">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Upload document</DialogTitle>
         </DialogHeader>
@@ -123,88 +148,90 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-3"
+          className="contents"
         >
-          <form.Field name="name">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="doc-name" className="text-xs">
-                  Document name *
-                </Label>
-                <Input
-                  id="doc-name"
-                  placeholder="e.g. Blood test report"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                  maxLength={255}
-                  required
-                />
-              </div>
-            )}
-          </form.Field>
+          <DialogPanel className="flex flex-col gap-3">
+            <form.Field name="name">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="doc-name" className="text-xs">
+                    Document name *
+                  </Label>
+                  <Input
+                    id="doc-name"
+                    placeholder="e.g. Blood test report"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                    maxLength={255}
+                    required
+                  />
+                </div>
+              )}
+            </form.Field>
 
-          <div className="gap-y-1">
-            <Label htmlFor="doc-file" className="text-xs">
-              File (optional)
-            </Label>
-            <Input
-              id="doc-file"
-              ref={inputRef}
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onChange={handleFileChange}
-            />
-            {file && (
-              <p className="text-xs text-muted-foreground">
-                Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
-              </p>
-            )}
-            {fileError && <p className="text-xs text-destructive">{fileError}</p>}
-          </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="doc-file" className="text-xs">
+                File (optional)
+              </Label>
+              <Input
+                id="doc-file"
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                onChange={handleFileChange}
+              />
+              {file && (
+                <p className="text-xs text-muted-foreground">
+                  Selected: {file.name} ({(file.size / 1024).toFixed(1)} KB)
+                </p>
+              )}
+              {fileError && <p className="text-xs text-destructive">{fileError}</p>}
+            </div>
 
-          <form.Field name="type">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="doc-type" className="text-xs">
-                  Type
-                </Label>
-                <NativeSelect
-                  id="doc-type"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value as never)}
-                >
-                  {[
-                    "lab_report",
-                    "imaging",
-                    "prescription",
-                    "discharge_summary",
-                    "consent",
-                    "other",
-                  ].map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace("_", " ")}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-            )}
-          </form.Field>
-          <form.Field name="notes">
-            {(f) => (
-              <div className="gap-y-1">
-                <Label htmlFor="doc-notes" className="text-xs">
-                  Notes
-                </Label>
-                <Textarea
-                  id="doc-notes"
-                  rows={3}
-                  placeholder="Optional notes"
-                  value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
-                />
-              </div>
-            )}
-          </form.Field>
+            <form.Field name="type">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="doc-type" className="text-xs">
+                    Type
+                  </Label>
+                  <Select
+                    items={DOCUMENT_TYPE_ITEMS}
+                    value={f.state.value}
+                    onValueChange={(v) => {
+                      if (v !== null) f.handleChange(v);
+                    }}
+                  >
+                    <SelectTrigger id="doc-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {DOCUMENT_TYPE_ITEMS.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </div>
+              )}
+            </form.Field>
+            <form.Field name="notes">
+              {(f) => (
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor="doc-notes" className="text-xs">
+                    Notes
+                  </Label>
+                  <Textarea
+                    id="doc-notes"
+                    rows={3}
+                    placeholder="Optional notes"
+                    value={f.state.value}
+                    onChange={(e) => f.handleChange(e.target.value)}
+                  />
+                </div>
+              )}
+            </form.Field>
+          </DialogPanel>
           <DialogFooter>
             <Button
               type="button"
@@ -222,7 +249,7 @@ export function UploadDocumentDialog({ open, onOpenChange, patientId, runtime }:
             </Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

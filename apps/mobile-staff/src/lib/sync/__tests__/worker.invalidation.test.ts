@@ -25,6 +25,7 @@ function makeBaseTask(overrides?: Record<string, unknown>) {
 
 function makeBaseDeps(overrides?: Record<string, unknown>) {
   return {
+    getCurrentAuthor: vi.fn().mockResolvedValue({ staffId: 'staff-1', tenantId: 'tenant-1' }),
     listPendingSyncItems: vi.fn(),
     markSyncItemProcessing: vi.fn().mockResolvedValue(undefined),
     markSyncItemCompleted: vi.fn().mockResolvedValue(undefined),
@@ -61,6 +62,8 @@ describe('drainStaffSyncQueue — query invalidation', () => {
           payload: { id: 'task-1', status: 'in_progress' },
           status: 'pending',
           attempts: 0,
+          staffId: 'staff-1',
+          tenantId: 'tenant-1',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -87,6 +90,8 @@ describe('drainStaffSyncQueue — query invalidation', () => {
           payload: { id: 'task-1', priority: 'urgent' },
           status: 'pending',
           attempts: 0,
+          staffId: 'staff-1',
+          tenantId: 'tenant-1',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -113,6 +118,8 @@ describe('drainStaffSyncQueue — query invalidation', () => {
           payload: { id: 'task-1', status: 'in_progress' },
           status: 'pending',
           attempts: 0,
+          staffId: 'staff-1',
+          tenantId: 'tenant-1',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -150,6 +157,8 @@ describe('drainStaffSyncQueue — query invalidation', () => {
           payload: { id: 'task-1', status: 'completed' },
           status: 'pending',
           attempts: 0,
+          staffId: 'staff-1',
+          tenantId: 'tenant-1',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },

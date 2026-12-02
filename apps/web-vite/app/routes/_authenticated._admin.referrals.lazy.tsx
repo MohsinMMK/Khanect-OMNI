@@ -3,7 +3,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { ReferralsPanel } from "@/components/referrals/ReferralsPanel";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
 

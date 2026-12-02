@@ -248,8 +248,8 @@ func TestListScheduledReports_Pagination(t *testing.T) {
 	ctx := testContext(tenantID, uuid.New().String())
 
 	resp, err := svc.ListScheduledReports(ctx, &ScheduledReportListCriteria{
-		Page:   2,
-		Limit:  20,
+		Page:  2,
+		Limit: 20,
 	})
 	if err != nil {
 		t.Fatalf("ListScheduledReports() error = %v", err)

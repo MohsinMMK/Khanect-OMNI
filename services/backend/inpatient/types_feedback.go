@@ -74,51 +74,51 @@ type FeedbackDoctorRating struct {
 }
 
 type FeedbackComplaint struct {
-	ID                uuid.UUID  `json:"id"`
-	TenantID          uuid.UUID  `json:"tenant_id"`
-	ComplaintNumber   string     `json:"complaint_number"`
-	ComplainantName   string     `json:"complainant_name"`
-	ComplainantContact *string   `json:"complainant_contact,omitempty"`
-	ComplaintType     string     `json:"complaint_type"`
-	Description       string     `json:"description"`
-	Severity          string     `json:"severity"`
-	Status            string     `json:"status"`
-	AssignedTo        *uuid.UUID `json:"assigned_to,omitempty"`
-	ResolutionNotes   *string    `json:"resolution_notes,omitempty"`
-	ResolvedAt        *time.Time `json:"resolved_at,omitempty"`
-	CreatedAt         time.Time  `json:"created_at"`
-	UpdatedAt         time.Time  `json:"updated_at"`
+	ID                 uuid.UUID  `json:"id"`
+	TenantID           uuid.UUID  `json:"tenant_id"`
+	ComplaintNumber    string     `json:"complaint_number"`
+	ComplainantName    string     `json:"complainant_name"`
+	ComplainantContact *string    `json:"complainant_contact,omitempty"`
+	ComplaintType      string     `json:"complaint_type"`
+	Description        string     `json:"description"`
+	Severity           string     `json:"severity"`
+	Status             string     `json:"status"`
+	AssignedTo         *uuid.UUID `json:"assigned_to,omitempty"`
+	ResolutionNotes    *string    `json:"resolution_notes,omitempty"`
+	ResolvedAt         *time.Time `json:"resolved_at,omitempty"`
+	CreatedAt          time.Time  `json:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at"`
 }
 
 type FeedbackSentimentAnalysis struct {
-	ID              uuid.UUID `json:"id"`
-	TenantID        uuid.UUID `json:"tenant_id"`
-	SourceType      string    `json:"source_type"`
-	SourceID        uuid.UUID `json:"source_id"`
-	TextContent     string    `json:"text_content"`
-	SentimentScore  float64   `json:"sentiment_score"`
-	SentimentLabel  string    `json:"sentiment_label"`
-	Confidence      float64   `json:"confidence"`
-	Keywords        []string  `json:"keywords,omitempty"`
-	AnalyzedAt      time.Time `json:"analyzed_at"`
-	CreatedAt       time.Time `json:"created_at"`
+	ID             uuid.UUID `json:"id"`
+	TenantID       uuid.UUID `json:"tenant_id"`
+	SourceType     string    `json:"source_type"`
+	SourceID       uuid.UUID `json:"source_id"`
+	TextContent    string    `json:"text_content"`
+	SentimentScore float64   `json:"sentiment_score"`
+	SentimentLabel string    `json:"sentiment_label"`
+	Confidence     float64   `json:"confidence"`
+	Keywords       []string  `json:"keywords,omitempty"`
+	AnalyzedAt     time.Time `json:"analyzed_at"`
+	CreatedAt      time.Time `json:"created_at"`
 }
 
 type FeedbackImprovementTracking struct {
-	ID                uuid.UUID  `json:"id"`
-	TenantID          uuid.UUID  `json:"tenant_id"`
-	ImprovementTitle  string     `json:"improvement_title"`
-	Description       *string    `json:"description,omitempty"`
-	SourceFeedbackID  *uuid.UUID `json:"source_feedback_id,omitempty"`
-	Category          string     `json:"category"`
-	Priority          string     `json:"priority"`
-	Status            string     `json:"status"`
-	AssignedTo        *uuid.UUID `json:"assigned_to,omitempty"`
-	TargetDate        *time.Time `json:"target_date,omitempty"`
-	CompletedDate     *time.Time `json:"completed_date,omitempty"`
-	ImpactScore       *int       `json:"impact_score,omitempty"`
-	CreatedAt         time.Time  `json:"created_at"`
-	UpdatedAt         time.Time  `json:"updated_at"`
+	ID               uuid.UUID  `json:"id"`
+	TenantID         uuid.UUID  `json:"tenant_id"`
+	ImprovementTitle string     `json:"improvement_title"`
+	Description      *string    `json:"description,omitempty"`
+	SourceFeedbackID *uuid.UUID `json:"source_feedback_id,omitempty"`
+	Category         string     `json:"category"`
+	Priority         string     `json:"priority"`
+	Status           string     `json:"status"`
+	AssignedTo       *uuid.UUID `json:"assigned_to,omitempty"`
+	TargetDate       *time.Time `json:"target_date,omitempty"`
+	CompletedDate    *time.Time `json:"completed_date,omitempty"`
+	ImpactScore      *int       `json:"impact_score,omitempty"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
 }
 
 type FeedbackForm struct {
@@ -147,18 +147,18 @@ type FeedbackResponseManagement struct {
 }
 
 type FeedbackEscalationWorkflow struct {
-	ID                uuid.UUID `json:"id"`
-	TenantID          uuid.UUID `json:"tenant_id"`
-	EscalationName    string    `json:"escalation_name"`
-	TriggerCondition  string    `json:"trigger_condition"`
-	TriggerThreshold  *int      `json:"trigger_threshold,omitempty"`
-	EscalationLevels  int       `json:"escalation_levels"`
-	NotifyRoles       []string  `json:"notify_roles,omitempty"`
-	AutoAssign        bool      `json:"auto_assign"`
-	SLAHours          *int      `json:"sla_hours,omitempty"`
-	IsActive          bool      `json:"is_active"`
-	CreatedAt         time.Time `json:"created_at"`
-	UpdatedAt         time.Time `json:"updated_at"`
+	ID               uuid.UUID `json:"id"`
+	TenantID         uuid.UUID `json:"tenant_id"`
+	EscalationName   string    `json:"escalation_name"`
+	TriggerCondition string    `json:"trigger_condition"`
+	TriggerThreshold *int      `json:"trigger_threshold,omitempty"`
+	EscalationLevels int       `json:"escalation_levels"`
+	NotifyRoles      []string  `json:"notify_roles,omitempty"`
+	AutoAssign       bool      `json:"auto_assign"`
+	SLAHours         *int      `json:"sla_hours,omitempty"`
+	IsActive         bool      `json:"is_active"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 }
 
 type FeedbackSatisfactionReport struct {
@@ -177,15 +177,39 @@ type FeedbackSatisfactionReport struct {
 }
 
 // Response wrappers
-type FeedbackSurveyListResponse struct{ Data []FeedbackSurvey `json:"data"` }
-type FeedbackSurveyResponseListResponse struct{ Data []FeedbackSurveyResponse `json:"data"` }
-type FeedbackNPSScoreListResponse struct{ Data []FeedbackNPSScore `json:"data"` }
-type FeedbackDepartmentRatingListResponse struct{ Data []FeedbackDepartmentRating `json:"data"` }
-type FeedbackDoctorRatingListResponse struct{ Data []FeedbackDoctorRating `json:"data"` }
-type FeedbackComplaintListResponse struct{ Data []FeedbackComplaint `json:"data"` }
-type FeedbackSentimentAnalysisListResponse struct{ Data []FeedbackSentimentAnalysis `json:"data"` }
-type FeedbackImprovementTrackingListResponse struct{ Data []FeedbackImprovementTracking `json:"data"` }
-type FeedbackFormListResponse struct{ Data []FeedbackForm `json:"data"` }
-type FeedbackResponseManagementListResponse struct{ Data []FeedbackResponseManagement `json:"data"` }
-type FeedbackEscalationWorkflowListResponse struct{ Data []FeedbackEscalationWorkflow `json:"data"` }
-type FeedbackSatisfactionReportListResponse struct{ Data []FeedbackSatisfactionReport `json:"data"` }
+type FeedbackSurveyListResponse struct {
+	Data []FeedbackSurvey `json:"data"`
+}
+type FeedbackSurveyResponseListResponse struct {
+	Data []FeedbackSurveyResponse `json:"data"`
+}
+type FeedbackNPSScoreListResponse struct {
+	Data []FeedbackNPSScore `json:"data"`
+}
+type FeedbackDepartmentRatingListResponse struct {
+	Data []FeedbackDepartmentRating `json:"data"`
+}
+type FeedbackDoctorRatingListResponse struct {
+	Data []FeedbackDoctorRating `json:"data"`
+}
+type FeedbackComplaintListResponse struct {
+	Data []FeedbackComplaint `json:"data"`
+}
+type FeedbackSentimentAnalysisListResponse struct {
+	Data []FeedbackSentimentAnalysis `json:"data"`
+}
+type FeedbackImprovementTrackingListResponse struct {
+	Data []FeedbackImprovementTracking `json:"data"`
+}
+type FeedbackFormListResponse struct {
+	Data []FeedbackForm `json:"data"`
+}
+type FeedbackResponseManagementListResponse struct {
+	Data []FeedbackResponseManagement `json:"data"`
+}
+type FeedbackEscalationWorkflowListResponse struct {
+	Data []FeedbackEscalationWorkflow `json:"data"`
+}
+type FeedbackSatisfactionReportListResponse struct {
+	Data []FeedbackSatisfactionReport `json:"data"`
+}

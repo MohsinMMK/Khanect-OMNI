@@ -1,24 +1,38 @@
 /**
- * Official page kit — dashboard-01 / base-luma composition.
+ * Page kit — thin compositions of coss ui parts for authenticated pages.
  *
- * Use these primitives on authenticated pages so surfaces stay consistent
- * with shadcn preset b23PPibQOI (Luma · taupe · radius small).
+ * coss ships no page-level blocks, so these follow coss's own Cal.com example app
+ * (cosscom/ui apps/examples/calcom, MIT): its `AppHeader` page header, a `CardFrame`
+ * around `Table variant="card"` for data tables, and the p-frame-1 `Frame` for settings
+ * sections. They add layout classes only; every
+ * surface, border and shadow comes from the coss components.
  *
- * @see https://ui.shadcn.com blocks/dashboard-01
+ * Typography (Cal Sans guide): page titles are Bold 24px with no letter-spacing; body copy is
+ * 14px at 150% line height. coss components keep their shipped sizes.
  */
 import type * as React from "react";
 import {
   Badge,
   Card,
   CardAction,
-  CardContent,
   CardDescription,
   CardFooter,
+  CardFrame,
+  CardFrameAction,
+  CardFrameDescription,
+  CardFrameHeader,
+  CardFrameTitle,
   CardHeader,
+  CardPanel,
   CardTitle,
+  Frame,
+  FrameDescription,
+  FrameHeader,
+  FramePanel,
+  FrameTitle,
   cn,
 } from "@khanect/ui";
-import { TrendDown, TrendUp } from "@/components/icons/hugeicons";
+import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 
 /** Grow to fill the shell content area (parent must be a flex column). */
 export const shellContentFillClass = "flex-1 min-h-0";
@@ -34,17 +48,10 @@ interface PageSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-/**
- * Main content column under the shell inset.
- * Official stack uses gap-4 / md:gap-6 between page sections.
- */
+/** Main content column under the shell inset; sections sit 24px apart (coss AppHeader `mb-6`). */
 export function PageSurface({ children, className, ...props }: PageSurfaceProps) {
   return (
-    <div
-      data-slot="page-surface"
-      className={cn("flex min-h-0 min-w-0 flex-col gap-4 md:gap-6", className)}
-      {...props}
-    >
+    <div data-slot="page-surface" className={cn("flex min-h-0 min-w-0 flex-col gap-6", className)} {...props}>
       {children}
     </div>
   );
@@ -53,56 +60,30 @@ export function PageSurface({ children, className, ...props }: PageSurfaceProps)
 interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
   title: React.ReactNode;
   description?: React.ReactNode;
-  /** Optional subtle label above the title (avoid marketing-style tracking). */
+  /** Optional label above the title. */
   eyebrow?: React.ReactNode;
   actions?: React.ReactNode;
-  /** dashboard-01 site title uses base/medium; page sections often use 2xl. */
-  size?: "default" | "lg";
 }
 
-export function PageHeader({
-  title,
-  description,
-  eyebrow,
-  actions,
-  size = "lg",
-  className,
-  ...props
-}: PageHeaderProps) {
+/** coss `AppHeader`: title + description on the left, actions on the right. */
+export function PageHeader({ title, description, eyebrow, actions, className, ...props }: PageHeaderProps) {
   return (
     <header
       data-slot="page-header"
-      className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between",
-        className,
-      )}
+      className={cn("flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between", className)}
       {...props}
     >
-      <div className="min-w-0">
-        {eyebrow ? (
-          <p className="mb-1 text-sm text-muted-foreground">{eyebrow}</p>
-        ) : null}
-        <h1
-          className={cn(
-            "font-heading tracking-tight text-foreground",
-            size === "lg" ? "text-2xl font-medium" : "text-base font-medium",
-          )}
-        >
-          {title}
-        </h1>
-        {description ? (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        ) : null}
+      <div className="flex min-w-0 flex-col gap-1">
+        {eyebrow ? <p className="text-sm/normal text-muted-foreground">{eyebrow}</p> : null}
+        <h1 className="font-heading text-2xl font-bold leading-tight text-foreground">{title}</h1>
+        {description ? <p className="text-sm/normal text-muted-foreground">{description}</p> : null}
       </div>
-      {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
-      ) : null}
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
 
-interface PageSectionProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+interface PageSectionProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
   title?: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
@@ -110,33 +91,16 @@ interface PageSectionProps
 }
 
 /** Optional titled block inside a page (filters, tables, charts). */
-export function PageSection({
-  title,
-  description,
-  actions,
-  children,
-  className,
-  ...props
-}: PageSectionProps) {
+export function PageSection({ title, description, actions, children, className, ...props }: PageSectionProps) {
   return (
-    <section
-      data-slot="page-section"
-      className={cn("flex min-h-0 min-w-0 flex-col gap-4", className)}
-      {...props}
-    >
+    <section data-slot="page-section" className={cn("flex min-h-0 min-w-0 flex-col gap-4", className)} {...props}>
       {(title || description || actions) && (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            {title ? (
-              <h2 className="font-heading text-base font-medium text-foreground">{title}</h2>
-            ) : null}
-            {description ? (
-              <p className="text-sm text-muted-foreground">{description}</p>
-            ) : null}
+          <div className="flex min-w-0 flex-col gap-1">
+            {title ? <h2 className="font-heading text-base font-bold text-foreground">{title}</h2> : null}
+            {description ? <p className="text-sm/normal text-muted-foreground">{description}</p> : null}
           </div>
-          {actions ? (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
-          ) : null}
+          {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
       )}
       {children}
@@ -145,7 +109,7 @@ export function PageSection({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Stat cards (dashboard-01 SectionCards)                                     */
+/* Stat cards (coss has no KPI pattern: a plain Card)                          */
 /* -------------------------------------------------------------------------- */
 
 export type StatTrendTone = "positive" | "negative" | "neutral";
@@ -159,17 +123,9 @@ export interface StatCardProps {
   footerPrimary?: string;
   footerSecondary?: string;
   className?: string;
-  /**
-   * Surface treatment on the underlying Card.
-   * Use `outline` for flat dashboard widgets; default keeps elevated SectionCards look.
-   */
-  appearance?: "default" | "outline";
 }
 
-/**
- * Official SectionCards KPI:
- * CardDescription + large tabular CardTitle + outline Badge + CardFooter.
- */
+/** KPI: CardDescription label, large tabular value, outline trend Badge, CardFooter context. */
 export function StatCard({
   title,
   value,
@@ -178,9 +134,8 @@ export function StatCard({
   footerPrimary,
   footerSecondary,
   className,
-  appearance = "default",
 }: StatCardProps) {
-  const TrendIcon = trendTone === "negative" ? TrendDown : TrendUp;
+  const TrendIcon = trendTone === "negative" ? TrendingDownIcon : TrendingUpIcon;
   const badgeTrend =
     trend == null
       ? null
@@ -199,16 +154,10 @@ export function StatCard({
         : "Trending up this month");
 
   return (
-    <Card
-      data-slot="stat-card"
-      appearance={appearance}
-      className={cn("@container/card h-full min-h-0", className)}
-    >
+    <Card data-kind="stat-card" className={cn("@container/card h-full min-h-0", className)}>
       <CardHeader>
         <CardDescription>{title}</CardDescription>
-        <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-          {value}
-        </CardTitle>
+        <CardTitle className="text-2xl font-bold tabular-nums">{value}</CardTitle>
         {badgeTrend ? (
           <CardAction>
             <Badge variant="outline">
@@ -223,14 +172,10 @@ export function StatCard({
           {resolvedFooterPrimary ? (
             <div className="line-clamp-1 flex items-center gap-2 font-medium">
               {resolvedFooterPrimary}
-              {trendTone !== "neutral" ? (
-                <TrendIcon className="size-4" aria-hidden="true" />
-              ) : null}
+              {trendTone !== "neutral" ? <TrendIcon className="size-4" aria-hidden="true" /> : null}
             </div>
           ) : null}
-          {footerSecondary ? (
-            <div className="text-muted-foreground">{footerSecondary}</div>
-          ) : null}
+          {footerSecondary ? <div className="text-muted-foreground">{footerSecondary}</div> : null}
         </CardFooter>
       )}
     </Card>
@@ -241,20 +186,12 @@ interface StatCardGridProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-/**
- * Official SectionCards grid surface modifiers:
- * light primary wash + shadow-xs on light; solid card in dark.
- */
+/** Responsive KPI grid: 1 → 2 → 4 columns by the main column's container width. */
 export function StatCardGrid({ children, className, ...props }: StatCardGridProps) {
   return (
     <div
       data-slot="stat-card-grid"
-      className={cn(
-        "grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4",
-        "*:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs",
-        "dark:*:data-[slot=card]:bg-card",
-        className,
-      )}
+      className={cn("grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4", className)}
       {...props}
     >
       {children}
@@ -265,19 +202,19 @@ export function StatCardGrid({ children, className, ...props }: StatCardGridProp
 /* -------------------------------------------------------------------------- */
 /* Content / data cards                                                       */
 /* -------------------------------------------------------------------------- */
+/*
+ * Page-kit cards identify themselves with `data-kind`, never `data-slot`: coss Card spaces
+ * CardHeader / CardPanel / CardFooter through selectors keyed on `data-slot="card"`.
+ */
 
 interface ContentCardProps extends React.ComponentProps<typeof Card> {
   children: React.ReactNode;
 }
 
-/** Stock Card for charts/panels — prefers shadow-xs on inset canvas. */
+/** Stock coss Card for charts and panels. */
 export function ContentCard({ className, children, ...props }: ContentCardProps) {
   return (
-    <Card
-      data-slot="content-card"
-      className={cn("@container/card shadow-xs", className)}
-      {...props}
-    >
+    <Card data-kind="content-card" className={cn("@container/card", className)} {...props}>
       {children}
     </Card>
   );
@@ -289,11 +226,16 @@ interface DataCardProps {
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  /** Classes for the Card panel body (`layout="panel"` only). */
   contentClassName?: string;
-  size?: "default" | "sm";
+  /**
+   * `panel` (default): the body sits in a Card panel inside the frame.
+   * `table`: the child is a `<Table variant="card">`, placed directly in the frame (coss members page).
+   */
+  layout?: "panel" | "table";
 }
 
-/** Card + header + body for tables/lists (dashboard-01 table-in-card feel). */
+/** coss CardFrame: frame header (title, description, action) above a Card body or a card table. */
 export function DataCard({
   title,
   description,
@@ -301,18 +243,65 @@ export function DataCard({
   children,
   className,
   contentClassName,
-  size = "default",
+  layout = "panel",
 }: DataCardProps) {
   return (
-    <Card data-slot="data-card" size={size} className={cn("shadow-xs", className)}>
+    <CardFrame data-kind="data-card" className={className}>
       {(title || description || action) && (
-        <CardHeader>
-          {title ? <CardTitle>{title}</CardTitle> : null}
-          {description ? <CardDescription>{description}</CardDescription> : null}
-          {action ? <CardAction>{action}</CardAction> : null}
-        </CardHeader>
+        <CardFrameHeader>
+          {title ? <CardFrameTitle>{title}</CardFrameTitle> : null}
+          {description ? <CardFrameDescription>{description}</CardFrameDescription> : null}
+          {action ? <CardFrameAction>{action}</CardFrameAction> : null}
+        </CardFrameHeader>
       )}
-      <CardContent className={contentClassName}>{children}</CardContent>
-    </Card>
+      {layout === "table" ? (
+        children
+      ) : (
+        // flex-1: when an equal-height grid stretches the frame, the Card grows with it
+        // instead of leaving the frame's muted layer showing below it (as DashboardCardShell).
+        <Card className="flex-1">
+          <CardPanel className={contentClassName}>{children}</CardPanel>
+        </Card>
+      )}
+    </CardFrame>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Settings sections                                                          */
+/* -------------------------------------------------------------------------- */
+
+interface SettingsSectionProps {
+  title: string;
+  description?: React.ReactNode;
+  /** Decorative icon before the title; pass it `aria-hidden` so the heading name stays the title. */
+  icon?: React.ReactNode;
+  /** Outline level of the title: 2 under the page `h1`, 3 inside a `PageSection`. */
+  headingLevel?: 2 | 3;
+  children: React.ReactNode;
+  className?: string;
+}
+
+/** coss settings section (particle p-frame-1): a Frame header above one panel of stacked rows. */
+export function SettingsSection({
+  title,
+  description,
+  icon,
+  headingLevel = 2,
+  children,
+  className,
+}: SettingsSectionProps) {
+  return (
+    <Frame data-kind="settings-section" className={className}>
+      <FrameHeader>
+        {/* FrameTitle is a div: give it heading semantics for the page outline. */}
+        <FrameTitle role="heading" aria-level={headingLevel} className="flex items-center gap-2">
+          {icon}
+          {title}
+        </FrameTitle>
+        {description ? <FrameDescription>{description}</FrameDescription> : null}
+      </FrameHeader>
+      <FramePanel className="flex flex-col gap-4">{children}</FramePanel>
+    </Frame>
   );
 }

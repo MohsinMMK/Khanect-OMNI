@@ -1,25 +1,30 @@
 "use client";
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@khanect/ui";
 import {
-  Envelope,
-  Phone,
-  MapPin,
-  Calendar,
-  Shield,
-  Stethoscope,
-  Package,
-  Building,
-  Users,
-  Pencil,
-  Trash,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  HashIcon,
+  MailIcon,
+  MapPinIcon,
+  PencilIcon,
+  PhoneIcon,
+  ShieldIcon,
+  Trash2Icon,
+} from "lucide-react";
 import type { StaffMember } from "@khanect/data-layer";
 import { cn } from "@khanect/ui";
+import { StaffFact, StaffRoleBadge, StaffStatusBadge, nationalityFlag } from "./staff-badges";
 
 interface StaffMemberWithUI extends StaffMember {
   job_title?: string;
@@ -41,51 +46,6 @@ interface StaffViewSheetProps {
   editOpen?: boolean;
 }
 
-const ROLE_CONFIG: Record<
-  string,
-  { icon: React.ComponentType; label: string; color: string; bg: string }
-> = {
-  admin: { icon: Shield, label: "Administrator", color: "text-primary", bg: "bg-primary/10" },
-  provider: {
-    icon: Stethoscope,
-    label: "Healthcare Provider",
-    color: "text-primary",
-    bg: "bg-primary/10",
-  },
-  fulfillment: {
-    icon: Package,
-    label: "Fulfillment Staff",
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  },
-  facilities: {
-    icon: Building,
-    label: "Facilities Staff",
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  },
-  super_admin: {
-    icon: Shield,
-    label: "Super Admin",
-    color: "text-destructive",
-    bg: "bg-destructive-subtle",
-  },
-};
-
-const STATUS_CONFIG: Record<string, { dot: string; label: string }> = {
-  active: { dot: "bg-chart-2", label: "Active" },
-  onboarding: { dot: "bg-chart-3", label: "Onboarding" },
-  terminated: { dot: "bg-destructive", label: "Terminated" },
-};
-
-const COUNTRY_FLAGS: Record<string, string> = {
-  japanese: "🇯🇵",
-  american: "🇺🇸",
-  brazilian: "🇧🇷",
-  korean: "🇰🇷",
-  indonesian: "🇮🇩",
-};
-
 export function StaffViewSheet({
   staff,
   open,
@@ -97,210 +57,128 @@ export function StaffViewSheet({
 }: StaffViewSheetProps) {
   if (!staff) return null;
 
-  const roleConfig = ROLE_CONFIG[staff.role.toLowerCase()] || {
-    icon: Users,
-    label: staff.role.replace(/_/g, " "),
-    color: "text-muted-foreground",
-    bg: "bg-muted",
-  };
-  const RoleIcon = roleConfig.icon;
-
-  const statusConfig = STATUS_CONFIG[staff.status || "active"] || STATUS_CONFIG.active;
   const fullName = `${staff.first_name} ${staff.last_name}`;
   const initials = `${staff.first_name[0]}${staff.last_name[0]}`.toUpperCase();
-  const flag = COUNTRY_FLAGS[staff.nationality?.toLowerCase() || ""] || "🌍";
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        data-nested-open={editOpen ? "" : undefined}
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
+        portalProps={{ render: <div data-drawer-stack={editOpen ? "behind" : undefined} /> }}
         className={cn(
-          "!w-[620px] sm:max-w-none p-0 overflow-hidden flex-col rounded-4xl",
-          editOpen && "z-[55]",
+          "!w-[620px] sm:max-w-none overflow-hidden rounded-2xl transition-all",
+          editOpen && "translate-x-[84%]",
         )}
         style={{
           top: "16px",
           bottom: "16px",
           height: "calc(100vh - 32px)",
           right: editOpen ? "0px" : "8px",
-          transform: editOpen ? "translateX(84%)" : "translateX(0)",
-          transition: "transform 300ms ease-in-out",
         }}
       >
-        <SheetHeader className="sr-only">
-          <SheetTitle>Staff Details</SheetTitle>
-          <SheetDescription>View details for {fullName}</SheetDescription>
-        </SheetHeader>
+        <DrawerTitle className="sr-only">Staff Details</DrawerTitle>
+        <DrawerDescription className="sr-only">View details for {fullName}</DrawerDescription>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <DrawerPanel className="flex flex-col gap-4">
           {/* Profile Header */}
-          <div className="flex flex-col items-center text-center mb-6">
-            <Avatar className="size-24 ring-4 ring-background">
-              <AvatarFallback className="text-2xl font-medium bg-muted">{initials}</AvatarFallback>
+          <div className="flex flex-col items-center gap-1 pb-2 text-center">
+            <Avatar className="size-24">
+              <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
             </Avatar>
 
-            <h2 className="mt-4 text-xl font-semibold">{fullName}</h2>
+            <h2 className="mt-3 font-heading text-xl font-semibold">{fullName}</h2>
             <p className="text-sm text-muted-foreground">
               {staff.job_title || staff.role.replace(/_/g, " ")}
             </p>
 
-            <div className="flex items-center gap-3 mt-3">
-              <Badge
-                variant="secondary"
-                className={`gap-1.5 ${roleConfig.bg} ${roleConfig.color} border-0 font-medium uppercase text-xs tracking-wide`}
-              >
-                <RoleIcon />
-                {roleConfig.label}
-              </Badge>
-              <div className="flex items-center gap-2">
-                <span className={`size-2 rounded-full ${statusConfig.dot}`} />
-                <span className="text-xs text-muted-foreground">{statusConfig.label}</span>
-              </div>
+            <div className="mt-2 flex items-center gap-2">
+              <StaffRoleBadge role={staff.role} />
+              <StaffStatusBadge status={staff.status} />
             </div>
           </div>
 
-          {/* Contact Information Card */}
-          <Card className="mb-4">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Contact Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <Envelope />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">{staff.email}</p>
-                  <p className="text-xs text-muted-foreground">Email Address</p>
-                </div>
-              </div>
+          {/* Contact Information */}
+          <Frame>
+            <FrameHeader>
+              <FrameTitle>Contact Information</FrameTitle>
+            </FrameHeader>
+            <FramePanel>
+              <dl className="flex flex-col gap-4">
+                <StaffFact icon={<MailIcon />} label="Email Address">
+                  {staff.email}
+                </StaffFact>
+                <StaffFact icon={<PhoneIcon />} label="Phone Number">
+                  {staff.phone || "Not provided"}
+                </StaffFact>
+                <StaffFact icon={<MapPinIcon />} label="Location">
+                  {staff.location || "Not provided"}
+                </StaffFact>
+              </dl>
+            </FramePanel>
+          </Frame>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <Phone />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{staff.phone || "Not provided"}</p>
-                  <p className="text-xs text-muted-foreground">Phone Number</p>
-                </div>
-              </div>
+          {/* Additional Details */}
+          <Frame>
+            <FrameHeader>
+              <FrameTitle>Additional Details</FrameTitle>
+            </FrameHeader>
+            <FramePanel>
+              <dl className="grid grid-cols-2 gap-4">
+                <StaffFact icon={nationalityFlag(staff.nationality)} label="Nationality">
+                  <span className="capitalize">{staff.nationality || "-"}</span>
+                </StaffFact>
+                <StaffFact icon={<CalendarIcon />} label="Join Date">
+                  {staff.join_date || "-"}
+                </StaffFact>
+                <StaffFact icon={<ShieldIcon />} label="Department">
+                  {staff.department || "General"}
+                </StaffFact>
+                <StaffFact icon={<HashIcon />} label="Staff ID">
+                  #{staff.id.slice(-8).toUpperCase()}
+                </StaffFact>
+              </dl>
+            </FramePanel>
+          </Frame>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                  <MapPin />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{staff.location || "Not provided"}</p>
-                  <p className="text-xs text-muted-foreground">Location</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Details Card */}
-          <Card className="mb-4">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Additional Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted text-lg">
-                    {flag}
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium capitalize">{staff.nationality || "-"}</p>
-                    <p className="text-xs text-muted-foreground">Nationality</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <Calendar />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">{staff.join_date || "-"}</p>
-                    <p className="text-xs text-muted-foreground">Join Date</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-                    <Shield />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">{staff.department || "General"}</p>
-                    <p className="text-xs text-muted-foreground">Department</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center size-10 rounded-2xl bg-muted font-mono text-sm">
-                    ID
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">#{staff.id.slice(-8).toUpperCase()}</p>
-                    <p className="text-xs text-muted-foreground">Staff ID</p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Role Info Card */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Role Configuration
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="text-xs">
-                    {staff.role_override ? "Override" : "Standard"}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">
-                    {staff.role_override
-                      ? "Custom role permissions applied"
-                      : "Default role permissions"}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+          {/* Role Configuration */}
+          <Frame>
+            <FrameHeader>
+              <FrameTitle>Role Configuration</FrameTitle>
+            </FrameHeader>
+            <FramePanel className="flex items-center gap-3">
+              <Badge variant="outline">{staff.role_override ? "Override" : "Standard"}</Badge>
+              <span className="text-sm text-muted-foreground">
+                {staff.role_override ? "Custom role permissions applied" : "Default role permissions"}
+              </span>
+            </FramePanel>
+          </Frame>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
-          <div className="flex gap-3">
+        <DrawerFooter>
+          <div className="flex flex-1 gap-3">
             <Button variant="outline" className="flex-1" onClick={() => onEmail?.(staff)}>
-              <Envelope data-icon="inline-end" />
-              <span className="ml-2">Email</span>
+              <MailIcon data-icon="inline-start" />
+              Email
             </Button>
             <Button className="flex-1" onClick={onEdit}>
-              <Pencil data-icon="inline-start" />
-              <span className="ml-2">Edit</span>
+              <PencilIcon data-icon="inline-start" />
+              Edit
             </Button>
             <Button
-              variant="outline"
-              className="flex-1 text-destructive hover:text-destructive hover:bg-destructive/10"
+              variant="destructive-outline"
+              className="flex-1"
               onClick={() => {
                 onOpenChange(false);
                 onDelete?.(staff);
               }}
             >
-              <Trash data-icon="inline-start" />
-              <span className="ml-2">Delete</span>
+              <Trash2Icon data-icon="inline-start" />
+              Delete
             </Button>
           </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

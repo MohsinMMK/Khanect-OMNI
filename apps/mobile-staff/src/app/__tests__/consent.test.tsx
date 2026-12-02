@@ -6,7 +6,6 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const mockReplace = vi.fn();
 const mockSignOut = vi.fn();
-const mockClearTokens = vi.fn();
 const mockSetItemAsync = vi.fn();
 const mockDeleteItemAsync = vi.fn();
 
@@ -20,16 +19,10 @@ vi.mock('expo-router', () => ({
   useRouter: () => ({ replace: mockReplace }),
 }));
 
-vi.mock('../../lib/supabase', () => ({
-  supabase: {
-    auth: {
-      signOut: () => mockSignOut(),
-    },
+vi.mock('../../stores/authStore', () => ({
+  useAuthStore: {
+    getState: () => ({ signOut: () => mockSignOut() }),
   },
-}));
-
-vi.mock('../../lib/auth/token', () => ({
-  clearTokens: () => mockClearTokens(),
 }));
 
 vi.mock('react-native-safe-area-context', () => ({
@@ -79,14 +72,13 @@ describe('ConsentScreen', () => {
     });
   });
 
-  it('Decline calls signOut, clears tokens, deletes consent, and navigates to login', async () => {
+  it('Decline signs out via the auth store (tokens + query cache), deletes consent, and navigates to login', async () => {
     render(<ConsentScreen />);
 
     fireEvent.click(screen.getByText('Decline'));
 
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalled();
-      expect(mockClearTokens).toHaveBeenCalled();
       expect(mockDeleteItemAsync).toHaveBeenCalledWith('dpdp.staff_consent_given');
     });
     expect(mockReplace).toHaveBeenCalledWith('/login');

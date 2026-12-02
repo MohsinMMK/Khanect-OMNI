@@ -1,37 +1,40 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import { useId } from "react";
 import {
-  Calendar,
-  User,
-  Stethoscope,
-  WarningCircle,
-  CheckCircle,
-  ArrowRight,
-} from "@/components/icons/hugeicons";
+  Badge,
+  Button,
+  Card,
+  CardPanel,
+  CardHeader,
+  CardTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
+} from "@khanect/ui";
+import {
+  ArrowRightIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  StethoscopeIcon,
+  UserIcon,
+} from "lucide-react";
+import { StatCard } from "../../shell/page-kit";
 import type { PatientWithUI } from "../types";
 
 interface NextTreatmentTabProps {
   patient: PatientWithUI;
 }
 
+/** Only high priority is red, as before; the other priorities stay neutral. */
 const PRIORITY_CONFIG: Record<
   string,
-  { label: string; color: string; icon: typeof WarningCircle }
+  { label: string; variant: "destructive" | "secondary"; icon: typeof CircleAlertIcon }
 > = {
-  high: {
-    label: "High Priority",
-    color: "bg-destructive-subtle text-destructive",
-    icon: WarningCircle,
-  },
-  medium: {
-    label: "Medium Priority",
-    color: "bg-muted text-muted-foreground",
-    icon: WarningCircle,
-  },
-  low: { label: "Low Priority", color: "bg-muted text-muted-foreground", icon: CheckCircle },
+  high: { label: "High Priority", variant: "destructive", icon: CircleAlertIcon },
+  medium: { label: "Medium Priority", variant: "secondary", icon: CircleAlertIcon },
+  low: { label: "Low Priority", variant: "secondary", icon: CircleCheckIcon },
 };
 
 const STATUS_CONFIG: Record<
@@ -44,6 +47,9 @@ const STATUS_CONFIG: Record<
 };
 
 export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
+  const scheduledTitleId = useId();
+  const recommendedTitleId = useId();
+
   // Use provided treatments or generate mock data
   const upcomingTreatments = patient.upcomingTreatments || [
     {
@@ -96,160 +102,125 @@ export function NextTreatmentTab({ patient }: NextTreatmentTabProps) {
   const recommendedTreatments = upcomingTreatments.filter((t) => t.status !== "scheduled");
 
   return (
-    <div className="gap-y-6">
+    <div className="flex flex-col gap-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Calendar className="size-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{scheduledTreatments.length}</p>
-                <p className="text-sm text-muted-foreground">Scheduled</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-muted flex items-center justify-center">
-                <WarningCircle className="size-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">
-                  {upcomingTreatments.filter((t) => t.priority === "high").length}
-                </p>
-                <p className="text-sm text-muted-foreground">High Priority</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-full bg-muted flex items-center justify-center">
-                <Stethoscope className="size-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{recommendedTreatments.length}</p>
-                <p className="text-sm text-muted-foreground">Recommended</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard title="Scheduled" value={String(scheduledTreatments.length)} trendTone="neutral" />
+        <StatCard
+          title="High Priority"
+          value={String(upcomingTreatments.filter((t) => t.priority === "high").length)}
+          trendTone="neutral"
+        />
+        <StatCard
+          title="Recommended"
+          value={String(recommendedTreatments.length)}
+          trendTone="neutral"
+        />
       </div>
 
       {/* Scheduled Treatments */}
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-semibold">Scheduled Treatments</CardTitle>
+        <CardHeader>
+          <CardTitle id={scheduledTitleId} className="text-base">
+            Scheduled Treatments
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="gap-y-4">
+        <CardPanel>
+          <Frame role="list" aria-labelledby={scheduledTitleId}>
             {scheduledTreatments.map((treatment) => {
               const priorityConfig = PRIORITY_CONFIG[treatment.priority];
               const PriorityIcon = priorityConfig.icon;
+              const date = new Date(treatment.date);
 
               return (
-                <div
-                  key={treatment.id}
-                  className="flex gap-4 p-4 border rounded-3xl hover:bg-muted/50 transition-colors"
-                >
-                  {/* Date Block */}
-                  <div className="flex-shrink-0 w-20 text-center bg-primary/5 rounded-3xl p-2">
-                    <div className="text-xs text-primary font-medium uppercase">
-                      {new Date(treatment.date).toLocaleDateString([], { month: "short" })}
-                    </div>
-                    <div className="text-2xl font-bold text-primary">
-                      {new Date(treatment.date).getDate()}
-                    </div>
-                    <div className="text-xs text-muted-foreground">{treatment.time}</div>
+                <FramePanel key={treatment.id} role="listitem" className="flex gap-4 p-4">
+                  {/* Date */}
+                  <div className="flex w-20 shrink-0 flex-col items-center">
+                    <span className="text-xs font-medium text-primary">
+                      {date.toLocaleDateString([], { month: "short" })}
+                    </span>
+                    <span className="text-2xl font-bold text-primary">{date.getDate()}</span>
+                    <span className="text-xs text-muted-foreground">{treatment.time}</span>
                   </div>
 
                   {/* Details */}
-                  <div className="flex-1 gap-y-2">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold">{treatment.treatment}</h4>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          {treatment.description}
-                        </p>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col gap-1">
+                        <FrameTitle>{treatment.treatment}</FrameTitle>
+                        <FrameDescription>{treatment.description}</FrameDescription>
                       </div>
-                      <Badge className={`${priorityConfig.color} border-0`}>
-                        <PriorityIcon className="size-3 mr-1" />
+                      <Badge variant={priorityConfig.variant}>
+                        <PriorityIcon aria-hidden="true" />
                         {priorityConfig.label}
                       </Badge>
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <div className="flex items-center gap-1.5">
-                        <User className="size-3.5" />
+                    <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <UserIcon aria-hidden="true" className="size-3.5" />
                         {treatment.provider}
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Stethoscope className="size-3.5" />
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <StethoscopeIcon aria-hidden="true" className="size-3.5" />
                         {treatment.department}
-                      </div>
+                      </span>
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex-shrink-0 flex flex-col gap-2">
+                  <div className="flex shrink-0 flex-col gap-2">
                     <Button size="sm">Reschedule</Button>
                     <Button size="sm" variant="outline">
                       Cancel
                     </Button>
                   </div>
-                </div>
+                </FramePanel>
               );
             })}
-          </div>
-        </CardContent>
+          </Frame>
+        </CardPanel>
       </Card>
 
       {/* Recommended/Pending Treatments */}
       {recommendedTreatments.length > 0 && (
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold">Recommended & Pending</CardTitle>
+          <CardHeader>
+            <CardTitle id={recommendedTitleId} className="text-base">
+              Recommended & Pending
+            </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="gap-y-3">
+          <CardPanel>
+            <Frame role="list" aria-labelledby={recommendedTitleId}>
               {recommendedTreatments.map((treatment) => {
                 const statusConfig = STATUS_CONFIG[treatment.status];
                 const priorityConfig = PRIORITY_CONFIG[treatment.priority];
 
                 return (
-                  <div
+                  <FramePanel
                     key={treatment.id}
-                    className="flex items-center gap-4 p-3 border rounded-3xl hover:bg-muted/50 transition-colors"
+                    role="listitem"
+                    className="flex items-center gap-4 p-3"
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3">
-                        <h4 className="font-medium">{treatment.treatment}</h4>
-                        <Badge variant={statusConfig.variant} className="text-xs">
-                          {statusConfig.label}
-                        </Badge>
-                        <Badge className={`${priorityConfig.color} border-0 text-xs`}>
-                          {priorityConfig.label}
-                        </Badge>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <FrameTitle>{treatment.treatment}</FrameTitle>
+                        <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
+                        <Badge variant={priorityConfig.variant}>{priorityConfig.label}</Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <FrameDescription>
                         {treatment.provider} • {treatment.department}
-                      </p>
+                      </FrameDescription>
                     </div>
                     <Button size="sm" variant="outline">
                       Schedule
-                      <ArrowRight className="ml-1" data-icon="inline-end" />
+                      <ArrowRightIcon data-icon="inline-end" />
                     </Button>
-                  </div>
+                  </FramePanel>
                 );
               })}
-            </div>
-          </CardContent>
+            </Frame>
+          </CardPanel>
         </Card>
       )}
     </div>

@@ -1,5 +1,4 @@
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { Toaster } from "sonner";
 import { cn } from "@khanect/ui/lib/utils";
 import { SidebarProvider, SidebarInset } from "@khanect/ui/components/sidebar";
 import { AdminSidebar } from "./AdminSidebar";
@@ -10,7 +9,7 @@ import { PlatformSidebar } from "./PlatformSidebar";
 
 import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
 import { TopNav } from "./TopNav";
-import { CommandPaletteProvider, CommandPalette } from "@/components/command-palette";
+import { CommandPaletteProvider } from "@/components/command-palette";
 import { ShortcutsHelp } from "@/components/shortcuts";
 
 import type { PersonaType } from "./sidebar-config";
@@ -27,15 +26,34 @@ interface AppShellProps {
  *
  *   SidebarProvider (bg-sidebar chrome)
  *     └── Sidebar variant="inset"
- *     └── SidebarInset (bg-background, m-2, rounded-2xl, shadow-sm)
+ *     └── SidebarInset (coss inset surface: background, margin, radius and shadow from coss)
  *           └── SiteHeader (border-b)
  *           └── @container/main
  *                 └── content (py-4 md:py-6, px-4 lg:px-6)
  *
  * Content canvas is pure --background; cards use --card on top of it.
- * Outer frame is --sidebar (warmer taupe) — that contrast is intentional.
+ * Outer frame is --sidebar (the preset's sidebar token) — that contrast is intentional.
  */
 export function AppShell({ persona }: AppShellProps) {
+  // Hooks run before the unknown-persona guard below, so their order never changes between renders.
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement;
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+          return;
+        e.preventDefault();
+        setShortcutsOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const pathname = useRouterState().location.pathname;
+
   const SidebarComponent = {
     admin: AdminSidebar,
     provider: ProviderSidebar,
@@ -57,30 +75,10 @@ export function AppShell({ persona }: AppShellProps) {
   }
 
   const showRightDrawer = persona === "admin" || persona === "provider";
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const target = e.target as HTMLElement;
-        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
-          return;
-        e.preventDefault();
-        setShortcutsOpen((open) => !open);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const pathname = useRouterState().location.pathname;
-  const isScheduleRoute =
-    pathname.startsWith("/schedule") || pathname.startsWith("/provider/schedule");
+  // Fill-height routes lay out to the viewport and never scroll. The schedules are not among
+  // them: their calendar sits below the header and stats, so the page scrolls to reach it.
   const isFillHeightRoute =
-    pathname === "/dashboard" ||
-    pathname === "/tasks" ||
-    isScheduleRoute ||
-    pathname.endsWith("/facilities/map");
+    pathname === "/dashboard" || pathname === "/tasks" || pathname.endsWith("/facilities/map");
 
   return (
     <CommandPaletteProvider>
@@ -108,21 +106,14 @@ export function AppShell({ persona }: AppShellProps) {
                   isFillHeightRoute ? "overflow-hidden" : "overflow-y-auto",
                 )}
               >
-                {/* Official page stack: vertical padding on the scroll column, horizontal on content. */}
+                {/* coss inset content padding (Cal.com example SidebarInset). */}
                 <div
                   className={cn(
-                    "flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6",
+                    "flex flex-1 flex-col gap-6 px-4 py-6 md:p-6 xl:px-10",
                     isFillHeightRoute && "min-h-0 overflow-hidden",
                   )}
                 >
-                  <div
-                    className={cn(
-                      "flex flex-1 flex-col gap-4 px-4 md:gap-6 lg:px-6",
-                      isFillHeightRoute && "min-h-0",
-                    )}
-                  >
-                    <Outlet />
-                  </div>
+                  <Outlet />
                 </div>
               </div>
 
@@ -131,8 +122,7 @@ export function AppShell({ persona }: AppShellProps) {
           </SidebarInset>
 
           <ShortcutsHelp open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
-          <CommandPalette />
-          <Toaster position="bottom-right" richColors closeButton />
+          {/* The command palette is rendered once, by the persona sidebar (AppSidebar). */}
         </RightSidebarDrawerProvider>
       </SidebarProvider>
     </CommandPaletteProvider>

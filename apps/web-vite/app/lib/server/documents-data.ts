@@ -5,6 +5,7 @@
  */
 
 import { createSupabaseServiceClient } from "../supabase/server";
+import { safeServerError } from "./safe-error";
 
 interface StorageContext {
   tenantId: string;
@@ -34,7 +35,7 @@ export async function fetchTenantDocuments(ctx: StorageContext): Promise<Documen
     .order("created_at", { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch documents: ${error.message}`);
+    throw safeServerError("Failed to fetch documents", error);
   }
 
   return {
@@ -89,7 +90,7 @@ export async function uploadPatientDocumentToStorage(
   const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, { contentType });
 
   if (error) {
-    throw new Error(`Failed to upload document to storage: ${error.message}`);
+    throw safeServerError("Failed to upload document to storage", error);
   }
 
   return path;
@@ -107,7 +108,7 @@ export async function getPatientDocumentSignedUrl(
     .createSignedUrl(storagePath, SIGNED_URL_EXPIRY);
 
   if (error || !data?.signedUrl) {
-    throw new Error(`Failed to generate signed URL: ${error?.message ?? "unknown error"}`);
+    throw safeServerError("Failed to generate signed URL", error);
   }
 
   return data.signedUrl;
@@ -123,6 +124,6 @@ export async function deletePatientDocumentFromStorage(
   const { error } = await supabase.storage.from(BUCKET).remove([storagePath]);
 
   if (error) {
-    throw new Error(`Failed to delete document from storage: ${error.message}`);
+    throw safeServerError("Failed to delete document from storage", error);
   }
 }

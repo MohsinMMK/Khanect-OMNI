@@ -4,6 +4,7 @@ import {
   UpdatePlatformHospitalInputSchema,
   ToggleHospitalStatusInputSchema,
   CreatePlatformHospitalUserInputSchema,
+  PLATFORM_INVITE_ROLES,
   PlatformOverviewStatsSchema,
 } from "../platform";
 
@@ -138,6 +139,19 @@ describe("platform server function input validators", () => {
         }),
       ).toThrow();
     });
+
+    it.each(PLATFORM_INVITE_ROLES)("accepts the offered role %s", (role) => {
+      expect(v.parse(CreatePlatformHospitalUserInputSchema, { ...validInput, role }).role).toBe(role);
+    });
+
+    it.each(["super_admin", "tenant_admin", "patient", "Admin", " admin ", "anything-else"])(
+      "rejects the role %j",
+      (role) => {
+        expect(() =>
+          v.parse(CreatePlatformHospitalUserInputSchema, { ...validInput, role }),
+        ).toThrow();
+      },
+    );
   });
 
   describe("PlatformOverviewStatsSchema", () => {

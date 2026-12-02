@@ -1,15 +1,23 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { Button, Checkbox, Input, Label } from "@khanect/ui";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Button } from "@khanect/ui";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Field, FieldGroup, FieldLabel } from "../components/forms/field";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { Field, FieldLabel } from "../components/forms/field";
+import { PageHeader, PageSurface, SettingsSection } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/provider_/settings")({
   component: ProviderSettingsPage,
   pendingComponent: ContentSkeleton,
 });
+
+const NOTIFICATION_OPTIONS = [
+  {
+    id: "notify-new-appointments",
+    label: "Email notifications for new appointments",
+    defaultChecked: true,
+  },
+  { id: "notify-urgent-updates", label: "SMS alerts for urgent patient updates", defaultChecked: true },
+  { id: "notify-daily-summary", label: "Daily schedule summary", defaultChecked: false },
+] as const;
 
 function ProviderSettingsPage() {
   const { session } = Route.useLoaderData() as {
@@ -21,74 +29,55 @@ function ProviderSettingsPage() {
     <PageSurface>
       <PageHeader title="Settings" description="Configure your preferences and account settings" />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
-          <CardDescription>
-            Review the basic profile fields used across the provider app.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field>
-              <FieldLabel>Full Name</FieldLabel>
-              <Input
-                type="text"
-                defaultValue={profile?.fullName ?? ""}
-                placeholder="Your full name"
-              />
-            </Field>
-            <Field>
-              <FieldLabel>Email</FieldLabel>
-              <Input type="email" defaultValue={profile?.email ?? ""} disabled />
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+      <SettingsSection
+        title="Profile Information"
+        description="Review the basic profile fields used across the provider app."
+      >
+        <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
+          <Field>
+            <FieldLabel>Full Name</FieldLabel>
+            <Input
+              type="text"
+              defaultValue={profile?.fullName ?? ""}
+              placeholder="Your full name"
+            />
+          </Field>
+          <Field>
+            <FieldLabel>Email</FieldLabel>
+            <Input type="email" defaultValue={profile?.email ?? ""} disabled />
+          </Field>
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Notifications</CardTitle>
-          <CardDescription>
-            Choose which reminders and summaries you want to receive.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup className="gap-4">
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" defaultChecked className="size-4 rounded border-input" />
-              <span>Email notifications for new appointments</span>
-            </label>
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" defaultChecked className="size-4 rounded border-input" />
-              <span>SMS alerts for urgent patient updates</span>
-            </label>
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-4 rounded border-input" />
-              <span>Daily schedule summary</span>
-            </label>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+      <SettingsSection
+        title="Notifications"
+        description="Choose which reminders and summaries you want to receive."
+      >
+        <div className="flex w-full flex-col gap-4">
+          {NOTIFICATION_OPTIONS.map((option) => (
+            <div key={option.id} className="flex items-center gap-2">
+              <Checkbox id={option.id} defaultChecked={option.defaultChecked} />
+              <Label htmlFor={option.id}>{option.label}</Label>
+            </div>
+          ))}
+        </div>
+      </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Availability</CardTitle>
-          <CardDescription>Set the default hours used for schedule planning.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field>
-              <FieldLabel>Working Hours Start</FieldLabel>
-              <Input type="time" defaultValue="08:00" />
-            </Field>
-            <Field>
-              <FieldLabel>Working Hours End</FieldLabel>
-              <Input type="time" defaultValue="16:00" />
-            </Field>
-          </FieldGroup>
-        </CardContent>
-      </Card>
+      <SettingsSection
+        title="Availability"
+        description="Set the default hours used for schedule planning."
+      >
+        <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
+          <Field>
+            <FieldLabel>Working Hours Start</FieldLabel>
+            <Input type="time" defaultValue="08:00" />
+          </Field>
+          <Field>
+            <FieldLabel>Working Hours End</FieldLabel>
+            <Input type="time" defaultValue="16:00" />
+          </Field>
+        </div>
+      </SettingsSection>
 
       <div className="flex justify-end">
         <Button type="button" onClick={() => alert("Settings saved! (Demo only)")}>

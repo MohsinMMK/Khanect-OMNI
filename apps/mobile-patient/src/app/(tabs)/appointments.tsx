@@ -70,10 +70,7 @@ export default function AppointmentsScreen() {
   const { isOffline } = useNetworkStatus();
   const haptics = useHaptics();
   const { showToast } = useToast();
-  const user = useAuthStore((state) => state.user);
-  const patientId = (user?.user_metadata?.patient_id || user?.app_metadata?.patient_id) as
-    | string
-    | undefined;
+  const patientId = useAuthStore((state) => state.patientId);
 
   const window = useMemo(() => ({ from: startOfTodayIso(), to: endOfNow30DaysIso() }), []);
 

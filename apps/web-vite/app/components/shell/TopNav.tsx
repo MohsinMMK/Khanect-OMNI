@@ -10,9 +10,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@khanect/ui/components/breadcrumb";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@khanect/ui/components/tooltip";
 import { cn } from "@khanect/ui/lib/utils";
-import { House, SidebarLeft, Robot, Calendar as CalendarIcon } from "@/components/icons/hugeicons";
+import { BotIcon, CalendarIcon, HouseIcon, PanelLeftIcon } from "lucide-react";
 import { NotificationCenter } from "@/components/notifications";
 import { useRightSidebarDrawer } from "./RightSidebarDrawer";
 import { getPageLabel, PERSONA_CONFIG, PERSONA_ROOTS } from "./route-labels";
@@ -52,7 +52,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
           aria-label="Toggle sidebar"
           className="-ml-1"
         >
-          <SidebarLeft data-icon="inline-start" />
+          <PanelLeftIcon data-icon="inline-start" />
         </Button>
 
         <Breadcrumb className="min-w-0">
@@ -64,7 +64,7 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                 className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-secondary text-foreground transition-colors hover:bg-muted"
                 aria-label="Home"
               >
-                <House className="size-4" aria-hidden="true" />
+                <HouseIcon className="size-4" aria-hidden="true" />
               </Link>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
@@ -100,13 +100,13 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                   onClick={toggleAssistant}
                   aria-label={isAssistantActive ? "Close assistant" : "Open assistant"}
                 >
-                  <Robot data-icon="inline-start" />
+                  <BotIcon data-icon="inline-start" />
                 </Button>
               }
             />
-            <TooltipContent side="bottom">
+            <TooltipPopup side="bottom">
               {isAssistantActive ? "Close assistant" : "Open assistant"}
-            </TooltipContent>
+            </TooltipPopup>
           </Tooltip>
 
           <Tooltip>
@@ -123,9 +123,9 @@ export function TopNav({ showRightDrawer = false }: TopNavProps) {
                 </Button>
               }
             />
-            <TooltipContent side="bottom">
+            <TooltipPopup side="bottom">
               {isCalendarActive ? "Close calendar" : "Open calendar"}
-            </TooltipContent>
+            </TooltipPopup>
           </Tooltip>
 
           <NotificationCenter />

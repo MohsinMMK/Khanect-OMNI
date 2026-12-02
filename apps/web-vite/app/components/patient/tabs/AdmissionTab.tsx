@@ -2,13 +2,29 @@
 
 import { useForm, useStore } from "@tanstack/react-form";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Button, Card, CardContent, Input, Label, NativeSelect, Textarea } from "@khanect/ui";
+import {
+  Button,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Field,
+  FieldLabel,
+  Input,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+  toastManager,
+} from "@khanect/ui";
 import {
   useAdmitPatientMutation,
   wardsListQueryOptions,
   type DataLayerRuntime,
 } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface AdmissionTabProps {
   patientId: string;
@@ -37,11 +53,11 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
         },
         {
           onSuccess: () => {
-            toast.success("Patient admitted successfully");
+            toastManager.add({ type: "success", title: "Patient admitted successfully" });
             form.reset();
           },
           onError: () => {
-            toast.error("Admission failed. Please try again.");
+            toastManager.add({ type: "error", title: "Admission failed. Please try again." });
           },
         },
       );
@@ -51,82 +67,92 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
   const selectedWardId = useStore(form.store, (state) => state.values.wardId);
   const selectedWard = wardsData.data.find((w) => w.id === selectedWardId);
   const availableBeds = selectedWard?.beds.filter((b) => b.status === "available") ?? [];
+  const wardItems = wardsData.data.map((w) => ({ value: w.id, label: w.name }));
+  const bedItems = availableBeds.map((b) => ({ value: b.id, label: `Bed ${b.bed_number}` }));
 
   return (
-    <Card className="max-w-2xl mx-auto">
-      <CardContent className="p-6 gap-y-6">
-        <div>
-          <h2 className="text-lg font-semibold">Admit Patient</h2>
-          <p className="text-sm text-muted-foreground">Assign the patient to a ward and bed</p>
-        </div>
+    <Card className="mx-auto w-full max-w-2xl">
+      <CardHeader>
+        <CardTitle render={<h2 />}>Admit Patient</CardTitle>
+        <CardDescription>Assign the patient to a ward and bed</CardDescription>
+      </CardHeader>
+      <CardPanel>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void form.handleSubmit();
           }}
-          className="gap-y-5"
+          className="flex flex-col gap-5"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <form.Field name="wardId">
               {(f) => (
-                <div className="gap-y-1.5">
-                  <Label htmlFor="ward-select" className="text-sm">
+                <Field className="items-stretch">
+                  <FieldLabel htmlFor="ward-select">
                     Ward
-                  </Label>
-                  <NativeSelect
-                    id="ward-select"
+                  </FieldLabel>
+                  <Select
+                    items={wardItems}
                     value={f.state.value}
-                    onChange={(e) => {
-                      f.handleChange(e.target.value);
+                    onValueChange={(v) => {
+                      f.handleChange(v ?? "");
                       form.setFieldValue("bedId", "");
                     }}
                     required
                   >
-                    <option value="">Select a ward</option>
-                    {wardsData.data.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </div>
+                    <SelectTrigger id="ward-select">
+                      <SelectValue placeholder="Select a ward" />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {wardItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </Field>
               )}
             </form.Field>
 
             <form.Field name="bedId">
               {(f) => (
-                <div className="gap-y-1.5">
-                  <Label htmlFor="bed-select" className="text-sm">
+                <Field className="items-stretch">
+                  <FieldLabel htmlFor="bed-select">
                     Bed
-                  </Label>
-                  <NativeSelect
-                    id="bed-select"
+                  </FieldLabel>
+                  <Select
+                    items={bedItems}
                     value={f.state.value}
-                    onChange={(e) => f.handleChange(e.target.value)}
+                    onValueChange={(v) => f.handleChange(v ?? "")}
                     disabled={!selectedWardId}
                     required
                   >
-                    <option value="">
-                      {selectedWardId ? "Select a bed" : "Select a ward first"}
-                    </option>
-                    {availableBeds.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        Bed {b.bed_number}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </div>
+                    <SelectTrigger id="bed-select">
+                      <SelectValue
+                        placeholder={selectedWardId ? "Select a bed" : "Select a ward first"}
+                      />
+                    </SelectTrigger>
+                    <SelectPopup>
+                      {bedItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectPopup>
+                  </Select>
+                </Field>
               )}
             </form.Field>
           </div>
 
           <form.Field name="admissionDiagnosis">
             {(f) => (
-              <div className="gap-y-1.5">
-                <Label htmlFor="admission-diagnosis" className="text-sm">
+              <Field className="items-stretch">
+                <FieldLabel htmlFor="admission-diagnosis">
                   Admission Diagnosis
-                </Label>
+                </FieldLabel>
                 <Textarea
                   id="admission-diagnosis"
                   rows={4}
@@ -135,16 +161,16 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                   onChange={(e) => f.handleChange(e.target.value)}
                   required
                 />
-              </div>
+              </Field>
             )}
           </form.Field>
 
           <form.Field name="expectedStayDays">
             {(f) => (
-              <div className="gap-y-1.5">
-                <Label htmlFor="expected-stay" className="text-sm">
+              <Field className="items-stretch">
+                <FieldLabel htmlFor="expected-stay">
                   Expected Stay (days)
-                </Label>
+                </FieldLabel>
                 <Input
                   id="expected-stay"
                   type="number"
@@ -153,7 +179,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
                   onChange={(e) => f.handleChange(Number(e.target.value))}
                   required
                 />
-              </div>
+              </Field>
             )}
           </form.Field>
 
@@ -166,7 +192,7 @@ export function AdmissionTab({ patientId, runtime }: AdmissionTabProps) {
             </Button>
           </div>
         </form>
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

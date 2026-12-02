@@ -170,12 +170,12 @@ type LabResult struct {
 
 // LabPanel represents a pre-configured panel of lab tests.
 type LabPanel struct {
-	ID          uuid.UUID       `json:"id"`
-	TenantID    uuid.UUID       `json:"tenant_id"`
-	Name        string          `json:"name"`
-	Description *string         `json:"description,omitempty"`
-	Tests       []LabPanelTest  `json:"tests,omitempty"`
-	CreatedAt   time.Time       `json:"created_at"`
+	ID          uuid.UUID      `json:"id"`
+	TenantID    uuid.UUID      `json:"tenant_id"`
+	Name        string         `json:"name"`
+	Description *string        `json:"description,omitempty"`
+	Tests       []LabPanelTest `json:"tests,omitempty"`
+	CreatedAt   time.Time      `json:"created_at"`
 }
 
 // LabPanelTest represents a single test within a lab panel.

@@ -6,7 +6,7 @@
  */
 
 import { getValidAccessToken } from '../auth/token';
-import { getCachedData, setCachedData } from '../../db/secureCache';
+import { buildPhiCacheKey, getCachedData, setCachedData, type PhiCacheScope } from '../../db/secureCache';
 import { useAuthStore } from '../../stores/authStore';
 import {
   vitalsListSchema,
@@ -79,12 +79,6 @@ function getPatientId(): string | null {
   return useAuthStore.getState().patientId;
 }
 
-function cacheKey(scope: string): string {
-  const patientId = getPatientId();
-  if (!patientId) return `${scope}:anonymous`;
-  return `${scope}:${patientId}`;
-}
-
 async function patientFetch(path: string): Promise<unknown> {
   const token = await getValidAccessToken();
   const url = `${API_BASE}${path}`;
@@ -110,83 +104,66 @@ async function patientFetch(path: string): Promise<unknown> {
   return res.json();
 }
 
-// ---------------------------------------------------------------------------
-// Vitals
-// ---------------------------------------------------------------------------
+/** Shape shared by the `{ data: T[] }` list schemas in ./schemas. */
+interface ListResponseSchema<T> {
+  safeParse(raw: unknown): { success: true; data: { data: T[] } } | { success: false; error: unknown };
+}
 
-export async function getMyVitals(): Promise<Vital[]> {
-  const key = cacheKey('vitals');
-  const cached = await getCachedData<Vital[]>(key);
+/**
+ * Fetch a patient-self list endpoint with a short-lived SecureStore cache.
+ * Falls back to cached data when the request fails or the response is invalid.
+ * Nothing is cached when the patient id is unknown.
+ */
+async function fetchPatientListWithCache<T>(
+  scope: PhiCacheScope,
+  path: string,
+  schema: ListResponseSchema<T>,
+  label: string,
+): Promise<T[]> {
+  const key = buildPhiCacheKey(scope, getPatientId());
+  const cached = key ? await getCachedData<T[]>(key) : null;
 
   try {
-    const raw = await patientFetch('/mobile/patient/vitals');
-    const parsed = vitalsListSchema.safeParse(raw);
+    const raw = await patientFetch(path);
+    const parsed = schema.safeParse(raw);
     if (!parsed.success) {
-      console.error('Vitals validation failed', parsed.error);
+      console.error(`${label} validation failed`, parsed.error);
       return cached ?? [];
     }
     const data = parsed.data.data;
-    await setCachedData(key, data);
+    if (key) {
+      await setCachedData(key, data);
+    }
     return data;
   } catch (err) {
     if (cached) {
-      console.warn('getMyVitals: network error, returning cached data', err);
+      console.warn(`${label}: network error, returning cached data`, err);
       return cached;
     }
     throw err;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Vitals
+// ---------------------------------------------------------------------------
+
+export function getMyVitals(): Promise<Vital[]> {
+  return fetchPatientListWithCache<Vital>('vitals', '/mobile/patient/vitals', vitalsListSchema, 'Vitals');
 }
 
 // ---------------------------------------------------------------------------
 // Lab Results
 // ---------------------------------------------------------------------------
 
-export async function getMyLabResults(): Promise<LabResult[]> {
-  const key = cacheKey('labs');
-  const cached = await getCachedData<LabResult[]>(key);
-
-  try {
-    const raw = await patientFetch('/mobile/patient/labs');
-    const parsed = labResultsListSchema.safeParse(raw);
-    if (!parsed.success) {
-      console.error('Lab results validation failed', parsed.error);
-      return cached ?? [];
-    }
-    const data = parsed.data.data;
-    await setCachedData(key, data);
-    return data;
-  } catch (err) {
-    if (cached) {
-      console.warn('getMyLabResults: network error, returning cached data', err);
-      return cached;
-    }
-    throw err;
-  }
+export function getMyLabResults(): Promise<LabResult[]> {
+  return fetchPatientListWithCache<LabResult>('labs', '/mobile/patient/labs', labResultsListSchema, 'Lab results');
 }
 
 // ---------------------------------------------------------------------------
 // Timeline
 // ---------------------------------------------------------------------------
 
-export async function getMyTimeline(): Promise<TimelineEvent[]> {
-  const key = cacheKey('timeline');
-  const cached = await getCachedData<TimelineEvent[]>(key);
-
-  try {
-    const raw = await patientFetch('/mobile/patient/timeline');
-    const parsed = timelineListSchema.safeParse(raw);
-    if (!parsed.success) {
-      console.error('Timeline validation failed', parsed.error);
-      return cached ?? [];
-    }
-    const data = parsed.data.data;
-    await setCachedData(key, data);
-    return data;
-  } catch (err) {
-    if (cached) {
-      console.warn('getMyTimeline: network error, returning cached data', err);
-      return cached;
-    }
-    throw err;
-  }
+export function getMyTimeline(): Promise<TimelineEvent[]> {
+  return fetchPatientListWithCache<TimelineEvent>('timeline', '/mobile/patient/timeline', timelineListSchema, 'Timeline');
 }

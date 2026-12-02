@@ -81,7 +81,7 @@ adapter returns `null` for graceful handling in hooks.
 All new validation in migrated-stack code must use **Valibot**, not Zod.
 
 - Contracts live in `packages/data-layer/src/contracts/` as Valibot schemas.
-- Server function inputs are validated via `inputValidator()` with Valibot.
+- Server function inputs are validated via `validator()` with Valibot.
 - The anti-regression script `scripts/check-migrated-stack-validators.mjs`
   fails CI if `apps/web-vite` or `packages/data-layer` import `zod`.
 - Run the check locally: `pnpm run verify:data-layer`
@@ -103,7 +103,7 @@ export function parseMyInput(raw: unknown): MyInput {
 }
 ```
 
-Export from `src/index.ts` and add a corresponding `inputValidator` call in
+Export from `src/index.ts` and add a corresponding `validator` call in
 the server function that accepts this input.
 
 ## Query Client Factory

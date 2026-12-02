@@ -14,6 +14,7 @@ import {
   resolveTaskStatusConflict,
 } from './conflictPolicy';
 import { recordStaffReconciliationTelemetryEvent } from './reconciliationTelemetry';
+import { isQueuedBy, type SyncItemAuthor } from './author';
 
 const DEFAULT_SYNC_INTERVAL_MS = 30_000;
 const BASE_RETRY_DELAY_MS = 30_000;
@@ -35,6 +36,9 @@ export interface SyncQueueItem {
   nextAttemptAt?: string;
   createdAt: string;
   updatedAt: string;
+  /** Who queued the write; items from other users are never sent. */
+  staffId?: string;
+  tenantId?: string;
 }
 
 export interface SyncTelemetryEvent {
@@ -59,7 +63,9 @@ interface StaffSyncLogger {
 }
 
 interface StaffSyncWorkerDeps {
-  listPendingSyncItems: (limit?: number) => Promise<SyncQueueItem[]>;
+  /** Signed-in user; only items they queued are sent. `null` = signed out (nothing is sent). */
+  getCurrentAuthor: () => Promise<SyncItemAuthor | null>;
+  listPendingSyncItems: (limit?: number, author?: SyncItemAuthor) => Promise<SyncQueueItem[]>;
   markSyncItemProcessing: (id: string) => Promise<void>;
   markSyncItemCompleted: (id: string) => Promise<void>;
   markSyncItemFailed: (
@@ -127,10 +133,12 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
 
   const db = await import('../../db');
   const trpc = await import('../trpc/client');
+  const { getCurrentSyncAuthor } = await import('./author');
 
   const qc = await import('../query-client');
 
   const defaultDeps: StaffSyncWorkerDeps = {
+    getCurrentAuthor: getCurrentSyncAuthor,
     listPendingSyncItems: db.listPendingSyncItems,
     markSyncItemProcessing: db.markSyncItemProcessing,
     markSyncItemCompleted: db.markSyncItemCompleted,
@@ -221,7 +229,6 @@ async function getDefaultDeps(): Promise<StaffSyncWorkerDeps> {
 }
 
 let workerInterval: ReturnType<typeof setInterval> | null = null;
-let drainInProgress = false;
 
 function parseTaskStatusSyncPayload(item: SyncQueueItem): { taskId: string; status: SyncableTaskStatus } | null {
   if (item.entityType !== 'task' || item.operation !== 'update_status') {
@@ -699,55 +706,111 @@ async function processQueueItem(item: SyncQueueItem, deps: StaffSyncWorkerDeps):
 
 export async function drainStaffSyncQueue(deps?: StaffSyncWorkerDeps): Promise<void> {
   const resolvedDeps = deps ?? (await getDefaultDeps());
-  const pendingItems = await resolvedDeps.listPendingSyncItems(25);
+  const author = await resolvedDeps.getCurrentAuthor();
+  if (!author) {
+    resolvedDeps.logger.info('[mobile-staff-sync] no signed-in user; queue left untouched');
+    return;
+  }
+
+  const pendingItems = await resolvedDeps.listPendingSyncItems(25, author);
 
   for (const item of pendingItems) {
-    await resolvedDeps.markSyncItemProcessing(item.id);
+    // Defence in depth: never replay another user's queued write under this session.
+    if (!isQueuedBy(item, author)) {
+      resolvedDeps.logger.warn('[mobile-staff-sync] skipping queue item queued by another user', item.id);
+      continue;
+    }
 
     try {
+      await resolvedDeps.markSyncItemProcessing(item.id);
       await processQueueItem(item, resolvedDeps);
       await resolvedDeps.markSyncItemCompleted(item.id);
     } catch (error) {
-      const attempt = item.attempts + 1;
-      const reachedLimit = attempt >= MAX_RETRY_ATTEMPTS;
-      const retryInMs = reachedLimit ? undefined : calculateRetryDelayMs(attempt);
-      const nextAttemptAt = retryInMs === undefined ? null : new Date(Date.now() + retryInMs).toISOString();
-
-      await resolvedDeps.markSyncItemFailed(item.id, toErrorMessage(error), {
-        attempts: attempt,
-        nextAttemptAt,
-      });
-
-      await emitTelemetry(resolvedDeps.logger, {
-        itemId: item.id,
-        entityType: item.entityType,
-        operation: item.operation,
-        attempt,
-        outcome: reachedLimit ? 'max_retries_reached' : 'retry_scheduled',
-        reason: toErrorMessage(error),
-        retry: {
-          maxAttempts: MAX_RETRY_ATTEMPTS,
-          retryInMs,
-          nextAttemptAt: nextAttemptAt ?? undefined,
-          attemptsRemaining: Math.max(MAX_RETRY_ATTEMPTS - attempt, 0),
-        },
-      });
-
-      resolvedDeps.logger.warn('[mobile-staff-sync] failed to process queue item', item.id, error);
+      await recordItemFailure(item, error, resolvedDeps);
     }
   }
 }
 
-async function drainWithLock(deps?: StaffSyncWorkerDeps): Promise<void> {
-  if (drainInProgress) {
+async function recordItemFailure(
+  item: SyncQueueItem,
+  error: unknown,
+  deps: StaffSyncWorkerDeps,
+): Promise<void> {
+  const attempt = item.attempts + 1;
+  const reachedLimit = attempt >= MAX_RETRY_ATTEMPTS;
+  const retryInMs = reachedLimit ? undefined : calculateRetryDelayMs(attempt);
+  const nextAttemptAt = retryInMs === undefined ? null : new Date(Date.now() + retryInMs).toISOString();
+
+  try {
+    await deps.markSyncItemFailed(item.id, toErrorMessage(error), {
+      attempts: attempt,
+      nextAttemptAt,
+    });
+
+    await emitTelemetry(deps.logger, {
+      itemId: item.id,
+      entityType: item.entityType,
+      operation: item.operation,
+      attempt,
+      outcome: reachedLimit ? 'max_retries_reached' : 'retry_scheduled',
+      reason: toErrorMessage(error),
+      retry: {
+        maxAttempts: MAX_RETRY_ATTEMPTS,
+        retryInMs,
+        nextAttemptAt: nextAttemptAt ?? undefined,
+        attemptsRemaining: Math.max(MAX_RETRY_ATTEMPTS - attempt, 0),
+      },
+    });
+  } catch (bookkeepingError) {
+    // The item stays `processing` until the next app start recovers it.
+    deps.logger.warn('[mobile-staff-sync] failed to record queue item failure', item.id, bookkeepingError);
+  }
+
+  deps.logger.warn('[mobile-staff-sync] failed to process queue item', item.id, error);
+}
+
+let activeDrain: Promise<void> | null = null;
+
+/**
+ * Run one drain at a time. Concurrent callers share the in-flight drain, so
+ * `waitForStaffSyncIdle()` can wait for it to finish.
+ */
+function drainWithLock(deps?: StaffSyncWorkerDeps): Promise<void> {
+  if (activeDrain) {
+    return activeDrain;
+  }
+
+  activeDrain = drainStaffSyncQueue(deps)
+    .catch((error: unknown) => {
+      // Interval/fire-and-forget callers must never see an unhandled rejection.
+      console.warn('[mobile-staff-sync] drain failed', error);
+    })
+    .finally(() => {
+      activeDrain = null;
+    });
+
+  return activeDrain;
+}
+
+/**
+ * Resolve once no drain is running (or after `timeoutMs`). Used by End Shift
+ * so an in-flight drain cannot write into the database while it is wiped.
+ */
+export async function waitForStaffSyncIdle(timeoutMs = 5_000): Promise<void> {
+  const inFlight = activeDrain;
+  if (!inFlight) {
     return;
   }
 
-  drainInProgress = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs);
+  });
+
   try {
-    await drainStaffSyncQueue(deps);
+    await Promise.race([inFlight, timeout]);
   } finally {
-    drainInProgress = false;
+    clearTimeout(timer);
   }
 }
 

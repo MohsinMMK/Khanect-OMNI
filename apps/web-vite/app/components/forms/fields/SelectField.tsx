@@ -1,6 +1,6 @@
 import { useFieldContext } from "../form-hook";
-import { Field, FieldLabel, FieldError } from "../field";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
+import { Field, FieldErrors, FieldLabel } from "../field";
+import { Select, SelectPopup, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
 
 interface Props {
   label: string;
@@ -13,23 +13,25 @@ export function SelectField({ label, options, placeholder }: Props) {
   const isInvalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
 
   return (
-    <Field data-invalid={isInvalid ? true : undefined}>
+    <Field invalid={isInvalid}>
       <FieldLabel>{label}</FieldLabel>
-      <Select value={field.state.value} onValueChange={(value) => field.handleChange(value ?? "")}>
+      <Select
+        items={options}
+        value={field.state.value}
+        onValueChange={(value) => field.handleChange(value ?? "")}
+      >
         <SelectTrigger aria-invalid={isInvalid} onBlur={field.handleBlur} className="w-full">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectPopup>
           {options.map((opt) => (
             <SelectItem key={opt.value} value={opt.value}>
               {opt.label}
             </SelectItem>
           ))}
-        </SelectContent>
+        </SelectPopup>
       </Select>
-      {isInvalid && (
-        <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
-      )}
+      {isInvalid && <FieldErrors errors={field.state.meta.errors} />}
     </Field>
   );
 }

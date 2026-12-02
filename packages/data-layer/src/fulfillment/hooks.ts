@@ -8,8 +8,10 @@
 import {
   useSuspenseQuery,
   useMutation,
+  useQueryClient,
   type UseSuspenseQueryResult,
 } from '@tanstack/react-query'
+import { fulfillmentKeys } from '../query/keys.js'
 import type { DataLayerRuntime } from '../runtime/types.js'
 import type {
   FulfillmentBoardResult,
@@ -85,18 +87,35 @@ export function useFulfillmentExpiringItemsQuery(
   return useSuspenseQuery(fulfillmentExpiringItemsQueryOptions(runtime, tenantId, input))
 }
 
+/**
+ * Every fulfillment mutation can change the board, queue, inventory, alerts and expiring lists,
+ * so a successful one refreshes the whole `fulfillmentKeys.all` subtree. Callers' own
+ * per-call `onSuccess` / `onError` (passed to `mutate`) still run after this.
+ */
+function useInvalidateFulfillment() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: fulfillmentKeys.all })
+}
+
 export function useAdjustStockMutation(runtime: DataLayerRuntime) {
-  return useMutation(adjustStockMutationOptions(runtime))
+  const invalidateFulfillment = useInvalidateFulfillment()
+  return useMutation({ ...adjustStockMutationOptions(runtime), onSuccess: invalidateFulfillment })
 }
 
 export function useCreateQueueItemMutation(runtime: DataLayerRuntime) {
-  return useMutation(createQueueItemMutationOptions(runtime))
+  const invalidateFulfillment = useInvalidateFulfillment()
+  return useMutation({ ...createQueueItemMutationOptions(runtime), onSuccess: invalidateFulfillment })
 }
 
 export function useUpdateQueueItemStatusMutation(runtime: DataLayerRuntime) {
-  return useMutation(updateQueueItemStatusMutationOptions(runtime))
+  const invalidateFulfillment = useInvalidateFulfillment()
+  return useMutation({
+    ...updateQueueItemStatusMutationOptions(runtime),
+    onSuccess: invalidateFulfillment,
+  })
 }
 
 export function useAcknowledgeAlertMutation(runtime: DataLayerRuntime) {
-  return useMutation(acknowledgeAlertMutationOptions(runtime))
+  const invalidateFulfillment = useInvalidateFulfillment()
+  return useMutation({ ...acknowledgeAlertMutationOptions(runtime), onSuccess: invalidateFulfillment })
 }

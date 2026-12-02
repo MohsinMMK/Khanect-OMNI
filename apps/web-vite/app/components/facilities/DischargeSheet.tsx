@@ -3,21 +3,22 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import {
   Button,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetFooter,
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
   Textarea,
   Label,
+  toastManager,
 } from "@khanect/ui";
 import {
   useDischargePatientMutation,
   type DataLayerRuntime,
   type WardBed,
 } from "@khanect/data-layer";
-import { toast } from "sonner";
 
 interface DischargeSheetProps {
   open: boolean;
@@ -42,12 +43,12 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
         },
         {
           onSuccess: () => {
-            toast.success("Discharge finalized");
+            toastManager.add({ type: "success", title: "Discharge finalized" });
             form.reset();
             onOpenChange(false);
           },
           onError: () => {
-            toast.error("Discharge failed");
+            toastManager.add({ type: "error", title: "Discharge failed" });
           },
         },
       );
@@ -58,14 +59,14 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
   const canSubmit = summaryValue.trim().length > 0 && !mutation.isPending;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-[480px] flex-col gap-0 p-0 sm:max-w-[480px]">
-        <SheetHeader className="border-b border-border px-6 pb-4 pt-6">
-          <SheetTitle className="text-base font-semibold">Discharge Summary</SheetTitle>
-          <SheetDescription>Bed {bed?.bed_number ?? "—"}</SheetDescription>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+        <DrawerHeader className="border-b border-border">
+          <DrawerTitle className="text-base font-semibold">Discharge Summary</DrawerTitle>
+          <DrawerDescription>Bed {bed?.bed_number ?? "—"}</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
+        <DrawerPanel className="flex flex-col gap-4">
           <form.Field name="dischargeSummary">
             {(f) => (
               <div className="flex flex-col gap-2">
@@ -82,9 +83,9 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
               </div>
             )}
           </form.Field>
-        </div>
+        </DrawerPanel>
 
-        <SheetFooter className="border-t border-border px-6 py-4">
+        <DrawerFooter>
           <div className="flex w-full items-center justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
@@ -93,8 +94,8 @@ export function DischargeSheet({ open, onOpenChange, bed, runtime }: DischargeSh
               {mutation.isPending ? "Finalizing…" : "Finalize Discharge"}
             </Button>
           </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

@@ -1,5 +1,4 @@
 import type { MobilePatientClinicalSummary as PatientClinicalSummary } from '@khanect/api-client';
-import type { User } from '@supabase/supabase-js';
 
 export type ClinicalSummaryCardState =
   | {
@@ -92,29 +91,6 @@ function toErrorMessage(error: unknown): string {
   }
 
   return String(error).toLowerCase();
-}
-
-export function resolvePatientRecordId(
-  user: Pick<User, 'id' | 'app_metadata' | 'user_metadata'> | null | undefined,
-): string | null {
-  if (!user) {
-    return null;
-  }
-
-  const candidateValues = [
-    user.user_metadata?.patient_id,
-    user.user_metadata?.patientId,
-    user.app_metadata?.patient_id,
-    user.app_metadata?.patientId,
-  ];
-
-  for (const candidate of candidateValues) {
-    if (typeof candidate === 'string' && candidate.trim().length > 0) {
-      return candidate.trim();
-    }
-  }
-
-  return null;
 }
 
 export function buildClinicalSummaryCardState(

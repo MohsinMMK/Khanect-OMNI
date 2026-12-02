@@ -75,10 +75,16 @@ ABDM_CLIENT_ID=your-client-id
 ABDM_CLIENT_SECRET=your-client-secret
 ABDM_CM_SUFFIX=@sbx  # @abdm for production, @sbx for sandbox
 # Local/sandbox: keep false unless ABDMCallbackKey is valid PEM.
+# Only the exact value "false" disables verification, and it is ignored in
+# production (Encore env type "production"): verification stays on there.
 ABDM_ENABLE_CALLBACK_VERIFY=false
 ABDM_HIP_ID=your-hip-id
 ABDM_HIU_ID=your-hiu-id
 ABDM_CALLBACK_BASE_URL=https://your-domain.com
+# Comma-separated hosts allowed to receive HIP data pushes (dataPushUrl).
+# "*.example.org" matches subdomains. Only https URLs are ever accepted.
+# REQUIRED in production: when unset there, every data push is rejected.
+ABDM_DATA_PUSH_ALLOWED_HOSTS=
 ```
 
 ### Secrets (Encore)
@@ -104,9 +110,12 @@ req.Header.Set("X-Signature", signature)
 
 `ABDMCallbackKey` must be a PEM-encoded PKIX ECDSA public key, with a `-----BEGIN PUBLIC KEY-----` block. Do not use placeholder text, private keys, RSA keys, or escaped one-line PEM values without real newlines. If sandbox credentials are not available locally, keep `ABDM_ENABLE_CALLBACK_VERIFY=false` so startup does not try to decode the key.
 
-Incoming callbacks are verified using:
+Incoming callbacks (including gateway error callbacks) are verified using:
 1. ECDSA signature verification (production)
-2. HMAC signature verification (development)
+2. HMAC signature verification (development), only when `ABDMClientSecret` is non-empty
+
+Verification fails closed: if neither a valid callback public key nor a non-empty
+client secret is configured, every callback is rejected.
 
 ```go
 err := security.VerifyCallbackSignature(req, body, signature)

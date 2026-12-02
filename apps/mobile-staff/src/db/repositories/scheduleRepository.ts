@@ -1,7 +1,7 @@
 import type { ScheduleEvent } from '../../lib/api/types';
 import { getStaffDatabase } from '../database';
 import { ScheduleEventModel } from '../models';
-import { asString, RawRecord, toTimestamp } from './utils';
+import { asString, RawRecord, toTimestamp, registerRepositoryCache } from './utils';
 
 const EVENT_KINDS = new Set<ScheduleEvent['kind']>(['appointment', 'task']);
 
@@ -46,6 +46,10 @@ function writeScheduleEventRaw(raw: RawRecord, event: ScheduleEvent): void {
 
 const scheduleCache = new Map<string, ScheduleEvent>();
 let hydrated = false;
+registerRepositoryCache(() => {
+  scheduleCache.clear();
+  hydrated = false;
+});
 
 async function hydrateCache(): Promise<void> {
   if (hydrated) {

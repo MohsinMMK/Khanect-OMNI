@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Warning, Info, XCircle } from "@/components/icons/hugeicons";
+import { BellIcon, CircleXIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 
-import { cn } from "@khanect/ui";
+import { Skeleton, cn } from "@khanect/ui";
 import { alertsListQueryOptions } from "../../../lib/server-fns/alerts";
 import {
   DashboardCardShell,
@@ -12,17 +12,17 @@ import { DashboardEmptyState } from "../DashboardEmptyState";
 
 const severityConfig = {
   critical: {
-    icon: XCircle,
+    icon: CircleXIcon,
     className: "text-destructive bg-destructive/10",
     label: "Critical",
   },
   warning: {
-    icon: Warning,
+    icon: TriangleAlertIcon,
     className: "text-muted-foreground bg-muted",
     label: "Warning",
   },
   info: {
-    icon: Info,
+    icon: InfoIcon,
     className: "text-muted-foreground bg-muted",
     label: "Info",
   },
@@ -49,7 +49,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
             className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-3`}
           >
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-12 animate-pulse rounded-lg bg-muted" />
+              <Skeleton key={i} className="h-12" />
             ))}
           </div>
         ) : alerts && alerts.length > 0 ? (
@@ -63,7 +63,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
               return (
                 <div
                   key={alert.id}
-                  className="flex items-start gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
+                  className="flex items-start gap-3 border-b px-1 py-3 last:border-b-0"
                 >
                   <div
                     className={cn(
@@ -75,8 +75,8 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
                   </div>
                   <div className="min-w-0 flex-1 gap-y-0.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-medium truncate">{alert.title}</p>
-                      <span className="text-[11px] text-muted-foreground shrink-0">
+                      <p className="text-sm font-medium truncate text-muted-foreground">{alert.title}</p>
+                      <span className="shrink-0 text-xs text-muted-foreground">
                         {timeAgo(alert.created_at)}
                       </span>
                     </div>
@@ -90,7 +90,7 @@ export function AlertsFeedWidget({ href }: { href?: string }) {
           </div>
         ) : (
           <DashboardEmptyState
-            icon={Bell}
+            icon={BellIcon}
             title="No active alerts"
             description="New clinical and operational alerts will appear here."
           />

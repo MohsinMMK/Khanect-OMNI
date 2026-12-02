@@ -2,43 +2,106 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Input,
   Select,
-  SelectContent,
   SelectItem,
+  SelectPopup,
   SelectTrigger,
   SelectValue,
+  cn,
+  toastManager,
 } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Label } from "@khanect/ui";
-import { Button } from "@khanect/ui";
 import {
   platformHospitalDetailQueryOptions,
   updatePlatformHospitalServerFn,
   toggleHospitalStatusServerFn,
   createPlatformHospitalUserServerFn,
+  type PlatformInviteRole,
 } from "../lib/server-fns/platform";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import {
-  ArrowLeft,
-  Buildings,
-  Users,
-  Pencil,
-  Power,
-  UserPlus,
-  Info,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  Building2Icon,
+  CalendarIcon,
+  CircleAlertIcon,
+  InfoIcon,
+  PencilIcon,
+  PowerIcon,
+  UserPlusIcon,
+  UsersIcon,
+} from "lucide-react";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
+
+const PLAN_TYPE_ITEMS = [
+  { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+  { label: "Trial", value: "trial" },
+  { label: "Enterprise", value: "enterprise" },
+] as const;
+
+const USER_ROLE_ITEMS = [
+  { label: "Staff — general hospital operations", value: "staff" },
+  { label: "Doctor — clinical care and prescribing", value: "doctor" },
+  { label: "Nurse — patient care and vitals", value: "nurse" },
+  { label: "Admin — full hospital management access", value: "admin" },
+  { label: "Billing — invoices, payments, and claims", value: "billing" },
+] as const satisfies readonly { label: string; value: PlatformInviteRole }[];
+
+const DEFAULT_INVITE_ROLE: PlatformInviteRole = "staff";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals/$id")({
   component: PlatformHospitalDetailPage,
   pendingComponent: ContentSkeleton,
 });
+
+/** One hospital fact on a coss Card: label, value and a muted icon. */
+function HospitalStat({
+  label,
+  value,
+  icon: Icon,
+  valueClassName,
+}: {
+  label: string;
+  value: string | number;
+  icon: typeof UsersIcon;
+  valueClassName?: string;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardDescription>{label}</CardDescription>
+        <CardTitle className={cn("text-2xl font-bold tabular-nums", valueClassName)}>
+          {value}
+        </CardTitle>
+        <CardAction>
+          <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+        </CardAction>
+      </CardHeader>
+    </Card>
+  );
+}
 
 function PlatformHospitalDetailPage() {
   const { id } = Route.useParams() as { id: string };
@@ -57,21 +120,35 @@ function PlatformHospitalDetailPage() {
     slug: hospital.slug,
     planType: hospital.planType,
   });
-  const [addUserForm, setAddUserForm] = useState({
+  const [addUserForm, setAddUserForm] = useState<{
+    fullName: string;
+    email: string;
+    role: PlatformInviteRole;
+  }>({
     fullName: "",
     email: "",
-    role: "staff",
+    role: DEFAULT_INVITE_ROLE,
   });
+
+  /** Everything a change to this hospital can make stale: its detail, the lists, the overview and the activity feed. */
+  const invalidateHospital = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: platformHospitalDetailQueryOptions(id).queryKey }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "users"] }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "activity"] }),
+    ]);
 
   const handleToggleStatus = async () => {
     setIsToggling(true);
     try {
       await toggleHospitalStatusServerFn({ data: { id } });
-      await queryClient.invalidateQueries({
-        queryKey: platformHospitalDetailQueryOptions(id).queryKey,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
+      await invalidateHospital();
+    } catch (error) {
+      // SafeMessage: the error's own text can carry server internals, so it is never shown.
+      console.error("Hospital status toggle failed", error);
+      toastManager.add({ type: "error", title: "Couldn't change the hospital status. Try again." });
     } finally {
       setIsToggling(false);
     }
@@ -92,19 +169,18 @@ function PlatformHospitalDetailPage() {
       await updatePlatformHospitalServerFn({
         data: { id, name: editForm.name, slug: editForm.slug, planType: editForm.planType },
       });
-      await queryClient.invalidateQueries({
-        queryKey: platformHospitalDetailQueryOptions(id).queryKey,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
+      await invalidateHospital();
       setEditOpen(false);
+    } catch (error) {
+      console.error("Hospital update failed", error);
+      toastManager.add({ type: "error", title: "Couldn't save the hospital. Try again." });
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleOpenAddUser = () => {
-    setAddUserForm({ fullName: "", email: "", role: "staff" });
+    setAddUserForm({ fullName: "", email: "", role: DEFAULT_INVITE_ROLE });
     setAddUserError(null);
     setAddUserOpen(true);
   };
@@ -121,15 +197,11 @@ function PlatformHospitalDetailPage() {
           role: addUserForm.role,
         },
       });
-      await queryClient.invalidateQueries({
-        queryKey: platformHospitalDetailQueryOptions(id).queryKey,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "users"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
+      await invalidateHospital();
       setAddUserOpen(false);
     } catch (error) {
-      setAddUserError(error instanceof Error ? error.message : "Failed to invite user");
+      console.error("Hospital user invite failed", error);
+      setAddUserError("Couldn't invite the user. Try again.");
     } finally {
       setIsAddingUser(false);
     }
@@ -141,163 +213,142 @@ function PlatformHospitalDetailPage() {
         title={
           <span className="inline-flex min-w-0 items-center gap-2">
             <span className="truncate">{hospital.name}</span>
-            <span
-              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                hospital.isActive
-                  ? "bg-primary/10 text-primary"
-                  : "bg-muted text-muted-foreground"
-              }`}
-            >
+            <Badge variant={hospital.isActive ? "outline" : "secondary"}>
               {hospital.isActive ? "Active" : "Inactive"}
-            </span>
+            </Badge>
           </span>
         }
         description={`@${hospital.slug}`}
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleToggleStatus}
-              disabled={isToggling}
-              className="gap-2"
-            >
-              <Power data-icon="inline-start" />
+            <Button variant="outline" size="sm" onClick={handleToggleStatus} disabled={isToggling}>
+              <PowerIcon data-icon="inline-start" />
               {hospital.isActive ? "Deactivate" : "Activate"}
             </Button>
-            <Button size="sm" onClick={handleOpenEdit} className="gap-2">
-              <Pencil data-icon="inline-start" />
+            <Button size="sm" onClick={handleOpenEdit}>
+              <PencilIcon data-icon="inline-start" />
               Edit
             </Button>
           </>
         }
       />
-      <div>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate({ to: "/platform/hospitals" })}
-            className="inline-flex items-center justify-center rounded-lg border p-2 hover:bg-muted"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
-          <span className="text-sm text-muted-foreground">Back to hospitals</span>
-        </div>
-      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="self-start"
+        onClick={() => navigate({ to: "/platform/hospitals" })}
+      >
+        <ArrowLeftIcon data-icon="inline-start" />
+        Back to hospitals
+      </Button>
 
       {/* Stats */}
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border bg-card p-6">
-          <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
-            <p className="text-sm font-medium">Plan Type</p>
-            <Buildings className="size-4 text-muted-foreground" weight="duotone" />
-          </div>
-          <div className="text-2xl font-bold capitalize">{hospital.planType}</div>
-        </div>
-
-        <div className="rounded-xl border bg-card p-6">
-          <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
-            <p className="text-sm font-medium">Users</p>
-            <Users className="size-4 text-muted-foreground" weight="duotone" />
-          </div>
-          <div className="text-2xl font-bold">{hospital.userCount}</div>
-        </div>
-
-        <div className="rounded-xl border bg-card p-6">
-          <div className="flex flex-row items-center justify-between gap-y-0 pb-2">
-            <p className="text-sm font-medium">Created</p>
-          </div>
-          <div className="text-lg font-semibold">
-            {new Date(hospital.insertedAt).toLocaleDateString()}
-          </div>
-        </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <HospitalStat
+          label="Plan Type"
+          value={hospital.planType}
+          icon={Building2Icon}
+          valueClassName="capitalize"
+        />
+        <HospitalStat label="Users" value={hospital.userCount} icon={UsersIcon} />
+        <HospitalStat
+          label="Created"
+          value={new Date(hospital.insertedAt).toLocaleDateString()}
+          icon={CalendarIcon}
+        />
       </div>
 
       {/* Users List */}
-      <div className="mt-6 flex flex-col gap-4 rounded-2xl border bg-card/90 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-semibold">Hospital Users</h3>
-            <p className="text-sm text-muted-foreground">
-              {hospital.users.length} users linked to this hospital
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={handleOpenAddUser} className="gap-2">
-            <UserPlus data-icon="inline-start" />
+      <PageSection
+        title="Hospital Users"
+        description={`${hospital.users.length} users linked to this hospital`}
+        actions={
+          <Button variant="outline" size="sm" onClick={handleOpenAddUser}>
+            <UserPlusIcon data-icon="inline-start" />
             Add User
           </Button>
-        </div>
+        }
+      >
         <PlatformHospitalUsersTable users={hospital.users} />
-      </div>
+      </PageSection>
 
       {/* Edit Sheet */}
-      <Sheet open={editOpen} onOpenChange={setEditOpen}>
-        <SheetContent className="w-[480px] sm:max-w-[480px]">
-          <SheetHeader className="pb-4">
-            <SheetTitle>Edit Hospital</SheetTitle>
-            <SheetDescription>Update the hospital&apos;s name, slug, and plan.</SheetDescription>
-          </SheetHeader>
-          <div className="flex flex-col gap-4 py-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="hospital-name">Name</Label>
+      <Drawer open={editOpen} onOpenChange={setEditOpen} position="right">
+        <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+          <DrawerHeader>
+            <DrawerTitle>Edit Hospital</DrawerTitle>
+            <DrawerDescription>Update the hospital&apos;s name, slug, and plan.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerPanel className="flex flex-col gap-4">
+            <Field>
+              <FieldLabel>Name</FieldLabel>
               <Input
                 id="hospital-name"
                 value={editForm.name}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Hospital name"
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="hospital-slug">Slug</Label>
+            </Field>
+            <Field>
+              <FieldLabel>Slug</FieldLabel>
               <Input
                 id="hospital-slug"
                 value={editForm.slug}
                 onChange={(e) => setEditForm((prev) => ({ ...prev, slug: e.target.value }))}
                 placeholder="hospital-slug"
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="hospital-plan">Plan Type</Label>
-              <select
-                id="hospital-plan"
+            </Field>
+            <Field>
+              <FieldLabel>Plan Type</FieldLabel>
+              <Select
+                items={PLAN_TYPE_ITEMS}
                 value={editForm.planType}
-                onChange={(e) => setEditForm((prev) => ({ ...prev, planType: e.target.value }))}
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
+                onValueChange={(planType) => {
+                  if (planType) setEditForm((prev) => ({ ...prev, planType }));
+                }}
               >
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="trial">Trial</option>
-                <option value="enterprise">Enterprise</option>
-              </select>
-            </div>
-            <div className="flex gap-3 pt-4">
-              <Button variant="outline" onClick={() => setEditOpen(false)} className="flex-1">
-                Cancel
-              </Button>
-              <Button onClick={handleSaveEdit} disabled={isSaving} className="flex-1">
-                {isSaving ? "Saving..." : "Save Changes"}
-              </Button>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+                <SelectTrigger id="hospital-plan">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectPopup>
+                  {PLAN_TYPE_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            </Field>
+          </DrawerPanel>
+          <DrawerFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveEdit} disabled={isSaving}>
+              {isSaving ? "Saving..." : "Save Changes"}
+            </Button>
+          </DrawerFooter>
+        </DrawerPopup>
+      </Drawer>
 
       {/* Add User Sheet */}
-      <Sheet open={addUserOpen} onOpenChange={setAddUserOpen}>
-        <SheetContent className="w-[480px] sm:max-w-[480px]">
-          <SheetHeader className="pb-4">
-            <SheetTitle>Add Hospital User</SheetTitle>
-            <SheetDescription>
+      <Drawer open={addUserOpen} onOpenChange={setAddUserOpen} position="right">
+        <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+          <DrawerHeader>
+            <DrawerTitle>Add Hospital User</DrawerTitle>
+            <DrawerDescription>
               Send an invite and attach the user profile to {hospital.name}.
-            </SheetDescription>
-          </SheetHeader>
-          <div className="flex flex-col gap-4 py-4">
+            </DrawerDescription>
+          </DrawerHeader>
+          <DrawerPanel className="flex flex-col gap-4">
             {addUserError ? (
-              <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                {addUserError}
-              </div>
+              <Alert variant="error">
+                <CircleAlertIcon />
+                <AlertDescription>{addUserError}</AlertDescription>
+              </Alert>
             ) : null}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="user-full-name">Full name</Label>
+            <Field>
+              <FieldLabel>Full name</FieldLabel>
               <Input
                 id="user-full-name"
                 value={addUserForm.fullName}
@@ -306,13 +357,11 @@ function PlatformHospitalDetailPage() {
                 aria-invalid={!addUserForm.fullName.trim() && addUserError ? "true" : undefined}
               />
               {!addUserForm.fullName.trim() && (
-                <span className="text-xs text-muted-foreground">
-                  Full name is required to send the invite.
-                </span>
+                <FieldDescription>Full name is required to send the invite.</FieldDescription>
               )}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="user-email">Email</Label>
+            </Field>
+            <Field>
+              <FieldLabel>Email</FieldLabel>
               <Input
                 id="user-email"
                 type="email"
@@ -322,35 +371,38 @@ function PlatformHospitalDetailPage() {
                 aria-invalid={!addUserForm.email.trim() && addUserError ? "true" : undefined}
               />
               {!addUserForm.email.trim() ? (
-                <span className="text-xs text-muted-foreground">
+                <FieldDescription>
                   A valid email address is required for the invitation.
-                </span>
-              ) : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addUserForm.email.trim()) ? (
-                <span className="text-xs text-muted-foreground">Please enter a valid email address.</span>
+                </FieldDescription>
+              ) : !EMAIL_PATTERN.test(addUserForm.email.trim()) ? (
+                <FieldDescription>Please enter a valid email address.</FieldDescription>
               ) : null}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="user-role">Role</Label>
+            </Field>
+            <Field>
+              <FieldLabel>Role</FieldLabel>
               <Select
+                items={USER_ROLE_ITEMS}
                 value={addUserForm.role}
                 onValueChange={(role) =>
-                  setAddUserForm((prev) => ({ ...prev, role: role ?? "staff" }))
+                  setAddUserForm((prev) => ({ ...prev, role: role ?? DEFAULT_INVITE_ROLE }))
                 }
               >
                 <SelectTrigger id="user-role">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="staff">Staff — general hospital operations</SelectItem>
-                  <SelectItem value="doctor">Doctor — clinical care and prescribing</SelectItem>
-                  <SelectItem value="nurse">Nurse — patient care and vitals</SelectItem>
-                  <SelectItem value="admin">Admin — full hospital management access</SelectItem>
-                  <SelectItem value="billing">Billing — invoices, payments, and claims</SelectItem>
-                </SelectContent>
+                <SelectPopup>
+                  {USER_ROLE_ITEMS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
               </Select>
-              <div className="flex items-start gap-1.5 rounded-lg border bg-muted/40 p-2.5 text-xs text-muted-foreground">
-                <Info className="size-3.5 shrink-0 mt-0.5" />
-                <span>
+            </Field>
+            <Alert>
+              <InfoIcon />
+              <AlertDescription>
+                <p>
                   <strong className="text-foreground">Admin</strong> can manage all hospital
                   settings and users.
                   <strong className="text-foreground"> Doctor</strong> and{" "}
@@ -358,28 +410,27 @@ function PlatformHospitalDetailPage() {
                   workflows.
                   <strong className="text-foreground"> Billing</strong> only accesses invoices and
                   payments.
-                </span>
-              </div>
-            </div>
-            <div className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
+                </p>
+              </AlertDescription>
+            </Alert>
+            <p className="text-xs text-muted-foreground">
               The platform service role sends the Supabase invite, then creates the tenant-scoped
               profile after platform authorization passes.
-            </div>
-            <div className="flex gap-3 pt-4">
-              <Button variant="outline" onClick={() => setAddUserOpen(false)} className="flex-1">
-                Cancel
-              </Button>
-              <Button
-                onClick={handleAddUser}
-                disabled={isAddingUser || !addUserForm.fullName.trim() || !addUserForm.email.trim()}
-                className="flex-1"
-              >
-                {isAddingUser ? "Inviting..." : "Send Invite"}
-              </Button>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+            </p>
+          </DrawerPanel>
+          <DrawerFooter>
+            <Button variant="outline" onClick={() => setAddUserOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAddUser}
+              disabled={isAddingUser || !addUserForm.fullName.trim() || !addUserForm.email.trim()}
+            >
+              {isAddingUser ? "Inviting..." : "Send Invite"}
+            </Button>
+          </DrawerFooter>
+        </DrawerPopup>
+      </Drawer>
     </PageSurface>
   );
 }

@@ -3,6 +3,10 @@
  *
  * These are Expo Router file-based route segments, NOT full URLs.
  * Use `getPatientRoute()` / `getStaffRoute()` to build navigable paths.
+ *
+ * Every entry MUST correspond to a real screen file in the app — these maps are
+ * also the deep-link allowlist (see `deep-link.ts`), so a stale entry becomes a
+ * deep link into a non-existent screen.
  */
 
 // ---------------------------------------------------------------------------
@@ -18,8 +22,6 @@ export const PATIENT_ROUTES = {
   APPOINTMENT_DETAIL: 'appointments/[id]',
   /** Health records list */
   RECORDS: 'records',
-  /** Single record detail */
-  RECORD_DETAIL: 'records/[id]',
   /** Care hub (messages, voice, AI, emergency) */
   CARE: 'care',
   /** User profile */
@@ -37,18 +39,18 @@ export type PatientRouteName =
 export const STAFF_ROUTES = {
   /** Rounds tab (default) */
   ROUNDS: 'index',
+  /** Patients list tab */
+  PATIENTS: 'patients',
   /** Tasks list */
   TASKS: 'tasks',
-  /** Single task detail */
-  TASK_DETAIL: 'tasks/[id]',
   /** Schedule */
   SCHEDULE: 'schedule',
   /** Alerts */
   ALERTS: 'alerts',
   /** Staff profile */
   PROFILE: 'profile',
-  /** Patient detail (from rounds or search) */
-  PATIENT_DETAIL: 'patients/[id]',
+  /** Patient detail (from rounds, alerts or scan) — file `app/patient/[id]/index.tsx` */
+  PATIENT_DETAIL: 'patient/[id]',
 } as const;
 
 /** Union of all staff route segment strings */
@@ -94,7 +96,7 @@ export function getPatientRoute(
  *
  * @example
  * getStaffRoute('tasks')                     // '/tasks'
- * getStaffRoute('patients/[id]', { id: 'x' }) // '/patients/x'
+ * getStaffRoute('patient/[id]', { id: 'x' })  // '/patient/x'
  * getStaffRoute('index')                     // '/'
  */
 export function getStaffRoute(
@@ -128,8 +130,15 @@ function buildPath(route: string, params?: RouteParams): string {
   let path = `/${route}`;
   if (params) {
     for (const [key, value] of Object.entries(params)) {
-      path = path.replace(`[${key}]`, value);
+      path = path.replace(`[${key}]`, encodeURIComponent(value));
     }
   }
+
+  // An unresolved `[param]` would navigate to a literal, non-existent path.
+  const unresolved = path.match(/\[([^\]]+)\]/);
+  if (unresolved) {
+    throw new Error(`Missing route param "${unresolved[1]}" for route "${route}"`);
+  }
+
   return path;
 }

@@ -13,7 +13,6 @@ export { jwtInterceptorMiddleware } from "./jwt-interceptor";
 export { tenantFunctionMiddleware, type TenantFunctionContext } from "./tenant-context";
 export {
   createAuthorizationMiddleware,
-  authorizationCheckMiddleware,
   type AuthorizationMiddlewareContext,
 } from "./authorization";
 export { auditMutationMiddleware, type AuditLogEntry, type AuditEventType } from "./audit";

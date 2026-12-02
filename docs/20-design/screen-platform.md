@@ -13,7 +13,7 @@ Detail route for a single hospital, including hospital status and user listing.
 
 ### Composition
 
-- Back button â†’ `/platform/hospitals`
+- Back button → `/platform/hospitals`
 - Hospital name + active/inactive badge + slug
 - Deactivate/Activate and Edit buttons (placeholder actions)
 - 3 stat cards: Plan Type, Users, Created date

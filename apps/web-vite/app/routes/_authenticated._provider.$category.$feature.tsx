@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 import { listProviderPlaceholdersServerFn } from "../lib/server-fns/placeholders";
 
 function ComingSoonPlaceholder() {

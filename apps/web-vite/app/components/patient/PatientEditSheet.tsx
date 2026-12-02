@@ -1,37 +1,43 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { cn } from "@khanect/ui";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
+import {
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+} from "@khanect/ui";
 import { Avatar, AvatarFallback } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@khanect/ui";
-import { Calendar as CalendarPicker, Popover, PopoverContent, PopoverTrigger } from "@khanect/ui";
+import { Field, FieldLabel, Fieldset, FieldsetLegend } from "@khanect/ui";
+import { Calendar as CalendarPicker, Popover, PopoverPopup, PopoverTrigger } from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@khanect/ui";
 import {
-  Envelope,
-  Phone,
-  MapPin,
-  Calendar,
-  User,
-  Drop,
-  WarningCircle,
-  Heart,
-  X,
-  Check,
-  IdentificationCard,
-  UnfoldMore,
-} from "@/components/icons/hugeicons";
+  CalendarIcon,
+  CheckIcon,
+  ChevronsUpDownIcon,
+  CircleAlertIcon,
+  DropletIcon,
+  HeartIcon,
+  IdCardIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import type {
   Patient,
@@ -39,6 +45,7 @@ import type {
   CreatePatientInput,
   UpdatePatientInput,
 } from "@khanect/data-layer";
+import { FieldErrors } from "../forms/field";
 
 type PatientWithDetail = Patient & Partial<Omit<PatientDetail, keyof Patient>>;
 type PatientFormData = PatientWithDetail;
@@ -111,6 +118,17 @@ function formatDisplayDate(value: string | null | undefined): string {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** A filled, valid field ends in a coss Badge check (InputGroup addons size badges themselves). */
+function ValidAddon() {
+  return (
+    <InputGroupAddon align="inline-end" className="pr-3">
+      <Badge role="img" aria-label="Valid">
+        <CheckIcon />
+      </Badge>
+    </InputGroupAddon>
+  );
+}
+
 interface PatientTextFieldProps {
   id: string;
   label: string;
@@ -143,11 +161,11 @@ function PatientTextField({
   const showValid = isValid && (required || hasValue);
 
   return (
-    <Field data-invalid={isInvalid || undefined} className="gap-1">
-      <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
+    <Field invalid={isInvalid} className="gap-1">
+      <InputGroup className="h-16 px-3">
         <InputGroupAddon
           align="inline-start"
-          className="h-full border-r border-border/70 px-3 text-foreground"
+          className="h-full border-e px-3 text-foreground"
         >
           <Icon />
         </InputGroupAddon>
@@ -162,18 +180,13 @@ function PatientTextField({
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
             aria-invalid={isInvalid || undefined}
-            className="h-auto p-0 text-sm font-semibold text-foreground placeholder:text-muted-foreground/60"
+            // coss puts className on the input-control span: style the input element through it.
+            className="contents text-sm font-semibold text-foreground *:data-[slot=input]:h-auto *:data-[slot=input]:p-0! *:data-[slot=input]:leading-5 *:data-[slot=input]:placeholder:text-muted-foreground/60"
           />
         </div>
-        {showValid && (
-          <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check />
-            </span>
-          </InputGroupAddon>
-        )}
+        {showValid && <ValidAddon />}
       </InputGroup>
-      {isInvalid && errorMessage && <FieldError>{errorMessage}</FieldError>}
+      {isInvalid && errorMessage && <FieldErrors errors={[errorMessage]} />}
     </Field>
   );
 }
@@ -189,10 +202,10 @@ interface PatientDateFieldProps {
 function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDateFieldProps) {
   return (
     <Field className="gap-1">
-      <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
+      <InputGroup className="h-16 px-3">
         <InputGroupAddon
           align="inline-start"
-          className="h-full border-r border-border/70 px-3 text-foreground"
+          className="h-full border-e px-3 text-foreground"
         >
           <Icon />
         </InputGroupAddon>
@@ -206,31 +219,24 @@ function PatientDateField({ id, label, value, onChange, icon: Icon }: PatientDat
                 <Button
                   id={id}
                   variant="ghost"
-                  className="h-auto justify-start gap-2 p-0 text-left text-sm font-semibold text-muted-foreground hover:bg-transparent"
+                  className="h-auto justify-start gap-2 p-0 text-left text-sm font-semibold text-muted-foreground hover:bg-transparent sm:h-auto"
                 >
                   <span>{formatDisplayDate(value)}</span>
-                  <UnfoldMore data-icon="inline-end" />
+                  <ChevronsUpDownIcon data-icon="inline-end" />
                 </Button>
               }
             />
-            <PopoverContent className="w-auto p-0">
+            <PopoverPopup className="w-auto p-0">
               <CalendarPicker
                 mode="single"
                 captionLayout="dropdown"
                 selected={parseDateValue(value)}
                 onSelect={(date) => onChange(formatDateValue(date))}
-                className="rounded-lg border"
               />
-            </PopoverContent>
+            </PopoverPopup>
           </Popover>
         </div>
-        {value && (
-          <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check />
-            </span>
-          </InputGroupAddon>
-        )}
+        {value && <ValidAddon />}
       </InputGroup>
     </Field>
   );
@@ -257,10 +263,10 @@ function PatientSelectField({
 }: PatientSelectFieldProps) {
   return (
     <Field className="gap-1">
-      <InputGroup className="h-16 rounded-4xl border border-border bg-background px-3 shadow-sm">
+      <InputGroup className="h-16 px-3">
         <InputGroupAddon
           align="inline-start"
-          className="h-full border-r border-border/70 px-3 text-foreground"
+          className="h-full border-e px-3 text-foreground"
         >
           <Icon />
         </InputGroupAddon>
@@ -268,14 +274,14 @@ function PatientSelectField({
           <FieldLabel htmlFor={id} className="text-xs font-medium text-muted-foreground">
             {label}
           </FieldLabel>
-          <Select value={value} onValueChange={(next) => onChange(next ?? "")}>
+          <Select items={options} value={value} onValueChange={(next) => onChange(next ?? "")}>
             <SelectTrigger
               id={id}
               className="h-auto w-full border-0 bg-transparent p-0 text-sm font-semibold shadow-none focus:ring-0 focus-visible:ring-0"
             >
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
-            <SelectContent
+            <SelectPopup
               align="start"
               alignItemWithTrigger={false}
               className="min-w-56"
@@ -288,16 +294,10 @@ function PatientSelectField({
                   </SelectItem>
                 ))}
               </SelectGroup>
-            </SelectContent>
+            </SelectPopup>
           </Select>
         </div>
-        {value && (
-          <InputGroupAddon align="inline-end" className="pr-3">
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check />
-            </span>
-          </InputGroupAddon>
-        )}
+        {value && <ValidAddon />}
       </InputGroup>
     </Field>
   );
@@ -392,13 +392,11 @@ export function PatientEditSheet({
     (!formData.emergency_contact_phone || isPhoneValid(formData.emergency_contact_phone));
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className={cn(
-          "!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-4xl",
-          viewSheetOpen && "z-[60]",
-        )}
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup
+        showCloseButton
+        portalProps={{ render: <div data-drawer-stack={viewSheetOpen ? "front" : undefined} /> }}
+        className="!w-[1100px] !max-w-[1100px] sm:max-w-none p-0 overflow-hidden flex-col transition-all duration-300 rounded-2xl"
         style={{
           width: "1100px",
           maxWidth: "1100px",
@@ -408,60 +406,51 @@ export function PatientEditSheet({
           height: "calc(100vh - 32px)",
         }}
       >
-        <SheetHeader className="sr-only">
-          <SheetTitle>{isAddMode ? "Add Patient" : "Edit Patient"}</SheetTitle>
-          <SheetDescription>Edit details for {fullName}</SheetDescription>
-        </SheetHeader>
+        <DrawerHeader className="sr-only">
+          <DrawerTitle>{isAddMode ? "Add Patient" : "Edit Patient"}</DrawerTitle>
+          <DrawerDescription>Edit details for {fullName}</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex-1 overflow-hidden p-5">
+        <DrawerPanel className="flex flex-col gap-6 p-5">
           {/* Profile Header - Compact in Edit Mode */}
-          <div className="flex items-center gap-4 mb-4">
-            <Avatar className="size-16 ring-2 ring-background shadow-sm">
-              <AvatarFallback className="text-xl font-medium bg-muted">{initials}</AvatarFallback>
+          <div className="flex items-center gap-4">
+            <Avatar className="size-16">
+              <AvatarFallback className="text-xl">{initials}</AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-lg truncate">{fullName}</p>
-              <Badge
-                variant="secondary"
-                className="mt-1 gap-1.5 text-primary bg-primary/10 border-0 font-medium uppercase text-xs"
-              >
-                <Heart weight="fill" />
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+              <p className="font-semibold text-lg truncate text-muted-foreground">{fullName}</p>
+              <Badge variant="secondary">
+                <HeartIcon />
                 Patient
               </Badge>
             </div>
           </div>
 
-          <Card className="min-h-0 border-0 shadow-none">
-            <CardHeader className="px-4 py-3">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-                Patient Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-5 px-4 pb-4">
+          <section className="flex flex-col gap-4">
+            <h2 className="font-heading text-base font-bold">Patient Information</h2>
+            <div className="grid grid-cols-2 gap-5">
               <div className="flex flex-col gap-8">
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Personal
-                  </h3>
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Personal</FieldsetLegend>
                   <PatientTextField
                     id="fullName"
                     label="Full Name"
                     value={fullNameDraft}
                     onChange={updateFullName}
                     placeholder="Enter full name"
-                    icon={User}
+                    icon={UserIcon}
                     required
                     validate={isFullNameValid}
                     errorMessage="Enter first and last name."
                   />
 
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientDateField
                       id="dateOfBirth"
                       label="Date of Birth"
                       value={formData.date_of_birth || ""}
                       onChange={(value) => updateField("date_of_birth", value)}
-                      icon={Calendar}
+                      icon={CalendarIcon}
                     />
                     <PatientSelectField
                       id="gender"
@@ -469,16 +458,14 @@ export function PatientEditSheet({
                       value={formData.gender || ""}
                       onChange={(value) => updateField("gender", value || undefined)}
                       placeholder="Select gender"
-                      icon={User}
+                      icon={UserIcon}
                       options={GENDER_OPTIONS}
                     />
-                  </FieldGroup>
-                </section>
+                  </div>
+                </Fieldset>
 
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Contact
-                  </h3>
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Contact</FieldsetLegend>
                   <PatientTextField
                     id="email"
                     label="Email Address"
@@ -486,19 +473,19 @@ export function PatientEditSheet({
                     value={formData.email || ""}
                     onChange={(value) => updateField("email", value)}
                     placeholder="email@example.com"
-                    icon={Envelope}
+                    icon={MailIcon}
                     validate={isEmailValid}
                     errorMessage="Enter a valid email address."
                   />
 
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientTextField
                       id="phone"
                       label="Phone"
                       value={formData.phone || ""}
                       onChange={(value) => updateField("phone", value)}
                       placeholder="+91 98765 43210"
-                      icon={Phone}
+                      icon={PhoneIcon}
                       validate={isPhoneValid}
                       errorMessage="Enter at least 10 digits."
                     />
@@ -508,9 +495,9 @@ export function PatientEditSheet({
                       value={formData.abha_id || ""}
                       onChange={(value) => updateField("abha_id", value)}
                       placeholder="Enter ABHA ID"
-                      icon={IdentificationCard}
+                      icon={IdCardIcon}
                     />
-                  </FieldGroup>
+                  </div>
 
                   <PatientTextField
                     id="address"
@@ -518,24 +505,22 @@ export function PatientEditSheet({
                     value={formData.address || ""}
                     onChange={(value) => updateField("address", value)}
                     placeholder="Full address"
-                    icon={MapPin}
+                    icon={MapPinIcon}
                   />
-                </section>
+                </Fieldset>
               </div>
 
               <div className="flex flex-col gap-8">
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Medical
-                  </h3>
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Medical</FieldsetLegend>
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientSelectField
                       id="bloodGroup"
                       label="Blood Group"
                       value={formData.blood_group || ""}
                       onChange={(value) => updateField("blood_group", value || undefined)}
                       placeholder="Select blood group"
-                      icon={Drop}
+                      icon={DropletIcon}
                       options={BLOOD_GROUPS.map((bg) => ({ value: bg, label: bg }))}
                     />
                     <PatientTextField
@@ -544,23 +529,21 @@ export function PatientEditSheet({
                       value={formData.allergies || ""}
                       onChange={(value) => updateField("allergies", value)}
                       placeholder="List any known allergies"
-                      icon={WarningCircle}
+                      icon={CircleAlertIcon}
                     />
-                  </FieldGroup>
-                </section>
+                  </div>
+                </Fieldset>
 
-                <section className="grid gap-3">
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    Emergency Contact
-                  </h3>
-                  <FieldGroup className="grid grid-cols-2 gap-3">
+                <Fieldset className="grid gap-3">
+                  <FieldsetLegend className="text-sm">Emergency Contact</FieldsetLegend>
+                  <div className="grid grid-cols-2 gap-3">
                     <PatientTextField
                       id="emergencyName"
                       label="Contact Name"
                       value={formData.emergency_contact_name || ""}
                       onChange={(value) => updateField("emergency_contact_name", value)}
                       placeholder="Emergency contact name"
-                      icon={User}
+                      icon={UserIcon}
                     />
                     <PatientTextField
                       id="emergencyPhone"
@@ -568,31 +551,29 @@ export function PatientEditSheet({
                       value={formData.emergency_contact_phone || ""}
                       onChange={(value) => updateField("emergency_contact_phone", value)}
                       placeholder="Emergency contact phone"
-                      icon={Phone}
+                      icon={PhoneIcon}
                       validate={isPhoneValid}
                       errorMessage="Enter at least 10 digits."
                     />
-                  </FieldGroup>
-                </section>
+                  </div>
+                </Fieldset>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </section>
+        </DrawerPanel>
 
         {/* Footer Actions */}
-        <div className="flex-shrink-0 p-4 border-t bg-muted/50">
-          <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={handleCancel}>
-              <X data-icon="inline-start" />
-              Cancel
-            </Button>
-            <Button onClick={handleSave} disabled={!isFormValid}>
-              <Check data-icon="inline-start" />
-              {isAddMode ? "Create" : "Save"}
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        <DrawerFooter className="shrink-0 gap-3 p-4">
+          <Button variant="outline" onClick={handleCancel}>
+            <XIcon data-icon="inline-start" />
+            Cancel
+          </Button>
+          <Button onClick={handleSave} disabled={!isFormValid}>
+            <CheckIcon data-icon="inline-start" />
+            {isAddMode ? "Create" : "Save"}
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

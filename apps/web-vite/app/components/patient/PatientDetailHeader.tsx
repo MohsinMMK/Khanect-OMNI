@@ -1,11 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, AvatarFallback } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { CalendarPlus, PencilSimple, Check, X } from "@/components/icons/hugeicons";
+import {
+  Avatar,
+  AvatarFallback,
+  Badge,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  Button,
+  Card,
+  CardPanel,
+  Input,
+} from "@khanect/ui";
+import { CalendarPlusIcon, CheckIcon, PencilLineIcon, XIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { PatientWithUI } from "./types";
 
@@ -37,81 +48,79 @@ export function PatientDetailHeader({
   };
 
   return (
-    <div className="bg-card rounded-3xl border p-6">
-      {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <Link to="/patients" className="hover:text-foreground transition-colors">
-          Patient list
-        </Link>
-        <span>/</span>
-        <span className="text-foreground font-medium">Patient detail</span>
-      </div>
+    <Card>
+      <CardPanel className="flex flex-col gap-4">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link to="/patients" />}>Patient list</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Patient detail</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-4">
-          {/* Avatar */}
-          <Avatar className="size-20 ring-4 ring-background">
-            <AvatarFallback className="text-2xl font-medium bg-muted">{initials}</AvatarFallback>
-          </Avatar>
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Avatar className="size-20">
+              <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
+            </Avatar>
 
-          {/* Patient Info */}
-          <div>
-            <h1 className="text-2xl font-semibold">{fullName}</h1>
+            <div className="flex flex-col gap-1">
+              <h1 className="font-heading text-2xl font-bold">{fullName}</h1>
 
-            {/* Condition Note */}
-            <div className="flex items-center gap-2 mt-1">
+              {/* Condition Note */}
               {isEditingCondition ? (
                 <div className="flex items-center gap-2">
                   <Input
                     value={conditionNote}
                     onChange={(e) => setConditionNote(e.target.value)}
                     placeholder="Add condition note..."
-                    className="h-8 w-64"
+                    aria-label="Condition note"
+                    className="w-64"
+                    size="sm"
                     autoFocus
                   />
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
-                    className="size-8"
                     onClick={handleSaveCondition}
+                    aria-label="Save condition note"
                   >
-                    <Check className="text-primary" data-icon="inline-start" />
+                    <CheckIcon />
                   </Button>
-                  <Button size="icon" variant="ghost" className="size-8" onClick={handleCancelEdit}>
-                    <X className="text-muted-foreground" data-icon="inline-start" />
+                  <Button size="icon-sm" variant="ghost" onClick={handleCancelEdit} aria-label="Cancel editing">
+                    <XIcon />
                   </Button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
                   {patient.condition_note ? (
-                    <Badge variant="secondary" className="font-normal">
-                      {patient.condition_note}
-                    </Badge>
+                    <Badge variant="secondary">{patient.condition_note}</Badge>
                   ) : (
                     <span className="text-sm text-muted-foreground">No condition note</span>
                   )}
                   <Button
-                    size="icon"
+                    size="icon-xs"
                     variant="ghost"
-                    className="size-6"
                     onClick={() => setIsEditingCondition(true)}
+                    aria-label="Edit condition note"
                   >
-                    <PencilSimple className="text-muted-foreground" data-icon="inline-end" />
+                    <PencilLineIcon />
                   </Button>
                 </div>
               )}
             </div>
           </div>
-        </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2">
           <Button onClick={onCreateAppointment}>
-            <CalendarPlus className="mr-2" data-icon="inline-start" />
+            <CalendarPlusIcon data-icon="inline-start" />
             Create Appointment
           </Button>
         </div>
-      </div>
-    </div>
+      </CardPanel>
+    </Card>
   );
 }

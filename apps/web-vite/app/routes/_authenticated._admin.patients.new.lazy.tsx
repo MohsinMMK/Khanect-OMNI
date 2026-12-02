@@ -2,10 +2,11 @@ import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as v from "valibot";
 import { useAppForm } from "../components/forms/form-hook";
-import { FieldGroup } from "../components/forms/field";
 import { patientKeys } from "@khanect/data-layer";
 import { createPatientServerFn } from "../lib/server-fns/patients";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
+import { Alert, AlertDescription } from "@khanect/ui";
+import { CircleAlertIcon } from "lucide-react";
 
 // Form-local schema that accepts empty strings for optional fields
 // (the UI components use empty string for unselected/unfilled optional inputs).
@@ -53,6 +54,7 @@ function NewPatientPage() {
       queryClient.invalidateQueries({ queryKey: patientKeys.list() });
       navigate({ to: "/patients" });
     },
+    onError: (error) => console.error("Patient creation failed", error),
   });
 
   const form = useAppForm({
@@ -73,7 +75,12 @@ function NewPatientPage() {
     onSubmit: async ({ value }) => {
       // Strip empty optional strings before sending
       const cleaned = Object.fromEntries(Object.entries(value).filter(([, val]) => val !== ""));
-      await mutation.mutateAsync(cleaned);
+      try {
+        await mutation.mutateAsync(cleaned);
+      } catch {
+        // Logged in onError and shown by the error Alert below; not rethrown, so the
+        // failure is not an unhandled rejection.
+      }
     },
   });
 
@@ -82,9 +89,12 @@ function NewPatientPage() {
       <PageHeader title="New Patient" description="Enter patient details to create a new record." />
 
       {mutation.error && (
-        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive mb-4">
-          {mutation.error.message}
-        </div>
+        <Alert variant="error">
+          <CircleAlertIcon />
+          <AlertDescription>
+            Couldn&apos;t create the patient. Check the details and try again.
+          </AlertDescription>
+        </Alert>
       )}
 
       <form
@@ -92,9 +102,9 @@ function NewPatientPage() {
           e.preventDefault();
           form.handleSubmit();
         }}
-        className="gap-y-6"
+        className="flex flex-col gap-6"
       >
-        <FieldGroup>
+        <div className="flex w-full flex-col gap-7">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <form.AppField name="first_name">
               {(field) => <field.TextField label="First Name" placeholder="Enter first name" />}
@@ -153,7 +163,7 @@ function NewPatientPage() {
               />
             )}
           </form.AppField>
-        </FieldGroup>
+        </div>
 
         <form.AppForm>
           <form.SubmitButton label="Create Patient" loadingLabel="Creating..." />

@@ -3,15 +3,15 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   CardDescription,
   Label,
   Switch,
+  toastManager,
 } from "@khanect/ui";
-import { Bell, CalendarCheck, Envelope, ShieldCheck } from "@/components/icons/hugeicons";
-import { toast } from "sonner";
+import { BellIcon, CalendarCheckIcon, MailIcon, ShieldCheckIcon } from "lucide-react";
 import type { UpdateUserSettingsInput } from "@khanect/data-layer";
 import {
   getUserSettingsServerFn,
@@ -32,7 +32,7 @@ function ToggleItem({
   description: string;
   checked: boolean;
   onChange: (v: boolean) => void;
-  icon: typeof Bell;
+  icon: typeof BellIcon;
   disabled?: boolean;
 }) {
   return (
@@ -70,10 +70,11 @@ export function NotificationSettings() {
     mutationFn: (data: UpdateUserSettingsInput) => updateUserSettingsServerFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-settings"] });
-      toast.success("Preference saved");
+      toastManager.add({ type: "success", title: "Preference saved" });
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to save preference");
+      console.error("Notification preference save failed", err);
+      toastManager.add({ type: "error", title: "Couldn't save the preference. Try again." });
     },
   });
 
@@ -85,9 +86,9 @@ export function NotificationSettings() {
           <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
         </div>
         <Card>
-          <CardContent className="py-8">
+          <CardPanel className="py-8">
             <div className="h-8 rounded bg-muted animate-pulse" />
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     );
@@ -101,11 +102,11 @@ export function NotificationSettings() {
           <p className="text-sm text-muted-foreground">Manage your notification preferences</p>
         </div>
         <Card>
-          <CardContent className="py-8">
+          <CardPanel className="py-8">
             <p className="text-sm text-destructive">
               Failed to load notification preferences. Please try again later.
             </p>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     );
@@ -131,7 +132,7 @@ export function NotificationSettings() {
           <CardTitle>Email Notifications</CardTitle>
           <CardDescription>Choose which events trigger an email</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col">
+        <CardPanel className="flex flex-col">
           <ToggleItem
             id="email-appts"
             label="Appointments"
@@ -140,7 +141,7 @@ export function NotificationSettings() {
             onChange={(checked) =>
               updateMutation.mutate({ notificationEmailAppointments: checked })
             }
-            icon={CalendarCheck}
+            icon={CalendarCheckIcon}
             disabled={updateMutation.isPending}
           />
           <ToggleItem
@@ -149,7 +150,7 @@ export function NotificationSettings() {
             description="Payment receipts and invoice updates"
             checked={s.notificationEmailBilling ?? true}
             onChange={(checked) => updateMutation.mutate({ notificationEmailBilling: checked })}
-            icon={Envelope}
+            icon={MailIcon}
             disabled={updateMutation.isPending}
           />
           <ToggleItem
@@ -158,10 +159,10 @@ export function NotificationSettings() {
             description="Security and compliance alerts"
             checked={s.notificationEmailAlerts ?? false}
             onChange={(checked) => updateMutation.mutate({ notificationEmailAlerts: checked })}
-            icon={ShieldCheck}
+            icon={ShieldCheckIcon}
             disabled={updateMutation.isPending}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <Card>
@@ -169,14 +170,14 @@ export function NotificationSettings() {
           <CardTitle>Push Notifications</CardTitle>
           <CardDescription>In-app and browser push notifications</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col">
+        <CardPanel className="flex flex-col">
           <ToggleItem
             id="push-appts"
             label="Appointments"
             description="Upcoming appointment reminders"
             checked={s.notificationPushAppointments ?? true}
             onChange={(checked) => updateMutation.mutate({ notificationPushAppointments: checked })}
-            icon={CalendarCheck}
+            icon={CalendarCheckIcon}
             disabled={updateMutation.isPending}
           />
           <ToggleItem
@@ -185,10 +186,10 @@ export function NotificationSettings() {
             description="Real-time operational alerts"
             checked={s.notificationPushAlerts ?? true}
             onChange={(checked) => updateMutation.mutate({ notificationPushAlerts: checked })}
-            icon={Bell}
+            icon={BellIcon}
             disabled={updateMutation.isPending}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

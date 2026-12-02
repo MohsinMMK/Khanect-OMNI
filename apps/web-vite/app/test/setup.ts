@@ -1,7 +1,43 @@
-import "@testing-library/jest-dom";
+import * as jestDomMatchers from "@testing-library/jest-dom/matchers";
 import { cleanup } from "@testing-library/react";
-import { vi, beforeAll, afterEach, afterAll } from "vite-plus/test";
+import { expect, vi, beforeAll, afterEach, afterAll } from "vite-plus/test";
+
+// Types: ./jest-dom-matchers.d.ts (Vitest 5 has no global jest.Matchers bridge).
+expect.extend(jestDomMatchers);
 import { server } from "./mocks/server";
+
+// jsdom has no Web Animations API. Base UI ScrollArea (inside coss DrawerPanel, CommandList,
+// DialogPanel, ...) calls element.getAnimations() on a timer after mount.
+if (typeof Element.prototype.getAnimations !== "function") {
+  Element.prototype.getAnimations = () => [];
+}
+
+// kloq (components/kloq) calls these without guards. Reduced motion skips most of its animations.
+if (typeof window.matchMedia !== "function") {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
+}
+if (typeof Element.prototype.animate !== "function") {
+  Element.prototype.animate = () =>
+    ({ finished: Promise.resolve(), cancel: () => {}, finish: () => {}, onfinish: null }) as unknown as Animation;
+}
+if (typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = () => {};
+}
+if (typeof Element.prototype.setPointerCapture !== "function") {
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+  Element.prototype.hasPointerCapture = () => false;
+}
 
 // Suppress happy-dom SVG DOM warnings that bypass console.* and write directly to stderr
 const originalStderrWrite = process.stderr.write.bind(process.stderr);

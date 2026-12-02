@@ -35,13 +35,27 @@ func (s *Service) ListOncoCancerRegistry(ctx context.Context) (*OncoCancerRegist
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.DiagnosisDate, &i.CancerType, &cs, &hist, &grade, &stage, &tnm, &i.Biomarkers, &ss, &ppID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cancer registry"}
 		}
-		if cs.Valid { i.CancerSite = &cs.V }
-		if hist.Valid { i.Histology = &hist.V }
-		if grade.Valid { i.Grade = &grade.V }
-		if stage.Valid { i.Stage = &stage.V }
-		if tnm.Valid { i.TnmStage = &tnm.V }
-		if ss.Valid { i.StagingSystem = &ss.V }
-		if ppID.Valid { i.PrimaryPhysicianID = &ppID.V }
+		if cs.Valid {
+			i.CancerSite = &cs.V
+		}
+		if hist.Valid {
+			i.Histology = &hist.V
+		}
+		if grade.Valid {
+			i.Grade = &grade.V
+		}
+		if stage.Valid {
+			i.Stage = &stage.V
+		}
+		if tnm.Valid {
+			i.TnmStage = &tnm.V
+		}
+		if ss.Valid {
+			i.StagingSystem = &ss.V
+		}
+		if ppID.Valid {
+			i.PrimaryPhysicianID = &ppID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -74,10 +88,18 @@ func (s *Service) ListOncoChemoProtocols(ctx context.Context) (*OncoChemoProtoco
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ProtocolName, &i.CancerType, &i.Regimen, &i.CycleCount, &cld, &i.Drugs, &i.PreMedications, &ec, &ci, &rs, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan chemo protocol"}
 		}
-		if cld.Valid { i.CycleLengthDays = &cld.V }
-		if ec.Valid { i.EligibilityCriteria = &ec.V }
-		if ci.Valid { i.Contraindications = &ci.V }
-		if rs.Valid { i.ReferenceStudy = &rs.V }
+		if cld.Valid {
+			i.CycleLengthDays = &cld.V
+		}
+		if ec.Valid {
+			i.EligibilityCriteria = &ec.V
+		}
+		if ci.Valid {
+			i.Contraindications = &ci.V
+		}
+		if rs.Valid {
+			i.ReferenceStudy = &rs.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -110,10 +132,18 @@ func (s *Service) ListOncoDayCareChemo(ctx context.Context) (*OncoDayCareChemoLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SessionDate, &pid, &i.CycleNumber, &dn, &i.PreMedicationsGiven, &i.ChemoDrugsGiven, &i.VitalSignsPre, &i.VitalSignsPost, &i.AdverseEvents, &nid, &oid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan day care chemo"}
 		}
-		if pid.Valid { i.ProtocolID = &pid.V }
-		if dn.Valid { i.DayNumber = &dn.V }
-		if nid.Valid { i.NurseID = &nid.V }
-		if oid.Valid { i.OncologistID = &oid.V }
+		if pid.Valid {
+			i.ProtocolID = &pid.V
+		}
+		if dn.Valid {
+			i.DayNumber = &dn.V
+		}
+		if nid.Valid {
+			i.NurseID = &nid.V
+		}
+		if oid.Valid {
+			i.OncologistID = &oid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -148,17 +178,39 @@ func (s *Service) ListOncoRadiationTherapy(ctx context.Context) (*OncoRadiationT
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.StartDate, &ed, &i.CancerSite, &tdc, &fc, &fdc, &rt, &tech, &mach, &sd, &pctd, &oid, &pid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan radiation therapy"}
 		}
-		if ed.Valid { i.EndDate = &ed.V }
-		if tdc.Valid { i.TotalDoseCGy = &tdc.V }
-		if fc.Valid { i.FractionCount = &fc.V }
-		if fdc.Valid { i.FractionDoseCGy = &fdc.V }
-		if rt.Valid { i.RadiationType = &rt.V }
-		if tech.Valid { i.Technique = &tech.V }
-		if mach.Valid { i.Machine = &mach.V }
-		if sd.Valid { i.SimulationDate = &sd.V }
-		if pctd.Valid { i.PlanningCTDate = &pctd.V }
-		if oid.Valid { i.OncologistID = &oid.V }
-		if pid.Valid { i.PhysicistID = &pid.V }
+		if ed.Valid {
+			i.EndDate = &ed.V
+		}
+		if tdc.Valid {
+			i.TotalDoseCGy = &tdc.V
+		}
+		if fc.Valid {
+			i.FractionCount = &fc.V
+		}
+		if fdc.Valid {
+			i.FractionDoseCGy = &fdc.V
+		}
+		if rt.Valid {
+			i.RadiationType = &rt.V
+		}
+		if tech.Valid {
+			i.Technique = &tech.V
+		}
+		if mach.Valid {
+			i.Machine = &mach.V
+		}
+		if sd.Valid {
+			i.SimulationDate = &sd.V
+		}
+		if pctd.Valid {
+			i.PlanningCTDate = &pctd.V
+		}
+		if oid.Valid {
+			i.OncologistID = &oid.V
+		}
+		if pid.Valid {
+			i.PhysicistID = &pid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -193,11 +245,21 @@ func (s *Service) ListOncoTumorBoard(ctx context.Context) (*OncoTumorBoardListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MeetingDate, &i.CasePatientID, &i.CancerType, &stage, &ppid, &ds, &i.Recommendations, &i.Attendees, &fur, &fud, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan tumor board"}
 		}
-		if stage.Valid { i.Stage = &stage.V }
-		if ppid.Valid { i.PresentingPhysicianID = &ppid.V }
-		if ds.Valid { i.DiscussionSummary = &ds.V }
-		if fur.Valid { i.FollowUpRequired = &fur.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
+		if stage.Valid {
+			i.Stage = &stage.V
+		}
+		if ppid.Valid {
+			i.PresentingPhysicianID = &ppid.V
+		}
+		if ds.Valid {
+			i.DiscussionSummary = &ds.V
+		}
+		if fur.Valid {
+			i.FollowUpRequired = &fur.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -231,13 +293,27 @@ func (s *Service) ListOncoBiopsyTracking(ctx context.Context) (*OncoBiopsyTracki
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.BiopsyDate, &i.BiopsySite, &bt, &sid, &pathID, &gd, &md, &dx, &i.Immunohistochemistry, &i.MolecularTesting, &rd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan biopsy tracking"}
 		}
-		if bt.Valid { i.BiopsyType = &bt.V }
-		if sid.Valid { i.SpecimenID = &sid.V }
-		if pathID.Valid { i.PathologistID = &pathID.V }
-		if gd.Valid { i.GrossDescription = &gd.V }
-		if md.Valid { i.MicroscopicDescription = &md.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if rd.Valid { i.ReportDate = &rd.V }
+		if bt.Valid {
+			i.BiopsyType = &bt.V
+		}
+		if sid.Valid {
+			i.SpecimenID = &sid.V
+		}
+		if pathID.Valid {
+			i.PathologistID = &pathID.V
+		}
+		if gd.Valid {
+			i.GrossDescription = &gd.V
+		}
+		if md.Valid {
+			i.MicroscopicDescription = &md.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if rd.Valid {
+			i.ReportDate = &rd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -272,12 +348,24 @@ func (s *Service) ListOncoPalliativeCare(ctx context.Context) (*OncoPalliativeCa
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EnrollmentDate, &rr, &ps, &i.Symptoms, &qol, &i.CarePlan, &fmd, &ad, &dnr, &i.PalliativeTeam, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan palliative care"}
 		}
-		if rr.Valid { i.ReferralReason = &rr.V }
-		if ps.Valid { i.PainScore = &ps.V }
-		if qol.Valid { i.QualityOfLifeScore = &qol.V }
-		if fmd.Valid { i.FamilyMeetingDate = &fmd.V }
-		if ad.Valid { i.AdvanceDirectives = &ad.V }
-		if dnr.Valid { i.DNRStatus = &dnr.V }
+		if rr.Valid {
+			i.ReferralReason = &rr.V
+		}
+		if ps.Valid {
+			i.PainScore = &ps.V
+		}
+		if qol.Valid {
+			i.QualityOfLifeScore = &qol.V
+		}
+		if fmd.Valid {
+			i.FamilyMeetingDate = &fmd.V
+		}
+		if ad.Valid {
+			i.AdvanceDirectives = &ad.V
+		}
+		if dnr.Valid {
+			i.DNRStatus = &dnr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -312,11 +400,21 @@ func (s *Service) ListOncoImmunotherapy(ctx context.Context) (*OncoImmunotherapy
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.StartDate, &i.DrugName, &dm, &sched, &cn, &ra, &i.ImmuneRelatedAdverseEvents, &i.Biomarkers, &oid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan immunotherapy"}
 		}
-		if dm.Valid { i.DoseMg = &dm.V }
-		if sched.Valid { i.Schedule = &sched.V }
-		if cn.Valid { i.CycleNumber = &cn.V }
-		if ra.Valid { i.ResponseAssessment = &ra.V }
-		if oid.Valid { i.OncologistID = &oid.V }
+		if dm.Valid {
+			i.DoseMg = &dm.V
+		}
+		if sched.Valid {
+			i.Schedule = &sched.V
+		}
+		if cn.Valid {
+			i.CycleNumber = &cn.V
+		}
+		if ra.Valid {
+			i.ResponseAssessment = &ra.V
+		}
+		if oid.Valid {
+			i.OncologistID = &oid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -349,12 +447,24 @@ func (s *Service) ListOncoHormoneTherapy(ctx context.Context) (*OncoHormoneThera
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.StartDate, &i.DrugName, &dose, &route, &freq, &ind, &ms, &i.ReceptorStatus, &i.SideEffects, &oid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hormone therapy"}
 		}
-		if dose.Valid { i.Dose = &dose.V }
-		if route.Valid { i.Route = &route.V }
-		if freq.Valid { i.Frequency = &freq.V }
-		if ind.Valid { i.Indication = &ind.V }
-		if ms.Valid { i.MenopausalStatus = &ms.V }
-		if oid.Valid { i.OncologistID = &oid.V }
+		if dose.Valid {
+			i.Dose = &dose.V
+		}
+		if route.Valid {
+			i.Route = &route.V
+		}
+		if freq.Valid {
+			i.Frequency = &freq.V
+		}
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if ms.Valid {
+			i.MenopausalStatus = &ms.V
+		}
+		if oid.Valid {
+			i.OncologistID = &oid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -389,13 +499,27 @@ func (s *Service) ListOncoStemCellTransplant(ctx context.Context) (*OncoStemCell
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TransplantDate, &i.TransplantType, &dt, &cr, &scs, &cd, &ed, &i.Complications, &gs, &i.Chimerism, &oid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan stem cell transplant"}
 		}
-		if dt.Valid { i.DonorType = &dt.V }
-		if cr.Valid { i.ConditioningRegimen = &cr.V }
-		if scs.Valid { i.StemCellSource = &scs.V }
-		if cd.Valid { i.CellDose = &cd.V }
-		if ed.Valid { i.EngraftmentDate = &ed.V }
-		if gs.Valid { i.GVHDStatus = &gs.V }
-		if oid.Valid { i.OncologistID = &oid.V }
+		if dt.Valid {
+			i.DonorType = &dt.V
+		}
+		if cr.Valid {
+			i.ConditioningRegimen = &cr.V
+		}
+		if scs.Valid {
+			i.StemCellSource = &scs.V
+		}
+		if cd.Valid {
+			i.CellDose = &cd.V
+		}
+		if ed.Valid {
+			i.EngraftmentDate = &ed.V
+		}
+		if gs.Valid {
+			i.GVHDStatus = &gs.V
+		}
+		if oid.Valid {
+			i.OncologistID = &oid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -428,9 +552,15 @@ func (s *Service) ListOncoSupportiveCare(ctx context.Context) (*OncoSupportiveCa
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.InterventionDate, &i.InterventionType, &desc, &i.Medications, &i.BloodTransfusions, &i.NutritionSupport, &i.PsychosocialSupport, &resp, &nid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan supportive care"}
 		}
-		if desc.Valid { i.Description = &desc.V }
-		if resp.Valid { i.Response = &resp.V }
-		if nid.Valid { i.NurseID = &nid.V }
+		if desc.Valid {
+			i.Description = &desc.V
+		}
+		if resp.Valid {
+			i.Response = &resp.V
+		}
+		if nid.Valid {
+			i.NurseID = &nid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -466,14 +596,30 @@ func (s *Service) ListOncoPharmacy(ctx context.Context) (*OncoPharmacyListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DrugName, &gn, &cat, &i.DosageForms, &sc, &i.StockQuantity, &rl, &sid, &cpu, &et, &narc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan oncology pharmacy"}
 		}
-		if gn.Valid { i.GenericName = &gn.V }
-		if cat.Valid { i.Category = &cat.V }
-		if sc.Valid { i.StorageConditions = &sc.V }
-		if rl.Valid { i.ReorderLevel = &rl.V }
-		if sid.Valid { i.SupplierID = &sid.V }
-		if cpu.Valid { i.CostPerUnit = &cpu.V }
-		if et.Valid { i.ExpiryTracking = &et.V }
-		if narc.Valid { i.Narcotic = &narc.V }
+		if gn.Valid {
+			i.GenericName = &gn.V
+		}
+		if cat.Valid {
+			i.Category = &cat.V
+		}
+		if sc.Valid {
+			i.StorageConditions = &sc.V
+		}
+		if rl.Valid {
+			i.ReorderLevel = &rl.V
+		}
+		if sid.Valid {
+			i.SupplierID = &sid.V
+		}
+		if cpu.Valid {
+			i.CostPerUnit = &cpu.V
+		}
+		if et.Valid {
+			i.ExpiryTracking = &et.V
+		}
+		if narc.Valid {
+			i.Narcotic = &narc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

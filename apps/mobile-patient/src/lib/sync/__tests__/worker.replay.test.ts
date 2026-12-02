@@ -6,6 +6,7 @@ const syncQueueMocks = vi.hoisted(() => ({
   markSyncQueueItemFailed: vi.fn(),
   replaceSyncQueueEntityId: vi.fn(),
   removeSyncQueueItem: vi.fn(),
+  resetStaleProcessingSyncQueueItems: vi.fn(),
 }));
 
 const appointmentRepositoryMocks = vi.hoisted(() => ({

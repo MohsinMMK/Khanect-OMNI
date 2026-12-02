@@ -3,18 +3,18 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
-  Bed,
-  ChartBar,
-  Check,
-  ClipboardText,
-  Heartbeat,
-  Hospital,
-  LockKey,
-  ShieldCheck,
-  Sparkle,
-  Users,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  BedIcon,
+  ChartColumnIcon,
+  CheckIcon,
+  ClipboardListIcon,
+  HeartPulseIcon,
+  HospitalIcon,
+  LockKeyholeIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  UsersIcon,
+} from "lucide-react";
 import { ProductConsoleMockup } from "./ProductMockups";
 import { WebsiteNav } from "./WebsiteNav";
 
@@ -60,7 +60,7 @@ export const websiteHighlights = [
 const moduleGroups = [
   {
     name: "Administrative command center",
-    icon: ChartBar,
+    icon: ChartColumnIcon,
     summary: "Patient movement, schedules, billing, documents, and tasks.",
     items: [
       "Patient administration",
@@ -71,7 +71,7 @@ const moduleGroups = [
   },
   {
     name: "Provider workspace",
-    icon: Heartbeat,
+    icon: HeartPulseIcon,
     summary: "Schedule, patient context, notes, and next care steps.",
     items: [
       "Doctor schedule and patient context",
@@ -81,7 +81,7 @@ const moduleGroups = [
   },
   {
     name: "Facilities operations",
-    icon: Bed,
+    icon: BedIcon,
     summary: "Bed readiness, service jobs, alerts, and history.",
     items: [
       "Facilities jobs, location map, alerts, and history",
@@ -91,7 +91,7 @@ const moduleGroups = [
   },
   {
     name: "Fulfillment and inventory",
-    icon: ClipboardText,
+    icon: ClipboardListIcon,
     summary: "Ward requests, stock movement, and fulfillment follow-up.",
     items: [
       "Ward requisitions, queue, inventory, and fulfillment alerts",
@@ -101,7 +101,7 @@ const moduleGroups = [
   },
   {
     name: "Platform network oversight",
-    icon: Hospital,
+    icon: HospitalIcon,
     summary: "Occupancy, hospitals, users, and settings.",
     items: [
       "Network occupancy, hospitals, users, and settings",
@@ -111,7 +111,7 @@ const moduleGroups = [
   },
   {
     name: "Supervised AI support",
-    icon: Sparkle,
+    icon: SparklesIcon,
     summary: "Supervised summaries and alerts for blocked work.",
     items: [
       "AI assistant for operational context",
@@ -343,7 +343,7 @@ export function RolesPage() {
               className="flex min-h-[320px] flex-col justify-between rounded-[22px] bg-[#eeece7] p-5"
             >
               <div>
-                <Users className="mb-8 size-6 text-[#003c33]" />
+                <UsersIcon className="mb-8 size-6 text-[#003c33]" />
                 <h2 className="text-2xl leading-tight tracking-[-0.02em] text-[#17171c]">
                   {item.role}
                 </h2>
@@ -373,7 +373,7 @@ export function SecurityPage() {
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
               <div className="mb-8 flex size-14 items-center justify-center rounded-full bg-white text-[#003c33]">
-                <ShieldCheck className="size-7" />
+                <ShieldCheckIcon className="size-7" />
               </div>
               <h2 className="text-5xl leading-none tracking-[-0.035em] text-black md:text-6xl">
                 DPDP 2023, tenant isolation, and supervised AI.
@@ -382,7 +382,7 @@ export function SecurityPage() {
             <div className="divide-y divide-[#d9d9dd]">
               {trustBlocks.map((item) => (
                 <div key={item} className="flex gap-4 py-5 first:pt-0">
-                  <Check className="mt-1 size-4 shrink-0 text-[#003c33]" />
+                  <CheckIcon className="mt-1 size-4 shrink-0 text-[#003c33]" />
                   <p className="text-lg leading-7 text-[#212121]">{item}</p>
                 </div>
               ))}
@@ -395,7 +395,7 @@ export function SecurityPage() {
               "ABDM readiness avoids deployed-integration claims.",
             ].map((text) => (
               <article key={text} className="rounded-2xl bg-white p-5">
-                <LockKey className="mb-8 size-6 text-[#003c33]" />
+                <LockKeyholeIcon className="mb-8 size-6 text-[#003c33]" />
                 <p className="text-base leading-7 text-[#212121]">{text}</p>
               </article>
             ))}
@@ -437,7 +437,7 @@ export function RequestDemoPage() {
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#17171c] px-6 py-3 text-sm font-medium text-white"
             >
               Request demo
-              <ArrowRight className="size-4" />
+              <ArrowRightIcon className="size-4" />
             </button>
           </form>
         </div>

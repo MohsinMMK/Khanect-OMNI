@@ -74,9 +74,9 @@ describe("createPatientServerFn source contracts", () => {
     expect(source).toContain("export const createPatientServerFn");
   });
 
-  it("uses inputValidator with CreatePatientInputSchema for defense-in-depth", () => {
+  it("uses validator with CreatePatientInputSchema for defense-in-depth", () => {
     const source = readServerFnSource("patients.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("CreatePatientInputSchema");
   });
 

@@ -135,7 +135,7 @@ func TestHandleHIPDataRequest_DeduplicatesAndKeepsTenantScope(t *testing.T) {
 		},
 	}
 
-	pushServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	pushServer := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusAccepted)
 	}))
 	defer pushServer.Close()

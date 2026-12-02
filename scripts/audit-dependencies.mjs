@@ -4,7 +4,7 @@
  *
  * Runs `pnpm audit --audit-level high --json` without --ignore so default
  * workspace audit config is never rewritten. Evaluates the JSON report and
- * allows only the residual unfixable/toolchain GHSAs.
+ * fails on every high or critical advisory.
  *
  * Usage:
  *   node scripts/audit-dependencies.mjs
@@ -14,12 +14,26 @@ import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Residual allowlist: image-size unpublished fix + Vite+ embedded Vite. */
-export const ALLOWED_HIGH_CRITICAL_GHSAS = Object.freeze([
-  'GHSA-w3rx-r6r6-pgpr', // image-size ICNS DoS; fix needs >=2.0.3 (unpublished)
-  'GHSA-5p2g-fcmc-qvqq', // image-size JXL/HEIF DoS; same unpublished fix
-  'GHSA-fx2h-pf6j-xcff', // Vite server.fs.deny Windows bypass; Vite+ 0.2.4 embeds 8.0.7
+/**
+ * Exceptions are allowed only when the vulnerable code is removed by a reviewed
+ * pnpm patch registered under `patchedDependencies` in pnpm-workspace.yaml.
+ * `pnpm audit` matches by version and cannot see a patch, so each entry names the
+ * patch that fixes it; audit-dependencies.test.mjs verifies the patch is wired up.
+ */
+export const PATCHED_HIGH_CRITICAL_EXCEPTIONS = Object.freeze([
+  Object.freeze({
+    // decode-uri-component <=0.5.0: quadratic replacement of percent-encoded runs.
+    // Fixed upstream only in 0.5.1, which is ESM-only and cannot be require()d by
+    // query-string@7 (expo-router). The patch backports the 0.5.1 single-pass decoder.
+    ghsa: 'GHSA-qr28-fpjm-wq7f',
+    dependency: 'decode-uri-component@0.2.2',
+    patch: 'patches/decode-uri-component@0.2.2.patch',
+  }),
 ])
+
+export const ALLOWED_HIGH_CRITICAL_GHSAS = Object.freeze(
+  PATCHED_HIGH_CRITICAL_EXCEPTIONS.map((exception) => exception.ghsa),
+)
 
 const GHSA_RE = /GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}/i
 
@@ -194,6 +208,8 @@ export function runHighCriticalAuditGate(cwd = process.cwd()) {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       env: process.env,
+      // pnpm is a .cmd shim on Windows; constant args, so the shell adds no injection surface.
+      shell: process.platform === 'win32',
     },
   )
 

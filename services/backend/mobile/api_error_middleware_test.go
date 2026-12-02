@@ -107,9 +107,9 @@ func TestErrorMiddleware_NoErrorPassthrough(t *testing.T) {
 
 func TestErrorMiddleware_RetryableLogic(t *testing.T) {
 	tests := []struct {
-		code    errs.ErrCode
-		want    bool
-		status  int
+		code   errs.ErrCode
+		want   bool
+		status int
 	}{
 		{errs.Internal, true, http.StatusInternalServerError},
 		{errs.DeadlineExceeded, true, http.StatusGatewayTimeout},
@@ -137,4 +137,3 @@ func TestErrorMiddleware_RetryableLogic(t *testing.T) {
 		})
 	}
 }
-

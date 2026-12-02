@@ -76,6 +76,7 @@ function validateConfig(configPath, required) {
   var config = readConfig(configPath)
   var declaredDatabases = {}
   var declaredSecrets = {}
+  var invalidDatabaseFields = []
   var sqlServers = config.sql_servers || []
   var i
 
@@ -84,6 +85,13 @@ function validateConfig(configPath, required) {
     var databaseNames = Object.keys(databases)
     for (var j = 0; j < databaseNames.length; j += 1) {
       declaredDatabases[databaseNames[j]] = true
+      var database = databases[databaseNames[j]]
+      // Encore 1.57.5 SQLDatabase uses JSON "name". Unknown "database" is
+      // silently discarded during export, so resource-name coverage alone
+      // cannot prove that intended database mapping fields survive embedding.
+      if (Object.prototype.hasOwnProperty.call(database, 'database')) {
+        invalidDatabaseFields.push(databaseNames[j] + ': unsupported "database" field; use "name"')
+      }
     }
   }
 
@@ -100,6 +108,7 @@ function validateConfig(configPath, required) {
     missingSecrets: required.secrets.filter(function (name) {
       return !declaredSecrets[name]
     }),
+    invalidDatabaseFields: invalidDatabaseFields,
   }
 }
 
@@ -113,7 +122,7 @@ for (var i = 0; i < configPaths.length; i += 1) {
   }
 
   var result = validateConfig(configPath, required)
-  if (result.missingDatabases.length > 0 || result.missingSecrets.length > 0) {
+  if (result.missingDatabases.length > 0 || result.missingSecrets.length > 0 || result.invalidDatabaseFields.length > 0) {
     failures.push(result)
   }
 }
@@ -128,6 +137,9 @@ if (failures.length > 0) {
     }
     if (failure.missingSecrets.length > 0) {
       console.error('  missing secrets: ' + failure.missingSecrets.join(', '))
+    }
+    if (failure.invalidDatabaseFields.length > 0) {
+      console.error('  invalid database config: ' + failure.invalidDatabaseFields.join(', '))
     }
     console.error('')
   }

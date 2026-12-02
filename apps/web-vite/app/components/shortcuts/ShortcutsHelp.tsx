@@ -1,9 +1,23 @@
 import { useState, useMemo } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@khanect/ui";
-import { Kbd, KbdGroup } from "@khanect/ui/components/kbd";
-import { Input } from "@khanect/ui";
-import { Keyboard, MagnifyingGlass } from "@/components/icons/hugeicons";
-import { cn } from "@khanect/ui/lib/utils";
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "@khanect/ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Kbd,
+  KbdGroup,
+} from "@khanect/ui";
+import { KeyboardIcon, SearchIcon } from "lucide-react";
 
 export interface ShortcutItem {
   keys: string;
@@ -32,11 +46,9 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
 function ShortcutKeys({ keys }: { keys: string }) {
   const parts = keys.split(" ");
   return (
-    <KbdGroup className="gap-1">
+    <KbdGroup>
       {parts.map((part, i) => (
-        <Kbd key={i} className="h-5 min-w-5 px-1 text-xs">
-          {part}
-        </Kbd>
+        <Kbd key={i}>{part}</Kbd>
       ))}
     </KbdGroup>
   );
@@ -64,52 +76,56 @@ export function ShortcutsHelp({ open, onOpenChange }: ShortcutsHelpProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn("sm:max-w-lg gap-6")}>
-        <DialogHeader className="gap-2">
+      <DialogPopup className="sm:max-w-lg">
+        <DialogHeader>
           <div className="flex items-center gap-2">
-            <Keyboard className="size-5 text-muted-foreground" />
+            <KeyboardIcon aria-hidden="true" className="size-5 text-muted-foreground" />
             <DialogTitle>Keyboard Shortcuts</DialogTitle>
           </div>
           <DialogDescription>
-            Press <Kbd className="h-4 min-w-4 px-1 text-[0.6rem]">?</Kbd> to toggle this overlay
-            from anywhere.
+            Press <Kbd>?</Kbd> to toggle this overlay from anywhere.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative">
-          <MagnifyingGlass className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            type="text"
-            placeholder="Search shortcuts..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-9"
-          />
-        </div>
+        <DialogPanel className="flex flex-col gap-6">
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="text"
+              placeholder="Search shortcuts..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </InputGroup>
 
-        <div className="flex flex-col gap-5 max-h-[60vh] overflow-y-auto pr-1">
-          {filteredGroups.map((group) => (
-            <div key={group.name} className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                {group.name}
-              </h3>
-              <div className="flex flex-col gap-1.5">
-                {group.items.map((item) => (
-                  <div key={item.keys} className="flex items-center justify-between gap-4 py-1">
-                    <span className="text-sm text-foreground">{item.description}</span>
-                    <ShortcutKeys keys={item.keys} />
-                  </div>
-                ))}
+          <div className="flex flex-col gap-5">
+            {filteredGroups.map((group) => (
+              <div key={group.name} className="flex flex-col gap-2">
+                <h3 className="text-xs font-medium text-muted-foreground">
+                  {group.name}
+                </h3>
+                <div className="flex flex-col gap-1.5">
+                  {group.items.map((item) => (
+                    <div key={item.keys} className="flex items-center justify-between gap-4 py-1">
+                      <span className="text-sm text-foreground">{item.description}</span>
+                      <ShortcutKeys keys={item.keys} />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-          {filteredGroups.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              No shortcuts match your search.
-            </p>
-          )}
-        </div>
-      </DialogContent>
+            ))}
+            {filteredGroups.length === 0 && (
+              <Empty className="py-4 md:py-4">
+                <EmptyHeader>
+                  <EmptyDescription>No shortcuts match your search.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            )}
+          </div>
+        </DialogPanel>
+      </DialogPopup>
     </Dialog>
   );
 }

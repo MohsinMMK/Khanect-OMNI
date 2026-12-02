@@ -2,19 +2,25 @@
 
 import { useState } from "react";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Alert,
+  AlertDescription,
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
   Button,
+  Field,
+  FieldLabel,
+  Fieldset,
+  FieldsetLegend,
   Input,
-  Label,
   Textarea,
-  Separator,
 } from "@khanect/ui";
 import { useCreateClaimMutation, type DataLayerRuntime } from "@khanect/data-layer";
-import { AlertCircle, Plus, X } from "@/components/icons/hugeicons";
+import { CircleAlertIcon, PlusIcon, XIcon } from "lucide-react";
 
 interface CreateClaimSheetProps {
   open: boolean;
@@ -87,44 +93,42 @@ export function CreateClaimSheet({
       setInvoiceIds([""]);
       setNotes("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to create claim");
+      console.error("Claim creation failed", e);
+      setError("Couldn't create the claim. Try again.");
     }
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-[480px]">
-        <SheetHeader>
-          <SheetTitle>New Insurance Claim</SheetTitle>
-          <SheetDescription>Create a new TPA / insurance claim for a patient.</SheetDescription>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="sm:max-w-[480px]">
+        <DrawerHeader>
+          <DrawerTitle>New Insurance Claim</DrawerTitle>
+          <DrawerDescription>Create a new TPA / insurance claim for a patient.</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="mt-6 flex flex-col gap-5">
-          {/* Patient ID */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-patient-id">Patient ID</Label>
+        <DrawerPanel className="flex flex-col gap-5">
+          <Field>
+            <FieldLabel>Patient ID</FieldLabel>
             <Input
               id="claim-patient-id"
               value={patientId}
               onChange={(e) => setPatientId(e.target.value)}
               placeholder="Enter patient UUID"
             />
-          </div>
+          </Field>
 
-          {/* Policy ID */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-policy-id">Insurance Policy ID</Label>
+          <Field>
+            <FieldLabel>Insurance Policy ID</FieldLabel>
             <Input
               id="claim-policy-id"
               value={policyId}
               onChange={(e) => setPolicyId(e.target.value)}
               placeholder="e.g., POL-123456"
             />
-          </div>
+          </Field>
 
-          {/* Claim Amount */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-amount">Claim Amount (₹)</Label>
+          <Field>
+            <FieldLabel>Claim Amount (₹)</FieldLabel>
             <Input
               id="claim-amount"
               type="number"
@@ -134,14 +138,15 @@ export function CreateClaimSheet({
               onChange={(e) => setClaimAmount(e.target.value)}
               placeholder="0.00"
             />
-          </div>
+          </Field>
 
-          {/* Invoice IDs */}
-          <div className="flex flex-col gap-2">
-            <Label>Invoice IDs</Label>
+          {/* Invoice IDs: one legend for the repeatable inputs (coss Fieldset). */}
+          <Fieldset className="flex flex-col gap-2">
+            <FieldsetLegend className="text-sm font-medium">Invoice IDs</FieldsetLegend>
             {invoiceIds.map((id, index) => (
               <div key={index} className="flex gap-2">
                 <Input
+                  aria-label={`Invoice ${index + 1}`}
                   value={id}
                   onChange={(e) => updateInvoiceField(index, e.target.value)}
                   placeholder={`Invoice #${index + 1}`}
@@ -151,22 +156,22 @@ export function CreateClaimSheet({
                     variant="ghost"
                     size="icon"
                     className="shrink-0"
+                    aria-label={`Remove invoice ${index + 1}`}
                     onClick={() => removeInvoiceField(index)}
                   >
-                    <X data-icon="inline-end" />
+                    <XIcon />
                   </Button>
                 )}
               </div>
             ))}
             <Button variant="outline" size="sm" className="w-fit" onClick={addInvoiceField}>
-              <Plus className="mr-1" data-icon="inline-start" />
+              <PlusIcon data-icon="inline-start" />
               Add Invoice
             </Button>
-          </div>
+          </Fieldset>
 
-          {/* Notes */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="claim-notes">Notes</Label>
+          <Field>
+            <FieldLabel>Notes</FieldLabel>
             <Textarea
               id="claim-notes"
               value={notes}
@@ -174,27 +179,25 @@ export function CreateClaimSheet({
               placeholder="Optional notes about the claim"
               rows={3}
             />
-          </div>
+          </Field>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="size-4 shrink-0" />
-              {error}
-            </div>
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
+        </DrawerPanel>
 
-          <Separator />
-
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={createMutation.isPending}>
-              {createMutation.isPending ? "Creating..." : "Create Claim"}
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        <DrawerFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending}>
+            {createMutation.isPending ? "Creating..." : "Create Claim"}
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

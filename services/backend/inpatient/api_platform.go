@@ -35,11 +35,21 @@ func (s *Service) ListPlatformAPIGateways(ctx context.Context) (*PlatformAPIGate
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.GatewayName, &gv, &eu, &at, &i.RateLimitRequests, &i.RateLimitWindowSeconds, &i.TimeoutSeconds, &i.RetryCount, &cbe, &le, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform API gateway"}
 		}
-		if gv.Valid { i.GatewayVersion = &gv.V }
-		if eu.Valid { i.EndpointURL = &eu.V }
-		if at.Valid { i.AuthType = &at.V }
-		if cbe.Valid { i.CircuitBreakerEnabled = &cbe.V }
-		if le.Valid { i.LoggingEnabled = &le.V }
+		if gv.Valid {
+			i.GatewayVersion = &gv.V
+		}
+		if eu.Valid {
+			i.EndpointURL = &eu.V
+		}
+		if at.Valid {
+			i.AuthType = &at.V
+		}
+		if cbe.Valid {
+			i.CircuitBreakerEnabled = &cbe.V
+		}
+		if le.Valid {
+			i.LoggingEnabled = &le.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -71,14 +81,30 @@ func (s *Service) ListPlatformDeveloperPortals(ctx context.Context) (*PlatformDe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PortalName, &pu, &adu, &sdu, &wdu, &scu, &cu, &se, &ss, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform developer portal"}
 		}
-		if pu.Valid { i.PortalURL = &pu.V }
-		if adu.Valid { i.APIDocsURL = &adu.V }
-		if sdu.Valid { i.SDKDownloadURL = &sdu.V }
-		if wdu.Valid { i.WebhookDocsURL = &wdu.V }
-		if scu.Valid { i.SampleCodeURL = &scu.V }
-		if cu.Valid { i.ChangelogURL = &cu.V }
-		if se.Valid { i.SupportEmail = &se.V }
-		if ss.Valid { i.SupportSlack = &ss.V }
+		if pu.Valid {
+			i.PortalURL = &pu.V
+		}
+		if adu.Valid {
+			i.APIDocsURL = &adu.V
+		}
+		if sdu.Valid {
+			i.SDKDownloadURL = &sdu.V
+		}
+		if wdu.Valid {
+			i.WebhookDocsURL = &wdu.V
+		}
+		if scu.Valid {
+			i.SampleCodeURL = &scu.V
+		}
+		if cu.Valid {
+			i.ChangelogURL = &cu.V
+		}
+		if se.Valid {
+			i.SupportEmail = &se.V
+		}
+		if ss.Valid {
+			i.SupportSlack = &ss.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -111,12 +137,24 @@ func (s *Service) ListPlatformPartnerIntegrations(ctx context.Context) (*Platfor
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PartnerName, &pt, &iname, &ak, &wu, &et, &lsd, &i.SyncStatus, &i.ErrorCount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform partner integration"}
 		}
-		if pt.Valid { i.PartnerType = &pt.V }
-		if iname.Valid { i.IntegrationName = &iname.V }
-		if ak.Valid { i.APIKey = &ak.V }
-		if wu.Valid { i.WebhookURL = &wu.V }
-		if et.Valid { i.EventTypes = &et.V }
-		if lsd.Valid { i.LastSyncDate = &lsd.V }
+		if pt.Valid {
+			i.PartnerType = &pt.V
+		}
+		if iname.Valid {
+			i.IntegrationName = &iname.V
+		}
+		if ak.Valid {
+			i.APIKey = &ak.V
+		}
+		if wu.Valid {
+			i.WebhookURL = &wu.V
+		}
+		if et.Valid {
+			i.EventTypes = &et.V
+		}
+		if lsd.Valid {
+			i.LastSyncDate = &lsd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -149,16 +187,36 @@ func (s *Service) ListPlatformMarketplace(ctx context.Context) (*PlatformMarketp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AppName, &av, &dn, &cat, &desc, &pm, &price, &i.InstallCount, &rat, &i.ReviewCount, &aiurl, &asu, &chg, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform marketplace item"}
 		}
-		if av.Valid { i.AppVersion = &av.V }
-		if dn.Valid { i.DeveloperName = &dn.V }
-		if cat.Valid { i.Category = &cat.V }
-		if desc.Valid { i.Description = &desc.V }
-		if pm.Valid { i.PricingModel = &pm.V }
-		if price.Valid { i.Price = &price.V }
-		if rat.Valid { i.Rating = &rat.V }
-		if aiurl.Valid { i.AppIconURL = &aiurl.V }
-		if asu.Valid { i.AppScreenshots = &asu.V }
-		if chg.Valid { i.Changelog = &chg.V }
+		if av.Valid {
+			i.AppVersion = &av.V
+		}
+		if dn.Valid {
+			i.DeveloperName = &dn.V
+		}
+		if cat.Valid {
+			i.Category = &cat.V
+		}
+		if desc.Valid {
+			i.Description = &desc.V
+		}
+		if pm.Valid {
+			i.PricingModel = &pm.V
+		}
+		if price.Valid {
+			i.Price = &price.V
+		}
+		if rat.Valid {
+			i.Rating = &rat.V
+		}
+		if aiurl.Valid {
+			i.AppIconURL = &aiurl.V
+		}
+		if asu.Valid {
+			i.AppScreenshots = &asu.V
+		}
+		if chg.Valid {
+			i.Changelog = &chg.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -192,12 +250,24 @@ func (s *Service) ListPlatformPlugins(ctx context.Context) (*PlatformPluginListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PluginName, &pv, &pt, &hp, &cs, &dc, &en, &i.Priority, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform plugin"}
 		}
-		if pv.Valid { i.PluginVersion = &pv.V }
-		if pt.Valid { i.PluginType = &pt.V }
-		if hp.Valid { i.HookPoints = &hp.V }
-		if cs.Valid { i.ConfigSchema = cs.V }
-		if dc.Valid { i.DefaultConfig = dc.V }
-		if en.Valid { i.Enabled = &en.V }
+		if pv.Valid {
+			i.PluginVersion = &pv.V
+		}
+		if pt.Valid {
+			i.PluginType = &pt.V
+		}
+		if hp.Valid {
+			i.HookPoints = &hp.V
+		}
+		if cs.Valid {
+			i.ConfigSchema = cs.V
+		}
+		if dc.Valid {
+			i.DefaultConfig = dc.V
+		}
+		if en.Valid {
+			i.Enabled = &en.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -230,17 +300,39 @@ func (s *Service) ListPlatformDeployments(ctx context.Context) (*PlatformDeploym
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DeploymentName, &env, &reg, &vt, &gc, &bid, &dd, &db, &rv, &hcu, &mu, &lu, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform deployment"}
 		}
-		if env.Valid { i.Environment = &env.V }
-		if reg.Valid { i.Region = &reg.V }
-		if vt.Valid { i.VersionTag = &vt.V }
-		if gc.Valid { i.GitCommit = &gc.V }
-		if bid.Valid { i.BuildID = &bid.V }
-		if dd.Valid { i.DeployDate = &dd.V }
-		if db.Valid { i.DeployedBy = &db.V }
-		if rv.Valid { i.RollbackVersion = &rv.V }
-		if hcu.Valid { i.HealthCheckURL = &hcu.V }
-		if mu.Valid { i.MetricsURL = &mu.V }
-		if lu.Valid { i.LogsURL = &lu.V }
+		if env.Valid {
+			i.Environment = &env.V
+		}
+		if reg.Valid {
+			i.Region = &reg.V
+		}
+		if vt.Valid {
+			i.VersionTag = &vt.V
+		}
+		if gc.Valid {
+			i.GitCommit = &gc.V
+		}
+		if bid.Valid {
+			i.BuildID = &bid.V
+		}
+		if dd.Valid {
+			i.DeployDate = &dd.V
+		}
+		if db.Valid {
+			i.DeployedBy = &db.V
+		}
+		if rv.Valid {
+			i.RollbackVersion = &rv.V
+		}
+		if hcu.Valid {
+			i.HealthCheckURL = &hcu.V
+		}
+		if mu.Valid {
+			i.MetricsURL = &mu.V
+		}
+		if lu.Valid {
+			i.LogsURL = &lu.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -273,12 +365,24 @@ func (s *Service) ListPlatformFeatureFlags(ctx context.Context) (*PlatformFeatur
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.FlagName, &i.FlagKey, &desc, &dv, &av, &i.RolloutPercentage, &tus, &tt, &en, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform feature flag"}
 		}
-		if desc.Valid { i.Description = &desc.V }
-		if dv.Valid { i.DefaultValue = &dv.V }
-		if av.Valid { i.AllowedValues = &av.V }
-		if tus.Valid { i.TargetUserSegments = &tus.V }
-		if tt.Valid { i.TargetTenants = &tt.V }
-		if en.Valid { i.Enabled = &en.V }
+		if desc.Valid {
+			i.Description = &desc.V
+		}
+		if dv.Valid {
+			i.DefaultValue = &dv.V
+		}
+		if av.Valid {
+			i.AllowedValues = &av.V
+		}
+		if tus.Valid {
+			i.TargetUserSegments = &tus.V
+		}
+		if tt.Valid {
+			i.TargetTenants = &tt.V
+		}
+		if en.Valid {
+			i.Enabled = &en.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -312,12 +416,24 @@ func (s *Service) ListPlatformWebhooks(ctx context.Context) (*PlatformWebhookLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.WebhookName, &i.EventType, &i.EndpointURL, &hm, &h, &pt, &sec, &rp, &i.MaxRetries, &i.TimeoutSeconds, &lta, &i.SuccessCount, &i.FailureCount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform webhook"}
 		}
-		if hm.Valid { i.HTTPMethod = &hm.V }
-		if h.Valid { i.Headers = h.V }
-		if pt.Valid { i.PayloadTemplate = &pt.V }
-		if sec.Valid { i.Secret = &sec.V }
-		if rp.Valid { i.RetryPolicy = &rp.V }
-		if lta.Valid { i.LastTriggeredAt = &lta.V }
+		if hm.Valid {
+			i.HTTPMethod = &hm.V
+		}
+		if h.Valid {
+			i.Headers = h.V
+		}
+		if pt.Valid {
+			i.PayloadTemplate = &pt.V
+		}
+		if sec.Valid {
+			i.Secret = &sec.V
+		}
+		if rp.Valid {
+			i.RetryPolicy = &rp.V
+		}
+		if lta.Valid {
+			i.LastTriggeredAt = &lta.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -352,16 +468,36 @@ func (s *Service) ListPlatformAuditLogs(ctx context.Context) (*PlatformAuditLogL
 		if err := rows.Scan(&i.ID, &i.TenantID, &uid, &i.Action, &rt, &rid, &ov, &nv, &ip, &ua, &sid, &succ, &em, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform audit log"}
 		}
-		if uid.Valid { i.UserID = &uid.V }
-		if rt.Valid { i.ResourceType = &rt.V }
-		if rid.Valid { i.ResourceID = &rid.V }
-		if ov.Valid { i.OldValues = ov.V }
-		if nv.Valid { i.NewValues = nv.V }
-		if ip.Valid { i.IPAddress = &ip.V }
-		if ua.Valid { i.UserAgent = &ua.V }
-		if sid.Valid { i.SessionID = &sid.V }
-		if succ.Valid { i.Success = &succ.V }
-		if em.Valid { i.ErrorMessage = &em.V }
+		if uid.Valid {
+			i.UserID = &uid.V
+		}
+		if rt.Valid {
+			i.ResourceType = &rt.V
+		}
+		if rid.Valid {
+			i.ResourceID = &rid.V
+		}
+		if ov.Valid {
+			i.OldValues = ov.V
+		}
+		if nv.Valid {
+			i.NewValues = nv.V
+		}
+		if ip.Valid {
+			i.IPAddress = &ip.V
+		}
+		if ua.Valid {
+			i.UserAgent = &ua.V
+		}
+		if sid.Valid {
+			i.SessionID = &sid.V
+		}
+		if succ.Valid {
+			i.Success = &succ.V
+		}
+		if em.Valid {
+			i.ErrorMessage = &em.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -394,10 +530,18 @@ func (s *Service) ListPlatformRateLimits(ctx context.Context) (*PlatformRateLimi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LimitName, &lt, &i.MaxRequests, &i.WindowSeconds, &i.BurstSize, &sc, &tr, &i.CurrentUsage, &ra, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform rate limit"}
 		}
-		if lt.Valid { i.LimitType = &lt.V }
-		if sc.Valid { i.Scope = &sc.V }
-		if tr.Valid { i.TargetResource = &tr.V }
-		if ra.Valid { i.ResetAt = &ra.V }
+		if lt.Valid {
+			i.LimitType = &lt.V
+		}
+		if sc.Valid {
+			i.Scope = &sc.V
+		}
+		if tr.Valid {
+			i.TargetResource = &tr.V
+		}
+		if ra.Valid {
+			i.ResetAt = &ra.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -432,13 +576,27 @@ func (s *Service) ListPlatformServiceHealth(ctx context.Context) (*PlatformServi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ServiceName, &sv, &hcu, &up, &art, &er, &lca, &lia, &i.IncidentCount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform service health"}
 		}
-		if sv.Valid { i.ServiceVersion = &sv.V }
-		if hcu.Valid { i.HealthCheckURL = &hcu.V }
-		if up.Valid { i.UptimePercentage = &up.V }
-		if art.Valid { i.AvgResponseTimeMs = &art.V }
-		if er.Valid { i.ErrorRate = &er.V }
-		if lca.Valid { i.LastCheckedAt = &lca.V }
-		if lia.Valid { i.LastIncidentAt = &lia.V }
+		if sv.Valid {
+			i.ServiceVersion = &sv.V
+		}
+		if hcu.Valid {
+			i.HealthCheckURL = &hcu.V
+		}
+		if up.Valid {
+			i.UptimePercentage = &up.V
+		}
+		if art.Valid {
+			i.AvgResponseTimeMs = &art.V
+		}
+		if er.Valid {
+			i.ErrorRate = &er.V
+		}
+		if lca.Valid {
+			i.LastCheckedAt = &lca.V
+		}
+		if lia.Valid {
+			i.LastIncidentAt = &lia.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -471,14 +629,30 @@ func (s *Service) ListPlatformChangelog(ctx context.Context) (*PlatformChangelog
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.VersionTag, &rd, &rn, &bc, &dn, &sf, &bf, &feat, &pb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform changelog"}
 		}
-		if rd.Valid { i.ReleaseDate = &rd.V }
-		if rn.Valid { i.ReleaseNotes = &rn.V }
-		if bc.Valid { i.BreakingChanges = &bc.V }
-		if dn.Valid { i.DeprecationNotices = &dn.V }
-		if sf.Valid { i.SecurityFixes = &sf.V }
-		if bf.Valid { i.BugFixes = &bf.V }
-		if feat.Valid { i.Features = &feat.V }
-		if pb.Valid { i.PublishedBy = &pb.V }
+		if rd.Valid {
+			i.ReleaseDate = &rd.V
+		}
+		if rn.Valid {
+			i.ReleaseNotes = &rn.V
+		}
+		if bc.Valid {
+			i.BreakingChanges = &bc.V
+		}
+		if dn.Valid {
+			i.DeprecationNotices = &dn.V
+		}
+		if sf.Valid {
+			i.SecurityFixes = &sf.V
+		}
+		if bf.Valid {
+			i.BugFixes = &bf.V
+		}
+		if feat.Valid {
+			i.Features = &feat.V
+		}
+		if pb.Valid {
+			i.PublishedBy = &pb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -513,12 +687,24 @@ func (s *Service) ListPlatformV1Readiness(ctx context.Context) (*PlatformV1Readi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ChecklistItem, &cat, &pri, &comp, &cb, &ca, &notes, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan platform v1 readiness"}
 		}
-		if cat.Valid { i.Category = &cat.V }
-		if pri.Valid { i.Priority = &pri.V }
-		if comp.Valid { i.Completed = &comp.V }
-		if cb.Valid { i.CompletedBy = &cb.V }
-		if ca.Valid { i.CompletedAt = &ca.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if cat.Valid {
+			i.Category = &cat.V
+		}
+		if pri.Valid {
+			i.Priority = &pri.V
+		}
+		if comp.Valid {
+			i.Completed = &comp.V
+		}
+		if cb.Valid {
+			i.CompletedBy = &cb.V
+		}
+		if ca.Valid {
+			i.CompletedAt = &ca.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

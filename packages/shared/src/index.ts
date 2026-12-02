@@ -9,3 +9,6 @@ export * from './mobile-ui/index.js';
 
 // Export push notification utilities
 export * from './push/index.js';
+
+// Export mobile auth helpers (trusted JWT claims, refresh-error classification, sign-out)
+export * from './auth/index.js';

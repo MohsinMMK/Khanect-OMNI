@@ -1,5 +1,5 @@
 import { useFieldContext } from "../form-hook";
-import { Field, FieldLabel, FieldError } from "../field";
+import { Field, FieldErrors, FieldLabel } from "../field";
 import { Input } from "@khanect/ui";
 
 interface Props {
@@ -14,7 +14,7 @@ export function TextField({ label, placeholder, type = "text", autoComplete }: P
   const isInvalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
 
   return (
-    <Field data-invalid={isInvalid ? true : undefined}>
+    <Field invalid={isInvalid}>
       <FieldLabel>{label}</FieldLabel>
       <Input
         value={field.state.value}
@@ -25,9 +25,7 @@ export function TextField({ label, placeholder, type = "text", autoComplete }: P
         autoComplete={autoComplete}
         aria-invalid={isInvalid}
       />
-      {isInvalid && (
-        <FieldError errors={field.state.meta.errors.map((e) => ({ message: String(e) }))} />
-      )}
+      {isInvalid && <FieldErrors errors={field.state.meta.errors} />}
     </Field>
   );
 }

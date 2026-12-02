@@ -56,7 +56,7 @@ func (s *Service) RequestConsent(ctx context.Context, req *ConsentRequest) (*Con
 	}
 
 	safeInfo("requesting consent",
-		"patient", abhaRecord.ABHAAddress,
+		"patient_ref_hash", HashSensitiveData(abhaRecord.ABHAAddress),
 		"purpose", req.Purpose.Code,
 	)
 
@@ -66,7 +66,7 @@ func (s *Service) RequestConsent(ctx context.Context, req *ConsentRequest) (*Con
 		safeError("failed to request consent", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Unavailable,
-			Message: "failed to request consent: " + err.Error(),
+			Message: "failed to request consent",
 		}
 	}
 

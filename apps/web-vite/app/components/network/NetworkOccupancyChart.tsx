@@ -1,10 +1,22 @@
 /**
- * Network Occupancy Chart — bar chart comparing bed occupancy across hospitals.
+ * Network Occupancy Chart — bed occupancy across hospitals, one coss Meter per hospital.
  */
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Bed } from "@/components/icons/hugeicons";
+import {
+  Badge,
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from "@khanect/ui";
 import type { NetworkOccupancyResponse } from "@khanect/data-layer";
 
 interface NetworkOccupancyChartProps {
@@ -12,70 +24,52 @@ interface NetworkOccupancyChartProps {
 }
 
 export function NetworkOccupancyChart({ data }: NetworkOccupancyChartProps) {
-  const maxRate = Math.max(...data.hospitals.map((h) => h.occupancy_rate), 0.01);
+  const totals = [
+    { label: "Network Total", value: data.network_total_beds },
+    { label: "Occupied", value: data.network_occupied_beds },
+    { label: "Available", value: data.network_total_beds - data.network_occupied_beds },
+  ];
 
   return (
     <Card className="col-span-2">
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Bed className="size-4" />
-            </div>
-            <div>
-              <CardTitle className="text-sm font-semibold">Bed Occupancy by Hospital</CardTitle>
-              <CardDescription>Network-wide utilization</CardDescription>
-            </div>
-          </div>
-          <Badge variant="outline" className="text-xs">
-            {(data.network_occupancy_rate * 100).toFixed(1)}% avg
-          </Badge>
-        </div>
+        <CardTitle className="text-sm font-semibold">Bed Occupancy by Hospital</CardTitle>
+        <CardDescription>Network-wide utilization</CardDescription>
+        <CardAction>
+          <Badge variant="outline">{(data.network_occupancy_rate * 100).toFixed(1)}% avg</Badge>
+        </CardAction>
       </CardHeader>
-      <CardContent>
-        <div className="flex flex-col gap-3">
-          {data.hospitals.map((h) => (
-            <div key={h.hospital_id} className="flex items-center gap-3">
-              <div className="w-32 shrink-0">
-                <p className="text-xs font-medium truncate">{h.hospital_name}</p>
+      <CardPanel>
+        <div className="flex flex-col gap-4">
+          {data.hospitals.map((h) => {
+            const percent = h.occupancy_rate * 100;
+            return (
+              <Meter key={h.hospital_id} value={percent} className="gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <MeterLabel className="truncate">{h.hospital_name}</MeterLabel>
+                  <MeterValue>{() => `${percent.toFixed(0)}%`}</MeterValue>
+                </div>
+                <MeterTrack>
+                  <MeterIndicator />
+                </MeterTrack>
                 <p className="text-xs text-muted-foreground">
                   {h.occupied_beds}/{h.total_beds} beds
                 </p>
-              </div>
-              <div className="flex-1">
-                <div className="h-6 rounded-md bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-md bg-primary transition-all"
-                    style={{
-                      width: `${(h.occupancy_rate / maxRate) * 100}%`,
-                      opacity: 0.4 + h.occupancy_rate * 0.6,
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="w-12 text-right">
-                <span className="text-xs font-medium">{(h.occupancy_rate * 100).toFixed(0)}%</span>
-              </div>
+              </Meter>
+            );
+          })}
+        </div>
+      </CardPanel>
+      <CardFooter className="border-t">
+        <dl className="grid w-full grid-cols-3 gap-2 text-center">
+          {totals.map((total) => (
+            <div key={total.label} className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">{total.label}</dt>
+              <dd className="text-lg font-semibold tabular-nums">{total.value}</dd>
             </div>
           ))}
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg bg-muted/50 p-3">
-          <div className="text-center">
-            <p className="text-xs text-muted-foreground">Network Total</p>
-            <p className="text-lg font-semibold">{data.network_total_beds}</p>
-          </div>
-          <div className="text-center">
-            <p className="text-xs text-muted-foreground">Occupied</p>
-            <p className="text-lg font-semibold">{data.network_occupied_beds}</p>
-          </div>
-          <div className="text-center">
-            <p className="text-xs text-muted-foreground">Available</p>
-            <p className="text-lg font-semibold">
-              {data.network_total_beds - data.network_occupied_beds}
-            </p>
-          </div>
-        </div>
-      </CardContent>
+        </dl>
+      </CardFooter>
     </Card>
   );
 }

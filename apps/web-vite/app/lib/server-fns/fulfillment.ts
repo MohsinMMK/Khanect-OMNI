@@ -77,7 +77,7 @@ export const listFulfillmentQueueServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FulfillmentQueueListInputSchema, input))
+  .validator((input: unknown) => v.parse(FulfillmentQueueListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentQueueResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchFulfillmentQueue(ctx.tenantId, data);
@@ -96,7 +96,7 @@ export const listFulfillmentInventoryServerFn = createServerFn({ method: "GET" }
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
+  .validator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchFulfillmentInventory(ctx.tenantId, data);
@@ -115,7 +115,7 @@ export const listFulfillmentAlertsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FulfillmentAlertListInputSchema, input))
+  .validator((input: unknown) => v.parse(FulfillmentAlertListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentAlertsResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchFulfillmentAlerts(ctx.tenantId, data);
@@ -130,7 +130,7 @@ export const listExpiringItemsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
+  .validator((input: unknown) => v.parse(FulfillmentInventoryListInputSchema, input))
   .handler(async ({ context, data }): Promise<FulfillmentInventoryResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchExpiringItems(ctx.tenantId, data);
@@ -145,7 +145,7 @@ export const createQueueItemServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateQueueItemInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateQueueItemInputSchema, input))
   .handler(
     async ({ context, data }): Promise<import("@khanect/data-layer").FulfillmentQueueItem> => {
       const ctx = context as TenantFunctionContext;
@@ -162,7 +162,7 @@ export const updateQueueItemStatusServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateQueueItemStatusInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateQueueItemStatusInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean }> => {
     const ctx = context as TenantFunctionContext;
     await updateQueueItemStatus(ctx.tenantId, data.id, data.status);
@@ -178,7 +178,7 @@ export const acknowledgeAlertServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AcknowledgeAlertInputSchema, input))
+  .validator((input: unknown) => v.parse(AcknowledgeAlertInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean }> => {
     const ctx = context as TenantFunctionContext;
     await acknowledgeAlert(ctx.tenantId, data.id, data.status);
@@ -194,7 +194,7 @@ export const adjustStockServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AdjustStockInputSchema, input))
+  .validator((input: unknown) => v.parse(AdjustStockInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: boolean }> => {
     const ctx = context as TenantFunctionContext;
     await adjustStock(ctx.tenantId, data);

@@ -1,6 +1,6 @@
-import { Input, Button } from "@khanect/ui";
+import { Button, InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { ViewToggle, type ViewMode } from "../staff/ViewToggle";
-import { Faders, MagnifyingGlass, Plus, X } from "@/components/icons/hugeicons";
+import { PlusIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 
 interface PatientToolbarProps {
   viewMode: ViewMode;
@@ -24,28 +24,30 @@ export function PatientToolbar({
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       {/* Search */}
-      <div className="relative">
-        <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-        <Input
+      <InputGroup className="w-[200px] lg:w-[280px]">
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
           type="text"
           placeholder="Search..."
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 w-[200px] lg:w-[280px]"
           data-testid="patient-search"
         />
         {searchValue && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-            onClick={() => onSearchChange("")}
-            aria-label="Clear search"
-          >
-            <X data-icon="inline-end" />
-          </Button>
+          <InputGroupAddon align="inline-end">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={() => onSearchChange("")}
+              aria-label="Clear search"
+            >
+              <XIcon />
+            </Button>
+          </InputGroupAddon>
         )}
-      </div>
+      </InputGroup>
 
       {/* View Toggle */}
       <ViewToggle value={viewMode} onChange={onViewChange} />
@@ -57,7 +59,7 @@ export function PatientToolbar({
         className="gap-2"
         data-testid="patient-filter-btn"
       >
-        <Faders data-icon="inline-start" />
+        <SlidersHorizontalIcon data-icon="inline-start" />
         Filter
         {activeFilterCount > 0 && (
           <span className="inline-flex items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-medium size-5">
@@ -68,7 +70,7 @@ export function PatientToolbar({
 
       {/* Add Patient */}
       <Button onClick={onAdd} className="gap-2" data-testid="add-patient">
-        <Plus data-icon="inline-start" />
+        <PlusIcon data-icon="inline-start" />
         Add Patient
       </Button>
     </div>

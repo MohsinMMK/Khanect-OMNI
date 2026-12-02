@@ -339,4 +339,129 @@ describe("StatisticsReportsDashboard", () => {
     expect(onExport).toHaveBeenCalledTimes(1);
     expect(onFiltersChange).not.toHaveBeenCalled();
   });
+
+  it("shows option labels rather than raw values in the filter triggers", () => {
+    render(
+      <StatisticsReportsDashboard data={reportData} filters={filters} onFiltersChange={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Date range" })).toHaveTextContent("Last 30 days");
+    expect(screen.getByRole("combobox", { name: "Persona" })).toHaveTextContent("Provider");
+    expect(screen.getByRole("combobox", { name: "Department" })).toHaveTextContent("Cardiology");
+  });
+
+  it("shows the 'all' option labels when no persona or department is selected", () => {
+    render(
+      <StatisticsReportsDashboard
+        data={reportData}
+        filters={{ dateRange: "7d", persona: "all", department: "All departments" }}
+        onFiltersChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Date range" })).toHaveTextContent("Last 7 days");
+    expect(screen.getByRole("combobox", { name: "Persona" })).toHaveTextContent("All personas");
+    expect(screen.getByRole("combobox", { name: "Department" })).toHaveTextContent(
+      "All departments",
+    );
+  });
+
+  it("propagates a date range selection with the option value", async () => {
+    const user = userEvent.setup();
+    const onFiltersChange = vi.fn();
+
+    render(
+      <StatisticsReportsDashboard
+        data={reportData}
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Date range" }));
+    await user.click(await screen.findByRole("option", { name: "Last 90 days" }));
+
+    expect(onFiltersChange).toHaveBeenCalledWith({ ...filters, dateRange: "90d" });
+  });
+});
+
+describe("StatisticsReportsDashboard coss composition", () => {
+  it("labels the filters with coss FieldLabel instead of uppercase micro-labels", () => {
+    render(<StatisticsReportsDashboard data={reportData} filters={filters} />);
+
+    for (const name of ["Date range", "Persona", "Department"]) {
+      const label = screen.getByText(name, { selector: '[data-slot="field-label"]' });
+      expect(label.className).not.toMatch(/uppercase|tracking-/);
+    }
+  });
+
+  it("puts recent exports in a coss Card with a Button trigger in CardAction and Frame panels", async () => {
+    const user = userEvent.setup();
+    render(<StatisticsReportsDashboard data={reportData} filters={filters} exportHistory={exportHistory} />);
+
+    const trigger = screen.getByRole("button", { name: /show history/i });
+    // coss Button rendered as the Collapsible trigger, in the Card header action slot.
+    expect(trigger).toHaveAttribute("data-slot", "collapsible-trigger");
+    expect(trigger.closest('[data-slot="card-action"]')).not.toBeNull();
+    expect(screen.getByText("Recent exports").closest('[data-slot="card"]')).not.toBeNull();
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const period = screen
+      .getAllByText("Last 30 days")
+      .find((el) => el.closest('[data-slot="frame-panel"]'));
+    expect(period).toBeDefined();
+  });
+
+  it("lists attention items, balances and issues as coss Frame panels", async () => {
+    const user = userEvent.setup();
+    render(<StatisticsReportsDashboard data={reportData} filters={filters} />);
+
+    expect(screen.getByText("Critical compliance items").closest('[data-slot="frame-panel"]')).not.toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: "Finance" }));
+    for (const label of ["Insurance claims", "Consent renewals", "Paid", "Overdue invoices"]) {
+      const panel = screen.getByText(label).closest('[data-slot="frame-panel"]');
+      expect(panel).not.toBeNull();
+    }
+    const paid = screen.getByText("Paid");
+    expect(paid.className).not.toMatch(/uppercase|tracking-/);
+  });
+
+  it("shows persona metrics in Frame panels and empty sections in coss Empty", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<StatisticsReportsDashboard data={reportData} filters={filters} />);
+
+    await user.click(screen.getByRole("tab", { name: "Personas" }));
+    expect(screen.getByText("Reviews").closest('[data-slot="frame-panel"]')).not.toBeNull();
+    expect(screen.getByText("Policy changes reviewed").closest('[data-slot="frame-panel"]')).not.toBeNull();
+    unmount();
+
+    render(
+      <StatisticsReportsDashboard
+        data={{
+          ...reportData,
+          personas: [],
+          departments: [],
+          overview: { ...reportData.overview, alerts: [] },
+        }}
+        filters={filters}
+      />,
+    );
+    expect(screen.getByText("No alerting signals for this slice.").closest('[data-slot="empty"]')).not.toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Personas" }));
+    expect(screen.getByText("No persona data available").closest('[data-slot="empty"]')).not.toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Departments" }));
+    expect(screen.getByText("No department data available").closest('[data-slot="empty"]')).not.toBeNull();
+  });
+
+  it("shows the departments in a coss card table", async () => {
+    const user = userEvent.setup();
+    render(<StatisticsReportsDashboard data={reportData} filters={filters} />);
+
+    await user.click(screen.getByRole("tab", { name: "Departments" }));
+    const container = screen.getByRole("table").closest('[data-slot="table-container"]');
+    expect(container).toHaveAttribute("data-variant", "card");
+    expect(container!.closest('[data-slot="card-frame"]')).not.toBeNull();
+  });
 });

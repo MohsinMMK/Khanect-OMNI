@@ -23,14 +23,14 @@ func (p *ProblemDetails) ErrDetails() {}
 
 // errorCodeToProblemType maps encore error codes to stable problem type strings.
 var errorCodeToProblemType = map[errs.ErrCode]string{
-	errs.InvalidArgument:   "INVALID_ARGUMENT",
-	errs.PermissionDenied:  "PERMISSION_DENIED",
-	errs.NotFound:          "NOT_FOUND",
-	errs.Internal:          "INTERNAL_ERROR",
-	errs.AlreadyExists:     "ALREADY_EXISTS",
-	errs.Unauthenticated:   "UNAUTHENTICATED",
-	errs.DeadlineExceeded:  "TIMEOUT",
-	errs.ResourceExhausted: "RATE_LIMITED",
+	errs.InvalidArgument:    "INVALID_ARGUMENT",
+	errs.PermissionDenied:   "PERMISSION_DENIED",
+	errs.NotFound:           "NOT_FOUND",
+	errs.Internal:           "INTERNAL_ERROR",
+	errs.AlreadyExists:      "ALREADY_EXISTS",
+	errs.Unauthenticated:    "UNAUTHENTICATED",
+	errs.DeadlineExceeded:   "TIMEOUT",
+	errs.ResourceExhausted:  "RATE_LIMITED",
 	errs.FailedPrecondition: "FAILED_PRECONDITION",
 }
 

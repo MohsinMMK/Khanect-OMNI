@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
@@ -137,13 +137,24 @@ describe("PatientTimelineFeed", () => {
         },
       ],
     });
-    const { container } = renderWithProviders(<PatientTimelineFeed record={record} />);
-    const rows = container.querySelectorAll(".flex.items-start.gap-2.text-xs");
-    expect(rows).toHaveLength(6);
+    renderWithProviders(<PatientTimelineFeed record={record} />);
+    const list = screen.getByRole("list", { name: "Recent activity" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(6);
 
     const dates = screen.getAllByText(/\d{2}\s+Jan/i);
     expect(dates).toHaveLength(6);
     expect(dates[0]).toHaveTextContent("15 Jan");
+    // machine-readable timestamp on each date
+    expect(dates[0].tagName).toBe("TIME");
+    expect(dates[0]).toHaveAttribute("dateTime", "2025-01-15T10:00:00Z");
+  });
+
+  it("sits in a coss CardFrame titled Recent activity", () => {
+    renderWithProviders(<PatientTimelineFeed record={buildRecord()} />);
+
+    const title = screen.getByText("Recent activity");
+    expect(title).toHaveAttribute("data-slot", "card-frame-title");
+    expect(screen.getByText("No recent activity.").closest('[data-slot="card-frame"]')).not.toBeNull();
   });
 
   it("renders all event kinds with their icons", () => {

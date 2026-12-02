@@ -25,7 +25,8 @@
       },
       "package": "com.khanect.patient",
       "permissions": [
-        "SCHEDULE_EXACT_ALARM"
+        "SCHEDULE_EXACT_ALARM",
+        "RECORD_AUDIO"
       ]
     },
     "scheme": "khanect",
@@ -50,13 +51,6 @@
       ],
       "expo-asset",
       "expo-font",
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Allow Khanect to access your microphone for voice calls with the hospital.",
-          "recordAudioAndroid": true
-        }
-      ],
       [
         "@config-plugins/react-native-webrtc",
         {

@@ -2,26 +2,45 @@
 
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import {
-  User,
-  Gear,
-  Palette,
-  Bell,
-  Clock,
-  Code,
-  Sparkle,
-  Check,
-} from "@/components/icons/hugeicons";
+  BellIcon,
+  CheckIcon,
+  ClockIcon,
+  CodeIcon,
+  MonitorIcon,
+  MoonIcon,
+  PaletteIcon,
+  SettingsIcon,
+  SparklesIcon,
+  SunIcon,
+  UserIcon,
+} from "lucide-react";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   CardDescription,
   cn,
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   Label,
   Button,
+  Radio,
+  RadioGroup,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
 } from "@khanect/ui";
 import { getProfileServerFn } from "../lib/server-fns/settings";
 import { ReminderSettings } from "../components/settings/ReminderSettings";
@@ -29,19 +48,19 @@ import { NotificationSettings } from "../components/settings/NotificationSetting
 import { IntegrationSettings } from "../components/settings/IntegrationSettings";
 import { AccountSettings } from "../components/settings/AccountSettings";
 import { useTheme, type ThemeMode } from "../lib/theme";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface, SettingsSection } from "../components/shell/page-kit";
 export const Route = createLazyFileRoute("/_authenticated/_admin/settings")({
   component: SettingsPage,
 });
 
 const SETTINGS_NAV = [
-  { id: "account", label: "Account", icon: User },
-  { id: "general", label: "General", icon: Gear },
-  { id: "appearance", label: "Appearance", icon: Palette },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "reminders", label: "Reminders", icon: Clock },
-  { id: "integrations", label: "Integrations", icon: Code },
-  { id: "upgrade", label: "Upgrade to Pro", icon: Sparkle, highlight: true },
+  { id: "account", label: "Account", icon: UserIcon },
+  { id: "general", label: "General", icon: SettingsIcon },
+  { id: "appearance", label: "Appearance", icon: PaletteIcon },
+  { id: "notifications", label: "Notifications", icon: BellIcon },
+  { id: "reminders", label: "Reminders", icon: ClockIcon },
+  { id: "integrations", label: "Integrations", icon: CodeIcon },
+  { id: "upgrade", label: "Upgrade to Pro", icon: SparklesIcon },
 ];
 
 const FONT_STYLES = [
@@ -50,6 +69,10 @@ const FONT_STYLES = [
   { id: "serif", label: "Serif", preview: "Ag" },
 ];
 
+/**
+ * Section nav: coss vertical underline Tabs (particle p-tabs-11). The Tabs root is `contents`, so
+ * the nav column and the panel column share one responsive row (stacked below `lg`).
+ */
 function SettingsPage() {
   const [activeTab, setActiveTab] = useState("appearance");
   const { data: profile, isLoading } = useQuery({
@@ -64,109 +87,71 @@ function SettingsPage() {
         title="Settings"
         description="Manage account, notifications, theme, and integration preferences."
       />
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <aside className="shrink-0 lg:w-64">
-          <nav className="flex flex-col gap-1" role="tablist" aria-label="Settings sections">
-            {SETTINGS_NAV.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2 rounded-3xl text-sm font-medium transition-colors",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isActive
-                      ? "bg-muted text-foreground"
-                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                    item.highlight && !isActive && "text-muted-foreground",
-                  )}
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`${item.id}-panel`}
-                >
-                  <Icon className="size-4" />
-                  <span className="text-sm">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
+      <Tabs
+        className="contents"
+        orientation="vertical"
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(String(value))}
+      >
+        <div className="flex flex-col gap-6 lg:flex-row">
+          <aside className="shrink-0 lg:w-64">
+            <div className="border-s">
+              <TabsList variant="underline" className="w-full" aria-label="Settings sections">
+                {SETTINGS_NAV.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <TabsTab key={item.id} value={item.id}>
+                      <Icon aria-hidden="true" />
+                      {item.label}
+                    </TabsTab>
+                  );
+                })}
+              </TabsList>
+            </div>
+          </aside>
 
-        <section className="w-full max-w-2xl flex-1" role="tabpanel" id={`${activeTab}-panel`}>
-          {activeTab === "account" &&
-            (isLoading ? (
-              <div className="h-96 rounded-2xl bg-muted animate-pulse" />
-            ) : !profile ? (
-              <div className="flex h-96 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground">
-                Unable to load profile
-              </div>
-            ) : (
-              <AccountSettings profile={profile} />
-            ))}
-          {activeTab === "appearance" && <AppearanceSettings />}
-          {activeTab === "general" && <GeneralSettings />}
-          {activeTab === "notifications" && <NotificationSettings />}
-          {activeTab === "reminders" && <ReminderSettingsPanel />}
-          {activeTab === "integrations" && <IntegrationSettings />}
-          {activeTab === "upgrade" && <UpgradeSettings />}
-        </section>
-      </div>
+          <div className="w-full min-w-0 max-w-2xl flex-1">
+            <TabsPanel value="account">
+              {isLoading ? (
+                <Skeleton className="h-96" />
+              ) : !profile ? (
+                <Card>
+                  <Empty>
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <UserIcon />
+                      </EmptyMedia>
+                      <EmptyTitle>Unable to load profile</EmptyTitle>
+                    </EmptyHeader>
+                  </Empty>
+                </Card>
+              ) : (
+                <AccountSettings profile={profile} />
+              )}
+            </TabsPanel>
+            <TabsPanel value="general">
+              <GeneralSettings />
+            </TabsPanel>
+            <TabsPanel value="appearance">
+              <AppearanceSettings />
+            </TabsPanel>
+            <TabsPanel value="notifications">
+              <NotificationSettings />
+            </TabsPanel>
+            <TabsPanel value="reminders">
+              <ReminderSettingsPanel />
+            </TabsPanel>
+            <TabsPanel value="integrations">
+              <IntegrationSettings />
+            </TabsPanel>
+            <TabsPanel value="upgrade">
+              <UpgradeSettings />
+            </TabsPanel>
+          </div>
+        </div>
+      </Tabs>
     </PageSurface>
   );
-}
-
-// Radio group hook for mutually exclusive button groups (WAI-ARIA APG pattern)
-function useRadioGroup<T extends string>(items: T[], selected: T, onSelect: (v: T) => void) {
-  const refs = useRef<Map<T, HTMLButtonElement | null>>(new Map());
-
-  const setRef = useCallback(
-    (value: T) => (el: HTMLButtonElement | null) => {
-      refs.current.set(value, el);
-    },
-    [],
-  );
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      const idx = items.indexOf(selected);
-      let nextIdx = idx;
-
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-        e.preventDefault();
-        nextIdx = (idx + 1) % items.length;
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-        e.preventDefault();
-        nextIdx = (idx - 1 + items.length) % items.length;
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        nextIdx = 0;
-      } else if (e.key === "End") {
-        e.preventDefault();
-        nextIdx = items.length - 1;
-      }
-
-      if (nextIdx !== idx) {
-        const nextValue = items[nextIdx];
-        onSelect(nextValue);
-        requestAnimationFrame(() => refs.current.get(nextValue)?.focus());
-      }
-    },
-    [items, selected, onSelect],
-  );
-
-  const getRadioProps = useCallback(
-    (value: T) => ({
-      role: "radio" as const,
-      "aria-checked": selected === value,
-      tabIndex: selected === value ? (0 as const) : (-1 as const),
-      ref: setRef(value),
-    }),
-    [selected, setRef],
-  );
-
-  return { handleKeyDown, getRadioProps };
 }
 
 // Appearance Settings Section
@@ -175,38 +160,28 @@ function AppearanceSettings() {
   const [selectedFont, setSelectedFont] = useState("sans");
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-2xl font-semibold">Appearance</h2>
-        <p className="text-sm text-muted-foreground">
-          Official taupe preset — light, dark, or system. No custom accent palettes.
-        </p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Theme</CardTitle>
-          <CardDescription>Choose light, dark, or system</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <PageSection
+      title="Appearance"
+      description="coss neutral theme — light, dark, or system. No custom accent palettes."
+    >
+      <div className="flex flex-col gap-6">
+        <SettingsSection title="Theme" description="Choose light, dark, or system" headingLevel={3}>
           <ThemeRadioGroup themeMode={themeMode} setThemeMode={setThemeMode} />
-        </CardContent>
-      </Card>
+        </SettingsSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Font Style</CardTitle>
-          <CardDescription>Choose your preferred font style</CardDescription>
-        </CardHeader>
-        <CardContent>
+        <SettingsSection title="Font Style" description="Choose your preferred font style" headingLevel={3}>
           <FontRadioGroup selectedFont={selectedFont} setSelectedFont={setSelectedFont} />
-        </CardContent>
-      </Card>
-    </div>
+        </SettingsSection>
+      </div>
+    </PageSection>
   );
 }
 
-// Font Style Radio Group (WAI-ARIA APG radiogroup pattern)
+/** Option-card label, as in the coss particle p-radio-group-4. */
+const optionCardClassName =
+  "flex items-start gap-2 rounded-lg border p-3 hover:bg-accent/50 has-data-checked:border-primary/48 has-data-checked:bg-accent/50";
+
+// Font Style Radio Group (coss RadioGroup option cards, particle p-radio-group-4)
 function FontRadioGroup({
   selectedFont,
   setSelectedFont,
@@ -214,46 +189,48 @@ function FontRadioGroup({
   selectedFont: string;
   setSelectedFont: (v: string) => void;
 }) {
-  const items = FONT_STYLES.map((f) => f.id);
-  const { handleKeyDown, getRadioProps } = useRadioGroup(items, selectedFont, setSelectedFont);
-
   return (
-    <div className="flex gap-4" role="radiogroup" aria-label="Font style" onKeyDown={handleKeyDown}>
+    <RadioGroup
+      aria-label="Font style"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+      value={selectedFont}
+      onValueChange={(value) => setSelectedFont(String(value))}
+    >
       {FONT_STYLES.map((font) => (
-        <button
-          key={font.id}
-          onClick={() => setSelectedFont(font.id)}
-          className={cn(
-            "flex flex-col items-center gap-2 px-6 py-4 rounded-2xl border-2 transition-all",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            selectedFont === font.id
-              ? "border-primary bg-primary/5"
-              : "border-border bg-card hover:border-muted-foreground/50",
-          )}
-          {...getRadioProps(font.id)}
-        >
-          <span
-            className="text-2xl font-medium"
-            style={{
-              fontFamily:
-                font.id === "sans"
-                  ? "system-ui, sans-serif"
-                  : font.id === "rounded"
+        <Label key={font.id} className={optionCardClassName}>
+          <Radio value={font.id} />
+          <div className="flex flex-col gap-1">
+            <span
+              className="text-2xl font-medium"
+              style={{
+                fontFamily:
+                  font.id === "sans"
                     ? "system-ui, sans-serif"
-                    : "Georgia, serif",
-              fontWeight: font.id === "rounded" ? 500 : 400,
-            }}
-          >
-            {font.preview}
-          </span>
-          <span className="text-xs text-muted-foreground">{font.label}</span>
-        </button>
+                    : font.id === "rounded"
+                      ? "system-ui, sans-serif"
+                      : "Georgia, serif",
+                fontWeight: font.id === "rounded" ? 500 : 400,
+              }}
+            >
+              {font.preview}
+            </span>
+            <span className="text-muted-foreground text-xs">{font.label}</span>
+          </div>
+        </Label>
       ))}
-    </div>
+    </RadioGroup>
   );
 }
 
-// Theme Radio Group (WAI-ARIA APG radiogroup pattern)
+type ThemeValue = "light" | "dark" | "system";
+
+const THEME_ICONS = { light: SunIcon, dark: MoonIcon, system: MonitorIcon } as const;
+
+function isThemeValue(value: unknown): value is ThemeValue {
+  return value === "light" || value === "dark" || value === "system";
+}
+
+// Theme Radio Group (coss RadioGroup with preview cards, as the Cal.com example's ImageRadioOption)
 function ThemeRadioGroup({
   themeMode,
   setThemeMode,
@@ -261,93 +238,56 @@ function ThemeRadioGroup({
   themeMode: ThemeMode;
   setThemeMode: (v: ThemeMode) => void;
 }) {
-  type ThemeValue = "light" | "dark" | "system";
   const items: ThemeValue[] = ["light", "dark", "system"];
   const selected: ThemeValue = themeMode;
 
-  const { handleKeyDown, getRadioProps } = useRadioGroup(items, selected, setThemeMode);
-
   return (
-    <div
-      className="grid grid-cols-1 gap-4 sm:grid-cols-3"
-      role="radiogroup"
+    <RadioGroup
       aria-label="Theme"
-      onKeyDown={handleKeyDown}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+      value={selected}
+      onValueChange={(theme) => {
+        if (isThemeValue(theme)) setThemeMode(theme);
+      }}
     >
       {items.map((theme) => (
-        <ThemeCard
+        <ThemeOption
           key={theme}
           theme={theme}
           label={theme.charAt(0).toUpperCase() + theme.slice(1)}
-          isSelected={selected === theme}
-          onClick={() => setThemeMode(theme)}
-          radioProps={getRadioProps(theme)}
         />
       ))}
-    </div>
+    </RadioGroup>
   );
 }
 
-// Theme Card Component
-function ThemeCard({
-  theme,
-  label,
-  isSelected,
-  onClick,
-  radioProps,
-}: {
-  theme: "light" | "dark" | "system";
-  label: string;
-  isSelected: boolean;
-  onClick: () => void;
-  radioProps: ReturnType<ReturnType<typeof useRadioGroup<string>>["getRadioProps"]>;
-}) {
+// Theme option: preview swatch above the radio and its label (Cal.com ImageRadioOption layout)
+function ThemeOption({ theme, label }: { theme: ThemeValue; label: string }) {
+  const Icon = THEME_ICONS[theme];
   return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "relative rounded-2xl border-2 p-3 text-left transition-all",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isSelected
-          ? "border-primary bg-primary/5"
-          : "border-border bg-card hover:border-muted-foreground/50",
-      )}
-      {...radioProps}
-    >
+    <Label className="grid w-full cursor-pointer grid-cols-[auto_1fr] grid-rows-[auto_auto] gap-x-2 gap-y-3">
+      <Radio className="peer col-start-1 row-start-2" value={theme} />
       {/* Theme preview — official semantic tokens only */}
-      <div
+      <span
+        aria-hidden="true"
         className={cn(
-          "mb-3 aspect-video rounded-3xl border",
+          "col-span-2 row-start-1 flex aspect-video items-center justify-center rounded-lg border transition-[box-shadow,opacity] not-peer-data-checked:opacity-80 peer-data-checked:ring-2 peer-data-checked:ring-primary peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background",
           theme === "light" && "border-border bg-background",
           theme === "dark" && "border-border bg-foreground",
           theme === "system" && "border-border bg-muted",
         )}
       >
-        <div className="flex flex-col gap-1.5 p-2">
-          <div
-            className={cn(
-              "h-1.5 w-3/4 rounded",
-              theme === "light" && "bg-muted-foreground/30",
-              theme === "dark" && "bg-background/40",
-              theme === "system" && "bg-muted-foreground/40",
-            )}
-          />
-          <div
-            className={cn(
-              "h-1.5 w-1/2 rounded",
-              theme === "light" && "bg-muted",
-              theme === "dark" && "bg-background/25",
-              theme === "system" && "bg-muted-foreground/25",
-            )}
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{label}</span>
-        {isSelected && <Check className="size-4 text-primary" />}
-      </div>
-    </button>
+        <Icon
+          className={cn(
+            "size-5",
+            theme === "light" && "text-foreground",
+            theme === "dark" && "text-background",
+            theme === "system" && "text-muted-foreground",
+          )}
+        />
+      </span>
+      <span className="col-start-2 row-start-2 self-center">{label}</span>
+    </Label>
   );
 }
 
@@ -383,52 +323,69 @@ function useAdminSetting<T>(key: string, defaultValue: T): [T, (v: T) => void] {
   return [value, update];
 }
 
+const LANGUAGE_OPTIONS = [
+  { value: "en", label: "English" },
+  { value: "hi", label: "Hindi" },
+  { value: "te", label: "Telugu" },
+];
+
+const TIMEZONE_OPTIONS = [
+  { value: "Asia/Kolkata", label: "India Standard Time (IST)" },
+  { value: "Asia/Dubai", label: "Gulf Standard Time (GST)" },
+  { value: "UTC", label: "UTC" },
+];
+
 function GeneralSettings() {
   const [language, setLanguage] = useAdminSetting("general.language", "en");
   const [timezone, setTimezone] = useAdminSetting("general.timezone", "Asia/Kolkata");
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-2xl font-semibold">General</h2>
-        <p className="text-sm text-muted-foreground">General application settings</p>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Regional</CardTitle>
-          <CardDescription>Language and timezone preferences</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="lang">Language</Label>
-            <select
-              id="lang"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-            >
-              <option value="en">English</option>
-              <option value="hi">Hindi</option>
-              <option value="te">Telugu</option>
-            </select>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tz">Timezone</Label>
-            <select
-              id="tz"
-              value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="h-10 rounded-3xl border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20"
-            >
-              <option value="Asia/Kolkata">India Standard Time (IST)</option>
-              <option value="Asia/Dubai">Gulf Standard Time (GST)</option>
-              <option value="UTC">UTC</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <PageSection title="General" description="General application settings">
+      <SettingsSection
+        title="Regional"
+        description="Language and timezone preferences"
+        headingLevel={3}
+      >
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="lang">Language</Label>
+          <Select
+            items={LANGUAGE_OPTIONS}
+            value={language}
+            onValueChange={(value) => value != null && setLanguage(value)}
+          >
+            <SelectTrigger id="lang">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {LANGUAGE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="tz">Timezone</Label>
+          <Select
+            items={TIMEZONE_OPTIONS}
+            value={timezone}
+            onValueChange={(value) => value != null && setTimezone(value)}
+          >
+            <SelectTrigger id="tz">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup>
+              {TIMEZONE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+      </SettingsSection>
+    </PageSection>
   );
 }
 
@@ -438,65 +395,60 @@ function ReminderSettingsPanel() {
 
 function UpgradeSettings() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-2xl font-semibold">Upgrade to Pro</h2>
-        <p className="text-sm text-muted-foreground">Unlock premium features for your hospital</p>
-      </div>
-
+    <PageSection title="Upgrade to Pro" description="Unlock premium features for your hospital">
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="border-primary/20">
+        <Card>
           <CardHeader>
             <CardTitle>Current Plan</CardTitle>
             <CardDescription>You are on the Standard plan</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+          <CardPanel className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Up to 50 staff members</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Basic analytics</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Email support</span>
             </div>
-          </CardContent>
+          </CardPanel>
         </Card>
 
-        <Card className="bg-primary/5 border-primary/30">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkle className="size-4 text-muted-foreground" />
+              <SparklesIcon className="size-4 text-muted-foreground" />
               Pro Plan
             </CardTitle>
             <CardDescription>Everything in Standard, plus</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+          <CardPanel className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Unlimited staff</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Advanced AI insights</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Priority support</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
-              <Check className="size-4 text-primary" />
+              <CheckIcon className="size-4 text-primary" />
               <span>Custom integrations</span>
             </div>
             <Button className="mt-2" disabled>
               Contact Sales
             </Button>
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
-    </div>
+    </PageSection>
   );
 }

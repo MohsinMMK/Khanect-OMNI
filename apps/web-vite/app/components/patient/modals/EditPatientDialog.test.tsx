@@ -1,8 +1,10 @@
-import { screen, fireEvent } from "@testing-library/react";
+import { act, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
 import type { DataLayerRuntime, PatientDetail } from "@khanect/data-layer";
 import { renderWithProviders } from "@/test/utils";
+import { expectComposedDialogLayout, expectSameForm } from "./dialog-panel-layout.test-helpers";
 
 const { mockMutate, mockIsPending } = vi.hoisted(() => ({
   mockMutate: vi.fn(),
@@ -16,8 +18,6 @@ vi.mock("@khanect/data-layer", async (importOriginal) => {
     useUpdatePatientMutation: () => ({ mutate: mockMutate, isPending: mockIsPending.value }),
   };
 });
-
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { EditPatientDialog } from "./EditPatientDialog";
 
@@ -48,6 +48,11 @@ const PATIENT = {
 } as unknown as PatientDetail;
 
 describe("EditPatientDialog", () => {
+  beforeEach(() => {
+    mockMutate.mockClear();
+    vi.restoreAllMocks();
+  });
+
   it("renders all form fields when open", () => {
     renderWithProviders(
       <EditPatientDialog
@@ -116,5 +121,134 @@ describe("EditPatientDialog", () => {
 
     expect(screen.getByRole("button", { name: /Saving…/i })).toBeInTheDocument();
     mockIsPending.value = false;
+  });
+
+  it("composes header, DialogPanel body and DialogFooter inside one form", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={PATIENT}
+        runtime={mockRuntime}
+      />,
+    );
+
+    const inputs = [/First name/i, /Last name/i, /Date of birth/i, /Phone/i, /Email/i].map((l) =>
+      screen.getByLabelText(l),
+    );
+    const submit = screen.getByRole("button", { name: /Save changes/i });
+    expectComposedDialogLayout({
+      fields: [...inputs, screen.getByLabelText(/Gender/i)],
+      actions: [submit, screen.getByRole("button", { name: "Cancel" })],
+    });
+    expectSameForm(submit, inputs);
+  });
+
+  it("shows the selected label (exactly) in the Gender trigger", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={PATIENT}
+        runtime={mockRuntime}
+      />,
+    );
+
+    // Anchored: a bare "male" substring would also match "female".
+    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent(/^Male$/);
+  });
+
+  it("shows the display label, not the raw value, for a multi-word gender", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={{ ...PATIENT, gender: "prefer_not_to_say" } as PatientDetail}
+        runtime={mockRuntime}
+      />,
+    );
+
+    const trigger = screen.getByLabelText(/Gender/i);
+    expect(trigger).toHaveTextContent(/^Prefer not to say$/);
+    expect(trigger).not.toHaveTextContent("prefer_not_to_say");
+  });
+
+  it("shows the empty-option label when the patient has no gender", () => {
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={{ ...PATIENT, gender: null } as unknown as PatientDetail}
+        runtime={mockRuntime}
+      />,
+    );
+
+    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent(/^—$/);
+  });
+
+  it("submits the value chosen from the Gender select", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={PATIENT}
+        runtime={mockRuntime}
+      />,
+    );
+
+    await user.click(screen.getByLabelText(/Gender/i));
+    await user.click(await screen.findByRole("option", { name: "Female" }));
+
+    expect(screen.getByLabelText(/Gender/i)).toHaveTextContent(/^Female$/);
+
+    await user.click(screen.getByRole("button", { name: /Save changes/i }));
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ gender: "female" }),
+      expect.any(Object),
+    );
+  });
+
+  it("toasts success and closes when the mutation succeeds", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    const onOpenChange = vi.fn();
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={onOpenChange}
+        patient={PATIENT}
+        runtime={mockRuntime}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Save changes/i }));
+
+    const [, options] = mockMutate.mock.calls[0];
+    act(() => options.onSuccess());
+
+    expect(addToast).toHaveBeenCalledWith({ type: "success", title: "Patient updated" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("toasts an error when the mutation fails", async () => {
+    const user = userEvent.setup();
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    renderWithProviders(
+      <EditPatientDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patient={PATIENT}
+        runtime={mockRuntime}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Save changes/i }));
+
+    const [, options] = mockMutate.mock.calls[0];
+    act(() => options.onError());
+
+    expect(addToast).toHaveBeenCalledWith({ type: "error", title: "Failed to update patient" });
   });
 });

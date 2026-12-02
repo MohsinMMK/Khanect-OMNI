@@ -27,7 +27,7 @@ export const admitPatientServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AdmitPatientInputSchema, input))
+  .validator((input: unknown) => v.parse(AdmitPatientInputSchema, input))
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
     try {
@@ -61,7 +61,7 @@ export const dischargePatientServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(DischargePatientInputSchema, input))
+  .validator((input: unknown) => v.parse(DischargePatientInputSchema, input))
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
     try {
@@ -95,7 +95,7 @@ export const updateBedStatusServerFn = createServerFn({ method: "POST" })
       getResource: () => ({ type: "tenant", id: "" }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(UpdateBedStatusInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdateBedStatusInputSchema, input))
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
     try {

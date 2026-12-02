@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import * as v from "valibot";
 import { RouteErrorCard } from "../components/shell/error-components";
 
@@ -21,6 +21,6 @@ export const Route = createFileRoute("/_authenticated/_admin/patients/$id")({
   errorComponent: PatientDetailError,
 });
 
-function PatientDetailError({ error }: { error: Error }) {
+function PatientDetailError({ error }: ErrorComponentProps) {
   return <RouteErrorCard title="Patient Not Found" error={error} />;
 }

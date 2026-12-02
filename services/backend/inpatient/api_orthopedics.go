@@ -35,15 +35,33 @@ func (s *Service) ListOrthoExams(ctx context.Context) (*OrthoExamListResponse, e
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ExamDate, &i.ExamType, &cc, &hopi, &pmh, &pe, &rom, &st, &dx, &tp, &surgeonID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan orthopedic exam"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if hopi.Valid { i.HistoryOfPresentIllness = &hopi.V }
-		if pmh.Valid { i.PastMedicalHistory = &pmh.V }
-		if pe.Valid { i.PhysicalExamination = &pe.V }
-		if rom.Valid { i.RangeOfMotion = &rom.V }
-		if st.Valid { i.SpecialTests = &st.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if tp.Valid { i.TreatmentPlan = &tp.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if hopi.Valid {
+			i.HistoryOfPresentIllness = &hopi.V
+		}
+		if pmh.Valid {
+			i.PastMedicalHistory = &pmh.V
+		}
+		if pe.Valid {
+			i.PhysicalExamination = &pe.V
+		}
+		if rom.Valid {
+			i.RangeOfMotion = &rom.V
+		}
+		if st.Valid {
+			i.SpecialTests = &st.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if tp.Valid {
+			i.TreatmentPlan = &tp.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -78,17 +96,39 @@ func (s *Service) ListOrthoFractures(ctx context.Context) (*OrthoFractureListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.InjuryDate, &i.FractureType, &i.Bone, &loc, &class, &disp, &of, &assoc, &tt, &sd, &fm, &surgeonID, &hs, &comp, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan fracture"}
 		}
-		if loc.Valid { i.Location = &loc.V }
-		if class.Valid { i.Classification = &class.V }
-		if disp.Valid { i.Displacement = &disp.V }
-		if of.Valid { i.OpenFracture = &of.V }
-		if assoc.Valid { i.AssociatedInjuries = &assoc.V }
-		if tt.Valid { i.TreatmentType = &tt.V }
-		if sd.Valid { i.SurgeryDate = &sd.V }
-		if fm.Valid { i.FixationMethod = &fm.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
-		if hs.Valid { i.HealingStatus = &hs.V }
-		if comp.Valid { i.Complications = &comp.V }
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		if class.Valid {
+			i.Classification = &class.V
+		}
+		if disp.Valid {
+			i.Displacement = &disp.V
+		}
+		if of.Valid {
+			i.OpenFracture = &of.V
+		}
+		if assoc.Valid {
+			i.AssociatedInjuries = &assoc.V
+		}
+		if tt.Valid {
+			i.TreatmentType = &tt.V
+		}
+		if sd.Valid {
+			i.SurgeryDate = &sd.V
+		}
+		if fm.Valid {
+			i.FixationMethod = &fm.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
+		if hs.Valid {
+			i.HealingStatus = &hs.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -124,19 +164,45 @@ func (s *Service) ListOrthoJointReplacements(ctx context.Context) (*OrthoJointRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SurgeryDate, &i.JointType, &app, &im, &imod, &isiz, &fm, &bs, &pre, &post, &romp, &romc, &comp, &rr, &surgeonID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan joint replacement"}
 		}
-		if app.Valid { i.Approach = &app.V }
-		if im.Valid { i.ImplantManufacturer = &im.V }
-		if imod.Valid { i.ImplantModel = &imod.V }
-		if isiz.Valid { i.ImplantSize = &isiz.V }
-		if fm.Valid { i.FixationMethod = &fm.V }
-		if bs.Valid { i.BearingSurface = &bs.V }
-		if pre.Valid { i.PreOpScore = &pre.V }
-		if post.Valid { i.PostOpScore = &post.V }
-		if romp.Valid { i.RangeOfMotionPre = &romp.V }
-		if romc.Valid { i.RangeOfMotionPost = &romc.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if rr.Valid { i.RevisionRequired = &rr.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
+		if app.Valid {
+			i.Approach = &app.V
+		}
+		if im.Valid {
+			i.ImplantManufacturer = &im.V
+		}
+		if imod.Valid {
+			i.ImplantModel = &imod.V
+		}
+		if isiz.Valid {
+			i.ImplantSize = &isiz.V
+		}
+		if fm.Valid {
+			i.FixationMethod = &fm.V
+		}
+		if bs.Valid {
+			i.BearingSurface = &bs.V
+		}
+		if pre.Valid {
+			i.PreOpScore = &pre.V
+		}
+		if post.Valid {
+			i.PostOpScore = &post.V
+		}
+		if romp.Valid {
+			i.RangeOfMotionPre = &romp.V
+		}
+		if romc.Valid {
+			i.RangeOfMotionPost = &romc.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if rr.Valid {
+			i.RevisionRequired = &rr.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -169,16 +235,36 @@ func (s *Service) ListOrthoArthroscopy(ctx context.Context) (*OrthoArthroscopyLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ProcedureDate, &i.Joint, &ind, &find, &pp, &cs, &ms, &ls, &ss, &comp, &pop, &surgeonID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan arthroscopy"}
 		}
-		if ind.Valid { i.Indication = &ind.V }
-		if find.Valid { i.Findings = &find.V }
-		if pp.Valid { i.ProceduresPerformed = &pp.V }
-		if cs.Valid { i.CartilageStatus = &cs.V }
-		if ms.Valid { i.MeniscusStatus = &ms.V }
-		if ls.Valid { i.LigamentStatus = &ls.V }
-		if ss.Valid { i.SynoviumStatus = &ss.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if pop.Valid { i.PostOpProtocol = &pop.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if find.Valid {
+			i.Findings = &find.V
+		}
+		if pp.Valid {
+			i.ProceduresPerformed = &pp.V
+		}
+		if cs.Valid {
+			i.CartilageStatus = &cs.V
+		}
+		if ms.Valid {
+			i.MeniscusStatus = &ms.V
+		}
+		if ls.Valid {
+			i.LigamentStatus = &ls.V
+		}
+		if ss.Valid {
+			i.SynoviumStatus = &ss.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if pop.Valid {
+			i.PostOpProtocol = &pop.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -211,14 +297,30 @@ func (s *Service) ListOrthoSportsInjuries(ctx context.Context) (*OrthoSportsInju
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.InjuryDate, &sport, &mech, &i.InjuryType, &i.BodyPart, &sev, &img, &dx, &tp, &rtpt, &physioID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan sports injury"}
 		}
-		if sport.Valid { i.Sport = &sport.V }
-		if mech.Valid { i.Mechanism = &mech.V }
-		if sev.Valid { i.Severity = &sev.V }
-		if img.Valid { i.ImagingFindings = &img.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if tp.Valid { i.TreatmentPlan = &tp.V }
-		if rtpt.Valid { i.ReturnToPlayTimeline = &rtpt.V }
-		if physioID.Valid { i.PhysiotherapistID = &physioID.V }
+		if sport.Valid {
+			i.Sport = &sport.V
+		}
+		if mech.Valid {
+			i.Mechanism = &mech.V
+		}
+		if sev.Valid {
+			i.Severity = &sev.V
+		}
+		if img.Valid {
+			i.ImagingFindings = &img.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if tp.Valid {
+			i.TreatmentPlan = &tp.V
+		}
+		if rtpt.Valid {
+			i.ReturnToPlayTimeline = &rtpt.V
+		}
+		if physioID.Valid {
+			i.PhysiotherapistID = &physioID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -254,17 +356,39 @@ func (s *Service) ListOrthoPhysio(ctx context.Context) (*OrthoPhysioListResponse
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SessionDate, &i.SessionType, &tg, &inter, &ex, &pspre, &pspost, &fspre, &fspost, &pn, &hep, &nsd, &physioID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan physio"}
 		}
-		if tg.Valid { i.TreatmentGoals = &tg.V }
-		if inter.Valid { i.Interventions = &inter.V }
-		if ex.Valid { i.Exercises = &ex.V }
-		if pspre.Valid { i.PainScorePre = &pspre.V }
-		if pspost.Valid { i.PainScorePost = &pspost.V }
-		if fspre.Valid { i.FunctionalScorePre = &fspre.V }
-		if fspost.Valid { i.FunctionalScorePost = &fspost.V }
-		if pn.Valid { i.ProgressNotes = &pn.V }
-		if hep.Valid { i.HomeExerciseProgram = &hep.V }
-		if nsd.Valid { i.NextSessionDate = &nsd.V }
-		if physioID.Valid { i.PhysiotherapistID = &physioID.V }
+		if tg.Valid {
+			i.TreatmentGoals = &tg.V
+		}
+		if inter.Valid {
+			i.Interventions = &inter.V
+		}
+		if ex.Valid {
+			i.Exercises = &ex.V
+		}
+		if pspre.Valid {
+			i.PainScorePre = &pspre.V
+		}
+		if pspost.Valid {
+			i.PainScorePost = &pspost.V
+		}
+		if fspre.Valid {
+			i.FunctionalScorePre = &fspre.V
+		}
+		if fspost.Valid {
+			i.FunctionalScorePost = &fspost.V
+		}
+		if pn.Valid {
+			i.ProgressNotes = &pn.V
+		}
+		if hep.Valid {
+			i.HomeExerciseProgram = &hep.V
+		}
+		if nsd.Valid {
+			i.NextSessionDate = &nsd.V
+		}
+		if physioID.Valid {
+			i.PhysiotherapistID = &physioID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -298,15 +422,33 @@ func (s *Service) ListOrthoOrthotics(ctx context.Context) (*OrthoOrthoticListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PrescriptionDate, &i.DeviceType, &dd, &ind, &meas, &mfr, &fd, &fud, &pc, &adj, &orthotistID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan orthotic"}
 		}
-		if dd.Valid { i.DeviceDescription = &dd.V }
-		if ind.Valid { i.Indication = &ind.V }
-		if meas.Valid { i.Measurements = &meas.V }
-		if mfr.Valid { i.Manufacturer = &mfr.V }
-		if fd.Valid { i.FittingDate = &fd.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if pc.Valid { i.PatientCompliance = &pc.V }
-		if adj.Valid { i.Adjustments = &adj.V }
-		if orthotistID.Valid { i.OrthotistID = &orthotistID.V }
+		if dd.Valid {
+			i.DeviceDescription = &dd.V
+		}
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if meas.Valid {
+			i.Measurements = &meas.V
+		}
+		if mfr.Valid {
+			i.Manufacturer = &mfr.V
+		}
+		if fd.Valid {
+			i.FittingDate = &fd.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if pc.Valid {
+			i.PatientCompliance = &pc.V
+		}
+		if adj.Valid {
+			i.Adjustments = &adj.V
+		}
+		if orthotistID.Valid {
+			i.OrthotistID = &orthotistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -341,18 +483,42 @@ func (s *Service) ListOrthoSpine(ctx context.Context) (*OrthoSpineListResponse, 
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SurgeryDate, &i.Diagnosis, &i.ProcedureType, &levels, &app, &it, &bl, &sd, &comp, &no, &pspre, &pspost, &fspre, &fspost, &surgeonID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan spine surgery"}
 		}
-		if levels.Valid { i.Levels = &levels.V }
-		if app.Valid { i.Approach = &app.V }
-		if it.Valid { i.ImplantType = &it.V }
-		if bl.Valid { i.BloodLossML = &bl.V }
-		if sd.Valid { i.SurgeryDurationMinutes = &sd.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if no.Valid { i.NeurologicOutcome = &no.V }
-		if pspre.Valid { i.PainScorePre = &pspre.V }
-		if pspost.Valid { i.PainScorePost = &pspost.V }
-		if fspre.Valid { i.FunctionalScorePre = &fspre.V }
-		if fspost.Valid { i.FunctionalScorePost = &fspost.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
+		if levels.Valid {
+			i.Levels = &levels.V
+		}
+		if app.Valid {
+			i.Approach = &app.V
+		}
+		if it.Valid {
+			i.ImplantType = &it.V
+		}
+		if bl.Valid {
+			i.BloodLossML = &bl.V
+		}
+		if sd.Valid {
+			i.SurgeryDurationMinutes = &sd.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if no.Valid {
+			i.NeurologicOutcome = &no.V
+		}
+		if pspre.Valid {
+			i.PainScorePre = &pspre.V
+		}
+		if pspost.Valid {
+			i.PainScorePost = &pspost.V
+		}
+		if fspre.Valid {
+			i.FunctionalScorePre = &fspre.V
+		}
+		if fspost.Valid {
+			i.FunctionalScorePost = &fspost.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -387,20 +553,48 @@ func (s *Service) ListOrthoTrauma(ctx context.Context) (*OrthoTraumaListResponse
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AdmissionDate, &mech, &iss, &frac, &disl, &sti, &vi, &ni, &im, &surg, &icur, &icud, &comp, &out, &surgeonID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan trauma"}
 		}
-		if mech.Valid { i.Mechanism = &mech.V }
-		if iss.Valid { i.InjurySeverityScore = &iss.V }
-		if frac.Valid { i.Fractures = &frac.V }
-		if disl.Valid { i.Dislocations = &disl.V }
-		if sti.Valid { i.SoftTissueInjuries = &sti.V }
-		if vi.Valid { i.VascularInjuries = &vi.V }
-		if ni.Valid { i.NeurologicInjuries = &ni.V }
-		if im.Valid { i.InitialManagement = &im.V }
-		if surg.Valid { i.Surgeries = &surg.V }
-		if icur.Valid { i.ICURequired = &icur.V }
-		if icud.Valid { i.ICUDays = &icud.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if out.Valid { i.Outcome = &out.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
+		if mech.Valid {
+			i.Mechanism = &mech.V
+		}
+		if iss.Valid {
+			i.InjurySeverityScore = &iss.V
+		}
+		if frac.Valid {
+			i.Fractures = &frac.V
+		}
+		if disl.Valid {
+			i.Dislocations = &disl.V
+		}
+		if sti.Valid {
+			i.SoftTissueInjuries = &sti.V
+		}
+		if vi.Valid {
+			i.VascularInjuries = &vi.V
+		}
+		if ni.Valid {
+			i.NeurologicInjuries = &ni.V
+		}
+		if im.Valid {
+			i.InitialManagement = &im.V
+		}
+		if surg.Valid {
+			i.Surgeries = &surg.V
+		}
+		if icur.Valid {
+			i.ICURequired = &icur.V
+		}
+		if icud.Valid {
+			i.ICUDays = &icud.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if out.Valid {
+			i.Outcome = &out.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -434,17 +628,39 @@ func (s *Service) ListOrthoPediatric(ctx context.Context) (*OrthoPediatricListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &i.Condition, &aad, &dh, &fh, &pe, &img, &dx, &tp, &sp, &gp, &fus, &surgeonID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pediatric ortho"}
 		}
-		if aad.Valid { i.AgeAtDiagnosis = &aad.V }
-		if dh.Valid { i.DevelopmentalHistory = &dh.V }
-		if fh.Valid { i.FamilyHistory = &fh.V }
-		if pe.Valid { i.PhysicalExam = &pe.V }
-		if img.Valid { i.ImagingFindings = &img.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if tp.Valid { i.TreatmentPlan = &tp.V }
-		if sp.Valid { i.SurgicalPlan = &sp.V }
-		if gp.Valid { i.GrowthProjection = &gp.V }
-		if fus.Valid { i.FollowUpSchedule = &fus.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
+		if aad.Valid {
+			i.AgeAtDiagnosis = &aad.V
+		}
+		if dh.Valid {
+			i.DevelopmentalHistory = &dh.V
+		}
+		if fh.Valid {
+			i.FamilyHistory = &fh.V
+		}
+		if pe.Valid {
+			i.PhysicalExam = &pe.V
+		}
+		if img.Valid {
+			i.ImagingFindings = &img.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if tp.Valid {
+			i.TreatmentPlan = &tp.V
+		}
+		if sp.Valid {
+			i.SurgicalPlan = &sp.V
+		}
+		if gp.Valid {
+			i.GrowthProjection = &gp.V
+		}
+		if fus.Valid {
+			i.FollowUpSchedule = &fus.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -482,21 +698,51 @@ func (s *Service) ListOrthoRehab(ctx context.Context) (*OrthoRehabListResponse, 
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EnrollmentDate, &i.ProgramType, &st, &sd, &bf, &cf, &pb, &pc, &romb, &romc, &sb, &sc, &scmp, &ts, &goals, &om, &specialistID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan rehab"}
 		}
-		if st.Valid { i.SurgeryType = &st.V }
-		if sd.Valid { i.SurgeryDate = &sd.V }
-		if bf.Valid { i.BaselineFunction = &bf.V }
-		if cf.Valid { i.CurrentFunction = &cf.V }
-		if pb.Valid { i.PainBaseline = &pb.V }
-		if pc.Valid { i.PainCurrent = &pc.V }
-		if romb.Valid { i.RangeOfMotionBaseline = &romb.V }
-		if romc.Valid { i.RangeOfMotionCurrent = &romc.V }
-		if sb.Valid { i.StrengthBaseline = &sb.V }
-		if sc.Valid { i.StrengthCurrent = &sc.V }
-		if scmp.Valid { i.SessionsCompleted = &scmp.V }
-		if ts.Valid { i.TotalSessions = &ts.V }
-		if goals.Valid { i.Goals = &goals.V }
-		if om.Valid { i.OutcomeMeasures = &om.V }
-		if specialistID.Valid { i.RehabSpecialistID = &specialistID.V }
+		if st.Valid {
+			i.SurgeryType = &st.V
+		}
+		if sd.Valid {
+			i.SurgeryDate = &sd.V
+		}
+		if bf.Valid {
+			i.BaselineFunction = &bf.V
+		}
+		if cf.Valid {
+			i.CurrentFunction = &cf.V
+		}
+		if pb.Valid {
+			i.PainBaseline = &pb.V
+		}
+		if pc.Valid {
+			i.PainCurrent = &pc.V
+		}
+		if romb.Valid {
+			i.RangeOfMotionBaseline = &romb.V
+		}
+		if romc.Valid {
+			i.RangeOfMotionCurrent = &romc.V
+		}
+		if sb.Valid {
+			i.StrengthBaseline = &sb.V
+		}
+		if sc.Valid {
+			i.StrengthCurrent = &sc.V
+		}
+		if scmp.Valid {
+			i.SessionsCompleted = &scmp.V
+		}
+		if ts.Valid {
+			i.TotalSessions = &ts.V
+		}
+		if goals.Valid {
+			i.Goals = &goals.V
+		}
+		if om.Valid {
+			i.OutcomeMeasures = &om.V
+		}
+		if specialistID.Valid {
+			i.RehabSpecialistID = &specialistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -529,12 +775,24 @@ func (s *Service) ListOrthoImaging(ctx context.Context) (*OrthoImagingListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ImagingDate, &i.ImagingType, &i.BodyPart, &findings, &dx, &cp, &rec, &rid, &rpid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan imaging"}
 		}
-		if findings.Valid { i.Findings = &findings.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if cp.Valid { i.ComparisonPrior = &cp.V }
-		if rec.Valid { i.Recommendation = &rec.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
-		if rpid.Valid { i.ReferringPhysicianID = &rpid.V }
+		if findings.Valid {
+			i.Findings = &findings.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if cp.Valid {
+			i.ComparisonPrior = &cp.V
+		}
+		if rec.Valid {
+			i.Recommendation = &rec.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
+		if rpid.Valid {
+			i.ReferringPhysicianID = &rpid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

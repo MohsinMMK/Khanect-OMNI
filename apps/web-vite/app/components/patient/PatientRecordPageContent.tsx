@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { PatientRecordDetail } from "@khanect/data-layer";
 import {
   Alert,
@@ -11,7 +11,7 @@ import {
   Button,
   Card,
   CardAction,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -22,30 +22,38 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
   Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
   Separator,
   Tabs,
-  TabsContent,
+  TabsPanel,
   TabsList,
-  TabsTrigger,
+  TabsTab,
 } from "@khanect/ui";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
-  ArrowLeft,
-  Calendar,
-  ChartBar,
-  ClipboardText,
-  Clock,
-  Drop,
-  Envelope,
-  FileText,
-  Heart,
-  IdentificationCard,
-  Phone,
-  ShieldCheck,
-  Stethoscope,
-  WarningCircle,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  CalendarIcon,
+  ChartColumnIcon,
+  CircleAlertIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  FileTextIcon,
+  IdCardIcon,
+  MailIcon,
+  PhoneIcon,
+  ShieldCheckIcon,
+  ShieldOffIcon,
+  StethoscopeIcon,
+} from "lucide-react";
+import { StatCard } from "../shell/page-kit";
 
 interface PatientRecordPageContentProps {
   record: PatientRecordDetail;
@@ -131,7 +139,7 @@ function vitalsChartData(vitals: Vital[]) {
 
 function EmptyModule({ title, description }: { title: string; description: string }) {
   return (
-    <Empty className="min-h-36 border">
+    <Empty className="min-h-36">
       <EmptyHeader>
         <EmptyTitle>{title}</EmptyTitle>
         <EmptyDescription>{description}</EmptyDescription>
@@ -140,36 +148,17 @@ function EmptyModule({ title, description }: { title: string; description: strin
   );
 }
 
-function MetricCard({
-  label,
-  value,
-  helper,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  helper: string;
-  icon: typeof Heart;
-}) {
+/** One fact (label over value) as a coss FramePanel in a Frame list. */
+function FactPanel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Card
-      size="sm"
-      className="transition-colors duration-200 hover:bg-muted/30 motion-reduce:transition-none"
-    >
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Icon className="text-muted-foreground" />
-          {label}
-        </CardTitle>
-        <CardDescription>{helper}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="text-lg font-semibold tracking-tight text-foreground">{value}</div>
-      </CardContent>
-    </Card>
+    <FramePanel role="listitem" className="flex flex-col gap-1 p-3">
+      <FrameDescription>{label}</FrameDescription>
+      <div className="text-sm font-medium">{children}</div>
+    </FramePanel>
   );
 }
 
+/** A record timeline entry as a coss FramePanel (Frame list item). */
 function TimelineItem({
   children,
   meta,
@@ -179,21 +168,19 @@ function TimelineItem({
   children?: ReactNode;
   meta: string;
   title: string;
-  icon: typeof Clock;
+  icon: typeof ClockIcon;
 }) {
   return (
-    <div className="flex gap-3 rounded-3xl border bg-card p-3 transition-colors duration-200 hover:bg-muted/30 motion-reduce:transition-none">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-        <Icon />
-      </div>
-      <div className="min-w-0 flex-1">
+    <FramePanel role="listitem" className="flex gap-3 p-3">
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
-          <div className="font-medium text-foreground">{title}</div>
+          <FrameTitle>{title}</FrameTitle>
           <div className="text-xs text-muted-foreground">{meta}</div>
         </div>
-        {children ? <div className="mt-2 text-sm text-muted-foreground">{children}</div> : null}
+        {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
       </div>
-    </div>
+    </FramePanel>
   );
 }
 
@@ -205,109 +192,111 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
   const activeDiagnosis = record.diagnoses.find(
     (diagnosis) => diagnosis.status.toLowerCase() === "active",
   );
+  const identityTitleId = useId();
+  const timelineTitleId = useId();
+  const notesTitleId = useId();
+  const timelineCount =
+    record.labResults.length +
+    record.diagnoses.length +
+    record.documents.length +
+    record.imagingStudies.length +
+    record.appointments.length;
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <div className="flex flex-col gap-4 rounded-3xl border bg-card p-4 transition-shadow duration-200  motion-reduce:transition-none">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
-            <Avatar size="lg" className="bg-muted">
-              <AvatarFallback>{initials(record)}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="mb-2 px-0"
-                onClick={onBack}
-              >
-                <span data-icon="inline-start">
-                  <ArrowLeft data-icon="inline-start" />
-                </span>
-                Back to patients
-              </Button>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                  {patientName(record)}
-                </h1>
-                {patient.blood_group ? (
-                  <Badge variant="secondary">{patient.blood_group}</Badge>
-                ) : null}
-                {abhaNumber ? <Badge variant="outline">ABHA {abhaNumber}</Badge> : null}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Phone />
-                  {patient.phone ?? "No phone"}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Envelope />
-                  {patient.email ?? "No email"}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <IdentificationCard />
-                  {patient.gender ?? "Gender not recorded"}
-                </span>
+      <Card>
+        <CardPanel className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center">
+              <Avatar className="size-10">
+                <AvatarFallback>{initials(record)}</AvatarFallback>
+              </Avatar>
+              <div className="flex min-w-0 flex-col gap-2">
+                <Button variant="ghost" size="sm" className="self-start px-0" onClick={onBack}>
+                  <ArrowLeftIcon data-icon="inline-start" />
+                  Back to patients
+                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-heading text-2xl font-bold text-foreground">
+                    {patientName(record)}
+                  </h1>
+                  {patient.blood_group ? (
+                    <Badge variant="secondary">{patient.blood_group}</Badge>
+                  ) : null}
+                  {abhaNumber ? <Badge variant="outline">ABHA {abhaNumber}</Badge> : null}
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <PhoneIcon aria-hidden="true" className="size-4" />
+                    {patient.phone ?? "No phone"}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MailIcon aria-hidden="true" className="size-4" />
+                    {patient.email ?? "No email"}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <IdCardIcon aria-hidden="true" className="size-4" />
+                    {patient.gender ?? "Gender not recorded"}
+                  </span>
+                </div>
               </div>
             </div>
+
+            <Frame role="list" aria-label="Record status" className="lg:min-w-80">
+              <FactPanel label="Date of birth">{formatDate(patient.date_of_birth)}</FactPanel>
+              <FramePanel role="listitem" className="flex flex-col gap-1 p-3">
+                <FrameDescription>ABDM</FrameDescription>
+                <div className="flex items-center gap-2 text-sm font-medium [&_svg]:size-4">
+                  {record.abdm.linked ? <ShieldCheckIcon /> : <ShieldOffIcon />}
+                  {record.abdm.linked ? "Linked" : "Not linked"}
+                </div>
+              </FramePanel>
+            </Frame>
           </div>
 
-          <div className="grid gap-2 text-sm sm:grid-cols-2 lg:min-w-80">
-            <div className="rounded-2xl border bg-background p-3">
-              <div className="text-xs uppercase text-muted-foreground">Date of birth</div>
-              <div className="mt-1 font-medium">{formatDate(patient.date_of_birth)}</div>
+          {record.warnings.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {record.warnings.map((warning) => (
+                <Alert key={warning}>
+                  <CircleAlertIcon />
+                  <AlertDescription>{warning}</AlertDescription>
+                </Alert>
+              ))}
             </div>
-            <div className="rounded-2xl border bg-background p-3">
-              <div className="text-xs uppercase text-muted-foreground">ABDM</div>
-              <div className="mt-1 flex items-center gap-2 font-medium">
-                <ShieldCheck />
-                {record.abdm.linked ? "Linked" : "Not linked"}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {record.warnings.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            {record.warnings.map((warning) => (
-              <Alert key={warning}>
-                <WarningCircle />
-                <AlertDescription>{warning}</AlertDescription>
-              </Alert>
-            ))}
-          </div>
-        ) : null}
-      </div>
+          ) : null}
+        </CardPanel>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard
-          icon={Heart}
-          label="Pulse"
+        <StatCard
+          title="Pulse"
           value={latest?.pulseBpm ? `${latest.pulseBpm} bpm` : "-"}
-          helper={latest ? `Recorded ${formatDateTime(latest.recordedAt)}` : "No vitals recorded"}
+          trendTone="neutral"
+          footerSecondary={
+            latest ? `Recorded ${formatDateTime(latest.recordedAt)}` : "No vitals recorded"
+          }
         />
-        <MetricCard
-          icon={Drop}
-          label="Blood pressure"
+        <StatCard
+          title="Blood pressure"
           value={
             latest?.systolicBp && latest.diastolicBp
               ? `${latest.systolicBp}/${latest.diastolicBp}`
               : "-"
           }
-          helper="Latest reading"
+          trendTone="neutral"
+          footerSecondary="Latest reading"
         />
-        <MetricCard
-          icon={Stethoscope}
-          label="Active diagnosis"
+        <StatCard
+          title="Active diagnosis"
           value={activeDiagnosis ? "1 active" : "-"}
-          helper={activeDiagnosis?.code ?? "No active diagnosis"}
+          trendTone="neutral"
+          footerSecondary={activeDiagnosis?.code ?? "No active diagnosis"}
         />
-        <MetricCard
-          icon={ClipboardText}
-          label="Open tasks"
+        <StatCard
+          title="Open tasks"
           value={`${record.tasks.filter((task) => task.status.toLowerCase() !== "completed").length}`}
-          helper={`${record.tasks.length} total tasks`}
+          trendTone="neutral"
+          footerSecondary={`${record.tasks.length} total tasks`}
         />
       </div>
 
@@ -324,7 +313,7 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
               </Badge>
             </CardAction>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             {chartData.length > 0 ? (
               <div className="flex flex-col gap-4">
                 <ChartContainer config={chartConfig} className="h-64 w-full">
@@ -350,16 +339,16 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                   </AreaChart>
                 </ChartContainer>
                 {latest?.oxygenSaturationPct ? (
-                  <div className="rounded-2xl border p-3">
-                    <div className="mb-2 flex items-center justify-between text-sm">
-                      <span className="font-medium">SpO2</span>
-                      <span className="text-muted-foreground">{latest.oxygenSaturationPct}%</span>
+                  <Progress value={latest.oxygenSaturationPct} aria-label="Latest oxygen saturation">
+                    <div className="flex items-center justify-between gap-3">
+                      <ProgressLabel>SpO2</ProgressLabel>
+                      <ProgressValue className="text-muted-foreground" />
                     </div>
-                    <Progress
-                      value={latest.oxygenSaturationPct}
-                      aria-label="Latest oxygen saturation"
-                    />
-                  </div>
+                    {/* coss Progress renders children instead of its default track, so compose it. */}
+                    <ProgressTrack>
+                      <ProgressIndicator />
+                    </ProgressTrack>
+                  </Progress>
                 ) : null}
               </div>
             ) : (
@@ -368,185 +357,167 @@ export function PatientRecordPageContent({ record, onBack }: PatientRecordPageCo
                 description="Vitals will appear after the first clinical reading."
               />
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Identity and safety</CardTitle>
+            <CardTitle id={identityTitleId}>Identity and safety</CardTitle>
             <CardDescription>Clinical identifiers available to the provider team.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <dl className="grid gap-3 text-sm">
-              <div className="rounded-2xl border p-3">
-                <dt className="text-xs uppercase text-muted-foreground">Allergies</dt>
-                <dd className="mt-1 font-medium">{patient.allergies ?? "None recorded"}</dd>
-              </div>
-              <div className="rounded-2xl border p-3">
-                <dt className="text-xs uppercase text-muted-foreground">Address</dt>
-                <dd className="mt-1 font-medium">{patient.address ?? "Not recorded"}</dd>
-              </div>
-              <div className="rounded-2xl border p-3">
-                <dt className="text-xs uppercase text-muted-foreground">Emergency contact</dt>
-                <dd className="mt-1 font-medium">{patient.emergency_contact ?? "Not recorded"}</dd>
-              </div>
-              <div className="rounded-2xl border p-3">
-                <dt className="text-xs uppercase text-muted-foreground">Consent</dt>
-                <dd className="mt-1 font-medium">{record.abdm.consentStatus ?? "Not recorded"}</dd>
-              </div>
-            </dl>
-          </CardContent>
+          <CardPanel>
+            <Frame role="list" aria-labelledby={identityTitleId}>
+              <FactPanel label="Allergies">{patient.allergies ?? "None recorded"}</FactPanel>
+              <FactPanel label="Address">{patient.address ?? "Not recorded"}</FactPanel>
+              <FactPanel label="Emergency contact">
+                {patient.emergency_contact ?? "Not recorded"}
+              </FactPanel>
+              <FactPanel label="Consent">{record.abdm.consentStatus ?? "Not recorded"}</FactPanel>
+            </Frame>
+          </CardPanel>
         </Card>
       </div>
 
       <Tabs defaultValue="timeline" className="gap-4">
         <TabsList className="flex w-full justify-start overflow-x-auto">
-          <TabsTrigger value="timeline">
-            <span data-icon="inline-start">
-              <ChartBar />
-            </span>
+          <TabsTab value="timeline">
+            <ChartColumnIcon data-icon="inline-start" />
             Timeline
-          </TabsTrigger>
-          <TabsTrigger value="notes">
-            <span data-icon="inline-start">
-              <FileText />
-            </span>
+          </TabsTab>
+          <TabsTab value="notes">
+            <FileTextIcon data-icon="inline-start" />
             Clinical notes
-          </TabsTrigger>
+          </TabsTab>
         </TabsList>
 
-        <TabsContent value="timeline" className="flex flex-col gap-4">
+        <TabsPanel value="timeline" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
-              <CardTitle>Record timeline</CardTitle>
+              <CardTitle id={timelineTitleId}>Record timeline</CardTitle>
               <CardDescription>
                 Recent clinical activity, documents, orders, and appointments.
               </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-3">
-                {record.labResults.map((result) => (
-                  <TimelineItem
-                    key={result.id}
-                    icon={ClipboardText}
-                    title={result.testName}
-                    meta={formatDateTime(result.resultedAt)}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={statusTone(result.status)}>{result.status}</Badge>
-                      <span>{result.resultValue ?? "No result value"}</span>
-                      {result.interpretation ? <span>{result.interpretation}</span> : null}
-                    </div>
-                  </TimelineItem>
-                ))}
-                {record.diagnoses.map((diagnosis) => (
-                  <TimelineItem
-                    key={diagnosis.id}
-                    icon={Stethoscope}
-                    title={diagnosis.label}
-                    meta={formatDateTime(diagnosis.recordedAt)}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={statusTone(diagnosis.status)}>{diagnosis.status}</Badge>
-                      {diagnosis.code ? (
-                        <span>
-                          {diagnosis.system
-                            ? `${diagnosis.system} ${diagnosis.code}`
-                            : diagnosis.code}
-                        </span>
-                      ) : null}
-                    </div>
-                  </TimelineItem>
-                ))}
-                {record.documents.map((document) => (
-                  <TimelineItem
-                    key={document.id}
-                    icon={FileText}
-                    title={document.name}
-                    meta={formatDateTime(document.createdAt)}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">{document.type.replace("_", " ")}</Badge>
-                      <span>{document.uploadedBy}</span>
-                    </div>
-                  </TimelineItem>
-                ))}
-                {record.imagingStudies.map((study) => (
-                  <TimelineItem
-                    key={study.id}
-                    icon={ChartBar}
-                    title={study.title}
-                    meta={formatDateTime(study.performedAt)}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={statusTone(study.status)}>{study.modality}</Badge>
-                      <span>{study.reportSummary ?? study.status}</span>
-                    </div>
-                  </TimelineItem>
-                ))}
-                {record.appointments.map((appointment) => (
-                  <TimelineItem
-                    key={appointment.id}
-                    icon={Calendar}
-                    title={appointment.reason ?? "Appointment"}
-                    meta={formatDateTime(appointment.scheduled_at)}
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={statusTone(appointment.status)}>{appointment.status}</Badge>
-                      {appointment.notes ? <span>{appointment.notes}</span> : null}
-                    </div>
-                  </TimelineItem>
-                ))}
-                {record.labResults.length +
-                  record.diagnoses.length +
-                  record.documents.length +
-                  record.imagingStudies.length +
-                  record.appointments.length ===
-                0 ? (
-                  <EmptyModule
-                    title="No timeline entries"
-                    description="Clinical activity will appear here after records are added."
-                  />
-                ) : null}
-              </div>
-            </CardContent>
+            <CardPanel>
+              {timelineCount > 0 ? (
+                <Frame role="list" aria-labelledby={timelineTitleId}>
+                  {record.labResults.map((result) => (
+                    <TimelineItem
+                      key={result.id}
+                      icon={ClipboardListIcon}
+                      title={result.testName}
+                      meta={formatDateTime(result.resultedAt)}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={statusTone(result.status)}>{result.status}</Badge>
+                        <span>{result.resultValue ?? "No result value"}</span>
+                        {result.interpretation ? <span>{result.interpretation}</span> : null}
+                      </div>
+                    </TimelineItem>
+                  ))}
+                  {record.diagnoses.map((diagnosis) => (
+                    <TimelineItem
+                      key={diagnosis.id}
+                      icon={StethoscopeIcon}
+                      title={diagnosis.label}
+                      meta={formatDateTime(diagnosis.recordedAt)}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={statusTone(diagnosis.status)}>{diagnosis.status}</Badge>
+                        {diagnosis.code ? (
+                          <span>
+                            {diagnosis.system
+                              ? `${diagnosis.system} ${diagnosis.code}`
+                              : diagnosis.code}
+                          </span>
+                        ) : null}
+                      </div>
+                    </TimelineItem>
+                  ))}
+                  {record.documents.map((document) => (
+                    <TimelineItem
+                      key={document.id}
+                      icon={FileTextIcon}
+                      title={document.name}
+                      meta={formatDateTime(document.createdAt)}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="outline">{document.type.replace("_", " ")}</Badge>
+                        <span>{document.uploadedBy}</span>
+                      </div>
+                    </TimelineItem>
+                  ))}
+                  {record.imagingStudies.map((study) => (
+                    <TimelineItem
+                      key={study.id}
+                      icon={ChartColumnIcon}
+                      title={study.title}
+                      meta={formatDateTime(study.performedAt)}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={statusTone(study.status)}>{study.modality}</Badge>
+                        <span>{study.reportSummary ?? study.status}</span>
+                      </div>
+                    </TimelineItem>
+                  ))}
+                  {record.appointments.map((appointment) => (
+                    <TimelineItem
+                      key={appointment.id}
+                      icon={CalendarIcon}
+                      title={appointment.reason ?? "Appointment"}
+                      meta={formatDateTime(appointment.scheduled_at)}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={statusTone(appointment.status)}>{appointment.status}</Badge>
+                        {appointment.notes ? <span>{appointment.notes}</span> : null}
+                      </div>
+                    </TimelineItem>
+                  ))}
+                </Frame>
+              ) : (
+                <EmptyModule
+                  title="No timeline entries"
+                  description="Clinical activity will appear here after records are added."
+                />
+              )}
+            </CardPanel>
           </Card>
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="notes" className="flex flex-col gap-4">
+        <TabsPanel value="notes" className="flex flex-col gap-4">
           <Card>
             <CardHeader>
-              <CardTitle>Clinical notes</CardTitle>
+              <CardTitle id={notesTitleId}>Clinical notes</CardTitle>
               <CardDescription>Provider-authored notes for the patient record.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardPanel>
               {record.clinicalNotes.length > 0 ? (
-                <div className="flex flex-col gap-3">
+                <Frame role="list" aria-labelledby={notesTitleId}>
                   {record.clinicalNotes.map((note) => (
-                    <article key={note.id} className="rounded-2xl border bg-background p-4">
+                    <FramePanel key={note.id} role="listitem" className="flex flex-col gap-3 p-4">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                          <h2 className="font-medium text-foreground">{note.title}</h2>
+                        <div className="flex flex-col gap-0.5">
+                          <h2 className="text-sm font-medium text-foreground">{note.title}</h2>
                           <p className="text-xs text-muted-foreground">
                             {note.authorName ?? "Clinical team"} - {note.noteType}
                           </p>
                         </div>
                         <Badge variant="outline">{formatDateTime(note.recordedAt)}</Badge>
                       </div>
-                      <Separator className="my-3" />
+                      <Separator />
                       <p className="text-sm text-muted-foreground">{note.body}</p>
-                    </article>
+                    </FramePanel>
                   ))}
-                </div>
+                </Frame>
               ) : (
                 <EmptyModule
                   title="No clinical notes"
                   description="Notes will appear when the care team records them."
                 />
               )}
-            </CardContent>
+            </CardPanel>
           </Card>
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </div>
   );

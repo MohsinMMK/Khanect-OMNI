@@ -72,9 +72,9 @@ type ReferralListResponse struct {
 // ReferralDetail extends Referral with patient and hospital names.
 type ReferralDetail struct {
 	Referral
-	PatientName      string `json:"patient_name"`
-	FromHospitalName string `json:"from_hospital_name"`
-	ToHospitalName   string `json:"to_hospital_name"`
+	PatientName           string  `json:"patient_name"`
+	FromHospitalName      string  `json:"from_hospital_name"`
+	ToHospitalName        string  `json:"to_hospital_name"`
 	ReferringProviderName *string `json:"referring_provider_name,omitempty"`
 	ReceivingProviderName *string `json:"receiving_provider_name,omitempty"`
 }

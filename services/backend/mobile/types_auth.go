@@ -9,11 +9,11 @@ import (
 
 // LogBiometricAttemptRequest is the request to log a biometric authentication attempt.
 type LogBiometricAttemptRequest struct {
-	UserID     uuid.UUID      `json:"user_id"`
-	HospitalID uuid.UUID      `json:"hospital_id"`
-	EventType  string         `json:"event_type"`
-	DeviceID   *string        `json:"device_id,omitempty"`
-	Success    bool           `json:"success"`
+	UserID     uuid.UUID       `json:"user_id"`
+	HospitalID uuid.UUID       `json:"hospital_id"`
+	EventType  string          `json:"event_type"`
+	DeviceID   *string         `json:"device_id,omitempty"`
+	Success    bool            `json:"success"`
 	Metadata   json.RawMessage `json:"metadata,omitempty"`
 }
 

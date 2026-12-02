@@ -656,8 +656,12 @@ func TestGetProviderAvailability(t *testing.T) {
 
 	providerID := uuid.New().String()
 
-	// Book an appointment for today at 10:00
-	today10am := time.Now().Truncate(24 * time.Hour).Add(10 * time.Hour)
+	// Book an appointment for today at 10:00 hospital time (IST)
+	today, err := availabilityDate("", time.Now())
+	if err != nil {
+		t.Fatalf("availabilityDate() error = %v", err)
+	}
+	today10am := today.Add(10 * time.Hour)
 	mustCreateAppointment(t, svc, ctx, uuid.New().String(), providerID, today10am, 30)
 
 	avail, err := svc.GetProviderAvailability(ctx, &AvailabilityRequest{ID: providerID})
@@ -935,7 +939,11 @@ func TestGetProviderAvailability_WithDateParam(t *testing.T) {
 	ctx := testContext(tenantID, uuid.New().String())
 
 	providerID := uuid.New().String()
-	tomorrow := time.Now().Add(24 * time.Hour).Truncate(24 * time.Hour)
+	today, err := availabilityDate("", time.Now())
+	if err != nil {
+		t.Fatalf("availabilityDate() error = %v", err)
+	}
+	tomorrow := today.AddDate(0, 0, 1)
 	tomorrow10am := tomorrow.Add(10 * time.Hour)
 
 	mustCreateAppointment(t, svc, ctx, uuid.New().String(), providerID, tomorrow10am, 30)

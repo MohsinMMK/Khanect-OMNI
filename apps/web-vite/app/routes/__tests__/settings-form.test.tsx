@@ -91,9 +91,9 @@ describe("updateProfileServerFn source contracts", () => {
     expect(source).toContain("export const uploadAvatarServerFn");
   });
 
-  it("uses inputValidator with UpdateProfileInputSchema for defense-in-depth", () => {
+  it("uses validator with UpdateProfileInputSchema for defense-in-depth", () => {
     const source = readServerFnSource("settings.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("UpdateProfileInputSchema");
   });
 
@@ -109,9 +109,9 @@ describe("updateReminderSettingsServerFn source contracts", () => {
     expect(source).toContain("export const updateReminderSettingsServerFn");
   });
 
-  it("uses inputValidator with UpdateReminderSettingsInputSchema", () => {
+  it("uses validator with UpdateReminderSettingsInputSchema", () => {
     const source = readServerFnSource("settings.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("UpdateReminderSettingsInputSchema");
   });
 
@@ -194,10 +194,10 @@ describe("AccountSettings component source contracts", () => {
     expect(source).toContain("uploadAvatarServerFn");
   });
 
-  it("uses toast from sonner", () => {
+  it("notifies with the coss toastManager, not sonner", () => {
     const source = readComponentSource("AccountSettings.tsx");
-    expect(source).toContain("toast");
-    expect(source).toContain("sonner");
+    expect(source).toContain("toastManager.add(");
+    expect(source).not.toContain("sonner");
   });
 });
 
@@ -218,10 +218,10 @@ describe("ReminderSettings component source contracts", () => {
     expect(source).toContain("updateReminderSettingsServerFn");
   });
 
-  it("uses toast from sonner", () => {
+  it("notifies with the coss toastManager, not sonner", () => {
     const source = readComponentSource("ReminderSettings.tsx");
-    expect(source).toContain("toast");
-    expect(source).toContain("sonner");
+    expect(source).toContain("toastManager.add(");
+    expect(source).not.toContain("sonner");
   });
 });
 
@@ -275,10 +275,10 @@ describe("IntegrationSettings component source contracts", () => {
     expect(source).toContain("isValidHttpsUrl");
   });
 
-  it("uses toast from sonner", () => {
+  it("notifies with the coss toastManager, not sonner", () => {
     const source = readComponentSource("IntegrationSettings.tsx");
-    expect(source).toContain("toast");
-    expect(source).toContain("sonner");
+    expect(source).toContain("toastManager.add(");
+    expect(source).not.toContain("sonner");
   });
 
   it("uses useQuery and useMutation from @tanstack/react-query", () => {

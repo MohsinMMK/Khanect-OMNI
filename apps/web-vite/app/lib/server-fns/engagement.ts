@@ -27,6 +27,15 @@ import {
 } from "../server/engagement-data";
 
 // ============================================================================
+// Input schemas
+// ============================================================================
+
+export const UpdateReminderServerInputSchema = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+  input: UpdateReminderInputSchema,
+});
+
+// ============================================================================
 // Server Functions
 // ============================================================================
 
@@ -39,7 +48,7 @@ export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
     }
@@ -63,7 +72,7 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("patientId" in input)) {
       throw new Error("patientId is required");
     }
@@ -105,7 +114,7 @@ export const createReminderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(CreateReminderInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateReminderInputSchema, input))
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
     const reminder = await createReminder(data, {
@@ -125,15 +134,10 @@ export const updateReminderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
-    const obj = input as Record<string, unknown>;
-    if (!obj.id) throw new Error("id is required");
-    v.parse(UpdateReminderInputSchema, obj.input);
-    return obj as { id: string; input: Record<string, unknown> };
-  })
+  .validator((input: unknown) => v.parse(UpdateReminderServerInputSchema, input))
   .handler(async ({ context, data }): Promise<any> => {
     const ctx = context as TenantFunctionContext;
-    await updateReminder(data.id, data.input as { status: string }, {
+    await updateReminder(data.id, data.input, {
       tenantId: ctx.tenantId,
       userId: ctx.userId,
       role: ctx.role,
@@ -150,7 +154,7 @@ export const deleteReminderServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     if (typeof input !== "object" || input === null || !("id" in input)) {
       throw new Error("id is required");
     }
@@ -175,7 +179,7 @@ export const getHealthEducationServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     return v.parse(HealthEducationListInputSchema, input ?? {});
   })
   .handler(async ({ context, data }): Promise<any> => {

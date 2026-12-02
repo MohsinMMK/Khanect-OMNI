@@ -1,11 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { cn } from "@khanect/ui";
-import { Check, Hourglass, FileText } from "@/components/icons/hugeicons";
+import { useId, useState } from "react";
+import {
+  Badge,
+  Card,
+  CardPanel,
+  CardHeader,
+  CardTitle,
+  Frame,
+  FrameDescription,
+  FramePanel,
+  FrameTitle,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "@khanect/ui";
+import { CheckIcon, FileTextIcon, HourglassIcon } from "lucide-react";
 import { DentalChart } from "../odontogram/DentalChart";
 import type { PatientWithUI } from "../types";
 
@@ -13,9 +22,13 @@ interface MedicalRecordTabProps {
   patient: PatientWithUI;
 }
 
+type ServiceType = "medical" | "cosmetic";
+
 export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
-  const [serviceType, setServiceType] = useState<"medical" | "cosmetic">("medical");
+  const [serviceType, setServiceType] = useState<ServiceType>("medical");
   const [selectedTooth, setSelectedTooth] = useState<number | null>(null);
+  const serviceLabelId = useId();
+  const historyTitleId = useId();
 
   // Mock treatment records for demo
   const treatments = patient.treatments || [
@@ -45,130 +58,112 @@ export function MedicalRecordTab({ patient }: MedicalRecordTabProps) {
     },
   ];
 
+  /** A service type is always selected: pressing the active one again keeps it. */
+  function changeServiceType(pressed: string[]) {
+    const next = pressed.at(-1);
+    if (next) setServiceType(next as ServiceType);
+  }
+
   return (
-    <div className="gap-y-6">
+    <div className="flex flex-col gap-6">
       {/* Service Type Toggle */}
       <div className="flex items-center gap-4">
-        <span className="text-sm font-medium">Service</span>
-        <div className="bg-muted rounded-3xl p-1 flex">
-          <Button
-            variant={serviceType === "medical" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setServiceType("medical")}
-            className={cn(
-              "px-4 py-1.5 text-sm rounded-2xl",
-              serviceType === "medical" && "bg-background",
-            )}
-          >
-            Medical
-          </Button>
-          <Button
-            variant={serviceType === "cosmetic" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setServiceType("cosmetic")}
-            className={cn(
-              "px-4 py-1.5 text-sm rounded-2xl",
-              serviceType === "cosmetic" && "bg-background",
-            )}
-          >
-            Cosmetic
-          </Button>
-        </div>
+        <span id={serviceLabelId} className="text-sm font-medium">
+          Service
+        </span>
+        <ToggleGroup
+          aria-labelledby={serviceLabelId}
+          variant="outline"
+          size="sm"
+          value={[serviceType]}
+          onValueChange={changeServiceType}
+        >
+          <ToggleGroupItem value="medical">Medical</ToggleGroupItem>
+          <ToggleGroupItem value="cosmetic">Cosmetic</ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       {/* Main Content: Odontogram + Treatment List */}
-      <div className="grid grid-cols-[1fr,1.5fr] gap-6">
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.5fr]">
         {/* Left: Odontogram */}
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold">Odontogram</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-base">Odontogram</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             <DentalChart selectedTooth={selectedTooth} onToothClick={setSelectedTooth} />
-          </CardContent>
+          </CardPanel>
         </Card>
 
         {/* Right: Treatment History */}
         <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-semibold">Treatment History</CardTitle>
+          <CardHeader>
+            <CardTitle id={historyTitleId} className="text-base">
+              Treatment History
+            </CardTitle>
           </CardHeader>
-          <CardContent className="gap-y-4">
-            {treatments.map((treatment) => (
-              <div key={treatment.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
-                {/* Date Block */}
-                <div className="flex-shrink-0 w-14 text-center">
-                  <div className="text-xs text-muted-foreground uppercase">{treatment.month}</div>
-                  <div className="text-xl font-bold">{treatment.day}</div>
-                </div>
-
-                {/* Vertical Line */}
-                <div className="flex-shrink-0 relative">
-                  <div className="w-2 h-2 rounded-full bg-primary mt-2" />
-                  <div className="absolute top-4 left-[3px] w-0.5 h-[calc(100%-8px)] bg-border" />
-                </div>
-
-                {/* Treatment Details */}
-                <div className="flex-1 gap-y-2">
-                  {/* Header Row */}
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline" className="text-xs">
-                        #{treatment.tooth_number}
-                      </Badge>
-                      <h4 className="font-semibold">{treatment.condition}</h4>
-                    </div>
-                    <Badge
-                      className={
-                        treatment.status === "done"
-                          ? "bg-primary/10 text-primary hover:bg-primary/10 border-0"
-                          : "bg-muted text-muted-foreground hover:bg-muted border-0"
-                      }
-                    >
-                      {treatment.status === "done" ? (
-                        <>
-                          <Check className="size-3 mr-1" />
-                          Done
-                        </>
-                      ) : (
-                        <>
-                          <Hourglass className="size-3 mr-1" />
-                          Pending
-                        </>
-                      )}
-                    </Badge>
+          <CardPanel>
+            <Frame role="list" aria-labelledby={historyTitleId}>
+              {treatments.map((treatment) => (
+                <FramePanel key={treatment.id} role="listitem" className="flex gap-4 p-4">
+                  {/* Date */}
+                  <div className="flex w-14 shrink-0 flex-col items-center">
+                    <span className="text-xs text-muted-foreground">{treatment.month}</span>
+                    <span className="text-xl font-bold">{treatment.day}</span>
                   </div>
 
-                  {/* Treatment Info */}
-                  <div className="grid grid-cols-3 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground text-xs uppercase">Condition</p>
-                      <p className="font-medium">{treatment.condition}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground text-xs uppercase">Treatment</p>
-                      <p className="font-medium">{treatment.treatment}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground text-xs uppercase">Dentist</p>
-                      <p className="font-medium">{treatment.dentist}</p>
-                    </div>
-                  </div>
-
-                  {/* Notes */}
-                  {treatment.notes && (
-                    <div className="flex items-start gap-2 bg-muted/50 rounded-3xl p-3">
-                      <FileText className="size-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-xs text-muted-foreground">Reason: Not enough time</p>
-                        <p className="text-sm font-medium mt-1">{treatment.notes}</p>
+                  {/* Treatment Details */}
+                  <div className="flex min-w-0 flex-1 flex-col gap-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <Badge variant="outline">#{treatment.tooth_number}</Badge>
+                        <FrameTitle>{treatment.condition}</FrameTitle>
                       </div>
+                      {treatment.status === "done" ? (
+                        <Badge>
+                          <CheckIcon aria-hidden="true" />
+                          Done
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary">
+                          <HourglassIcon aria-hidden="true" />
+                          Pending
+                        </Badge>
+                      )}
                     </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </CardContent>
+
+                    <dl className="grid grid-cols-3 gap-4 text-sm">
+                      <div className="flex flex-col gap-0.5">
+                        <dt className="text-xs text-muted-foreground">Condition</dt>
+                        <dd className="font-medium">{treatment.condition}</dd>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <dt className="text-xs text-muted-foreground">Treatment</dt>
+                        <dd className="font-medium">{treatment.treatment}</dd>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <dt className="text-xs text-muted-foreground">Dentist</dt>
+                        <dd className="font-medium">{treatment.dentist}</dd>
+                      </div>
+                    </dl>
+
+                    {treatment.notes && (
+                      <div className="flex items-start gap-2">
+                        <FileTextIcon
+                          aria-hidden="true"
+                          className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                        />
+                        <div className="flex flex-col gap-1">
+                          <FrameDescription>Reason: Not enough time</FrameDescription>
+                          <p className="text-sm font-medium">{treatment.notes}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </FramePanel>
+              ))}
+            </Frame>
+          </CardPanel>
         </Card>
       </div>
     </div>

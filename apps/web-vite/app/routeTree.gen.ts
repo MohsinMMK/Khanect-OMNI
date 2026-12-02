@@ -11,235 +11,209 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RequestDemoRouteImport } from './routes/request-demo'
-import { Route as PlatformRouteImport } from './routes/_platform'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as WebsiteSolutionsRouteImport } from './routes/website.solutions'
-import { Route as WebsiteSecurityRouteImport } from './routes/website.security'
-import { Route as WebsiteRolesRouteImport } from './routes/website.roles'
-import { Route as WebsitePlatformRouteImport } from './routes/website.platform'
-import { Route as IcuThresholdsRouteImport } from './routes/icu/thresholds'
-import { Route as ApiReadyRouteImport } from './routes/api.ready'
-import { Route as ApiHealthRouteImport } from './routes/api.health'
-import { Route as ApiConfigRouteImport } from './routes/api.config'
-import { Route as PlatformPlatformRouteImport } from './routes/_platform.platform'
-import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
-import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticated._provider'
-import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
-import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated._facilities'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
-import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
-import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
-import { Route as AuthLoginRouteImport } from './routes/_auth.login'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as PlatformRouteImport } from './routes/_platform'
+import { Route as RequestDemoRouteImport } from './routes/request-demo'
 import { Route as AuthAccountInactiveRouteImport } from './routes/_auth.account-inactive'
-import { Route as AuthenticatedVoiceIndexRouteImport } from './routes/_authenticated.voice.index'
-import { Route as PlatformPlatformUsersRouteImport } from './routes/_platform.platform.users'
-import { Route as PlatformPlatformSettingsRouteImport } from './routes/_platform.platform.settings'
-import { Route as PlatformPlatformHospitalsRouteImport } from './routes/_platform.platform.hospitals'
-import { Route as AuthenticatedProviderProviderRouteImport } from './routes/_authenticated._provider.provider'
-import { Route as AuthenticatedFulfillmentQueueRouteImport } from './routes/_authenticated._fulfillment.queue'
-import { Route as AuthenticatedFulfillmentInventoryRouteImport } from './routes/_authenticated._fulfillment.inventory'
-import { Route as AuthenticatedFulfillmentFulfillmentRouteImport } from './routes/_authenticated._fulfillment.fulfillment'
-import { Route as AuthenticatedFulfillmentAlertsRouteImport } from './routes/_authenticated._fulfillment.alerts'
-import { Route as AuthenticatedFacilitiesFacilitiesRouteImport } from './routes/_authenticated._facilities.facilities'
-import { Route as AuthenticatedAdminTasksRouteImport } from './routes/_authenticated._admin.tasks'
-import { Route as AuthenticatedAdminStatisticsRouteImport } from './routes/_authenticated._admin.statistics'
-import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authenticated._admin.staff'
-import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated._admin.settings'
-import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated._admin.schedule'
-import { Route as AuthenticatedAdminPatientsRouteImport } from './routes/_authenticated._admin.patients'
-import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated._admin.documents'
-import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated._admin.dashboard'
-import { Route as AuthenticatedAdminComplianceRouteImport } from './routes/_authenticated._admin.compliance'
-import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated._admin.billing'
-import { Route as AuthenticatedAdminBedBoardRouteImport } from './routes/_authenticated._admin.bed-board'
-import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authenticated._admin.api-docs'
-import { Route as AuthenticatedAdminAlertRulesRouteImport } from './routes/_authenticated._admin.alert-rules'
-import { Route as AuthenticatedAdminAiInsightsRouteImport } from './routes/_authenticated._admin.ai-insights'
-import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
+import { Route as AuthLoginRouteImport } from './routes/_auth.login'
+import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
+import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated._admin'
+import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated._facilities'
+import { Route as AuthenticatedFulfillmentRouteImport } from './routes/_authenticated._fulfillment'
+import { Route as AuthenticatedProviderRouteImport } from './routes/_authenticated._provider'
+import { Route as AuthenticatedVoiceRouteImport } from './routes/_authenticated.voice'
+import { Route as PlatformPlatformRouteImport } from './routes/_platform.platform'
+import { Route as ApiConfigRouteImport } from './routes/api.config'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
+import { Route as ApiReadyRouteImport } from './routes/api.ready'
+import { Route as WebsitePlatformRouteImport } from './routes/website.platform'
+import { Route as WebsiteRolesRouteImport } from './routes/website.roles'
+import { Route as WebsiteSecurityRouteImport } from './routes/website.security'
+import { Route as WebsiteSolutionsRouteImport } from './routes/website.solutions'
 import { Route as AuthConsentIdRouteImport } from './routes/_auth.consent.$id'
-import { Route as PlatformPlatformHospitalsIdRouteImport } from './routes/_platform.platform.hospitals.$id'
-import { Route as AuthenticatedProviderProviderSettingsRouteImport } from './routes/_authenticated._provider.provider_.settings'
-import { Route as AuthenticatedProviderProviderScheduleRouteImport } from './routes/_authenticated._provider.provider_.schedule'
-import { Route as AuthenticatedProviderProviderPatientsRouteImport } from './routes/_authenticated._provider.provider_.patients'
-import { Route as AuthenticatedProviderCategoryFeatureRouteImport } from './routes/_authenticated._provider.$category.$feature'
-import { Route as AuthenticatedFulfillmentFulfillmentSettingsRouteImport } from './routes/_authenticated._fulfillment.fulfillment.settings'
-import { Route as AuthenticatedFulfillmentFulfillmentScheduleRouteImport } from './routes/_authenticated._fulfillment.fulfillment.schedule'
-import { Route as AuthenticatedFacilitiesFacilitiesBedsRouteImport } from './routes/_authenticated._facilities.facilities_.beds'
-import { Route as AuthenticatedFacilitiesFacilitiesSettingsRouteImport } from './routes/_authenticated._facilities.facilities.settings'
-import { Route as AuthenticatedFacilitiesFacilitiesScheduleRouteImport } from './routes/_authenticated._facilities.facilities.schedule'
-import { Route as AuthenticatedFacilitiesFacilitiesMapRouteImport } from './routes/_authenticated._facilities.facilities.map'
-import { Route as AuthenticatedFacilitiesFacilitiesHistoryRouteImport } from './routes/_authenticated._facilities.facilities.history'
-import { Route as AuthenticatedFacilitiesFacilitiesAlertsRouteImport } from './routes/_authenticated._facilities.facilities.alerts'
-import { Route as AuthenticatedAdminPatientsNewRouteImport } from './routes/_authenticated._admin.patients.new'
-import { Route as AuthenticatedAdminPatientsIdRouteImport } from './routes/_authenticated._admin.patients.$id'
-import { Route as AuthenticatedAdminEngagementRemindersRouteImport } from './routes/_authenticated._admin.engagement.reminders'
-import { Route as AuthenticatedAdminComplianceConsentsRouteImport } from './routes/_authenticated._admin.compliance.consents'
-import { Route as AuthenticatedAdminComplianceAuditLogsRouteImport } from './routes/_authenticated._admin.compliance.audit-logs'
+import { Route as AuthenticatedAdminAiAssistantRouteImport } from './routes/_authenticated._admin.ai-assistant'
+import { Route as AuthenticatedAdminAiInsightsRouteImport } from './routes/_authenticated._admin.ai-insights'
+import { Route as AuthenticatedAdminAlertRulesRouteImport } from './routes/_authenticated._admin.alert-rules'
+import { Route as AuthenticatedAdminApiDocsRouteImport } from './routes/_authenticated._admin.api-docs'
+import { Route as AuthenticatedAdminBedBoardRouteImport } from './routes/_authenticated._admin.bed-board'
+import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated._admin.billing'
+import { Route as AuthenticatedAdminComplianceRouteImport } from './routes/_authenticated._admin.compliance'
+import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated._admin.dashboard'
+import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated._admin.documents'
+import { Route as AuthenticatedAdminPatientsRouteImport } from './routes/_authenticated._admin.patients'
+import { Route as AuthenticatedAdminScheduleRouteImport } from './routes/_authenticated._admin.schedule'
+import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated._admin.settings'
+import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authenticated._admin.staff'
+import { Route as AuthenticatedAdminStatisticsRouteImport } from './routes/_authenticated._admin.statistics'
+import { Route as AuthenticatedAdminTasksRouteImport } from './routes/_authenticated._admin.tasks'
+import { Route as AuthenticatedFacilitiesFacilitiesRouteImport } from './routes/_authenticated._facilities.facilities'
+import { Route as AuthenticatedFulfillmentAlertsRouteImport } from './routes/_authenticated._fulfillment.alerts'
+import { Route as AuthenticatedFulfillmentFulfillmentRouteImport } from './routes/_authenticated._fulfillment.fulfillment'
+import { Route as AuthenticatedFulfillmentInventoryRouteImport } from './routes/_authenticated._fulfillment.inventory'
+import { Route as AuthenticatedFulfillmentQueueRouteImport } from './routes/_authenticated._fulfillment.queue'
+import { Route as AuthenticatedProviderProviderRouteImport } from './routes/_authenticated._provider.provider'
+import { Route as AuthenticatedVoiceIndexRouteImport } from './routes/_authenticated.voice.index'
+import { Route as PlatformPlatformHospitalsRouteImport } from './routes/_platform.platform.hospitals'
+import { Route as PlatformPlatformSettingsRouteImport } from './routes/_platform.platform.settings'
+import { Route as PlatformPlatformUsersRouteImport } from './routes/_platform.platform.users'
 import { Route as AuthenticatedAdminComplianceAnonymizationRouteImport } from './routes/_authenticated._admin.compliance.anonymization'
+import { Route as AuthenticatedAdminComplianceAuditLogsRouteImport } from './routes/_authenticated._admin.compliance.audit-logs'
+import { Route as AuthenticatedAdminComplianceConsentsRouteImport } from './routes/_authenticated._admin.compliance.consents'
+import { Route as AuthenticatedAdminEngagementRemindersRouteImport } from './routes/_authenticated._admin.engagement.reminders'
+import { Route as AuthenticatedAdminPatientsIdRouteImport } from './routes/_authenticated._admin.patients.$id'
+import { Route as AuthenticatedAdminPatientsNewRouteImport } from './routes/_authenticated._admin.patients.new'
+import { Route as AuthenticatedFacilitiesFacilitiesAlertsRouteImport } from './routes/_authenticated._facilities.facilities.alerts'
+import { Route as AuthenticatedFacilitiesFacilitiesHistoryRouteImport } from './routes/_authenticated._facilities.facilities.history'
+import { Route as AuthenticatedFacilitiesFacilitiesMapRouteImport } from './routes/_authenticated._facilities.facilities.map'
+import { Route as AuthenticatedFacilitiesFacilitiesScheduleRouteImport } from './routes/_authenticated._facilities.facilities.schedule'
+import { Route as AuthenticatedFacilitiesFacilitiesSettingsRouteImport } from './routes/_authenticated._facilities.facilities.settings'
+import { Route as AuthenticatedFacilitiesFacilitiesBedsRouteImport } from './routes/_authenticated._facilities.facilities_.beds'
+import { Route as AuthenticatedFulfillmentFulfillmentScheduleRouteImport } from './routes/_authenticated._fulfillment.fulfillment.schedule'
+import { Route as AuthenticatedFulfillmentFulfillmentSettingsRouteImport } from './routes/_authenticated._fulfillment.fulfillment.settings'
+import { Route as AuthenticatedProviderCategoryFeatureRouteImport } from './routes/_authenticated._provider.$category.$feature'
+import { Route as AuthenticatedProviderProviderPatientsRouteImport } from './routes/_authenticated._provider.provider_.patients'
+import { Route as AuthenticatedProviderProviderScheduleRouteImport } from './routes/_authenticated._provider.provider_.schedule'
+import { Route as AuthenticatedProviderProviderSettingsRouteImport } from './routes/_authenticated._provider.provider_.settings'
+import { Route as PlatformPlatformHospitalsIdRouteImport } from './routes/_platform.platform.hospitals.$id'
 import { Route as AuthenticatedProviderProviderPatientsIdRouteImport } from './routes/_authenticated._provider.provider_.patients_.$id'
 
-const AuthenticatedPlatformNetworkLazyRouteImport = createFileRoute(
-  '/_authenticated/_platform/network',
+const AuthenticatedAdminReferralsLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/referrals',
 )()
 const AuthenticatedFulfillmentRequisitionsLazyRouteImport = createFileRoute(
   '/_authenticated/_fulfillment/requisitions',
 )()
-const AuthenticatedAdminReferralsLazyRouteImport = createFileRoute(
-  '/_authenticated/_admin/referrals',
-)()
-const AuthenticatedProviderSupplyChainVendorsLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/supply-chain/vendors',
-)()
-const AuthenticatedProviderSupplyChainReorderLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/supply-chain/reorder',
-)()
-const AuthenticatedProviderSupplyChainPurchaseLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/supply-chain/purchase',
-)()
-const AuthenticatedProviderSupplyChainInventoryLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/supply-chain/inventory')()
-const AuthenticatedProviderPlatformWebhooksLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/platform/webhooks',
-)()
-const AuthenticatedProviderPlatformServiceHealthLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/platform/service-health')()
-const AuthenticatedProviderPlatformRateLimitsLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/platform/rate-limits',
-)()
-const AuthenticatedProviderPlatformFeatureFlagsLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/platform/feature-flags')()
-const AuthenticatedProviderPlatformAuditLogsLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/platform/audit-logs',
-)()
-const AuthenticatedProviderPlatformApiGatewaysLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/platform/api-gateways',
-)()
-const AuthenticatedProviderOtScheduleLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/ot/schedule',
-)()
-const AuthenticatedProviderOtEquipmentLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/ot/equipment',
-)()
-const AuthenticatedProviderInsuranceTpaSettlementsLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/insurance-tpa/settlements')()
-const AuthenticatedProviderInsuranceTpaReconciliationLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/insurance-tpa/reconciliation')()
-const AuthenticatedProviderInsuranceTpaPreauthLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/insurance-tpa/preauth',
-)()
-const AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/insurance-tpa/claims',
-)()
-const AuthenticatedProviderIcuNurseStationLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/icu/nurse-station',
-)()
-const AuthenticatedProviderIcuAlarmsLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/icu/alarms',
-)()
-const AuthenticatedProviderFacilitiesRoomCleaningLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/facilities/room-cleaning')()
-const AuthenticatedProviderFacilitiesLinenManagementLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/facilities/linen-management')()
-const AuthenticatedProviderFacilitiesInfectionControlLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/facilities/infection-control')()
-const AuthenticatedProviderFacilitiesHvacMonitoringLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/facilities/hvac-monitoring')()
-const AuthenticatedProviderFacilitiesHousekeepingRosterLazyRouteImport =
-  createFileRoute('/_authenticated/_provider/facilities/housekeeping-roster')()
-const AuthenticatedProviderDischargeIdLazyRouteImport = createFileRoute(
-  '/_authenticated/_provider/discharge/$id',
-)()
-const AuthenticatedAdminEngagementTimelineLazyRouteImport = createFileRoute(
-  '/_authenticated/_admin/engagement/timeline',
+const AuthenticatedPlatformNetworkLazyRouteImport = createFileRoute(
+  '/_authenticated/_platform/network',
 )()
 const AuthenticatedAdminEngagementEducationLazyRouteImport = createFileRoute(
   '/_authenticated/_admin/engagement/education',
 )()
+const AuthenticatedAdminEngagementTimelineLazyRouteImport = createFileRoute(
+  '/_authenticated/_admin/engagement/timeline',
+)()
+const AuthenticatedProviderDischargeIdLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/discharge/$id',
+)()
+const AuthenticatedProviderFacilitiesHousekeepingRosterLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/facilities/housekeeping-roster')()
+const AuthenticatedProviderFacilitiesHvacMonitoringLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/facilities/hvac-monitoring')()
+const AuthenticatedProviderFacilitiesInfectionControlLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/facilities/infection-control')()
+const AuthenticatedProviderFacilitiesLinenManagementLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/facilities/linen-management')()
+const AuthenticatedProviderFacilitiesRoomCleaningLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/facilities/room-cleaning')()
+const AuthenticatedProviderIcuAlarmsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/icu/alarms',
+)()
+const AuthenticatedProviderIcuNurseStationLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/icu/nurse-station',
+)()
+const AuthenticatedProviderIcuThresholdsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/icu/thresholds',
+)()
+const AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/insurance-tpa/claims',
+)()
+const AuthenticatedProviderInsuranceTpaPreauthLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/insurance-tpa/preauth',
+)()
+const AuthenticatedProviderInsuranceTpaReconciliationLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/insurance-tpa/reconciliation')()
+const AuthenticatedProviderInsuranceTpaSettlementsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/insurance-tpa/settlements')()
+const AuthenticatedProviderOtEquipmentLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ot/equipment',
+)()
+const AuthenticatedProviderOtScheduleLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/ot/schedule',
+)()
+const AuthenticatedProviderPlatformApiGatewaysLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/platform/api-gateways',
+)()
+const AuthenticatedProviderPlatformAuditLogsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/platform/audit-logs',
+)()
+const AuthenticatedProviderPlatformFeatureFlagsLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/platform/feature-flags')()
+const AuthenticatedProviderPlatformRateLimitsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/platform/rate-limits',
+)()
+const AuthenticatedProviderPlatformServiceHealthLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/platform/service-health')()
+const AuthenticatedProviderPlatformWebhooksLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/platform/webhooks',
+)()
+const AuthenticatedProviderSupplyChainInventoryLazyRouteImport =
+  createFileRoute('/_authenticated/_provider/supply-chain/inventory')()
+const AuthenticatedProviderSupplyChainPurchaseLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/supply-chain/purchase',
+)()
+const AuthenticatedProviderSupplyChainReorderLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/supply-chain/reorder',
+)()
+const AuthenticatedProviderSupplyChainVendorsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/supply-chain/vendors',
+)()
 
-const RequestDemoRoute = RequestDemoRouteImport.update({
-  id: '/request-demo',
-  path: '/request-demo',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/_auth.lazy').then((d) => d.Route))
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlatformRoute = PlatformRouteImport.update({
   id: '/_platform',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/_platform.lazy').then((d) => d.Route))
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const RequestDemoRoute = RequestDemoRouteImport.update({
+  id: '/request-demo',
+  path: '/request-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/_auth',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/_auth.lazy').then((d) => d.Route))
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
-const WebsiteSolutionsRoute = WebsiteSolutionsRouteImport.update({
-  id: '/website/solutions',
-  path: '/website/solutions',
-  getParentRoute: () => rootRouteImport,
+const AuthAccountInactiveRoute = AuthAccountInactiveRouteImport.update({
+  id: '/account-inactive',
+  path: '/account-inactive',
+  getParentRoute: () => AuthRoute,
 } as any)
-const WebsiteSecurityRoute = WebsiteSecurityRouteImport.update({
-  id: '/website/security',
-  path: '/website/security',
-  getParentRoute: () => rootRouteImport,
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any).lazy(() => import('./routes/_auth.login.lazy').then((d) => d.Route))
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AuthRoute,
+} as any).lazy(() => import('./routes/_auth.signup.lazy').then((d) => d.Route))
+const AuthUnauthorizedRoute = AuthUnauthorizedRouteImport.update({
+  id: '/unauthorized',
+  path: '/unauthorized',
+  getParentRoute: () => AuthRoute,
 } as any)
-const WebsiteRolesRoute = WebsiteRolesRouteImport.update({
-  id: '/website/roles',
-  path: '/website/roles',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WebsitePlatformRoute = WebsitePlatformRouteImport.update({
-  id: '/website/platform',
-  path: '/website/platform',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const IcuThresholdsRoute = IcuThresholdsRouteImport.update({
-  id: '/icu/thresholds',
-  path: '/icu/thresholds',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/icu/thresholds.lazy').then((d) => d.Route),
-)
-const ApiReadyRoute = ApiReadyRouteImport.update({
-  id: '/api/ready',
-  path: '/api/ready',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiHealthRoute = ApiHealthRouteImport.update({
-  id: '/api/health',
-  path: '/api/health',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiConfigRoute = ApiConfigRouteImport.update({
-  id: '/api/config',
-  path: '/api/config',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlatformPlatformRoute = PlatformPlatformRouteImport.update({
-  id: '/platform',
-  path: '/platform',
-  getParentRoute: () => PlatformRoute,
-} as any).lazy(() =>
-  import('./routes/_platform.platform.lazy').then((d) => d.Route),
-)
-const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
-  id: '/voice',
-  path: '/voice',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedProviderRoute = AuthenticatedProviderRouteImport.update({
-  id: '/_provider',
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any).lazy(() =>
-  import('./routes/_authenticated._provider.lazy').then((d) => d.Route),
+  import('./routes/_authenticated._admin.lazy').then((d) => d.Route),
+)
+const AuthenticatedFacilitiesRoute = AuthenticatedFacilitiesRouteImport.update({
+  id: '/_facilities',
+  getParentRoute: () => AuthenticatedRoute,
+} as any).lazy(() =>
+  import('./routes/_authenticated._facilities.lazy').then((d) => d.Route),
 )
 const AuthenticatedFulfillmentRoute =
   AuthenticatedFulfillmentRouteImport.update({
@@ -248,265 +222,73 @@ const AuthenticatedFulfillmentRoute =
   } as any).lazy(() =>
     import('./routes/_authenticated._fulfillment.lazy').then((d) => d.Route),
   )
-const AuthenticatedFacilitiesRoute = AuthenticatedFacilitiesRouteImport.update({
-  id: '/_facilities',
+const AuthenticatedProviderRoute = AuthenticatedProviderRouteImport.update({
+  id: '/_provider',
   getParentRoute: () => AuthenticatedRoute,
 } as any).lazy(() =>
-  import('./routes/_authenticated._facilities.lazy').then((d) => d.Route),
+  import('./routes/_authenticated._provider.lazy').then((d) => d.Route),
 )
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/_admin',
+const AuthenticatedVoiceRoute = AuthenticatedVoiceRouteImport.update({
+  id: '/voice',
+  path: '/voice',
   getParentRoute: () => AuthenticatedRoute,
-} as any).lazy(() =>
-  import('./routes/_authenticated._admin.lazy').then((d) => d.Route),
-)
-const AuthUnauthorizedRoute = AuthUnauthorizedRouteImport.update({
-  id: '/unauthorized',
-  path: '/unauthorized',
-  getParentRoute: () => AuthRoute,
 } as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => AuthRoute,
-} as any).lazy(() => import('./routes/_auth.signup.lazy').then((d) => d.Route))
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthRoute,
-} as any).lazy(() => import('./routes/_auth.login.lazy').then((d) => d.Route))
-const AuthAccountInactiveRoute = AuthAccountInactiveRouteImport.update({
-  id: '/account-inactive',
-  path: '/account-inactive',
-  getParentRoute: () => AuthRoute,
+const PlatformPlatformRoute = PlatformPlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
+  getParentRoute: () => PlatformRoute,
+} as any).lazy(() =>
+  import('./routes/_platform.platform.lazy').then((d) => d.Route),
+)
+const ApiConfigRoute = ApiConfigRouteImport.update({
+  id: '/api/config',
+  path: '/api/config',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedVoiceIndexRoute = AuthenticatedVoiceIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedVoiceRoute,
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReadyRoute = ApiReadyRouteImport.update({
+  id: '/api/ready',
+  path: '/api/ready',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsitePlatformRoute = WebsitePlatformRouteImport.update({
+  id: '/website/platform',
+  path: '/website/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteRolesRoute = WebsiteRolesRouteImport.update({
+  id: '/website/roles',
+  path: '/website/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteSecurityRoute = WebsiteSecurityRouteImport.update({
+  id: '/website/security',
+  path: '/website/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteSolutionsRoute = WebsiteSolutionsRouteImport.update({
+  id: '/website/solutions',
+  path: '/website/solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthConsentIdRoute = AuthConsentIdRouteImport.update({
+  id: '/consent/$id',
+  path: '/consent/$id',
+  getParentRoute: () => AuthRoute,
 } as any).lazy(() =>
-  import('./routes/_authenticated.voice.index.lazy').then((d) => d.Route),
+  import('./routes/_auth.consent.$id.lazy').then((d) => d.Route),
 )
-const AuthenticatedPlatformNetworkLazyRoute =
-  AuthenticatedPlatformNetworkLazyRouteImport.update({
-    id: '/_platform/network',
-    path: '/network',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._platform.network.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFulfillmentRequisitionsLazyRoute =
-  AuthenticatedFulfillmentRequisitionsLazyRouteImport.update({
-    id: '/requisitions',
-    path: '/requisitions',
-    getParentRoute: () => AuthenticatedFulfillmentRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.requisitions.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminReferralsLazyRoute =
-  AuthenticatedAdminReferralsLazyRouteImport.update({
-    id: '/referrals',
-    path: '/referrals',
+const AuthenticatedAdminAiAssistantRoute =
+  AuthenticatedAdminAiAssistantRouteImport.update({
+    id: '/ai-assistant',
+    path: '/ai-assistant',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.referrals.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const PlatformPlatformUsersRoute = PlatformPlatformUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => PlatformPlatformRoute,
-} as any).lazy(() =>
-  import('./routes/_platform.platform.users.lazy').then((d) => d.Route),
-)
-const PlatformPlatformSettingsRoute =
-  PlatformPlatformSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => PlatformPlatformRoute,
-  } as any).lazy(() =>
-    import('./routes/_platform.platform.settings.lazy').then((d) => d.Route),
-  )
-const PlatformPlatformHospitalsRoute =
-  PlatformPlatformHospitalsRouteImport.update({
-    id: '/hospitals',
-    path: '/hospitals',
-    getParentRoute: () => PlatformPlatformRoute,
-  } as any).lazy(() =>
-    import('./routes/_platform.platform.hospitals.lazy').then((d) => d.Route),
-  )
-const AuthenticatedProviderProviderRoute =
-  AuthenticatedProviderProviderRouteImport.update({
-    id: '/provider',
-    path: '/provider',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFulfillmentQueueRoute =
-  AuthenticatedFulfillmentQueueRouteImport.update({
-    id: '/queue',
-    path: '/queue',
-    getParentRoute: () => AuthenticatedFulfillmentRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.queue.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFulfillmentInventoryRoute =
-  AuthenticatedFulfillmentInventoryRouteImport.update({
-    id: '/inventory',
-    path: '/inventory',
-    getParentRoute: () => AuthenticatedFulfillmentRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.inventory.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFulfillmentFulfillmentRoute =
-  AuthenticatedFulfillmentFulfillmentRouteImport.update({
-    id: '/fulfillment',
-    path: '/fulfillment',
-    getParentRoute: () => AuthenticatedFulfillmentRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.fulfillment.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFulfillmentAlertsRoute =
-  AuthenticatedFulfillmentAlertsRouteImport.update({
-    id: '/alerts',
-    path: '/alerts',
-    getParentRoute: () => AuthenticatedFulfillmentRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.alerts.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFacilitiesFacilitiesRoute =
-  AuthenticatedFacilitiesFacilitiesRouteImport.update({
-    id: '/facilities',
-    path: '/facilities',
-    getParentRoute: () => AuthenticatedFacilitiesRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminTasksRoute = AuthenticatedAdminTasksRouteImport.update({
-  id: '/tasks',
-  path: '/tasks',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any).lazy(() =>
-  import('./routes/_authenticated._admin.tasks.lazy').then((d) => d.Route),
-)
-const AuthenticatedAdminStatisticsRoute =
-  AuthenticatedAdminStatisticsRouteImport.update({
-    id: '/statistics',
-    path: '/statistics',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.statistics.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminStaffRoute = AuthenticatedAdminStaffRouteImport.update({
-  id: '/staff',
-  path: '/staff',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any).lazy(() =>
-  import('./routes/_authenticated._admin.staff.lazy').then((d) => d.Route),
-)
-const AuthenticatedAdminSettingsRoute =
-  AuthenticatedAdminSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.settings.lazy').then((d) => d.Route),
-  )
-const AuthenticatedAdminScheduleRoute =
-  AuthenticatedAdminScheduleRouteImport.update({
-    id: '/schedule',
-    path: '/schedule',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.schedule.lazy').then((d) => d.Route),
-  )
-const AuthenticatedAdminPatientsRoute =
-  AuthenticatedAdminPatientsRouteImport.update({
-    id: '/patients',
-    path: '/patients',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.patients.lazy').then((d) => d.Route),
-  )
-const AuthenticatedAdminDocumentsRoute =
-  AuthenticatedAdminDocumentsRouteImport.update({
-    id: '/documents',
-    path: '/documents',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.documents.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminDashboardRoute =
-  AuthenticatedAdminDashboardRouteImport.update({
-    id: '/dashboard',
-    path: '/dashboard',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.dashboard.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminComplianceRoute =
-  AuthenticatedAdminComplianceRouteImport.update({
-    id: '/compliance',
-    path: '/compliance',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.compliance.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminBillingRoute =
-  AuthenticatedAdminBillingRouteImport.update({
-    id: '/billing',
-    path: '/billing',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.billing.lazy').then((d) => d.Route),
-  )
-const AuthenticatedAdminBedBoardRoute =
-  AuthenticatedAdminBedBoardRouteImport.update({
-    id: '/bed-board',
-    path: '/bed-board',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminApiDocsRoute =
-  AuthenticatedAdminApiDocsRouteImport.update({
-    id: '/api-docs',
-    path: '/api-docs',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.api-docs.lazy').then((d) => d.Route),
-  )
-const AuthenticatedAdminAlertRulesRoute =
-  AuthenticatedAdminAlertRulesRouteImport.update({
-    id: '/alert-rules',
-    path: '/alert-rules',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._admin.alert-rules.lazy').then(
+    import('./routes/_authenticated._admin.ai-assistant.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -520,450 +302,243 @@ const AuthenticatedAdminAiInsightsRoute =
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminAiAssistantRoute =
-  AuthenticatedAdminAiAssistantRouteImport.update({
-    id: '/ai-assistant',
-    path: '/ai-assistant',
+const AuthenticatedAdminAlertRulesRoute =
+  AuthenticatedAdminAlertRulesRouteImport.update({
+    id: '/alert-rules',
+    path: '/alert-rules',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.ai-assistant.lazy').then(
+    import('./routes/_authenticated._admin.alert-rules.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthConsentIdRoute = AuthConsentIdRouteImport.update({
-  id: '/consent/$id',
-  path: '/consent/$id',
-  getParentRoute: () => AuthRoute,
-} as any).lazy(() =>
-  import('./routes/_auth.consent.$id.lazy').then((d) => d.Route),
-)
-const AuthenticatedProviderSupplyChainVendorsLazyRoute =
-  AuthenticatedProviderSupplyChainVendorsLazyRouteImport.update({
-    id: '/supply-chain/vendors',
-    path: '/supply-chain/vendors',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.supply-chain.vendors.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderSupplyChainReorderLazyRoute =
-  AuthenticatedProviderSupplyChainReorderLazyRouteImport.update({
-    id: '/supply-chain/reorder',
-    path: '/supply-chain/reorder',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.supply-chain.reorder.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderSupplyChainPurchaseLazyRoute =
-  AuthenticatedProviderSupplyChainPurchaseLazyRouteImport.update({
-    id: '/supply-chain/purchase',
-    path: '/supply-chain/purchase',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.supply-chain.purchase.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderSupplyChainInventoryLazyRoute =
-  AuthenticatedProviderSupplyChainInventoryLazyRouteImport.update({
-    id: '/supply-chain/inventory',
-    path: '/supply-chain/inventory',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.supply-chain.inventory.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderPlatformWebhooksLazyRoute =
-  AuthenticatedProviderPlatformWebhooksLazyRouteImport.update({
-    id: '/platform/webhooks',
-    path: '/platform/webhooks',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.platform.webhooks.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderPlatformServiceHealthLazyRoute =
-  AuthenticatedProviderPlatformServiceHealthLazyRouteImport.update({
-    id: '/platform/service-health',
-    path: '/platform/service-health',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.platform.service-health.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderPlatformRateLimitsLazyRoute =
-  AuthenticatedProviderPlatformRateLimitsLazyRouteImport.update({
-    id: '/platform/rate-limits',
-    path: '/platform/rate-limits',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.platform.rate-limits.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderPlatformFeatureFlagsLazyRoute =
-  AuthenticatedProviderPlatformFeatureFlagsLazyRouteImport.update({
-    id: '/platform/feature-flags',
-    path: '/platform/feature-flags',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.platform.feature-flags.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderPlatformAuditLogsLazyRoute =
-  AuthenticatedProviderPlatformAuditLogsLazyRouteImport.update({
-    id: '/platform/audit-logs',
-    path: '/platform/audit-logs',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.platform.audit-logs.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderPlatformApiGatewaysLazyRoute =
-  AuthenticatedProviderPlatformApiGatewaysLazyRouteImport.update({
-    id: '/platform/api-gateways',
-    path: '/platform/api-gateways',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.platform.api-gateways.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderOtScheduleLazyRoute =
-  AuthenticatedProviderOtScheduleLazyRouteImport.update({
-    id: '/ot/schedule',
-    path: '/ot/schedule',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.ot.schedule.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderOtEquipmentLazyRoute =
-  AuthenticatedProviderOtEquipmentLazyRouteImport.update({
-    id: '/ot/equipment',
-    path: '/ot/equipment',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.ot.equipment.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderInsuranceTpaSettlementsLazyRoute =
-  AuthenticatedProviderInsuranceTpaSettlementsLazyRouteImport.update({
-    id: '/insurance-tpa/settlements',
-    path: '/insurance-tpa/settlements',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.insurance-tpa.settlements.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderInsuranceTpaReconciliationLazyRoute =
-  AuthenticatedProviderInsuranceTpaReconciliationLazyRouteImport.update({
-    id: '/insurance-tpa/reconciliation',
-    path: '/insurance-tpa/reconciliation',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.insurance-tpa.reconciliation.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderInsuranceTpaPreauthLazyRoute =
-  AuthenticatedProviderInsuranceTpaPreauthLazyRouteImport.update({
-    id: '/insurance-tpa/preauth',
-    path: '/insurance-tpa/preauth',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.insurance-tpa.preauth.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderInsuranceTpaClaimsLazyRoute =
-  AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport.update({
-    id: '/insurance-tpa/claims',
-    path: '/insurance-tpa/claims',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.insurance-tpa.claims.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderIcuNurseStationLazyRoute =
-  AuthenticatedProviderIcuNurseStationLazyRouteImport.update({
-    id: '/icu/nurse-station',
-    path: '/icu/nurse-station',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.icu.nurse-station.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderIcuAlarmsLazyRoute =
-  AuthenticatedProviderIcuAlarmsLazyRouteImport.update({
-    id: '/icu/alarms',
-    path: '/icu/alarms',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.icu.alarms.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderFacilitiesRoomCleaningLazyRoute =
-  AuthenticatedProviderFacilitiesRoomCleaningLazyRouteImport.update({
-    id: '/facilities/room-cleaning',
-    path: '/facilities/room-cleaning',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.facilities.room-cleaning.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderFacilitiesLinenManagementLazyRoute =
-  AuthenticatedProviderFacilitiesLinenManagementLazyRouteImport.update({
-    id: '/facilities/linen-management',
-    path: '/facilities/linen-management',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.facilities.linen-management.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderFacilitiesInfectionControlLazyRoute =
-  AuthenticatedProviderFacilitiesInfectionControlLazyRouteImport.update({
-    id: '/facilities/infection-control',
-    path: '/facilities/infection-control',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.facilities.infection-control.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderFacilitiesHvacMonitoringLazyRoute =
-  AuthenticatedProviderFacilitiesHvacMonitoringLazyRouteImport.update({
-    id: '/facilities/hvac-monitoring',
-    path: '/facilities/hvac-monitoring',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.facilities.hvac-monitoring.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderFacilitiesHousekeepingRosterLazyRoute =
-  AuthenticatedProviderFacilitiesHousekeepingRosterLazyRouteImport.update({
-    id: '/facilities/housekeeping-roster',
-    path: '/facilities/housekeeping-roster',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.facilities.housekeeping-roster.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedProviderDischargeIdLazyRoute =
-  AuthenticatedProviderDischargeIdLazyRouteImport.update({
-    id: '/discharge/$id',
-    path: '/discharge/$id',
-    getParentRoute: () => AuthenticatedProviderRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._provider.discharge.$id.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedAdminEngagementTimelineLazyRoute =
-  AuthenticatedAdminEngagementTimelineLazyRouteImport.update({
-    id: '/engagement/timeline',
-    path: '/engagement/timeline',
+const AuthenticatedAdminApiDocsRoute =
+  AuthenticatedAdminApiDocsRouteImport.update({
+    id: '/api-docs',
+    path: '/api-docs',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.engagement.timeline.lazy').then(
-      (d) => d.Route,
-    ),
+    import('./routes/_authenticated._admin.api-docs.lazy').then((d) => d.Route),
   )
-const AuthenticatedAdminEngagementEducationLazyRoute =
-  AuthenticatedAdminEngagementEducationLazyRouteImport.update({
-    id: '/engagement/education',
-    path: '/engagement/education',
+const AuthenticatedAdminBedBoardRoute =
+  AuthenticatedAdminBedBoardRouteImport.update({
+    id: '/bed-board',
+    path: '/bed-board',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminBillingRoute =
+  AuthenticatedAdminBillingRouteImport.update({
+    id: '/billing',
+    path: '/billing',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.engagement.education.lazy').then(
-      (d) => d.Route,
-    ),
+    import('./routes/_authenticated._admin.billing.lazy').then((d) => d.Route),
   )
-const PlatformPlatformHospitalsIdRoute =
-  PlatformPlatformHospitalsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => PlatformPlatformHospitalsRoute,
+const AuthenticatedAdminComplianceRoute =
+  AuthenticatedAdminComplianceRouteImport.update({
+    id: '/compliance',
+    path: '/compliance',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_platform.platform.hospitals.$id.lazy').then(
+    import('./routes/_authenticated._admin.compliance.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedProviderProviderSettingsRoute =
-  AuthenticatedProviderProviderSettingsRouteImport.update({
-    id: '/provider_/settings',
-    path: '/provider/settings',
-    getParentRoute: () => AuthenticatedProviderRoute,
+const AuthenticatedAdminDashboardRoute =
+  AuthenticatedAdminDashboardRouteImport.update({
+    id: '/dashboard',
+    path: '/dashboard',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider_.settings.lazy').then(
+    import('./routes/_authenticated._admin.dashboard.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedProviderProviderScheduleRoute =
-  AuthenticatedProviderProviderScheduleRouteImport.update({
-    id: '/provider_/schedule',
-    path: '/provider/schedule',
-    getParentRoute: () => AuthenticatedProviderRoute,
+const AuthenticatedAdminDocumentsRoute =
+  AuthenticatedAdminDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider_.schedule.lazy').then(
+    import('./routes/_authenticated._admin.documents.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedProviderProviderPatientsRoute =
-  AuthenticatedProviderProviderPatientsRouteImport.update({
-    id: '/provider_/patients',
-    path: '/provider/patients',
-    getParentRoute: () => AuthenticatedProviderRoute,
+const AuthenticatedAdminPatientsRoute =
+  AuthenticatedAdminPatientsRouteImport.update({
+    id: '/patients',
+    path: '/patients',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.provider_.patients.lazy').then(
-      (d) => d.Route,
-    ),
+    import('./routes/_authenticated._admin.patients.lazy').then((d) => d.Route),
   )
-const AuthenticatedProviderCategoryFeatureRoute =
-  AuthenticatedProviderCategoryFeatureRouteImport.update({
-    id: '/$category/$feature',
-    path: '/$category/$feature',
-    getParentRoute: () => AuthenticatedProviderRoute,
+const AuthenticatedAdminReferralsLazyRoute =
+  AuthenticatedAdminReferralsLazyRouteImport.update({
+    id: '/referrals',
+    path: '/referrals',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._provider.$category.$feature.lazy').then(
+    import('./routes/_authenticated._admin.referrals.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedFulfillmentFulfillmentSettingsRoute =
-  AuthenticatedFulfillmentFulfillmentSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedFulfillmentFulfillmentRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.fulfillment.settings.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFulfillmentFulfillmentScheduleRoute =
-  AuthenticatedFulfillmentFulfillmentScheduleRouteImport.update({
+const AuthenticatedAdminScheduleRoute =
+  AuthenticatedAdminScheduleRouteImport.update({
     id: '/schedule',
     path: '/schedule',
-    getParentRoute: () => AuthenticatedFulfillmentFulfillmentRoute,
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._fulfillment.fulfillment.schedule.lazy').then(
+    import('./routes/_authenticated._admin.schedule.lazy').then((d) => d.Route),
+  )
+const AuthenticatedAdminSettingsRoute =
+  AuthenticatedAdminSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.settings.lazy').then((d) => d.Route),
+  )
+const AuthenticatedAdminStaffRoute = AuthenticatedAdminStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any).lazy(() =>
+  import('./routes/_authenticated._admin.staff.lazy').then((d) => d.Route),
+)
+const AuthenticatedAdminStatisticsRoute =
+  AuthenticatedAdminStatisticsRouteImport.update({
+    id: '/statistics',
+    path: '/statistics',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.statistics.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedFacilitiesFacilitiesBedsRoute =
-  AuthenticatedFacilitiesFacilitiesBedsRouteImport.update({
-    id: '/facilities_/beds',
-    path: '/facilities/beds',
+const AuthenticatedAdminTasksRoute = AuthenticatedAdminTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any).lazy(() =>
+  import('./routes/_authenticated._admin.tasks.lazy').then((d) => d.Route),
+)
+const AuthenticatedFacilitiesFacilitiesRoute =
+  AuthenticatedFacilitiesFacilitiesRouteImport.update({
+    id: '/facilities',
+    path: '/facilities',
     getParentRoute: () => AuthenticatedFacilitiesRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities_.beds.lazy').then(
+    import('./routes/_authenticated._facilities.facilities.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedFacilitiesFacilitiesSettingsRoute =
-  AuthenticatedFacilitiesFacilitiesSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities.settings.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFacilitiesFacilitiesScheduleRoute =
-  AuthenticatedFacilitiesFacilitiesScheduleRouteImport.update({
-    id: '/schedule',
-    path: '/schedule',
-    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities.schedule.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFacilitiesFacilitiesMapRoute =
-  AuthenticatedFacilitiesFacilitiesMapRouteImport.update({
-    id: '/map',
-    path: '/map',
-    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities.map.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFacilitiesFacilitiesHistoryRoute =
-  AuthenticatedFacilitiesFacilitiesHistoryRouteImport.update({
-    id: '/history',
-    path: '/history',
-    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
-  } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities.history.lazy').then(
-      (d) => d.Route,
-    ),
-  )
-const AuthenticatedFacilitiesFacilitiesAlertsRoute =
-  AuthenticatedFacilitiesFacilitiesAlertsRouteImport.update({
+const AuthenticatedFulfillmentAlertsRoute =
+  AuthenticatedFulfillmentAlertsRouteImport.update({
     id: '/alerts',
     path: '/alerts',
-    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
+    getParentRoute: () => AuthenticatedFulfillmentRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._facilities.facilities.alerts.lazy').then(
+    import('./routes/_authenticated._fulfillment.alerts.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminPatientsNewRoute =
-  AuthenticatedAdminPatientsNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedAdminPatientsRoute,
+const AuthenticatedFulfillmentFulfillmentRoute =
+  AuthenticatedFulfillmentFulfillmentRouteImport.update({
+    id: '/fulfillment',
+    path: '/fulfillment',
+    getParentRoute: () => AuthenticatedFulfillmentRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.patients.new.lazy').then(
+    import('./routes/_authenticated._fulfillment.fulfillment.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminPatientsIdRoute =
-  AuthenticatedAdminPatientsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedAdminPatientsRoute,
+const AuthenticatedFulfillmentInventoryRoute =
+  AuthenticatedFulfillmentInventoryRouteImport.update({
+    id: '/inventory',
+    path: '/inventory',
+    getParentRoute: () => AuthenticatedFulfillmentRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.patients.$id.lazy').then(
+    import('./routes/_authenticated._fulfillment.inventory.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminEngagementRemindersRoute =
-  AuthenticatedAdminEngagementRemindersRouteImport.update({
-    id: '/engagement/reminders',
-    path: '/engagement/reminders',
-    getParentRoute: () => AuthenticatedAdminRoute,
+const AuthenticatedFulfillmentQueueRoute =
+  AuthenticatedFulfillmentQueueRouteImport.update({
+    id: '/queue',
+    path: '/queue',
+    getParentRoute: () => AuthenticatedFulfillmentRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.engagement.reminders.lazy').then(
+    import('./routes/_authenticated._fulfillment.queue.lazy').then(
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminComplianceConsentsRoute =
-  AuthenticatedAdminComplianceConsentsRouteImport.update({
-    id: '/consents',
-    path: '/consents',
+const AuthenticatedFulfillmentRequisitionsLazyRoute =
+  AuthenticatedFulfillmentRequisitionsLazyRouteImport.update({
+    id: '/requisitions',
+    path: '/requisitions',
+    getParentRoute: () => AuthenticatedFulfillmentRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._fulfillment.requisitions.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedPlatformNetworkLazyRoute =
+  AuthenticatedPlatformNetworkLazyRouteImport.update({
+    id: '/_platform/network',
+    path: '/network',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._platform.network.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderProviderRoute =
+  AuthenticatedProviderProviderRouteImport.update({
+    id: '/provider',
+    path: '/provider',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.provider.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedVoiceIndexRoute = AuthenticatedVoiceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedVoiceRoute,
+} as any).lazy(() =>
+  import('./routes/_authenticated.voice.index.lazy').then((d) => d.Route),
+)
+const PlatformPlatformHospitalsRoute =
+  PlatformPlatformHospitalsRouteImport.update({
+    id: '/hospitals',
+    path: '/hospitals',
+    getParentRoute: () => PlatformPlatformRoute,
+  } as any).lazy(() =>
+    import('./routes/_platform.platform.hospitals.lazy').then((d) => d.Route),
+  )
+const PlatformPlatformSettingsRoute =
+  PlatformPlatformSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => PlatformPlatformRoute,
+  } as any).lazy(() =>
+    import('./routes/_platform.platform.settings.lazy').then((d) => d.Route),
+  )
+const PlatformPlatformUsersRoute = PlatformPlatformUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => PlatformPlatformRoute,
+} as any).lazy(() =>
+  import('./routes/_platform.platform.users.lazy').then((d) => d.Route),
+)
+const AuthenticatedAdminComplianceAnonymizationRoute =
+  AuthenticatedAdminComplianceAnonymizationRouteImport.update({
+    id: '/anonymization',
+    path: '/anonymization',
     getParentRoute: () => AuthenticatedAdminComplianceRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.compliance.consents.lazy').then(
+    import('./routes/_authenticated._admin.compliance.anonymization.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -977,13 +552,443 @@ const AuthenticatedAdminComplianceAuditLogsRoute =
       (d) => d.Route,
     ),
   )
-const AuthenticatedAdminComplianceAnonymizationRoute =
-  AuthenticatedAdminComplianceAnonymizationRouteImport.update({
-    id: '/anonymization',
-    path: '/anonymization',
+const AuthenticatedAdminComplianceConsentsRoute =
+  AuthenticatedAdminComplianceConsentsRouteImport.update({
+    id: '/consents',
+    path: '/consents',
     getParentRoute: () => AuthenticatedAdminComplianceRoute,
   } as any).lazy(() =>
-    import('./routes/_authenticated._admin.compliance.anonymization.lazy').then(
+    import('./routes/_authenticated._admin.compliance.consents.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminEngagementEducationLazyRoute =
+  AuthenticatedAdminEngagementEducationLazyRouteImport.update({
+    id: '/engagement/education',
+    path: '/engagement/education',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.engagement.education.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminEngagementRemindersRoute =
+  AuthenticatedAdminEngagementRemindersRouteImport.update({
+    id: '/engagement/reminders',
+    path: '/engagement/reminders',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.engagement.reminders.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminEngagementTimelineLazyRoute =
+  AuthenticatedAdminEngagementTimelineLazyRouteImport.update({
+    id: '/engagement/timeline',
+    path: '/engagement/timeline',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.engagement.timeline.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminPatientsIdRoute =
+  AuthenticatedAdminPatientsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedAdminPatientsRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.patients.$id.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedAdminPatientsNewRoute =
+  AuthenticatedAdminPatientsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedAdminPatientsRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._admin.patients.new.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFacilitiesFacilitiesAlertsRoute =
+  AuthenticatedFacilitiesFacilitiesAlertsRouteImport.update({
+    id: '/alerts',
+    path: '/alerts',
+    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities.alerts.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFacilitiesFacilitiesHistoryRoute =
+  AuthenticatedFacilitiesFacilitiesHistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities.history.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFacilitiesFacilitiesMapRoute =
+  AuthenticatedFacilitiesFacilitiesMapRouteImport.update({
+    id: '/map',
+    path: '/map',
+    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities.map.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFacilitiesFacilitiesScheduleRoute =
+  AuthenticatedFacilitiesFacilitiesScheduleRouteImport.update({
+    id: '/schedule',
+    path: '/schedule',
+    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities.schedule.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFacilitiesFacilitiesSettingsRoute =
+  AuthenticatedFacilitiesFacilitiesSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedFacilitiesFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities.settings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFacilitiesFacilitiesBedsRoute =
+  AuthenticatedFacilitiesFacilitiesBedsRouteImport.update({
+    id: '/facilities_/beds',
+    path: '/facilities/beds',
+    getParentRoute: () => AuthenticatedFacilitiesRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._facilities.facilities_.beds.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFulfillmentFulfillmentScheduleRoute =
+  AuthenticatedFulfillmentFulfillmentScheduleRouteImport.update({
+    id: '/schedule',
+    path: '/schedule',
+    getParentRoute: () => AuthenticatedFulfillmentFulfillmentRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._fulfillment.fulfillment.schedule.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedFulfillmentFulfillmentSettingsRoute =
+  AuthenticatedFulfillmentFulfillmentSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedFulfillmentFulfillmentRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._fulfillment.fulfillment.settings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderCategoryFeatureRoute =
+  AuthenticatedProviderCategoryFeatureRouteImport.update({
+    id: '/$category/$feature',
+    path: '/$category/$feature',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.$category.$feature.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderDischargeIdLazyRoute =
+  AuthenticatedProviderDischargeIdLazyRouteImport.update({
+    id: '/discharge/$id',
+    path: '/discharge/$id',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.discharge.$id.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFacilitiesHousekeepingRosterLazyRoute =
+  AuthenticatedProviderFacilitiesHousekeepingRosterLazyRouteImport.update({
+    id: '/facilities/housekeeping-roster',
+    path: '/facilities/housekeeping-roster',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.facilities.housekeeping-roster.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFacilitiesHvacMonitoringLazyRoute =
+  AuthenticatedProviderFacilitiesHvacMonitoringLazyRouteImport.update({
+    id: '/facilities/hvac-monitoring',
+    path: '/facilities/hvac-monitoring',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.facilities.hvac-monitoring.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFacilitiesInfectionControlLazyRoute =
+  AuthenticatedProviderFacilitiesInfectionControlLazyRouteImport.update({
+    id: '/facilities/infection-control',
+    path: '/facilities/infection-control',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.facilities.infection-control.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFacilitiesLinenManagementLazyRoute =
+  AuthenticatedProviderFacilitiesLinenManagementLazyRouteImport.update({
+    id: '/facilities/linen-management',
+    path: '/facilities/linen-management',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.facilities.linen-management.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderFacilitiesRoomCleaningLazyRoute =
+  AuthenticatedProviderFacilitiesRoomCleaningLazyRouteImport.update({
+    id: '/facilities/room-cleaning',
+    path: '/facilities/room-cleaning',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.facilities.room-cleaning.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderIcuAlarmsLazyRoute =
+  AuthenticatedProviderIcuAlarmsLazyRouteImport.update({
+    id: '/icu/alarms',
+    path: '/icu/alarms',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.icu.alarms.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderIcuNurseStationLazyRoute =
+  AuthenticatedProviderIcuNurseStationLazyRouteImport.update({
+    id: '/icu/nurse-station',
+    path: '/icu/nurse-station',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.icu.nurse-station.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderIcuThresholdsLazyRoute =
+  AuthenticatedProviderIcuThresholdsLazyRouteImport.update({
+    id: '/icu/thresholds',
+    path: '/icu/thresholds',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.icu.thresholds.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderInsuranceTpaClaimsLazyRoute =
+  AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport.update({
+    id: '/insurance-tpa/claims',
+    path: '/insurance-tpa/claims',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.insurance-tpa.claims.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderInsuranceTpaPreauthLazyRoute =
+  AuthenticatedProviderInsuranceTpaPreauthLazyRouteImport.update({
+    id: '/insurance-tpa/preauth',
+    path: '/insurance-tpa/preauth',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.insurance-tpa.preauth.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderInsuranceTpaReconciliationLazyRoute =
+  AuthenticatedProviderInsuranceTpaReconciliationLazyRouteImport.update({
+    id: '/insurance-tpa/reconciliation',
+    path: '/insurance-tpa/reconciliation',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.insurance-tpa.reconciliation.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderInsuranceTpaSettlementsLazyRoute =
+  AuthenticatedProviderInsuranceTpaSettlementsLazyRouteImport.update({
+    id: '/insurance-tpa/settlements',
+    path: '/insurance-tpa/settlements',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.insurance-tpa.settlements.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderOtEquipmentLazyRoute =
+  AuthenticatedProviderOtEquipmentLazyRouteImport.update({
+    id: '/ot/equipment',
+    path: '/ot/equipment',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ot.equipment.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderOtScheduleLazyRoute =
+  AuthenticatedProviderOtScheduleLazyRouteImport.update({
+    id: '/ot/schedule',
+    path: '/ot/schedule',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.ot.schedule.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderPlatformApiGatewaysLazyRoute =
+  AuthenticatedProviderPlatformApiGatewaysLazyRouteImport.update({
+    id: '/platform/api-gateways',
+    path: '/platform/api-gateways',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.platform.api-gateways.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderPlatformAuditLogsLazyRoute =
+  AuthenticatedProviderPlatformAuditLogsLazyRouteImport.update({
+    id: '/platform/audit-logs',
+    path: '/platform/audit-logs',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.platform.audit-logs.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderPlatformFeatureFlagsLazyRoute =
+  AuthenticatedProviderPlatformFeatureFlagsLazyRouteImport.update({
+    id: '/platform/feature-flags',
+    path: '/platform/feature-flags',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.platform.feature-flags.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderPlatformRateLimitsLazyRoute =
+  AuthenticatedProviderPlatformRateLimitsLazyRouteImport.update({
+    id: '/platform/rate-limits',
+    path: '/platform/rate-limits',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.platform.rate-limits.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderPlatformServiceHealthLazyRoute =
+  AuthenticatedProviderPlatformServiceHealthLazyRouteImport.update({
+    id: '/platform/service-health',
+    path: '/platform/service-health',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.platform.service-health.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderPlatformWebhooksLazyRoute =
+  AuthenticatedProviderPlatformWebhooksLazyRouteImport.update({
+    id: '/platform/webhooks',
+    path: '/platform/webhooks',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.platform.webhooks.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderProviderPatientsRoute =
+  AuthenticatedProviderProviderPatientsRouteImport.update({
+    id: '/provider_/patients',
+    path: '/provider/patients',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.provider_.patients.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderProviderScheduleRoute =
+  AuthenticatedProviderProviderScheduleRouteImport.update({
+    id: '/provider_/schedule',
+    path: '/provider/schedule',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.provider_.schedule.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderProviderSettingsRoute =
+  AuthenticatedProviderProviderSettingsRouteImport.update({
+    id: '/provider_/settings',
+    path: '/provider/settings',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.provider_.settings.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderSupplyChainInventoryLazyRoute =
+  AuthenticatedProviderSupplyChainInventoryLazyRouteImport.update({
+    id: '/supply-chain/inventory',
+    path: '/supply-chain/inventory',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.supply-chain.inventory.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderSupplyChainPurchaseLazyRoute =
+  AuthenticatedProviderSupplyChainPurchaseLazyRouteImport.update({
+    id: '/supply-chain/purchase',
+    path: '/supply-chain/purchase',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.supply-chain.purchase.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderSupplyChainReorderLazyRoute =
+  AuthenticatedProviderSupplyChainReorderLazyRouteImport.update({
+    id: '/supply-chain/reorder',
+    path: '/supply-chain/reorder',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.supply-chain.reorder.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AuthenticatedProviderSupplyChainVendorsLazyRoute =
+  AuthenticatedProviderSupplyChainVendorsLazyRouteImport.update({
+    id: '/supply-chain/vendors',
+    path: '/supply-chain/vendors',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.supply-chain.vendors.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const PlatformPlatformHospitalsIdRoute =
+  PlatformPlatformHospitalsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => PlatformPlatformHospitalsRoute,
+  } as any).lazy(() =>
+    import('./routes/_platform.platform.hospitals.$id.lazy').then(
       (d) => d.Route,
     ),
   )
@@ -1010,7 +1015,6 @@ export interface FileRoutesByFullPath {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
-  '/icu/thresholds': typeof IcuThresholdsRoute
   '/website/platform': typeof WebsitePlatformRoute
   '/website/roles': typeof WebsiteRolesRoute
   '/website/security': typeof WebsiteSecurityRoute
@@ -1073,6 +1077,7 @@ export interface FileRoutesByFullPath {
   '/facilities/room-cleaning': typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   '/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
   '/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  '/icu/thresholds': typeof AuthenticatedProviderIcuThresholdsLazyRoute
   '/insurance-tpa/claims': typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   '/insurance-tpa/preauth': typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   '/insurance-tpa/reconciliation': typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -1102,7 +1107,6 @@ export interface FileRoutesByTo {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
-  '/icu/thresholds': typeof IcuThresholdsRoute
   '/website/platform': typeof WebsitePlatformRoute
   '/website/roles': typeof WebsiteRolesRoute
   '/website/security': typeof WebsiteSecurityRoute
@@ -1165,6 +1169,7 @@ export interface FileRoutesByTo {
   '/facilities/room-cleaning': typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   '/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
   '/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  '/icu/thresholds': typeof AuthenticatedProviderIcuThresholdsLazyRoute
   '/insurance-tpa/claims': typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   '/insurance-tpa/preauth': typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   '/insurance-tpa/reconciliation': typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -1203,7 +1208,6 @@ export interface FileRoutesById {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
-  '/icu/thresholds': typeof IcuThresholdsRoute
   '/website/platform': typeof WebsitePlatformRoute
   '/website/roles': typeof WebsiteRolesRoute
   '/website/security': typeof WebsiteSecurityRoute
@@ -1266,6 +1270,7 @@ export interface FileRoutesById {
   '/_authenticated/_provider/facilities/room-cleaning': typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   '/_authenticated/_provider/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
   '/_authenticated/_provider/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  '/_authenticated/_provider/icu/thresholds': typeof AuthenticatedProviderIcuThresholdsLazyRoute
   '/_authenticated/_provider/insurance-tpa/claims': typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   '/_authenticated/_provider/insurance-tpa/preauth': typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   '/_authenticated/_provider/insurance-tpa/reconciliation': typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -1298,7 +1303,6 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
-    | '/icu/thresholds'
     | '/website/platform'
     | '/website/roles'
     | '/website/security'
@@ -1361,6 +1365,7 @@ export interface FileRouteTypes {
     | '/facilities/room-cleaning'
     | '/icu/alarms'
     | '/icu/nurse-station'
+    | '/icu/thresholds'
     | '/insurance-tpa/claims'
     | '/insurance-tpa/preauth'
     | '/insurance-tpa/reconciliation'
@@ -1390,7 +1395,6 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
-    | '/icu/thresholds'
     | '/website/platform'
     | '/website/roles'
     | '/website/security'
@@ -1453,6 +1457,7 @@ export interface FileRouteTypes {
     | '/facilities/room-cleaning'
     | '/icu/alarms'
     | '/icu/nurse-station'
+    | '/icu/thresholds'
     | '/insurance-tpa/claims'
     | '/insurance-tpa/preauth'
     | '/insurance-tpa/reconciliation'
@@ -1490,7 +1495,6 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
-    | '/icu/thresholds'
     | '/website/platform'
     | '/website/roles'
     | '/website/security'
@@ -1553,6 +1557,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/facilities/room-cleaning'
     | '/_authenticated/_provider/icu/alarms'
     | '/_authenticated/_provider/icu/nurse-station'
+    | '/_authenticated/_provider/icu/thresholds'
     | '/_authenticated/_provider/insurance-tpa/claims'
     | '/_authenticated/_provider/insurance-tpa/preauth'
     | '/_authenticated/_provider/insurance-tpa/reconciliation'
@@ -1581,7 +1586,6 @@ export interface RootRouteChildren {
   ApiConfigRoute: typeof ApiConfigRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiReadyRoute: typeof ApiReadyRoute
-  IcuThresholdsRoute: typeof IcuThresholdsRoute
   WebsitePlatformRoute: typeof WebsitePlatformRoute
   WebsiteRolesRoute: typeof WebsiteRolesRoute
   WebsiteSecurityRoute: typeof WebsiteSecurityRoute
@@ -1590,25 +1594,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/request-demo': {
-      id: '/request-demo'
-      path: '/request-demo'
-      fullPath: '/request-demo'
-      preLoaderRoute: typeof RequestDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_platform': {
-      id: '/_platform'
-      path: ''
+    '/': {
+      id: '/'
+      path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof PlatformRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth': {
@@ -1618,123 +1608,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/website/solutions': {
-      id: '/website/solutions'
-      path: '/website/solutions'
-      fullPath: '/website/solutions'
-      preLoaderRoute: typeof WebsiteSolutionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/website/security': {
-      id: '/website/security'
-      path: '/website/security'
-      fullPath: '/website/security'
-      preLoaderRoute: typeof WebsiteSecurityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/website/roles': {
-      id: '/website/roles'
-      path: '/website/roles'
-      fullPath: '/website/roles'
-      preLoaderRoute: typeof WebsiteRolesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/website/platform': {
-      id: '/website/platform'
-      path: '/website/platform'
-      fullPath: '/website/platform'
-      preLoaderRoute: typeof WebsitePlatformRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/icu/thresholds': {
-      id: '/icu/thresholds'
-      path: '/icu/thresholds'
-      fullPath: '/icu/thresholds'
-      preLoaderRoute: typeof IcuThresholdsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ready': {
-      id: '/api/ready'
-      path: '/api/ready'
-      fullPath: '/api/ready'
-      preLoaderRoute: typeof ApiReadyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/health': {
-      id: '/api/health'
-      path: '/api/health'
-      fullPath: '/api/health'
-      preLoaderRoute: typeof ApiHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/config': {
-      id: '/api/config'
-      path: '/api/config'
-      fullPath: '/api/config'
-      preLoaderRoute: typeof ApiConfigRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_platform/platform': {
-      id: '/_platform/platform'
-      path: '/platform'
-      fullPath: '/platform'
-      preLoaderRoute: typeof PlatformPlatformRouteImport
-      parentRoute: typeof PlatformRoute
-    }
-    '/_authenticated/voice': {
-      id: '/_authenticated/voice'
-      path: '/voice'
-      fullPath: '/voice'
-      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/_provider': {
-      id: '/_authenticated/_provider'
+    '/_authenticated': {
+      id: '/_authenticated'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedProviderRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_fulfillment': {
-      id: '/_authenticated/_fulfillment'
+    '/_platform': {
+      id: '/_platform'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedFulfillmentRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_facilities': {
-      id: '/_authenticated/_facilities'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedFacilitiesRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/request-demo': {
+      id: '/request-demo'
+      path: '/request-demo'
+      fullPath: '/request-demo'
+      preLoaderRoute: typeof RequestDemoRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_admin': {
-      id: '/_authenticated/_admin'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_auth/unauthorized': {
-      id: '/_auth/unauthorized'
-      path: '/unauthorized'
-      fullPath: '/unauthorized'
-      preLoaderRoute: typeof AuthUnauthorizedRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/signup': {
-      id: '/_auth/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
+    '/_auth/account-inactive': {
+      id: '/_auth/account-inactive'
+      path: '/account-inactive'
+      fullPath: '/account-inactive'
+      preLoaderRoute: typeof AuthAccountInactiveRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/login': {
@@ -1744,193 +1643,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/account-inactive': {
-      id: '/_auth/account-inactive'
-      path: '/account-inactive'
-      fullPath: '/account-inactive'
-      preLoaderRoute: typeof AuthAccountInactiveRouteImport
+    '/_auth/signup': {
+      id: '/_auth/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_authenticated/voice/': {
-      id: '/_authenticated/voice/'
-      path: '/'
-      fullPath: '/voice/'
-      preLoaderRoute: typeof AuthenticatedVoiceIndexRouteImport
-      parentRoute: typeof AuthenticatedVoiceRoute
+    '/_auth/unauthorized': {
+      id: '/_auth/unauthorized'
+      path: '/unauthorized'
+      fullPath: '/unauthorized'
+      preLoaderRoute: typeof AuthUnauthorizedRouteImport
+      parentRoute: typeof AuthRoute
     }
-    '/_authenticated/_platform/network': {
-      id: '/_authenticated/_platform/network'
-      path: '/network'
-      fullPath: '/network'
-      preLoaderRoute: typeof AuthenticatedPlatformNetworkLazyRouteImport
+    '/_authenticated/_admin': {
+      id: '/_authenticated/_admin'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/_fulfillment/requisitions': {
-      id: '/_authenticated/_fulfillment/requisitions'
-      path: '/requisitions'
-      fullPath: '/requisitions'
-      preLoaderRoute: typeof AuthenticatedFulfillmentRequisitionsLazyRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentRoute
+    '/_authenticated/_facilities': {
+      id: '/_authenticated/_facilities'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedFacilitiesRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/_admin/referrals': {
-      id: '/_authenticated/_admin/referrals'
-      path: '/referrals'
-      fullPath: '/referrals'
-      preLoaderRoute: typeof AuthenticatedAdminReferralsLazyRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+    '/_authenticated/_fulfillment': {
+      id: '/_authenticated/_fulfillment'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedFulfillmentRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_platform/platform/users': {
-      id: '/_platform/platform/users'
-      path: '/users'
-      fullPath: '/platform/users'
-      preLoaderRoute: typeof PlatformPlatformUsersRouteImport
-      parentRoute: typeof PlatformPlatformRoute
+    '/_authenticated/_provider': {
+      id: '/_authenticated/_provider'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedProviderRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_platform/platform/settings': {
-      id: '/_platform/platform/settings'
-      path: '/settings'
-      fullPath: '/platform/settings'
-      preLoaderRoute: typeof PlatformPlatformSettingsRouteImport
-      parentRoute: typeof PlatformPlatformRoute
+    '/_authenticated/voice': {
+      id: '/_authenticated/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof AuthenticatedVoiceRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/_platform/platform/hospitals': {
-      id: '/_platform/platform/hospitals'
-      path: '/hospitals'
-      fullPath: '/platform/hospitals'
-      preLoaderRoute: typeof PlatformPlatformHospitalsRouteImport
-      parentRoute: typeof PlatformPlatformRoute
+    '/_platform/platform': {
+      id: '/_platform/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformPlatformRouteImport
+      parentRoute: typeof PlatformRoute
     }
-    '/_authenticated/_provider/provider': {
-      id: '/_authenticated/_provider/provider'
-      path: '/provider'
-      fullPath: '/provider'
-      preLoaderRoute: typeof AuthenticatedProviderProviderRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
+    '/api/config': {
+      id: '/api/config'
+      path: '/api/config'
+      fullPath: '/api/config'
+      preLoaderRoute: typeof ApiConfigRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_fulfillment/queue': {
-      id: '/_authenticated/_fulfillment/queue'
-      path: '/queue'
-      fullPath: '/queue'
-      preLoaderRoute: typeof AuthenticatedFulfillmentQueueRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentRoute
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_fulfillment/inventory': {
-      id: '/_authenticated/_fulfillment/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof AuthenticatedFulfillmentInventoryRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentRoute
+    '/api/ready': {
+      id: '/api/ready'
+      path: '/api/ready'
+      fullPath: '/api/ready'
+      preLoaderRoute: typeof ApiReadyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_fulfillment/fulfillment': {
-      id: '/_authenticated/_fulfillment/fulfillment'
-      path: '/fulfillment'
-      fullPath: '/fulfillment'
-      preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentRoute
+    '/website/platform': {
+      id: '/website/platform'
+      path: '/website/platform'
+      fullPath: '/website/platform'
+      preLoaderRoute: typeof WebsitePlatformRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_fulfillment/alerts': {
-      id: '/_authenticated/_fulfillment/alerts'
-      path: '/alerts'
-      fullPath: '/alerts'
-      preLoaderRoute: typeof AuthenticatedFulfillmentAlertsRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentRoute
+    '/website/roles': {
+      id: '/website/roles'
+      path: '/website/roles'
+      fullPath: '/website/roles'
+      preLoaderRoute: typeof WebsiteRolesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_facilities/facilities': {
-      id: '/_authenticated/_facilities/facilities'
-      path: '/facilities'
-      fullPath: '/facilities'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesRouteImport
-      parentRoute: typeof AuthenticatedFacilitiesRoute
+    '/website/security': {
+      id: '/website/security'
+      path: '/website/security'
+      fullPath: '/website/security'
+      preLoaderRoute: typeof WebsiteSecurityRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_admin/tasks': {
-      id: '/_authenticated/_admin/tasks'
-      path: '/tasks'
-      fullPath: '/tasks'
-      preLoaderRoute: typeof AuthenticatedAdminTasksRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+    '/website/solutions': {
+      id: '/website/solutions'
+      path: '/website/solutions'
+      fullPath: '/website/solutions'
+      preLoaderRoute: typeof WebsiteSolutionsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/_admin/statistics': {
-      id: '/_authenticated/_admin/statistics'
-      path: '/statistics'
-      fullPath: '/statistics'
-      preLoaderRoute: typeof AuthenticatedAdminStatisticsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+    '/_auth/consent/$id': {
+      id: '/_auth/consent/$id'
+      path: '/consent/$id'
+      fullPath: '/consent/$id'
+      preLoaderRoute: typeof AuthConsentIdRouteImport
+      parentRoute: typeof AuthRoute
     }
-    '/_authenticated/_admin/staff': {
-      id: '/_authenticated/_admin/staff'
-      path: '/staff'
-      fullPath: '/staff'
-      preLoaderRoute: typeof AuthenticatedAdminStaffRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/settings': {
-      id: '/_authenticated/_admin/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/schedule': {
-      id: '/_authenticated/_admin/schedule'
-      path: '/schedule'
-      fullPath: '/schedule'
-      preLoaderRoute: typeof AuthenticatedAdminScheduleRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/patients': {
-      id: '/_authenticated/_admin/patients'
-      path: '/patients'
-      fullPath: '/patients'
-      preLoaderRoute: typeof AuthenticatedAdminPatientsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/documents': {
-      id: '/_authenticated/_admin/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof AuthenticatedAdminDocumentsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/dashboard': {
-      id: '/_authenticated/_admin/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedAdminDashboardRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/compliance': {
-      id: '/_authenticated/_admin/compliance'
-      path: '/compliance'
-      fullPath: '/compliance'
-      preLoaderRoute: typeof AuthenticatedAdminComplianceRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/billing': {
-      id: '/_authenticated/_admin/billing'
-      path: '/billing'
-      fullPath: '/billing'
-      preLoaderRoute: typeof AuthenticatedAdminBillingRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/bed-board': {
-      id: '/_authenticated/_admin/bed-board'
-      path: '/bed-board'
-      fullPath: '/bed-board'
-      preLoaderRoute: typeof AuthenticatedAdminBedBoardRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/api-docs': {
-      id: '/_authenticated/_admin/api-docs'
-      path: '/api-docs'
-      fullPath: '/api-docs'
-      preLoaderRoute: typeof AuthenticatedAdminApiDocsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/_admin/alert-rules': {
-      id: '/_authenticated/_admin/alert-rules'
-      path: '/alert-rules'
-      fullPath: '/alert-rules'
-      preLoaderRoute: typeof AuthenticatedAdminAlertRulesRouteImport
+    '/_authenticated/_admin/ai-assistant': {
+      id: '/_authenticated/_admin/ai-assistant'
+      path: '/ai-assistant'
+      fullPath: '/ai-assistant'
+      preLoaderRoute: typeof AuthenticatedAdminAiAssistantRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/_admin/ai-insights': {
@@ -1940,319 +1769,193 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiInsightsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_admin/ai-assistant': {
-      id: '/_authenticated/_admin/ai-assistant'
-      path: '/ai-assistant'
-      fullPath: '/ai-assistant'
-      preLoaderRoute: typeof AuthenticatedAdminAiAssistantRouteImport
+    '/_authenticated/_admin/alert-rules': {
+      id: '/_authenticated/_admin/alert-rules'
+      path: '/alert-rules'
+      fullPath: '/alert-rules'
+      preLoaderRoute: typeof AuthenticatedAdminAlertRulesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_auth/consent/$id': {
-      id: '/_auth/consent/$id'
-      path: '/consent/$id'
-      fullPath: '/consent/$id'
-      preLoaderRoute: typeof AuthConsentIdRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_authenticated/_provider/supply-chain/vendors': {
-      id: '/_authenticated/_provider/supply-chain/vendors'
-      path: '/supply-chain/vendors'
-      fullPath: '/supply-chain/vendors'
-      preLoaderRoute: typeof AuthenticatedProviderSupplyChainVendorsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/supply-chain/reorder': {
-      id: '/_authenticated/_provider/supply-chain/reorder'
-      path: '/supply-chain/reorder'
-      fullPath: '/supply-chain/reorder'
-      preLoaderRoute: typeof AuthenticatedProviderSupplyChainReorderLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/supply-chain/purchase': {
-      id: '/_authenticated/_provider/supply-chain/purchase'
-      path: '/supply-chain/purchase'
-      fullPath: '/supply-chain/purchase'
-      preLoaderRoute: typeof AuthenticatedProviderSupplyChainPurchaseLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/supply-chain/inventory': {
-      id: '/_authenticated/_provider/supply-chain/inventory'
-      path: '/supply-chain/inventory'
-      fullPath: '/supply-chain/inventory'
-      preLoaderRoute: typeof AuthenticatedProviderSupplyChainInventoryLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/platform/webhooks': {
-      id: '/_authenticated/_provider/platform/webhooks'
-      path: '/platform/webhooks'
-      fullPath: '/platform/webhooks'
-      preLoaderRoute: typeof AuthenticatedProviderPlatformWebhooksLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/platform/service-health': {
-      id: '/_authenticated/_provider/platform/service-health'
-      path: '/platform/service-health'
-      fullPath: '/platform/service-health'
-      preLoaderRoute: typeof AuthenticatedProviderPlatformServiceHealthLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/platform/rate-limits': {
-      id: '/_authenticated/_provider/platform/rate-limits'
-      path: '/platform/rate-limits'
-      fullPath: '/platform/rate-limits'
-      preLoaderRoute: typeof AuthenticatedProviderPlatformRateLimitsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/platform/feature-flags': {
-      id: '/_authenticated/_provider/platform/feature-flags'
-      path: '/platform/feature-flags'
-      fullPath: '/platform/feature-flags'
-      preLoaderRoute: typeof AuthenticatedProviderPlatformFeatureFlagsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/platform/audit-logs': {
-      id: '/_authenticated/_provider/platform/audit-logs'
-      path: '/platform/audit-logs'
-      fullPath: '/platform/audit-logs'
-      preLoaderRoute: typeof AuthenticatedProviderPlatformAuditLogsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/platform/api-gateways': {
-      id: '/_authenticated/_provider/platform/api-gateways'
-      path: '/platform/api-gateways'
-      fullPath: '/platform/api-gateways'
-      preLoaderRoute: typeof AuthenticatedProviderPlatformApiGatewaysLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/ot/schedule': {
-      id: '/_authenticated/_provider/ot/schedule'
-      path: '/ot/schedule'
-      fullPath: '/ot/schedule'
-      preLoaderRoute: typeof AuthenticatedProviderOtScheduleLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/ot/equipment': {
-      id: '/_authenticated/_provider/ot/equipment'
-      path: '/ot/equipment'
-      fullPath: '/ot/equipment'
-      preLoaderRoute: typeof AuthenticatedProviderOtEquipmentLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/insurance-tpa/settlements': {
-      id: '/_authenticated/_provider/insurance-tpa/settlements'
-      path: '/insurance-tpa/settlements'
-      fullPath: '/insurance-tpa/settlements'
-      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaSettlementsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/insurance-tpa/reconciliation': {
-      id: '/_authenticated/_provider/insurance-tpa/reconciliation'
-      path: '/insurance-tpa/reconciliation'
-      fullPath: '/insurance-tpa/reconciliation'
-      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/insurance-tpa/preauth': {
-      id: '/_authenticated/_provider/insurance-tpa/preauth'
-      path: '/insurance-tpa/preauth'
-      fullPath: '/insurance-tpa/preauth'
-      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaPreauthLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/insurance-tpa/claims': {
-      id: '/_authenticated/_provider/insurance-tpa/claims'
-      path: '/insurance-tpa/claims'
-      fullPath: '/insurance-tpa/claims'
-      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/icu/nurse-station': {
-      id: '/_authenticated/_provider/icu/nurse-station'
-      path: '/icu/nurse-station'
-      fullPath: '/icu/nurse-station'
-      preLoaderRoute: typeof AuthenticatedProviderIcuNurseStationLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/icu/alarms': {
-      id: '/_authenticated/_provider/icu/alarms'
-      path: '/icu/alarms'
-      fullPath: '/icu/alarms'
-      preLoaderRoute: typeof AuthenticatedProviderIcuAlarmsLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/facilities/room-cleaning': {
-      id: '/_authenticated/_provider/facilities/room-cleaning'
-      path: '/facilities/room-cleaning'
-      fullPath: '/facilities/room-cleaning'
-      preLoaderRoute: typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/facilities/linen-management': {
-      id: '/_authenticated/_provider/facilities/linen-management'
-      path: '/facilities/linen-management'
-      fullPath: '/facilities/linen-management'
-      preLoaderRoute: typeof AuthenticatedProviderFacilitiesLinenManagementLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/facilities/infection-control': {
-      id: '/_authenticated/_provider/facilities/infection-control'
-      path: '/facilities/infection-control'
-      fullPath: '/facilities/infection-control'
-      preLoaderRoute: typeof AuthenticatedProviderFacilitiesInfectionControlLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/facilities/hvac-monitoring': {
-      id: '/_authenticated/_provider/facilities/hvac-monitoring'
-      path: '/facilities/hvac-monitoring'
-      fullPath: '/facilities/hvac-monitoring'
-      preLoaderRoute: typeof AuthenticatedProviderFacilitiesHvacMonitoringLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/facilities/housekeeping-roster': {
-      id: '/_authenticated/_provider/facilities/housekeeping-roster'
-      path: '/facilities/housekeeping-roster'
-      fullPath: '/facilities/housekeeping-roster'
-      preLoaderRoute: typeof AuthenticatedProviderFacilitiesHousekeepingRosterLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_provider/discharge/$id': {
-      id: '/_authenticated/_provider/discharge/$id'
-      path: '/discharge/$id'
-      fullPath: '/discharge/$id'
-      preLoaderRoute: typeof AuthenticatedProviderDischargeIdLazyRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
-    }
-    '/_authenticated/_admin/engagement/timeline': {
-      id: '/_authenticated/_admin/engagement/timeline'
-      path: '/engagement/timeline'
-      fullPath: '/engagement/timeline'
-      preLoaderRoute: typeof AuthenticatedAdminEngagementTimelineLazyRouteImport
+    '/_authenticated/_admin/api-docs': {
+      id: '/_authenticated/_admin/api-docs'
+      path: '/api-docs'
+      fullPath: '/api-docs'
+      preLoaderRoute: typeof AuthenticatedAdminApiDocsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_admin/engagement/education': {
-      id: '/_authenticated/_admin/engagement/education'
-      path: '/engagement/education'
-      fullPath: '/engagement/education'
-      preLoaderRoute: typeof AuthenticatedAdminEngagementEducationLazyRouteImport
+    '/_authenticated/_admin/bed-board': {
+      id: '/_authenticated/_admin/bed-board'
+      path: '/bed-board'
+      fullPath: '/bed-board'
+      preLoaderRoute: typeof AuthenticatedAdminBedBoardRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_platform/platform/hospitals/$id': {
-      id: '/_platform/platform/hospitals/$id'
-      path: '/$id'
-      fullPath: '/platform/hospitals/$id'
-      preLoaderRoute: typeof PlatformPlatformHospitalsIdRouteImport
-      parentRoute: typeof PlatformPlatformHospitalsRoute
+    '/_authenticated/_admin/billing': {
+      id: '/_authenticated/_admin/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof AuthenticatedAdminBillingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_provider/provider_/settings': {
-      id: '/_authenticated/_provider/provider_/settings'
-      path: '/provider/settings'
-      fullPath: '/provider/settings'
-      preLoaderRoute: typeof AuthenticatedProviderProviderSettingsRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
+    '/_authenticated/_admin/compliance': {
+      id: '/_authenticated/_admin/compliance'
+      path: '/compliance'
+      fullPath: '/compliance'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_provider/provider_/schedule': {
-      id: '/_authenticated/_provider/provider_/schedule'
-      path: '/provider/schedule'
-      fullPath: '/provider/schedule'
-      preLoaderRoute: typeof AuthenticatedProviderProviderScheduleRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
+    '/_authenticated/_admin/dashboard': {
+      id: '/_authenticated/_admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_provider/provider_/patients': {
-      id: '/_authenticated/_provider/provider_/patients'
-      path: '/provider/patients'
-      fullPath: '/provider/patients'
-      preLoaderRoute: typeof AuthenticatedProviderProviderPatientsRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
+    '/_authenticated/_admin/documents': {
+      id: '/_authenticated/_admin/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedAdminDocumentsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_provider/$category/$feature': {
-      id: '/_authenticated/_provider/$category/$feature'
-      path: '/$category/$feature'
-      fullPath: '/$category/$feature'
-      preLoaderRoute: typeof AuthenticatedProviderCategoryFeatureRouteImport
-      parentRoute: typeof AuthenticatedProviderRoute
+    '/_authenticated/_admin/patients': {
+      id: '/_authenticated/_admin/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof AuthenticatedAdminPatientsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_fulfillment/fulfillment/settings': {
-      id: '/_authenticated/_fulfillment/fulfillment/settings'
-      path: '/settings'
-      fullPath: '/fulfillment/settings'
-      preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentSettingsRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentFulfillmentRoute
+    '/_authenticated/_admin/referrals': {
+      id: '/_authenticated/_admin/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof AuthenticatedAdminReferralsLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_fulfillment/fulfillment/schedule': {
-      id: '/_authenticated/_fulfillment/fulfillment/schedule'
+    '/_authenticated/_admin/schedule': {
+      id: '/_authenticated/_admin/schedule'
       path: '/schedule'
-      fullPath: '/fulfillment/schedule'
-      preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentScheduleRouteImport
-      parentRoute: typeof AuthenticatedFulfillmentFulfillmentRoute
+      fullPath: '/schedule'
+      preLoaderRoute: typeof AuthenticatedAdminScheduleRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/_facilities/facilities_/beds': {
-      id: '/_authenticated/_facilities/facilities_/beds'
-      path: '/facilities/beds'
-      fullPath: '/facilities/beds'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesBedsRouteImport
+    '/_authenticated/_admin/settings': {
+      id: '/_authenticated/_admin/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/staff': {
+      id: '/_authenticated/_admin/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof AuthenticatedAdminStaffRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/statistics': {
+      id: '/_authenticated/_admin/statistics'
+      path: '/statistics'
+      fullPath: '/statistics'
+      preLoaderRoute: typeof AuthenticatedAdminStatisticsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/tasks': {
+      id: '/_authenticated/_admin/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof AuthenticatedAdminTasksRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_facilities/facilities': {
+      id: '/_authenticated/_facilities/facilities'
+      path: '/facilities'
+      fullPath: '/facilities'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesRouteImport
       parentRoute: typeof AuthenticatedFacilitiesRoute
     }
-    '/_authenticated/_facilities/facilities/settings': {
-      id: '/_authenticated/_facilities/facilities/settings'
-      path: '/settings'
-      fullPath: '/facilities/settings'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesSettingsRouteImport
-      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
-    }
-    '/_authenticated/_facilities/facilities/schedule': {
-      id: '/_authenticated/_facilities/facilities/schedule'
-      path: '/schedule'
-      fullPath: '/facilities/schedule'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesScheduleRouteImport
-      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
-    }
-    '/_authenticated/_facilities/facilities/map': {
-      id: '/_authenticated/_facilities/facilities/map'
-      path: '/map'
-      fullPath: '/facilities/map'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesMapRouteImport
-      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
-    }
-    '/_authenticated/_facilities/facilities/history': {
-      id: '/_authenticated/_facilities/facilities/history'
-      path: '/history'
-      fullPath: '/facilities/history'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesHistoryRouteImport
-      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
-    }
-    '/_authenticated/_facilities/facilities/alerts': {
-      id: '/_authenticated/_facilities/facilities/alerts'
+    '/_authenticated/_fulfillment/alerts': {
+      id: '/_authenticated/_fulfillment/alerts'
       path: '/alerts'
-      fullPath: '/facilities/alerts'
-      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesAlertsRouteImport
-      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AuthenticatedFulfillmentAlertsRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
     }
-    '/_authenticated/_admin/patients/new': {
-      id: '/_authenticated/_admin/patients/new'
-      path: '/new'
-      fullPath: '/patients/new'
-      preLoaderRoute: typeof AuthenticatedAdminPatientsNewRouteImport
-      parentRoute: typeof AuthenticatedAdminPatientsRoute
+    '/_authenticated/_fulfillment/fulfillment': {
+      id: '/_authenticated/_fulfillment/fulfillment'
+      path: '/fulfillment'
+      fullPath: '/fulfillment'
+      preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
     }
-    '/_authenticated/_admin/patients/$id': {
-      id: '/_authenticated/_admin/patients/$id'
-      path: '/$id'
-      fullPath: '/patients/$id'
-      preLoaderRoute: typeof AuthenticatedAdminPatientsIdRouteImport
-      parentRoute: typeof AuthenticatedAdminPatientsRoute
+    '/_authenticated/_fulfillment/inventory': {
+      id: '/_authenticated/_fulfillment/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof AuthenticatedFulfillmentInventoryRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
     }
-    '/_authenticated/_admin/engagement/reminders': {
-      id: '/_authenticated/_admin/engagement/reminders'
-      path: '/engagement/reminders'
-      fullPath: '/engagement/reminders'
-      preLoaderRoute: typeof AuthenticatedAdminEngagementRemindersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+    '/_authenticated/_fulfillment/queue': {
+      id: '/_authenticated/_fulfillment/queue'
+      path: '/queue'
+      fullPath: '/queue'
+      preLoaderRoute: typeof AuthenticatedFulfillmentQueueRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
     }
-    '/_authenticated/_admin/compliance/consents': {
-      id: '/_authenticated/_admin/compliance/consents'
-      path: '/consents'
-      fullPath: '/compliance/consents'
-      preLoaderRoute: typeof AuthenticatedAdminComplianceConsentsRouteImport
+    '/_authenticated/_fulfillment/requisitions': {
+      id: '/_authenticated/_fulfillment/requisitions'
+      path: '/requisitions'
+      fullPath: '/requisitions'
+      preLoaderRoute: typeof AuthenticatedFulfillmentRequisitionsLazyRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentRoute
+    }
+    '/_authenticated/_platform/network': {
+      id: '/_authenticated/_platform/network'
+      path: '/network'
+      fullPath: '/network'
+      preLoaderRoute: typeof AuthenticatedPlatformNetworkLazyRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/_provider/provider': {
+      id: '/_authenticated/_provider/provider'
+      path: '/provider'
+      fullPath: '/provider'
+      preLoaderRoute: typeof AuthenticatedProviderProviderRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/voice/': {
+      id: '/_authenticated/voice/'
+      path: '/'
+      fullPath: '/voice/'
+      preLoaderRoute: typeof AuthenticatedVoiceIndexRouteImport
+      parentRoute: typeof AuthenticatedVoiceRoute
+    }
+    '/_platform/platform/hospitals': {
+      id: '/_platform/platform/hospitals'
+      path: '/hospitals'
+      fullPath: '/platform/hospitals'
+      preLoaderRoute: typeof PlatformPlatformHospitalsRouteImport
+      parentRoute: typeof PlatformPlatformRoute
+    }
+    '/_platform/platform/settings': {
+      id: '/_platform/platform/settings'
+      path: '/settings'
+      fullPath: '/platform/settings'
+      preLoaderRoute: typeof PlatformPlatformSettingsRouteImport
+      parentRoute: typeof PlatformPlatformRoute
+    }
+    '/_platform/platform/users': {
+      id: '/_platform/platform/users'
+      path: '/users'
+      fullPath: '/platform/users'
+      preLoaderRoute: typeof PlatformPlatformUsersRouteImport
+      parentRoute: typeof PlatformPlatformRoute
+    }
+    '/_authenticated/_admin/compliance/anonymization': {
+      id: '/_authenticated/_admin/compliance/anonymization'
+      path: '/anonymization'
+      fullPath: '/compliance/anonymization'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceAnonymizationRouteImport
       parentRoute: typeof AuthenticatedAdminComplianceRoute
     }
     '/_authenticated/_admin/compliance/audit-logs': {
@@ -2262,12 +1965,313 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminComplianceAuditLogsRouteImport
       parentRoute: typeof AuthenticatedAdminComplianceRoute
     }
-    '/_authenticated/_admin/compliance/anonymization': {
-      id: '/_authenticated/_admin/compliance/anonymization'
-      path: '/anonymization'
-      fullPath: '/compliance/anonymization'
-      preLoaderRoute: typeof AuthenticatedAdminComplianceAnonymizationRouteImport
+    '/_authenticated/_admin/compliance/consents': {
+      id: '/_authenticated/_admin/compliance/consents'
+      path: '/consents'
+      fullPath: '/compliance/consents'
+      preLoaderRoute: typeof AuthenticatedAdminComplianceConsentsRouteImport
       parentRoute: typeof AuthenticatedAdminComplianceRoute
+    }
+    '/_authenticated/_admin/engagement/education': {
+      id: '/_authenticated/_admin/engagement/education'
+      path: '/engagement/education'
+      fullPath: '/engagement/education'
+      preLoaderRoute: typeof AuthenticatedAdminEngagementEducationLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/engagement/reminders': {
+      id: '/_authenticated/_admin/engagement/reminders'
+      path: '/engagement/reminders'
+      fullPath: '/engagement/reminders'
+      preLoaderRoute: typeof AuthenticatedAdminEngagementRemindersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/engagement/timeline': {
+      id: '/_authenticated/_admin/engagement/timeline'
+      path: '/engagement/timeline'
+      fullPath: '/engagement/timeline'
+      preLoaderRoute: typeof AuthenticatedAdminEngagementTimelineLazyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/_admin/patients/$id': {
+      id: '/_authenticated/_admin/patients/$id'
+      path: '/$id'
+      fullPath: '/patients/$id'
+      preLoaderRoute: typeof AuthenticatedAdminPatientsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminPatientsRoute
+    }
+    '/_authenticated/_admin/patients/new': {
+      id: '/_authenticated/_admin/patients/new'
+      path: '/new'
+      fullPath: '/patients/new'
+      preLoaderRoute: typeof AuthenticatedAdminPatientsNewRouteImport
+      parentRoute: typeof AuthenticatedAdminPatientsRoute
+    }
+    '/_authenticated/_facilities/facilities/alerts': {
+      id: '/_authenticated/_facilities/facilities/alerts'
+      path: '/alerts'
+      fullPath: '/facilities/alerts'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesAlertsRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
+    }
+    '/_authenticated/_facilities/facilities/history': {
+      id: '/_authenticated/_facilities/facilities/history'
+      path: '/history'
+      fullPath: '/facilities/history'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesHistoryRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
+    }
+    '/_authenticated/_facilities/facilities/map': {
+      id: '/_authenticated/_facilities/facilities/map'
+      path: '/map'
+      fullPath: '/facilities/map'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesMapRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
+    }
+    '/_authenticated/_facilities/facilities/schedule': {
+      id: '/_authenticated/_facilities/facilities/schedule'
+      path: '/schedule'
+      fullPath: '/facilities/schedule'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesScheduleRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
+    }
+    '/_authenticated/_facilities/facilities/settings': {
+      id: '/_authenticated/_facilities/facilities/settings'
+      path: '/settings'
+      fullPath: '/facilities/settings'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesSettingsRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesFacilitiesRoute
+    }
+    '/_authenticated/_facilities/facilities_/beds': {
+      id: '/_authenticated/_facilities/facilities_/beds'
+      path: '/facilities/beds'
+      fullPath: '/facilities/beds'
+      preLoaderRoute: typeof AuthenticatedFacilitiesFacilitiesBedsRouteImport
+      parentRoute: typeof AuthenticatedFacilitiesRoute
+    }
+    '/_authenticated/_fulfillment/fulfillment/schedule': {
+      id: '/_authenticated/_fulfillment/fulfillment/schedule'
+      path: '/schedule'
+      fullPath: '/fulfillment/schedule'
+      preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentScheduleRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentFulfillmentRoute
+    }
+    '/_authenticated/_fulfillment/fulfillment/settings': {
+      id: '/_authenticated/_fulfillment/fulfillment/settings'
+      path: '/settings'
+      fullPath: '/fulfillment/settings'
+      preLoaderRoute: typeof AuthenticatedFulfillmentFulfillmentSettingsRouteImport
+      parentRoute: typeof AuthenticatedFulfillmentFulfillmentRoute
+    }
+    '/_authenticated/_provider/$category/$feature': {
+      id: '/_authenticated/_provider/$category/$feature'
+      path: '/$category/$feature'
+      fullPath: '/$category/$feature'
+      preLoaderRoute: typeof AuthenticatedProviderCategoryFeatureRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/discharge/$id': {
+      id: '/_authenticated/_provider/discharge/$id'
+      path: '/discharge/$id'
+      fullPath: '/discharge/$id'
+      preLoaderRoute: typeof AuthenticatedProviderDischargeIdLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/facilities/housekeeping-roster': {
+      id: '/_authenticated/_provider/facilities/housekeeping-roster'
+      path: '/facilities/housekeeping-roster'
+      fullPath: '/facilities/housekeeping-roster'
+      preLoaderRoute: typeof AuthenticatedProviderFacilitiesHousekeepingRosterLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/facilities/hvac-monitoring': {
+      id: '/_authenticated/_provider/facilities/hvac-monitoring'
+      path: '/facilities/hvac-monitoring'
+      fullPath: '/facilities/hvac-monitoring'
+      preLoaderRoute: typeof AuthenticatedProviderFacilitiesHvacMonitoringLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/facilities/infection-control': {
+      id: '/_authenticated/_provider/facilities/infection-control'
+      path: '/facilities/infection-control'
+      fullPath: '/facilities/infection-control'
+      preLoaderRoute: typeof AuthenticatedProviderFacilitiesInfectionControlLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/facilities/linen-management': {
+      id: '/_authenticated/_provider/facilities/linen-management'
+      path: '/facilities/linen-management'
+      fullPath: '/facilities/linen-management'
+      preLoaderRoute: typeof AuthenticatedProviderFacilitiesLinenManagementLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/facilities/room-cleaning': {
+      id: '/_authenticated/_provider/facilities/room-cleaning'
+      path: '/facilities/room-cleaning'
+      fullPath: '/facilities/room-cleaning'
+      preLoaderRoute: typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/icu/alarms': {
+      id: '/_authenticated/_provider/icu/alarms'
+      path: '/icu/alarms'
+      fullPath: '/icu/alarms'
+      preLoaderRoute: typeof AuthenticatedProviderIcuAlarmsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/icu/nurse-station': {
+      id: '/_authenticated/_provider/icu/nurse-station'
+      path: '/icu/nurse-station'
+      fullPath: '/icu/nurse-station'
+      preLoaderRoute: typeof AuthenticatedProviderIcuNurseStationLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/icu/thresholds': {
+      id: '/_authenticated/_provider/icu/thresholds'
+      path: '/icu/thresholds'
+      fullPath: '/icu/thresholds'
+      preLoaderRoute: typeof AuthenticatedProviderIcuThresholdsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/insurance-tpa/claims': {
+      id: '/_authenticated/_provider/insurance-tpa/claims'
+      path: '/insurance-tpa/claims'
+      fullPath: '/insurance-tpa/claims'
+      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/insurance-tpa/preauth': {
+      id: '/_authenticated/_provider/insurance-tpa/preauth'
+      path: '/insurance-tpa/preauth'
+      fullPath: '/insurance-tpa/preauth'
+      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaPreauthLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/insurance-tpa/reconciliation': {
+      id: '/_authenticated/_provider/insurance-tpa/reconciliation'
+      path: '/insurance-tpa/reconciliation'
+      fullPath: '/insurance-tpa/reconciliation'
+      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/insurance-tpa/settlements': {
+      id: '/_authenticated/_provider/insurance-tpa/settlements'
+      path: '/insurance-tpa/settlements'
+      fullPath: '/insurance-tpa/settlements'
+      preLoaderRoute: typeof AuthenticatedProviderInsuranceTpaSettlementsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ot/equipment': {
+      id: '/_authenticated/_provider/ot/equipment'
+      path: '/ot/equipment'
+      fullPath: '/ot/equipment'
+      preLoaderRoute: typeof AuthenticatedProviderOtEquipmentLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/ot/schedule': {
+      id: '/_authenticated/_provider/ot/schedule'
+      path: '/ot/schedule'
+      fullPath: '/ot/schedule'
+      preLoaderRoute: typeof AuthenticatedProviderOtScheduleLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/platform/api-gateways': {
+      id: '/_authenticated/_provider/platform/api-gateways'
+      path: '/platform/api-gateways'
+      fullPath: '/platform/api-gateways'
+      preLoaderRoute: typeof AuthenticatedProviderPlatformApiGatewaysLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/platform/audit-logs': {
+      id: '/_authenticated/_provider/platform/audit-logs'
+      path: '/platform/audit-logs'
+      fullPath: '/platform/audit-logs'
+      preLoaderRoute: typeof AuthenticatedProviderPlatformAuditLogsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/platform/feature-flags': {
+      id: '/_authenticated/_provider/platform/feature-flags'
+      path: '/platform/feature-flags'
+      fullPath: '/platform/feature-flags'
+      preLoaderRoute: typeof AuthenticatedProviderPlatformFeatureFlagsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/platform/rate-limits': {
+      id: '/_authenticated/_provider/platform/rate-limits'
+      path: '/platform/rate-limits'
+      fullPath: '/platform/rate-limits'
+      preLoaderRoute: typeof AuthenticatedProviderPlatformRateLimitsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/platform/service-health': {
+      id: '/_authenticated/_provider/platform/service-health'
+      path: '/platform/service-health'
+      fullPath: '/platform/service-health'
+      preLoaderRoute: typeof AuthenticatedProviderPlatformServiceHealthLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/platform/webhooks': {
+      id: '/_authenticated/_provider/platform/webhooks'
+      path: '/platform/webhooks'
+      fullPath: '/platform/webhooks'
+      preLoaderRoute: typeof AuthenticatedProviderPlatformWebhooksLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/provider_/patients': {
+      id: '/_authenticated/_provider/provider_/patients'
+      path: '/provider/patients'
+      fullPath: '/provider/patients'
+      preLoaderRoute: typeof AuthenticatedProviderProviderPatientsRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/provider_/schedule': {
+      id: '/_authenticated/_provider/provider_/schedule'
+      path: '/provider/schedule'
+      fullPath: '/provider/schedule'
+      preLoaderRoute: typeof AuthenticatedProviderProviderScheduleRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/provider_/settings': {
+      id: '/_authenticated/_provider/provider_/settings'
+      path: '/provider/settings'
+      fullPath: '/provider/settings'
+      preLoaderRoute: typeof AuthenticatedProviderProviderSettingsRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/supply-chain/inventory': {
+      id: '/_authenticated/_provider/supply-chain/inventory'
+      path: '/supply-chain/inventory'
+      fullPath: '/supply-chain/inventory'
+      preLoaderRoute: typeof AuthenticatedProviderSupplyChainInventoryLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/supply-chain/purchase': {
+      id: '/_authenticated/_provider/supply-chain/purchase'
+      path: '/supply-chain/purchase'
+      fullPath: '/supply-chain/purchase'
+      preLoaderRoute: typeof AuthenticatedProviderSupplyChainPurchaseLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/supply-chain/reorder': {
+      id: '/_authenticated/_provider/supply-chain/reorder'
+      path: '/supply-chain/reorder'
+      fullPath: '/supply-chain/reorder'
+      preLoaderRoute: typeof AuthenticatedProviderSupplyChainReorderLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_authenticated/_provider/supply-chain/vendors': {
+      id: '/_authenticated/_provider/supply-chain/vendors'
+      path: '/supply-chain/vendors'
+      fullPath: '/supply-chain/vendors'
+      preLoaderRoute: typeof AuthenticatedProviderSupplyChainVendorsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
+    '/_platform/platform/hospitals/$id': {
+      id: '/_platform/platform/hospitals/$id'
+      path: '/$id'
+      fullPath: '/platform/hospitals/$id'
+      preLoaderRoute: typeof PlatformPlatformHospitalsIdRouteImport
+      parentRoute: typeof PlatformPlatformHospitalsRoute
     }
     '/_authenticated/_provider/provider_/patients_/$id': {
       id: '/_authenticated/_provider/provider_/patients_/$id'
@@ -2487,6 +2491,7 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderFacilitiesRoomCleaningLazyRoute: typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   AuthenticatedProviderIcuAlarmsLazyRoute: typeof AuthenticatedProviderIcuAlarmsLazyRoute
   AuthenticatedProviderIcuNurseStationLazyRoute: typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  AuthenticatedProviderIcuThresholdsLazyRoute: typeof AuthenticatedProviderIcuThresholdsLazyRoute
   AuthenticatedProviderInsuranceTpaClaimsLazyRoute: typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   AuthenticatedProviderInsuranceTpaPreauthLazyRoute: typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   AuthenticatedProviderInsuranceTpaReconciliationLazyRoute: typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -2532,6 +2537,8 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderIcuAlarmsLazyRoute,
   AuthenticatedProviderIcuNurseStationLazyRoute:
     AuthenticatedProviderIcuNurseStationLazyRoute,
+  AuthenticatedProviderIcuThresholdsLazyRoute:
+    AuthenticatedProviderIcuThresholdsLazyRoute,
   AuthenticatedProviderInsuranceTpaClaimsLazyRoute:
     AuthenticatedProviderInsuranceTpaClaimsLazyRoute,
   AuthenticatedProviderInsuranceTpaPreauthLazyRoute:
@@ -2656,7 +2663,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConfigRoute: ApiConfigRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiReadyRoute: ApiReadyRoute,
-  IcuThresholdsRoute: IcuThresholdsRoute,
   WebsitePlatformRoute: WebsitePlatformRoute,
   WebsiteRolesRoute: WebsiteRolesRoute,
   WebsiteSecurityRoute: WebsiteSecurityRoute,

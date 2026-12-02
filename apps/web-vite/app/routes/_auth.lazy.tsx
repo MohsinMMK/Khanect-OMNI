@@ -1,5 +1,5 @@
 import { createLazyFileRoute, Outlet } from "@tanstack/react-router";
-import { Card, CardContent } from "@khanect/ui";
+import { Card, CardPanel } from "@khanect/ui";
 import { AuthProductPanel } from "@/components/landing/ProductMockups";
 import { WebsiteNav } from "@/components/landing/WebsiteNav";
 
@@ -15,9 +15,9 @@ function AuthLayout() {
         <AuthProductPanel />
         <main className="flex min-h-[calc(100svh-6rem)] items-center justify-center">
           <Card className="w-full max-w-md shadow-xs">
-            <CardContent className="p-0">
+            <CardPanel className="p-0">
               <Outlet />
-            </CardContent>
+            </CardPanel>
           </Card>
         </main>
       </div>

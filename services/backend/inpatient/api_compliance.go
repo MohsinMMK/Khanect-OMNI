@@ -36,10 +36,18 @@ func (s *Service) ListComplianceDPDP(ctx context.Context) (*ComplianceDPDPListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &patientID, &i.ConsentType, &i.ConsentGiven, &consentDate, &withdrawalDate, &i.Purpose, &i.DataElements, &retentionPeriodDays, &i.DPDPVersion, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan DPDP compliance"}
 		}
-		if patientID.Valid { i.PatientID = &patientID.V }
-		if consentDate.Valid { i.ConsentDate = &consentDate.V }
-		if withdrawalDate.Valid { i.WithdrawalDate = &withdrawalDate.V }
-		if retentionPeriodDays.Valid { i.RetentionPeriodDays = &retentionPeriodDays.V }
+		if patientID.Valid {
+			i.PatientID = &patientID.V
+		}
+		if consentDate.Valid {
+			i.ConsentDate = &consentDate.V
+		}
+		if withdrawalDate.Valid {
+			i.WithdrawalDate = &withdrawalDate.V
+		}
+		if retentionPeriodDays.Valid {
+			i.RetentionPeriodDays = &retentionPeriodDays.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -72,9 +80,15 @@ func (s *Service) ListComplianceDataRetention(ctx context.Context) (*ComplianceD
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PolicyName, &i.DataCategory, &i.RetentionPeriodDays, &archiveAfterDays, &deleteAfterDays, &i.LegalHold, &i.ApplicableRegulations, &i.IsActive, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan data retention"}
 		}
-		if archiveAfterDays.Valid { i.ArchiveAfterDays = &archiveAfterDays.V }
-		if deleteAfterDays.Valid { i.DeleteAfterDays = &deleteAfterDays.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if archiveAfterDays.Valid {
+			i.ArchiveAfterDays = &archiveAfterDays.V
+		}
+		if deleteAfterDays.Valid {
+			i.DeleteAfterDays = &deleteAfterDays.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -107,11 +121,21 @@ func (s *Service) ListComplianceConsentAudit(ctx context.Context) (*ComplianceCo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &consentID, &i.Action, &performedBy, &i.PerformedAt, &ipAddress, &userAgent, &notes, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan consent audit"}
 		}
-		if consentID.Valid { i.ConsentID = &consentID.V }
-		if performedBy.Valid { i.PerformedBy = &performedBy.V }
-		if ipAddress.Valid { i.IPAddress = &ipAddress.V }
-		if userAgent.Valid { i.UserAgent = &userAgent.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if consentID.Valid {
+			i.ConsentID = &consentID.V
+		}
+		if performedBy.Valid {
+			i.PerformedBy = &performedBy.V
+		}
+		if ipAddress.Valid {
+			i.IPAddress = &ipAddress.V
+		}
+		if userAgent.Valid {
+			i.UserAgent = &userAgent.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -145,12 +169,24 @@ func (s *Service) ListComplianceNABHDocs(ctx context.Context) (*ComplianceNABHDo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StandardCode, &i.StandardName, &i.Objective, &evidenceRequired, &evidenceProvided, &i.ComplianceStatus, &assessedBy, &assessedAt, &nextAssessmentDate, &remarks, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan NABH doc"}
 		}
-		if evidenceRequired.Valid { i.EvidenceRequired = &evidenceRequired.V }
-		if evidenceProvided.Valid { i.EvidenceProvided = &evidenceProvided.V }
-		if assessedBy.Valid { i.AssessedBy = &assessedBy.V }
-		if assessedAt.Valid { i.AssessedAt = &assessedAt.V }
-		if nextAssessmentDate.Valid { i.NextAssessmentDate = &nextAssessmentDate.V }
-		if remarks.Valid { i.Remarks = &remarks.V }
+		if evidenceRequired.Valid {
+			i.EvidenceRequired = &evidenceRequired.V
+		}
+		if evidenceProvided.Valid {
+			i.EvidenceProvided = &evidenceProvided.V
+		}
+		if assessedBy.Valid {
+			i.AssessedBy = &assessedBy.V
+		}
+		if assessedAt.Valid {
+			i.AssessedAt = &assessedAt.V
+		}
+		if nextAssessmentDate.Valid {
+			i.NextAssessmentDate = &nextAssessmentDate.V
+		}
+		if remarks.Valid {
+			i.Remarks = &remarks.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -183,9 +219,15 @@ func (s *Service) ListComplianceJCIDocs(ctx context.Context) (*ComplianceJCIDocL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.Chapter, &i.Standard, &i.MeasurableElement, &i.Requirement, &i.ImplementationStatus, &i.EvidenceDocuments, &responsiblePerson, &targetDate, &completedDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan JCI doc"}
 		}
-		if responsiblePerson.Valid { i.ResponsiblePerson = &responsiblePerson.V }
-		if targetDate.Valid { i.TargetDate = &targetDate.V }
-		if completedDate.Valid { i.CompletedDate = &completedDate.V }
+		if responsiblePerson.Valid {
+			i.ResponsiblePerson = &responsiblePerson.V
+		}
+		if targetDate.Valid {
+			i.TargetDate = &targetDate.V
+		}
+		if completedDate.Valid {
+			i.CompletedDate = &completedDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -219,11 +261,21 @@ func (s *Service) ListComplianceISODocs(ctx context.Context) (*ComplianceISODocL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ISOStandard, &i.Clause, &i.Requirement, &i.CurrentStatus, &gapAnalysis, &actionPlan, &responsiblePerson, &targetDate, &completionDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ISO doc"}
 		}
-		if gapAnalysis.Valid { i.GapAnalysis = &gapAnalysis.V }
-		if actionPlan.Valid { i.ActionPlan = &actionPlan.V }
-		if responsiblePerson.Valid { i.ResponsiblePerson = &responsiblePerson.V }
-		if targetDate.Valid { i.TargetDate = &targetDate.V }
-		if completionDate.Valid { i.CompletionDate = &completionDate.V }
+		if gapAnalysis.Valid {
+			i.GapAnalysis = &gapAnalysis.V
+		}
+		if actionPlan.Valid {
+			i.ActionPlan = &actionPlan.V
+		}
+		if responsiblePerson.Valid {
+			i.ResponsiblePerson = &responsiblePerson.V
+		}
+		if targetDate.Valid {
+			i.TargetDate = &targetDate.V
+		}
+		if completionDate.Valid {
+			i.CompletionDate = &completionDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -257,11 +309,21 @@ func (s *Service) ListComplianceBreachResponse(ctx context.Context) (*Compliance
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BreachID, &i.BreachType, &i.Severity, &i.Description, &affectedRecordsCount, &affectedPatientsCount, &i.DiscoveredAt, &reportedAt, &containmentActions, &remediationActions, &i.Status, &i.ReportedToRegulator, &i.DPDPNotified, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan breach response"}
 		}
-		if affectedRecordsCount.Valid { i.AffectedRecordsCount = &affectedRecordsCount.V }
-		if affectedPatientsCount.Valid { i.AffectedPatientsCount = &affectedPatientsCount.V }
-		if reportedAt.Valid { i.ReportedAt = &reportedAt.V }
-		if containmentActions.Valid { i.ContainmentActions = &containmentActions.V }
-		if remediationActions.Valid { i.RemediationActions = &remediationActions.V }
+		if affectedRecordsCount.Valid {
+			i.AffectedRecordsCount = &affectedRecordsCount.V
+		}
+		if affectedPatientsCount.Valid {
+			i.AffectedPatientsCount = &affectedPatientsCount.V
+		}
+		if reportedAt.Valid {
+			i.ReportedAt = &reportedAt.V
+		}
+		if containmentActions.Valid {
+			i.ContainmentActions = &containmentActions.V
+		}
+		if remediationActions.Valid {
+			i.RemediationActions = &remediationActions.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -295,9 +357,15 @@ func (s *Service) ListComplianceRiskRegister(ctx context.Context) (*ComplianceRi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RiskID, &i.RiskDescription, &i.RiskCategory, &i.Likelihood, &i.Impact, &i.RiskScore, &i.RiskLevel, &mitigationStrategy, &riskOwner, &reviewDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan risk register"}
 		}
-		if mitigationStrategy.Valid { i.MitigationStrategy = &mitigationStrategy.V }
-		if riskOwner.Valid { i.RiskOwner = &riskOwner.V }
-		if reviewDate.Valid { i.ReviewDate = &reviewDate.V }
+		if mitigationStrategy.Valid {
+			i.MitigationStrategy = &mitigationStrategy.V
+		}
+		if riskOwner.Valid {
+			i.RiskOwner = &riskOwner.V
+		}
+		if reviewDate.Valid {
+			i.ReviewDate = &reviewDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -332,11 +400,21 @@ func (s *Service) ListCompliancePolicies(ctx context.Context) (*CompliancePolicy
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PolicyName, &i.PolicyCategory, &i.Version, &i.EffectiveDate, &reviewDate, &expiryDate, &content, &approvedBy, &approvedAt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan policy"}
 		}
-		if reviewDate.Valid { i.ReviewDate = &reviewDate.V }
-		if expiryDate.Valid { i.ExpiryDate = &expiryDate.V }
-		if content.Valid { i.Content = &content.V }
-		if approvedBy.Valid { i.ApprovedBy = &approvedBy.V }
-		if approvedAt.Valid { i.ApprovedAt = &approvedAt.V }
+		if reviewDate.Valid {
+			i.ReviewDate = &reviewDate.V
+		}
+		if expiryDate.Valid {
+			i.ExpiryDate = &expiryDate.V
+		}
+		if content.Valid {
+			i.Content = &content.V
+		}
+		if approvedBy.Valid {
+			i.ApprovedBy = &approvedBy.V
+		}
+		if approvedAt.Valid {
+			i.ApprovedAt = &approvedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -371,10 +449,18 @@ func (s *Service) ListComplianceTraining(ctx context.Context) (*ComplianceTraini
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TrainingName, &i.TrainingType, &description, &i.TargetRoles, &frequencyMonths, &completionDeadline, &i.Status, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan training"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if frequencyMonths.Valid { i.FrequencyMonths = &frequencyMonths.V }
-		if completionDeadline.Valid { i.CompletionDeadline = &completionDeadline.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if frequencyMonths.Valid {
+			i.FrequencyMonths = &frequencyMonths.V
+		}
+		if completionDeadline.Valid {
+			i.CompletionDeadline = &completionDeadline.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -407,8 +493,12 @@ func (s *Service) ListComplianceAuditSchedule(ctx context.Context) (*ComplianceA
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditName, &i.AuditType, &scope, &i.ScheduledDate, &i.DurationDays, &leadAuditor, &i.AuditTeam, &i.DepartmentScope, &i.Status, &i.FindingsCount, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan audit schedule"}
 		}
-		if scope.Valid { i.Scope = &scope.V }
-		if leadAuditor.Valid { i.LeadAuditor = &leadAuditor.V }
+		if scope.Valid {
+			i.Scope = &scope.V
+		}
+		if leadAuditor.Valid {
+			i.LeadAuditor = &leadAuditor.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -442,14 +532,30 @@ func (s *Service) ListComplianceCorrectiveActions(ctx context.Context) (*Complia
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ActionID, &i.SourceType, &sourceID, &i.Description, &rootCause, &i.CorrectiveAction, &preventiveAction, &assignedTo, &dueDate, &completedDate, &verificationMethod, &effectivenessReview, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corrective action"}
 		}
-		if sourceID.Valid { i.SourceID = &sourceID.V }
-		if rootCause.Valid { i.RootCause = &rootCause.V }
-		if preventiveAction.Valid { i.PreventiveAction = &preventiveAction.V }
-		if assignedTo.Valid { i.AssignedTo = &assignedTo.V }
-		if dueDate.Valid { i.DueDate = &dueDate.V }
-		if completedDate.Valid { i.CompletedDate = &completedDate.V }
-		if verificationMethod.Valid { i.VerificationMethod = &verificationMethod.V }
-		if effectivenessReview.Valid { i.EffectivenessReview = &effectivenessReview.V }
+		if sourceID.Valid {
+			i.SourceID = &sourceID.V
+		}
+		if rootCause.Valid {
+			i.RootCause = &rootCause.V
+		}
+		if preventiveAction.Valid {
+			i.PreventiveAction = &preventiveAction.V
+		}
+		if assignedTo.Valid {
+			i.AssignedTo = &assignedTo.V
+		}
+		if dueDate.Valid {
+			i.DueDate = &dueDate.V
+		}
+		if completedDate.Valid {
+			i.CompletedDate = &completedDate.V
+		}
+		if verificationMethod.Valid {
+			i.VerificationMethod = &verificationMethod.V
+		}
+		if effectivenessReview.Valid {
+			i.EffectivenessReview = &effectivenessReview.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

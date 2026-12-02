@@ -1,5 +1,5 @@
-import { Button } from "@khanect/ui";
-import { GridFour, List } from "@/components/icons/hugeicons";
+import { ToggleGroup, ToggleGroupItem, ToggleGroupSeparator } from "@khanect/ui";
+import { LayoutGridIcon, MenuIcon } from "lucide-react";
 
 export type ViewMode = "table" | "grid";
 
@@ -8,27 +8,31 @@ interface ViewToggleProps {
   onChange: (view: ViewMode) => void;
 }
 
+function isViewMode(value: unknown): value is ViewMode {
+  return value === "table" || value === "grid";
+}
+
+/** coss outline toggle group (p-toggle-group-4); exactly one view is always pressed. */
 export function ViewToggle({ value, onChange }: ViewToggleProps) {
   return (
-    <div className="flex h-9 items-center gap-1 rounded-3xl border bg-muted/50 p-0.5">
-      <Button
-        variant={value === "table" ? "secondary" : "ghost"}
-        size="icon"
-        className="size-8"
-        onClick={() => onChange("table")}
-        aria-label="Table view"
-      >
-        <List data-icon="inline-end" />
-      </Button>
-      <Button
-        variant={value === "grid" ? "secondary" : "ghost"}
-        size="icon"
-        className="size-8"
-        onClick={() => onChange("grid")}
-        aria-label="Grid view"
-      >
-        <GridFour data-icon="inline-end" />
-      </Button>
-    </div>
+    <ToggleGroup
+      aria-label="View"
+      variant="outline"
+      size="lg"
+      value={[value]}
+      onValueChange={(next) => {
+        // Pressing the active toggle again yields []; keep the current view instead.
+        const [selected] = next;
+        if (isViewMode(selected)) onChange(selected);
+      }}
+    >
+      <ToggleGroupItem value="table" aria-label="Table view">
+        <MenuIcon />
+      </ToggleGroupItem>
+      <ToggleGroupSeparator />
+      <ToggleGroupItem value="grid" aria-label="Grid view">
+        <LayoutGridIcon />
+      </ToggleGroupItem>
+    </ToggleGroup>
   );
 }

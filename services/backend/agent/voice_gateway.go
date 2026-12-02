@@ -105,11 +105,33 @@ type EndLiveKitSessionResponse struct {
 	Success bool `json:"success"`
 }
 
-// EndLiveKitSession finds the active voice session, cleans it up, and disconnects
-// the agent from the LiveKit room if still connected.
+// EndLiveKitSession finds the caller's active voice session, cleans it up, and
+// disconnects the agent from the LiveKit room if still connected.
+//
+// The session is looked up within the caller's tenant only, and only its owner
+// (or a tenant admin) may end it. Unknown and other-tenant sessions are
+// indistinguishable: both return success without side effects.
 //
 //encore:api public method=POST path=/api/ai/livekit/session/end
 func (s *Service) EndLiveKitSession(ctx context.Context, req *EndLiveKitSessionRequest) (*EndLiveKitSessionResponse, error) {
+	identity, err := resolveIdentity(ctx)
+	if err != nil || identity.UserID == "" {
+		return nil, &errs.Error{
+			Code:    errs.PermissionDenied,
+			Message: "Authentication required",
+			Meta:    errs.Metadata{"code": string(AuthRequired), "recoverable": false},
+		}
+	}
+
+	tenantID, err := uuid.Parse(identity.TenantID)
+	if err != nil {
+		return nil, &errs.Error{
+			Code:    errs.PermissionDenied,
+			Message: "Authentication required",
+			Meta:    errs.Metadata{"code": string(AuthRequired), "recoverable": false},
+		}
+	}
+
 	if req == nil || req.SessionID == "" {
 		return nil, &errs.Error{
 			Code:    errs.InvalidArgument,
@@ -125,7 +147,7 @@ func (s *Service) EndLiveKitSession(ctx context.Context, req *EndLiveKitSessionR
 		}
 	}
 
-	session, err := s.voiceSessionManager.GetSession(ctx, sessionID)
+	session, err := s.voiceSessionManager.GetSessionForTenant(ctx, tenantID, sessionID)
 	if err != nil {
 		return nil, &errs.Error{
 			Code:    errs.Internal,
@@ -136,8 +158,19 @@ func (s *Service) EndLiveKitSession(ctx context.Context, req *EndLiveKitSessionR
 		return &EndLiveKitSessionResponse{Success: true}, nil
 	}
 
-	// Cleanup session in DB
-	_ = s.voiceSessionManager.CleanupSession(ctx, sessionID, "user_requested_end")
+	if !canEndVoiceSession(identity, session) {
+		return nil, &errs.Error{
+			Code:    errs.PermissionDenied,
+			Message: "Not allowed to end this session",
+		}
+	}
+
+	if err := s.voiceSessionManager.CleanupSessionForTenant(ctx, tenantID, sessionID, "user_requested_end"); err != nil {
+		return nil, &errs.Error{
+			Code:    errs.Internal,
+			Message: "Failed to end session",
+		}
+	}
 
 	// Disconnect agent from room if connected
 	if s.livekitAgent != nil {
@@ -145,6 +178,18 @@ func (s *Service) EndLiveKitSession(ctx context.Context, req *EndLiveKitSessionR
 	}
 
 	return &EndLiveKitSessionResponse{Success: true}, nil
+}
+
+// canEndVoiceSession allows the session owner, or an admin of the same tenant.
+// The caller's tenant has already been enforced by the tenant-scoped lookup.
+func canEndVoiceSession(identity *Identity, session *VoiceSession) bool {
+	if identity == nil || session == nil || identity.UserID == "" {
+		return false
+	}
+	if session.UserID == identity.UserID {
+		return true
+	}
+	return NormalizeCompatRole(identity.Role) == CompatRoleAdmin
 }
 
 // VoiceStream is kept for backward compatibility — returns an error directing

@@ -2,18 +2,27 @@
 
 import { useMemo, useState } from "react";
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
   Badge,
   Button,
   Dialog,
-  DialogContent,
+  DialogPopup,
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
   DialogTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
   Input,
   Label,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
@@ -27,7 +36,7 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { Bell, Gear, Plus, Trash, Warning } from "@/components/icons/hugeicons";
+import { BellIcon, PlusIcon, SettingsIcon, Trash2Icon, TriangleAlertIcon } from "lucide-react";
 import { DataCard, PageHeader, PageSurface } from "@/components/shell/page-kit";
 
 type MetricKey =
@@ -82,6 +91,19 @@ const ACTION_LABELS: Record<ActionKey, string> = {
   "critical-alert": "Critical Alert",
   "auto-escalate": "Auto Escalate",
 };
+
+const CONDITION_LABELS: Record<Condition, string> = {
+  ">": ">",
+  "<": "<",
+  ">=": ">=",
+  "<=": "<=",
+  "=": "=",
+};
+
+/** Typed `Object.entries` for the label maps above, in declaration order. */
+function labelEntries<K extends string>(labels: Record<K, string>): [K, string][] {
+  return Object.entries(labels) as [K, string][];
+}
 
 const ACTION_VARIANTS: Record<ActionKey, Parameters<typeof Badge>[0]["variant"]> = {
   notify: "secondary",
@@ -188,7 +210,7 @@ function generateId() {
 
 function TriggeredAlertBadge({ action }: { action: ActionKey }) {
   return (
-    <Badge variant={ACTION_VARIANTS[action]} className="text-xs">
+    <Badge variant={ACTION_VARIANTS[action]}>
       {ACTION_LABELS[action]}
     </Badge>
   );
@@ -233,8 +255,8 @@ function RuleDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <form onSubmit={handleSubmit}>
+      <DialogPopup className="sm:max-w-md">
+        <form className="contents" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{mode === "add" ? "Add Rule" : "Edit Rule"}</DialogTitle>
             <DialogDescription>
@@ -242,49 +264,61 @@ function RuleDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-4">
+          <DialogPanel className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="metric" className="text-xs font-medium">
+              <Label htmlFor="metric">
                 Metric
               </Label>
-              <Select value={metric} onValueChange={(v) => setMetric(v as MetricKey)}>
+              <Select
+                items={METRIC_LABELS}
+                value={metric}
+                onValueChange={(v) => {
+                  if (v) setMetric(v);
+                }}
+              >
                 <SelectTrigger id="metric" className="w-full">
                   <SelectValue placeholder="Select metric" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectPopup>
                   <SelectGroup>
-                    {(Object.keys(METRIC_LABELS) as MetricKey[]).map((k) => (
+                    {labelEntries(METRIC_LABELS).map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {METRIC_LABELS[k]}
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectGroup>
-                </SelectContent>
+                </SelectPopup>
               </Select>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="condition" className="text-xs font-medium">
+              <Label htmlFor="condition">
                 Condition
               </Label>
-              <Select value={condition} onValueChange={(v) => setCondition(v as Condition)}>
+              <Select
+                items={CONDITION_LABELS}
+                value={condition}
+                onValueChange={(v) => {
+                  if (v) setCondition(v);
+                }}
+              >
                 <SelectTrigger id="condition" className="w-full">
                   <SelectValue placeholder="Select condition" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectPopup>
                   <SelectGroup>
-                    {([">", "<", ">=", "<=", "="] as Condition[]).map((c) => (
+                    {labelEntries(CONDITION_LABELS).map(([c, label]) => (
                       <SelectItem key={c} value={c}>
-                        {c}
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectGroup>
-                </SelectContent>
+                </SelectPopup>
               </Select>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="threshold" className="text-xs font-medium">
+              <Label htmlFor="threshold">
                 Threshold ({METRIC_UNITS[metric]})
               </Label>
               <Input
@@ -299,25 +333,31 @@ function RuleDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="action" className="text-xs font-medium">
+              <Label htmlFor="action">
                 Action
               </Label>
-              <Select value={action} onValueChange={(v) => setAction(v as ActionKey)}>
+              <Select
+                items={ACTION_LABELS}
+                value={action}
+                onValueChange={(v) => {
+                  if (v) setAction(v);
+                }}
+              >
                 <SelectTrigger id="action" className="w-full">
                   <SelectValue placeholder="Select action" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectPopup>
                   <SelectGroup>
-                    {(["notify", "critical-alert", "auto-escalate"] as ActionKey[]).map((a) => (
+                    {labelEntries(ACTION_LABELS).map(([a, label]) => (
                       <SelectItem key={a} value={a}>
-                        {ACTION_LABELS[a]}
+                        {label}
                       </SelectItem>
                     ))}
                   </SelectGroup>
-                </SelectContent>
+                </SelectPopup>
               </Select>
             </div>
-          </div>
+          </DialogPanel>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
@@ -326,7 +366,7 @@ function RuleDialog({
             <Button type="submit">{mode === "add" ? "Add Rule" : "Save Changes"}</Button>
           </DialogFooter>
         </form>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }
@@ -397,7 +437,7 @@ export function SmartAlertRules() {
         description="Configure metric thresholds and automated alert actions"
         actions={
           <Button onClick={openAdd}>
-            <Plus data-icon="inline-start" />
+            <PlusIcon data-icon="inline-start" />
             Add Rule
           </Button>
         }
@@ -406,51 +446,45 @@ export function SmartAlertRules() {
       <DataCard
         title={
           <span className="flex items-center gap-2">
-            <Warning className="size-4 text-destructive" />
+            <TriangleAlertIcon className="size-4 text-destructive" />
             Triggered Alerts
-            <Badge variant="destructive" className="text-xs">
-              {triggeredAlerts.length}
-            </Badge>
+            <Badge variant="destructive">{triggeredAlerts.length}</Badge>
           </span>
         }
         description="Live alerts triggered by mock patient readings against active rules"
       >
         {triggeredAlerts.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <Bell className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
-              No active alerts. All metrics within normal ranges.
-            </p>
-          </div>
+          <Empty className="py-8 md:py-8">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BellIcon />
+              </EmptyMedia>
+              <EmptyDescription>No active alerts. All metrics within normal ranges.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <div className="flex flex-col gap-3">
+          // A list of coss Alerts (role="listitem", not role="alert"): the readings are shown on
+          // load, so they must not be announced as live interruptions.
+          <div role="list" aria-label="Triggered alerts" className="flex flex-col gap-3">
             {triggeredAlerts.map(({ reading, rule }, idx) => (
-              <div
+              <Alert
                 key={`${reading.patientId}-${rule.id}-${idx}`}
-                className={cn(
-                  "flex items-center gap-4 rounded-lg border p-4",
-                  rule.action === "critical-alert"
-                    ? "border-destructive/20 bg-destructive/5"
-                    : rule.action === "auto-escalate"
-                      ? "border-border bg-muted/30"
-                      : "border-border bg-card",
-                )}
+                role="listitem"
+                variant={rule.action === "critical-alert" ? "error" : "default"}
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
-                  <Bell className="size-4 text-muted-foreground" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-medium">{reading.patientName}</span>
-                    <span className="text-xs text-muted-foreground">({reading.patientId})</span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {METRIC_LABELS[reading.metric]}: {reading.value} {METRIC_UNITS[reading.metric]}{" "}
-                    {rule.condition} threshold {rule.threshold} {METRIC_UNITS[reading.metric]}
-                  </p>
-                </div>
-                <TriggeredAlertBadge action={rule.action} />
-              </div>
+                <BellIcon />
+                <AlertTitle className="flex flex-wrap items-center gap-2">
+                  {reading.patientName}
+                  <span className="text-xs font-normal text-muted-foreground">({reading.patientId})</span>
+                </AlertTitle>
+                <AlertDescription className="text-xs">
+                  {METRIC_LABELS[reading.metric]}: {reading.value} {METRIC_UNITS[reading.metric]}{" "}
+                  {rule.condition} threshold {rule.threshold} {METRIC_UNITS[reading.metric]}
+                </AlertDescription>
+                <AlertAction>
+                  <TriggeredAlertBadge action={rule.action} />
+                </AlertAction>
+              </Alert>
             ))}
           </div>
         )}
@@ -459,14 +493,14 @@ export function SmartAlertRules() {
       <DataCard
         title={
           <span className="flex items-center gap-2">
-            <Gear className="size-4 text-muted-foreground" />
+            <SettingsIcon className="size-4 text-muted-foreground" />
             Alert Rules
           </span>
         }
         description="Manage threshold rules and their associated actions"
-        contentClassName="px-0"
+        layout="table"
       >
-        <Table>
+        <Table variant="card">
           <TableHeader>
             <TableRow>
               <TableHead>Enabled</TableHead>
@@ -481,11 +515,7 @@ export function SmartAlertRules() {
             {rules.map((rule) => (
               <TableRow key={rule.id} className={cn(!rule.enabled && "opacity-50")}>
                 <TableCell>
-                  <Switch
-                    checked={rule.enabled}
-                    onCheckedChange={() => handleToggle(rule.id)}
-                    size="sm"
-                  />
+                  <Switch checked={rule.enabled} onCheckedChange={() => handleToggle(rule.id)} />
                 </TableCell>
                 <TableCell className="text-sm font-medium">{METRIC_LABELS[rule.metric]}</TableCell>
                 <TableCell className="text-sm">{rule.condition}</TableCell>
@@ -503,7 +533,7 @@ export function SmartAlertRules() {
                       onClick={() => openEdit(rule)}
                       aria-label="Edit rule"
                     >
-                      <Gear data-icon="inline-end" />
+                      <SettingsIcon data-icon="inline-end" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -511,7 +541,7 @@ export function SmartAlertRules() {
                       onClick={() => handleDelete(rule.id)}
                       aria-label="Delete rule"
                     >
-                      <Trash className="text-destructive" data-icon="inline-end" />
+                      <Trash2Icon className="text-destructive" data-icon="inline-end" />
                     </Button>
                   </div>
                 </TableCell>
@@ -519,7 +549,7 @@ export function SmartAlertRules() {
             ))}
             {rules.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={6} className="h-24 text-center text-sm text-muted-foreground">
                   No rules configured. Click &quot;Add Rule&quot; to create one.
                 </TableCell>
               </TableRow>

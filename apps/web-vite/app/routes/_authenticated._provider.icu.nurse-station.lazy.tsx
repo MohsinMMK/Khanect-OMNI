@@ -7,12 +7,12 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-  CardContent,
+  CardPanel,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { Heart, Pulse, Activity, CheckCircle, ArrowsClockwise } from "@/components/icons/hugeicons";
+import { ActivityIcon, GaugeIcon, HeartIcon, RefreshCwIcon, WindIcon } from "lucide-react";
 import { listIcuBedsServerFn } from "@/lib/server-fns/icu";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/nurse-station")({
   component: NurseStationPage,
@@ -64,7 +64,7 @@ function NurseStationPage() {
         actions={
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="sm" onClick={refreshBeds} disabled={loading}>
-              <ArrowsClockwise
+              <RefreshCwIcon
                 className={cn("size-4", loading && "animate-spin")}
                 data-icon="inline-start"
               />
@@ -114,30 +114,30 @@ function BedCard({ bed }: { bed: BedData }) {
         </CardDescription>
       </CardHeader>
       {bed.patientName && (
-        <CardContent className="pt-0">
+        <CardPanel className="pt-0">
           <div className="grid grid-cols-2 gap-2">
             <VitalItem
-              icon={<Heart className="size-4 text-destructive" />}
+              icon={<HeartIcon className="size-4 text-destructive" />}
               label="HR"
               value={bed.vitals.hr !== null ? `${bed.vitals.hr}` : "--"}
             />
             <VitalItem
-              icon={<Pulse className="size-4 text-muted-foreground" />}
+              icon={<GaugeIcon className="size-4 text-muted-foreground" />}
               label="BP"
               value={bed.vitals.bp ?? "--"}
             />
             <VitalItem
-              icon={<Activity className="size-4 text-primary" />}
+              icon={<ActivityIcon className="size-4 text-primary" />}
               label="SpO2"
               value={bed.vitals.spo2 !== null ? `${bed.vitals.spo2}%` : "--"}
             />
             <VitalItem
-              icon={<CheckCircle className="size-4 text-muted-foreground" />}
+              icon={<WindIcon className="size-4 text-muted-foreground" />}
               label="RR"
               value={bed.vitals.rr !== null ? `${bed.vitals.rr}` : "--"}
             />
           </div>
-        </CardContent>
+        </CardPanel>
       )}
     </Card>
   );

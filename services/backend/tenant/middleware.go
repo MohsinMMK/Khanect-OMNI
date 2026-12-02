@@ -10,9 +10,6 @@ import (
 	"encore.dev/middleware"
 )
 
-// TenantHeaderKey is the HTTP header for tenant ID (used internally).
-const TenantHeaderKey = "X-Tenant-ID"
-
 // TenantMiddleware enforces tenant context on requests.
 func TenantMiddleware() middleware.Signature {
 	return func(req middleware.Request, next middleware.Next) middleware.Response {
@@ -56,25 +53,6 @@ func RequireTenant() middleware.Signature {
 			}
 			res.Header().Set("Content-Type", "application/json")
 			return res
-		}
-
-		return next(req)
-	}
-}
-
-// TenantInjector middleware injects tenant context from header (for service-to-service).
-func TenantInjector() middleware.Signature {
-	return func(req middleware.Request, next middleware.Next) middleware.Response {
-		ctx := req.Context()
-
-		// Get tenant ID from header
-		tenantID := req.Data().Headers.Get(TenantHeaderKey)
-		if tenantID != "" {
-			tc := &TenantContext{
-				TenantID: tenantID,
-			}
-			ctx = WithTenantContext(ctx, tc)
-			req = req.WithContext(ctx)
 		}
 
 		return next(req)

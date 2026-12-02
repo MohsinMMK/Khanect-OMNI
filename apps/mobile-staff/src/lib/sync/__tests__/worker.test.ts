@@ -51,6 +51,8 @@ describe('resolveTaskPriorityConflict', () => {
   });
 });
 
+const AUTHOR = { staffId: 'staff-1', tenantId: 'tenant-1' };
+
 describe('drainStaffSyncQueue', () => {
   it('marks queue item failed with no next retry when attempt limit is reached', async () => {
     const markSyncItemFailed = vi.fn().mockResolvedValue(undefined);
@@ -58,6 +60,7 @@ describe('drainStaffSyncQueue', () => {
     const markSyncItemCompleted = vi.fn().mockResolvedValue(undefined);
 
     const deps = {
+      getCurrentAuthor: vi.fn().mockResolvedValue(AUTHOR),
       listPendingSyncItems: vi.fn().mockResolvedValue([
         {
           id: 'queue-1',
@@ -67,6 +70,8 @@ describe('drainStaffSyncQueue', () => {
           payload: { id: 'task-1', status: 'in_progress' },
           status: 'failed',
           attempts: 4,
+          staffId: 'staff-1',
+          tenantId: 'tenant-1',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },
@@ -122,6 +127,7 @@ describe('drainStaffSyncQueue', () => {
     });
 
     const deps = {
+      getCurrentAuthor: vi.fn().mockResolvedValue(AUTHOR),
       listPendingSyncItems: vi.fn().mockResolvedValue([
         {
           id: 'queue-vital-1',
@@ -131,6 +137,8 @@ describe('drainStaffSyncQueue', () => {
           payload: { patient_id: 'patient-1', temperatureC: 98.6, pulseBpm: 72 },
           status: 'pending',
           attempts: 0,
+          staffId: 'staff-1',
+          tenantId: 'tenant-1',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         },

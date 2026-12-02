@@ -128,11 +128,11 @@ nslookup db.khanect.com
 # Start with verbose logging
 cd services/backend && encore run --debug
 
-# Run specific service tests
-cd services/backend && go test ./patients/... -v
+# Run specific service tests (Encore runtime required; plain `go test` fails)
+./scripts/test-backend.sh ./patients/... -v
 
 # Check for race conditions
-go test -race ./...
+./scripts/test-backend.sh -race ./...
 ```
 
 ---
@@ -152,8 +152,8 @@ go test -race ./...
 # Clear all caches
 rm -rf node_modules/.cache .tanstack-start
 
-# Restart with debug
-pnpm nx run web-vite:dev --debug
+# Restart the dev server
+pnpm nx run @khanect/web-vite:dev
 
 # Check TypeScript errors
 pnpm --filter @khanect/web-vite run typecheck
@@ -221,14 +221,14 @@ psql -h localhost -U postgres -d khanect -c "SELECT * FROM patients LIMIT 5;"
 ### Frontend Debugging
 
 ```bash
-# Run with source maps
-pnpm nx run web-vite:dev --sourcemap
+# Production build with hidden source maps
+cd apps/web-vite && SOURCEMAP=true pnpm exec vp build
 
-# Check bundle size
-pnpm nx run web-vite:build --analyze
+# Check bundle size (vp build --mode analyze, opens visualizer)
+pnpm --dir apps/web-vite run analyze
 
-# Lint with fix
-pnpm nx run web-vite:lint --fix
+# Lint with fix (oxlint via Vite+)
+cd apps/web-vite && pnpm exec vp lint --fix
 ```
 
 ### Kubernetes Debugging
@@ -252,17 +252,17 @@ kubectl get events --sort-by='.lastTimestamp' | tail -20
 ## Specific Troubleshooting Guides
 
 ### Auth & Security
-- [Auth, security & OpenFGA](../10-system/auth-and-security.md) â€” JWT, sessions, CORS, replay protection, tenant isolation, secrets
+- [Auth, security & OpenFGA](../10-system/auth-and-security.md) — JWT, sessions, CORS, replay protection, tenant isolation, secrets
 
 ### Operations
-- [Voice operations](./voice.md) â€” LiveKit gateway operations and observability
-- [ABDM operations](./abdm.md) â€” ABDM integration testing and callbacks
-- [Deployment & infra](./deployment.md) â€” CORS configuration, K8s ingress, secrets
+- [Voice operations](./voice.md) — LiveKit gateway operations and observability
+- [ABDM operations](./abdm.md) — ABDM integration testing and callbacks
+- [Deployment & infra](./deployment.md) — CORS configuration, K8s ingress, secrets
 
 ### Architecture
-- [AGENTS.md](../../AGENTS.md) â€” Single source of truth: conventions, commands, and architecture
-- [System architecture](../10-system/architecture.md) â€” Architecture overview
-- [Security docs](../security/) â€” Security issues and audit notes
+- [AGENTS.md](../../AGENTS.md) — Single source of truth: conventions, commands, and architecture
+- [System architecture](../10-system/architecture.md) — Architecture overview
+- [Security docs](../security/) — Security issues and audit notes
 
 ---
 
@@ -290,11 +290,11 @@ kubectl get events --sort-by='.lastTimestamp' | tail -20
 
 ### Escalation Path
 
-1. **Check this troubleshooting index** â€” Common issues with quick fixes
-2. **Read specific troubleshooting docs** â€” Detailed guides for each area
-3. **Search existing issues** â€” GitHub issues, Slack history
-4. **Ask in team chat** â€” Include error logs and steps to reproduce
-5. **Create detailed issue** â€” With logs, reproduction steps, expected vs actual behavior
+1. **Check this troubleshooting index** — Common issues with quick fixes
+2. **Read specific troubleshooting docs** — Detailed guides for each area
+3. **Search existing issues** — GitHub issues, Slack history
+4. **Ask in team chat** — Include error logs and steps to reproduce
+5. **Create detailed issue** — With logs, reproduction steps, expected vs actual behavior
 
 ---
 
@@ -306,8 +306,8 @@ kubectl get events --sort-by='.lastTimestamp' | tail -20
 # 1. Full verification
 pnpm nx run-many -t lint,typecheck,test,build --all
 
-# 2. Backend tests
-cd services/backend && go test ./...
+# 2. Backend tests (Encore runtime required)
+./scripts/test-backend.sh ./...
 
 # 3. Release readiness
 pnpm run preflight:release
@@ -404,7 +404,7 @@ If a symptom mentions `apps/web`, `proxy.ts`, or the old tRPC request boundary, 
 **Expected behavior**
 
 - `/` is a public landing page with a Login button.
-- `/login` always renders the email/password form â€” it does not auto-redirect.
+- `/login` always renders the email/password form — it does not auto-redirect.
 - After successful sign-in, the user is routed to `/platform` (super admins) or `/dashboard` (regular users).
 
 **If the login form does not appear**
@@ -566,7 +566,7 @@ The backend auth service exposes `/auth/verify`, `/auth/refresh`, `/auth/revoke`
 
 **Check**
 
-1. Can you reach `https://db.khanect.com/auth/v1/health` from your browser? If not, the issue is connectivity, not CORS â€” see section 11.
+1. Can you reach `https://db.khanect.com/auth/v1/health` from your browser? If not, the issue is connectivity, not CORS — see section 11.
 2. Is your local dev origin (`http://localhost:3000` or `http://127.0.0.1:3000`) listed in the Kong CORS config?
 3. Are all required headers allowed in the Kong CORS plugin? The Supabase JS client sends: `apikey`, `authorization`, `content-type`, `x-client-info`, `x-supabase-api-version`, `accept-profile`, `content-profile`, `prefer`, `range`.
 

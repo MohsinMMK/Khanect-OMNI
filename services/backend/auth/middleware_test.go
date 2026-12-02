@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"encore.dev/beta/errs"
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -860,8 +862,8 @@ func TestHealthCheck(t *testing.T) {
 		t.Errorf("Service = %q, want auth-gateway", body.Service)
 	}
 
-	if body.Checks["jwt_verifier"] == "" {
-		t.Error("expected jwt_verifier check to be present")
+	if body.Checks["middleware"] != "ok" {
+		t.Error("expected middleware check to be ok")
 	}
 }
 
@@ -878,7 +880,7 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-active",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "active@example.com",
@@ -909,6 +911,45 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 	}
 }
 
+func TestEncoreAuthHandler_TrustedIdentityMetadata(t *testing.T) {
+	secret := "test-identity-secret"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+	oldQueryer := defaultQueryer
+	defaultQueryer = &mockProfileQueryer{status: "active"}
+	defer func() { defaultQueryer = oldQueryer }()
+
+	for _, hasTrustedBindings := range []bool{false, true} {
+		t.Run(fmt.Sprintf("trusted_bindings_%t", hasTrustedBindings), func(t *testing.T) {
+			claims := jwt.MapClaims{
+				"sub":           "identity-user",
+				"iss":           "https://test.supabase.co",
+				"aud":           "authenticated",
+				"exp":           time.Now().Add(time.Hour).Unix(),
+				"iat":           time.Now().Unix(),
+				"role":          "admin",
+				"tenant_id":     "tenant-123",
+				"user_metadata": map[string]any{"patient_id": "victim-patient", "staff_id": "victim-staff"},
+			}
+			wantPatient, wantStaff := "", "identity-user"
+			if hasTrustedBindings {
+				claims["app_metadata"] = map[string]any{"patient_id": "owned-patient", "staff_id": "owned-staff"}
+				wantPatient, wantStaff = "owned-patient", "owned-staff"
+			}
+			token, err := generateTestHMACToken(secret, claims)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, uc, err := EncoreAuthHandler(context.Background(), token)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if uc.PatientID != wantPatient || uc.StaffID != wantStaff {
+				t.Fatalf("identities = (%q, %q), want (%q, %q)", uc.PatientID, uc.StaffID, wantPatient, wantStaff)
+			}
+		})
+	}
+}
+
 func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
 	secret := "test-secret-123"
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
@@ -916,7 +957,7 @@ func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-revoked",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "revoked@example.com",
@@ -955,7 +996,7 @@ func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-suspended",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "suspended@example.com",
@@ -994,7 +1035,7 @@ func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-inactive",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "inactive@example.com",
@@ -1026,14 +1067,14 @@ func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
 	}
 }
 
-func TestEncoreAuthHandler_DBErrorFallback(t *testing.T) {
+func TestEncoreAuthHandler_StatusLookupUnavailable(t *testing.T) {
 	secret := "test-secret-123"
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
 
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-dberror",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "dberror@example.com",
@@ -1048,18 +1089,30 @@ func TestEncoreAuthHandler_DBErrorFallback(t *testing.T) {
 	}
 
 	oldQueryer := defaultQueryer
-	defaultQueryer = &mockProfileQueryer{status: "", err: errors.New("db connection failed")}
+	lookupErr := errors.New("db connection failed: internal connection detail")
+	defaultQueryer = &mockProfileQueryer{status: "", err: lookupErr}
 	defer func() { defaultQueryer = oldQueryer }()
 
-	// On DB error, the handler falls back to "active" to avoid locking everyone out
 	uid, uc, err := EncoreAuthHandler(context.Background(), token)
-	if err != nil {
-		t.Fatalf("EncoreAuthHandler() error = %v, want nil (fallback on DB error)", err)
+	if err == nil || errs.Code(err) != errs.Unavailable {
+		t.Fatalf("EncoreAuthHandler() error = %v, want retryable unavailable", err)
 	}
-	if uid != "user-dberror" {
-		t.Errorf("uid = %v, want %v", uid, "user-dberror")
+	if uid != "" || uc != nil {
+		t.Errorf("lookup failure authorized uid=%q context=%v", uid, uc)
 	}
-	if uc.Status != "active" {
-		t.Errorf("uc.Status = %v, want %v (fallback)", uc.Status, "active")
+	var apiErr *errs.Error
+	if !errors.As(err, &apiErr) || apiErr.Message != "Authentication status temporarily unavailable" {
+		t.Errorf("public error = %v, want safe availability message", err)
+	}
+	response := httptest.NewRecorder()
+	errs.HTTPError(response, err)
+	if response.Code != http.StatusServiceUnavailable {
+		t.Errorf("HTTP status = %d, want 503", response.Code)
+	}
+	if strings.Contains(response.Body.String(), lookupErr.Error()) || strings.Contains(response.Body.String(), "internal connection detail") {
+		t.Errorf("HTTP error exposed internal lookup details: %s", response.Body.String())
+	}
+	if !strings.Contains(response.Body.String(), "Authentication status temporarily unavailable") {
+		t.Errorf("HTTP error lacks safe retryable message: %s", response.Body.String())
 	}
 }

@@ -1,12 +1,14 @@
 import { create } from 'zustand';
 import type { Session, User } from '@supabase/supabase-js';
+import { signOutWithLocalFallback } from '@khanect/shared/auth';
 import { supabase } from '../lib/supabase';
 import {
   clearTokens as clearGatewayTokens,
-  storeGatewayTokens,
+  syncTokensFromSession,
   decodeJwtRole,
   decodeJwtStaffId,
 } from '../lib/auth/token';
+import { queryClient } from '../lib/query-client';
 
 type StaffRole = 'admin' | 'provider' | 'fulfillment' | 'facilities' | 'super_admin' | null;
 
@@ -26,32 +28,39 @@ interface AuthState {
   signOut: () => Promise<void>;
 }
 
+type SessionDerivedState = Pick<
+  AuthState,
+  'session' | 'user' | 'isAuthenticated' | 'isLoading' | 'role' | 'staffId'
+>;
+
 let hasInitializedListener = false;
 
+/**
+ * Store state derived from a Supabase session. Role and staff id come from
+ * trusted JWT claims only (see decode-jwt.ts).
+ */
+function stateFromSession(session: Session | null): SessionDerivedState {
+  return {
+    session,
+    user: session?.user ?? null,
+    isAuthenticated: !!session,
+    isLoading: false,
+    role: (session ? decodeJwtRole(session.access_token) : null) as StaffRole,
+    staffId: session ? decodeJwtStaffId(session.access_token) : null,
+  };
+}
+
+/**
+ * Mirror the session into the gateway token bundle. Failures are logged, not
+ * thrown: the Supabase session stays the source of truth and the next auth
+ * event (or refresh) re-syncs the bundle.
+ */
 async function syncGatewayTokens(session: Session | null): Promise<void> {
-  if (!session?.access_token || !session.refresh_token) {
-    await clearGatewayTokens();
-    return;
+  try {
+    await syncTokensFromSession(session);
+  } catch (error) {
+    console.warn('Failed to sync gateway tokens from session.', error);
   }
-
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const expiresIn = (session as { expires_in?: number }).expires_in ?? 3600;
-  const expiresAt = session.expires_at ?? issuedAt + expiresIn;
-
-  // Extract role and staffId from JWT payload for client-side UI gating
-  const role = decodeJwtRole(session.access_token);
-  const staffId = decodeJwtStaffId(session.access_token);
-  const tenantId = (session.user?.user_metadata?.tenant_id as string | undefined) || undefined;
-
-  await storeGatewayTokens({
-    accessToken: session.access_token,
-    refreshToken: session.refresh_token,
-    expiresAt,
-    issuedAt,
-    tenantId,
-    staffId: staffId || undefined,
-    role: role || undefined,
-  });
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -74,33 +83,17 @@ export const useAuthStore = create<AuthState>((set) => ({
   initializeAuth: async () => {
     const { data: { session } } = await supabase.auth.getSession();
     await syncGatewayTokens(session);
-
-    const role = session ? decodeJwtRole(session.access_token) : null;
-    const staffId = session ? decodeJwtStaffId(session.access_token) : null;
-
-    set({
-      session,
-      user: session?.user ?? null,
-      isAuthenticated: !!session,
-      isLoading: false,
-      role: role as StaffRole,
-      staffId,
-    });
+    set(stateFromSession(session));
 
     if (!hasInitializedListener) {
       hasInitializedListener = true;
-      supabase.auth.onAuthStateChange((_event, currentSession) => {
-        void syncGatewayTokens(currentSession).catch(() => undefined);
-        const newRole = currentSession ? decodeJwtRole(currentSession.access_token) : null;
-        const newStaffId = currentSession ? decodeJwtStaffId(currentSession.access_token) : null;
-        set({
-          session: currentSession,
-          user: currentSession?.user ?? null,
-          isAuthenticated: !!currentSession,
-          isLoading: false,
-          role: newRole as StaffRole,
-          staffId: newStaffId,
-        });
+      // Awaited inside the callback: supabase-js awaits auth listeners before
+      // signInWithPassword / refreshSession resolve, so the bundle is written
+      // before any API call that follows a sign-in. syncGatewayTokens only
+      // touches SecureStore (no supabase calls), so this cannot deadlock.
+      supabase.auth.onAuthStateChange(async (_event, currentSession) => {
+        await syncGatewayTokens(currentSession);
+        set(stateFromSession(currentSession));
       });
     }
   },
@@ -113,50 +106,24 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     if (error) throw error;
     await syncGatewayTokens(data.session);
-
-    const role = decodeJwtRole(data.session.access_token);
-    const staffId = decodeJwtStaffId(data.session.access_token);
-
-    set({
-      session: data.session,
-      user: data.user,
-      isAuthenticated: !!data.session,
-      isLoading: false,
-      role: role as StaffRole,
-      staffId,
-    });
+    set(stateFromSession(data.session));
   },
 
   refreshSession: async () => {
     const { data, error } = await supabase.auth.refreshSession();
     if (error || !data.session) return null;
     await syncGatewayTokens(data.session);
-
-    const role = decodeJwtRole(data.session.access_token);
-    const staffId = decodeJwtStaffId(data.session.access_token);
-
-    set({
-      session: data.session,
-      user: data.session.user,
-      isAuthenticated: true,
-      isLoading: false,
-      role: role as StaffRole,
-      staffId,
-    });
-
+    set(stateFromSession(data.session));
     return data.session;
   },
 
   signOut: async () => {
-    await supabase.auth.signOut();
+    await signOutWithLocalFallback(supabase.auth);
     await clearGatewayTokens();
+    // Cached query data (patients, tasks, vitals) is not keyed by user/tenant.
+    queryClient.clear();
     set({
-      user: null,
-      session: null,
-      isAuthenticated: false,
-      isLoading: false,
-      role: null,
-      staffId: null,
+      ...stateFromSession(null),
       biometricEnabled: false,
     });
   },

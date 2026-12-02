@@ -17,6 +17,7 @@ import type {
   CreateStaffInput,
   UpdateStaffInput,
 } from "@khanect/data-layer";
+import { safeServerError } from "./safe-error";
 
 interface StaffRow {
   id: string;
@@ -78,7 +79,7 @@ export async function fetchTenantStaff({
     .limit(300);
 
   if (error) {
-    throw new Error(`Failed to fetch staff: ${error.message}`);
+    throw safeServerError("Failed to fetch staff", error);
   }
 
   const rows = (data ?? []) as StaffRow[];
@@ -176,7 +177,7 @@ export async function insertTenantStaff({
     .select()
     .single();
 
-  if (error) throw new Error(`Failed to create staff: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to create staff", error);
 
   return {
     id: (profile as { id: string }).id,
@@ -220,7 +221,7 @@ export async function updateTenantStaff({
     .eq("id", staffId)
     .eq("tenant_id", tenantId);
 
-  if (error) throw new Error(`Failed to update staff: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to update staff", error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: row, error: fetchError } = await (supabase as any)
@@ -267,7 +268,7 @@ export async function deleteTenantStaff({
     .eq("id", staffId)
     .eq("tenant_id", tenantId);
 
-  if (error) throw new Error(`Failed to delete staff: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to delete staff", error);
 
   return { success: true };
 }

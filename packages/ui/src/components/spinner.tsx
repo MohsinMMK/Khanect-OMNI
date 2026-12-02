@@ -1,23 +1,17 @@
-import { cn } from "@khanect/ui/lib/utils"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { Loading03Icon } from "@hugeicons/core-free-icons"
+import { Loader2Icon } from "lucide-react";
+import type React from "react";
+import { cn } from "@khanect/ui/lib/utils";
 
-function Spinner({
+export function Spinner({
   className,
-  strokeWidth: _strokeWidth,
   ...props
-}: React.ComponentProps<"svg">) {
+}: React.ComponentProps<typeof Loader2Icon>): React.ReactElement {
   return (
-    <HugeiconsIcon
-      icon={Loading03Icon}
-      strokeWidth={2}
-      data-slot="spinner"
-      role="status"
+    <Loader2Icon
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      className={cn("animate-spin", className)}
+      role="status"
       {...props}
     />
-  )
+  );
 }
-
-export { Spinner }

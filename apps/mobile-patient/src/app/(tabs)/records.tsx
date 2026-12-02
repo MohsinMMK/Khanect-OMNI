@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { formatDistanceToNow } from 'date-fns';
@@ -10,11 +10,10 @@ import { fetchPatientClinicalSummary } from '../../lib/api';
 import {
   LOADING_CLINICAL_SUMMARY_STATE,
   loadClinicalSummaryCardState,
-  resolvePatientRecordId,
   type ClinicalSummaryCardState,
 } from '../../lib/clinical-summary';
 import { getMyVitals, getMyLabResults, getMyTimeline } from '../../lib/api/patient-self';
-import { getCachedData } from '../../db/secureCache';
+import { buildPhiCacheKey, getCachedData } from '../../db/secureCache';
 import { useAuthStore } from '../../stores/authStore';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 import { useHaptics } from '../../hooks/useHaptics';
@@ -129,7 +128,7 @@ function RecordSummaryCard({ icon, title, count, lastUpdated, onPress, accentCol
 
 export default function RecordsScreen() {
   const router = useRouter();
-  const { user, patientId } = useAuthStore();
+  const patientId = useAuthStore((state) => state.patientId);
   const { isOffline } = useNetworkStatus();
   const haptics = useHaptics();
   const [refreshing, setRefreshing] = useState(false);
@@ -142,13 +141,11 @@ export default function RecordsScreen() {
   const [labsUpdated, setLabsUpdated] = useState<string | null>(null);
   const [timelineUpdated, setTimelineUpdated] = useState<string | null>(null);
 
-  const patientRecordId = useMemo(() => resolvePatientRecordId(user), [user]);
-
   const loadSummary = useCallback(async () => {
     setIsLoading(true);
     try {
       const [clinicalState] = await Promise.all([
-        loadClinicalSummaryCardState(patientRecordId, fetchPatientClinicalSummary),
+        loadClinicalSummaryCardState(patientId, fetchPatientClinicalSummary),
       ]);
       setClinicalSummaryState(clinicalState);
     } catch {
@@ -156,11 +153,14 @@ export default function RecordsScreen() {
     }
 
     // Load counts from cache (fast, offline-capable)
-    if (patientId) {
+    const vitalsKey = buildPhiCacheKey('vitals', patientId);
+    const labsKey = buildPhiCacheKey('labs', patientId);
+    const timelineKey = buildPhiCacheKey('timeline', patientId);
+    if (vitalsKey && labsKey && timelineKey) {
       const [vCached, lCached, tCached] = await Promise.all([
-        getCachedData<Vital[]>(`vitals:${patientId}`),
-        getCachedData<LabResult[]>(`labs:${patientId}`),
-        getCachedData<TimelineEvent[]>(`timeline:${patientId}`),
+        getCachedData<Vital[]>(vitalsKey),
+        getCachedData<LabResult[]>(labsKey),
+        getCachedData<TimelineEvent[]>(timelineKey),
       ]);
       setVitalsCount(vCached?.length ?? 0);
       setLabsCount(lCached?.length ?? 0);
@@ -187,7 +187,7 @@ export default function RecordsScreen() {
     }
 
     setIsLoading(false);
-  }, [patientRecordId, patientId, isOffline]);
+  }, [patientId, isOffline]);
 
   useEffect(() => {
     setClinicalSummaryState(LOADING_CLINICAL_SUMMARY_STATE);

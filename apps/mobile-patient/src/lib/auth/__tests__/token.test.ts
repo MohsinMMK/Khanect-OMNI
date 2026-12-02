@@ -16,7 +16,10 @@ import {
   clearTokens,
   hasValidTokens,
   handleUnauthorizedError,
-  initializeFromSession,
+  syncTokensFromSession,
+  refreshAccessTokenWithOutcome,
+  storedTokensFromSession,
+  decodeJwtPatientId,
   getTenantId,
   isAuthError,
   TokenError,
@@ -69,7 +72,6 @@ vi.mock('../../supabase', () => ({
 // --- Helpers ---
 
 const mockRefreshSession = () => mockRefreshSessionFn;
-const mockGetSession = () => mockGetSessionFn;
 
 function makeJwt(payload: object): string {
   const header = 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0';
@@ -77,10 +79,30 @@ function makeJwt(payload: object): string {
   return `${header}.${payloadB64}.`;
 }
 
+const TERMINAL_REFRESH_ERROR = {
+  name: 'AuthApiError',
+  status: 400,
+  code: 'refresh_token_not_found',
+  message: 'Invalid Refresh Token: Refresh Token Not Found',
+};
+const NETWORK_REFRESH_ERROR = { name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' };
+
+async function storeTokensExpiringIn(seconds: number, accessToken = 'old-acc') {
+  const now = Math.floor(Date.now() / 1000);
+  await storeGatewayTokens({
+    accessToken,
+    refreshToken: 'old-ref',
+    expiresAt: now + seconds,
+    issuedAt: now,
+    tenantId: 't1',
+  });
+}
+
 // --- Setup ---
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   await clearTokensStorage();
   process.env.EXPO_PUBLIC_APP_VERSION = '2.0.0';
 });
@@ -144,6 +166,22 @@ describe('decodeJwtTenantId', () => {
   it('returns null for invalid base64 payload', () => {
     expect(decodeJwtTenantId('eyJhbGciOiJub25lIn0.!!!.sig')).toBeNull();
   });
+
+  it('never reads tenant_id from user-editable user_metadata', () => {
+    const token = makeJwt({ user_metadata: { tenant_id: 'attacker-tenant' } });
+    expect(decodeJwtTenantId(token)).toBeNull();
+  });
+});
+
+describe('decodeJwtPatientId', () => {
+  it('extracts patient_id from app_metadata or the top-level claim', () => {
+    expect(decodeJwtPatientId(makeJwt({ app_metadata: { patient_id: 'p-app' } }))).toBe('p-app');
+    expect(decodeJwtPatientId(makeJwt({ patient_id: 'p-top' }))).toBe('p-top');
+  });
+
+  it('never reads patient_id from user-editable user_metadata', () => {
+    expect(decodeJwtPatientId(makeJwt({ user_metadata: { patient_id: 'someone-else' } }))).toBeNull();
+  });
 });
 
 describe('getValidAccessToken', () => {
@@ -185,24 +223,32 @@ describe('getValidAccessToken', () => {
     expect(mockRefreshSession()).toHaveBeenCalledTimes(1);
   });
 
-  it('throws TOKEN_EXPIRED when refresh fails', async () => {
-    const now = Math.floor(Date.now() / 1000);
-    await storeGatewayTokens({
-      accessToken: 'old-token',
-      refreshToken: 'old-ref',
-      expiresAt: now + 300,
-      issuedAt: now,
-      tenantId: 't1',
-    });
-    mockRefreshSession().mockResolvedValue({
-      data: { session: null },
-      error: { message: 'refresh failed' },
-    });
+  it('throws TOKEN_EXPIRED when the auth server rejects the refresh token', async () => {
+    await storeTokensExpiringIn(300);
+    mockRefreshSession().mockResolvedValue({ data: { session: null }, error: TERMINAL_REFRESH_ERROR });
     const err = await getValidAccessToken().catch((e: unknown) => e);
     expect(err).toBeInstanceOf(TokenError);
     expect((err as TokenError).message).toBe('Session expired. Please sign in again.');
     expect((err as TokenError).code).toBe('TOKEN_EXPIRED');
     expect((err as TokenError).statusCode).toBe(401);
+    expect(await getGatewayTokens()).toBeNull();
+  });
+
+  it('keeps using the current token when refresh fails transiently before expiry', async () => {
+    await storeTokensExpiringIn(300, 'still-valid');
+    mockRefreshSession().mockResolvedValue({ data: { session: null }, error: NETWORK_REFRESH_ERROR });
+    await expect(getValidAccessToken()).resolves.toBe('still-valid');
+    expect((await getGatewayTokens())?.accessToken).toBe('still-valid');
+  });
+
+  it('throws NETWORK_ERROR (and keeps the session) when refresh fails transiently after expiry', async () => {
+    await storeTokensExpiringIn(-10, 'expired');
+    mockRefreshSession().mockRejectedValue(new TypeError('Network request failed'));
+    const err = await getValidAccessToken().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(TokenError);
+    expect((err as TokenError).code).toBe('NETWORK_ERROR');
+    expect(isAuthError(err)).toBe(false);
+    expect((await getGatewayTokens())?.refreshToken).toBe('old-ref');
   });
 
   it('throws UNAUTHORIZED when no tokens exist', async () => {
@@ -214,19 +260,13 @@ describe('getValidAccessToken', () => {
 });
 
 describe('refreshAccessToken', () => {
-  it('stores new tokens and preserves tenantId', async () => {
-    const now = Math.floor(Date.now() / 1000);
-    await storeGatewayTokens({
-      accessToken: 'old-acc',
-      refreshToken: 'old-ref',
-      expiresAt: now + 300,
-      issuedAt: now,
-      tenantId: 'preserve-me',
-    });
+  it('stores new tokens with tenant context from the refreshed JWT claims', async () => {
+    await storeTokensExpiringIn(300);
+    const newAccess = makeJwt({ app_metadata: { tenant_id: 'tenant-new', patient_id: 'patient-1' } });
     mockRefreshSession().mockResolvedValue({
       data: {
         session: {
-          access_token: 'new-acc',
+          access_token: newAccess,
           refresh_token: 'new-ref',
           expires_in: 3600,
         },
@@ -237,20 +277,13 @@ describe('refreshAccessToken', () => {
     expect(result).toBe(true);
     expect(mockRefreshSession()).toHaveBeenCalledTimes(1);
     const stored = await getGatewayTokens();
-    expect(stored?.accessToken).toBe('new-acc');
+    expect(stored?.accessToken).toBe(newAccess);
     expect(stored?.refreshToken).toBe('new-ref');
-    expect(stored?.tenantId).toBe('preserve-me');
+    expect(stored?.tenantId).toBe('tenant-new');
   });
 
   it('singleton gate: 10 parallel calls result in 1 refresh', async () => {
-    const now = Math.floor(Date.now() / 1000);
-    await storeGatewayTokens({
-      accessToken: 'old-acc',
-      refreshToken: 'old-ref',
-      expiresAt: now + 300,
-      issuedAt: now,
-      tenantId: 't1',
-    });
+    await storeTokensExpiringIn(300);
     let callCount = 0;
     mockRefreshSession().mockImplementation(() => {
       callCount++;
@@ -272,36 +305,43 @@ describe('refreshAccessToken', () => {
     expect(stored?.accessToken).toBe('parallel-acc');
   });
 
-  it('returns false and clears tokens on refresh error', async () => {
-    const now = Math.floor(Date.now() / 1000);
-    await storeGatewayTokens({
-      accessToken: 'old-acc',
-      refreshToken: 'old-ref',
-      expiresAt: now + 300,
-      issuedAt: now,
-      tenantId: 't1',
-    });
-    mockRefreshSession().mockResolvedValue({
-      data: { session: null },
-      error: { message: 'network error' },
-    });
-    const result = await refreshAccessToken();
-    expect(result).toBe(false);
+  it.each([
+    ['refresh_token_not_found', TERMINAL_REFRESH_ERROR],
+    ['refresh_token_already_used', { name: 'AuthApiError', status: 400, code: 'refresh_token_already_used' }],
+    ['invalid_grant', { name: 'AuthApiError', status: 400, code: 'invalid_grant' }],
+    ['401 without code', { name: 'AuthApiError', status: 401 }],
+  ])('clears the saved session on a genuine auth failure (%s)', async (_label, error) => {
+    await storeTokensExpiringIn(300);
+    mockRefreshSession().mockResolvedValue({ data: { session: null }, error });
+    await expect(refreshAccessTokenWithOutcome()).resolves.toBe('session_invalid');
     expect(await getGatewayTokens()).toBeNull();
   });
 
-  it('returns false and clears tokens on exception', async () => {
-    const now = Math.floor(Date.now() / 1000);
-    await storeGatewayTokens({
-      accessToken: 'old-acc',
-      refreshToken: 'old-ref',
-      expiresAt: now + 300,
-      issuedAt: now,
-      tenantId: 't1',
-    });
-    mockRefreshSession().mockRejectedValue(new Error('boom'));
-    const result = await refreshAccessToken();
-    expect(result).toBe(false);
+  it.each([
+    ['retryable fetch error', NETWORK_REFRESH_ERROR],
+    ['503', { name: 'AuthRetryableFetchError', status: 503 }],
+    ['500 api error', { name: 'AuthApiError', status: 500 }],
+    ['429 rate limit', { name: 'AuthApiError', status: 429, code: 'over_request_rate_limit' }],
+    ['unclassified error', { message: 'network error' }],
+  ])('keeps the saved session on a transient failure (%s)', async (_label, error) => {
+    await storeTokensExpiringIn(300);
+    mockRefreshSession().mockResolvedValue({ data: { session: null }, error });
+    await expect(refreshAccessTokenWithOutcome()).resolves.toBe('transient_failure');
+    await expect(refreshAccessToken()).resolves.toBe(false);
+    expect((await getGatewayTokens())?.accessToken).toBe('old-acc');
+  });
+
+  it('keeps the saved session when refreshSession throws (offline)', async () => {
+    await storeTokensExpiringIn(300);
+    mockRefreshSession().mockRejectedValue(new TypeError('Network request failed'));
+    await expect(refreshAccessTokenWithOutcome()).resolves.toBe('transient_failure');
+    expect((await getGatewayTokens())?.accessToken).toBe('old-acc');
+  });
+
+  it('clears the saved session when refresh succeeds without a usable session', async () => {
+    await storeTokensExpiringIn(300);
+    mockRefreshSession().mockResolvedValue({ data: { session: null }, error: null });
+    await expect(refreshAccessTokenWithOutcome()).resolves.toBe('session_invalid');
     expect(await getGatewayTokens()).toBeNull();
   });
 });
@@ -459,35 +499,56 @@ describe('getTenantId', () => {
   });
 });
 
-describe('initializeFromSession', () => {
-  it('stores tokens from supabase session including tenantId', async () => {
-    const now = Math.floor(Date.now() / 1000);
-    mockGetSession().mockResolvedValue({
-      data: {
-        session: {
-          access_token: 'sess-acc',
-          refresh_token: 'sess-ref',
-          expires_in: 7200,
-          user: {
-            user_metadata: { tenant_id: 'sess-tenant' },
-          },
-        },
-      },
+describe('syncTokensFromSession', () => {
+  it('mirrors a supabase session including trusted tenant and patient claims', async () => {
+    const accessToken = makeJwt({
+      app_metadata: { tenant_id: 'sess-tenant', patient_id: 'sess-patient' },
+      user_metadata: { tenant_id: 'attacker-tenant', patient_id: 'attacker-patient' },
     });
-    await initializeFromSession();
+    await syncTokensFromSession({
+      access_token: accessToken,
+      refresh_token: 'sess-ref',
+      expires_at: 4_242_424_242,
+      expires_in: 7200,
+    });
     const stored = await getGatewayTokens();
-    expect(stored?.accessToken).toBe('sess-acc');
+    expect(stored?.accessToken).toBe(accessToken);
     expect(stored?.refreshToken).toBe('sess-ref');
     expect(stored?.tenantId).toBe('sess-tenant');
-    expect(stored?.expiresAt).toBeGreaterThanOrEqual(now + 7190);
-    expect(stored?.expiresAt).toBeLessThanOrEqual(now + 7200);
+    expect(stored?.expiresAt).toBe(4_242_424_242);
+    await expect(getValidAccessToken()).resolves.toBe(accessToken);
   });
 
-  it('does nothing when session is missing', async () => {
-    mockGetSession().mockResolvedValue({
-      data: { session: null },
+  it('derives expiry from expires_in when expires_at is absent', () => {
+    const tokens = storedTokensFromSession({ access_token: 'a', refresh_token: 'r', expires_in: 7200 }, 1_000);
+    expect(tokens).toEqual({
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiresAt: 8_200,
+      issuedAt: 1_000,
+      tenantId: '',
+      patientId: '',
     });
-    await initializeFromSession();
+  });
+
+  it('never stores tenant or patient ids that only exist in user_metadata', () => {
+    const tokens = storedTokensFromSession({
+      access_token: makeJwt({ user_metadata: { tenant_id: 'x', patient_id: 'y' } }),
+      refresh_token: 'r',
+    });
+    expect(tokens.tenantId).toBe('');
+    expect(tokens.patientId).toBe('');
+  });
+
+  it('clears the bundle when the session is missing (signed out)', async () => {
+    await storeTokensExpiringIn(3600);
+    await syncTokensFromSession(null);
+    expect(await getGatewayTokens()).toBeNull();
+  });
+
+  it('clears the bundle when the session has no refresh token', async () => {
+    await storeTokensExpiringIn(3600);
+    await syncTokensFromSession({ access_token: 'a', refresh_token: '' });
     expect(await getGatewayTokens()).toBeNull();
   });
 });

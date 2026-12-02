@@ -36,24 +36,60 @@ func (s *Service) ListOphthalEyeExams(ctx context.Context) (*OphthalEyeExamListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ExamDate, &i.ExamType, &cc, &hopi, &poh, &fh, &meds, &allergies, &varR, &varL, &iopr, &iopl, &refR, &refL, &sle, &fe, &dx, &plan, &examinedBy, &notes, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan eye exam"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if hopi.Valid { i.HistoryOfPresentIllness = &hopi.V }
-		if poh.Valid { i.PastOcularHistory = &poh.V }
-		if fh.Valid { i.FamilyHistory = &fh.V }
-		if meds.Valid { i.Medications = &meds.V }
-		if allergies.Valid { i.Allergies = &allergies.V }
-		if varR.Valid { i.VisualAcuityRight = &varR.V }
-		if varL.Valid { i.VisualAcuityLeft = &varL.V }
-		if iopr.Valid { i.IntraocularPressureRight = &iopr.V }
-		if iopl.Valid { i.IntraocularPressureLeft = &iopl.V }
-		if refR.Valid { i.RefractionRight = &refR.V }
-		if refL.Valid { i.RefractionLeft = &refL.V }
-		if sle.Valid { i.SlitLampExam = &sle.V }
-		if fe.Valid { i.FundusExam = &fe.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if plan.Valid { i.Plan = &plan.V }
-		if examinedBy.Valid { i.ExaminedBy = &examinedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if hopi.Valid {
+			i.HistoryOfPresentIllness = &hopi.V
+		}
+		if poh.Valid {
+			i.PastOcularHistory = &poh.V
+		}
+		if fh.Valid {
+			i.FamilyHistory = &fh.V
+		}
+		if meds.Valid {
+			i.Medications = &meds.V
+		}
+		if allergies.Valid {
+			i.Allergies = &allergies.V
+		}
+		if varR.Valid {
+			i.VisualAcuityRight = &varR.V
+		}
+		if varL.Valid {
+			i.VisualAcuityLeft = &varL.V
+		}
+		if iopr.Valid {
+			i.IntraocularPressureRight = &iopr.V
+		}
+		if iopl.Valid {
+			i.IntraocularPressureLeft = &iopl.V
+		}
+		if refR.Valid {
+			i.RefractionRight = &refR.V
+		}
+		if refL.Valid {
+			i.RefractionLeft = &refL.V
+		}
+		if sle.Valid {
+			i.SlitLampExam = &sle.V
+		}
+		if fe.Valid {
+			i.FundusExam = &fe.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if plan.Valid {
+			i.Plan = &plan.V
+		}
+		if examinedBy.Valid {
+			i.ExaminedBy = &examinedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -87,18 +123,42 @@ func (s *Service) ListOphthalVisualAcuity(ctx context.Context) (*OphthalVisualAc
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TestDate, &i.TestType, &res, &les, &relm, &lelm, &red, &led, &pr, &pl, &nvr, &nvl, &testedBy, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan visual acuity"}
 		}
-		if res.Valid { i.RightEyeSnellen = &res.V }
-		if les.Valid { i.LeftEyeSnellen = &les.V }
-		if relm.Valid { i.RightEyeLogmar = &relm.V }
-		if lelm.Valid { i.LeftEyeLogmar = &lelm.V }
-		if red.Valid { i.RightEyeDecimal = &red.V }
-		if led.Valid { i.LeftEyeDecimal = &led.V }
-		if pr.Valid { i.PinholeRight = &pr.V }
-		if pl.Valid { i.PinholeLeft = &pl.V }
-		if nvr.Valid { i.NearVisionRight = &nvr.V }
-		if nvl.Valid { i.NearVisionLeft = &nvl.V }
-		if testedBy.Valid { i.TestedBy = &testedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if res.Valid {
+			i.RightEyeSnellen = &res.V
+		}
+		if les.Valid {
+			i.LeftEyeSnellen = &les.V
+		}
+		if relm.Valid {
+			i.RightEyeLogmar = &relm.V
+		}
+		if lelm.Valid {
+			i.LeftEyeLogmar = &lelm.V
+		}
+		if red.Valid {
+			i.RightEyeDecimal = &red.V
+		}
+		if led.Valid {
+			i.LeftEyeDecimal = &led.V
+		}
+		if pr.Valid {
+			i.PinholeRight = &pr.V
+		}
+		if pl.Valid {
+			i.PinholeLeft = &pl.V
+		}
+		if nvr.Valid {
+			i.NearVisionRight = &nvr.V
+		}
+		if nvl.Valid {
+			i.NearVisionLeft = &nvl.V
+		}
+		if testedBy.Valid {
+			i.TestedBy = &testedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -133,14 +193,30 @@ func (s *Service) ListOphthalIOPMonitoring(ctx context.Context) (*OphthalIOPMoni
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.MeasurementDate, &riop, &liop, &i.Method, &tod, &meds, &ctr, &ctl, &notes, &recordedBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan IOP monitoring"}
 		}
-		if riop.Valid { i.RightIOP = &riop.V }
-		if liop.Valid { i.LeftIOP = &liop.V }
-		if tod.Valid { i.TimeOfDay = &tod.V }
-		if meds.Valid { i.Medications = &meds.V }
-		if ctr.Valid { i.CornealThicknessRight = &ctr.V }
-		if ctl.Valid { i.CornealThicknessLeft = &ctl.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if recordedBy.Valid { i.RecordedBy = &recordedBy.V }
+		if riop.Valid {
+			i.RightIOP = &riop.V
+		}
+		if liop.Valid {
+			i.LeftIOP = &liop.V
+		}
+		if tod.Valid {
+			i.TimeOfDay = &tod.V
+		}
+		if meds.Valid {
+			i.Medications = &meds.V
+		}
+		if ctr.Valid {
+			i.CornealThicknessRight = &ctr.V
+		}
+		if ctl.Valid {
+			i.CornealThicknessLeft = &ctl.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if recordedBy.Valid {
+			i.RecordedBy = &recordedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -174,14 +250,30 @@ func (s *Service) ListOphthalCataractSurgery(ctx context.Context) (*OphthalCatar
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SurgeryDate, &i.Eye, &i.SurgeryType, &iolType, &iolPower, &surgeonID, &anesthesiaType, &complications, &povaR, &povaL, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cataract surgery"}
 		}
-		if iolType.Valid { i.IOLType = &iolType.V }
-		if iolPower.Valid { i.IOLPower = &iolPower.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
-		if anesthesiaType.Valid { i.AnesthesiaType = &anesthesiaType.V }
-		if complications.Valid { i.Complications = &complications.V }
-		if povaR.Valid { i.PostOpVARight = &povaR.V }
-		if povaL.Valid { i.PostOpVALeft = &povaL.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if iolType.Valid {
+			i.IOLType = &iolType.V
+		}
+		if iolPower.Valid {
+			i.IOLPower = &iolPower.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
+		if anesthesiaType.Valid {
+			i.AnesthesiaType = &anesthesiaType.V
+		}
+		if complications.Valid {
+			i.Complications = &complications.V
+		}
+		if povaR.Valid {
+			i.PostOpVARight = &povaR.V
+		}
+		if povaL.Valid {
+			i.PostOpVALeft = &povaL.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -214,11 +306,21 @@ func (s *Service) ListOphthalRetinalImaging(ctx context.Context) (*OphthalRetina
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ImageDate, &i.ImageType, &i.ImageURL, &i.Eye, &findings, &dx, &technicianID, &radiologistID, &report, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan retinal imaging"}
 		}
-		if findings.Valid { i.Findings = &findings.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if technicianID.Valid { i.TechnicianID = &technicianID.V }
-		if radiologistID.Valid { i.RadiologistID = &radiologistID.V }
-		if report.Valid { i.Report = &report.V }
+		if findings.Valid {
+			i.Findings = &findings.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if technicianID.Valid {
+			i.TechnicianID = &technicianID.V
+		}
+		if radiologistID.Valid {
+			i.RadiologistID = &radiologistID.V
+		}
+		if report.Valid {
+			i.Report = &report.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -253,24 +355,60 @@ func (s *Service) ListOphthalOpticalDispensing(ctx context.Context) (*OphthalOpt
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.DispenseDate, &prescriptionID, &frameType, &frameBrand, &lensType, &lensMaterial, &coating, &rSph, &rCyl, &rAxis, &rAdd, &lSph, &lCyl, &lAxis, &lAdd, &pd, &totalCost, &dispensedBy, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan optical dispensing"}
 		}
-		if prescriptionID.Valid { i.PrescriptionID = &prescriptionID.V }
-		if frameType.Valid { i.FrameType = &frameType.V }
-		if frameBrand.Valid { i.FrameBrand = &frameBrand.V }
-		if lensType.Valid { i.LensType = &lensType.V }
-		if lensMaterial.Valid { i.LensMaterial = &lensMaterial.V }
-		if coating.Valid { i.Coating = &coating.V }
-		if rSph.Valid { i.RightSph = &rSph.V }
-		if rCyl.Valid { i.RightCyl = &rCyl.V }
-		if rAxis.Valid { i.RightAxis = &rAxis.V }
-		if rAdd.Valid { i.RightAdd = &rAdd.V }
-		if lSph.Valid { i.LeftSph = &lSph.V }
-		if lCyl.Valid { i.LeftCyl = &lCyl.V }
-		if lAxis.Valid { i.LeftAxis = &lAxis.V }
-		if lAdd.Valid { i.LeftAdd = &lAdd.V }
-		if pd.Valid { i.PD = &pd.V }
-		if totalCost.Valid { i.TotalCost = &totalCost.V }
-		if dispensedBy.Valid { i.DispensedBy = &dispensedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if prescriptionID.Valid {
+			i.PrescriptionID = &prescriptionID.V
+		}
+		if frameType.Valid {
+			i.FrameType = &frameType.V
+		}
+		if frameBrand.Valid {
+			i.FrameBrand = &frameBrand.V
+		}
+		if lensType.Valid {
+			i.LensType = &lensType.V
+		}
+		if lensMaterial.Valid {
+			i.LensMaterial = &lensMaterial.V
+		}
+		if coating.Valid {
+			i.Coating = &coating.V
+		}
+		if rSph.Valid {
+			i.RightSph = &rSph.V
+		}
+		if rCyl.Valid {
+			i.RightCyl = &rCyl.V
+		}
+		if rAxis.Valid {
+			i.RightAxis = &rAxis.V
+		}
+		if rAdd.Valid {
+			i.RightAdd = &rAdd.V
+		}
+		if lSph.Valid {
+			i.LeftSph = &lSph.V
+		}
+		if lCyl.Valid {
+			i.LeftCyl = &lCyl.V
+		}
+		if lAxis.Valid {
+			i.LeftAxis = &lAxis.V
+		}
+		if lAdd.Valid {
+			i.LeftAdd = &lAdd.V
+		}
+		if pd.Valid {
+			i.PD = &pd.V
+		}
+		if totalCost.Valid {
+			i.TotalCost = &totalCost.V
+		}
+		if dispensedBy.Valid {
+			i.DispensedBy = &dispensedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -304,21 +442,51 @@ func (s *Service) ListOphthalContactLens(ctx context.Context) (*OphthalContactLe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.FittingDate, &i.LensType, &lensBrand, &lensMaterial, &wearingSchedule, &rPower, &rBC, &rDia, &lPower, &lBC, &lDia, &replacementSchedule, &fitAssessment, &orR, &orL, &fittedBy, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan contact lens"}
 		}
-		if lensBrand.Valid { i.LensBrand = &lensBrand.V }
-		if lensMaterial.Valid { i.LensMaterial = &lensMaterial.V }
-		if wearingSchedule.Valid { i.WearingSchedule = &wearingSchedule.V }
-		if rPower.Valid { i.RightPower = &rPower.V }
-		if rBC.Valid { i.RightBC = &rBC.V }
-		if rDia.Valid { i.RightDia = &rDia.V }
-		if lPower.Valid { i.LeftPower = &lPower.V }
-		if lBC.Valid { i.LeftBC = &lBC.V }
-		if lDia.Valid { i.LeftDia = &lDia.V }
-		if replacementSchedule.Valid { i.ReplacementSchedule = &replacementSchedule.V }
-		if fitAssessment.Valid { i.FitAssessment = &fitAssessment.V }
-		if orR.Valid { i.OverRefractionRight = &orR.V }
-		if orL.Valid { i.OverRefractionLeft = &orL.V }
-		if fittedBy.Valid { i.FittedBy = &fittedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if lensBrand.Valid {
+			i.LensBrand = &lensBrand.V
+		}
+		if lensMaterial.Valid {
+			i.LensMaterial = &lensMaterial.V
+		}
+		if wearingSchedule.Valid {
+			i.WearingSchedule = &wearingSchedule.V
+		}
+		if rPower.Valid {
+			i.RightPower = &rPower.V
+		}
+		if rBC.Valid {
+			i.RightBC = &rBC.V
+		}
+		if rDia.Valid {
+			i.RightDia = &rDia.V
+		}
+		if lPower.Valid {
+			i.LeftPower = &lPower.V
+		}
+		if lBC.Valid {
+			i.LeftBC = &lBC.V
+		}
+		if lDia.Valid {
+			i.LeftDia = &lDia.V
+		}
+		if replacementSchedule.Valid {
+			i.ReplacementSchedule = &replacementSchedule.V
+		}
+		if fitAssessment.Valid {
+			i.FitAssessment = &fitAssessment.V
+		}
+		if orR.Valid {
+			i.OverRefractionRight = &orR.V
+		}
+		if orL.Valid {
+			i.OverRefractionLeft = &orL.V
+		}
+		if fittedBy.Valid {
+			i.FittedBy = &fittedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -354,20 +522,48 @@ func (s *Service) ListOphthalGlaucomaMonitoring(ctx context.Context) (*OphthalGl
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssessmentDate, &dx, &stage, &rcdr, &lcdr, &rrnt, &lrnt, &rvf, &lvf, &meds, &targetIOP, &compliance, &nextFollowup, &assessedBy, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan glaucoma monitoring"}
 		}
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if stage.Valid { i.Stage = &stage.V }
-		if rcdr.Valid { i.RightCupDiscRatio = &rcdr.V }
-		if lcdr.Valid { i.LeftCupDiscRatio = &lcdr.V }
-		if rrnt.Valid { i.RightRNFLThickness = &rrnt.V }
-		if lrnt.Valid { i.LeftRNFLThickness = &lrnt.V }
-		if rvf.Valid { i.RightVisualField = &rvf.V }
-		if lvf.Valid { i.LeftVisualField = &lvf.V }
-		if len(meds) > 0 { i.Medications = meds }
-		if targetIOP.Valid { i.TargetIOP = &targetIOP.V }
-		if compliance.Valid { i.Compliance = &compliance.V }
-		if nextFollowup.Valid { i.NextFollowup = &nextFollowup.V }
-		if assessedBy.Valid { i.AssessedBy = &assessedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if stage.Valid {
+			i.Stage = &stage.V
+		}
+		if rcdr.Valid {
+			i.RightCupDiscRatio = &rcdr.V
+		}
+		if lcdr.Valid {
+			i.LeftCupDiscRatio = &lcdr.V
+		}
+		if rrnt.Valid {
+			i.RightRNFLThickness = &rrnt.V
+		}
+		if lrnt.Valid {
+			i.LeftRNFLThickness = &lrnt.V
+		}
+		if rvf.Valid {
+			i.RightVisualField = &rvf.V
+		}
+		if lvf.Valid {
+			i.LeftVisualField = &lvf.V
+		}
+		if len(meds) > 0 {
+			i.Medications = meds
+		}
+		if targetIOP.Valid {
+			i.TargetIOP = &targetIOP.V
+		}
+		if compliance.Valid {
+			i.Compliance = &compliance.V
+		}
+		if nextFollowup.Valid {
+			i.NextFollowup = &nextFollowup.V
+		}
+		if assessedBy.Valid {
+			i.AssessedBy = &assessedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -402,19 +598,45 @@ func (s *Service) ListOphthalPediatricEye(ctx context.Context) (*OphthalPediatri
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &i.AgeAtVisit, &fixation, &tracking, &accommodation, &stereopsis, &colorVision, &ocularAlignment, &crr, &crl, &i.AmblyopiaPresent, &amblyopiaTreatment, &patchHours, &i.GlassesPrescribed, &followUp, &examinedBy, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pediatric eye"}
 		}
-		if fixation.Valid { i.Fixation = &fixation.V }
-		if tracking.Valid { i.Tracking = &tracking.V }
-		if accommodation.Valid { i.Accommodation = &accommodation.V }
-		if stereopsis.Valid { i.Stereopsis = &stereopsis.V }
-		if colorVision.Valid { i.ColorVision = &colorVision.V }
-		if ocularAlignment.Valid { i.OcularAlignment = &ocularAlignment.V }
-		if crr.Valid { i.CycloplegicRefractionRight = &crr.V }
-		if crl.Valid { i.CycloplegicRefractionLeft = &crl.V }
-		if amblyopiaTreatment.Valid { i.AmblyopiaTreatment = &amblyopiaTreatment.V }
-		if patchHours.Valid { i.PatchHours = &patchHours.V }
-		if followUp.Valid { i.FollowUp = &followUp.V }
-		if examinedBy.Valid { i.ExaminedBy = &examinedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if fixation.Valid {
+			i.Fixation = &fixation.V
+		}
+		if tracking.Valid {
+			i.Tracking = &tracking.V
+		}
+		if accommodation.Valid {
+			i.Accommodation = &accommodation.V
+		}
+		if stereopsis.Valid {
+			i.Stereopsis = &stereopsis.V
+		}
+		if colorVision.Valid {
+			i.ColorVision = &colorVision.V
+		}
+		if ocularAlignment.Valid {
+			i.OcularAlignment = &ocularAlignment.V
+		}
+		if crr.Valid {
+			i.CycloplegicRefractionRight = &crr.V
+		}
+		if crl.Valid {
+			i.CycloplegicRefractionLeft = &crl.V
+		}
+		if amblyopiaTreatment.Valid {
+			i.AmblyopiaTreatment = &amblyopiaTreatment.V
+		}
+		if patchHours.Valid {
+			i.PatchHours = &patchHours.V
+		}
+		if followUp.Valid {
+			i.FollowUp = &followUp.V
+		}
+		if examinedBy.Valid {
+			i.ExaminedBy = &examinedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -449,21 +671,51 @@ func (s *Service) ListOphthalCorneaClinic(ctx context.Context) (*OphthalCorneaCl
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &cc, &rc, &lc, &tr, &tl, &pr, &pl, &ecr, &ecl, &dx, &tp, &sp, &followUp, &examinedBy, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cornea clinic"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if rc.Valid { i.RightCornea = &rc.V }
-		if lc.Valid { i.LeftCornea = &lc.V }
-		if tr.Valid { i.TopographyRight = &tr.V }
-		if tl.Valid { i.TopographyLeft = &tl.V }
-		if pr.Valid { i.PachymetryRight = &pr.V }
-		if pl.Valid { i.PachymetryLeft = &pl.V }
-		if ecr.Valid { i.EndothelialCountRight = &ecr.V }
-		if ecl.Valid { i.EndothelialCountLeft = &ecl.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if tp.Valid { i.TreatmentPlan = &tp.V }
-		if sp.Valid { i.SurgicalPlan = &sp.V }
-		if followUp.Valid { i.FollowUp = &followUp.V }
-		if examinedBy.Valid { i.ExaminedBy = &examinedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if rc.Valid {
+			i.RightCornea = &rc.V
+		}
+		if lc.Valid {
+			i.LeftCornea = &lc.V
+		}
+		if tr.Valid {
+			i.TopographyRight = &tr.V
+		}
+		if tl.Valid {
+			i.TopographyLeft = &tl.V
+		}
+		if pr.Valid {
+			i.PachymetryRight = &pr.V
+		}
+		if pl.Valid {
+			i.PachymetryLeft = &pl.V
+		}
+		if ecr.Valid {
+			i.EndothelialCountRight = &ecr.V
+		}
+		if ecl.Valid {
+			i.EndothelialCountLeft = &ecl.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if tp.Valid {
+			i.TreatmentPlan = &tp.V
+		}
+		if sp.Valid {
+			i.SurgicalPlan = &sp.V
+		}
+		if followUp.Valid {
+			i.FollowUp = &followUp.V
+		}
+		if examinedBy.Valid {
+			i.ExaminedBy = &examinedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -497,17 +749,39 @@ func (s *Service) ListOphthalLowVision(ctx context.Context) (*OphthalLowVisionLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssessmentDate, &varR, &varL, &vfr, &vfl, &cs, &gd, &recommendedAids, &i.TrainingProvided, &i.TrainingSessions, &fg, &outcomes, &assessedBy, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan low vision"}
 		}
-		if varR.Valid { i.VisualAcuityRight = &varR.V }
-		if varL.Valid { i.VisualAcuityLeft = &varL.V }
-		if vfr.Valid { i.VisualFieldRight = &vfr.V }
-		if vfl.Valid { i.VisualFieldLeft = &vfl.V }
-		if cs.Valid { i.ContrastSensitivity = &cs.V }
-		if gd.Valid { i.GlareDisability = &gd.V }
-		if len(recommendedAids) > 0 { i.RecommendedAids = recommendedAids }
-		if fg.Valid { i.FunctionalGoals = &fg.V }
-		if outcomes.Valid { i.Outcomes = &outcomes.V }
-		if assessedBy.Valid { i.AssessedBy = &assessedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if varR.Valid {
+			i.VisualAcuityRight = &varR.V
+		}
+		if varL.Valid {
+			i.VisualAcuityLeft = &varL.V
+		}
+		if vfr.Valid {
+			i.VisualFieldRight = &vfr.V
+		}
+		if vfl.Valid {
+			i.VisualFieldLeft = &vfl.V
+		}
+		if cs.Valid {
+			i.ContrastSensitivity = &cs.V
+		}
+		if gd.Valid {
+			i.GlareDisability = &gd.V
+		}
+		if len(recommendedAids) > 0 {
+			i.RecommendedAids = recommendedAids
+		}
+		if fg.Valid {
+			i.FunctionalGoals = &fg.V
+		}
+		if outcomes.Valid {
+			i.Outcomes = &outcomes.V
+		}
+		if assessedBy.Valid {
+			i.AssessedBy = &assessedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -541,15 +815,33 @@ func (s *Service) ListOphthalOculoplasty(ctx context.Context) (*OphthalOculoplas
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &procedureDate, &i.ProcedureType, &i.Eye, &surgeonID, &anesthesiaType, &preOpDx, &postOpDx, &complications, &postOpInstructions, &followUp, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan oculoplasty"}
 		}
-		if procedureDate.Valid { i.ProcedureDate = &procedureDate.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
-		if anesthesiaType.Valid { i.AnesthesiaType = &anesthesiaType.V }
-		if preOpDx.Valid { i.PreOpDiagnosis = &preOpDx.V }
-		if postOpDx.Valid { i.PostOpDiagnosis = &postOpDx.V }
-		if complications.Valid { i.Complications = &complications.V }
-		if postOpInstructions.Valid { i.PostOpInstructions = &postOpInstructions.V }
-		if followUp.Valid { i.FollowUp = &followUp.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if procedureDate.Valid {
+			i.ProcedureDate = &procedureDate.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
+		if anesthesiaType.Valid {
+			i.AnesthesiaType = &anesthesiaType.V
+		}
+		if preOpDx.Valid {
+			i.PreOpDiagnosis = &preOpDx.V
+		}
+		if postOpDx.Valid {
+			i.PostOpDiagnosis = &postOpDx.V
+		}
+		if complications.Valid {
+			i.Complications = &complications.V
+		}
+		if postOpInstructions.Valid {
+			i.PostOpInstructions = &postOpInstructions.V
+		}
+		if followUp.Valid {
+			i.FollowUp = &followUp.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

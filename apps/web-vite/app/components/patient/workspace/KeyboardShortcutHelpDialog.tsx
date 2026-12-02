@@ -1,5 +1,5 @@
 "use client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
+import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle, Kbd } from "@khanect/ui";
 
 interface Props {
   open: boolean;
@@ -23,21 +23,23 @@ const SHORTCUTS: Array<[string, string]> = [
 export function KeyboardShortcutHelpDialog({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogPopup className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          {SHORTCUTS.map(([key, desc]) => (
-            <div key={key} className="contents">
-              <dt>
-                <kbd className="rounded border bg-muted px-1.5 py-0.5 text-xs font-mono">{key}</kbd>
-              </dt>
-              <dd className="text-muted-foreground">{desc}</dd>
-            </div>
-          ))}
-        </dl>
-      </DialogContent>
+        <DialogPanel>
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+            {SHORTCUTS.map(([key, desc]) => (
+              <div key={key} className="contents">
+                <dt>
+                  <Kbd>{key}</Kbd>
+                </dt>
+                <dd className="text-muted-foreground">{desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </DialogPanel>
+      </DialogPopup>
     </Dialog>
   );
 }

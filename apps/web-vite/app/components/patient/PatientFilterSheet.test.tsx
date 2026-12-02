@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PatientFilterSheet, countActiveFilters } from "./PatientFilterSheet";
 import type { PatientFilters } from "./PatientFilterSheet";
+
 
 function readPatientFilterSheetSource() {
   return readFileSync(join(process.cwd(), "app/components/patient/PatientFilterSheet.tsx"), "utf8");
@@ -133,25 +134,31 @@ describe("PatientFilterSheet", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
 
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const onFiltersChange = vi.fn();
-    render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const onFiltersChange = vi.fn();
+      render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
 
-    await user.click(screen.getByTestId("created-after-trigger"));
-    await user.click(screen.getByRole("button", { name: /June 1st, 2026/i }));
+      await user.click(screen.getByTestId("created-after-trigger"));
+      await user.click(screen.getByRole("button", { name: /June 1st, 2026/i }));
+      expect(screen.getByTestId("created-after-trigger")).toHaveTextContent("1 Jun 2026");
 
-    await user.click(screen.getByTestId("created-before-trigger"));
-    await user.click(screen.getByRole("button", { name: /June 20th, 2026/i }));
+      // The start-date popover may still be animating out, so scope the end-date
+      // pick to the most recently opened calendar grid.
+      await user.click(screen.getByTestId("created-before-trigger"));
+      const endCalendar = screen.getAllByRole("grid").at(-1)!;
+      await user.click(within(endCalendar).getByRole("button", { name: /June 20th, 2026/i }));
 
-    await user.click(screen.getByTestId("filter-apply"));
-    expect(onFiltersChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        createdAfter: expect.stringMatching(/^\d{4}-\d{2}-01$/),
-        createdBefore: "2026-06-20",
-      }),
-    );
-
-    vi.useRealTimers();
+      await user.click(screen.getByTestId("filter-apply"));
+      expect(onFiltersChange).toHaveBeenCalledWith(
+        expect.objectContaining({
+          createdAfter: expect.stringMatching(/^\d{4}-\d{2}-01$/),
+          createdBefore: "2026-06-20",
+        }),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("applies sort selection", async () => {
@@ -213,26 +220,100 @@ describe("PatientFilterSheet", () => {
     expect(applyBtn.textContent).not.toContain("1");
   });
 
-  it("uses shadcn composition patterns for filter form controls", () => {
+  it("shows option labels (not raw values) in select triggers", async () => {
+    const user = userEvent.setup();
+    render(<PatientFilterSheet {...defaultProps} filters={{ sortBy: "createdAt" }} />);
+
+    expect(screen.getByRole("combobox", { name: /sort by/i })).toHaveTextContent("Date added");
+
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
+    expect(screen.getByRole("combobox", { name: /gender/i })).toHaveTextContent("Any");
+
+    await user.click(screen.getByRole("combobox", { name: /gender/i }));
+    await user.click(screen.getByRole("option", { name: "Prefer not to say" }));
+    expect(screen.getByRole("combobox", { name: /gender/i })).toHaveTextContent(
+      "Prefer not to say",
+    );
+  });
+
+  it("clears the gender filter when 'Any' is chosen again", async () => {
+    const user = userEvent.setup();
+    const onFiltersChange = vi.fn();
+    render(
+      <PatientFilterSheet
+        {...defaultProps}
+        filters={{ gender: "female" }}
+        onFiltersChange={onFiltersChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
+    await user.click(screen.getByRole("combobox", { name: /gender/i }));
+    await user.click(screen.getByRole("option", { name: "Any" }));
+
+    await user.click(screen.getByTestId("filter-apply"));
+    expect(onFiltersChange).toHaveBeenCalledWith(expect.objectContaining({ gender: undefined }));
+  });
+
+  it("toggles switch filters", async () => {
+    const user = userEvent.setup();
+    const onFiltersChange = vi.fn();
+    render(<PatientFilterSheet {...defaultProps} onFiltersChange={onFiltersChange} />);
+
+    await user.click(screen.getByRole("button", { name: /advanced filters/i }));
+    await user.click(screen.getByRole("switch", { name: /has email/i }));
+    await user.click(screen.getByRole("switch", { name: /has phone/i }));
+
+    await user.click(screen.getByTestId("filter-apply"));
+    expect(onFiltersChange).toHaveBeenCalledWith(
+      expect.objectContaining({ hasEmail: true, hasPhone: true }),
+    );
+  });
+
+  it("closes from the drawer close button", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<PatientFilterSheet {...defaultProps} onOpenChange={onOpenChange} />);
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  });
+
+  it("closes after applying filters", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<PatientFilterSheet {...defaultProps} onOpenChange={onOpenChange} />);
+
+    await user.click(screen.getByTestId("filter-apply"));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("uses coss composition patterns for filter form controls", () => {
     const source = readPatientFilterSheetSource();
 
-    expect(source).toContain("SheetFooter");
-    expect(source).toContain("data-[side=right]:sm:max-w-[504px]");
+    expect(source).toContain("<Drawer ");
+    expect(source).toContain('position="right"');
+    expect(source).toContain("DrawerPanel");
+    expect(source).toContain("DrawerFooter");
+    expect(source).toContain("max-w-[504px]");
     expect(source).toContain("Mail");
     expect(source).toContain("Phone");
     expect(source).toContain("Collapsible");
-    expect(source).toContain("FieldGroup");
-    expect(source).toContain("Field");
-    expect(source).toContain("FieldSet");
-    expect(source).toContain("FieldLegend");
-    expect(source).toContain("FieldSeparator");
+    expect(source).toContain("<Field>");
+    expect(source).toContain("<Fieldset");
+    expect(source).toContain("FieldsetLegend");
+    expect(source).toContain("<Separator />");
     expect(source).toContain("FieldDescription");
     expect(source).toContain("SelectGroup");
+    expect(source).toContain("items={options}");
     expect(source).toContain('data-testid="sort-direction"');
     expect(source).toContain("<Input");
     expect(source).toContain("<Calendar");
     expect(source).toContain("<Popover");
     expect(source).toContain("sideOffset={8}");
+    expect(source).not.toMatch(/Sheet(Content|Header|Footer|Title|Description)/);
+    expect(source).not.toMatch(/Field(Group|Set|Legend|Separator|Content)/);
+    expect(source).not.toContain("spacing={");
     expect(source).not.toContain('className="rounded-lg border"');
     expect(source).not.toContain('captionLayout="dropdown"');
     expect(source).not.toContain("Common filters");

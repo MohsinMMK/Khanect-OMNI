@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createRechartsMock } from "@/test/mocks/recharts";
@@ -136,6 +136,35 @@ describe("PatientRecordPageContent", () => {
     expect(screen.getByText("Clinical notes partially loaded.")).toBeInTheDocument();
   });
 
+  it("builds the identity header and modules from coss Card and Frame parts", () => {
+    render(<PatientRecordPageContent record={record} onBack={vi.fn()} />);
+
+    const heading = screen.getByRole("heading", { name: "Neha Rao" });
+    expect(heading.closest("[data-slot=card]")).not.toBeNull();
+
+    // Identity facts are a coss Frame list, one FramePanel per fact.
+    const identity = screen.getByRole("list", { name: "Identity and safety" });
+    expect(identity).toHaveAttribute("data-slot", "frame");
+    expect(within(identity).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(identity).getByText("Penicillin").closest("[data-slot=frame-panel]")).not.toBeNull();
+
+    // Timeline entries are FramePanels in a Frame list.
+    const timeline = screen.getByRole("list", { name: "Record timeline" });
+    expect(timeline).toHaveAttribute("data-slot", "frame");
+    expect(within(timeline).getAllByRole("listitem")).toHaveLength(5);
+  });
+
+  it("keeps the back button a labelled coss Button", async () => {
+    const user = userEvent.setup();
+    const onBack = vi.fn();
+    render(<PatientRecordPageContent record={record} onBack={onBack} />);
+
+    const back = screen.getByRole("button", { name: "Back to patients" });
+    expect(back).toHaveAttribute("data-slot", "button");
+    await user.click(back);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it("switches to the notes tab", async () => {
     const user = userEvent.setup();
     render(<PatientRecordPageContent record={record} onBack={vi.fn()} />);
@@ -144,5 +173,6 @@ describe("PatientRecordPageContent", () => {
 
     expect(screen.getByText("Progress note")).toBeInTheDocument();
     expect(screen.getByText("Reviewed symptoms and care plan.")).toBeInTheDocument();
+    expect(screen.getByText("Progress note").closest("[data-slot=frame-panel]")).not.toBeNull();
   });
 });

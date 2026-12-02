@@ -321,13 +321,13 @@ type DailyBedOccupancy struct {
 
 // BedOccupancyForecast represents a 7-day bed occupancy prediction.
 type BedOccupancyForecast struct {
-	GeneratedAt   time.Time            `json:"generated_at"`
-	TenantID      uuid.UUID            `json:"tenant_id"`
-	WardID        *string              `json:"ward_id,omitempty"`
-	WardName      *string              `json:"ward_name,omitempty"`
-	Historical    []DailyBedOccupancy  `json:"historical"`
-	Forecast      []ForecastDay        `json:"forecast"`
-	AccuracyScore float64              `json:"accuracy_score"` // 0-1, based on historical fit
+	GeneratedAt   time.Time           `json:"generated_at"`
+	TenantID      uuid.UUID           `json:"tenant_id"`
+	WardID        *string             `json:"ward_id,omitempty"`
+	WardName      *string             `json:"ward_name,omitempty"`
+	Historical    []DailyBedOccupancy `json:"historical"`
+	Forecast      []ForecastDay       `json:"forecast"`
+	AccuracyScore float64             `json:"accuracy_score"` // 0-1, based on historical fit
 }
 
 // ForecastDay represents a single predicted day.
@@ -341,28 +341,28 @@ type ForecastDay struct {
 
 // RevenueLeakagePattern represents a detected revenue anomaly.
 type RevenueLeakagePattern struct {
-	ID          uuid.UUID `json:"id"`
-	PatternType string    `json:"pattern_type"` // unbilled_service, no_show, claim_rejection
-	Severity    string    `json:"severity"`     // critical, warning, info
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	AmountAtRisk int64    `json:"amount_at_risk"` // paisa
-	Count       int       `json:"count"`
-	PatientID   *string   `json:"patient_id,omitempty"`
-	PatientName *string   `json:"patient_name,omitempty"`
-	DetectedAt  time.Time `json:"detected_at"`
+	ID           uuid.UUID `json:"id"`
+	PatternType  string    `json:"pattern_type"` // unbilled_service, no_show, claim_rejection
+	Severity     string    `json:"severity"`     // critical, warning, info
+	Title        string    `json:"title"`
+	Description  string    `json:"description"`
+	AmountAtRisk int64     `json:"amount_at_risk"` // paisa
+	Count        int       `json:"count"`
+	PatientID    *string   `json:"patient_id,omitempty"`
+	PatientName  *string   `json:"patient_name,omitempty"`
+	DetectedAt   time.Time `json:"detected_at"`
 }
 
 // RevenueLeakageReport aggregates all detected patterns.
 type RevenueLeakageReport struct {
-	GeneratedAt      time.Time               `json:"generated_at"`
-	TenantID         uuid.UUID               `json:"tenant_id"`
-	PeriodStart      string                  `json:"period_start"`
-	PeriodEnd        string                  `json:"period_end"`
-	TotalPatterns    int                     `json:"total_patterns"`
-	TotalAtRisk      int64                   `json:"total_at_risk"` // paisa
-	Patterns         []RevenueLeakagePattern `json:"patterns"`
-	PatternsByType   map[string]int          `json:"patterns_by_type"`
+	GeneratedAt    time.Time               `json:"generated_at"`
+	TenantID       uuid.UUID               `json:"tenant_id"`
+	PeriodStart    string                  `json:"period_start"`
+	PeriodEnd      string                  `json:"period_end"`
+	TotalPatterns  int                     `json:"total_patterns"`
+	TotalAtRisk    int64                   `json:"total_at_risk"` // paisa
+	Patterns       []RevenueLeakagePattern `json:"patterns"`
+	PatternsByType map[string]int          `json:"patterns_by_type"`
 }
 
 // VoiceEscalationMetrics represents P0 escalation statistics.

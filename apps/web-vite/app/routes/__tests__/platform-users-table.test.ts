@@ -17,7 +17,7 @@ describe("platform users table tenant name source contract", () => {
   it("table component displays tenantName instead of raw UUID", () => {
     const source = readComponentSource("platform-users-table.tsx");
     expect(source).toContain("tenantName");
-    expect(source).toContain("row.original.tenantName");
+    expect(source).toContain("tenantLabel(row.original)");
     expect(source).not.toContain("tenantId.slice(0, 8)");
   });
 

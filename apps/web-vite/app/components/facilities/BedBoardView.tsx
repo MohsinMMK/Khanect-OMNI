@@ -1,12 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@khanect/ui";
-import { cn } from "@khanect/ui/lib/utils";
-import { Bed, CheckCircle, WarningCircle, Wrench } from "@/components/icons/hugeicons";
-import { PageHeader, PageSurface } from "../shell/PageSurface";
-
-type BedStatus = "occupied" | "available" | "cleaning" | "maintenance";
+import { PageHeader, PageSurface } from "../shell/page-kit";
+import { BED_STATUS, BedTile, WardBedsCard, type BedStatus } from "./BedCard";
 
 interface BedItem {
   id: string;
@@ -21,29 +17,6 @@ interface Ward {
   subtitle: string;
   beds: BedItem[];
 }
-
-const statusConfig: Record<BedStatus, { accent: string; label: string; icon: React.ReactNode }> = {
-  occupied: {
-    accent: "text-primary",
-    label: "Occupied",
-    icon: <Bed />,
-  },
-  available: {
-    accent: "text-primary",
-    label: "Available",
-    icon: <CheckCircle />,
-  },
-  cleaning: {
-    accent: "text-muted-foreground",
-    label: "Cleaning",
-    icon: <WarningCircle />,
-  },
-  maintenance: {
-    accent: "text-destructive",
-    label: "Maintenance",
-    icon: <Wrench />,
-  },
-};
 
 function createMockData(): Ward[] {
   return [
@@ -101,68 +74,21 @@ function createMockData(): Ward[] {
   ];
 }
 
-function BedCard({ bed }: { bed: BedItem }) {
-  const config = statusConfig[bed.status];
-
-  const handleClick = () => {
-    if (bed.status === "occupied" && bed.patientName) {
-      window.alert(`Bed ${bed.number}\nPatient: ${bed.patientName}\nStatus: ${config.label}`);
-    } else {
-      window.alert(`Bed ${bed.number}\nStatus: ${config.label}`);
-    }
-  };
-
-  return (
-    <button
-      onClick={handleClick}
-      className="group flex min-h-24 w-full flex-col justify-between rounded-3xl border bg-card p-3 shadow-xs text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className={cn("size-2 rounded-full bg-muted-foreground", config.accent)} />
-        <span
-          className={cn(
-            "flex size-7 items-center justify-center rounded-2xl bg-background text-muted-foreground transition-colors group-hover:text-foreground",
-            config.accent,
-          )}
-        >
-          {config.icon}
-        </span>
-      </div>
-      <div>
-        <span className="text-2xl font-semibold leading-none tracking-tight">{bed.number}</span>
-        <p className="mt-1 truncate text-xs text-muted-foreground">{config.label}</p>
-      </div>
-    </button>
-  );
+function showBedDetails(bed: BedItem) {
+  const label = BED_STATUS[bed.status].label;
+  if (bed.status === "occupied" && bed.patientName) {
+    window.alert(`Bed ${bed.number}
+Patient: ${bed.patientName}
+Status: ${label}`);
+  } else {
+    window.alert(`Bed ${bed.number}
+Status: ${label}`);
+  }
 }
 
-function WardSection({ ward }: { ward: Ward }) {
-  const occupancy = useMemo(() => {
-    const occupied = ward.beds.filter((b) => b.status === "occupied").length;
-    return Math.round((occupied / ward.beds.length) * 100);
-  }, [ward.beds]);
-
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div>
-          <CardTitle className="text-lg tracking-tight">{ward.name}</CardTitle>
-          <CardDescription>{ward.subtitle}</CardDescription>
-        </div>
-        <div className="rounded-3xl bg-muted px-4 py-2 text-right">
-          <p className="text-2xl font-semibold tabular-nums leading-none">{occupancy}%</p>
-          <p className="mt-1 text-xs text-muted-foreground">Occupancy</p>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {ward.beds.map((bed) => (
-            <BedCard key={bed.id} bed={bed} />
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
+function wardOccupancy(ward: Ward) {
+  const occupied = ward.beds.filter((b) => b.status === "occupied").length;
+  return Math.round((occupied / ward.beds.length) * 100);
 }
 
 export function BedBoardView() {
@@ -174,7 +100,11 @@ export function BedBoardView() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         {wards.map((ward) => (
-          <WardSection key={ward.id} ward={ward} />
+          <WardBedsCard key={ward.id} name={ward.name} description={ward.subtitle} occupancy={wardOccupancy(ward)}>
+            {ward.beds.map((bed) => (
+              <BedTile key={bed.id} number={bed.number} status={bed.status} onClick={() => showBedDetails(bed)} />
+            ))}
+          </WardBedsCard>
         ))}
       </div>
     </PageSurface>

@@ -1,19 +1,25 @@
 import { useState, useMemo } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-
-import { Skeleton } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Frame,
+  Skeleton,
+} from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@khanect/ui";
-import { Calendar, Download, FileText, MagnifyingGlass, X } from "@/components/icons/hugeicons";
-import { toast } from "sonner";
+import { CalendarIcon, DownloadIcon, FileTextIcon, SearchIcon, XIcon } from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
 import { ExpandableInvoiceRow, type Invoice } from "./ExpandableInvoiceRow";
 import { InvoicePdfButton } from "./InvoicePdfButton";
@@ -80,7 +86,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
     });
   }, [invoices, searchQuery, dateFilter]);
 
-  const dateFilterLabel = {
+  const dateFilterLabel: Record<DateFilter, string> = {
     all: "All time",
     today: "Today",
     week: "This week",
@@ -90,69 +96,74 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
 
   if (isLoading) {
     return (
-      <div className="gap-y-4">
+      <div className="flex flex-col gap-4">
         <div className="flex gap-4">
           <Skeleton className="h-10 flex-1" />
           <Skeleton className="h-10 w-40" />
           <Skeleton className="h-10 w-32" />
         </div>
-        <div className="rounded-3xl border">
-          <div className="h-12 border-b bg-muted/50" />
+        <Frame className="w-full gap-1">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-16 border-b last:border-0">
-              <Skeleton className="h-full w-full" />
-            </div>
+            <Skeleton key={i} className="h-14 w-full" />
           ))}
-        </div>
+        </Frame>
       </div>
     );
   }
 
   if (invoices.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-          <FileText className="size-8 text-muted-foreground" />
-        </div>
-        <h3 className="text-lg font-semibold">No billing records</h3>
-        <p className="text-sm text-muted-foreground mt-1">
-          Billing records will appear here when invoices are created.
-        </p>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileTextIcon />
+          </EmptyMedia>
+          <EmptyTitle>No billing records</EmptyTitle>
+          <EmptyDescription>Billing records will appear here when invoices are created.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <div className="gap-y-4">
+    <div className="flex flex-col gap-4">
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
+        <InputGroup className="flex-1">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder="Search name or reservation ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-            >
-              <X data-icon="inline-end" />
-            </Button>
+            <InputGroupAddon align="inline-end">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                <XIcon />
+              </Button>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
-        <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
+        <Select
+          items={dateFilterLabel}
+          value={dateFilter}
+          onValueChange={(value) => {
+            if (value) setDateFilter(value);
+          }}
+        >
           <SelectTrigger aria-label="Date range" className="min-w-40">
-            <Calendar data-icon="inline-start" />
+            <CalendarIcon data-icon="inline-start" />
             <SelectValue />
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectPopup align="end">
             <SelectGroup>
               {(Object.keys(dateFilterLabel) as DateFilter[]).map((key) => (
                 <SelectItem key={key} value={key}>
@@ -160,7 +171,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
                 </SelectItem>
               ))}
             </SelectGroup>
-          </SelectContent>
+          </SelectPopup>
         </Select>
 
         <Button
@@ -186,34 +197,37 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
                 { key: "status", label: "Status" },
               ],
             );
-            toast.success(`Exported ${filteredInvoices.length} invoices`);
+            toastManager.add({
+              type: "success",
+              title: `Exported ${filteredInvoices.length} invoices`,
+            });
           }}
           data-testid="export-invoices-csv"
         >
-          <Download data-icon="inline-end" />
+          <DownloadIcon data-icon="inline-end" />
           Export
         </Button>
       </div>
 
       {/* Results count */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Showing {filteredInvoices.length} of {invoices.length} invoices
-        </p>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Showing {filteredInvoices.length} of {invoices.length} invoices
+      </p>
 
-      {/* Data Table */}
-      <div className="rounded-3xl border">
-        <Table>
+      {/* Data Table: coss card table in a Frame (p-table-4) */}
+      <Frame className="w-full">
+        <Table variant="card">
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
-              <TableHead className="w-[140px]">RESERVATION ID</TableHead>
-              <TableHead>PATIENT NAME</TableHead>
-              <TableHead className="text-center w-[100px]">BILLS</TableHead>
-              <TableHead className="w-[120px]">DATE</TableHead>
-              <TableHead className="w-[140px]">TOTAL AMOUNT</TableHead>
-              <TableHead className="w-[140px]">PAYMENT</TableHead>
-              <TableHead className="w-[100px]"></TableHead>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[140px]">Reservation ID</TableHead>
+              <TableHead>Patient name</TableHead>
+              <TableHead className="text-center w-[100px]">Bills</TableHead>
+              <TableHead className="w-[120px]">Date</TableHead>
+              <TableHead className="w-[140px]">Total amount</TableHead>
+              <TableHead className="w-[140px]">Payment</TableHead>
+              <TableHead className="w-[140px]">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -245,7 +259,7 @@ export function BillingTable({ invoices, isLoading, onPaymentClick }: BillingTab
             )}
           </TableBody>
         </Table>
-      </div>
+      </Frame>
     </div>
   );
 }

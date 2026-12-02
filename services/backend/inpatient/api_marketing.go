@@ -37,10 +37,18 @@ func (s *Service) ListMarketingCampaigns(ctx context.Context) (*MarketingCampaig
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.CampaignName, &i.CampaignType, &description, &targetAudience, &i.StartDate, &endDate, &i.Budget, &i.Spent, &i.Status, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan marketing campaign"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if len(targetAudience) > 0 { i.TargetAudience = targetAudience }
-		if endDate.Valid { i.EndDate = &endDate.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if len(targetAudience) > 0 {
+			i.TargetAudience = targetAudience
+		}
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -73,13 +81,27 @@ func (s *Service) ListMarketingLeads(ctx context.Context) (*MarketingLeadListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LeadSource, &i.FirstName, &lastName, &email, &phone, &interestedService, &campaignID, &assignedTo, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan marketing lead"}
 		}
-		if lastName.Valid { i.LastName = &lastName.V }
-		if email.Valid { i.Email = &email.V }
-		if phone.Valid { i.Phone = &phone.V }
-		if interestedService.Valid { i.InterestedService = &interestedService.V }
-		if campaignID.Valid { i.CampaignID = &campaignID.V }
-		if assignedTo.Valid { i.AssignedTo = &assignedTo.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if lastName.Valid {
+			i.LastName = &lastName.V
+		}
+		if email.Valid {
+			i.Email = &email.V
+		}
+		if phone.Valid {
+			i.Phone = &phone.V
+		}
+		if interestedService.Valid {
+			i.InterestedService = &interestedService.V
+		}
+		if campaignID.Valid {
+			i.CampaignID = &campaignID.V
+		}
+		if assignedTo.Valid {
+			i.AssignedTo = &assignedTo.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -113,11 +135,21 @@ func (s *Service) ListMarketingReferralPrograms(ctx context.Context) (*Marketing
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ProgramName, &i.ReferrerRewardType, &i.ReferrerRewardValue, &referredRewardType, &referredRewardValue, &termsConditions, &startDate, &endDate, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan referral program"}
 		}
-		if referredRewardType.Valid { i.ReferredRewardType = &referredRewardType.V }
-		if referredRewardValue.Valid { i.ReferredRewardValue = &referredRewardValue.V }
-		if termsConditions.Valid { i.TermsConditions = &termsConditions.V }
-		if startDate.Valid { i.StartDate = &startDate.V }
-		if endDate.Valid { i.EndDate = &endDate.V }
+		if referredRewardType.Valid {
+			i.ReferredRewardType = &referredRewardType.V
+		}
+		if referredRewardValue.Valid {
+			i.ReferredRewardValue = &referredRewardValue.V
+		}
+		if termsConditions.Valid {
+			i.TermsConditions = &termsConditions.V
+		}
+		if startDate.Valid {
+			i.StartDate = &startDate.V
+		}
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -151,12 +183,24 @@ func (s *Service) ListMarketingReferrals(ctx context.Context) (*MarketingReferra
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ProgramID, &referrerPatientID, &i.ReferrerName, &referrerContact, &referredName, &referredContact, &referredPatientID, &i.Status, &i.RewardGiven, &rewardDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan referral"}
 		}
-		if referrerPatientID.Valid { i.ReferrerPatientID = &referrerPatientID.V }
-		if referrerContact.Valid { i.ReferrerContact = &referrerContact.V }
-		if referredName.Valid { i.ReferredName = &referredName.V }
-		if referredContact.Valid { i.ReferredContact = &referredContact.V }
-		if referredPatientID.Valid { i.ReferredPatientID = &referredPatientID.V }
-		if rewardDate.Valid { i.RewardDate = &rewardDate.V }
+		if referrerPatientID.Valid {
+			i.ReferrerPatientID = &referrerPatientID.V
+		}
+		if referrerContact.Valid {
+			i.ReferrerContact = &referrerContact.V
+		}
+		if referredName.Valid {
+			i.ReferredName = &referredName.V
+		}
+		if referredContact.Valid {
+			i.ReferredContact = &referredContact.V
+		}
+		if referredPatientID.Valid {
+			i.ReferredPatientID = &referredPatientID.V
+		}
+		if rewardDate.Valid {
+			i.RewardDate = &rewardDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -190,9 +234,15 @@ func (s *Service) ListMarketingHealthPackages(ctx context.Context) (*MarketingHe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PackageName, &i.PackageType, &description, &includedServices, &i.OriginalPrice, &i.DiscountedPrice, &validityDays, &i.IsActive, &i.Featured, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan health package"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if len(includedServices) > 0 { i.IncludedServices = includedServices }
-		if validityDays.Valid { i.ValidityDays = &validityDays.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if len(includedServices) > 0 {
+			i.IncludedServices = includedServices
+		}
+		if validityDays.Valid {
+			i.ValidityDays = &validityDays.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -225,9 +275,15 @@ func (s *Service) ListMarketingOnlineWidgets(ctx context.Context) (*MarketingOnl
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.WidgetName, &i.WidgetType, &embedCode, &configuration, &pageURL, &i.Impressions, &i.Clicks, &i.Conversions, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan online widget"}
 		}
-		if embedCode.Valid { i.EmbedCode = &embedCode.V }
-		if len(configuration) > 0 { i.Configuration = configuration }
-		if pageURL.Valid { i.PageURL = &pageURL.V }
+		if embedCode.Valid {
+			i.EmbedCode = &embedCode.V
+		}
+		if len(configuration) > 0 {
+			i.Configuration = configuration
+		}
+		if pageURL.Valid {
+			i.PageURL = &pageURL.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -260,9 +316,15 @@ func (s *Service) ListMarketingPatientCRM(ctx context.Context) (*MarketingPatien
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LifecycleStage, &i.LeadScore, &lastInteraction, &i.InteractionCount, &preferredChannel, &i.Tags, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan patient CRM"}
 		}
-		if lastInteraction.Valid { i.LastInteraction = &lastInteraction.V }
-		if preferredChannel.Valid { i.PreferredChannel = &preferredChannel.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if lastInteraction.Valid {
+			i.LastInteraction = &lastInteraction.V
+		}
+		if preferredChannel.Valid {
+			i.PreferredChannel = &preferredChannel.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -294,7 +356,9 @@ func (s *Service) ListMarketingAnalytics(ctx context.Context) (*MarketingAnalyti
 		if err := rows.Scan(&i.ID, &i.TenantID, &campaignID, &i.MetricName, &i.MetricValue, &metricUnit, &channel, &i.Period, &i.CalculatedAt, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan marketing analytic"}
 		}
-		if campaignID.Valid { i.CampaignID = &campaignID.V }
+		if campaignID.Valid {
+			i.CampaignID = &campaignID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -329,10 +393,18 @@ func (s *Service) ListMarketingLandingPages(ctx context.Context) (*MarketingLand
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PageTitle, &i.Slug, &pageContent, &metaDescription, &campaignID, &i.Views, &i.Conversions, &i.IsPublished, &publishedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan landing page"}
 		}
-		if len(pageContent) > 0 { i.PageContent = pageContent }
-		if metaDescription.Valid { i.MetaDescription = &metaDescription.V }
-		if campaignID.Valid { i.CampaignID = &campaignID.V }
-		if publishedAt.Valid { i.PublishedAt = &publishedAt.V }
+		if len(pageContent) > 0 {
+			i.PageContent = pageContent
+		}
+		if metaDescription.Valid {
+			i.MetaDescription = &metaDescription.V
+		}
+		if campaignID.Valid {
+			i.CampaignID = &campaignID.V
+		}
+		if publishedAt.Valid {
+			i.PublishedAt = &publishedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -365,9 +437,15 @@ func (s *Service) ListMarketingEmailCampaigns(ctx context.Context) (*MarketingEm
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.CampaignID, &i.EmailSubject, &i.EmailBody, &senderName, &senderEmail, &i.RecipientCount, &i.OpenCount, &i.ClickCount, &i.BounceCount, &i.UnsubscribeCount, &sentAt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan email campaign"}
 		}
-		if senderName.Valid { i.SenderName = &senderName.V }
-		if senderEmail.Valid { i.SenderEmail = &senderEmail.V }
-		if sentAt.Valid { i.SentAt = &sentAt.V }
+		if senderName.Valid {
+			i.SenderName = &senderName.V
+		}
+		if senderEmail.Valid {
+			i.SenderEmail = &senderEmail.V
+		}
+		if sentAt.Valid {
+			i.SentAt = &sentAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -400,9 +478,15 @@ func (s *Service) ListMarketingSocialMediaPosts(ctx context.Context) (*Marketing
 		if err := rows.Scan(&i.ID, &i.TenantID, &campaignID, &i.Platform, &i.PostContent, &i.MediaURLs, &scheduledAt, &publishedAt, &i.Likes, &i.Shares, &i.Comments, &i.Clicks, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan social media post"}
 		}
-		if campaignID.Valid { i.CampaignID = &campaignID.V }
-		if scheduledAt.Valid { i.ScheduledAt = &scheduledAt.V }
-		if publishedAt.Valid { i.PublishedAt = &publishedAt.V }
+		if campaignID.Valid {
+			i.CampaignID = &campaignID.V
+		}
+		if scheduledAt.Valid {
+			i.ScheduledAt = &scheduledAt.V
+		}
+		if publishedAt.Valid {
+			i.PublishedAt = &publishedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -435,12 +519,24 @@ func (s *Service) ListMarketingPerformanceTracking(ctx context.Context) (*Market
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.TrackingPeriod, &i.TotalLeads, &i.TotalConversions, &i.TotalRevenue, &i.TotalSpend, &roiPercent, &cpa, &conversionRate, &topChannel, &topCampaign, &insights, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan performance tracking"}
 		}
-		if roiPercent.Valid { i.ROIPercent = &roiPercent.V }
-		if cpa.Valid { i.CPA = &cpa.V }
-		if conversionRate.Valid { i.ConversionRate = &conversionRate.V }
-		if topChannel.Valid { i.TopChannel = &topChannel.V }
-		if topCampaign.Valid { i.TopCampaign = &topCampaign.V }
-		if insights.Valid { i.Insights = &insights.V }
+		if roiPercent.Valid {
+			i.ROIPercent = &roiPercent.V
+		}
+		if cpa.Valid {
+			i.CPA = &cpa.V
+		}
+		if conversionRate.Valid {
+			i.ConversionRate = &conversionRate.V
+		}
+		if topChannel.Valid {
+			i.TopChannel = &topChannel.V
+		}
+		if topCampaign.Valid {
+			i.TopCampaign = &topCampaign.V
+		}
+		if insights.Valid {
+			i.Insights = &insights.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

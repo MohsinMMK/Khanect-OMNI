@@ -1,27 +1,33 @@
 import { useMemo, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Button } from "@khanect/ui";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
+import { Button, toastManager } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
-import { Skeleton } from "@khanect/ui";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Frame,
+  Skeleton,
+} from "@khanect/ui";
 import {
   Select,
-  SelectContent,
+  SelectPopup,
   SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@khanect/ui";
 import {
-  ArrowCounterClockwise,
-  Calendar,
-  CurrencyInr,
-  Download,
-  MagnifyingGlass,
-  X,
-} from "@/components/icons/hugeicons";
-import { toast } from "sonner";
-import { cn } from "@khanect/ui";
+  CalendarIcon,
+  DownloadIcon,
+  IndianRupeeIcon,
+  LockIcon,
+  SearchIcon,
+  XIcon,
+} from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
 import type { PaymentLedgerEntry } from "../../lib/server/view-types";
 
@@ -38,16 +44,6 @@ const methodLabels: Record<string, string> = {
   insurance: "Insurance",
   wallet: "Wallet",
   other: "Other",
-};
-
-const methodTones: Record<string, string> = {
-  cash: "bg-primary/15 text-primary",
-  card: "bg-primary/15 text-primary",
-  upi: "bg-secondary/15 text-muted-foreground",
-  bank_transfer: "bg-secondary/15 text-muted-foreground",
-  insurance: "bg-secondary/15 text-secondary-foreground",
-  wallet: "bg-primary/15 text-primary",
-  other: "bg-muted text-muted-foreground",
 };
 
 function formatCurrency(paisa: number): string {
@@ -116,29 +112,28 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
           <Skeleton className="h-10 w-40" />
           <Skeleton className="h-10 w-32" />
         </div>
-        <div className="rounded-3xl border">
-          <div className="h-12 border-b bg-muted/50" />
+        <Frame className="w-full gap-1">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-14 border-b last:border-0">
-              <Skeleton className="h-full w-full" />
-            </div>
+            <Skeleton key={i} className="h-14 w-full" />
           ))}
-        </div>
+        </Frame>
       </div>
     );
   }
 
   if (entries.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-          <CurrencyInr className="size-8 text-muted-foreground" />
-        </div>
-        <h3 className="text-lg font-semibold">No payment records</h3>
-        <p className="text-sm text-muted-foreground mt-1">
-          Payment ledger entries will appear here when payments are recorded.
-        </p>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <IndianRupeeIcon />
+          </EmptyMedia>
+          <EmptyTitle>No payment records</EmptyTitle>
+          <EmptyDescription>
+            Payment ledger entries will appear here when payments are recorded.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -146,33 +141,41 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
     <div className="flex flex-col gap-4">
       {/* Filters Bar */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
+        <InputGroup className="flex-1">
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          <InputGroupInput
             placeholder="Search patient, invoice, method or recorded by..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-9"
           />
           {searchQuery && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-7"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-            >
-              <X data-icon="inline-end" />
-            </Button>
+            <InputGroupAddon align="inline-end">
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                <XIcon />
+              </Button>
+            </InputGroupAddon>
           )}
-        </div>
+        </InputGroup>
 
-        <Select value={dateFilter} onValueChange={(value) => setDateFilter(value as DateFilter)}>
+        <Select
+          items={dateFilterLabel}
+          value={dateFilter}
+          onValueChange={(value) => {
+            if (value) setDateFilter(value);
+          }}
+        >
           <SelectTrigger aria-label="Date range" className="min-w-40">
-            <Calendar data-icon="inline-start" />
+            <CalendarIcon data-icon="inline-start" />
             <SelectValue />
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectPopup align="end">
             <SelectGroup>
               {(Object.keys(dateFilterLabel) as DateFilter[]).map((key) => (
                 <SelectItem key={key} value={key}>
@@ -180,7 +183,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                 </SelectItem>
               ))}
             </SelectGroup>
-          </SelectContent>
+          </SelectPopup>
         </Select>
 
         <Button
@@ -214,10 +217,13 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                 { key: "notes", label: "Notes" },
               ],
             );
-            toast.success(`Exported ${filteredEntries.length} ledger entries`);
+            toastManager.add({
+              type: "success",
+              title: `Exported ${filteredEntries.length} ledger entries`,
+            });
           }}
         >
-          <Download data-icon="inline-end" />
+          <DownloadIcon data-icon="inline-end" />
           Export
         </Button>
       </div>
@@ -228,25 +234,25 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
           Showing {filteredEntries.length} of {entries.length} entries
         </p>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <ArrowCounterClockwise className="size-4" />
+          <LockIcon className="size-4" />
           <span>Immutable audit trail</span>
         </div>
       </div>
 
-      {/* Ledger Table */}
-      <div className="rounded-3xl border overflow-hidden">
-        <Table>
+      {/* Ledger Table: coss card table in a Frame (p-table-4) */}
+      <Frame className="w-full">
+        <Table variant="card">
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
-              <TableHead className="w-[120px]">DATE</TableHead>
-              <TableHead className="w-[100px]">TYPE</TableHead>
-              <TableHead className="text-right w-[120px]">AMOUNT</TableHead>
-              <TableHead className="w-[110px]">METHOD</TableHead>
-              <TableHead className="w-[130px]">INVOICE</TableHead>
-              <TableHead>PATIENT</TableHead>
-              <TableHead className="w-[140px]">RECORDED BY</TableHead>
-              <TableHead className="w-[120px] text-right">BALANCE</TableHead>
-              <TableHead className="min-w-[140px]">NOTES</TableHead>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[120px]">Date</TableHead>
+              <TableHead className="w-[100px]">Type</TableHead>
+              <TableHead className="text-right w-[120px]">Amount</TableHead>
+              <TableHead className="w-[110px]">Method</TableHead>
+              <TableHead className="w-[130px]">Invoice</TableHead>
+              <TableHead>Patient</TableHead>
+              <TableHead className="w-[140px]">Recorded by</TableHead>
+              <TableHead className="w-[120px] text-right">Balance</TableHead>
+              <TableHead className="min-w-[140px]">Notes</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -258,7 +264,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
               </TableRow>
             ) : (
               filteredEntries.map((entry) => (
-                <TableRow key={entry.id} className="cursor-pointer">
+                <TableRow key={entry.id}>
                   <TableCell className="text-muted-foreground">
                     {formatDate(entry.created_at)}
                   </TableCell>
@@ -278,14 +284,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
                     {formatCurrency(entry.amount)}
                   </TableCell>
                   <TableCell>
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-2xl px-2 py-0.5 text-xs font-medium",
-                        methodTones[entry.method] || "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {methodLabels[entry.method] || entry.method}
-                    </span>
+                    <Badge variant="outline">{methodLabels[entry.method] || entry.method}</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {entry.invoice_number || "—"}
@@ -308,7 +307,7 @@ export function PaymentLedgerTable({ entries, isLoading }: PaymentLedgerTablePro
             )}
           </TableBody>
         </Table>
-      </div>
+      </Frame>
     </div>
   );
 }

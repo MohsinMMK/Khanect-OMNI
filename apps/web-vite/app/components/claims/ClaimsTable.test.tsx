@@ -126,16 +126,25 @@ describe("ClaimsTable", () => {
     expect(screen.getByText("₹10,000.00")).toBeInTheDocument();
   });
 
-  it("shows empty state when no claims", () => {
-    render(<ClaimsTable claims={[]} />);
+  it("shows the coss empty state when no claims", () => {
+    const { container } = render(<ClaimsTable claims={[]} />);
 
-    expect(screen.getByText("No claims found")).toBeInTheDocument();
+    expect(screen.getByText("No claims found")).toHaveAttribute("data-slot", "empty-title");
+    expect(container.querySelector('[data-slot="empty"]')).not.toBeNull();
+  });
+
+  it("renders claims in a coss card table inside a frame", () => {
+    const { container } = render(<ClaimsTable claims={mockClaims} />);
+
+    const tableContainer = container.querySelector('[data-slot="table-container"]');
+    expect(tableContainer).toHaveAttribute("data-variant", "card");
+    expect(tableContainer?.closest('[data-slot="frame"]')).not.toBeNull();
   });
 
   it("shows skeleton loader when isLoading", () => {
     const { container } = render(<ClaimsTable claims={[]} isLoading />);
 
-    expect(container.querySelectorAll("[class*='animate-pulse']").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll("[data-slot='skeleton']").length).toBeGreaterThan(0);
   });
 
   it("calls onViewClaim when view button is clicked", async () => {

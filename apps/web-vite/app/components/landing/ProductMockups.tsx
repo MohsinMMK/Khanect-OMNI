@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  ArrowRight,
-  Bed,
-  CalendarCheck,
-  CheckCircle,
-  Heartbeat,
-  Hospital,
-  ShieldCheck,
-} from "@/components/icons/hugeicons";
+  ArrowRightIcon,
+  BedIcon,
+  CalendarCheckIcon,
+  CircleCheckIcon,
+  HeartPulseIcon,
+  HospitalIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import { cn } from "@khanect/ui";
 
 const queue = [
@@ -37,7 +37,7 @@ export function ProductConsoleMockup({ className }: { className?: string }) {
         <aside className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-full bg-[#edfce9] text-[#003c33]">
-              <Hospital data-icon="inline-start" />
+              <HospitalIcon data-icon="inline-start" />
             </div>
             <div>
               <p className="text-sm text-white">Network command</p>
@@ -54,7 +54,7 @@ export function ProductConsoleMockup({ className }: { className?: string }) {
                 )}
               >
                 <span>{item}</span>
-                <ArrowRight className="size-3" />
+                <ArrowRightIcon className="size-3" />
               </div>
             ))}
           </div>
@@ -87,7 +87,7 @@ export function ProductConsoleMockup({ className }: { className?: string }) {
                 "ICU pharmacy stock will cross reorder threshold in 14 hours.",
               ].map((line) => (
                 <div key={line} className="flex gap-3 rounded-xl bg-black/20 p-3 text-sm text-white/75">
-                  <CheckCircle className="mt-0.5 size-4 shrink-0 text-[#edfce9]" />
+                  <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-[#edfce9]" />
                   <span>{line}</span>
                 </div>
               ))}
@@ -110,13 +110,13 @@ export function HospitalPhotoCard({ className }: { className?: string }) {
               <p className="text-xs uppercase tracking-[0.08em] text-[#75758a]">Care flow</p>
               <p className="mt-1 text-2xl text-[#17171c]">Today at a glance</p>
             </div>
-            <Heartbeat className="size-7 text-[#ff7759]" />
+            <HeartPulseIcon className="size-7 text-[#ff7759]" />
           </div>
           <div className="grid gap-3">
             {[
-              { icon: CalendarCheck, label: "Scheduled consultations", value: "186" },
-              { icon: Bed, label: "Beds turning over", value: "42" },
-              { icon: ShieldCheck, label: "Consent reviews", value: "9" },
+              { icon: CalendarCheckIcon, label: "Scheduled consultations", value: "186" },
+              { icon: BedIcon, label: "Beds turning over", value: "42" },
+              { icon: ShieldCheckIcon, label: "Consent reviews", value: "9" },
             ].map((row) => {
               const Icon = row.icon;
               return (

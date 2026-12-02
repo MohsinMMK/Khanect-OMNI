@@ -1,6 +1,7 @@
 import { getStaffDatabase } from '../database';
 import { SyncQueueModel } from '../models';
-import { asNumber, asString, createQueueId, RawRecord, toTimestamp } from './utils';
+import { getCurrentSyncAuthor, isQueuedBy, type SyncItemAuthor } from '../../lib/sync/author';
+import { asNumber, asString, createQueueId, RawRecord, toTimestamp, registerRepositoryCache } from './utils';
 
 export type SyncQueueStatus = 'pending' | 'processing' | 'failed' | 'completed';
 
@@ -16,6 +17,10 @@ export interface SyncQueueItem {
   nextAttemptAt?: string;
   createdAt: string;
   updatedAt: string;
+  /** Staff member who queued the write (absent for items queued before schema v5). */
+  staffId?: string;
+  /** Tenant of the session that queued the write. */
+  tenantId?: string;
 }
 
 export interface EnqueueSyncItemInput {
@@ -24,6 +29,11 @@ export interface EnqueueSyncItemInput {
   operation: string;
   payload: Record<string, unknown>;
   lastError?: string;
+  /**
+   * Who is queuing the write. Defaults to the signed-in user; only tests and
+   * callers that already resolved the author should pass it.
+   */
+  author?: SyncItemAuthor | null;
 }
 
 export interface MarkSyncItemFailedOptions {
@@ -74,6 +84,8 @@ function parseSyncQueueItem(raw: RawRecord): SyncQueueItem | null {
     nextAttemptAt: asString(raw.next_attempt_at),
     createdAt,
     updatedAt,
+    staffId: asString(raw.staff_id),
+    tenantId: asString(raw.tenant_id),
   };
 }
 
@@ -89,10 +101,16 @@ function writeSyncQueueRaw(raw: RawRecord, item: SyncQueueItem): void {
   raw.next_attempt_at = item.nextAttemptAt ?? null;
   raw.created_at_iso = item.createdAt;
   raw.updated_at_iso = item.updatedAt;
+  raw.staff_id = item.staffId ?? null;
+  raw.tenant_id = item.tenantId ?? null;
 }
 
 const queueCache = new Map<string, SyncQueueItem>();
 let hydrated = false;
+registerRepositoryCache(() => {
+  queueCache.clear();
+  hydrated = false;
+});
 
 async function hydrateCache(): Promise<void> {
   if (hydrated) {
@@ -105,16 +123,39 @@ async function hydrateCache(): Promise<void> {
     return;
   }
 
+  const staleProcessingItems: SyncQueueItem[] = [];
   try {
     const records = await database.get<SyncQueueModel>('sync_queue').query().fetch();
     for (const record of records) {
       const queueItem = parseSyncQueueItem(record._raw as RawRecord);
-      if (queueItem) {
-        queueCache.set(queueItem.id, queueItem);
+      if (!queueItem) {
+        continue;
       }
+      if (queueItem.status === 'processing') {
+        staleProcessingItems.push(queueItem);
+        continue;
+      }
+      queueCache.set(queueItem.id, queueItem);
     }
   } catch (error) {
     console.log('Unable to hydrate sync queue from WatermelonDB.', error);
+  }
+
+  await recoverStaleProcessingItems(staleProcessingItems);
+}
+
+/**
+ * Hydration runs once per process, before any drain. An item persisted as
+ * `processing` therefore belongs to a drain that died with the previous
+ * process (crash / force-quit mid-request) and would otherwise never be
+ * listed again. Return it to `pending` so it is retried.
+ */
+async function recoverStaleProcessingItems(items: SyncQueueItem[]): Promise<void> {
+  const now = new Date().toISOString();
+  for (const item of items) {
+    const recovered: SyncQueueItem = { ...item, status: 'pending', updatedAt: now };
+    queueCache.set(recovered.id, recovered);
+    await persistItem(recovered);
   }
 }
 
@@ -153,6 +194,7 @@ async function persistItem(item: SyncQueueItem): Promise<void> {
 export async function enqueueSyncItem(input: EnqueueSyncItemInput): Promise<SyncQueueItem> {
   await hydrateCache();
 
+  const author = input.author === undefined ? await getCurrentSyncAuthor() : input.author;
   const now = new Date().toISOString();
   const item: SyncQueueItem = {
     id: createQueueId(),
@@ -165,6 +207,8 @@ export async function enqueueSyncItem(input: EnqueueSyncItemInput): Promise<Sync
     lastError: input.lastError,
     createdAt: now,
     updatedAt: now,
+    staffId: author?.staffId,
+    tenantId: author?.tenantId ?? undefined,
   };
 
   queueCache.set(item.id, item);
@@ -172,10 +216,16 @@ export async function enqueueSyncItem(input: EnqueueSyncItemInput): Promise<Sync
   return item;
 }
 
-export async function listPendingSyncItems(limit = 50): Promise<SyncQueueItem[]> {
+/**
+ * List items due for sync, oldest first.
+ * When `author` is given, only that user's items are returned, so another
+ * user's leftover items can neither be sent nor starve this user's queue.
+ */
+export async function listPendingSyncItems(limit = 50, author?: SyncItemAuthor): Promise<SyncQueueItem[]> {
   await hydrateCache();
 
   return Array.from(queueCache.values())
+    .filter((item) => (author ? isQueuedBy(item, author) : true))
     .filter((item) => {
       if (item.status === 'pending') {
         return true;

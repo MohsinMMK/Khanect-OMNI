@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
+	"encore.dev"
 	"encore.dev/beta/auth"
 	"encore.dev/beta/errs"
 	"encore.dev/storage/sqldb"
@@ -44,17 +46,23 @@ var secrets struct {
 
 // initService is called on service startup.
 func initService() (*Service, error) {
+	production := isProductionEnvironment(encore.Meta().Environment.Type)
 	config := &ABDMConfig{
-		GatewayURL:           getEnv("ABDM_GATEWAY_URL", "https://dev.abdm.gov.in/api"),
-		ClientID:             secrets.ABDMClientID,
-		ClientSecret:         secrets.ABDMClientSecret,
-		CMSuffix:             getEnv("ABDM_CM_SUFFIX", "@sbx"),
-		EnableCallbackVerify: getEnv("ABDM_ENABLE_CALLBACK_VERIFY", "true") == "true",
-		HIPID:                getEnv("ABDM_HIP_ID", ""),
-		HIUID:                getEnv("ABDM_HIU_ID", ""),
-		CallbackBaseURL:      getEnv("ABDM_CALLBACK_BASE_URL", ""),
-		RequestTimeout:       30 * time.Second,
-		MaxRetries:           3,
+		GatewayURL:               getEnv("ABDM_GATEWAY_URL", "https://dev.abdm.gov.in/api"),
+		ClientID:                 secrets.ABDMClientID,
+		ClientSecret:             secrets.ABDMClientSecret,
+		CMSuffix:                 getEnv("ABDM_CM_SUFFIX", "@sbx"),
+		EnableCallbackVerify:     resolveCallbackVerification(getEnv("ABDM_ENABLE_CALLBACK_VERIFY", "true"), production),
+		HIPID:                    getEnv("ABDM_HIP_ID", ""),
+		HIUID:                    getEnv("ABDM_HIU_ID", ""),
+		CallbackBaseURL:          getEnv("ABDM_CALLBACK_BASE_URL", ""),
+		RequestTimeout:           30 * time.Second,
+		MaxRetries:               3,
+		DataPushAllowedHosts:     ParseDataPushAllowedHosts(getEnv("ABDM_DATA_PUSH_ALLOWED_HOSTS", "")),
+		RequireDataPushAllowlist: production,
+	}
+	if production && len(config.DataPushAllowedHosts) == 0 {
+		safeError("ABDM_DATA_PUSH_ALLOWED_HOSTS is not set; HIP data pushes will be rejected")
 	}
 
 	client, err := NewClient(config)
@@ -65,8 +73,11 @@ func initService() (*Service, error) {
 	security := NewSecurityManager(secrets.ABDMClientSecret, config.EnableCallbackVerify)
 	if config.EnableCallbackVerify && secrets.ABDMCallbackKey != "" {
 		if err := security.SetCallbackPublicKey(secrets.ABDMCallbackKey); err != nil {
-			safeWarn("failed to set callback public key", "error", err)
+			safeError("failed to set callback public key", "error", err)
 		}
+	}
+	if config.EnableCallbackVerify && !security.HasVerificationKey() {
+		safeError("no ABDM callback verification key configured; callbacks will be rejected")
 	}
 
 	return &Service{
@@ -76,6 +87,23 @@ func initService() (*Service, error) {
 		config:           config,
 		linkTransactions: make(map[string]*linkTransaction),
 	}, nil
+}
+
+// isProductionEnvironment reports whether the Encore environment is production.
+func isProductionEnvironment(envType encore.EnvironmentType) bool {
+	return envType == encore.EnvProduction
+}
+
+// resolveCallbackVerification decides whether ABDM callback signatures are
+// verified. Anything other than an explicit "false" keeps verification on, and
+// production never allows it to be disabled.
+func resolveCallbackVerification(rawSetting string, production bool) bool {
+	requested := !strings.EqualFold(strings.TrimSpace(rawSetting), "false")
+	if !requested && production {
+		safeError("ABDM_ENABLE_CALLBACK_VERIFY=false is ignored in production; callback verification stays enabled")
+		return true
+	}
+	return requested
 }
 
 var defaultABDMService = sync.OnceValues(initService)
@@ -165,7 +193,7 @@ func (s *Service) extractTenantFromConsent(ctx context.Context, patientID string
 
 	tenantID, err := s.repo.ResolveTenantByPatientReference(ctx, patientID)
 	if err != nil {
-		safeError("failed to resolve tenant from consent", "patient_id", patientID, "error", err)
+		safeError("failed to resolve tenant from consent", "patient_ref_hash", HashSensitiveData(patientID), "error", err)
 		return uuid.Nil
 	}
 	return tenantID

@@ -1,9 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
-import { Badge } from "@khanect/ui";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@khanect/ui";
+import {
+  Button,
+  Card,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  Frame,
+  FramePanel,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  ToggleGroup,
+  ToggleGroupItem,
+  toastManager,
+} from "@khanect/ui";
 import {
   useReferrals,
   useUpdateReferralStatus,
@@ -11,48 +28,20 @@ import {
   type ReferralDetail,
 } from "@khanect/data-layer";
 import {
-  CheckCircle,
-  XCircle,
-  Clock,
-  Building,
-  User,
-  Eye,
-  Download,
-} from "@/components/icons/hugeicons";
-import { Button } from "@khanect/ui";
+  BuildingIcon,
+  CircleCheckIcon,
+  CircleXIcon,
+  ClockIcon,
+  DownloadIcon,
+  EyeIcon,
+  UserIcon,
+} from "lucide-react";
 import { exportToCsv } from "../../lib/csv-export";
-import { toast } from "sonner";
-import { ReferralDetailSheet } from "./ReferralDetailSheet";
-
-function StatusBadge({ status }: { status: string }) {
-  switch (status) {
-    case "pending":
-      return <Badge className="bg-muted text-muted-foreground">Pending</Badge>;
-    case "accepted":
-      return <Badge className="bg-primary/10 text-primary">Accepted</Badge>;
-    case "rejected":
-      return <Badge className="bg-destructive/10 text-destructive">Rejected</Badge>;
-    case "completed":
-      return <Badge className="bg-primary/10 text-primary">Completed</Badge>;
-    default:
-      return <Badge variant="outline">{status}</Badge>;
-  }
-}
-
-function PriorityBadge({ priority }: { priority: string }) {
-  switch (priority) {
-    case "emergency":
-      return <Badge className="bg-destructive/10 text-destructive text-xs">EMERGENCY</Badge>;
-    case "urgent":
-      return <Badge className="bg-muted text-muted-foreground text-xs">URGENT</Badge>;
-    default:
-      return (
-        <Badge variant="outline" className="text-xs">
-          Routine
-        </Badge>
-      );
-  }
-}
+import {
+  ReferralDetailSheet,
+  ReferralPriorityBadge,
+  ReferralStatusBadge,
+} from "./ReferralDetailSheet";
 
 interface ReferralListProps {
   direction: "sent" | "received";
@@ -96,7 +85,7 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
         { key: "hospital", label: "Hospital" },
       ],
     );
-    toast.success(`Exported ${referrals.length} referrals`);
+    toastManager.add({ type: "success", title: `Exported ${referrals.length} referrals` });
   };
 
   async function handleStatus(id: string, status: string) {
@@ -113,47 +102,36 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
 
   if (allReferrals.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed p-6 text-center">
-        <Clock className="mx-auto size-5 text-muted-foreground" />
-        <p className="mt-2 text-sm text-muted-foreground">No {direction} referrals</p>
-      </div>
+      <Empty className="py-6 md:py-6">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <ClockIcon />
+          </EmptyMedia>
+          <EmptyDescription>No {direction} referrals</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted-foreground uppercase tracking-wider">Status:</span>
-        {statusOptions.map((s) => (
-          <Button
-            key={s}
-            variant={statusFilter === s ? "secondary" : "outline"}
-            size="sm"
-            className="h-6 text-xs capitalize px-2"
-            onClick={() => setStatusFilter(s)}
-          >
-            {s}
-          </Button>
-        ))}
-        <span className="text-xs text-muted-foreground uppercase tracking-wider ml-2">
-          Priority:
-        </span>
-        {priorityOptions.map((p) => (
-          <Button
-            key={p}
-            variant={priorityFilter === p ? "secondary" : "outline"}
-            size="sm"
-            className="h-6 text-xs capitalize px-2"
-            onClick={() => setPriorityFilter(p)}
-          >
-            {p}
-          </Button>
-        ))}
+        <FilterToggleGroup
+          label="Status"
+          options={statusOptions}
+          value={statusFilter}
+          onChange={setStatusFilter}
+        />
+        <FilterToggleGroup
+          label="Priority"
+          options={priorityOptions}
+          value={priorityFilter}
+          onChange={setPriorityFilter}
+        />
         {(statusFilter !== "all" || priorityFilter !== "all") && (
           <Button
             variant="ghost"
-            size="sm"
-            className="h-6 text-xs px-2"
+            size="xs"
             onClick={() => {
               setStatusFilter("all");
               setPriorityFilter("all");
@@ -165,79 +143,103 @@ function ReferralList({ direction, runtime, onViewDetail }: ReferralListProps) {
       </div>
       {referrals.length > 0 && (
         <div className="flex justify-end">
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 h-7 text-xs"
-            onClick={handleExport}
-          >
-            <Download data-icon="inline-start" />
+          <Button variant="outline" size="xs" onClick={handleExport}>
+            <DownloadIcon data-icon="inline-start" />
             Export
           </Button>
         </div>
       )}
-      {referrals.length === 0 && (
-        <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-          No referrals match the selected filters.
-        </div>
-      )}
-      {referrals.map((r) => (
-        <div key={r.id} className="flex items-start gap-3 rounded-lg border p-3">
-          <div className="mt-0.5">
-            <User className="size-4 text-muted-foreground" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium">{r.patient_name}</span>
-                <PriorityBadge priority={r.priority} />
+      {referrals.length === 0 ? (
+        <Empty className="py-6 md:py-6">
+          <EmptyDescription>No referrals match the selected filters.</EmptyDescription>
+        </Empty>
+      ) : (
+        <Frame>
+          {referrals.map((r) => (
+            <FramePanel key={r.id} className="flex items-start gap-3 p-3">
+              <UserIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{r.patient_name}</span>
+                    <ReferralPriorityBadge priority={r.priority} />
+                  </div>
+                  <ReferralStatusBadge status={r.status} />
+                </div>
+                <p className="line-clamp-1 text-xs text-muted-foreground">{r.reason}</p>
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <BuildingIcon className="size-3" />
+                  {direction === "sent" ? "To:" : "From:"}{" "}
+                  {direction === "sent" ? r.to_hospital_name : r.from_hospital_name}
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <Button size="xs" variant="ghost" onClick={() => onViewDetail(r)}>
+                    <EyeIcon data-icon="inline-start" />
+                    View
+                  </Button>
+                  {direction === "received" && r.status === "pending" && (
+                    <>
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        onClick={() => handleStatus(r.id, "accepted")}
+                        disabled={actingId === r.id}
+                      >
+                        <CircleCheckIcon data-icon="inline-start" />
+                        Accept
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        className="text-destructive"
+                        onClick={() => handleStatus(r.id, "rejected")}
+                        disabled={actingId === r.id}
+                      >
+                        <CircleXIcon data-icon="inline-start" />
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
-              <StatusBadge status={r.status} />
-            </div>
-            <p className="mt-0.5 text-xs text-muted-foreground line-clamp-1">{r.reason}</p>
-            <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-              <Building className="size-3" />
-              {direction === "sent" ? "To:" : "From:"}{" "}
-              {direction === "sent" ? r.to_hospital_name : r.from_hospital_name}
-            </div>
-            <div className="mt-2 flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 text-xs"
-                onClick={() => onViewDetail(r)}
-              >
-                <Eye className="mr-1" data-icon="inline-end" />
-                View
-              </Button>
-              {direction === "received" && r.status === "pending" && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs"
-                    onClick={() => handleStatus(r.id, "accepted")}
-                    disabled={actingId === r.id}
-                  >
-                    <CheckCircle className="mr-1" data-icon="inline-end" />
-                    Accept
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs text-destructive"
-                    onClick={() => handleStatus(r.id, "rejected")}
-                    disabled={actingId === r.id}
-                  >
-                    <XCircle className="mr-1" data-icon="inline-end" />
-                    Reject
-                  </Button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      ))}
+            </FramePanel>
+          ))}
+        </Frame>
+      )}
+    </div>
+  );
+}
+
+/** One-of filter as a coss ToggleGroup: pressing the selected option again keeps it selected. */
+function FilterToggleGroup({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <ToggleGroup
+        aria-label={label}
+        variant="outline"
+        size="sm"
+        value={[value]}
+        onValueChange={(next) => {
+          if (next[0]) onChange(next[0]);
+        }}
+      >
+        {options.map((option) => (
+          <ToggleGroupItem key={option} value={option} className="capitalize">
+            {option}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     </div>
   );
 }
@@ -256,28 +258,28 @@ export function ReferralsPanel({ runtime }: { runtime: DataLayerRuntime }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-semibold">Referrals</CardTitle>
+        <CardTitle>Referrals</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardPanel>
         <Tabs defaultValue="incoming">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="incoming">Incoming</TabsTrigger>
-            <TabsTrigger value="outgoing">Outgoing</TabsTrigger>
+            <TabsTab value="incoming">Incoming</TabsTab>
+            <TabsTab value="outgoing">Outgoing</TabsTab>
           </TabsList>
-          <TabsContent value="incoming" className="mt-3">
+          <TabsPanel value="incoming" className="mt-3">
             <ReferralList
               direction="received"
               runtime={runtime}
               onViewDetail={(r) => handleViewDetail(r, "received")}
             />
-          </TabsContent>
-          <TabsContent value="outgoing" className="mt-3">
+          </TabsPanel>
+          <TabsPanel value="outgoing" className="mt-3">
             <ReferralList
               direction="sent"
               runtime={runtime}
               onViewDetail={(r) => handleViewDetail(r, "sent")}
             />
-          </TabsContent>
+          </TabsPanel>
         </Tabs>
 
         {selectedReferral && (
@@ -289,7 +291,7 @@ export function ReferralsPanel({ runtime }: { runtime: DataLayerRuntime }) {
             direction={detailDirection}
           />
         )}
-      </CardContent>
+      </CardPanel>
     </Card>
   );
 }

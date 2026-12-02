@@ -13,7 +13,7 @@ import { useAuthStore } from '../stores/authStore';
 import { startStaffSyncWorker, stopStaffSyncWorker } from '../lib/sync/worker';
 import { resolveStaffAuthRedirect } from '../lib/auth/route-guard';
 import { QueryProvider } from '../components/providers/QueryProvider';
-import { parseDeepLink, getStaffRoute } from '@khanect/shared/navigation';
+import { resolveDeepLinkPath } from '@khanect/shared/navigation';
 import { setupSupabaseAutoRefresh } from '../lib/supabase';
 
 export default function RootLayout() {
@@ -63,30 +63,15 @@ export default function RootLayout() {
     };
   }, [isAuthenticated]);
 
-  // Deep link handler — resolves khanect:// URLs into validated navigation targets
+  // Deep link handler — resolves khanect:// URLs into validated navigation targets.
+  // Only allowlisted staff routes with UUID ids resolve; malformed links for
+  // this app fall back to home; links for other apps/schemes are ignored.
   const handleDeepLink = useCallback(
     (url: string) => {
       if (!isAuthenticated) return;
 
-      const result = parseDeepLink(url);
-      if (!result.success) {
-        // Invalid deep link — stay on current screen
-        return;
-      }
-
-      // Only handle links targeting the staff app
-      if (result.data.app !== 'staff') return;
-
-      try {
-        const path = getStaffRoute(
-          result.data.route as Parameters<typeof getStaffRoute>[0],
-          result.data.params,
-        );
-        router.replace(path);
-      } catch {
-        // Unknown route — fall back to home
-        router.replace('/');
-      }
+      const path = resolveDeepLinkPath(url, 'staff');
+      if (path) router.replace(path);
     },
     [isAuthenticated, router],
   );
@@ -200,10 +185,10 @@ export default function RootLayout() {
             />
 
             {/* Detail screens — default stack push (slide from right) */}
-            <Stack.Screen name="patient/[id]" />
-            <Stack.Screen name="patient/[id]_vitals" />
-            <Stack.Screen name="patient/[id]_icu-vitals" />
-            <Stack.Screen name="patient/[id]_note" />
+            <Stack.Screen name="patient/[id]/index" />
+            <Stack.Screen name="patient/[id]/vitals" />
+            <Stack.Screen name="patient/[id]/icu-vitals" />
+            <Stack.Screen name="patient/[id]/note" />
 
             {/* Claims / Billing screens */}
             <Stack.Screen name="claims/upload" />

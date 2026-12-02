@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { render, screen } from "@testing-library/react";
-import { VideoCallDialog } from "./VideoCallDialog";
+import { VIDEO_CALL_ERROR, VideoCallDialog } from "./VideoCallDialog";
 
 const mockStartVideoCall = vi.fn();
 const mockEndCall = vi.fn();
@@ -8,7 +8,7 @@ const mockEndCall = vi.fn();
 import type { VoiceCallState } from "../../../lib/livekit/types";
 
 let mockLiveKitState: {
-  state: Pick<VoiceCallState, "status">;
+  state: Pick<VoiceCallState, "status"> & { error?: string };
   tokenData: null | {
     token: string;
     wsUrl: string;
@@ -94,6 +94,34 @@ describe("VideoCallDialog", () => {
     );
 
     expect(screen.getByText("Connecting...")).toBeInTheDocument();
+    // The coss Spinner, not a hand-rolled border spinner.
+    const spinner = document.querySelector(".lucide-loader-circle, .lucide-loader-2");
+    expect(spinner).not.toBeNull();
+    expect(spinner).toHaveClass("animate-spin");
+  });
+
+  it("styles the call stage with semantic tokens only", () => {
+    mockLiveKitState.isLoading = true;
+    mockLiveKitState.state = { status: "error", error: "x" };
+
+    render(
+      <VideoCallDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId="p-123"
+        patientName="Alice Smith"
+      />,
+    );
+
+    const popup = screen.getByText("Video Consult — Alice Smith").closest('[role="dialog"]')!;
+    const classes = Array.from(popup.querySelectorAll("*")).flatMap((el) =>
+      (el.getAttribute("class") ?? "").split(/\s+/),
+    );
+    expect(
+      classes.filter((cls) =>
+        /(?:^|:)(?:bg|text|border(?:-[xytrblse])?|ring|fill|stroke)-(?:black|white)(?![\w-])/.test(cls),
+      ),
+    ).toEqual([]);
   });
 
   it("renders video conference when token is available", () => {
@@ -132,5 +160,23 @@ describe("VideoCallDialog", () => {
     );
 
     expect(screen.getByText("Connection failed")).toBeInTheDocument();
+  });
+
+  it("shows fixed, safe copy on failure, never the server's error text", () => {
+    const raw = "twirp error: permission denied for room consult:p-123 (node 10.0.4.12)";
+    mockLiveKitState.state = { status: "error", error: raw };
+
+    const { baseElement } = render(
+      <VideoCallDialog
+        open={true}
+        onOpenChange={vi.fn()}
+        patientId="p-123"
+        patientName="Alice Smith"
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(VIDEO_CALL_ERROR);
+    expect(baseElement.textContent).not.toContain("twirp");
+    expect(baseElement.textContent).not.toContain("10.0.4.12");
   });
 });

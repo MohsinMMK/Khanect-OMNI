@@ -3,71 +3,32 @@
  *
  * Extracts claims from JWT payload for client-side UI gating.
  * These are convenience helpers — all security enforcement happens server-side.
+ *
+ * Claims are read from `app_metadata` / top-level custom claims only (see
+ * `@khanect/shared/auth`). `user_metadata` is user-editable and is never used:
+ * otherwise any staff member could grant themselves `super_admin` UI or
+ * another tenant's context via `supabase.auth.updateUser()`.
  */
 
-function base64UrlDecode(str: string): string {
-  const normalized = str.replace(/-/g, '+').replace(/_/g, '/');
-  const padding = normalized.length % 4;
-  const padded = padding ? normalized + '='.repeat(4 - padding) : normalized;
-  return atob(padded);
-}
+import { readTrustedJwtClaim } from '@khanect/shared/auth';
 
 /**
- * Decode JWT payload and extract role claim.
- * Searches user_metadata, then app_metadata, then top-level claim.
+ * Extract the staff role claim (lower-cased).
  */
 export function decodeJwtRole(token: string): string | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(base64UrlDecode(parts[1]));
-    const role =
-      payload?.user_metadata?.role ||
-      payload?.app_metadata?.role ||
-      payload?.role ||
-      null;
-    return typeof role === 'string' ? role.toLowerCase() : null;
-  } catch {
-    return null;
-  }
+  return readTrustedJwtClaim(token, 'role')?.toLowerCase() ?? null;
 }
 
 /**
- * Decode JWT payload and extract staff_id claim.
- * Searches user_metadata, then app_metadata, then falls back to sub (user_id).
+ * Extract the staff_id claim.
  */
 export function decodeJwtStaffId(token: string): string | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(base64UrlDecode(parts[1]));
-    const staffId =
-      payload?.user_metadata?.staff_id ||
-      payload?.app_metadata?.staff_id ||
-      payload?.staff_id ||
-      null;
-    return typeof staffId === 'string' ? staffId : null;
-  } catch {
-    return null;
-  }
+  return readTrustedJwtClaim(token, 'staff_id');
 }
 
 /**
- * Decode JWT payload and extract tenant_id claim.
- * Searches user_metadata, then app_metadata, then top-level claim.
+ * Extract the tenant_id claim.
  */
 export function decodeJwtTenantId(token: string): string | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(base64UrlDecode(parts[1]));
-    const tenantId =
-      payload?.user_metadata?.tenant_id ||
-      payload?.app_metadata?.tenant_id ||
-      payload?.tenant_id ||
-      null;
-    return typeof tenantId === 'string' ? tenantId : null;
-  } catch {
-    return null;
-  }
+  return readTrustedJwtClaim(token, 'tenant_id');
 }

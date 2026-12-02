@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Camera } from "@/components/icons/hugeicons";
+import { CameraIcon } from "lucide-react";
 import {
   Alert,
   AlertDescription,
@@ -9,18 +9,20 @@ import {
   AvatarFallback,
   AvatarImage,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   CardDescription,
-  Label,
+  Button,
+  Field,
+  FieldDescription,
+  FieldLabel,
   Input,
+  toastManager,
 } from "@khanect/ui";
 import { useAppForm } from "../forms/form-hook";
-import { FieldGroup } from "../forms/field";
 import * as v from "valibot";
 import { updateProfileServerFn, uploadAvatarServerFn } from "../../lib/server-fns/settings";
-import { toast } from "sonner";
 
 const AccountSettingsFormSchema = v.object({
   fullName: v.pipe(
@@ -59,11 +61,12 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
     mutationFn: (data: { fullName: string; avatarUrl?: string }) => updateProfileServerFn({ data }),
     onSuccess: () => {
       setSaved(true);
-      toast.success("Profile saved successfully");
+      toastManager.add({ type: "success", title: "Profile saved successfully" });
       setTimeout(() => setSaved(false), 3000);
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to save profile");
+      console.error("Profile save failed", error);
+      toastManager.add({ type: "error", title: "Couldn't save your profile. Try again." });
     },
   });
 
@@ -76,10 +79,11 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
     },
     onSuccess: (data) => {
       setAvatarUrl(data.avatarUrl);
-      toast.success("Avatar uploaded");
+      toastManager.add({ type: "success", title: "Avatar uploaded" });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to upload avatar");
+      console.error("Avatar upload failed", error);
+      toastManager.add({ type: "error", title: "Couldn't upload the avatar. Try again." });
     },
     onSettled: () => {
       setIsUploading(false);
@@ -95,10 +99,14 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       onChange: AccountSettingsFormSchema,
     },
     onSubmit: async ({ value }) => {
-      await updateMutation.mutateAsync({
-        fullName: value.fullName,
-        avatarUrl: avatarUrl || undefined,
-      });
+      try {
+        await updateMutation.mutateAsync({
+          fullName: value.fullName,
+          avatarUrl: avatarUrl || undefined,
+        });
+      } catch {
+        // The mutation's onError already logged it and showed the fixed toast.
+      }
     },
   });
 
@@ -108,12 +116,15 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
       if (!file) return;
 
       if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
-        toast.error("Please upload an image file (JPEG, PNG, WebP, or GIF)");
+        toastManager.add({
+          type: "error",
+          title: "Please upload an image file (JPEG, PNG, WebP, or GIF)",
+        });
         return;
       }
 
       if (file.size > MAX_AVATAR_SIZE) {
-        toast.error("File size must be less than 2MB");
+        toastManager.add({ type: "error", title: "File size must be less than 2MB" });
         return;
       }
 
@@ -128,7 +139,7 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
   };
 
   return (
-    <div className="gap-y-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Account</h1>
         <p className="text-sm text-muted-foreground">Manage your account settings and profile</p>
@@ -139,9 +150,9 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
           <CardTitle>Profile Information</CardTitle>
           <CardDescription>Update your profile details</CardDescription>
         </CardHeader>
-        <CardContent className="gap-y-4">
+        <CardPanel className="flex flex-col gap-4">
           {(updateMutation.error || uploadMutation.error) && (
-            <Alert variant="destructive">
+            <Alert variant="error">
               <AlertTitle>Update failed</AlertTitle>
               <AlertDescription>
                 {(updateMutation.error ?? uploadMutation.error)?.message}
@@ -157,36 +168,34 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
           )}
 
           {/* Avatar */}
-          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-            <button
-              type="button"
-              onClick={handleAvatarClick}
-              disabled={isUploading}
-              className="group relative cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Change avatar"
-            >
-              <Avatar className="size-24 ring-4 ring-background">
-                <AvatarImage src={avatarUrl || undefined} alt={profile.fullName || "User avatar"} />
-                <AvatarFallback className="text-2xl font-medium bg-gradient-to-br from-primary/20 to-primary/5">
-                  {getInitials(profile.fullName)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="size-6 text-white" />
-              </span>
-            </button>
-            <input
+          <div className="flex flex-col items-center gap-4 sm:flex-row">
+            <Avatar className="size-24">
+              <AvatarImage src={avatarUrl || undefined} alt={profile.fullName || "User avatar"} />
+              <AvatarFallback className="text-2xl">{getInitials(profile.fullName)}</AvatarFallback>
+            </Avatar>
+            <input type="file"
               ref={fileInputRef}
-              type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               onChange={handleFileChange}
               className="sr-only"
               aria-label="Upload avatar"
             />
-            <div className="flex flex-col gap-1 text-center sm:text-left">
-              <p className="text-sm font-medium">Profile photo</p>
+            <div className="flex flex-col items-center gap-2 sm:items-start">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleAvatarClick}
+                loading={isUploading}
+              >
+                <CameraIcon aria-hidden="true" data-icon="inline-start" />
+                Change avatar
+              </Button>
               <p className="text-xs text-muted-foreground">JPG, PNG, WebP or GIF. Max 2MB.</p>
-              {isUploading && <p className="text-xs text-muted-foreground">Uploading...</p>}
+              {isUploading && (
+                <p role="status" className="text-xs text-muted-foreground">
+                  Uploading...
+                </p>
+              )}
             </div>
           </div>
 
@@ -195,36 +204,24 @@ export function AccountSettings({ profile }: AccountSettingsProps) {
               e.preventDefault();
               form.handleSubmit();
             }}
-            className="gap-y-4"
+            className="flex flex-col gap-4"
           >
-            <FieldGroup>
-              <form.AppField name="fullName">
-                {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
-              </form.AppField>
-            </FieldGroup>
+            <form.AppField name="fullName">
+              {(field) => <field.TextField label="Name" placeholder="Enter your name" />}
+            </form.AppField>
 
             {/* Email (read-only) */}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={profile.email}
-                disabled
-                readOnly
-                className="bg-muted opacity-70"
-                aria-readonly="true"
-              />
-              <p className="text-xs text-muted-foreground">
-                Email cannot be changed. Contact support to update.
-              </p>
-            </div>
+            <Field disabled>
+              <FieldLabel>Email</FieldLabel>
+              <Input id="email" type="email" value={profile.email} readOnly aria-readonly="true" />
+              <FieldDescription>Email cannot be changed. Contact support to update.</FieldDescription>
+            </Field>
 
             <form.AppForm>
               <form.SubmitButton label="Save Changes" loadingLabel="Saving..." />
             </form.AppForm>
           </form>
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

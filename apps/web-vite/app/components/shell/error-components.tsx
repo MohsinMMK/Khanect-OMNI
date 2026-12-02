@@ -1,7 +1,19 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { WarningCircle, LockSimple, XCircle } from "@/components/icons/hugeicons";
-import { cn } from "@khanect/ui";
+import { CircleAlertIcon, CircleXIcon, LockKeyholeIcon } from "lucide-react";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@khanect/ui";
 import {
   getErrorMessage,
   isRecoverableAuthError,
@@ -17,11 +29,33 @@ import {
  * RouteErrorCard: In-page error within shell chrome.
  */
 
-const primaryButtonClass = cn(
-  "mt-4 inline-flex items-center justify-center rounded-md px-4 py-2",
-  "bg-primary text-primary-foreground text-sm font-medium",
-  "hover:bg-primary/90 transition-colors",
-);
+/** Full-page error layout: a centred coss Empty (p-empty-1) on the page background. */
+function FullPageEmpty({
+  icon,
+  title,
+  children,
+  actions,
+}: {
+  icon?: React.ReactNode;
+  title: string;
+  children?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-h-svh items-center justify-center bg-background p-4">
+      <Empty className="max-w-md">
+        <EmptyHeader>
+          {icon ? <EmptyMedia variant="icon">{icon}</EmptyMedia> : null}
+          <EmptyTitle role="heading" aria-level={1}>
+            {title}
+          </EmptyTitle>
+          {children}
+        </EmptyHeader>
+        {actions ? <EmptyContent>{actions}</EmptyContent> : null}
+      </Empty>
+    </div>
+  );
+}
 
 // Generate a correlation ID for error tracking
 function generateCorrelationId(): string {
@@ -29,7 +63,7 @@ function generateCorrelationId(): string {
 }
 
 interface RootErrorComponentProps {
-  error?: Error;
+  error?: unknown;
   reset?: () => void;
 }
 
@@ -38,34 +72,28 @@ export function RootErrorComponent(_props: RootErrorComponentProps) {
   const correlationId = generateCorrelationId();
 
   return (
-    <div className="min-h-svh flex items-center justify-center bg-background p-4">
-      <div className="max-w-md w-full text-center">
-        <WarningCircle className="size-12 text-destructive mx-auto mb-4" />
-        <h1 className="text-xl font-semibold">Something went wrong</h1>
-        <p className="text-base text-muted-foreground mt-2">
-          An unexpected error occurred. Reload the page or contact support.
-        </p>
-        <p className="font-mono text-xs text-muted-foreground mt-1">ID: {correlationId}</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className={primaryButtonClass}
-        >
-          Reload page
-        </button>
-      </div>
-    </div>
+    <FullPageEmpty
+      icon={<CircleAlertIcon aria-hidden="true" className="text-destructive" />}
+      title="Something went wrong"
+      actions={<Button onClick={() => window.location.reload()}>Reload page</Button>}
+    >
+      <EmptyDescription>
+        An unexpected error occurred. Reload the page or contact support.
+      </EmptyDescription>
+      <EmptyDescription>ID: {correlationId}</EmptyDescription>
+    </FullPageEmpty>
   );
 }
 
 // Auth error component for _authenticated.tsx
 interface AuthErrorComponentProps {
-  error?: Error;
+  error?: unknown;
 }
 
 export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
   const router = useRouter();
-  const errorMessage = getErrorMessage(error);
+  // SafeMessage: the raw error text is a development aid only; production shows the fixed copy.
+  const errorMessage = import.meta.env.DEV ? getErrorMessage(error) : "";
   const isConfigError = isSupabaseConfigError(error);
   const isTransportError = isServerFnTransportError(error);
   const shouldRedirectToLogin = !isConfigError && isRecoverableAuthError(error);
@@ -80,15 +108,14 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
 
   if (shouldRedirectToLogin) {
     return (
-      <div className="min-h-svh flex items-center justify-center bg-background p-4">
-        <div className="max-w-md w-full text-center">
-          <LockSimple className="size-10 text-destructive mx-auto mb-3" />
-          <h1 className="text-lg font-semibold">Redirecting to login</h1>
-          <p className="text-base text-muted-foreground mt-2">
-            Your session could not be restored. Sending you to the sign-in page.
-          </p>
-        </div>
-      </div>
+      <FullPageEmpty
+        icon={<LockKeyholeIcon aria-hidden="true" className="text-destructive" />}
+        title="Redirecting to login"
+      >
+        <EmptyDescription>
+          Your session could not be restored. Sending you to the sign-in page.
+        </EmptyDescription>
+      </FullPageEmpty>
     );
   }
 
@@ -107,27 +134,28 @@ export function AuthErrorComponent({ error }: AuthErrorComponentProps) {
       : { title: "Session could not be loaded", message: "Check your connection and try again." };
 
   return (
-    <div className="min-h-svh flex items-center justify-center bg-background p-4">
-      <div className="max-w-md w-full text-center">
-        <LockSimple className="size-10 text-destructive mx-auto mb-3" />
-        <h1 className="text-lg font-semibold">{errorContent.title}</h1>
-        <p className="text-base text-muted-foreground mt-2">{errorContent.message}</p>
-        {errorMessage && (
-          <p className="text-xs text-muted-foreground/70 mt-3 px-4 py-2 bg-muted rounded font-mono">
-            {errorMessage}
-          </p>
-        )}
-        <button type="button" onClick={() => router.invalidate()} className={primaryButtonClass}>
-          Try again
-        </button>
-        {isConfigError && (
-          <p className="text-xs text-muted-foreground mt-4">
-            Make sure <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> are set
-            in your <code>.env.local</code> file.
-          </p>
-        )}
-      </div>
-    </div>
+    <FullPageEmpty
+      icon={<LockKeyholeIcon aria-hidden="true" className="text-destructive" />}
+      title={errorContent.title}
+      actions={
+        <>
+          <Button onClick={() => router.invalidate()}>Try again</Button>
+          {isConfigError && (
+            <EmptyDescription>
+              Make sure <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> are
+              set in your <code>.env.local</code> file.
+            </EmptyDescription>
+          )}
+        </>
+      }
+    >
+      <EmptyDescription>{errorContent.message}</EmptyDescription>
+      {errorMessage && (
+        <Alert className="mt-2 text-start">
+          <AlertDescription>{errorMessage}</AlertDescription>
+        </Alert>
+      )}
+    </FullPageEmpty>
   );
 }
 
@@ -136,47 +164,35 @@ export function NotFoundComponent() {
   const router = useRouter();
 
   return (
-    <div className="min-h-svh flex items-center justify-center bg-background p-4">
-      <div className="max-w-sm w-full text-center">
-        <h1 className="text-xl font-semibold">Page not found</h1>
-        <p className="text-base text-muted-foreground mt-2">
-          The page you&apos;re looking for doesn&apos;t exist.
-        </p>
-        <button
-          type="button"
-          onClick={() => router.navigate({ to: "/dashboard" })}
-          className={primaryButtonClass}
-        >
-          Go to dashboard
-        </button>
-      </div>
-    </div>
+    <FullPageEmpty
+      title="Page not found"
+      actions={<Button onClick={() => router.navigate({ to: "/dashboard" })}>Go to dashboard</Button>}
+    >
+      <EmptyDescription>The page you&apos;re looking for doesn&apos;t exist.</EmptyDescription>
+    </FullPageEmpty>
   );
 }
 
 interface RouteErrorCardProps {
-  error: Error;
+  /** The router's error. Never shown: its text can carry server internals (SafeMessage). */
+  error: unknown;
   title?: string;
 }
 
 // In-page error card for route-specific errors
-export function RouteErrorCard({ error, title = "Error loading content" }: RouteErrorCardProps) {
+export function RouteErrorCard({ title = "Error loading content" }: RouteErrorCardProps) {
   const router = useRouter();
 
   return (
-    <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
-      <XCircle className="size-8 text-destructive mb-2" />
-      <h2 className="text-base font-semibold text-destructive">{title}</h2>
-      <p className="text-base text-muted-foreground mt-1">
-        {error.message || "An unexpected error occurred."}
-      </p>
-      <button
-        type="button"
-        onClick={() => router.history.back()}
-        className="text-sm text-primary hover:underline mt-3"
-      >
-        Go back
-      </button>
-    </div>
+    <Alert variant="error">
+      <CircleXIcon aria-hidden="true" />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>Refresh the page or try again later.</AlertDescription>
+      <AlertAction>
+        <Button size="xs" variant="outline" onClick={() => router.history.back()}>
+          Go back
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }

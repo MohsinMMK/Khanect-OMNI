@@ -1,8 +1,8 @@
-import { PencilSimple, Check, ArrowCounterClockwise, Plus } from "@/components/icons/hugeicons";
+import { CheckIcon, PencilLineIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
 import {
   Button,
   Tooltip,
-  TooltipContent,
+  TooltipPopup,
   TooltipProvider,
   TooltipTrigger,
 } from "@khanect/ui";
@@ -43,15 +43,15 @@ export function EditModeToolbar({
                 aria-pressed={isEditing}
               >
                 {isEditing ? (
-                  <Check aria-hidden="true" />
+                  <CheckIcon aria-hidden="true" />
                 ) : (
-                  <PencilSimple aria-hidden="true" />
+                  <PencilLineIcon aria-hidden="true" />
                 )}
               </Button>
             }
           />
           {/* Prefer top: toolbar sits high in the page; bottom often has no room at 390. */}
-          <TooltipContent side="top">{editActionLabel}</TooltipContent>
+          <TooltipPopup side="top">{editActionLabel}</TooltipPopup>
         </Tooltip>
 
         {isEditing && (
@@ -62,7 +62,7 @@ export function EditModeToolbar({
             onClick={onOpenPicker}
             className="gap-1.5"
           >
-            <Plus data-icon="inline-start" aria-hidden="true" />
+            <PlusIcon data-icon="inline-start" aria-hidden="true" />
             Add widget
           </Button>
         )}
@@ -78,11 +78,11 @@ export function EditModeToolbar({
                 aria-label={RESET_LAYOUT_LABEL}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <ArrowCounterClockwise aria-hidden="true" />
+                <RotateCcwIcon aria-hidden="true" />
               </Button>
             }
           />
-          <TooltipContent side="top">{RESET_LAYOUT_LABEL}</TooltipContent>
+          <TooltipPopup side="top">{RESET_LAYOUT_LABEL}</TooltipPopup>
         </Tooltip>
       </div>
     </TooltipProvider>

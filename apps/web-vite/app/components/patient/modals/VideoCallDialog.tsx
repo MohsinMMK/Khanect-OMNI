@@ -2,8 +2,11 @@
 
 import { useEffect } from "react";
 import { LiveKitRoom, VideoConference } from "@livekit/components-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@khanect/ui";
+import { Dialog, DialogPopup, DialogHeader, DialogTitle, Spinner } from "@khanect/ui";
 import { useLiveKit } from "../../../lib/livekit/useLiveKit";
+
+/** Fixed copy for a failed connection: the server's error text never reaches the page (SafeMessage). */
+export const VIDEO_CALL_ERROR = "We couldn't connect the video call. Check your connection and try again.";
 
 interface VideoCallDialogProps {
   open: boolean;
@@ -42,15 +45,15 @@ export function VideoCallDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl w-[90vw] h-[80vh] p-0 overflow-hidden flex flex-col">
+      <DialogPopup className="max-w-4xl w-[90vw] h-[80vh] p-0 overflow-hidden flex flex-col">
         <DialogHeader className="px-4 py-3 border-b shrink-0">
           <DialogTitle>Video Consult — {patientName}</DialogTitle>
         </DialogHeader>
-        <div className="flex-1 relative bg-black">
+        <div className="flex-1 relative bg-muted">
           {isLoading && (
-            <div className="absolute inset-0 flex items-center justify-center text-white">
+            <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
               <div className="flex flex-col items-center gap-3">
-                <div className="size-8 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <Spinner className="size-8" aria-hidden="true" />
                 <span className="text-sm">Connecting...</span>
               </div>
             </div>
@@ -69,15 +72,15 @@ export function VideoCallDialog({
             </LiveKitRoom>
           )}
           {state.status === "error" && !isLoading && (
-            <div className="absolute inset-0 flex items-center justify-center text-white">
-              <div className="text-center px-4">
-                <p className="text-destructive mb-2 font-medium">Connection failed</p>
-                <p className="text-sm text-white/70">{state.error}</p>
+            <div role="alert" className="absolute inset-0 flex items-center justify-center">
+              <div className="flex flex-col gap-2 px-4 text-center">
+                <p className="font-medium text-destructive">Connection failed</p>
+                <p className="text-sm text-muted-foreground">{VIDEO_CALL_ERROR}</p>
               </div>
             </div>
           )}
         </div>
-      </DialogContent>
+      </DialogPopup>
     </Dialog>
   );
 }

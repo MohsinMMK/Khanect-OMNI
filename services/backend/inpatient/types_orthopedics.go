@@ -50,27 +50,27 @@ type OrthoFracture struct {
 }
 
 type OrthoJointReplacement struct {
-	ID                 uuid.UUID  `json:"id"`
-	TenantID           uuid.UUID  `json:"tenant_id"`
-	PatientID          uuid.UUID  `json:"patient_id"`
-	SurgeryDate        time.Time  `json:"surgery_date"`
-	JointType          string     `json:"joint_type"`
-	Approach           *string    `json:"approach,omitempty"`
-	ImplantManufacturer *string   `json:"implant_manufacturer,omitempty"`
-	ImplantModel       *string    `json:"implant_model,omitempty"`
-	ImplantSize        *string    `json:"implant_size,omitempty"`
-	FixationMethod     *string    `json:"fixation_method,omitempty"`
-	BearingSurface     *string    `json:"bearing_surface,omitempty"`
-	PreOpScore         *float64   `json:"pre_op_score,omitempty"`
-	PostOpScore        *float64   `json:"post_op_score,omitempty"`
-	RangeOfMotionPre   *float64   `json:"range_of_motion_pre,omitempty"`
-	RangeOfMotionPost  *float64   `json:"range_of_motion_post,omitempty"`
-	Complications      *string    `json:"complications,omitempty"`
-	RevisionRequired   *bool      `json:"revision_required,omitempty"`
-	SurgeonID          *uuid.UUID `json:"surgeon_id,omitempty"`
-	Status             string     `json:"status"`
-	CreatedAt          time.Time  `json:"created_at"`
-	UpdatedAt          time.Time  `json:"updated_at"`
+	ID                  uuid.UUID  `json:"id"`
+	TenantID            uuid.UUID  `json:"tenant_id"`
+	PatientID           uuid.UUID  `json:"patient_id"`
+	SurgeryDate         time.Time  `json:"surgery_date"`
+	JointType           string     `json:"joint_type"`
+	Approach            *string    `json:"approach,omitempty"`
+	ImplantManufacturer *string    `json:"implant_manufacturer,omitempty"`
+	ImplantModel        *string    `json:"implant_model,omitempty"`
+	ImplantSize         *string    `json:"implant_size,omitempty"`
+	FixationMethod      *string    `json:"fixation_method,omitempty"`
+	BearingSurface      *string    `json:"bearing_surface,omitempty"`
+	PreOpScore          *float64   `json:"pre_op_score,omitempty"`
+	PostOpScore         *float64   `json:"post_op_score,omitempty"`
+	RangeOfMotionPre    *float64   `json:"range_of_motion_pre,omitempty"`
+	RangeOfMotionPost   *float64   `json:"range_of_motion_post,omitempty"`
+	Complications       *string    `json:"complications,omitempty"`
+	RevisionRequired    *bool      `json:"revision_required,omitempty"`
+	SurgeonID           *uuid.UUID `json:"surgeon_id,omitempty"`
+	Status              string     `json:"status"`
+	CreatedAt           time.Time  `json:"created_at"`
+	UpdatedAt           time.Time  `json:"updated_at"`
 }
 
 type OrthoArthroscopy struct {
@@ -157,27 +157,27 @@ type OrthoOrthotic struct {
 }
 
 type OrthoSpine struct {
-	ID                   uuid.UUID  `json:"id"`
-	TenantID             uuid.UUID  `json:"tenant_id"`
-	PatientID            uuid.UUID  `json:"patient_id"`
-	SurgeryDate          time.Time  `json:"surgery_date"`
-	Diagnosis            string     `json:"diagnosis"`
-	ProcedureType        string     `json:"procedure_type"`
-	Levels               *string    `json:"levels,omitempty"`
-	Approach             *string    `json:"approach,omitempty"`
-	ImplantType          *string    `json:"implant_type,omitempty"`
-	BloodLossML          *int       `json:"blood_loss_ml,omitempty"`
-	SurgeryDurationMinutes *int     `json:"surgery_duration_minutes,omitempty"`
-	Complications        *string    `json:"complications,omitempty"`
-	NeurologicOutcome    *string    `json:"neurologic_outcome,omitempty"`
-	PainScorePre         *float64   `json:"pain_score_pre,omitempty"`
-	PainScorePost        *float64   `json:"pain_score_post,omitempty"`
-	FunctionalScorePre   *float64   `json:"functional_score_pre,omitempty"`
-	FunctionalScorePost  *float64   `json:"functional_score_post,omitempty"`
-	SurgeonID            *uuid.UUID `json:"surgeon_id,omitempty"`
-	Status               string     `json:"status"`
-	CreatedAt            time.Time  `json:"created_at"`
-	UpdatedAt            time.Time  `json:"updated_at"`
+	ID                     uuid.UUID  `json:"id"`
+	TenantID               uuid.UUID  `json:"tenant_id"`
+	PatientID              uuid.UUID  `json:"patient_id"`
+	SurgeryDate            time.Time  `json:"surgery_date"`
+	Diagnosis              string     `json:"diagnosis"`
+	ProcedureType          string     `json:"procedure_type"`
+	Levels                 *string    `json:"levels,omitempty"`
+	Approach               *string    `json:"approach,omitempty"`
+	ImplantType            *string    `json:"implant_type,omitempty"`
+	BloodLossML            *int       `json:"blood_loss_ml,omitempty"`
+	SurgeryDurationMinutes *int       `json:"surgery_duration_minutes,omitempty"`
+	Complications          *string    `json:"complications,omitempty"`
+	NeurologicOutcome      *string    `json:"neurologic_outcome,omitempty"`
+	PainScorePre           *float64   `json:"pain_score_pre,omitempty"`
+	PainScorePost          *float64   `json:"pain_score_post,omitempty"`
+	FunctionalScorePre     *float64   `json:"functional_score_pre,omitempty"`
+	FunctionalScorePost    *float64   `json:"functional_score_post,omitempty"`
+	SurgeonID              *uuid.UUID `json:"surgeon_id,omitempty"`
+	Status                 string     `json:"status"`
+	CreatedAt              time.Time  `json:"created_at"`
+	UpdatedAt              time.Time  `json:"updated_at"`
 }
 
 type OrthoTrauma struct {
@@ -205,25 +205,25 @@ type OrthoTrauma struct {
 }
 
 type OrthoPediatric struct {
-	ID                 uuid.UUID  `json:"id"`
-	TenantID           uuid.UUID  `json:"tenant_id"`
-	PatientID          uuid.UUID  `json:"patient_id"`
-	VisitDate          time.Time  `json:"visit_date"`
-	Condition          string     `json:"condition"`
-	AgeAtDiagnosis     *int       `json:"age_at_diagnosis,omitempty"`
-	DevelopmentalHistory *string  `json:"developmental_history,omitempty"`
-	FamilyHistory      *string    `json:"family_history,omitempty"`
-	PhysicalExam       *string    `json:"physical_exam,omitempty"`
-	ImagingFindings    *string    `json:"imaging_findings,omitempty"`
-	Diagnosis          *string    `json:"diagnosis,omitempty"`
-	TreatmentPlan      *string    `json:"treatment_plan,omitempty"`
-	SurgicalPlan       *string    `json:"surgical_plan,omitempty"`
-	GrowthProjection   *string    `json:"growth_projection,omitempty"`
-	FollowUpSchedule   *string    `json:"follow_up_schedule,omitempty"`
-	SurgeonID          *uuid.UUID `json:"surgeon_id,omitempty"`
-	Status             string     `json:"status"`
-	CreatedAt          time.Time  `json:"created_at"`
-	UpdatedAt          time.Time  `json:"updated_at"`
+	ID                   uuid.UUID  `json:"id"`
+	TenantID             uuid.UUID  `json:"tenant_id"`
+	PatientID            uuid.UUID  `json:"patient_id"`
+	VisitDate            time.Time  `json:"visit_date"`
+	Condition            string     `json:"condition"`
+	AgeAtDiagnosis       *int       `json:"age_at_diagnosis,omitempty"`
+	DevelopmentalHistory *string    `json:"developmental_history,omitempty"`
+	FamilyHistory        *string    `json:"family_history,omitempty"`
+	PhysicalExam         *string    `json:"physical_exam,omitempty"`
+	ImagingFindings      *string    `json:"imaging_findings,omitempty"`
+	Diagnosis            *string    `json:"diagnosis,omitempty"`
+	TreatmentPlan        *string    `json:"treatment_plan,omitempty"`
+	SurgicalPlan         *string    `json:"surgical_plan,omitempty"`
+	GrowthProjection     *string    `json:"growth_projection,omitempty"`
+	FollowUpSchedule     *string    `json:"follow_up_schedule,omitempty"`
+	SurgeonID            *uuid.UUID `json:"surgeon_id,omitempty"`
+	Status               string     `json:"status"`
+	CreatedAt            time.Time  `json:"created_at"`
+	UpdatedAt            time.Time  `json:"updated_at"`
 }
 
 type OrthoRehab struct {
@@ -271,15 +271,39 @@ type OrthoImaging struct {
 }
 
 // Response wrappers
-type OrthoExamListResponse struct{ Data []OrthoExam `json:"data"` }
-type OrthoFractureListResponse struct{ Data []OrthoFracture `json:"data"` }
-type OrthoJointReplacementListResponse struct{ Data []OrthoJointReplacement `json:"data"` }
-type OrthoArthroscopyListResponse struct{ Data []OrthoArthroscopy `json:"data"` }
-type OrthoSportsInjuryListResponse struct{ Data []OrthoSportsInjury `json:"data"` }
-type OrthoPhysioListResponse struct{ Data []OrthoPhysio `json:"data"` }
-type OrthoOrthoticListResponse struct{ Data []OrthoOrthotic `json:"data"` }
-type OrthoSpineListResponse struct{ Data []OrthoSpine `json:"data"` }
-type OrthoTraumaListResponse struct{ Data []OrthoTrauma `json:"data"` }
-type OrthoPediatricListResponse struct{ Data []OrthoPediatric `json:"data"` }
-type OrthoRehabListResponse struct{ Data []OrthoRehab `json:"data"` }
-type OrthoImagingListResponse struct{ Data []OrthoImaging `json:"data"` }
+type OrthoExamListResponse struct {
+	Data []OrthoExam `json:"data"`
+}
+type OrthoFractureListResponse struct {
+	Data []OrthoFracture `json:"data"`
+}
+type OrthoJointReplacementListResponse struct {
+	Data []OrthoJointReplacement `json:"data"`
+}
+type OrthoArthroscopyListResponse struct {
+	Data []OrthoArthroscopy `json:"data"`
+}
+type OrthoSportsInjuryListResponse struct {
+	Data []OrthoSportsInjury `json:"data"`
+}
+type OrthoPhysioListResponse struct {
+	Data []OrthoPhysio `json:"data"`
+}
+type OrthoOrthoticListResponse struct {
+	Data []OrthoOrthotic `json:"data"`
+}
+type OrthoSpineListResponse struct {
+	Data []OrthoSpine `json:"data"`
+}
+type OrthoTraumaListResponse struct {
+	Data []OrthoTrauma `json:"data"`
+}
+type OrthoPediatricListResponse struct {
+	Data []OrthoPediatric `json:"data"`
+}
+type OrthoRehabListResponse struct {
+	Data []OrthoRehab `json:"data"`
+}
+type OrthoImagingListResponse struct {
+	Data []OrthoImaging `json:"data"`
+}

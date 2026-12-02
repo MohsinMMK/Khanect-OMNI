@@ -1,48 +1,36 @@
 name: Mobile E2E Tests
+
+# Manual only. Maestro flows need a built app running on an emulator/simulator,
+# which this workflow does not provision yet. It previously ran on every mobile
+# PR with `|| true`, so it always reported green without testing anything.
+# Run it from a runner/device that has the app installed (e.g. an EAS
+# development build on an Android emulator) until emulator provisioning lands.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'apps/mobile-patient/**'
-      - 'apps/mobile-staff/**'
-      - '.github/workflows/mobile-e2e.yaml'
+
 permissions:
   contents: read
 
 jobs:
-  e2e-patient:
+  e2e:
+    name: e2e-${{ matrix.app }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [patient, staff]
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
       - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 20
+          node-version-file: .nvmrc
       - name: Install Maestro
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
-          export PATH="$PATH:$HOME/.maestro/bin"
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run ${{ matrix.app }} E2E
+        working-directory: apps/mobile-${{ matrix.app }}
+        run: |
           maestro --version
-      - name: Run Patient E2E
-        working-directory: apps/mobile-patient
-        run: |
-          export PATH="$PATH:$HOME/.maestro/bin"
-          maestro test e2e/flows || true
-  e2e-staff:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 20
-      - name: Install Maestro
-        run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          export PATH="$PATH:$HOME/.maestro/bin"
-          maestro --version
-      - name: Run Staff E2E
-        working-directory: apps/mobile-staff
-        run: |
-          export PATH="$PATH:$HOME/.maestro/bin"
-          maestro test e2e/flows || true
+          maestro test e2e/flows

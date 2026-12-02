@@ -2,7 +2,9 @@
  * Engagement data helpers — proxy to Encore backend.
  */
 
+import type { UpdateReminderInput } from "@khanect/data-layer";
 import { getEncoreApiBaseUrl } from "./encore-fetch";
+import { safeServerError } from "./safe-error";
 
 export interface HealthTimelineEvent {
   id: string;
@@ -78,8 +80,8 @@ async function encoreFetch(
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Service unavailable" }));
-    throw new Error(`${path} failed: ${error.message || response.statusText}`);
+    const body = await response.text().catch(() => "");
+    throw safeServerError("Engagement request failed", { path, status: response.status, body });
   }
 
   return response.json();
@@ -153,7 +155,7 @@ export async function createReminder(
 
 export async function updateReminder(
   id: string,
-  data: { status: string },
+  data: UpdateReminderInput,
   ctx: { tenantId: string; userId: string; role: string },
 ): Promise<Reminder> {
   return encoreFetch(

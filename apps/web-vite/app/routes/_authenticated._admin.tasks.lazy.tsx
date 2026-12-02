@@ -1,7 +1,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { cn } from "@khanect/ui";
 import { TaskBoard } from "../components/tasks/TaskBoard";
-import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/tasks")({
   component: TasksPage,

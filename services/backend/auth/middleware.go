@@ -11,7 +11,8 @@ import (
 	"time"
 
 	"encore.dev/beta/auth"
-	"encore.dev/middleware"
+	"encore.dev/beta/errs"
+	"encore.dev/rlog"
 )
 
 // secrets holds the JWT secrets injected by Encore.
@@ -85,100 +86,18 @@ func ExtractBearerToken(r *http.Request) (string, error) {
 	return parts[1], nil
 }
 
-// JWTMiddleware validates JWT tokens and injects user context.
-func JWTMiddleware(config *AuthGatewayConfig) middleware.Signature {
-	return func(req middleware.Request, next middleware.Next) middleware.Response {
-		ctx := req.Context()
-		unauthorized := func(err error) middleware.Response {
-			return middleware.Response{
-				HTTPStatus: http.StatusUnauthorized,
-				Err:        fmt.Errorf("unauthorized: %w", err),
-			}
-		}
-
-		// Extract token from header
-		authHeader := ""
-		if data := req.Data(); data != nil {
-			authHeader = data.Headers.Get("Authorization")
-		}
-		token, err := ExtractBearerToken(&http.Request{
-			Header: http.Header{
-				"Authorization": []string{authHeader},
-			},
-		})
-		if err != nil {
-			return unauthorized(err)
-		}
-
-		// Validate token
-		claims, err := ValidateToken(ctx, token, config)
-		if err != nil {
-			return unauthorized(err)
-		}
-
-		// Create user context
-		userCtx := &UserContext{
-			UserID:      claims.Sub,
-			Email:       claims.Email,
-			Role:        claims.Role,
-			TenantID:    claims.TenantID,
-			IsEmergency: claims.IsEmergency,
-		}
-
-		// Extract role from app_metadata if not in top-level claims
-		if userCtx.Role == "" && claims.AppMetadata != nil {
-			if role, ok := claims.AppMetadata["role"].(string); ok {
-				userCtx.Role = role
-			}
-		}
-
-		// Extract tenant_id from app_metadata if not in top-level claims
-		if userCtx.TenantID == "" && claims.AppMetadata != nil {
-			if tenantID, ok := claims.AppMetadata["tenant_id"].(string); ok {
-				userCtx.TenantID = tenantID
-			}
-		}
-
-		// Extract patient_id from user_metadata or app_metadata
-		if claims.UserMetadata != nil {
-			if pid, ok := claims.UserMetadata["patient_id"].(string); ok {
-				userCtx.PatientID = pid
-			}
-		}
-		if userCtx.PatientID == "" && claims.AppMetadata != nil {
-			if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
-				userCtx.PatientID = pid
-			}
-		}
-
-		// Extract staff_id from user_metadata or app_metadata, fallback to user_id
-		if claims.UserMetadata != nil {
-			if sid, ok := claims.UserMetadata["staff_id"].(string); ok {
-				userCtx.StaffID = sid
-			}
-		}
-		if userCtx.StaffID == "" && claims.AppMetadata != nil {
-			if sid, ok := claims.AppMetadata["staff_id"].(string); ok {
-				userCtx.StaffID = sid
-			}
-		}
-		if userCtx.StaffID == "" {
-			userCtx.StaffID = userCtx.UserID
-		}
-
-		// Inject user context into request context
-		newCtx := WithUserContext(ctx, userCtx)
-		newReq := req.WithContext(newCtx)
-
-		return next(newReq)
-	}
-}
+// supabaseUserAudience is the "aud" claim Supabase GoTrue puts on end-user
+// access tokens (GOTRUE_JWT_AUD default).
+const supabaseUserAudience = "authenticated"
 
 // EncoreAuthHandler implements Encore's auth handler.
 //
 //encore:authhandler
 func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContext, error) {
 	config := DefaultConfig()
+	// Only Supabase end-user access tokens are accepted. anon / service_role
+	// keys carry no user identity and must never authenticate a request.
+	config.ExpectedAudience = supabaseUserAudience
 	// Load from environment overrides first for tests/local dev, then Encore secrets.
 	config.SupabaseURL = os.Getenv("SUPABASE_URL")
 	config.JWTSecret = os.Getenv("SUPABASE_JWT_SECRET")
@@ -194,6 +113,12 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 			return "", nil, err
 		}
 		claims = emergencyClaims
+	}
+
+	// Every authenticated request must be attributable to a user. A token
+	// without a subject is a credential problem (401), not an outage.
+	if strings.TrimSpace(claims.Sub) == "" {
+		return "", nil, &errs.Error{Code: errs.Unauthenticated, Message: "invalid token claims"}
 	}
 
 	userCtx := &UserContext{
@@ -216,40 +141,17 @@ func EncoreAuthHandler(ctx context.Context, token string) (auth.UID, *UserContex
 		}
 	}
 
-	// Extract patient_id from user_metadata or app_metadata
-	if claims.UserMetadata != nil {
-		if pid, ok := claims.UserMetadata["patient_id"].(string); ok {
-			userCtx.PatientID = pid
-		}
-	}
-	if userCtx.PatientID == "" && claims.AppMetadata != nil {
-		if pid, ok := claims.AppMetadata["patient_id"].(string); ok {
-			userCtx.PatientID = pid
-		}
-	}
-
-	// Extract staff_id from user_metadata or app_metadata, fallback to user_id
-	if claims.UserMetadata != nil {
-		if sid, ok := claims.UserMetadata["staff_id"].(string); ok {
-			userCtx.StaffID = sid
-		}
-	}
-	if userCtx.StaffID == "" && claims.AppMetadata != nil {
-		if sid, ok := claims.AppMetadata["staff_id"].(string); ok {
-			userCtx.StaffID = sid
-		}
-	}
-	if userCtx.StaffID == "" {
-		userCtx.StaffID = userCtx.UserID
-	}
+	// Authorization identities come only from administrator-controlled metadata.
+	userCtx.PatientID, userCtx.StaffID = trustedIdentityIDs(claims.Sub, claims.AppMetadata)
 
 	// Check profile status — revoked/suspended/inactive users must be blocked
 	// even if they hold a cryptographically valid JWT.
 	status, err := getProfileStatus(ctx, userCtx.UserID)
 	if err != nil {
-		// Log but don't fail open on DB errors — the frontend also checks status,
-		// so we default to active to avoid a DB outage locking out all users.
-		status = "active"
+		// A valid JWT does not establish that access has not been revoked.
+		// Fail closed with a retryable status when that check is unavailable.
+		rlog.Error("Authentication status lookup failed")
+		return "", nil, &errs.Error{Code: errs.Unavailable, Message: "Authentication status temporarily unavailable"}
 	}
 	userCtx.Status = status
 

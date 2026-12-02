@@ -1,8 +1,10 @@
-import { describe, it, expect, vi } from "vite-plus/test";
+import { beforeEach, describe, it, expect, vi } from "vite-plus/test";
 import { screen } from "@testing-library/react";
 import type React from "react";
 import { renderWithProviders } from "@/test/utils";
 import { AppShell } from "./AppShell";
+
+const router = vi.hoisted(() => ({ pathname: "/dashboard" }));
 
 // Mock the router hooks/components that AppShell and TopNav depend on
 vi.mock("@tanstack/react-router", async () => {
@@ -11,7 +13,7 @@ vi.mock("@tanstack/react-router", async () => {
   return {
     ...actual,
     useRouterState: () => ({
-      location: { pathname: "/dashboard" },
+      location: { pathname: router.pathname },
       matches: [{ routeId: "/_authenticated/_admin/dashboard" }],
     }),
     Link: ({
@@ -91,24 +93,25 @@ vi.mock("./RightSidebarDrawer", () => ({
   }),
 }));
 
+// AppShell only provides the palette state; AppSidebar renders the palette.
 vi.mock("@/components/command-palette", () => ({
   CommandPaletteProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  CommandPalette: () => null,
 }));
 
 vi.mock("@/components/shortcuts", () => ({
   ShortcutsHelp: () => null,
 }));
 
-vi.mock("sonner", () => ({
-  Toaster: () => null,
-}));
 
 vi.mock("@/components/notifications", () => ({
   NotificationCenter: () => <button data-testid="notification-center">Notifications</button>,
 }));
 
 describe("AppShell", () => {
+  beforeEach(() => {
+    router.pathname = "/dashboard";
+  });
+
   it("renders with admin persona", () => {
     renderWithProviders(<AppShell persona="admin" />);
 
@@ -155,4 +158,67 @@ describe("AppShell", () => {
     expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("app-main-canvas-shadow");
     expect(screen.getByTestId("sidebar-inset")).not.toHaveClass("md:shadow-xl");
   });
+
+  /** The scrolling column under the header that holds the routed page. */
+  const contentColumn = (container: HTMLElement) =>
+    container.querySelector<HTMLElement>('[class*="@container/main"]')!;
+
+  it.each(["/dashboard", "/tasks", "/facilities/map"])(
+    "keeps %s a fill-height route that does not scroll",
+    (pathname) => {
+      router.pathname = pathname;
+      const { container } = renderWithProviders(<AppShell persona="admin" />);
+      expect(contentColumn(container)).toHaveClass("overflow-hidden");
+      expect(contentColumn(container)).not.toHaveClass("overflow-y-auto");
+    },
+  );
+
+  describe("unknown persona guard", () => {
+    // AppShell logs the misconfiguration; keep the test output quiet.
+    const silenceConsoleError = () => vi.spyOn(console, "error").mockImplementation(() => {});
+    const unknownPersona = "ghost" as unknown as React.ComponentProps<typeof AppShell>["persona"];
+
+    it("shows a configuration error for an unknown persona", () => {
+      const consoleError = silenceConsoleError();
+      renderWithProviders(<AppShell persona={unknownPersona} />);
+
+      expect(screen.getByText("Configuration Error")).toBeInTheDocument();
+      expect(screen.getByText("Unknown persona: ghost")).toBeInTheDocument();
+      expect(screen.queryByTestId("outlet")).not.toBeInTheDocument();
+      consoleError.mockRestore();
+    });
+
+    it("runs the same hooks on every render, so switching to and from it never breaks", () => {
+      const consoleError = silenceConsoleError();
+      const { rerender } = renderWithProviders(<AppShell persona={unknownPersona} />);
+
+      // Before the fix the hooks sat after the guard: this rerender threw
+      // "Rendered more hooks than during the previous render".
+      expect(() => rerender(<AppShell persona="admin" />)).not.toThrow();
+      expect(screen.getByTestId("admin-sidebar")).toBeInTheDocument();
+
+      expect(() => rerender(<AppShell persona={unknownPersona} />)).not.toThrow();
+      expect(screen.getByText("Configuration Error")).toBeInTheDocument();
+
+      expect(() => rerender(<AppShell persona="provider" />)).not.toThrow();
+      expect(screen.getByTestId("provider-sidebar")).toBeInTheDocument();
+
+      const hookErrors = consoleError.mock.calls.filter((args) =>
+        args.some((arg) => typeof arg === "string" && /hooks|Hooks/.test(arg)),
+      );
+      expect(hookErrors).toEqual([]);
+      consoleError.mockRestore();
+    });
+  });
+
+  it.each(["/schedule", "/provider/schedule"])(
+    "lets %s scroll, so the calendar below the header and stats stays reachable",
+    (pathname) => {
+      router.pathname = pathname;
+      const { container } = renderWithProviders(<AppShell persona="admin" />);
+      expect(contentColumn(container)).toHaveClass("overflow-y-auto");
+      expect(contentColumn(container)).not.toHaveClass("overflow-hidden");
+      expect(screen.getByTestId("outlet").parentElement).not.toHaveClass("overflow-hidden");
+    },
+  );
 });

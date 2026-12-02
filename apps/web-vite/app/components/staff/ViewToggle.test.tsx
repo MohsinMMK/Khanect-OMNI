@@ -4,11 +4,13 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { ViewToggle } from "./ViewToggle";
 
 describe("ViewToggle", () => {
-  it("renders table and grid buttons", () => {
+  it("renders table and grid toggles in a coss toggle group", () => {
     render(<ViewToggle value="table" onChange={vi.fn()} />);
 
-    expect(screen.getByLabelText("Table view")).toBeInTheDocument();
-    expect(screen.getByLabelText("Grid view")).toBeInTheDocument();
+    const group = screen.getByRole("group", { name: "View" });
+    expect(group).toHaveAttribute("data-slot", "toggle-group");
+    expect(screen.getByLabelText("Table view")).toHaveAttribute("data-slot", "toggle");
+    expect(screen.getByLabelText("Grid view")).toHaveAttribute("data-slot", "toggle");
   });
 
   it("calls onChange with 'table' when table button is clicked", async () => {
@@ -29,15 +31,25 @@ describe("ViewToggle", () => {
     expect(onChange).toHaveBeenCalledWith("grid");
   });
 
-  it("table button has secondary variant when active", () => {
+  it("does not clear the view when the active toggle is clicked again", async () => {
+    const user = userEvent.setup({ delay: null });
+    const onChange = vi.fn();
+    render(<ViewToggle value="table" onChange={onChange} />);
+
+    await user.click(screen.getByLabelText("Table view"));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Table view")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("marks the active view as pressed", () => {
     const { rerender } = render(<ViewToggle value="table" onChange={vi.fn()} />);
     const tableBtn = screen.getByLabelText("Table view");
     const gridBtn = screen.getByLabelText("Grid view");
-    expect(tableBtn.className).toContain("secondary");
-    expect(gridBtn.className).not.toContain("secondary");
+    expect(tableBtn).toHaveAttribute("aria-pressed", "true");
+    expect(gridBtn).toHaveAttribute("aria-pressed", "false");
 
     rerender(<ViewToggle value="grid" onChange={vi.fn()} />);
-    expect(tableBtn.className).not.toContain("secondary");
-    expect(gridBtn.className).toContain("secondary");
+    expect(tableBtn).toHaveAttribute("aria-pressed", "false");
+    expect(gridBtn).toHaveAttribute("aria-pressed", "true");
   });
 });

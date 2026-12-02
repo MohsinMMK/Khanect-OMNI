@@ -22,6 +22,7 @@ import {
   type TenantFunctionContext,
 } from "./middleware";
 import { encoreFetch, getEncoreApiBaseUrl } from "@/lib/server/encore-fetch";
+import { safeServerError } from "@/lib/server/safe-error";
 
 /**
  * Proxies a synchronous AI query to the backend orchestrator.
@@ -35,7 +36,7 @@ export const queryAiServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
+  .validator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<AiQueryResponse> => {
     const ctx = context as TenantFunctionContext;
 
@@ -67,7 +68,7 @@ export const streamAiServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AiQueryRequestSchema, input))
+  .validator((input: unknown) => v.parse(AiQueryRequestSchema, input))
   .handler(async ({ context, data }): Promise<Response> => {
     const ctx = context as TenantFunctionContext;
     const authHeader = getRequestHeader("authorization");
@@ -86,8 +87,8 @@ export const streamAiServerFn = createServerFn({ method: "POST" })
     });
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: "AI streaming unavailable" }));
-      throw new Error(`AI stream failed: ${error.message || response.statusText}`);
+      const body = await response.text().catch(() => "");
+      throw safeServerError("AI stream failed", { status: response.status, body });
     }
 
     // Return the response as-is to the client. TanStack Start will

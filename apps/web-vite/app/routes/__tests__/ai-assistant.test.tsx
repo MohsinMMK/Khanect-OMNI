@@ -64,7 +64,7 @@ describe("ai-assistant page source contracts", () => {
   it("handles errors gracefully and displays an error banner", () => {
     const source = readComponentSource("AIChatPanel.tsx");
     expect(source).toContain("setError");
-    expect(source).toContain("border-destructive/20");
+    expect(source).toContain("<Alert variant=\"error\">");
     expect(source).toContain("text-destructive");
   });
 
@@ -86,9 +86,8 @@ describe("ai-assistant page source contracts", () => {
 
     // Inset-matching content surface (not sidebar chrome) — keep in sync with
     // RightSidebarDrawer.test.tsx source contracts.
-    expect(drawerSource).toContain(
-      '"w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm"',
-    );
+    expect(drawerSource).toContain('data-slot="right-sidebar-panel"');
+    expect(drawerSource).not.toMatch(/shadow-(sm|md|lg|xl|2xl)/);
     expect(drawerSource).not.toContain("rounded-4xl bg-sidebar");
     expect(drawerSource).not.toContain("bg-sidebar shadow-[0_0_44px");
     expect(panelSource).toContain(
@@ -105,9 +104,9 @@ describe("ai server-fns source contracts", () => {
     expect(source).toContain("export const queryAiServerFn");
   });
 
-  it("uses inputValidator with AiQueryRequestSchema", () => {
+  it("uses validator with AiQueryRequestSchema", () => {
     const source = readServerFnSource("ai.ts");
-    expect(source).toContain(".inputValidator");
+    expect(source).toContain(".validator(");
     expect(source).toContain("AiQueryRequestSchema");
   });
 

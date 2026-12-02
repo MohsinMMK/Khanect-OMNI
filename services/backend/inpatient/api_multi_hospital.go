@@ -33,8 +33,12 @@ func (s *Service) ListCrossHospitalTransfers(ctx context.Context) (*CrossHospita
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.FromHospitalID, &i.ToHospitalID, &reason, &i.Status, &ta, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cross-hospital transfer"}
 		}
-		if reason.Valid { i.TransferReason = &reason.V }
-		if ta.Valid { i.TransferredAt = &ta.V }
+		if reason.Valid {
+			i.TransferReason = &reason.V
+		}
+		if ta.Valid {
+			i.TransferredAt = &ta.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -92,7 +96,9 @@ func (s *Service) ListGroupReports(ctx context.Context) (*GroupReportListRespons
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportType, &i.HospitalsIncluded, &i.ReportData, &gb, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan group report"}
 		}
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -127,7 +133,9 @@ func (s *Service) ListHospitalGroups(ctx context.Context) (*HospitalGroupListRes
 		if err := rows.Scan(&i.ID, &i.GroupName, &auid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan hospital group"}
 		}
-		if auid.Valid { i.AdminUserID = &auid.V }
+		if auid.Valid {
+			i.AdminUserID = &auid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -157,10 +165,18 @@ func (s *Service) ListWhiteLabelConfigs(ctx context.Context) (*WhiteLabelConfigL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.HospitalName, &logo, &pc, &sc, &cd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan white-label config"}
 		}
-		if logo.Valid { i.LogoURL = &logo.V }
-		if pc.Valid { i.PrimaryColor = &pc.V }
-		if sc.Valid { i.SecondaryColor = &sc.V }
-		if cd.Valid { i.CustomDomain = &cd.V }
+		if logo.Valid {
+			i.LogoURL = &logo.V
+		}
+		if pc.Valid {
+			i.PrimaryColor = &pc.V
+		}
+		if sc.Valid {
+			i.SecondaryColor = &sc.V
+		}
+		if cd.Valid {
+			i.CustomDomain = &cd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -218,7 +234,9 @@ func (s *Service) ListDRConfigs(ctx context.Context) (*DRConfigListResponse, err
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PrimaryRegion, &i.DRRegion, &i.RPOMinutes, &i.RTOMinutes, &ldt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan DR config"}
 		}
-		if ldt.Valid { i.LastDRTest = &ldt.V }
+		if ldt.Valid {
+			i.LastDRTest = &ldt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -305,8 +323,12 @@ func (s *Service) ListMonitoringAlerts(ctx context.Context) (*MonitoringAlertLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AlertType, &i.Severity, &i.Message, &ab, &aa, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan monitoring alert"}
 		}
-		if ab.Valid { i.AcknowledgedBy = &ab.V }
-		if aa.Valid { i.AcknowledgedAt = &aa.V }
+		if ab.Valid {
+			i.AcknowledgedBy = &ab.V
+		}
+		if aa.Valid {
+			i.AcknowledgedAt = &aa.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

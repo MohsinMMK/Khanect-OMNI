@@ -124,7 +124,7 @@ export const AnonymizationJobSchema = v.object({
   tenant_id: UuidSchema,
   patient_ids: v.array(UuidSchema),
   purpose: v.string(),
-  status: v.picklist(['pending', 'running', 'completed', 'failed'] as const),
+  status: v.picklist(['pending', 'processing', 'completed', 'failed'] as const),
   record_count: v.optional(v.number()),
   download_url: v.optional(v.string()),
   created_at: v.string(),

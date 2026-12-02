@@ -148,6 +148,31 @@ describe("PatientDataTable", () => {
     expect(screen.getByText("SD")).toBeInTheDocument();
   });
 
+  it("renders as a coss card table inside a CardFrame (p-table pattern)", () => {
+    render(<PatientDataTable patients={mockPatients} />);
+
+    const container = screen.getByRole("table").closest('[data-slot="table-container"]');
+    expect(container).toHaveAttribute("data-variant", "card");
+    expect(container?.closest('[data-slot="card-frame"]')).not.toBeNull();
+  });
+
+  it("marks selected rows with data-state=selected for the coss row highlight", () => {
+    render(<PatientDataTable patients={mockPatients} selectedIds={["p-002"]} />);
+
+    const [, raviRow, sitaRow] = screen.getAllByRole("row");
+    expect(raviRow).not.toHaveAttribute("data-state");
+    expect(sitaRow).toHaveAttribute("data-state", "selected");
+  });
+
+  it("names the select checkboxes and row action buttons", () => {
+    render(<PatientDataTable patients={mockPatients} />);
+
+    expect(screen.getByRole("checkbox", { name: "Select all patients" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Select Ravi Kumar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Favourite Ravi Kumar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ravi Kumar actions" })).toBeInTheDocument();
+  });
+
   it("formats dates correctly", () => {
     render(<PatientDataTable patients={mockPatients} />);
 

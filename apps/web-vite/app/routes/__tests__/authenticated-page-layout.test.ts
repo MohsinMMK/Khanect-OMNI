@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const appRoot = join(__dirname, "..", "..");
 const routesRoot = join(appRoot, "routes");
+
+// Separator-agnostic so offenders print as bare file names on Windows too.
+function routeName(file: string) {
+  return relative(routesRoot, file);
+}
 
 function read(relativePath: string) {
   return readFileSync(join(appRoot, relativePath), "utf8");
@@ -21,23 +26,18 @@ function routeFiles() {
 
 describe("authenticated page layout contract", () => {
   it("provides shared page surface and header primitives", () => {
-    const barrelPath = join(appRoot, "components/shell/PageSurface.tsx");
     const kitPath = join(appRoot, "components/shell/page-kit.tsx");
 
-    expect(existsSync(barrelPath)).toBe(true);
+    // page-kit is the single entry point; the old PageSurface.tsx re-export barrel is gone.
+    expect(existsSync(join(appRoot, "components/shell/PageSurface.tsx"))).toBe(false);
     expect(existsSync(kitPath)).toBe(true);
 
-    // Compatibility barrel re-exports from the official page kit.
-    const barrel = readFileSync(barrelPath, "utf8");
-    expect(barrel).toContain('from "./page-kit"');
-    expect(barrel).toContain("PageSurface");
-    expect(barrel).toContain("PageHeader");
-
-    // Implementations live in page-kit (dashboard-01 style).
+    // Implementations live in page-kit (coss AppHeader pattern; rendering is covered by page-kit.test.tsx).
     const kit = readFileSync(kitPath, "utf8");
     expect(kit).toContain("export function PageSurface");
     expect(kit).toContain("export function PageHeader");
-    expect(kit).toContain("font-heading tracking-tight text-foreground");
+    expect(kit).toContain("font-heading text-2xl font-bold");
+    expect(kit).not.toContain("tracking-");
   });
 
   it("uses the shared header primitives on core authenticated pages", () => {
@@ -83,7 +83,7 @@ describe("authenticated page layout contract", () => {
   it("keeps authenticated route files from owning raw page h1 elements", () => {
     const offenders = routeFiles().filter((file) => readFileSync(file, "utf8").includes("<h1"));
 
-    expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
+    expect(offenders.map(routeName)).toEqual([]);
   });
 
   it("uses PageSurface whenever a route owns a PageHeader", () => {
@@ -92,7 +92,7 @@ describe("authenticated page layout contract", () => {
       return source.includes("<PageHeader") && !source.includes("<PageSurface");
     });
 
-    expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
+    expect(offenders.map(routeName)).toEqual([]);
   });
 
   it("keeps PageSurface-only routes limited to explicit detail workflow exceptions", () => {
@@ -102,7 +102,7 @@ describe("authenticated page layout contract", () => {
         const source = readFileSync(file, "utf8");
         return source.includes("<PageSurface") && !source.includes("<PageHeader");
       })
-      .map((file) => file.replace(`${routesRoot}/`, ""));
+      .map(routeName);
 
     expect(offenders).toEqual(allowed);
   });
@@ -135,7 +135,7 @@ describe("authenticated page layout contract", () => {
       return source.includes("PageHeader") && (paddingPattern.test(source) || divPaddingPattern.test(source));
     });
 
-    expect(offenders.map((file) => file.replace(`${routesRoot}/`, ""))).toEqual([]);
+    expect(offenders.map(routeName)).toEqual([]);
   });
 
   it("keeps the admin schedule timeline title owned by the route header", () => {

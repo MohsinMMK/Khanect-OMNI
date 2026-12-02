@@ -68,6 +68,51 @@ describe("LabResultsTab", () => {
     expect(screen.getByText("11.5")).toBeInTheDocument();
   });
 
+  it("lists the results in a coss card table inside a CardFrame", async () => {
+    await renderLabResultsTab();
+
+    const table = screen.getByRole("table");
+    expect(table).toHaveAttribute("data-slot", "table");
+    expect(table.closest("[data-slot=table-container]")).toHaveAttribute("data-variant", "card");
+    expect(table.closest("[data-slot=card-frame]")).not.toBeNull();
+    expect(screen.getByRole("columnheader", { name: "Ref Range" })).toBeInTheDocument();
+  });
+
+  it("collapses and expands an order with a labelled toggle", async () => {
+    const user = userEvent.setup();
+    await renderLabResultsTab();
+
+    const toggle = screen.getByRole("button", { name: "Collapse CBC with Differential" });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(toggle);
+    expect(screen.queryByText("Hemoglobin")).not.toBeInTheDocument();
+    const expand = screen.getByRole("button", { name: "Expand CBC with Differential" });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(expand);
+    expect(screen.getByText("Hemoglobin")).toBeInTheDocument();
+  });
+
+  it("keeps critical flags red and gives other flags no colour", async () => {
+    const queryClient = createTestQueryClient();
+    const criticalOrder = {
+      ...mockOrders[0],
+      results: [{ ...mockOrders[0].results[1], flag: "critical" }, mockOrders[0].results[0]],
+    };
+    await queryClient.prefetchQuery({
+      queryKey: ["lab", "patient-results", "550e8400-e29b-41d4-a716-446655440002"],
+      queryFn: () => Promise.resolve({ orders: [criticalOrder] }),
+    });
+    renderWithProviders(
+      <LabResultsTab patientId="550e8400-e29b-41d4-a716-446655440002" runtime={createTestRuntime()} />,
+      { queryClient },
+    );
+
+    expect(screen.getByText("Critical")).toHaveClass("bg-destructive");
+    expect(screen.getByText("Normal").className).not.toMatch(/success|warning|info/);
+  });
+
   it("shows new lab order button", async () => {
     await renderLabResultsTab();
 

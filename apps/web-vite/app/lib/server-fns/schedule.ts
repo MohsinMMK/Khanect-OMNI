@@ -45,7 +45,7 @@ export const listScheduleWindowServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(ScheduleWindowInputSchema, input))
+  .validator((input: unknown) => v.parse(ScheduleWindowInputSchema, input))
   .handler(async ({ context, data }): Promise<ScheduleWindowResult> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantScheduleWindow({
@@ -93,7 +93,7 @@ export const setScheduleEventStatusServerFn = createServerFn({ method: "POST" })
     }),
     auditMutationMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(ScheduleSetStatusInputSchema, input))
+  .validator((input: unknown) => v.parse(ScheduleSetStatusInputSchema, input))
   .handler(async ({ context, data }): Promise<{ success: true }> => {
     const ctx = context as TenantFunctionContext;
     await setTenantScheduleEventStatus({
@@ -108,7 +108,7 @@ export const setScheduleEventStatusServerFn = createServerFn({ method: "POST" })
 
 export const createAppointmentServerFn = createServerFn({ method: "POST" })
   .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
-  .inputValidator((input: unknown) => v.parse(CreateAppointmentInputSchema, input))
+  .validator((input: unknown) => v.parse(CreateAppointmentInputSchema, input))
   .handler(async ({ context, data }) => {
     const ctx = context as TenantFunctionContext;
     const decision = await checkAuthorization({

@@ -1,9 +1,18 @@
 "use client";
 
+import type * as React from "react";
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Card,
-  CardContent,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardFrame,
+  CardFrameHeader,
+  CardFrameTitle,
+  CardPanel,
   CardHeader,
   CardTitle,
   ChartContainer,
@@ -23,7 +32,14 @@ import {
   TableRow,
 } from "@khanect/ui";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { Receipt, Wallet, TrendUp, TrendDown, FileText } from "@/components/icons/hugeicons";
+import {
+  FileTextIcon,
+  InfoIcon,
+  ReceiptTextIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  WalletIcon,
+} from "lucide-react";
 import { cn } from "@khanect/ui";
 import type { PatientBillingSummaryResult } from "../../../lib/server/view-types";
 
@@ -61,6 +77,11 @@ function getStatusVariant(status: string): "default" | "secondary" | "destructiv
   }
 }
 
+const chartConfig = {
+  invoiced: { label: "Invoiced", color: "var(--chart-1)" },
+  paid: { label: "Paid", color: "var(--chart-2)" },
+};
+
 export function BillingTab({ data, isLoading }: BillingTabProps) {
   if (isLoading) {
     return <BillingTabSkeleton />;
@@ -69,16 +90,16 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
   if (!data) {
     return (
       <Card>
-        <CardContent className="py-12">
+        <CardPanel>
           <Empty>
             <EmptyHeader>
               <EmptyTitle>No billing data</EmptyTitle>
+              <EmptyDescription>
+                Unable to load billing information. Please try again later.
+              </EmptyDescription>
             </EmptyHeader>
-            <EmptyDescription>
-              Unable to load billing information. Please try again later.
-            </EmptyDescription>
           </Empty>
-        </CardContent>
+        </CardPanel>
       </Card>
     );
   }
@@ -86,53 +107,49 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
   const { totalInvoiced, totalPaid, totalOutstanding, balanceDue, totalGst, invoices, chartData } =
     data;
 
-  const chartConfig = {
-    invoiced: { label: "Invoiced", color: "hsl(var(--chart-1))" },
-    paid: { label: "Paid", color: "hsl(var(--chart-2))" },
-  };
-
   return (
     <div className="flex flex-col gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200">
       {/* Stats row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label="Total Invoiced"
           value={formatCurrency(totalInvoiced)}
-          icon={<Receipt className="size-5 text-chart-3" />}
+          icon={<ReceiptTextIcon className="text-chart-3" />}
         />
         <StatCard
           label="Total Paid"
           value={formatCurrency(totalPaid)}
-          icon={<TrendUp className="size-5 text-primary" />}
+          icon={<TrendingUpIcon className="text-primary" />}
         />
         <StatCard
           label="Outstanding"
           value={formatCurrency(totalOutstanding)}
-          icon={<TrendDown className="size-5 text-chart-1" />}
+          icon={<TrendingDownIcon className="text-chart-1" />}
           trend={totalOutstanding > 0 ? "Due" : "Clear"}
           trendType={totalOutstanding > 0 ? "negative" : "positive"}
         />
         <StatCard
           label="Balance Due"
           value={formatCurrency(balanceDue)}
-          icon={<Wallet className="size-5 text-muted-foreground" />}
+          icon={<WalletIcon className="text-muted-foreground" />}
         />
       </div>
 
       {/* Chart + GST breakdown */}
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">Billing over time</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-base">Billing over time</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardPanel>
             {chartData.length > 0 ? (
-              <ChartContainer config={chartConfig} className="h-[200px] w-full">
+              <ChartContainer config={chartConfig} className="h-50 w-full">
                 <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="date" tickLine={false} axisLine={false} />
                   <YAxis
-                    tick={{ fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
                     width={40}
                     tickFormatter={(v: number) =>
                       `₹${(v / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`
@@ -148,123 +165,126 @@ export function BillingTab({ data, isLoading }: BillingTabProps) {
                       />
                     }
                   />
-                  <Bar dataKey="invoiced" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="paid" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="invoiced" fill="var(--color-invoiced)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="paid" fill="var(--color-paid)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ChartContainer>
             ) : (
               <Empty>
                 <EmptyHeader>
                   <EmptyTitle>No billing history</EmptyTitle>
+                  <EmptyDescription>Chart will appear once invoices are created.</EmptyDescription>
                 </EmptyHeader>
-                <EmptyDescription>Chart will appear once invoices are created.</EmptyDescription>
               </Empty>
             )}
-          </CardContent>
+          </CardPanel>
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold">GST Breakdown</CardTitle>
+          <CardHeader>
+            <CardTitle className="text-base">GST Breakdown</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Total GST</span>
-              <span className="text-lg font-semibold">{formatCurrency(totalGst)}</span>
+              <span className="text-lg font-semibold tabular-nums">{formatCurrency(totalGst)}</span>
             </div>
             <Separator />
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">Subtotal (excl. GST)</span>
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium tabular-nums">
                 {formatCurrency(Math.max(0, totalInvoiced - totalGst))}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-muted-foreground">GST Rate (avg)</span>
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium tabular-nums">
                 {totalInvoiced > 0 ? `${((totalGst / totalInvoiced) * 100).toFixed(1)}%` : "0%"}
               </span>
             </div>
-            <div className="mt-auto rounded-3xl bg-muted/50 p-3">
-              <p className="text-xs text-muted-foreground">
+            <Alert className="mt-auto">
+              <InfoIcon />
+              <AlertDescription>
                 GST is calculated per invoice line item and aggregated here for reference.
-              </p>
-            </div>
-          </CardContent>
+              </AlertDescription>
+            </Alert>
+          </CardPanel>
         </Card>
       </div>
 
       {/* Invoices table */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <FileText className="size-4 text-muted-foreground" />
+      <CardFrame>
+        <CardFrameHeader>
+          <CardFrameTitle className="flex items-center gap-2">
+            <FileTextIcon aria-hidden="true" className="size-4 text-muted-foreground" />
             Invoices
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {invoices.length > 0 ? (
-            <div className="rounded-3xl border overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="w-[140px]">Invoice #</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Due</TableHead>
-                    <TableHead className="text-right">Subtotal</TableHead>
-                    <TableHead className="text-right">GST</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="text-right">Paid</TableHead>
-                    <TableHead className="text-right">Balance</TableHead>
-                    <TableHead className="w-[100px] text-center">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invoices.map((inv: PatientBillingSummaryResult["invoices"][number]) => (
-                    <TableRow key={inv.id}>
-                      <TableCell className="font-medium">{inv.invoice_number}</TableCell>
-                      <TableCell>{formatDate(inv.invoice_date)}</TableCell>
-                      <TableCell>{formatDate(inv.due_date)}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(inv.subtotal)}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(inv.tax_amount)}</TableCell>
-                      <TableCell className="text-right font-medium">
-                        {formatCurrency(inv.total_amount)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(inv.amount_paid)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(inv.balance_due)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge
-                          variant={getStatusVariant(inv.status)}
-                          className="text-xs capitalize"
-                        >
-                          {inv.status}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>No invoices yet</EmptyTitle>
-              </EmptyHeader>
-              <EmptyDescription>
-                Invoices will appear here once they are generated for this patient.
-              </EmptyDescription>
-            </Empty>
-          )}
-        </CardContent>
-      </Card>
+          </CardFrameTitle>
+        </CardFrameHeader>
+        {invoices.length > 0 ? (
+          <Table variant="card">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-35">Invoice #</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Due</TableHead>
+                <TableHead className="text-right">Subtotal</TableHead>
+                <TableHead className="text-right">GST</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right">Paid</TableHead>
+                <TableHead className="text-right">Balance</TableHead>
+                <TableHead className="w-25 text-center">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {invoices.map((inv: PatientBillingSummaryResult["invoices"][number]) => (
+                <TableRow key={inv.id}>
+                  <TableCell className="font-medium">{inv.invoice_number}</TableCell>
+                  <TableCell>{formatDate(inv.invoice_date)}</TableCell>
+                  <TableCell>{formatDate(inv.due_date)}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatCurrency(inv.subtotal)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatCurrency(inv.tax_amount)}
+                  </TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">
+                    {formatCurrency(inv.total_amount)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatCurrency(inv.amount_paid)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {formatCurrency(inv.balance_due)}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge variant={getStatusVariant(inv.status)} className="capitalize">
+                      {inv.status}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <Card>
+            <CardPanel>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyTitle>No invoices yet</EmptyTitle>
+                  <EmptyDescription>
+                    Invoices will appear here once they are generated for this patient.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </CardPanel>
+          </Card>
+        )}
+      </CardFrame>
     </div>
   );
 }
 
+/** A billing total: coss Card header with the label, the amount and the icon as its action. */
 function StatCard({
   label,
   value,
@@ -280,27 +300,25 @@ function StatCard({
 }) {
   return (
     <Card>
-      <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-xs text-muted-foreground truncate">{label}</p>
-            <p className="text-xl font-bold leading-tight mt-0.5">{value}</p>
-            {trend && (
-              <p
-                className={cn(
-                  "text-xs mt-0.5 truncate",
-                  trendType === "positive" && "text-primary",
-                  trendType === "negative" && "text-destructive",
-                  trendType === "neutral" && "text-muted-foreground",
-                )}
-              >
-                {trend}
-              </p>
+      <CardHeader>
+        <CardDescription className="truncate">{label}</CardDescription>
+        <CardTitle className="text-xl font-bold tabular-nums">{value}</CardTitle>
+        <CardAction aria-hidden="true">{icon}</CardAction>
+      </CardHeader>
+      {trend && (
+        <CardFooter>
+          <p
+            className={cn(
+              "truncate text-xs",
+              trendType === "positive" && "text-primary",
+              trendType === "negative" && "text-destructive",
+              trendType === "neutral" && "text-muted-foreground",
             )}
-          </div>
-          <div className="shrink-0 mt-0.5">{icon}</div>
-        </div>
-      </CardContent>
+          >
+            {trend}
+          </p>
+        </CardFooter>
+      )}
     </Card>
   );
 }
@@ -308,43 +326,43 @@ function StatCard({
 function BillingTabSkeleton() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[...Array(4)].map((_, i) => (
           <Card key={i}>
-            <CardContent className="p-4">
-              <Skeleton className="h-4 w-24 mb-2" />
+            <CardPanel className="flex flex-col gap-2">
+              <Skeleton className="h-4 w-24" />
               <Skeleton className="h-7 w-32" />
-            </CardContent>
+            </CardPanel>
           </Card>
         ))}
       </div>
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
+          <CardHeader>
             <Skeleton className="h-5 w-32" />
           </CardHeader>
-          <CardContent>
-            <Skeleton className="h-[200px] w-full" />
-          </CardContent>
+          <CardPanel>
+            <Skeleton className="h-50 w-full" />
+          </CardPanel>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader>
             <Skeleton className="h-5 w-28" />
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <Skeleton className="h-6 w-full" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
       <Card>
-        <CardHeader className="pb-2">
+        <CardHeader>
           <Skeleton className="h-5 w-24" />
         </CardHeader>
-        <CardContent>
+        <CardPanel>
           <Skeleton className="h-40 w-full" />
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

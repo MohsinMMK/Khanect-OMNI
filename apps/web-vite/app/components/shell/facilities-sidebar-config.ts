@@ -1,12 +1,12 @@
 import {
-  CalendarCheck,
-  FolderOpen,
-  ChartBar,
-  ChatCircle,
-  House,
-  Bed,
-  Gear,
-} from "@/components/icons/hugeicons";
+  BedIcon,
+  BellIcon,
+  CalendarCheckIcon,
+  ChartColumnIcon,
+  FolderOpenIcon,
+  HouseIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { SharedSidebarConfig } from "./sidebar-config";
 
 export const facilitiesSidebarConfig: SharedSidebarConfig = {
@@ -14,22 +14,22 @@ export const facilitiesSidebarConfig: SharedSidebarConfig = {
     {
       label: "General",
       items: [
-        { to: "/facilities", label: "My Jobs", icon: House, match: "exact" },
+        { to: "/facilities", label: "My Jobs", icon: HouseIcon, match: "exact" },
 
-        { to: "/facilities/beds", label: "Bed Board", icon: Bed },
+        { to: "/facilities/beds", label: "Bed Board", icon: BedIcon },
 
         {
           to: "/facilities/schedule",
           label: "Schedule",
-          icon: CalendarCheck,
+          icon: CalendarCheckIcon,
         },
-        { to: "/facilities/map", label: "Location Map", icon: FolderOpen },
+        { to: "/facilities/map", label: "Location Map", icon: FolderOpenIcon },
 
-        { to: "/facilities/history", label: "History", icon: ChartBar },
+        { to: "/facilities/history", label: "History", icon: ChartColumnIcon },
 
-        { to: "/facilities/alerts", label: "Alerts", icon: ChatCircle },
+        { to: "/facilities/alerts", label: "Alerts", icon: BellIcon },
 
-        { to: "/facilities/settings", label: "Settings", icon: Gear },
+        { to: "/facilities/settings", label: "Settings", icon: SettingsIcon },
       ],
     },
   ],

@@ -1,4 +1,4 @@
-import { Users, UsersThree, CalendarCheck, Coins, Bell } from "@/components/icons/hugeicons";
+import { BellIcon, CalendarCheckIcon, CoinsIcon, IdCardLanyardIcon, UsersIcon } from "lucide-react";
 
 import { Badge } from "@khanect/ui";
 import {
@@ -20,30 +20,30 @@ interface ActivityItem {
 
 const typeConfig: Record<
   ActivityType,
-  { icon: typeof Users; badgeVariant: "default" | "secondary" | "outline" | "destructive"; label: string }
+  { icon: typeof UsersIcon; badgeVariant: "default" | "secondary" | "outline" | "destructive"; label: string }
 > = {
   patient: {
-    icon: Users,
+    icon: UsersIcon,
     badgeVariant: "secondary",
     label: "Patient",
   },
   staff: {
-    icon: UsersThree,
+    icon: IdCardLanyardIcon,
     badgeVariant: "outline",
     label: "Staff",
   },
   appointment: {
-    icon: CalendarCheck,
+    icon: CalendarCheckIcon,
     badgeVariant: "default",
     label: "Appointment",
   },
   billing: {
-    icon: Coins,
+    icon: CoinsIcon,
     badgeVariant: "outline",
     label: "Billing",
   },
   alert: {
-    icon: Bell,
+    icon: BellIcon,
     badgeVariant: "destructive",
     label: "Alert",
   },
@@ -139,18 +139,18 @@ export function RecentActivityWidget({ href }: { href?: string }) {
             return (
               <div
                 key={activity.id}
-                className="flex items-start gap-3 border-b border-border/60 px-1 py-3 last:border-b-0 transition-colors hover:bg-muted/40"
+                className="flex items-start gap-3 border-b px-1 py-3 last:border-b-0"
               >
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                   <Icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1 gap-y-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium truncate">
+                    <p className="text-sm font-medium truncate text-muted-foreground">
                       <span className="font-semibold">{activity.actor}</span> {activity.action}
                       {activity.target && <span className="font-semibold"> {activity.target}</span>}
                     </p>
-                    <span className="text-[11px] text-muted-foreground shrink-0">
+                    <span className="shrink-0 text-xs text-muted-foreground">
                       {timeAgo(activity.timestamp)}
                     </span>
                   </div>

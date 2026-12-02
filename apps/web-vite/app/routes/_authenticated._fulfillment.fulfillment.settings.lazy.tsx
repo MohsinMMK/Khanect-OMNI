@@ -1,7 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { Gear, Bell, Shield, Users } from "@/components/icons/hugeicons";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { Card, CardPanel } from "@khanect/ui";
+import { BellIcon, SettingsIcon, ShieldIcon, UsersIcon } from "lucide-react";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_fulfillment/fulfillment/settings")({
   component: FulfillmentSettingsPage,
@@ -12,7 +13,7 @@ function FulfillmentSettingsPage() {
   const settingsGroups = [
     {
       title: "General",
-      icon: Gear,
+      icon: SettingsIcon,
       settings: [
         { name: "Working Hours", value: "08:00 - 20:00" },
         { name: "Timezone", value: "Asia/Kolkata (IST)" },
@@ -21,7 +22,7 @@ function FulfillmentSettingsPage() {
     },
     {
       title: "Notifications",
-      icon: Bell,
+      icon: BellIcon,
       settings: [
         { name: "Email Alerts", value: "Enabled" },
         { name: "SMS Alerts", value: "Disabled" },
@@ -30,7 +31,7 @@ function FulfillmentSettingsPage() {
     },
     {
       title: "Permissions",
-      icon: Shield,
+      icon: ShieldIcon,
       settings: [
         { name: "Allow Self-Assignment", value: "Yes" },
         { name: "Require Approval For", value: "Stat Orders" },
@@ -38,7 +39,7 @@ function FulfillmentSettingsPage() {
     },
     {
       title: "Team",
-      icon: Users,
+      icon: UsersIcon,
       settings: [
         { name: "Active Staff", value: "12 members" },
         { name: "On-Call Staff", value: "3 members" },
@@ -52,23 +53,25 @@ function FulfillmentSettingsPage() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {settingsGroups.map((group) => (
-          <div key={group.title} className="rounded-4xl border bg-card p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <group.icon className="h-5 w-5 text-muted-foreground" />
-              <h2 className="text-lg font-semibold">{group.title}</h2>
-            </div>
-            <div className="gap-y-3">
-              {group.settings.map((setting) => (
-                <div
-                  key={setting.name}
-                  className="flex items-center justify-between py-2 border-b last:border-0"
-                >
-                  <span className="text-sm text-muted-foreground">{setting.name}</span>
-                  <span className="text-sm font-medium">{setting.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <Card key={group.title}>
+            <CardPanel>
+              <div className="flex items-center gap-2 mb-4">
+                <group.icon className="h-5 w-5 text-muted-foreground" />
+                <h2 className="text-lg font-semibold">{group.title}</h2>
+              </div>
+              <div className="gap-y-3">
+                {group.settings.map((setting) => (
+                  <div
+                    key={setting.name}
+                    className="flex items-center justify-between py-2 border-b last:border-0"
+                  >
+                    <span className="text-sm text-muted-foreground">{setting.name}</span>
+                    <span className="text-sm font-medium">{setting.value}</span>
+                  </div>
+                ))}
+              </div>
+            </CardPanel>
+          </Card>
         ))}
       </div>
     </PageSurface>

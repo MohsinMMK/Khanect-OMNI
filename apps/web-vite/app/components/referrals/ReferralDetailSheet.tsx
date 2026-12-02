@@ -1,11 +1,12 @@
 "use client";
 
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
+  Drawer,
+  DrawerPopup,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerPanel,
   Button,
   Badge,
   Separator,
@@ -16,7 +17,7 @@ import {
   type DataLayerRuntime,
   type ReferralDetail,
 } from "@khanect/data-layer";
-import { Building, User, CheckCircle, XCircle, Calendar } from "@/components/icons/hugeicons";
+import { BuildingIcon, CalendarIcon, CircleCheckIcon, CircleXIcon, UserIcon } from "lucide-react";
 
 interface ReferralDetailSheetProps {
   referral: ReferralDetail;
@@ -26,16 +27,17 @@ interface ReferralDetailSheetProps {
   direction: "sent" | "received";
 }
 
-function StatusBadge({ status }: { status: string }) {
+/** Referral status as a stock coss Badge; only a rejection is red. */
+export function ReferralStatusBadge({ status }: { status: string }) {
   switch (status) {
     case "pending":
-      return <Badge className="bg-muted text-muted-foreground">Pending</Badge>;
+      return <Badge variant="secondary">Pending</Badge>;
     case "accepted":
-      return <Badge className="bg-primary/10 text-primary">Accepted</Badge>;
+      return <Badge>Accepted</Badge>;
     case "rejected":
-      return <Badge className="bg-destructive/10 text-destructive">Rejected</Badge>;
+      return <Badge variant="destructive">Rejected</Badge>;
     case "completed":
-      return <Badge className="bg-primary/10 text-primary">Completed</Badge>;
+      return <Badge>Completed</Badge>;
     case "cancelled":
       return <Badge variant="outline">Cancelled</Badge>;
     default:
@@ -43,18 +45,15 @@ function StatusBadge({ status }: { status: string }) {
   }
 }
 
-function PriorityBadge({ priority }: { priority: string }) {
+/** Referral priority as a stock coss Badge; only an emergency is red. */
+export function ReferralPriorityBadge({ priority }: { priority: string }) {
   switch (priority) {
     case "emergency":
-      return <Badge className="bg-destructive/10 text-destructive text-xs">EMERGENCY</Badge>;
+      return <Badge variant="destructive">EMERGENCY</Badge>;
     case "urgent":
-      return <Badge className="bg-muted text-muted-foreground text-xs">URGENT</Badge>;
+      return <Badge variant="secondary">URGENT</Badge>;
     default:
-      return (
-        <Badge variant="outline" className="text-xs">
-          Routine
-        </Badge>
-      );
+      return <Badge variant="outline">Routine</Badge>;
   }
 }
 
@@ -97,22 +96,22 @@ export function ReferralDetailSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-[480px]">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="sm:max-w-[480px]">
+        <DrawerHeader>
+          <DrawerTitle className="flex items-center gap-2">
             Referral
-            <StatusBadge status={display.status} />
-          </SheetTitle>
-          <SheetDescription>
+            <ReferralStatusBadge status={display.status} />
+          </DrawerTitle>
+          <DrawerDescription>
             {direction === "sent" ? "Outgoing" : "Incoming"} referral details
-          </SheetDescription>
-        </SheetHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
-        <div className="mt-6 flex flex-col gap-5">
+        <DrawerPanel className="flex flex-col gap-5">
           {/* Patient */}
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
-            <User className="size-4 text-primary" />
+          <div className="flex items-center gap-2">
+            <UserIcon className="size-4 text-muted-foreground" />
             <span className="text-sm font-medium">{display.patient_name}</span>
           </div>
 
@@ -121,13 +120,13 @@ export function ReferralDetailSheet({
             <div>
               <p className="text-xs text-muted-foreground">Priority</p>
               <div className="mt-0.5">
-                <PriorityBadge priority={display.priority} />
+                <ReferralPriorityBadge priority={display.priority} />
               </div>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Created</p>
-              <p className="font-medium flex items-center gap-1">
-                <Calendar className="size-3 text-muted-foreground" />
+              <p className="font-medium flex items-center gap-1 text-muted-foreground">
+                <CalendarIcon className="size-3 text-muted-foreground" />
                 {formatDate(display.created_at)}
               </p>
             </div>
@@ -135,21 +134,21 @@ export function ReferralDetailSheet({
               <p className="text-xs text-muted-foreground">
                 {direction === "sent" ? "To Hospital" : "From Hospital"}
               </p>
-              <p className="font-medium flex items-center gap-1">
-                <Building className="size-3 text-muted-foreground" />
+              <p className="font-medium flex items-center gap-1 text-muted-foreground">
+                <BuildingIcon className="size-3 text-muted-foreground" />
                 {direction === "sent" ? display.to_hospital_name : display.from_hospital_name}
               </p>
             </div>
             {display.referring_provider_name && (
               <div>
                 <p className="text-xs text-muted-foreground">Referring Provider</p>
-                <p className="font-medium">{display.referring_provider_name}</p>
+                <p className="font-medium text-muted-foreground">{display.referring_provider_name}</p>
               </div>
             )}
             {display.receiving_provider_name && (
               <div>
                 <p className="text-xs text-muted-foreground">Receiving Provider</p>
-                <p className="font-medium">{display.receiving_provider_name}</p>
+                <p className="font-medium text-muted-foreground">{display.receiving_provider_name}</p>
               </div>
             )}
           </div>
@@ -159,14 +158,14 @@ export function ReferralDetailSheet({
           {/* Reason */}
           <div>
             <p className="text-xs text-muted-foreground mb-1">Reason</p>
-            <p className="text-sm">{display.reason}</p>
+            <p className="text-sm text-muted-foreground">{display.reason}</p>
           </div>
 
           {/* Clinical notes */}
           {display.clinical_notes && (
             <div>
               <p className="text-xs text-muted-foreground mb-1">Clinical Notes</p>
-              <p className="text-sm rounded-md bg-muted p-3">{display.clinical_notes}</p>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{display.clinical_notes}</p>
             </div>
           )}
 
@@ -180,7 +179,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("accepted")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <CheckCircle className="mr-1" data-icon="inline-end" />
+                  <CircleCheckIcon data-icon="inline-start" />
                   Accept
                 </Button>
               )}
@@ -192,7 +191,7 @@ export function ReferralDetailSheet({
                   onClick={() => handleStatus("rejected")}
                   disabled={updateStatusMutation.isPending}
                 >
-                  <XCircle className="mr-1" data-icon="inline-end" />
+                  <CircleXIcon data-icon="inline-start" />
                   Reject
                 </Button>
               )}
@@ -208,8 +207,8 @@ export function ReferralDetailSheet({
               )}
             </div>
           )}
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerPanel>
+      </DrawerPopup>
+    </Drawer>
   );
 }

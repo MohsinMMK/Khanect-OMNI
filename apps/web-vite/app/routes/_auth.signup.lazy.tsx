@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { Eye, EyeSlash, CircleNotch } from "@/components/icons/hugeicons";
+import { EyeIcon, EyeOffIcon, LoaderCircleIcon } from "lucide-react";
 import * as v from "valibot";
 import {
   Alert,
@@ -10,7 +10,7 @@ import {
   Input,
   Label,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -44,6 +44,7 @@ function SignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTenant, setSelectedTenant] = useState("");
   const navigate = useNavigate();
+  const tenantItems = tenants.map((tenant) => ({ label: tenant.name, value: tenant.id }));
 
   // Load active tenants on mount
   useEffect(() => {
@@ -133,7 +134,7 @@ function SignupPage() {
     <div className="flex flex-col gap-6 p-6 md:p-8">
       <div>
         <p className="mb-1 text-sm text-muted-foreground">Tenant onboarding</p>
-        <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Create account
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -142,13 +143,13 @@ function SignupPage() {
       </div>
 
       {serverError && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>Sign-up failed</AlertTitle>
           <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
       {tenantsError && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>Organization lookup failed</AlertTitle>
           <AlertDescription>{tenantsError}</AlertDescription>
         </Alert>
@@ -199,7 +200,7 @@ function SignupPage() {
               className="absolute right-1 top-1/2 -translate-y-1/2"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeSlash data-icon="inline-end" /> : <Eye data-icon="inline-end" />}
+              {showPassword ? <EyeOffIcon data-icon="inline-end" /> : <EyeIcon data-icon="inline-end" />}
             </Button>
           </div>
         </div>
@@ -210,6 +211,7 @@ function SignupPage() {
             <Skeleton className="h-9 w-full" />
           ) : (
             <Select
+              items={tenantItems}
               value={selectedTenant}
               disabled={!!tenantsError || tenants.length === 0}
               onValueChange={(value) => setSelectedTenant(value ?? "")}
@@ -217,13 +219,13 @@ function SignupPage() {
               <SelectTrigger id="tenantId" className="w-full">
                 <SelectValue placeholder="Select organization" />
               </SelectTrigger>
-              <SelectContent>
-                {tenants.map((tenant) => (
-                  <SelectItem key={tenant.id} value={tenant.id}>
-                    {tenant.name}
+              <SelectPopup>
+                {tenantItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
                   </SelectItem>
                 ))}
-              </SelectContent>
+              </SelectPopup>
             </Select>
           )}
           {!tenantsLoading && !tenantsError && tenants.length === 0 && (
@@ -241,7 +243,7 @@ function SignupPage() {
         >
           {isSubmitting ? (
             <>
-              <CircleNotch data-icon="inline-start" />
+              <LoaderCircleIcon data-icon="inline-start" />
               Creating account…
             </>
           ) : (

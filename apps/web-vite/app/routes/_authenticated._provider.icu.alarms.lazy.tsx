@@ -1,10 +1,27 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { Badge, Button, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@khanect/ui";
-import { Warning, CheckCircle, Funnel } from "@/components/icons/hugeicons";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  toastManager,
+} from "@khanect/ui";
+import { CircleCheckIcon, CircleXIcon, FunnelIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@khanect/ui/lib/utils";
 import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
-import { DataCard, PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/alarms")({
   component: AlarmsPage,
@@ -22,10 +39,19 @@ interface Alarm {
   status: "active" | "acknowledged";
 }
 
+type SeverityFilter = "all" | "critical" | "warning";
+
+const SEVERITY_FILTER_OPTIONS: { value: SeverityFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "critical", label: "Critical" },
+  { value: "warning", label: "Warning" },
+];
+
 function AlarmsPage() {
   const [alarms, setAlarms] = useState<Alarm[]>([]);
-  const [filter, setFilter] = useState<"all" | "critical" | "warning">("all");
+  const [filter, setFilter] = useState<SeverityFilter>("all");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const refreshAlarms = useCallback(async () => {
     setLoading(true);
@@ -46,8 +72,12 @@ function AlarmsPage() {
           status: a.status as "active" | "acknowledged",
         })),
       );
-    } catch {
-      // keep existing on error
+      setLoadFailed(false);
+    } catch (error) {
+      // Keep the alarms already shown, but say they may be out of date (SafeMessage: never the
+      // error's own text).
+      console.error("ICU alarms load failed", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -75,8 +105,9 @@ function AlarmsPage() {
       setAlarms((prev) =>
         prev.map((a) => (a.id === id ? { ...a, status: "acknowledged" as const } : a)),
       );
-    } catch {
-      // swallow error; UI stays unchanged
+    } catch (error) {
+      console.error("ICU alarm acknowledge failed", error);
+      toastManager.add({ type: "error", title: "Couldn't acknowledge the alarm. Try again." });
     }
   };
 
@@ -91,23 +122,39 @@ function AlarmsPage() {
               {loading ? "Loading..." : "Refresh"}
             </Button>
             <div className="flex items-center gap-2">
-              <Funnel className="size-4 text-muted-foreground" />
-              <select
-                className="h-9 rounded-3xl border border-input bg-background px-3 py-1 text-sm shadow-sm"
+              <FunnelIcon className="size-4 text-muted-foreground" />
+              <Select
+                items={SEVERITY_FILTER_OPTIONS}
                 value={filter}
-                onChange={(e) => setFilter(e.target.value as typeof filter)}
+                onValueChange={(value) => value != null && setFilter(value)}
               >
-                <option value="all">All</option>
-                <option value="critical">Critical</option>
-                <option value="warning">Warning</option>
-              </select>
+                <SelectTrigger aria-label="Filter by severity" className="w-auto">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectPopup>
+                  {SEVERITY_FILTER_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
             </div>
           </div>
         }
       />
 
-      <DataCard contentClassName="px-0">
-        <Table>
+      {loadFailed ? (
+        <Alert variant="error" data-testid="alarms-load-error">
+          <CircleXIcon aria-hidden="true" />
+          <AlertDescription>
+            Couldn&apos;t load ICU alarms. The list may be out of date. Try refreshing.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <DataCard layout="table">
+        <Table variant="card">
           <TableHeader>
             <TableRow>
               <TableHead>Time</TableHead>
@@ -149,9 +196,9 @@ function AlarmsPage() {
                     )}
                   >
                     {alarm.status === "active" ? (
-                      <Warning className="size-4 text-muted-foreground" />
+                      <TriangleAlertIcon className="size-4 text-muted-foreground" />
                     ) : (
-                      <CheckCircle className="size-4 text-primary" />
+                      <CircleCheckIcon className="size-4 text-primary" />
                     )}
                     {alarm.status}
                   </span>
@@ -165,9 +212,9 @@ function AlarmsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {filteredAlarms.length === 0 && !loading && (
+            {filteredAlarms.length === 0 && !loading && !loadFailed && (
               <TableRow>
-                <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                   No active alarms.
                 </TableCell>
               </TableRow>

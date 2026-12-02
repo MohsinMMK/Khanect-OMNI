@@ -20,6 +20,7 @@ import {
   createAuthorizationMiddleware,
   type TenantFunctionContext,
 } from "./middleware";
+import { safeServerError } from "../server/safe-error";
 
 // ============================================================================
 // Types
@@ -77,7 +78,7 @@ export interface CreatePlatformHospitalUserInput {
   tenantId: string;
   email: string;
   fullName: string;
-  role: string;
+  role: PlatformInviteRole;
 }
 
 export interface PlatformUserListInput {
@@ -184,11 +185,18 @@ export const CreatePlatformHospitalInputSchema = v.object({
   planType: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(50)),
 });
 
+/**
+ * Roles a platform admin can invite into a hospital — exactly the roles the invite drawer offers.
+ * Anything else (e.g. "super_admin", "tenant_admin", "patient") is rejected before the invite.
+ */
+export const PLATFORM_INVITE_ROLES = ["staff", "doctor", "nurse", "admin", "billing"] as const;
+export type PlatformInviteRole = (typeof PLATFORM_INVITE_ROLES)[number];
+
 export const CreatePlatformHospitalUserInputSchema = v.object({
   tenantId: v.pipe(v.string(), v.uuid()),
   email: v.pipe(v.string(), v.email(), v.maxLength(320)),
   fullName: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200)),
-  role: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80)),
+  role: v.picklist(PLATFORM_INVITE_ROLES),
 });
 
 const TENANT_SELECT = "id, name, slug, subscription_status, created_at" as const;
@@ -292,7 +300,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: "GET" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
+  .validator((input: unknown) => v.parse(PlatformHospitalListInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospitalListResult> => {
     const { supabase } = context as PlatformAdminContext;
     const limit = data.limit ?? 50;
@@ -307,7 +315,7 @@ export const listPlatformHospitalsServerFn = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
 
     if (error) {
-      throw new Error(`Failed to load hospitals: ${error.message}`);
+      throw safeServerError("Failed to load hospitals", error);
     }
 
     if (!tenants || tenants.length === 0) {
@@ -389,7 +397,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: "GET" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     v.parse(v.object({ id: v.pipe(v.string(), v.uuid()) }), input),
   )
   .handler(async ({ data, context }): Promise<PlatformHospitalDetail> => {
@@ -411,7 +419,7 @@ export const getPlatformHospitalByIdServerFn = createServerFn({ method: "GET" })
       .eq("tenant_id", data.id);
 
     if (usersError) {
-      throw new Error(`Failed to load users: ${usersError.message}`);
+      throw safeServerError("Failed to load users", usersError);
     }
 
     const tenantRow = tenant as TenantRow;
@@ -443,7 +451,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
+  .validator((input: unknown) => v.parse(PlatformUserListInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformUserListResult> => {
     const { supabase } = context as PlatformAdminContext;
     const limit = data.limit ?? 50;
@@ -459,7 +467,7 @@ export const listPlatformUsersServerFn = createServerFn({ method: "GET" })
       .order("full_name", { ascending: true });
 
     if (error) {
-      throw new Error(`Failed to load users: ${error.message}`);
+      throw safeServerError("Failed to load users", error);
     }
 
     const tenantIds = [
@@ -672,7 +680,7 @@ export const getRecentPlatformActivityServerFn = createServerFn({ method: "GET" 
       .limit(10);
 
     if (error) {
-      throw new Error(`Failed to load activity: ${error.message}`);
+      throw safeServerError("Failed to load activity", error);
     }
 
     if (!rows || rows.length === 0) {
@@ -752,7 +760,7 @@ export const updatePlatformHospitalServerFn = createServerFn({ method: "POST" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(UpdatePlatformHospitalInputSchema, input))
+  .validator((input: unknown) => v.parse(UpdatePlatformHospitalInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospital> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -766,7 +774,7 @@ export const updatePlatformHospitalServerFn = createServerFn({ method: "POST" })
       .eq("id", data.id);
 
     if (error) {
-      throw new Error(`Failed to update hospital: ${error.message}`);
+      throw safeServerError("Failed to update hospital", error);
     }
 
     const { data: tenant, error: fetchError } = await supabase
@@ -801,7 +809,7 @@ export const toggleHospitalStatusServerFn = createServerFn({ method: "POST" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(ToggleHospitalStatusInputSchema, input))
+  .validator((input: unknown) => v.parse(ToggleHospitalStatusInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospital> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -824,7 +832,7 @@ export const toggleHospitalStatusServerFn = createServerFn({ method: "POST" })
       .eq("id", data.id);
 
     if (error) {
-      throw new Error(`Failed to toggle hospital status: ${error.message}`);
+      throw safeServerError("Failed to toggle hospital status", error);
     }
 
     const { count } = await supabase
@@ -852,7 +860,7 @@ export const createPlatformHospitalServerFn = createServerFn({ method: "POST" })
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePlatformHospitalInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformHospital> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -870,7 +878,7 @@ export const createPlatformHospitalServerFn = createServerFn({ method: "POST" })
       if (error.code === "23505") {
         throw new Error("A hospital with this slug already exists");
       }
-      throw new Error(`Failed to create hospital: ${error.message}`);
+      throw safeServerError("Failed to create hospital", error);
     }
 
     return mapTenantRowToHospital(tenant as TenantRow, 0);
@@ -889,7 +897,7 @@ export const createPlatformHospitalUserServerFn = createServerFn({ method: "POST
     }),
     platformAdminMiddleware,
   ])
-  .inputValidator((input: unknown) => v.parse(CreatePlatformHospitalUserInputSchema, input))
+  .validator((input: unknown) => v.parse(CreatePlatformHospitalUserInputSchema, input))
   .handler(async ({ data, context }): Promise<PlatformUser> => {
     const { supabase } = context as PlatformAdminContext;
 
@@ -914,7 +922,7 @@ export const createPlatformHospitalUserServerFn = createServerFn({ method: "POST
     });
 
     if (inviteResult.error || !inviteResult.data.user) {
-      throw new Error(`Failed to invite user: ${inviteResult.error?.message ?? "Unknown error"}`);
+      throw safeServerError("Failed to invite user", inviteResult.error);
     }
 
     const userId = inviteResult.data.user.id;
@@ -927,7 +935,7 @@ export const createPlatformHospitalUserServerFn = createServerFn({ method: "POST
     });
 
     if (profileError) {
-      throw new Error(`Failed to create user profile: ${profileError.message}`);
+      throw safeServerError("Failed to create user profile", profileError);
     }
 
     const { data: tenantNameRow } = await supabase

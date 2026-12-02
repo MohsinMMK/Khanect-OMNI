@@ -1,19 +1,20 @@
 import * as React from "react";
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type RowSelectionState,
-  type SortingState,
-} from "@tanstack/react-table";
+import { useTable, type SortingState, type RowSelectionState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type Patient } from "@khanect/data-layer";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@khanect/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
-import { cn } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Eye } from "@/components/icons/hugeicons";
+import { Button, CardFrame, Table } from "@khanect/ui";
+import { EyeIcon } from "lucide-react";
+import {
+  DATA_TABLE_SELECTION_OPTIONS,
+  DataTableBody,
+  DataTableHeader,
+  RecordCard,
+  RecordListEmpty,
+  RowSelectCheckbox,
+  dataTableFeatures,
+  selectionColumn,
+  type DataTableColumn,
+} from "./data-table";
 
 export interface PatientsTableProps {
   patients: Patient[];
@@ -50,90 +51,41 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
     [onNavigate, onView],
   );
 
-  const handlePatientKeyDown = React.useCallback(
-    (event: React.KeyboardEvent, patient: Patient) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openPatient(patient);
-      }
-    },
-    [openPatient],
-  );
-
-  const columns = React.useMemo<ColumnDef<Patient>[]>(
+  const columns = React.useMemo<DataTableColumn<Patient>[]>(
     () => [
-      {
-        id: "select",
-        header: ({ table }) => (
-          <input
-            type="checkbox"
-            aria-label="Select all patients on this page"
-            checked={table.getIsAllPageRowsSelected()}
-            ref={(element) => {
-              if (element) {
-                element.indeterminate = table.getIsSomePageRowsSelected();
-              }
-            }}
-            onChange={table.getToggleAllPageRowsSelectedHandler()}
-          />
-        ),
-        cell: ({ row }) => (
-          <input
-            type="checkbox"
-            aria-label={`Select ${fullName(row.original)}`}
-            checked={row.getIsSelected()}
-            onChange={row.getToggleSelectedHandler()}
-            onClick={(event) => event.stopPropagation()}
-          />
-        ),
-      },
+      selectionColumn<Patient>({
+        selectAllLabel: "Select all patients on this page",
+        rowLabel: (patient) => `Select ${fullName(patient)}`,
+      }),
       {
         accessorFn: (patient) => fullName(patient),
         id: "name",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Name
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Name",
+        sortFn: "text",
         cell: ({ row }) => (
-          <div className="min-w-0">
-            <div className="font-medium text-foreground">{fullName(row.original)}</div>
-            <div className="text-xs text-muted-foreground">{row.original.email ?? "No email"}</div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="font-medium text-foreground">{fullName(row.original)}</span>
+            <span className="text-xs text-muted-foreground">{row.original.email ?? "No email"}</span>
           </div>
         ),
       },
       {
         accessorKey: "phone",
         header: "Phone",
+        enableSorting: false,
         cell: ({ row }) => row.original.phone ?? "—",
       },
       {
         accessorKey: "abha_id",
         header: "ABHA ID",
+        enableSorting: false,
         cell: ({ row }) => row.original.abha_id ?? "—",
       },
       {
         accessorKey: "created_at",
         id: "createdAt",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Created
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Created",
+        sortFn: "text",
         cell: ({ row }) => formatDate(row.original.created_at),
       },
       {
@@ -148,9 +100,7 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
               openPatient(row.original);
             }}
           >
-            <span data-icon="inline-start">
-              <Eye data-icon="inline-start" />
-            </span>
+            <EyeIcon data-icon="inline-start" />
             View
           </Button>
         ),
@@ -159,25 +109,22 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
     [openPatient],
   );
 
-  const table = useReactTable({
+  // Sorting runs in the table (v9 sorted row model): the list arrives whole from the route.
+  const table = useTable({
+    features: dataTableFeatures,
     data: patients,
     columns,
-    state: {
-      sorting,
-      rowSelection,
-    },
-    manualSorting: true,
-    enableRowSelection: true,
-    getCoreRowModel: getCoreRowModel(),
+    state: { sorting, rowSelection },
+    ...DATA_TABLE_SELECTION_OPTIONS,
     getRowId: (row) => row.id,
     onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
   });
 
-  const desktopRows = table.getRowModel().rows;
-  const shouldVirtualize = desktopRows.length > 24;
+  const rows = table.getRowModel().rows;
+  const shouldVirtualize = rows.length > 24;
   const rowVirtualizer = useVirtualizer({
-    count: desktopRows.length,
+    count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 84,
     overscan: 8,
@@ -187,193 +134,76 @@ export function PatientsTable({ patients, onView, onNavigate }: PatientsTablePro
   return (
     <div className="flex flex-col gap-4">
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
-          <Table>
-            <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} className="whitespace-nowrap">
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody
-              className="relative"
-              style={
-                shouldVirtualize
-                  ? { display: "block", height: rowVirtualizer.getTotalSize() }
-                  : undefined
-              }
-            >
-              {desktopRows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="py-12 text-center text-muted-foreground"
-                  >
-                    No patients found
-                  </TableCell>
-                </TableRow>
-              ) : shouldVirtualize ? (
-                rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const row = desktopRows[virtualRow.index];
-                  return (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() ? "selected" : undefined}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => openPatient(row.original)}
-                      onKeyDown={(event) => handlePatientKeyDown(event, row.original)}
-                      className="absolute left-0 right-0 cursor-pointer border-b bg-background/80 transition-colors duration-200 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-                      style={{ transform: `translateY(${virtualRow.start}px)` }}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="whitespace-nowrap">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-                })
-              ) : (
-                desktopRows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    data-state={row.getIsSelected() ? "selected" : undefined}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => openPatient(row.original)}
-                    onKeyDown={(event) => handlePatientKeyDown(event, row.original)}
-                    className="cursor-pointer transition-colors duration-200 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="whitespace-nowrap">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+        <CardFrame>
+          <Table
+            variant="card"
+            render={<div ref={scrollRef} className="max-h-[72vh] overflow-auto" />}
+          >
+            <DataTableHeader table={table} sticky />
+            <DataTableBody
+              table={table}
+              emptyText="No patients found"
+              rowVirtualizer={shouldVirtualize ? rowVirtualizer : null}
+              // The row opens the patient by click, Enter or Space. It is not role="button": a
+              // button's descendants are presentational, which would hide its checkbox and View
+              // button from assistive tech (View is the named action for screen readers).
+              rowProps={(row) => ({
+                tabIndex: 0,
+                onClick: () => openPatient(row.original),
+                onKeyDown: (event) => {
+                  // Keys pressed on the row's checkbox or View button are theirs, not the row's.
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openPatient(row.original);
+                  }
+                },
+                className:
+                  "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              })}
+            />
           </Table>
-        </div>
+        </CardFrame>
       </div>
 
       {/* Mobile Cards */}
       <div className="flex flex-col gap-3 md:hidden">
-        {patients.length === 0 ? (
-          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
-            No patients found
-          </div>
+        {rows.length === 0 ? (
+          <RecordListEmpty>No patients found</RecordListEmpty>
         ) : (
-          patients.map((patient) => {
-            const expanded = expandedId === patient.id;
+          rows.map((row) => {
+            const patient = row.original;
             return (
-              <Card
-                key={patient.id}
-                role={onNavigate ? "button" : undefined}
-                tabIndex={onNavigate ? 0 : undefined}
-                onClick={onNavigate ? () => openPatient(patient) : undefined}
-                onKeyDown={onNavigate ? (event) => handlePatientKeyDown(event, patient) : undefined}
-                className={cn(
-                  "overflow-hidden border border-border/70 transition-colors duration-200 motion-reduce:transition-none",
-                  onNavigate &&
-                    "cursor-pointer hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  expanded && "ring-1 ring-primary/20",
-                )}
-              >
-                <CardHeader
-                  className={cn(!onNavigate && "cursor-pointer")}
-                  onClick={
-                    onNavigate ? undefined : () => setExpandedId(expanded ? null : patient.id)
-                  }
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <CardTitle>{fullName(patient)}</CardTitle>
-                      <CardDescription className="truncate">
-                        {patient.email ?? "No email on file"}
-                      </CardDescription>
-                    </div>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${fullName(patient)}`}
-                      checked={!!rowSelection[patient.id]}
-                      onClick={(event) => event.stopPropagation()}
-                      onChange={(event) =>
-                        setRowSelection((current) => ({
-                          ...current,
-                          [patient.id]: event.target.checked,
-                        }))
-                      }
-                    />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Phone
-                      </div>
-                      <div>{patient.phone ?? "—"}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        ABHA
-                      </div>
-                      <div>{patient.abha_id ?? "—"}</div>
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      "grid overflow-hidden transition-all duration-300 ease-out",
-                      expanded
-                        ? "mt-4 grid-rows-[1fr] opacity-100"
-                        : "mt-0 grid-rows-[0fr] opacity-0",
-                    )}
-                  >
-                    <div className="flex min-h-0 flex-col gap-2 text-sm text-muted-foreground">
-                      <div>Created {formatDate(patient.created_at)}</div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          openPatient(patient);
-                        }}
-                      >
-                        <span data-icon="inline-start">
-                          <Eye data-icon="inline-start" />
-                        </span>
-                        Open patient
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-                <CardFooter className="justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    {patient.abha_id ? `ABHA ${patient.abha_id}` : "No ABHA ID"}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    className="h-auto px-0 text-xs"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setExpandedId(expanded ? null : patient.id);
-                    }}
-                  >
-                    {expanded ? "Collapse" : "Expand"}
-                  </Button>
-                </CardFooter>
-              </Card>
+              <RecordCard
+                key={row.id}
+                title={fullName(patient)}
+                description={patient.email ?? "No email on file"}
+                aside={<RowSelectCheckbox row={row} label={`Select ${fullName(patient)}`} />}
+                fields={[
+                  { label: "Phone", value: patient.phone ?? "—" },
+                  { label: "ABHA", value: patient.abha_id ?? "—" },
+                ]}
+                details={
+                  <>
+                    <span>Created {formatDate(patient.created_at)}</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        openPatient(patient);
+                      }}
+                    >
+                      <EyeIcon data-icon="inline-start" />
+                      Open patient
+                    </Button>
+                  </>
+                }
+                footer={patient.abha_id ? `ABHA ${patient.abha_id}` : "No ABHA ID"}
+                expanded={expandedId === patient.id}
+                onExpandedChange={(open) => setExpandedId(open ? patient.id : null)}
+                onOpen={onNavigate ? () => openPatient(patient) : undefined}
+              />
             );
           })
         )}

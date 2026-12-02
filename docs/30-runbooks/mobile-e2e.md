@@ -92,12 +92,11 @@ Guidelines:
 
 ## CI Workflow
 
-The workflow `.github/workflows/mobile-e2e.yaml` runs on:
-- `workflow_dispatch`
-- PRs touching mobile app code or the workflow itself
+The workflow `.github/workflows/mobile-e2e.yaml` is **manual only** (`workflow_dispatch`).
+It runs one matrix job per app (`e2e-patient`, `e2e-staff`) that installs Maestro and
+runs `maestro test e2e/flows`, failing on any flow failure.
 
-Jobs:
-- `e2e-patient` — installs Maestro, runs `maestro test e2e/flows` in `apps/mobile-patient`
-- `e2e-staff` — installs Maestro, runs `maestro test e2e/flows` in `apps/mobile-staff`
-
-Both jobs use `ubuntu-latest` and `|| true` so the workflow never blocks merges while the test suite matures.
+It does not build the app or start an emulator yet, so it only passes on a runner
+that already has the app installed. It used to run on every mobile PR with `|| true`,
+which reported green without exercising anything; that was removed so a green check
+means the flows actually ran.

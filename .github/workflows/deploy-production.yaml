@@ -43,8 +43,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate confirmation input
+        env:
+          CONFIRM: ${{ inputs.confirm }}
         run: |
-          if [ "${{ inputs.confirm }}" != "deploy-production" ]; then
+          if [ "$CONFIRM" != "deploy-production" ]; then
             echo "::error::Deployment aborted. You must type 'deploy-production' to confirm."
             exit 1
           fi
@@ -61,6 +63,7 @@ jobs:
   # ── Gate: check required secrets ──
   deploy-prereq:
     name: Check production deploy secrets
+    needs: confirm-gate
     runs-on: ubuntu-latest
     outputs:
       can_deploy: ${{ steps.check.outputs.can_deploy }}
@@ -94,8 +97,9 @@ jobs:
   build-and-deploy:
     name: Build & deploy to production
     runs-on: ubuntu-latest
-    if: ${{ always() && needs.deploy-prereq.outputs.can_deploy == 'true' && (needs.deploy-prereq.outputs.build_fresh == 'false' || needs.ci-gate.result == 'success') }}
-    needs: [ci-gate, deploy-prereq]
+    # Existing-image promotion intentionally skips CI, but never confirmation.
+    if: ${{ !cancelled() && needs.confirm-gate.result == 'success' && needs.deploy-prereq.result == 'success' && needs.deploy-prereq.outputs.can_deploy == 'true' && (needs.deploy-prereq.outputs.build_fresh == 'false' || needs.ci-gate.result == 'success') }}
+    needs: [confirm-gate, ci-gate, deploy-prereq]
     environment: production
     defaults:
       run:
@@ -176,6 +180,11 @@ jobs:
             curl -L https://encore.dev/install.sh | bash -s -- 1.57.5
           fi
           echo "$HOME/.encore/bin" >> "$GITHUB_PATH"
+
+      - name: Install patched Encore Go toolchain
+        if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}
+        working-directory: .
+        run: bash scripts/ci/prepare-encore-go.sh
 
       - name: Authenticate Encore CLI
         if: ${{ needs.deploy-prereq.outputs.build_fresh == 'true' && inputs.deploy_backend }}

@@ -41,20 +41,20 @@ type CafeteriaDietPrescription struct {
 }
 
 type CafeteriaKitchenInventory struct {
-	ID            uuid.UUID  `json:"id"`
-	TenantID      uuid.UUID  `json:"tenant_id"`
-	ItemName      string     `json:"item_name"`
-	ItemCategory  string     `json:"item_category"`
-	Quantity      float64    `json:"quantity"`
-	Unit          string     `json:"unit"`
-	Supplier      *string    `json:"supplier,omitempty"`
-	CostPerUnit   *float64   `json:"cost_per_unit,omitempty"`
-	ExpiryDate    *time.Time `json:"expiry_date,omitempty"`
-	ReorderLevel  *float64   `json:"reorder_level,omitempty"`
-	Location      *string    `json:"location,omitempty"`
-	Status        string     `json:"status"`
-	CreatedAt     time.Time  `json:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at"`
+	ID           uuid.UUID  `json:"id"`
+	TenantID     uuid.UUID  `json:"tenant_id"`
+	ItemName     string     `json:"item_name"`
+	ItemCategory string     `json:"item_category"`
+	Quantity     float64    `json:"quantity"`
+	Unit         string     `json:"unit"`
+	Supplier     *string    `json:"supplier,omitempty"`
+	CostPerUnit  *float64   `json:"cost_per_unit,omitempty"`
+	ExpiryDate   *time.Time `json:"expiry_date,omitempty"`
+	ReorderLevel *float64   `json:"reorder_level,omitempty"`
+	Location     *string    `json:"location,omitempty"`
+	Status       string     `json:"status"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 }
 
 type CafeteriaAllergyAlert struct {
@@ -202,15 +202,39 @@ type CafeteriaEventCatering struct {
 }
 
 // Response wrappers
-type CafeteriaMealOrderListResponse struct{ Data []CafeteriaMealOrder `json:"data"` }
-type CafeteriaDietPrescriptionListResponse struct{ Data []CafeteriaDietPrescription `json:"data"` }
-type CafeteriaKitchenInventoryListResponse struct{ Data []CafeteriaKitchenInventory `json:"data"` }
-type CafeteriaAllergyAlertListResponse struct{ Data []CafeteriaAllergyAlert `json:"data"` }
-type CafeteriaNutritionCounselingListResponse struct{ Data []CafeteriaNutritionCounseling `json:"data"` }
-type CafeteriaMenuPlanningListResponse struct{ Data []CafeteriaMenuPlanning `json:"data"` }
-type CafeteriaFoodPreparationListResponse struct{ Data []CafeteriaFoodPreparation `json:"data"` }
-type CafeteriaSupplierListResponse struct{ Data []CafeteriaSupplier `json:"data"` }
-type CafeteriaMealDeliveryListResponse struct{ Data []CafeteriaMealDelivery `json:"data"` }
-type CafeteriaDietaryComplianceListResponse struct{ Data []CafeteriaDietaryCompliance `json:"data"` }
-type CafeteriaFoodSafetyListResponse struct{ Data []CafeteriaFoodSafety `json:"data"` }
-type CafeteriaEventCateringListResponse struct{ Data []CafeteriaEventCatering `json:"data"` }
+type CafeteriaMealOrderListResponse struct {
+	Data []CafeteriaMealOrder `json:"data"`
+}
+type CafeteriaDietPrescriptionListResponse struct {
+	Data []CafeteriaDietPrescription `json:"data"`
+}
+type CafeteriaKitchenInventoryListResponse struct {
+	Data []CafeteriaKitchenInventory `json:"data"`
+}
+type CafeteriaAllergyAlertListResponse struct {
+	Data []CafeteriaAllergyAlert `json:"data"`
+}
+type CafeteriaNutritionCounselingListResponse struct {
+	Data []CafeteriaNutritionCounseling `json:"data"`
+}
+type CafeteriaMenuPlanningListResponse struct {
+	Data []CafeteriaMenuPlanning `json:"data"`
+}
+type CafeteriaFoodPreparationListResponse struct {
+	Data []CafeteriaFoodPreparation `json:"data"`
+}
+type CafeteriaSupplierListResponse struct {
+	Data []CafeteriaSupplier `json:"data"`
+}
+type CafeteriaMealDeliveryListResponse struct {
+	Data []CafeteriaMealDelivery `json:"data"`
+}
+type CafeteriaDietaryComplianceListResponse struct {
+	Data []CafeteriaDietaryCompliance `json:"data"`
+}
+type CafeteriaFoodSafetyListResponse struct {
+	Data []CafeteriaFoodSafety `json:"data"`
+}
+type CafeteriaEventCateringListResponse struct {
+	Data []CafeteriaEventCatering `json:"data"`
+}

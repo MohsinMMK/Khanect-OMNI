@@ -23,11 +23,17 @@ describe("DashboardSelect", () => {
 
     const trigger = screen.getByRole("combobox", { name: "Demo select" });
     expect(trigger).toHaveAttribute("data-size", "sm");
+    // coss SelectTrigger size="sm" variant classes are applied.
+    expect(trigger.className).toContain("sm:min-h-7");
     expect(trigger).toHaveTextContent("Bravo");
     expect(trigger).not.toHaveTextContent("b");
     // Content-width: no fixed 8.5rem / 9.5rem.
     expect(trigger.className).not.toMatch(/w-\[8\.5rem\]|w-\[9\.5rem\]/);
     expect(trigger.className).toMatch(/max-w-full/);
+    const classes = trigger.className.split(/\s+/);
+    expect(classes).toContain("w-fit");
+    expect(classes).not.toContain("w-full");
+    expect(classes).not.toContain("min-w-36");
   });
 
   it("lists every option with matching popup labels and selects by pointer", async () => {

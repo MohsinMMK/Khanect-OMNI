@@ -413,8 +413,8 @@ func TestValidator_ValidateToken_Claims(t *testing.T) {
 			wantReason: "missing",
 		},
 		{
-			name: "invalid iss",
-			payload: withKey(validTokenPayload(now), "iss", "https://wrong.example.com"),
+			name:       "invalid iss",
+			payload:    withKey(validTokenPayload(now), "iss", "https://wrong.example.com"),
 			wantField:  "iss",
 			wantReason: "mismatch",
 		},
@@ -672,8 +672,8 @@ func TestValidator_ValidateToken_ClockSkew(t *testing.T) {
 	config.MaxTokenAge = 1 * time.Hour
 
 	tests := []struct {
-		name    string
-		payload map[string]any
+		name      string
+		payload   map[string]any
 		wantValid bool
 	}{
 		{

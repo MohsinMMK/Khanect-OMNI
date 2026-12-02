@@ -24,10 +24,9 @@ import {
   type PatientFilters,
 } from "../components/patient";
 import type { ViewMode } from "../components/staff/ViewToggle";
-import { Badge, Button } from "@khanect/ui";
-import { X } from "@/components/icons/hugeicons";
+import { Badge, Button, toastManager } from "@khanect/ui";
+import { XIcon } from "lucide-react";
 import { exportPatientsToCsv } from "../lib/patients/bulk-actions";
-import { toast } from "sonner";
 import { useState, useMemo, useCallback } from "react";
 import { adminPatientsListQuery } from "../lib/admin-table-queries";
 import {
@@ -36,7 +35,7 @@ import {
   deletePatientServerFn,
 } from "../lib/server-fns/patients";
 import { countActiveFilters } from "../components/patient/PatientFilterSheet";
-import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
 
 const STATUSES: PatientStatus[] = ["active", "admitted", "discharged", "critical"];
 
@@ -366,11 +365,11 @@ function PatientsListContent() {
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:text-foreground h-7 px-2"
+            className="text-muted-foreground hover:text-foreground h-7 px-2 sm:h-7"
             onClick={() => handleFiltersChange({})}
             data-testid="clear-all-filters"
           >
-            <X data-icon="inline-end" />
+            <XIcon data-icon="inline-end" />
             Clear all
           </Button>
           {activeFilterLabels.map(({ key, label }) => (
@@ -383,7 +382,7 @@ function PatientsListContent() {
             >
               {label}
               <span className="inline-flex items-center justify-center rounded-full bg-secondary-foreground/10 size-4">
-                <X className="size-3" />
+                <XIcon className="size-3" />
               </span>
             </Badge>
           ))}
@@ -411,10 +410,16 @@ function PatientsListContent() {
           onBulkExport={(ids) => {
             const selectedPatients = filteredPatients.filter((p) => ids.includes(p.id));
             exportPatientsToCsv(selectedPatients);
-            toast.success(`Exported ${selectedPatients.length} patients`);
+            toastManager.add({
+              type: "success",
+              title: `Exported ${selectedPatients.length} patients`,
+            });
           }}
           onBulkUpdateStatus={(ids, status) => {
-            toast.info(`Updating ${ids.length} patients to ${status} — coming soon`);
+            toastManager.add({
+              type: "info",
+              title: `Updating ${ids.length} patients to ${status} — coming soon`,
+            });
             setSelectedIds([]);
           }}
         />

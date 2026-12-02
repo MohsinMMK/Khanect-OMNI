@@ -32,7 +32,7 @@ function renderToolbar(
 async function findOpenTooltipContent(expectedText: string) {
   return waitFor(
     () => {
-      const nodes = document.querySelectorAll("[data-slot='tooltip-content']");
+      const nodes = document.querySelectorAll("[data-slot='tooltip-popup']");
       const match = [...nodes].find(
         (n) =>
           n.getAttribute("data-open") != null &&

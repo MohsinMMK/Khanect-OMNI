@@ -1,15 +1,25 @@
-import { useState, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import {
+  Button,
+  Drawer,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Label,
   Switch,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  Input,
 } from "@khanect/ui";
-import { WIDGET_REGISTRY } from "./widgets/registry";
-import { MagnifyingGlass } from "@/components/icons/hugeicons";
+import { WIDGET_REGISTRY, type WidgetDef } from "./widgets/registry";
+import { SearchIcon } from "lucide-react";
 
 interface WidgetPickerProps {
   open: boolean;
@@ -34,66 +44,97 @@ export function WidgetPicker({
   }, [search]);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full data-[side=right]:sm:max-w-[360px]">
-        <SheetHeader className="gap-y-2">
-          <SheetTitle>Add widgets</SheetTitle>
-          <SheetDescription>
+    <Drawer open={open} onOpenChange={onOpenChange} position="right">
+      <DrawerPopup showCloseButton className="w-full sm:max-w-[360px]">
+        <DrawerHeader>
+          <DrawerTitle>Add widgets</DrawerTitle>
+          <DrawerDescription>
             Show or hide dashboard widgets. Drag them on the grid to rearrange.
-          </SheetDescription>
-        </SheetHeader>
+          </DrawerDescription>
+        </DrawerHeader>
 
-        <div className="mt-4 flex items-center gap-2">
-          <MagnifyingGlass className="size-4 text-muted-foreground shrink-0" />
-          <Input
-            placeholder="Search widgets..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-9"
-          />
-        </div>
+        <DrawerPanel className="flex flex-col gap-4">
+          <InputGroup>
+            <InputGroupInput
+              type="search"
+              aria-label="Search widgets"
+              placeholder="Search widgets..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <InputGroupAddon>
+              <SearchIcon aria-hidden="true" />
+            </InputGroupAddon>
+          </InputGroup>
 
-        <div className="mt-4 gap-y-3">
           {filteredWidgets.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center text-sm text-muted-foreground">
-              <MagnifyingGlass className="size-5 mb-2" />
-              <p>No widgets match "{search}".</p>
-              <button className="text-primary hover:underline" onClick={() => setSearch("")}>
-                Clear search
-              </button>
-            </div>
+            <Empty className="py-8 md:py-8">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <SearchIcon aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyDescription>No widgets match "{search}".</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button size="sm" variant="outline" onClick={() => setSearch("")}>
+                  Clear search
+                </Button>
+              </EmptyContent>
+            </Empty>
           ) : (
-            filteredWidgets.map((widget) => {
-              const isVisible = visibleWidgets.includes(widget.id);
-              const Icon = widget.icon;
-              return (
-                <div
+            <div className="flex flex-col gap-3">
+              {filteredWidgets.map((widget) => (
+                <WidgetToggle
                   key={widget.id}
-                  className="flex items-center justify-between gap-4 rounded-lg border border-border/50 p-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-md bg-muted">
-                      <Icon className="size-5 text-muted-foreground" />
-                    </div>
-                    <div className="gap-y-0.5">
-                      <p className="text-sm font-medium">{widget.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {widget.defaultSize.w} × {widget.defaultSize.h}
-                      </p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={isVisible}
-                    onCheckedChange={() => onToggleWidget(widget.id)}
-                    disabled={isVisible && !canRemove}
-                    aria-label={`Show ${widget.title}`}
-                  />
-                </div>
-              );
-            })
+                  widget={widget}
+                  checked={visibleWidgets.includes(widget.id)}
+                  disabled={visibleWidgets.includes(widget.id) && !canRemove}
+                  onToggle={() => onToggleWidget(widget.id)}
+                />
+              ))}
+            </div>
           )}
-        </div>
-      </SheetContent>
-    </Sheet>
+        </DrawerPanel>
+      </DrawerPopup>
+    </Drawer>
+  );
+}
+
+/** One widget as a coss switch card (p-switch-4): the whole row is the switch's label. */
+function WidgetToggle({
+  widget,
+  checked,
+  disabled,
+  onToggle,
+}: {
+  widget: WidgetDef;
+  checked: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+}) {
+  const id = useId();
+  const Icon = widget.icon;
+  return (
+    <Label
+      htmlFor={id}
+      className="flex items-center justify-between gap-4 rounded-lg border p-3 hover:bg-accent/50 has-data-checked:border-primary/48 has-data-checked:bg-accent/50"
+    >
+      <span className="flex min-w-0 items-center gap-3">
+        <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="text-sm font-medium">{widget.title}</span>
+          <span className="text-xs text-muted-foreground">
+            {widget.defaultSize.w} × {widget.defaultSize.h}
+          </span>
+        </span>
+      </span>
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onToggle}
+        disabled={disabled}
+        aria-label={`Show ${widget.title}`}
+      />
+    </Label>
   );
 }

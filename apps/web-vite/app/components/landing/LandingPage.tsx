@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Globe, Heartbeat, LockKey } from "@/components/icons/hugeicons";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  GlobeIcon,
+  HeartPulseIcon,
+  LockKeyholeIcon,
+} from "lucide-react";
 import { HospitalPhotoCard, ProductConsoleMockup } from "./ProductMockups";
 import { WebsiteNav } from "./WebsiteNav";
 import { WebsiteFooter, websiteHighlights } from "./WebsitePages";
@@ -17,17 +23,17 @@ const audiencePaths = [
 
 const proofTeasers = [
   {
-    icon: Heartbeat,
+    icon: HeartPulseIcon,
     title: "Daily control",
     text: "Track flow, beds, claims, ward requests, facilities jobs, and occupancy.",
   },
   {
-    icon: Globe,
+    icon: GlobeIcon,
     title: "India-ready",
     text: "Keep tenancy, India residency, DPDP 2023, and ABDM readiness visible.",
   },
   {
-    icon: LockKey,
+    icon: LockKeyholeIcon,
     title: "Protected workspace",
     text: "Public pages explain Khanect. Hospital work stays guarded.",
   },
@@ -75,7 +81,7 @@ export function LandingPage() {
                   className="inline-flex items-center gap-2 rounded-full bg-[#17171c] px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
                 >
                   Request demo
-                  <ArrowRight className="size-4" />
+                  <ArrowRightIcon className="size-4" />
                 </a>
                 <a
                   href="/website/solutions"
@@ -140,7 +146,7 @@ export function LandingPage() {
                   >
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-2xl tracking-[-0.02em]">{item.title}</span>
-                      <ArrowRight className="size-4 shrink-0" />
+                      <ArrowRightIcon className="size-4 shrink-0" />
                     </div>
                     <p
                       className={`mt-3 text-sm leading-6 ${
@@ -171,7 +177,7 @@ export function LandingPage() {
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[#17171c] px-5 py-3 text-sm font-medium text-white"
                   >
                     {activeHighlight.cta}
-                    <ArrowRight className="size-4" />
+                    <ArrowRightIcon className="size-4" />
                   </a>
                   <a
                     href="/request-demo"
@@ -198,7 +204,7 @@ export function LandingPage() {
             <div className="grid gap-3 sm:grid-cols-3">
               {["Bed turnover", "Claims pre-auth", "Ward requisitions"].map((item) => (
                 <div key={item} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                  <Check className="mb-10 size-5 text-[#ffad9b]" />
+                  <CheckIcon className="mb-10 size-5 text-[#ffad9b]" />
                   <h3 className="text-xl tracking-[-0.02em] text-white">{item}</h3>
                 </div>
               ))}
@@ -238,7 +244,7 @@ export function LandingPage() {
                     className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white/80"
                   >
                     {role}
-                    <ArrowRight className="size-4 text-white/45" />
+                    <ArrowRightIcon className="size-4 text-white/45" />
                   </a>
                 ))}
               </div>

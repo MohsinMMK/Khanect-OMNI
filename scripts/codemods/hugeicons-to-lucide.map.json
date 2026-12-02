@@ -1,0 +1,1044 @@
+{
+  "$comment": "Hugeicons → lucide-react 1.70.0 icon map for the coss migration (Stage 2). `wrapper` keys are exports of apps/web-vite/app/components/icons/hugeicons.tsx; `ui` keys are @hugeicons/core-free-icons names used directly in packages/ui. `callSiteOverrides` replace the wrapper mapping in the listed files only. Every lucide value was verified against lucide-react@1.70.0 exports.",
+  "lucideVersion": "1.70.0",
+  "wrapper": {
+    "AlertCircle": {
+      "lucide": "CircleAlertIcon",
+      "currentGlyph": "AlertCircleIcon",
+      "semanticChange": false,
+      "rationale": "Inline error banners in sheets and dialogs, plus status indicators. Hugeicons AlertCircle is a circle with an exclamation mark, which is the same glyph as lucide CircleAlertIcon (canonical name; AlertCircleIcon is only an alias)."
+    },
+    "AlertTriangle": {
+      "lucide": "TriangleAlertIcon",
+      "currentGlyph": "Alert02Icon",
+      "semanticChange": false,
+      "rationale": "RevenueLeakagePanel shows it for high-severity leakage (text-destructive). Alert02 is a warning triangle, so TriangleAlertIcon is a direct match (canonical over the AlertTriangleIcon alias)."
+    },
+    "ArrowClockwise": {
+      "lucide": "RefreshCwIcon",
+      "currentGlyph": "RefreshIcon",
+      "semanticChange": false,
+      "rationale": "Used for refresh buttons (audit-logs) and as an animate-spin syncing indicator in IntegrationSettings. Hugeicons RefreshIcon is two circular arrows, the same as RefreshCwIcon."
+    },
+    "ArrowsClockwise": {
+      "lucide": "RefreshCwIcon",
+      "currentGlyph": "ReloadIcon",
+      "semanticChange": false,
+      "rationale": "Every call site is a Refresh or Regenerate button (statistics, ai-insights, reports). It uses the same refresh meaning as ArrowClockwise, so it consolidates to RefreshCwIcon (Phosphor ArrowsClockwise is also the two-arrow glyph)."
+    },
+    "ArrowCounterClockwise": {
+      "lucide": "RotateCcwIcon",
+      "currentGlyph": "Undo03Icon",
+      "semanticChange": false,
+      "rationale": "Its two uses are EditModeToolbar's reset-layout icon button and PaymentLedgerTable's 'Immutable audit trail' hint. RotateCcwIcon is the standard reset/revert glyph and keeps the counter-clockwise meaning."
+    },
+    "ArrowLeft": {
+      "lucide": "ArrowLeftIcon",
+      "currentGlyph": "ArrowLeft01Icon",
+      "semanticChange": false,
+      "rationale": "Back buttons (patient record, breadcrumb, platform hospital and settings pages, command palette back). Hugeicons ArrowLeft01 is chevron-shaped, but CaretLeft already covers the chevron. The export name and back-navigation use call for a real arrow, so the meaning stays the same and only the shape changes."
+    },
+    "ArrowRight": {
+      "lucide": "ArrowRightIcon",
+      "currentGlyph": "ArrowRight01Icon",
+      "semanticChange": false,
+      "rationale": "'View all'/CTA trailing icons (data-icon inline-end), landing-page CTAs and a command-palette action. ArrowRight01 is chevron-shaped, but CaretRight covers chevrons. The forward-link use matches ArrowRightIcon, so the meaning stays the same and only the shape changes."
+    },
+    "ArrowSquareOut": {
+      "lucide": "ExternalLinkIcon",
+      "currentGlyph": "LinkSquare02Icon",
+      "semanticChange": false,
+      "rationale": "StaffDataTable open-in-detail affordance. LinkSquare02 is a square with an outward arrow, which matches lucide ExternalLinkIcon."
+    },
+    "Bed": {
+      "lucide": "BedIcon",
+      "currentGlyph": "HospitalBed01Icon",
+      "semanticChange": false,
+      "rationale": "Bed board, bed occupancy widgets, inpatient timeline events, nav and command palette. BedIcon is lucide's general bed glyph and the closest match to a hospital bed."
+    },
+    "Bell": {
+      "lucide": "BellIcon",
+      "currentGlyph": "Alert02Icon",
+      "semanticChange": true,
+      "rationale": "Alert02 (a warning triangle) is a stand-in. The call sites are notifications, smart alert rules, the alerts feed widget, recent-activity alerts and the command palette, so the intended icon is a notification bell."
+    },
+    "BookOpen": {
+      "lucide": "BookOpenIcon",
+      "currentGlyph": "Note01Icon",
+      "semanticChange": true,
+      "rationale": "Note01 (a note sheet) is a stand-in. The uses are the Health Education widget, the Education sidebar nav, the command palette and the education articles header, which match the intended open book."
+    },
+    "Brain": {
+      "lucide": "BrainIcon",
+      "currentGlyph": "SpiralsIcon",
+      "semanticChange": true,
+      "rationale": "Spirals is a stand-in. The uses are AI chat 'General help', AI bed-occupancy forecast and AI insights in the command palette, where a brain marks AI/insight features."
+    },
+    "Briefcase": {
+      "lucide": "BriefcaseIcon",
+      "currentGlyph": "ClipboardIcon",
+      "semanticChange": true,
+      "rationale": "Clipboard is a stand-in. StaffDetailSheet and StaffEditSheet use it next to the staff role/designation fields, where the work/role meaning calls for a briefcase."
+    },
+    "Building": {
+      "lucide": "BuildingIcon",
+      "currentGlyph": "Building01Icon",
+      "semanticChange": false,
+      "rationale": "Department/facility labels on referrals, department occupancy and payment categories. Building01 is a single building, so BuildingIcon is a direct match."
+    },
+    "BuildingOffice": {
+      "lucide": "Building2Icon",
+      "currentGlyph": "Building06Icon",
+      "semanticChange": false,
+      "rationale": "StaffActions 'Assign Department'/'Assign Zone' buttons. Building06 is an office block, which Building2Icon matches as the office-building variant."
+    },
+    "Buildings": {
+      "lucide": "Building2Icon",
+      "currentGlyph": "Building06Icon",
+      "semanticChange": false,
+      "rationale": "Hospitals nav in the platform sidebar, the hospital detail header, the CreateHospitalSheet header and a dashboard widget. Users currently see the office-block glyph and lucide has no BuildingsIcon, so Building2Icon keeps what users see; HospitalIcon would be a deliberate change."
+    },
+    "Calendar": {
+      "lucide": "CalendarIcon",
+      "currentGlyph": "Calendar03Icon",
+      "semanticChange": false,
+      "rationale": "Date-range filter buttons, date-picker fields, reminder and timeline dates. This is a plain calendar, which maps directly to CalendarIcon."
+    },
+    "CalendarCheck": {
+      "lucide": "CalendarCheckIcon",
+      "currentGlyph": "CalendarCheckIn01Icon",
+      "semanticChange": false,
+      "rationale": "Appointments and scheduled consultations (nav, widgets registry, command palette, AI chat prompts, recent activity). A calendar with a checkmark maps directly to CalendarCheckIcon."
+    },
+    "CalendarDots": {
+      "lucide": "CalendarDaysIcon",
+      "currentGlyph": "Calendar03Icon",
+      "semanticChange": false,
+      "rationale": "Schedule header, day timeline empty state, schedule stats and the right-sidebar schedule. Phosphor CalendarDots is a calendar with day dots, which CalendarDaysIcon matches. It also stays distinct from plain Calendar while keeping the calendar meaning users see."
+    },
+    "CalendarDays": {
+      "lucide": "CalendarDaysIcon",
+      "currentGlyph": "Calendar03Icon",
+      "semanticChange": false,
+      "rationale": "Direct name match; calendar with day grid, same meaning as the current Calendar03 glyph."
+    },
+    "Camera": {
+      "lucide": "CameraIcon",
+      "currentGlyph": "Camera01Icon",
+      "semanticChange": false,
+      "rationale": "Avatar photo upload overlay in AccountSettings; direct camera equivalent."
+    },
+    "CalendarPlus": {
+      "lucide": "CalendarPlusIcon",
+      "currentGlyph": "Calendar03Icon",
+      "semanticChange": false,
+      "rationale": "Book appointment button in PatientDetailHeader. The current glyph is a plain calendar; CalendarPlus matches the name and the add-appointment action. It is a small visual refinement, not a change of meaning."
+    },
+    "CaretDown": {
+      "lucide": "ChevronDownIcon",
+      "currentGlyph": "ArrowDown01Icon",
+      "semanticChange": false,
+      "rationale": "Dropdown and expand carets. ArrowDown01 is a chevron, and ChevronDownIcon is the coss standard for dropdown carets."
+    },
+    "CaretLeft": {
+      "lucide": "ChevronLeftIcon",
+      "currentGlyph": "ArrowLeft01Icon",
+      "semanticChange": false,
+      "rationale": "Back and previous navigation chevrons; coss pagination and calendar use ChevronLeftIcon."
+    },
+    "CaretRight": {
+      "lucide": "ChevronRightIcon",
+      "currentGlyph": "ArrowRight01Icon",
+      "semanticChange": false,
+      "rationale": "Next, drill-in and breadcrumb chevrons; coss standard ChevronRightIcon."
+    },
+    "CaretUp": {
+      "lucide": "ChevronUpIcon",
+      "currentGlyph": "ArrowUp01Icon",
+      "semanticChange": false,
+      "rationale": "Collapse toggle that pairs with CaretDown (ExpandableInvoiceRow, StatisticsReportsDashboard exports toggle)."
+    },
+    "CaretUpDown": {
+      "lucide": "ChevronsUpDownIcon",
+      "currentGlyph": "ArrowUpDownIcon",
+      "semanticChange": false,
+      "rationale": "Used as the select or popover trigger affordance (PatientFilterSheet, AppSidebar user menu) and as the sort indicator in NetworkRevenueTable. ChevronsUpDownIcon is the coss select-trigger icon and also reads as sortable. The shape changes slightly but the meaning stays the same."
+    },
+    "UnfoldMore": {
+      "lucide": "ChevronsUpDownIcon",
+      "currentGlyph": "UnfoldMoreIcon",
+      "semanticChange": false,
+      "rationale": "Select-style trigger in PatientEditSheet (inline-end). UnfoldMore is the same up/down chevrons glyph that coss uses as ChevronsUpDownIcon."
+    },
+    "ChartBar": {
+      "lucide": "ChartColumnIcon",
+      "currentGlyph": "ChartBarLineIcon",
+      "semanticChange": false,
+      "rationale": "Analytics and reports entries (command palette, patient record, landing). ChartColumnIcon gives vertical bars like the current glyph, while lucide ChartBarIcon is horizontal bars. Same analytics meaning."
+    },
+    "ChatCircle": {
+      "lucide": "MessageCircleIcon",
+      "currentGlyph": "BubbleChatIcon",
+      "semanticChange": false,
+      "rationale": "Message or send-reminder action in AppointmentDetailSheet, and the Alerts nav item in the facilities and fulfillment sidebars. A round chat bubble matches what users see now."
+    },
+    "ChatCircleText": {
+      "lucide": "MessageCircleIcon",
+      "currentGlyph": "BubbleChatIcon",
+      "semanticChange": false,
+      "rationale": "No JSX call sites found. It currently renders the same bubble glyph as ChatCircle, so it collapses to MessageCircleIcon for consistency and could be dropped from the wrapper."
+    },
+    "Check": {
+      "lucide": "CheckIcon",
+      "currentGlyph": "Tick02Icon",
+      "semanticChange": false,
+      "rationale": "Checkmarks for copied state, selected items and confirmations; coss standard CheckIcon."
+    },
+    "CheckCircle": {
+      "lucide": "CircleCheckIcon",
+      "currentGlyph": "CheckmarkCircle01Icon",
+      "semanticChange": false,
+      "rationale": "Success, completed and verified status markers. CircleCheckIcon is the direct check-in-circle equivalent."
+    },
+    "Circle": {
+      "lucide": "CircleIcon",
+      "currentGlyph": "CircleIcon",
+      "semanticChange": false,
+      "rationale": "To Do column status icon in TaskBoard (empty circle); direct match."
+    },
+    "CircleNotch": {
+      "lucide": "LoaderCircleIcon",
+      "currentGlyph": "Loading03Icon",
+      "semanticChange": false,
+      "rationale": "Loading spinner in SubmitButton, signup and facilities loading states; coss spinner convention is LoaderCircleIcon."
+    },
+    "ClipboardText": {
+      "lucide": "ClipboardListIcon",
+      "currentGlyph": "ClipboardIcon",
+      "semanticChange": false,
+      "rationale": "Mostly records, tasks and audit-log meanings (sidebar Tasks and Audit Logs, patient records, empty states, facilities). ClipboardListIcon matches the clipboard-with-text name. A few sites are Copy buttons (AIChatPanel, api-docs), where a clipboard still reads as copy."
+    },
+    "Clock": {
+      "lucide": "ClockIcon",
+      "currentGlyph": "Clock01Icon",
+      "semanticChange": false,
+      "rationale": "Time, pending and scheduled indicators; direct equivalent."
+    },
+    "ClockCounterClockwise": {
+      "lucide": "HistoryIcon",
+      "currentGlyph": "TimeQuarterPassIcon",
+      "semanticChange": false,
+      "rationale": "Icon button next to the bill ID in PaymentSheet, meaning payment history. HistoryIcon is the lucide counter-clockwise clock, which matches both the export name and the history meaning."
+    },
+    "Code": {
+      "lucide": "CodeIcon",
+      "currentGlyph": "CodeIcon",
+      "semanticChange": false,
+      "rationale": "Used for the API Docs and Integrations entries; a direct 1:1 code glyph."
+    },
+    "Coins": {
+      "lucide": "CoinsIcon",
+      "currentGlyph": "Coins01Icon",
+      "semanticChange": false,
+      "rationale": "Used for the claim 'paid' status, 'Mark as Paid', and payment activity/widgets; a direct coins match."
+    },
+    "Compass": {
+      "lucide": "CompassIcon",
+      "currentGlyph": "CompassIcon",
+      "semanticChange": false,
+      "rationale": "Map decoration on the facilities map page; a direct match."
+    },
+    "CornersOut": {
+      "lucide": "MoveDiagonal2Icon",
+      "currentGlyph": "Maximize01Icon",
+      "semanticChange": false,
+      "rationale": "Dashboard widget expand/maximize control; Maximize2Icon (diagonal arrows out) matches Maximize01 and Phosphor CornersOut."
+    },
+    "Crosshair": {
+      "lucide": "CrosshairIcon",
+      "currentGlyph": "Target01Icon",
+      "semanticChange": false,
+      "rationale": "No app call sites. CrosshairIcon matches the export name, and Target01 is a close crosshair/target glyph."
+    },
+    "CreditCard": {
+      "lucide": "CreditCardIcon",
+      "currentGlyph": "CreditCardIcon",
+      "semanticChange": false,
+      "rationale": "Billing navigation, the credit-card payment method, and statistics/command palette entries; a direct match."
+    },
+    "Cpu": {
+      "lucide": "CpuIcon",
+      "currentGlyph": "CpuIcon",
+      "semanticChange": false,
+      "rationale": "Only referenced in test/hugeicons.test.ts, with no UI call sites; a direct match."
+    },
+    "CurrencyInr": {
+      "lucide": "IndianRupeeIcon",
+      "currentGlyph": "RupeeIcon",
+      "semanticChange": false,
+      "rationale": "Empty state of the payment ledger and the billing action in the patient command palette; lucide's rupee glyph."
+    },
+    "Database": {
+      "lucide": "DatabaseIcon",
+      "currentGlyph": "Database01Icon",
+      "semanticChange": false,
+      "rationale": "Integration settings data-source row; a direct match."
+    },
+    "DeviceMobile": {
+      "lucide": "SmartphoneIcon",
+      "currentGlyph": "SmartPhone01Icon",
+      "semanticChange": false,
+      "rationale": "UPI payment method, SMS reminder channel, and mobile settings; a direct smartphone match."
+    },
+    "DotsSixVertical": {
+      "lucide": "GripVerticalIcon",
+      "currentGlyph": "DragDropVerticalIcon",
+      "semanticChange": false,
+      "rationale": "Dashboard widget drag handle; GripVerticalIcon is the standard six-dot vertical drag grip (used by shadcn/coss)."
+    },
+    "DotsThree": {
+      "lucide": "EllipsisIcon",
+      "currentGlyph": "MoreHorizontalCircle01Icon",
+      "semanticChange": false,
+      "rationale": "Row and card overflow 'more actions' menu triggers; EllipsisIcon is the coss/shadcn standard. The circle outline from the Hugeicon is dropped, but the meaning stays the same."
+    },
+    "Download": {
+      "lucide": "DownloadIcon",
+      "currentGlyph": "Download01Icon",
+      "semanticChange": false,
+      "rationale": "Export/download buttons on tables and the audit log; a direct download-tray glyph."
+    },
+    "DownloadSimple": {
+      "lucide": "DownloadIcon",
+      "currentGlyph": "Download04Icon",
+      "semanticChange": false,
+      "rationale": "Invoice 'Export PDF' download actions; same meaning as Download, so it collapses onto DownloadIcon to stay DRY."
+    },
+    "Drop": {
+      "lucide": "DropletIcon",
+      "currentGlyph": "DropletIcon",
+      "semanticChange": false,
+      "rationale": "Blood group, lab samples, and vitals fields; a direct droplet match."
+    },
+    "Envelope": {
+      "lucide": "MailIcon",
+      "currentGlyph": "Mail01Icon",
+      "semanticChange": false,
+      "rationale": "Email fields, email reminder channel, and email actions; a direct mail-envelope match."
+    },
+    "Export": {
+      "lucide": "FileOutputIcon",
+      "currentGlyph": "FileExportIcon",
+      "semanticChange": false,
+      "rationale": "No JSX/icon call sites (the 'Export' button labels use Download). FileOutputIcon is lucide's file-with-outgoing-arrow, matching FileExportIcon."
+    },
+    "Eye": {
+      "lucide": "EyeIcon",
+      "currentGlyph": "ViewIcon",
+      "semanticChange": false,
+      "rationale": "View/details actions, data-access audit events, and show-password toggle; a direct eye match."
+    },
+    "EyeSlash": {
+      "lucide": "EyeOffIcon",
+      "currentGlyph": "ViewOffIcon",
+      "semanticChange": false,
+      "rationale": "Anonymization nav/page and hide-password toggle; a direct eye-off match."
+    },
+    "Faders": {
+      "lucide": "SlidersHorizontalIcon",
+      "currentGlyph": "SlidersHorizontalIcon",
+      "semanticChange": false,
+      "rationale": "Filter-sheet / toolbar filter triggers (PatientToolbar, StaffToolbar, filter sheets, ConsentManager); same horizontal-sliders glyph exists in lucide."
+    },
+    "FilePdf": {
+      "lucide": "FileDownIcon",
+      "currentGlyph": "Pdf01Icon",
+      "semanticChange": false,
+      "rationale": "Every call site is an 'Export PDF' action (InvoicePdfButton, ExpandableInvoiceRow menu item and icon button); lucide has no PDF-labelled file, so a file-with-download-arrow keeps the export meaning."
+    },
+    "FileText": {
+      "lucide": "FileTextIcon",
+      "currentGlyph": "File01Icon",
+      "semanticChange": false,
+      "rationale": "Documents/invoices/claims empty states, record notes and command-palette document entries; FileTextIcon is the direct name match and still reads as a document."
+    },
+    "Fingerprint": {
+      "lucide": "FingerprintIcon",
+      "currentGlyph": "IdIcon",
+      "semanticChange": true,
+      "rationale": "No call sites; current glyph is an ID-card stand-in, so map to the name's real meaning (fingerprint)."
+    },
+    "Flask": {
+      "lucide": "FlaskConicalIcon",
+      "currentGlyph": "FlaskConicalIcon",
+      "semanticChange": false,
+      "rationale": "Lab orders/results (LabResultsTab, NewLabOrderDialog, timelines, widget registry); identical conical-flask glyph in lucide."
+    },
+    "FloppyDisk": {
+      "lucide": "SaveIcon",
+      "currentGlyph": "FloppyDiskIcon",
+      "semanticChange": false,
+      "rationale": "Save buttons (StaffFilterSheet save preset, facilities settings save); lucide's SaveIcon is the floppy-disk glyph."
+    },
+    "FolderOpen": {
+      "lucide": "FolderOpenIcon",
+      "currentGlyph": "FolderOpenIcon",
+      "semanticChange": false,
+      "rationale": "Sidebar nav items (Inventory, Location Map) and documents empty state; direct equivalent."
+    },
+    "Funnel": {
+      "lucide": "FunnelIcon",
+      "currentGlyph": "FilterIcon",
+      "semanticChange": false,
+      "rationale": "Filter labels/empty states (audit logs, ICU alarms, facilities, platform); FunnelIcon is lucide's canonical funnel/filter glyph."
+    },
+    "Gear": {
+      "lucide": "SettingsIcon",
+      "currentGlyph": "Settings01Icon",
+      "semanticChange": false,
+      "rationale": "Settings nav items, sidebar settings menu, command palette, alert rule config, system notifications; SettingsIcon is the lucide gear."
+    },
+    "Globe": {
+      "lucide": "GlobeIcon",
+      "currentGlyph": "Globe02Icon",
+      "semanticChange": false,
+      "rationale": "Language/locale and web indicators (HealthEducation, facilities settings timezone/locale, landing); direct equivalent."
+    },
+    "GridFour": {
+      "lucide": "LayoutGridIcon",
+      "currentGlyph": "GridTableIcon",
+      "semanticChange": false,
+      "rationale": "Grid-view option in staff ViewToggle; LayoutGridIcon is the standard grid-view toggle glyph."
+    },
+    "Handshake": {
+      "lucide": "HandshakeIcon",
+      "currentGlyph": "HandshakeIcon",
+      "semanticChange": false,
+      "rationale": "Consents nav item and consent manager/page headers; direct equivalent."
+    },
+    "HardDrives": {
+      "lucide": "DatabaseIcon",
+      "currentGlyph": "Database01Icon",
+      "semanticChange": false,
+      "rationale": "No call sites; keep the database glyph users would currently see."
+    },
+    "Heart": {
+      "lucide": "HeartIcon",
+      "currentGlyph": "HeartCheckIcon",
+      "semanticChange": true,
+      "rationale": "Used as the patient favorite toggle (filled when favorited), 'Patient' badge and pulse/heart-rate metric; a plain heart fits favorite-fill styling, and the check mark of the current glyph is dropped."
+    },
+    "Heartbeat": {
+      "lucide": "HeartPulseIcon",
+      "currentGlyph": "HeartCheckIcon",
+      "semanticChange": true,
+      "rationale": "Vitals everywhere (vitals widget, summary vitals cards, timeline 'vital' entries, quick actions, landing); current heart-check is a stand-in, HeartPulseIcon conveys heartbeat/vitals."
+    },
+    "Hospital": {
+      "lucide": "HospitalIcon",
+      "currentGlyph": "HospitalBed01Icon",
+      "semanticChange": true,
+      "rationale": "Landing/marketing only ('Hospital administration' card, product mockup); call sites mean the hospital as an institution, so the hospital building replaces the bed stand-in."
+    },
+    "Hourglass": {
+      "lucide": "HourglassIcon",
+      "currentGlyph": "HourglassIcon",
+      "semanticChange": false,
+      "rationale": "Pending status badge in MedicalRecordTab; direct equivalent."
+    },
+    "House": {
+      "lucide": "HouseIcon",
+      "currentGlyph": "Home01Icon",
+      "semanticChange": false,
+      "rationale": "Home/overview sidebar nav items across all portals and command palette; HouseIcon is the lucide home glyph."
+    },
+    "IdentificationCard": {
+      "lucide": "IdCardIcon",
+      "currentGlyph": "IdIcon",
+      "semanticChange": false,
+      "rationale": "Patient ID / MRN fields (identity rail, record header, edit sheet, filter, appointment detail); IdCardIcon matches the current ID-card glyph."
+    },
+    "Image": {
+      "lucide": "ImageIcon",
+      "currentGlyph": "Image01Icon",
+      "semanticChange": false,
+      "rationale": "Image placeholders and photo headers in PatientInformationTab; same picture glyph."
+    },
+    "IndianRupee": {
+      "lucide": "IndianRupeeIcon",
+      "currentGlyph": "RupeeIcon",
+      "semanticChange": false,
+      "rationale": "Rupee amount marker in RevenueLeakagePanel; direct equivalent."
+    },
+    "Info": {
+      "lucide": "InfoIcon",
+      "currentGlyph": "AlertCircleIcon",
+      "semanticChange": true,
+      "rationale": "Call sites use it for info-severity items: the 'Info' alert level in AlertsFeedWidget, the Info badge in RevenueLeakagePanel, and the non-urgent branch of 'urgent ? <Warning/> : <Info/>' in provider. The current exclamation circle is a stand-in, so this switches to the info glyph."
+    },
+    "InformationCircle": {
+      "lucide": "InfoIcon",
+      "currentGlyph": "InformationCircleIcon",
+      "semanticChange": false,
+      "rationale": "Tooltip info hint in DashboardCardShell; Hugeicons InformationCircle is an 'i' in a circle, which is lucide InfoIcon."
+    },
+    "Keyboard": {
+      "lucide": "KeyboardIcon",
+      "currentGlyph": "KeyboardIcon",
+      "semanticChange": false,
+      "rationale": "Header icon on the Keyboard Shortcuts dialog in ShortcutsHelp; direct equivalent."
+    },
+    "List": {
+      "lucide": "MenuIcon",
+      "currentGlyph": "Menu01Icon",
+      "semanticChange": false,
+      "rationale": "Keeps the hamburger glyph users see now: the WebsiteNav mobile menu toggle (paired with X) and the list-view button in staff ViewToggle. ListIcon would suit ViewToggle better if the two uses are split later."
+    },
+    "Lock": {
+      "lucide": "LockIcon",
+      "currentGlyph": "LockIcon",
+      "semanticChange": false,
+      "rationale": "Anonymization audit action and the platform locked-status icon; direct equivalent."
+    },
+    "LockKey": {
+      "lucide": "LockKeyholeIcon",
+      "currentGlyph": "LockKeyIcon",
+      "semanticChange": false,
+      "rationale": "Security feature icon on the landing pages. Hugeicons LockKey is a padlock with a keyhole, which is lucide LockKeyholeIcon."
+    },
+    "LockSimple": {
+      "lucide": "LockKeyholeIcon",
+      "currentGlyph": "LockKeyIcon",
+      "semanticChange": false,
+      "rationale": "Large icon in the forbidden/unauthorized error states in error-components. It already renders the same keyhole padlock as LockKey, so it maps to the same lucide icon."
+    },
+    "LogIn": {
+      "lucide": "LogInIcon",
+      "currentGlyph": "Login03Icon",
+      "semanticChange": false,
+      "rationale": "Login action in AuditLogViewer; direct equivalent."
+    },
+    "LogOut": {
+      "lucide": "LogOutIcon",
+      "currentGlyph": "Logout03Icon",
+      "semanticChange": false,
+      "rationale": "Logout action in AuditLogViewer; direct equivalent."
+    },
+    "Mail": {
+      "lucide": "MailIcon",
+      "currentGlyph": "Mail01Icon",
+      "semanticChange": false,
+      "rationale": "Email filter option in PatientFilterSheet; direct envelope equivalent."
+    },
+    "MagnifyingGlass": {
+      "lucide": "SearchIcon",
+      "currentGlyph": "Search01Icon",
+      "semanticChange": false,
+      "rationale": "Used in search inputs across tables and toolbars, the command palette, and the sidebar search, plus the claim 'Under Review' status. SearchIcon is the coss standard for search."
+    },
+    "MapPin": {
+      "lucide": "MapPinIcon",
+      "currentGlyph": "Location01Icon",
+      "semanticChange": false,
+      "rationale": "Address fields in the patient and staff sheets and the location marker on the facilities map. Location01 is a pin, so MapPinIcon matches."
+    },
+    "MessageSquare": {
+      "lucide": "MessageSquareIcon",
+      "currentGlyph": "BubbleChatIcon",
+      "semanticChange": false,
+      "rationale": "SMS/message reminder channel in RemindersManager. The chat bubble maps to the lucide icon with the same name as the export."
+    },
+    "Microphone": {
+      "lucide": "MicIcon",
+      "currentGlyph": "Mic01Icon",
+      "semanticChange": false,
+      "rationale": "Unmuted state of the mic toggle in voice CallControls; direct equivalent."
+    },
+    "MicrophoneSlash": {
+      "lucide": "MicOffIcon",
+      "currentGlyph": "MicOff01Icon",
+      "semanticChange": false,
+      "rationale": "Muted state of the mic toggle in voice CallControls; direct equivalent."
+    },
+    "Money": {
+      "lucide": "BanknoteIcon",
+      "currentGlyph": "Money01Icon",
+      "semanticChange": false,
+      "rationale": "Cash payment method in PaymentSheet and the record-payment action in ExpandableInvoiceRow. Hugeicons Money01 is a banknote, so BanknoteIcon matches."
+    },
+    "Moon": {
+      "lucide": "MoonIcon",
+      "currentGlyph": "Moon02Icon",
+      "semanticChange": false,
+      "rationale": "Dark-mode theme setting in the facilities and platform settings; direct equivalent."
+    },
+    "Network": {
+      "lucide": "GlobeIcon",
+      "currentGlyph": "Globe02Icon",
+      "semanticChange": false,
+      "rationale": "Platform 'Network' nav item and the network page header both use it for the multi-hospital network. Users currently see a globe, so GlobeIcon keeps that look. NetworkIcon would also fit but would change what users see."
+    },
+    "Note": {
+      "lucide": "NotepadTextIcon",
+      "currentGlyph": "Note01Icon",
+      "semanticChange": false,
+      "rationale": "Used for clinical notes ('New note' quick action, command palette note entries). NotepadTextIcon is the closest match to the lined notepad glyph users see now."
+    },
+    "Package": {
+      "lucide": "PackageIcon",
+      "currentGlyph": "PackageIcon",
+      "semanticChange": false,
+      "rationale": "Direct match. Used for fulfillment/inventory roles and dashboard widgets."
+    },
+    "Activity": {
+      "lucide": "ActivityIcon",
+      "currentGlyph": "Activity01Icon",
+      "semanticChange": false,
+      "rationale": "Direct match, a vital-sign waveform for SpO2 on the ICU nurse-station bed card. Watch for a name clash with React's <Activity> in RightSidebarDrawer.tsx (that file imports React's Activity, not the icon). The Icon suffix avoids the clash."
+    },
+    "Pulse": {
+      "lucide": "GaugeIcon",
+      "currentGlyph": "Pulse01Icon",
+      "semanticChange": true,
+      "rationale": "BP vital on the ICU nurse-station card, next to Heart (HR) and Activity (SpO2). Hugeicons drew a pulse waveform, which reads as heart rate; lucide GaugeIcon (cuff gauge) names blood pressure and stays distinct from HeartIcon and ActivityIcon. HeartPulseIcon is avoided here because the Heartbeat mapping already uses it."
+    },
+    "Palette": {
+      "lucide": "PaletteIcon",
+      "currentGlyph": "ColorsIcon",
+      "semanticChange": false,
+      "rationale": "Used for the 'Appearance' settings tab in admin and platform settings. ColorsIcon is already a palette glyph, so this is a direct match."
+    },
+    "PaperPlaneRight": {
+      "lucide": "SendIcon",
+      "currentGlyph": "SentIcon",
+      "semanticChange": false,
+      "rationale": "Paper-plane send icon used for the AI chat send button, claim 'Submit'/'Submitted' status and sent reminders. SendIcon is the lucide paper plane."
+    },
+    "Pencil": {
+      "lucide": "PencilIcon",
+      "currentGlyph": "PencilEdit01Icon",
+      "semanticChange": false,
+      "rationale": "Edit actions (edit patient, edit reminder, data_modification audit entries). PencilIcon is the standard edit pencil."
+    },
+    "PencilSimple": {
+      "lucide": "PencilLineIcon",
+      "currentGlyph": "PencilEdit02Icon",
+      "semanticChange": false,
+      "rationale": "Edit/draft affordance (claim 'Draft' status, dashboard edit mode, patient header inline edit). PencilEdit02 is a pencil with an underline stroke, which PencilLineIcon matches, so it stays distinct from Pencil -> PencilIcon."
+    },
+    "Phone": {
+      "lucide": "PhoneIcon",
+      "currentGlyph": "SmartPhone01Icon",
+      "semanticChange": false,
+      "rationale": "Used for patient phone numbers, call actions and voice call metrics, all of which mean 'phone/call'. PhoneIcon (handset) shows that meaning. The glyph changes from a mobile device to a handset, but the meaning stays the same."
+    },
+    "PhoneDisconnect": {
+      "lucide": "PhoneOffIcon",
+      "currentGlyph": "CancelCircleIcon",
+      "semanticChange": true,
+      "rationale": "Hang-up/end-call button in voice CallControls. The current cancel-circle stands in for a phone icon. PhoneOffIcon is the intended end-call glyph."
+    },
+    "Pill": {
+      "lucide": "PillIcon",
+      "currentGlyph": "PillIcon",
+      "semanticChange": false,
+      "rationale": "Direct match. Used for medications and prescriptions (clinical tab, health timeline, pharmacy widget, command palette)."
+    },
+    "Play": {
+      "lucide": "PlayIcon",
+      "currentGlyph": "ArrowRight01Icon",
+      "semanticChange": true,
+      "rationale": "No call sites in apps/web-vite/app. The current glyph is a right-chevron stand-in, so map to the intended PlayIcon (or drop the export as unused)."
+    },
+    "Plus": {
+      "lucide": "PlusIcon",
+      "currentGlyph": "PlusSignIcon",
+      "semanticChange": false,
+      "rationale": "Add/create buttons across the app. PlusIcon is the coss-standard add icon."
+    },
+    "Power": {
+      "lucide": "PowerIcon",
+      "currentGlyph": "PowerServiceIcon",
+      "semanticChange": false,
+      "rationale": "Activate/deactivate hospital on the platform hospital detail page and in the platform activity feed. PowerIcon is a direct match."
+    },
+    "Printer": {
+      "lucide": "PrinterIcon",
+      "currentGlyph": "PrinterIcon",
+      "semanticChange": false,
+      "rationale": "Direct match. Print invoice, patient record and discharge summary."
+    },
+    "QrCode": {
+      "lucide": "QrCodeIcon",
+      "currentGlyph": "QrCode01Icon",
+      "semanticChange": false,
+      "rationale": "Direct match. 'QR Code' payment method in PaymentSheet."
+    },
+    "Quotes": {
+      "lucide": "QuoteIcon",
+      "currentGlyph": "QuotesIcon",
+      "semanticChange": false,
+      "rationale": "No call sites in apps/web-vite/app. QuoteIcon is the lucide quotation-mark glyph (or drop the export as unused)."
+    },
+    "Receipt": {
+      "lucide": "ReceiptTextIcon",
+      "currentGlyph": "ReceiptTextIcon",
+      "semanticChange": false,
+      "rationale": "Exact name and glyph match. Used for billing/receipts (PaymentSheet treatment fund, billing tab stat, receipt action)."
+    },
+    "Robot": {
+      "lucide": "BotIcon",
+      "currentGlyph": "MachineRobotIcon",
+      "semanticChange": false,
+      "rationale": "AI assistant avatar/button (AIChatPanel, TopNav AI trigger); BotIcon is lucide's robot/assistant glyph."
+    },
+    "ScrollText": {
+      "lucide": "ScrollTextIcon",
+      "currentGlyph": "ScrollIcon",
+      "semanticChange": false,
+      "rationale": "Audit log header (AuditLogViewer); direct name match."
+    },
+    "SidebarLeft": {
+      "lucide": "PanelLeftIcon",
+      "currentGlyph": "SidebarLeftIcon",
+      "semanticChange": false,
+      "rationale": "Sidebar toggle in TopNav; coss SidebarTrigger uses PanelLeftIcon."
+    },
+    "Shield": {
+      "lucide": "ShieldIcon",
+      "currentGlyph": "Shield01Icon",
+      "semanticChange": false,
+      "rationale": "Roles/permissions and consent-change markers (StaffDetail/Edit/View sheets, AuditLogViewer); plain shield matches."
+    },
+    "ShieldCheck": {
+      "lucide": "ShieldCheckIcon",
+      "currentGlyph": "ShieldIcon",
+      "semanticChange": true,
+      "rationale": "Used for compliance/consent nav, secure payment, security settings; current glyph is a plain shield stand-in, name and usage intend shield-with-check."
+    },
+    "ShoppingCart": {
+      "lucide": "ShoppingCartIcon",
+      "currentGlyph": "ShoppingCart01Icon",
+      "semanticChange": false,
+      "rationale": "Reorder button in InventoryAlertWidget; direct match."
+    },
+    "SignIn": {
+      "lucide": "LogInIcon",
+      "currentGlyph": "Login03Icon",
+      "semanticChange": false,
+      "rationale": "No call sites in apps/web-vite/app; LogInIcon is the lucide sign-in equivalent."
+    },
+    "SignOut": {
+      "lucide": "LogOutIcon",
+      "currentGlyph": "Logout03Icon",
+      "semanticChange": false,
+      "rationale": "Sign-out actions in user menus; direct lucide equivalent."
+    },
+    "Sliders": {
+      "lucide": "SlidersHorizontalIcon",
+      "currentGlyph": "SlidersHorizontalIcon",
+      "semanticChange": false,
+      "rationale": "No call sites found; same horizontal sliders glyph exists in lucide."
+    },
+    "Smartphone": {
+      "lucide": "SmartphoneIcon",
+      "currentGlyph": "SmartPhone01Icon",
+      "semanticChange": false,
+      "rationale": "No call sites found; direct name match."
+    },
+    "Sparkle": {
+      "lucide": "SparklesIcon",
+      "currentGlyph": "SparklesIcon",
+      "semanticChange": false,
+      "rationale": "Housekeeping/cleaning category (BedBoard, facilities) and AI/feature hints in settings; current glyph is multi-sparkles, keep SparklesIcon."
+    },
+    "Star": {
+      "lucide": "StarIcon",
+      "currentGlyph": "StarIcon",
+      "semanticChange": false,
+      "rationale": "Satisfaction rating in NetworkSatisfactionChart; direct match."
+    },
+    "Sun": {
+      "lucide": "SunIcon",
+      "currentGlyph": "Sun03Icon",
+      "semanticChange": false,
+      "rationale": "Light-theme toggle in platform settings; direct match."
+    },
+    "Spinner": {
+      "lucide": "Loader2Icon",
+      "currentGlyph": "Loading03Icon",
+      "semanticChange": false,
+      "rationale": "Loading spinners with animate-spin (AIChatPanel, compliance, reminders, AppointmentDetailSheet); coss Spinner uses Loader2Icon (alias of LoaderCircleIcon)."
+    },
+    "Stethoscope": {
+      "lucide": "StethoscopeIcon",
+      "currentGlyph": "StethoscopeIcon",
+      "semanticChange": false,
+      "rationale": "Doctors/clinical nav and labels; direct match."
+    },
+    "Thermometer": {
+      "lucide": "ThermometerIcon",
+      "currentGlyph": "ThermometerIcon",
+      "semanticChange": false,
+      "rationale": "Temperature vital in PatientVitalsWidget; direct match."
+    },
+    "Trash": {
+      "lucide": "Trash2Icon",
+      "currentGlyph": "Delete02Icon",
+      "semanticChange": false,
+      "rationale": "Delete actions (patient/staff tables and sheets, alert rules, chat clear); Trash2Icon (bin with lines) matches Delete02 and is the common shadcn/coss delete glyph."
+    },
+    "TrendDown": {
+      "lucide": "TrendingDownIcon",
+      "currentGlyph": "TradeDownIcon",
+      "semanticChange": false,
+      "rationale": "Negative KPI trend in page-kit/KpiMetricCard and BillingTab; direct trend-line equivalent."
+    },
+    "TrendUp": {
+      "lucide": "TrendingUpIcon",
+      "currentGlyph": "TradeUpIcon",
+      "semanticChange": false,
+      "rationale": "Positive KPI trend in StatCard/KpiMetricCard; direct trend-line equivalent."
+    },
+    "TrendingDown": {
+      "lucide": "TrendingDownIcon",
+      "currentGlyph": "TradeDownIcon",
+      "semanticChange": false,
+      "rationale": "Direct equivalent for downward trend indicators on stat cards."
+    },
+    "TrendingUp": {
+      "lucide": "TrendingUpIcon",
+      "currentGlyph": "TradeUpIcon",
+      "semanticChange": false,
+      "rationale": "Direct equivalent for upward trend indicators on stat cards."
+    },
+    "UploadSimple": {
+      "lucide": "UploadIcon",
+      "currentGlyph": "Upload01Icon",
+      "semanticChange": false,
+      "rationale": "Upload01 is a tray with an up arrow, which matches lucide Upload."
+    },
+    "User": {
+      "lucide": "UserIcon",
+      "currentGlyph": "UserIcon",
+      "semanticChange": false,
+      "rationale": "Single-person glyph, a direct match."
+    },
+    "UserPlus": {
+      "lucide": "UserPlusIcon",
+      "currentGlyph": "UserAdd01Icon",
+      "semanticChange": false,
+      "rationale": "Add-user or register actions; direct equivalent."
+    },
+    "Users": {
+      "lucide": "UsersIcon",
+      "currentGlyph": "UserGroupIcon",
+      "semanticChange": false,
+      "rationale": "Group of people (patients/staff lists); lucide Users is the standard group glyph."
+    },
+    "UsersThree": {
+      "lucide": "IdCardLanyardIcon",
+      "currentGlyph": "UserGroupIcon",
+      "semanticChange": true,
+      "rationale": "Staff entries (sidebar, command palette, dashboard registry, recent activity). Hugeicons drew the same UserGroupIcon as Users, so Staff and Patients looked alike; lucide IdCardLanyardIcon gives Staff its own badge. The admin Engagement nav group uses HeartHandshakeIcon instead (review fix), and the staff grid empty state uses UsersIcon to match the staff page tabs."
+    },
+    "VideoCamera": {
+      "lucide": "VideoIcon",
+      "currentGlyph": "Video01Icon",
+      "semanticChange": false,
+      "rationale": "Video camera glyph for video consult/call; lucide Video is the camera."
+    },
+    "Wallet": {
+      "lucide": "WalletIcon",
+      "currentGlyph": "Wallet01Icon",
+      "semanticChange": false,
+      "rationale": "Direct equivalent for billing/payments."
+    },
+    "Warning": {
+      "lucide": "TriangleAlertIcon",
+      "currentGlyph": "Alert02Icon",
+      "semanticChange": false,
+      "rationale": "Alert02 is a warning triangle; TriangleAlertIcon is the canonical lucide 1.x name, and the AlertTriangle alias is deprecated."
+    },
+    "WarningCircle": {
+      "lucide": "CircleAlertIcon",
+      "currentGlyph": "AlertCircleIcon",
+      "semanticChange": false,
+      "rationale": "Circle with an exclamation mark; CircleAlertIcon is the canonical name and the coss choice for error/alert states."
+    },
+    "WarningOctagon": {
+      "lucide": "OctagonAlertIcon",
+      "currentGlyph": "AlertDiamondIcon",
+      "semanticChange": false,
+      "rationale": "Used for critical/destructive fulfillment alerts (text-destructive). The export name asks for an octagon. Lucide has no diamond-alert glyph, so the shape changes from a diamond to an octagon but the critical-alert meaning stays the same."
+    },
+    "Wrench": {
+      "lucide": "WrenchIcon",
+      "currentGlyph": "Wrench01Icon",
+      "semanticChange": false,
+      "rationale": "Direct equivalent for maintenance/settings/tools."
+    },
+    "X": {
+      "lucide": "XIcon",
+      "currentGlyph": "Cancel01Icon",
+      "semanticChange": false,
+      "rationale": "Close/dismiss/clear; XIcon is the coss standard close icon."
+    },
+    "XCircle": {
+      "lucide": "CircleXIcon",
+      "currentGlyph": "CancelCircleIcon",
+      "semanticChange": false,
+      "rationale": "Circled X for error/cancelled/rejected status; CircleXIcon is the canonical name (XCircle is a deprecated alias)."
+    }
+  },
+  "ui": {
+    "Alert02Icon": {
+      "lucide": "TriangleAlertIcon",
+      "currentGlyph": "warning triangle with exclamation",
+      "semanticChange": false,
+      "rationale": "sonner.tsx warning toast icon; TriangleAlertIcon is the standard shadcn/coss sonner warning glyph."
+    },
+    "ArrowDown01Icon": {
+      "lucide": "ChevronDownIcon",
+      "currentGlyph": "chevron down",
+      "semanticChange": false,
+      "rationale": "Accordion trigger, combobox trigger caret, navigation-menu trigger caret (rotates), select scroll-down button; coss uses ChevronDownIcon for dropdown carets."
+    },
+    "ArrowDown02Icon": {
+      "lucide": "ArrowDownIcon",
+      "currentGlyph": "straight arrow pointing down",
+      "semanticChange": false,
+      "rationale": "message-scroller.tsx scroll-to-bottom button; a straight down arrow matches the current glyph and intent."
+    },
+    "ArrowDownIcon": {
+      "lucide": "ChevronDownIcon",
+      "currentGlyph": "chevron down (Hugeicons alias of ArrowDown01)",
+      "semanticChange": false,
+      "rationale": "calendar.tsx Chevron slot default orientation (month/year dropdown caret); coss calendar uses ChevronDownIcon."
+    },
+    "ArrowLeft01Icon": {
+      "lucide": "ChevronLeftIcon",
+      "currentGlyph": "chevron left",
+      "semanticChange": false,
+      "rationale": "carousel.tsx previous button and pagination.tsx previous link (data-icon inline-start); chevron matches the current glyph and coss pagination."
+    },
+    "ArrowLeftIcon": {
+      "lucide": "ChevronLeftIcon",
+      "currentGlyph": "chevron left (Hugeicons alias of ArrowLeft01)",
+      "semanticChange": false,
+      "rationale": "calendar.tsx Chevron slot orientation=left (previous month nav); coss calendar uses ChevronLeftIcon."
+    },
+    "ArrowRight01Icon": {
+      "lucide": "ChevronRightIcon",
+      "currentGlyph": "chevron right",
+      "semanticChange": false,
+      "rationale": "bento-grid CTA x2, breadcrumb separator, carousel next, context-menu and dropdown-menu submenu indicators, pagination next; ChevronRightIcon is the coss choice for separators/submenu carets and matches the current glyph."
+    },
+    "ArrowRightIcon": {
+      "lucide": "ChevronRightIcon",
+      "currentGlyph": "chevron right (Hugeicons alias of ArrowRight01)",
+      "semanticChange": false,
+      "rationale": "calendar.tsx Chevron slot orientation=right (next month nav); coss calendar uses ChevronRightIcon."
+    },
+    "ArrowUp01Icon": {
+      "lucide": "ChevronUpIcon",
+      "currentGlyph": "chevron up",
+      "semanticChange": false,
+      "rationale": "accordion.tsx expanded-state trigger icon and select.tsx scroll-up button."
+    },
+    "Cancel01Icon": {
+      "lucide": "XIcon",
+      "currentGlyph": "X (close)",
+      "semanticChange": false,
+      "rationale": "dialog and sheet close buttons, combobox clear and chip remove buttons; coss standard close glyph is XIcon."
+    },
+    "CheckmarkCircle02Icon": {
+      "lucide": "CircleCheckIcon",
+      "currentGlyph": "check mark inside circle",
+      "semanticChange": false,
+      "rationale": "sonner.tsx success toast icon; CircleCheckIcon is the shadcn/coss sonner success glyph."
+    },
+    "InformationCircleIcon": {
+      "lucide": "InfoIcon",
+      "currentGlyph": "'i' inside circle",
+      "semanticChange": false,
+      "rationale": "sonner.tsx info toast icon; InfoIcon is lucide's circled-i and the shadcn/coss sonner choice."
+    },
+    "Loading03Icon": {
+      "lucide": "LoaderCircleIcon",
+      "currentGlyph": "circular spinner arc",
+      "semanticChange": false,
+      "rationale": "spinner.tsx Spinner component and sonner.tsx loading toast (animate-spin); LoaderCircleIcon is the coss spinner glyph."
+    },
+    "MinusSignIcon": {
+      "lucide": "MinusIcon",
+      "currentGlyph": "horizontal minus/dash",
+      "semanticChange": false,
+      "rationale": "input-otp.tsx InputOTPSeparator; shadcn/coss use MinusIcon."
+    },
+    "MoreHorizontalCircle01Icon": {
+      "lucide": "EllipsisIcon",
+      "currentGlyph": "three horizontal dots inside circle",
+      "semanticChange": false,
+      "rationale": "breadcrumb.tsx BreadcrumbEllipsis and pagination.tsx PaginationEllipsis; meaning is 'more/collapsed items' and coss/shadcn use the bare horizontal ellipsis (drops the decorative circle only)."
+    },
+    "MultiplicationSignCircleIcon": {
+      "lucide": "CircleXIcon",
+      "currentGlyph": "X inside circle",
+      "semanticChange": false,
+      "rationale": "sonner.tsx error toast icon; CircleXIcon preserves the circled-X glyph users currently see."
+    },
+    "SearchIcon": {
+      "lucide": "SearchIcon",
+      "currentGlyph": "magnifying glass",
+      "semanticChange": false,
+      "rationale": "command.tsx CommandInput leading search icon; direct coss-standard equivalent."
+    },
+    "SidebarLeftIcon": {
+      "lucide": "PanelLeftIcon",
+      "currentGlyph": "panel with left sidebar",
+      "semanticChange": false,
+      "rationale": "sidebar.tsx SidebarTrigger toggle; coss/shadcn sidebar uses PanelLeftIcon."
+    },
+    "Tick02Icon": {
+      "lucide": "CheckIcon",
+      "currentGlyph": "check mark",
+      "semanticChange": false,
+      "rationale": "checkbox indicator, combobox/select/command item indicators, context-menu/dropdown-menu/menubar checkbox+radio item indicators (2 each); coss standard CheckIcon."
+    },
+    "UnfoldMoreIcon": {
+      "lucide": "ChevronsUpDownIcon",
+      "currentGlyph": "up/down chevrons (unfold)",
+      "semanticChange": false,
+      "rationale": "select.tsx SelectTrigger and native-select.tsx trigger icon; coss uses ChevronsUpDownIcon for select triggers."
+    }
+  },
+  "callSiteOverrides": [
+    {
+      "source": "ClipboardText",
+      "lucide": "CopyIcon",
+      "files": [
+        "apps/web-vite/app/components/ai/AIChatPanel.tsx",
+        "apps/web-vite/app/routes/_authenticated._admin.api-docs.lazy.tsx"
+      ],
+      "reason": "copy-to-clipboard buttons, not records"
+    },
+    {
+      "source": "ChatCircle",
+      "lucide": "BellIcon",
+      "files": [
+        "apps/web-vite/app/components/shell/facilities-sidebar-config.ts",
+        "apps/web-vite/app/components/shell/fulfillment-sidebar-config.ts"
+      ],
+      "reason": "Alerts nav entries"
+    },
+    {
+      "source": "CaretUpDown",
+      "lucide": "ArrowUpDownIcon",
+      "files": [
+        "apps/web-vite/app/components/network/NetworkRevenueTable.tsx"
+      ],
+      "reason": "column sort indicators"
+    }
+  ]
+}

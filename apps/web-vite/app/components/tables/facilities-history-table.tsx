@@ -1,14 +1,6 @@
 import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type PaginationState,
-  type SortingState,
-  type Updater,
-} from "@tanstack/react-table";
+import { useTable, type PaginationState, type SortingState } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   type FacilitiesJob,
@@ -16,21 +8,16 @@ import {
   facilitiesHistoryQueryOptions,
 } from "@khanect/data-layer";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
+import { Badge, CardFrame, CardFrameFooter, Input, Table, type BadgeProps } from "@khanect/ui";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  cn,
-} from "@khanect/ui";
+  DataTableBody,
+  DataTableHeader,
+  DataTablePagination,
+  RecordCard,
+  RecordListEmpty,
+  dataTableFeatures,
+  type DataTableColumn,
+} from "./data-table";
 
 const webRuntime = createWebRuntime();
 const DEFAULT_PAGE_SIZE = 12;
@@ -41,10 +28,6 @@ export const FACILITIES_HISTORY_DEFAULT_INPUT: FacilitiesHistoryListInput = {
   limit: DEFAULT_PAGE_SIZE,
   offset: 0,
 };
-
-function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
-  return typeof updater === "function" ? (updater as (value: T) => T)(previous) : updater;
-}
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString([], {
@@ -64,29 +47,29 @@ function formatDateTime(value: string) {
   });
 }
 
-function statusTone(status: FacilitiesJob["status"]) {
+type BadgeVariant = BadgeProps["variant"];
+
+/** Overdue keeps its red; the other states stay neutral. */
+function statusVariant(status: FacilitiesJob["status"]): BadgeVariant {
   switch (status) {
     case "completed":
-      return "bg-primary/15 text-primary";
-    case "in_progress":
-      return "bg-secondary/15 text-muted-foreground";
+      return "outline";
     case "overdue":
-      return "bg-destructive/15 text-destructive";
+      return "destructive";
     default:
-      return "bg-secondary text-secondary-foreground";
+      return "secondary";
   }
 }
 
-function priorityTone(priority: FacilitiesJob["priority"]) {
+/** Urgent keeps its red; the other priorities stay neutral. */
+function priorityVariant(priority: FacilitiesJob["priority"]): BadgeVariant {
   switch (priority) {
     case "urgent":
-      return "bg-destructive/15 text-destructive";
-    case "high":
-      return "bg-secondary/15 text-muted-foreground";
+      return "destructive";
     case "low":
-      return "bg-primary/15 text-primary";
+      return "outline";
     default:
-      return "bg-secondary/15 text-muted-foreground";
+      return "secondary";
   }
 }
 
@@ -119,341 +102,164 @@ export function FacilitiesHistoryTable() {
     items: [],
     pageInfo: { total: 0, hasMore: false, limit: pagination.pageSize, offset: 0 },
   };
-  const rows = resolvedData.items;
 
   React.useEffect(() => {
     setPagination((current) => (current.pageIndex === 0 ? current : { ...current, pageIndex: 0 }));
   }, [search, sorting]);
 
-  const columns = React.useMemo<ColumnDef<FacilitiesJob>[]>(
+  const columns = React.useMemo<DataTableColumn<FacilitiesJob>[]>(
     () => [
       {
         accessorKey: "title",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Title
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Title",
         cell: ({ row }) => (
-          <div className="min-w-0">
-            <div className="font-medium text-foreground">{row.original.title}</div>
-            <div className="text-xs text-muted-foreground">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="font-medium text-foreground">{row.original.title}</span>
+            <span className="text-xs text-muted-foreground">
               {row.original.description ?? "No description"}
-            </div>
+            </span>
           </div>
         ),
       },
       {
         accessorKey: "description",
         header: "Description",
+        enableSorting: false,
         cell: ({ row }) => row.original.description ?? "—",
       },
       {
         accessorKey: "status",
         header: "Status",
+        enableSorting: false,
         cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-flex rounded-full px-2 py-1 text-xs font-medium",
-              statusTone(row.original.status),
-            )}
-          >
-            {row.original.status}
-          </span>
+          <Badge variant={statusVariant(row.original.status)}>{row.original.status}</Badge>
         ),
       },
       {
         accessorKey: "priority",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Priority
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Priority",
         cell: ({ row }) => (
-          <span
-            className={cn(
-              "inline-flex rounded-full px-2 py-1 text-xs font-medium",
-              priorityTone(row.original.priority),
-            )}
-          >
-            {row.original.priority}
-          </span>
+          <Badge variant={priorityVariant(row.original.priority)}>{row.original.priority}</Badge>
         ),
       },
       {
         accessorKey: "due_at",
         id: "dueAt",
         header: "Due Date",
+        enableSorting: false,
         cell: ({ row }) => (row.original.due_at ? formatDate(row.original.due_at) : "—"),
       },
       {
         accessorKey: "created_at",
         id: "createdAt",
-        header: ({ column }) => (
-          <button
-            type="button"
-            className="inline-flex items-center gap-1"
-            onClick={column.getToggleSortingHandler()}
-          >
-            Completed
-            <span className="text-xs text-muted-foreground">
-              {column.getIsSorted() === "asc" ? "↑" : column.getIsSorted() === "desc" ? "↓" : "↕"}
-            </span>
-          </button>
-        ),
+        header: "Completed",
         cell: ({ row }) => formatDateTime(row.original.created_at),
       },
     ],
     [],
   );
 
-  const table = useReactTable({
-    data: rows,
+  const pageCount = Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize));
+  const table = useTable({
+    features: dataTableFeatures,
+    data: resolvedData.items,
     columns,
     state: { sorting, pagination },
     manualSorting: true,
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize)),
-    getCoreRowModel: getCoreRowModel(),
+    pageCount,
     getRowId: (row) => row.id,
-    onSortingChange: (updater) => setSorting((current) => resolveUpdater(updater, current)),
-    onPaginationChange: (updater) => setPagination((current) => resolveUpdater(updater, current)),
+    onSortingChange: setSorting,
+    onPaginationChange: setPagination,
   });
 
-  const desktopRows = table.getRowModel().rows;
-  const shouldVirtualize = desktopRows.length > 18;
+  const rows = table.getRowModel().rows;
+  const shouldVirtualize = rows.length > 18;
   const rowVirtualizer = useVirtualizer({
-    count: desktopRows.length,
+    count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 96,
     overscan: 8,
     enabled: shouldVirtualize,
   });
 
+  const paginationProps = {
+    pageIndex: pagination.pageIndex,
+    pageCount,
+    canPreviousPage: pagination.pageIndex > 0,
+    canNextPage: resolvedData.pageInfo.hasMore && !isFetching,
+    onPreviousPage: () => table.previousPage(),
+    onNextPage: () => table.nextPage(),
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-3 md:min-w-[30rem] md:flex-row md:items-center">
-          <input
-            aria-label="Search history"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search title, description, status, priority"
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/20 md:flex-1"
-          />
-          <div className="inline-flex h-10 items-center rounded-md border border-dashed border-input px-4 text-sm text-muted-foreground">
-            {resolvedData.pageInfo.total} total
-            {isFetching && !isPending ? " (updating…)" : ""}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>{rows.length} history items</span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
-            onClick={() =>
-              setPagination((current) => ({
-                ...current,
-                pageIndex: Math.max(0, current.pageIndex - 1),
-              }))
-            }
-            disabled={pagination.pageIndex === 0}
-          >
-            Previous
-          </button>
-          <span className="min-w-24 text-center">
-            Page {pagination.pageIndex + 1} of{" "}
-            {Math.max(1, Math.ceil(resolvedData.pageInfo.total / pagination.pageSize))}
-          </span>
-          <button
-            type="button"
-            className="rounded-md border border-input px-3 py-1.5 transition-colors hover:bg-muted disabled:opacity-40"
-            onClick={() =>
-              setPagination((current) => ({ ...current, pageIndex: current.pageIndex + 1 }))
-            }
-            disabled={!resolvedData.pageInfo.hasMore || isFetching}
-          >
-            Next
-          </button>
-        </div>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <Input
+          aria-label="Search history"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search title, description, status, priority"
+          className="md:max-w-md"
+        />
+        <p className="text-sm text-muted-foreground">
+          {resolvedData.pageInfo.total} total
+          {isFetching && !isPending ? " (updating…)" : ""} · {rows.length} history items
+        </p>
       </div>
 
       <div className="hidden md:block">
-        <div ref={scrollRef} className="max-h-[72vh] overflow-auto rounded-3xl border bg-card shadow-xs">
-          <Table>
-            <TableHeader className="sticky top-0 z-20 bg-background/95 backdrop-blur">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody
-              className="relative"
-              style={
-                shouldVirtualize
-                  ? { display: "block", height: rowVirtualizer.getTotalSize() }
-                  : undefined
-              }
-            >
-              {desktopRows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="py-12 text-center text-muted-foreground"
-                  >
-                    No history items found
-                  </TableCell>
-                </TableRow>
-              ) : shouldVirtualize ? (
-                rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                  const row = desktopRows[virtualRow.index];
-                  return (
-                    <TableRow
-                      key={row.id}
-                      className="absolute left-0 right-0 border-b bg-background/80 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
-                      style={{ transform: `translateY(${virtualRow.start}px)`, width: "100%" }}
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id} className="whitespace-nowrap">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-                })
-              ) : (
-                desktopRows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    className="transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/50"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="whitespace-nowrap">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
+        <CardFrame>
+          <Table
+            variant="card"
+            render={<div ref={scrollRef} className="max-h-[72vh] overflow-auto" />}
+          >
+            <DataTableHeader table={table} sticky />
+            <DataTableBody
+              table={table}
+              emptyText="No history items found"
+              rowVirtualizer={shouldVirtualize ? rowVirtualizer : null}
+            />
           </Table>
-        </div>
+          <CardFrameFooter className="p-2">
+            <DataTablePagination {...paginationProps} />
+          </CardFrameFooter>
+        </CardFrame>
       </div>
 
-      <div className="gap-y-3 md:hidden">
+      <div className="flex flex-col gap-3 md:hidden">
         {rows.length === 0 ? (
-          <div className="rounded-3xl border bg-card shadow-xs p-6 text-center text-sm text-muted-foreground">
-            No history items found
-          </div>
+          <RecordListEmpty>No history items found</RecordListEmpty>
         ) : (
-          rows.map((item) => {
-            const expanded = expandedId === item.id;
+          rows.map((row) => {
+            const item = row.original;
             return (
-              <Card
-                key={item.id}
-                size="sm"
-                className={cn(
-                  "overflow-hidden border border-border/70 transition-all duration-300",
-                  expanded && "ring-1 ring-primary/20",
-                )}
-              >
-                <CardHeader
-                  className="cursor-pointer"
-                  onClick={() => setExpandedId(expanded ? null : item.id)}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <CardTitle>{item.title}</CardTitle>
-                      <CardDescription className="truncate">
-                        {item.description ?? "No description"}
-                      </CardDescription>
-                    </div>
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-1 text-xs font-medium",
-                        statusTone(item.status),
-                      )}
-                    >
-                      {item.status}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Priority
-                      </div>
-                      <div
-                        className={cn(
-                          "mt-1 inline-flex rounded-full px-2 py-1 text-xs font-medium",
-                          priorityTone(item.priority),
-                        )}
-                      >
-                        {item.priority}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground">
-                        Due
-                      </div>
-                      <div>{item.due_at ? formatDate(item.due_at) : "—"}</div>
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      "grid overflow-hidden transition-all duration-300 ease-out",
-                      expanded
-                        ? "mt-4 grid-rows-[1fr] opacity-100"
-                        : "mt-0 grid-rows-[0fr] opacity-0",
-                    )}
-                  >
-                    <div className="min-h-0 gap-y-2 text-sm text-muted-foreground">
-                      <div>{item.description ?? "No description recorded."}</div>
-                      <div>Completed {formatDateTime(item.created_at)}</div>
-                    </div>
-                  </div>
-                </CardContent>
-                <CardFooter className="justify-between">
-                  <span className="text-xs text-muted-foreground">
-                    {item.description ? item.description.slice(0, 32) : "No description"}
-                  </span>
-                  <button
-                    type="button"
-                    className="text-xs font-medium text-primary"
-                    onClick={() => setExpandedId(expanded ? null : item.id)}
-                  >
-                    {expanded ? "Collapse" : "Expand"}
-                  </button>
-                </CardFooter>
-              </Card>
+              <RecordCard
+                key={row.id}
+                title={item.title}
+                description={item.description ?? "No description"}
+                aside={<Badge variant={statusVariant(item.status)}>{item.status}</Badge>}
+                fields={[
+                  {
+                    label: "Priority",
+                    value: <Badge variant={priorityVariant(item.priority)}>{item.priority}</Badge>,
+                  },
+                  { label: "Due", value: item.due_at ? formatDate(item.due_at) : "—" },
+                ]}
+                details={
+                  <>
+                    <span>{item.description ?? "No description recorded."}</span>
+                    <span>Completed {formatDateTime(item.created_at)}</span>
+                  </>
+                }
+                footer={item.description ? item.description.slice(0, 32) : "No description"}
+                expanded={expandedId === item.id}
+                onExpandedChange={(open) => setExpandedId(open ? item.id : null)}
+              />
             );
           })
         )}
+        <DataTablePagination {...paginationProps} />
       </div>
     </div>
   );

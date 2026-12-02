@@ -23,9 +23,11 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 |------|---------|-----------------|--------------|
 | **Node.js** | 24.18.0 (see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
 | **pnpm** | 11.13.1 (see `packageManager`) | `corepack enable` | `pnpm --version` |
-| **Go** | 1.26 | [Download](https://go.dev/dl/) | `go version` |
-| **Encore CLI** | latest | `brew install encoredev/tap/encore` | `encore version` |
+| **Go** | 1.26.0 language minimum; install patched **1.26.11** or **1.27.4** | [Download](https://go.dev/dl/) | `go version` |
+| **Encore CLI** | 1.57.5 | [Pinned release](https://github.com/encoredev/encore/releases/tag/v1.57.5) | `encore version` |
 | **Git** | any | [Download](https://git-scm.com/) | `git --version` |
+
+Encore 1.57.5 includes an older Go fork. Build with the verified official `encore-go1.27.3` fork selected through `ENCORE_GOROOT` before starting the daemon. CI and fresh production builds use `scripts/ci/prepare-encore-go.sh` to verify and select the fork. Do not restart a shared daemon while another build is running.
 
 ### Optional but Recommended
 
@@ -40,8 +42,7 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 
 ```
 - Tailwind CSS IntelliSense
-- ESLint
-- Prettier
+- oxc (oxlint/oxfmt — lint and format run via `vp lint` / `vp fmt`)
 - Go
 - PostgreSQL
 - Kubernetes
@@ -153,7 +154,7 @@ encore version
 
 ```bash
 # Terminal 1: Start web development server
-pnpm nx run web-vite:dev
+pnpm nx run @khanect/web-vite:dev
 ```
 
 The web app will be available at `http://localhost:3000`.
@@ -190,8 +191,8 @@ After starting all services, run these checks:
 # Full TypeScript verification
 pnpm nx run-many -t lint,typecheck,test,build --all
 
-# Go backend tests
-cd services/backend && go test ./...
+# Go backend tests (Encore runtime required; plain `go test ./...` fails)
+./scripts/test-backend.sh ./...
 
 # Web-vite specific tests (from apps/web-vite/)
 cd apps/web-vite && pnpm exec vp test --run
@@ -248,7 +249,7 @@ encore run
 **Fix**: 
 - Ensure `VITE_SUPABASE_URL` points to a Supabase instance that allows `http://localhost:3000`
 - For cloud Supabase: Add `http://localhost:3000` to allowed origins in Supabase Dashboard > Authentication > URL Configuration
-- For self-hosted: See [`30-runbooks/deployment.md`](../../30-runbooks/deployment.md)
+- For self-hosted: See [`30-runbooks/deployment.md`](../30-runbooks/deployment.md)
 
 ### Issue 5: "Unauthorized: No active session" in server functions
 
@@ -296,10 +297,10 @@ Khanect-OMNI/
 │   ├── mobile-patient/     # Expo patient app
 │   └── mobile-staff/       # Expo staff app
 ├── packages/
-│   ├── api-client/         # tRPC types, Zod schemas
+│   ├── api-client/         # Mobile tRPC contract, Zod schemas
 │   ├── data-layer/         # TanStack Query hooks
 │   ├── shared/             # Shared utilities
-│   └── ui/                 # shadcn/ui components
+│   └── ui/                 # coss ui registry components
 ├── services/
 │   └── backend/            # Go Encore backend
 ├── supabase/

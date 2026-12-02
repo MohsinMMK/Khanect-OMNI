@@ -1,32 +1,28 @@
 "use client";
 
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "@khanect/ui";
 import type { PatientRecordDetail, PatientMedication } from "@khanect/data-layer";
+import {
+  CommandMenuDialog,
+  type CommandMenuGroup,
+  type CommandMenuItem,
+} from "@/components/command-palette/CommandPalette";
 import type { WorkspaceTab } from "./PatientWorkspace";
 import {
-  ArrowLeft,
-  Bed,
-  Calendar,
-  ChartBar,
-  ClipboardText,
-  CurrencyInr,
-  Flask,
-  Heartbeat,
-  Note,
-  PaperPlaneRight,
-  Pill,
-  Stethoscope,
-  UploadSimple,
-  User,
-} from "@/components/icons/hugeicons";
+  ArrowLeftIcon,
+  BedIcon,
+  CalendarIcon,
+  ChartColumnIcon,
+  ClipboardListIcon,
+  FlaskConicalIcon,
+  HeartPulseIcon,
+  IndianRupeeIcon,
+  NotepadTextIcon,
+  PillIcon,
+  SendIcon,
+  StethoscopeIcon,
+  UploadIcon,
+  UserIcon,
+} from "lucide-react";
 
 interface PatientCommandPaletteProps {
   open: boolean;
@@ -66,153 +62,177 @@ export function PatientCommandPalette({
     fn();
   }
 
+  function copy(text: string) {
+    void navigator.clipboard.writeText(text);
+    onOpenChange(false);
+  }
+
   const patient = record.patient;
   const patientName = `${patient.first_name} ${patient.last_name}`;
 
+  const goTab = (tab: WorkspaceTab) => () => run(() => onGoTab(tab));
+
+  const actionItems: CommandMenuItem[] = [
+    {
+      value: "record-vitals",
+      label: "Record vitals",
+      icon: HeartPulseIcon,
+      onSelect: () => run(onRecordVitals),
+    },
+    {
+      value: "new-note",
+      label: "New clinical note",
+      icon: NotepadTextIcon,
+      onSelect: () => run(onNewNote),
+    },
+    {
+      value: "add-diagnosis",
+      label: "Add diagnosis",
+      icon: StethoscopeIcon,
+      onSelect: () => run(onAddDiagnosis),
+    },
+    {
+      value: "prescribe",
+      label: "Prescribe medication",
+      icon: PillIcon,
+      onSelect: () => run(onPrescribe),
+    },
+    {
+      value: "upload-document",
+      label: "Upload document",
+      icon: UploadIcon,
+      onSelect: () => run(onUploadDoc),
+    },
+    {
+      value: "new-appointment",
+      label: "New appointment",
+      icon: CalendarIcon,
+      onSelect: () => run(onNewAppointment),
+    },
+  ];
+  if (onNewLabOrder) {
+    actionItems.push({
+      value: "new-lab-order",
+      label: "New lab order",
+      icon: FlaskConicalIcon,
+      onSelect: () => run(onNewLabOrder),
+    });
+  }
+  if (onCreateReferral) {
+    actionItems.push({
+      value: "refer-patient",
+      label: "Refer patient",
+      icon: SendIcon,
+      onSelect: () => run(onCreateReferral),
+    });
+  }
+
+  // Search in record — diagnoses + medications + notes
+  const recordItems: CommandMenuItem[] = [
+    ...record.diagnoses.map((dx) => ({
+      value: `diagnosis-${dx.id}`,
+      label: dx.label,
+      meta: dx.code ?? undefined,
+      icon: StethoscopeIcon,
+      onSelect: goTab("clinical"),
+    })),
+    ...medications.map((med) => ({
+      value: `medication-${med.id}`,
+      // Dosage is optional (null or missing): never render "Paracetamol null".
+      label: med.dosage ? `${med.name} ${med.dosage}` : med.name,
+      icon: PillIcon,
+      onSelect: goTab("clinical"),
+    })),
+    ...record.clinicalNotes.slice(0, 5).map((note) => ({
+      value: `note-${note.id}`,
+      label: note.title,
+      icon: NotepadTextIcon,
+      onSelect: goTab("notes"),
+    })),
+  ];
+
+  const copyItems: CommandMenuItem[] = [
+    {
+      value: "copy-patient-id",
+      label: "Copy patient ID",
+      icon: UserIcon,
+      onSelect: () => copy(patient.id),
+    },
+  ];
+  if (patient.phone) {
+    const phone = patient.phone;
+    copyItems.push({
+      value: "copy-phone",
+      label: "Copy phone number",
+      onSelect: () => copy(phone),
+    });
+  }
+
+  const groups: CommandMenuGroup[] = [
+    {
+      value: "navigate",
+      label: "Navigate",
+      items: [
+        { value: "tab-summary", label: "Summary", icon: ChartColumnIcon, onSelect: goTab("summary") },
+        {
+          value: "tab-clinical",
+          label: "Clinical",
+          icon: StethoscopeIcon,
+          onSelect: goTab("clinical"),
+        },
+        { value: "tab-vitals", label: "Vitals", icon: HeartPulseIcon, onSelect: goTab("vitals") },
+        {
+          value: "tab-notes",
+          label: "Clinical Notes",
+          icon: NotepadTextIcon,
+          onSelect: goTab("notes"),
+        },
+        {
+          value: "tab-visits",
+          label: "Visits & Orders",
+          icon: ClipboardListIcon,
+          onSelect: goTab("visits"),
+        },
+        {
+          value: "tab-billing",
+          label: "Billing",
+          icon: IndianRupeeIcon,
+          onSelect: goTab("billing"),
+        },
+        {
+          value: "tab-lab-results",
+          label: "Lab Results",
+          icon: FlaskConicalIcon,
+          onSelect: goTab("lab_results"),
+        },
+        { value: "tab-admission", label: "Admission", icon: BedIcon, onSelect: goTab("admission") },
+      ],
+    },
+    { value: "actions", label: "Actions", items: actionItems },
+    ...(recordItems.length > 0
+      ? [{ value: "in-record", label: "In this record", items: recordItems }]
+      : []),
+    { value: "copy", label: "Copy", items: copyItems },
+    {
+      value: "back",
+      items: [
+        {
+          value: "back-to-list",
+          label: "Back to patients list",
+          icon: ArrowLeftIcon,
+          onSelect: () => run(onBack),
+        },
+      ],
+    },
+  ];
+
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder={`Search ${patientName}'s record…`} />
-      <CommandList>
-        <CommandEmpty>No results found.</CommandEmpty>
-
-        <CommandGroup heading="Navigate">
-          <CommandItem onSelect={() => run(() => onGoTab("summary"))}>
-            <ChartBar className="mr-2 size-4" />
-            Summary
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("clinical"))}>
-            <Stethoscope className="mr-2 size-4" />
-            Clinical
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("vitals"))}>
-            <Heartbeat className="mr-2 size-4" />
-            Vitals
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("notes"))}>
-            <Note className="mr-2 size-4" />
-            Clinical Notes
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("visits"))}>
-            <ClipboardText className="mr-2 size-4" />
-            Visits &amp; Orders
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("billing"))}>
-            <CurrencyInr className="mr-2 size-4" />
-            Billing
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("lab_results"))}>
-            <Flask className="mr-2 size-4" />
-            Lab Results
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => onGoTab("admission"))}>
-            <Bed className="mr-2 size-4" />
-            Admission
-          </CommandItem>
-        </CommandGroup>
-
-        <CommandSeparator />
-
-        <CommandGroup heading="Actions">
-          <CommandItem onSelect={() => run(onRecordVitals)}>
-            <Heartbeat className="mr-2 size-4" />
-            Record vitals
-          </CommandItem>
-          <CommandItem onSelect={() => run(onNewNote)}>
-            <Note className="mr-2 size-4" />
-            New clinical note
-          </CommandItem>
-          <CommandItem onSelect={() => run(onAddDiagnosis)}>
-            <Stethoscope className="mr-2 size-4" />
-            Add diagnosis
-          </CommandItem>
-          <CommandItem onSelect={() => run(onPrescribe)}>
-            <Pill className="mr-2 size-4" />
-            Prescribe medication
-          </CommandItem>
-          <CommandItem onSelect={() => run(onUploadDoc)}>
-            <UploadSimple className="mr-2 size-4" aria-hidden />
-            Upload document
-          </CommandItem>
-          <CommandItem onSelect={() => run(onNewAppointment)}>
-            <Calendar className="mr-2 size-4" aria-hidden />
-            New appointment
-          </CommandItem>
-          {onNewLabOrder && (
-            <CommandItem onSelect={() => run(onNewLabOrder)}>
-              <Flask className="mr-2 size-4" aria-hidden />
-              New lab order
-            </CommandItem>
-          )}
-          {onCreateReferral && (
-            <CommandItem onSelect={() => run(onCreateReferral)}>
-              <PaperPlaneRight className="mr-2 size-4" aria-hidden />
-              Refer patient
-            </CommandItem>
-          )}
-        </CommandGroup>
-
-        <CommandSeparator />
-
-        {/* Search in record — diagnoses + notes + medications */}
-        {(record.diagnoses.length > 0 ||
-          record.clinicalNotes.length > 0 ||
-          medications.length > 0) && (
-          <CommandGroup heading="In this record">
-            {record.diagnoses.map((dx) => (
-              <CommandItem key={dx.id} onSelect={() => run(() => onGoTab("clinical"))}>
-                <Stethoscope className="mr-2 size-4 text-muted-foreground" />
-                {dx.label}
-                {dx.code && <span className="ml-2 text-xs text-muted-foreground">{dx.code}</span>}
-              </CommandItem>
-            ))}
-            {medications.map((med) => (
-              <CommandItem key={med.id} onSelect={() => run(() => onGoTab("clinical"))}>
-                <Pill className="mr-2 size-4 text-muted-foreground" />
-                {med.name} {med.dosage}
-              </CommandItem>
-            ))}
-            {record.clinicalNotes.slice(0, 5).map((note) => (
-              <CommandItem key={note.id} onSelect={() => run(() => onGoTab("notes"))}>
-                <Note className="mr-2 size-4 text-muted-foreground" />
-                {note.title}
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        )}
-
-        <CommandSeparator />
-
-        <CommandGroup heading="Copy">
-          <CommandItem
-            onSelect={() => {
-              void navigator.clipboard.writeText(patient.id);
-              onOpenChange(false);
-            }}
-          >
-            <User className="mr-2 size-4" />
-            Copy patient ID
-          </CommandItem>
-          {patient.phone && (
-            <CommandItem
-              onSelect={() => {
-                void navigator.clipboard.writeText(patient.phone!);
-                onOpenChange(false);
-              }}
-            >
-              Copy phone number
-            </CommandItem>
-          )}
-        </CommandGroup>
-
-        <CommandSeparator />
-
-        <CommandGroup>
-          <CommandItem onSelect={() => run(onBack)}>
-            <ArrowLeft className="mr-2 size-4" />
-            Back to patients list
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </CommandDialog>
+    <CommandMenuDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      groups={groups}
+      label="Patient command palette"
+      placeholder={`Search ${patientName}'s record…`}
+    />
   );
 }

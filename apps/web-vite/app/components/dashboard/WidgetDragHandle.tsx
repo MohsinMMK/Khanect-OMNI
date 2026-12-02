@@ -1,4 +1,4 @@
-import { DotsSixVertical } from "@/components/icons/hugeicons";
+import { GripVerticalIcon } from "lucide-react";
 import { cn } from "@khanect/ui";
 
 interface WidgetDragHandleProps {
@@ -21,7 +21,7 @@ export function WidgetDragHandle({ title, disabled, className }: WidgetDragHandl
       role="button"
       aria-disabled={disabled}
     >
-      <DotsSixVertical className="size-4" weight="bold" />
+      <GripVerticalIcon className="size-4" />
       <span className="text-xs font-medium">{title}</span>
     </div>
   );

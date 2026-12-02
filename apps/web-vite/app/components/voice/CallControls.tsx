@@ -1,6 +1,6 @@
 import { useState, useCallback, memo } from "react";
 import { Button } from "@khanect/ui";
-import { Microphone, MicrophoneSlash, PhoneDisconnect } from "@/components/icons/hugeicons";
+import { MicIcon, MicOffIcon, PhoneOffIcon } from "lucide-react";
 
 interface CallControlsProps {
   muted: boolean;
@@ -32,7 +32,7 @@ export const CallControls = memo(function CallControls({
         onClick={onMuteToggle}
         aria-label={muted ? "Unmute" : "Mute"}
       >
-        {muted ? <MicrophoneSlash data-icon="inline-end" /> : <Microphone data-icon="inline-end" />}
+        {muted ? <MicOffIcon data-icon="inline-end" /> : <MicIcon data-icon="inline-end" />}
       </Button>
 
       <Button
@@ -42,7 +42,7 @@ export const CallControls = memo(function CallControls({
         disabled={isEnding}
         aria-label="End call"
       >
-        <PhoneDisconnect data-icon="inline-start" />
+        <PhoneOffIcon data-icon="inline-start" />
       </Button>
     </div>
   );

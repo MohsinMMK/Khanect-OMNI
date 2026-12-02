@@ -2,12 +2,28 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@khanect/ui";
-import { Input } from "@khanect/ui";
-import { Label } from "@khanect/ui";
-import { Button } from "@khanect/ui";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@khanect/ui";
-import { AlertCircle, Buildings } from "@/components/icons/hugeicons";
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Drawer,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Input,
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@khanect/ui";
+import { CircleAlertIcon } from "lucide-react";
 import { createPlatformHospitalServerFn } from "@/lib/server-fns/platform";
 
 interface CreateHospitalSheetProps {
@@ -21,6 +37,19 @@ const PLAN_OPTIONS = [
   { value: "trial", label: "Trial" },
   { value: "enterprise", label: "Enterprise" },
 ];
+
+/** The one failure createPlatformHospitalServerFn words for the user (Postgres 23505 on the slug). */
+const DUPLICATE_SLUG_MESSAGE = "A hospital with this slug already exists";
+
+/**
+ * SafeMessage: only ever returns one of these fixed strings, so a server error's own text
+ * (table names, constraints, SQL states) never reaches the screen.
+ */
+function createFailureMessage({ message }: Error): string {
+  return message === DUPLICATE_SLUG_MESSAGE
+    ? DUPLICATE_SLUG_MESSAGE
+    : "Couldn't create the hospital. Try again.";
+}
 
 export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetProps) {
   const queryClient = useQueryClient();
@@ -41,7 +70,10 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
       resetForm();
       onOpenChange(false);
     },
-    onError: (err: Error) => setError(err.message),
+    onError: (err: Error) => {
+      console.error("Hospital creation failed", err);
+      setError(createFailureMessage(err));
+    },
   });
 
   function resetForm() {
@@ -82,33 +114,35 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
   }
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && resetForm() && onOpenChange(false)}>
-      <SheetContent className="w-[480px] sm:max-w-[480px]">
-        <SheetHeader className="pb-4">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Buildings className="size-4" weight="duotone" />
-            </div>
-            <div>
-              <SheetTitle>Add Hospital</SheetTitle>
-              <SheetDescription>Create a new hospital tenant on the platform.</SheetDescription>
-            </div>
-          </div>
-        </SheetHeader>
+    <Drawer
+      open={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          resetForm();
+          onOpenChange(false);
+        }
+      }}
+      position="right"
+    >
+      <DrawerPopup showCloseButton className="w-[480px] sm:max-w-[480px]">
+        <DrawerHeader>
+          <DrawerTitle>Add Hospital</DrawerTitle>
+          <DrawerDescription>Create a new hospital tenant on the platform.</DrawerDescription>
+        </DrawerHeader>
 
-        <div className="flex flex-col gap-5 py-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="hospital-name">Hospital Name</Label>
+        <DrawerPanel className="flex flex-col gap-5">
+          <Field>
+            <FieldLabel>Hospital Name</FieldLabel>
             <Input
               id="hospital-name"
               value={name}
               onChange={(e) => generateSlugFromName(e.target.value)}
               placeholder="e.g., Apollo Hospitals"
             />
-          </div>
+          </Field>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="hospital-slug">Slug</Label>
+          <Field>
+            <FieldLabel>Slug</FieldLabel>
             <Input
               id="hospital-slug"
               value={slug}
@@ -117,55 +151,58 @@ export function CreateHospitalSheet({ open, onOpenChange }: CreateHospitalSheetP
                 setSlug(e.target.value);
               }}
               placeholder="e.g., apollo-hospitals"
-              aria-describedby="slug-hint"
             />
-            <p id="slug-hint" className="text-xs text-muted-foreground">
+            <FieldDescription>
               {slugManuallyEdited
                 ? "Manual override active. Auto-suggestion disabled until you clear this field."
                 : "Auto-suggested from name. Edit to override."}
-            </p>
-          </div>
+            </FieldDescription>
+          </Field>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="hospital-plan">Plan Type</Label>
-            <Select value={planType} onValueChange={(v) => setPlanType(v ?? "active")}>
+          <Field>
+            <FieldLabel>Plan Type</FieldLabel>
+            <Select
+              items={PLAN_OPTIONS}
+              value={planType}
+              onValueChange={(v) => setPlanType(v ?? "active")}
+            >
               <SelectTrigger id="hospital-plan">
                 <SelectValue placeholder="Select plan type" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectPopup>
                 {PLAN_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </SelectItem>
                 ))}
-              </SelectContent>
+              </SelectPopup>
             </Select>
-          </div>
+          </Field>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="size-4 shrink-0" />
-              {error}
-            </div>
+            <Alert variant="error">
+              <CircleAlertIcon aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
+        </DrawerPanel>
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                resetForm();
-                onOpenChange(false);
-              }}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} disabled={createMutation.isPending} className="flex-1">
-              {createMutation.isPending ? "Creating..." : "Create Hospital"}
-            </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+        <DrawerFooter>
+          <Button
+            variant="outline"
+            onClick={() => {
+              resetForm();
+              onOpenChange(false);
+            }}
+            className="flex-1"
+          >
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending} className="flex-1">
+            {createMutation.isPending ? "Creating..." : "Create Hospital"}
+          </Button>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
   );
 }

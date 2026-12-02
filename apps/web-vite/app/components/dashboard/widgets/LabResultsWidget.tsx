@@ -1,4 +1,13 @@
-import { Badge, cn } from "@khanect/ui";
+import {
+  Badge,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@khanect/ui";
 import {
   DashboardCardShell,
   dashboardControlClass,
@@ -97,51 +106,49 @@ const priorityConfig: Record<
 
 export function LabResultsWidget({ href }: { href?: string }) {
   return (
-    <DashboardCardShell title="Lab Results" href={href} contentClassName="p-2">
-        <div className="flex flex-none items-center gap-2 rounded-2xl bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-          <span className="flex-1">Order</span>
-          <span className="w-28 shrink-0 hidden sm:inline">Patient</span>
-          <span className="w-20 text-center shrink-0">Status</span>
-          <span className="w-16 text-right shrink-0">Priority</span>
-        </div>
-        <div
-          data-slot="dashboard-list-body"
-          className={`${dashboardControlClass} ${dashboardListBodyClass} flex flex-col gap-0`}
-        >
-          {labOrders.map((order) => {
-            const status = statusConfig[order.status];
-            const priority = priorityConfig[order.priority];
-            return (
-              <div
-                key={order.id}
-                className="flex items-center gap-2 border-b border-border/60 px-2 py-2 last:border-b-0 transition-colors hover:bg-muted/40"
-              >
-                <span className="flex-1 text-sm font-semibold truncate">{order.type}</span>
-                <span className="w-28 shrink-0 text-sm text-muted-foreground hidden sm:inline truncate">
-                  {order.patient}
-                </span>
-                <span className="w-20 shrink-0 text-center">
-                  <Badge variant={status.variant} className={cn("text-[10px] px-1.5 py-0")}>
-                    {status.label}
-                  </Badge>
-                </span>
-                <span className="w-16 shrink-0 text-right">
-                  <Badge variant={priority.variant} className={cn("text-[10px] px-1.5 py-0")}>
-                    {priority.label}
-                  </Badge>
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-1 flex justify-end">
-          <button
-            type="button"
-            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            View all
-          </button>
-        </div>
-      </DashboardCardShell>
+    <DashboardCardShell title="Lab Results" href={href} contentClassName="gap-1 p-2">
+      <div
+        data-slot="dashboard-list-body"
+        className={`${dashboardControlClass} ${dashboardListBodyClass}`}
+      >
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Order</TableHead>
+              <TableHead className="hidden sm:table-cell">Patient</TableHead>
+              <TableHead className="text-center">Status</TableHead>
+              <TableHead className="text-right">Priority</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {labOrders.map((order) => {
+              const status = statusConfig[order.status];
+              const priority = priorityConfig[order.priority];
+              return (
+                <TableRow key={order.id}>
+                  <TableCell className="font-medium">{order.type}</TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">{order.patient}</TableCell>
+                  <TableCell className="text-center">
+                    <Badge variant={status.variant} size="sm">
+                      {status.label}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={priority.variant} size="sm">
+                      {priority.label}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="flex flex-none justify-end">
+        <Button variant="ghost" size="xs" className="text-muted-foreground">
+          View all
+        </Button>
+      </div>
+    </DashboardCardShell>
   );
 }

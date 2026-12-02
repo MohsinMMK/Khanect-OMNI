@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
@@ -24,6 +24,44 @@ describe("dashboard panel geometry composition", () => {
     expect(shell).toContain('data-slot="dashboard-inset-toolbar"');
     expect(shell).toContain("flex-none");
     expect(shell).not.toContain("dashboardPanelContentClass");
+  });
+
+  it("shell and KPI card are composed from coss CardFrame parts", () => {
+    for (const file of ["DashboardCardShell.tsx", "widgets/KpiMetricCard.tsx"]) {
+      const source = readFileSync(path.join(__dirname, file), "utf8");
+      for (const part of ["<CardFrame", "<CardFrameHeader", "<CardFrameTitle", "<Card ", "<CardFrameFooter"]) {
+        expect(source, `${file} uses ${part}`).toContain(part);
+      }
+    }
+  });
+
+  it("no dashboard file uses the deleted Luma surface helpers or hand-made panel surfaces", () => {
+    expect(existsSync(path.join(__dirname, "dashboard-surface.ts"))).toBe(false);
+    // The card shells, the grid and every widget body (WidgetPicker / EditModeToolbar are
+    // dialogs and chrome outside the card surfaces).
+    const files = [
+      "DashboardCardShell.tsx",
+      "DashboardGrid.tsx",
+      "DashboardGridItem.tsx",
+      "DashboardEmptyState.tsx",
+      "KpiMiniBars.tsx",
+      "AverageWaitTimeCard.tsx",
+      "DepartmentOccupancyCard.tsx",
+      "DepartmentRevenueCard.tsx",
+      "InpatientOverviewCard.tsx",
+      ...readdirSync(path.join(__dirname, "widgets"))
+        .filter((f) => f.endsWith(".tsx") && !f.includes(".test."))
+        .map((f) => `widgets/${f}`),
+    ];
+    for (const file of files) {
+      const source = readFileSync(path.join(__dirname, file), "utf8");
+      expect(source, file).not.toMatch(/dashboard-surface|dashboard(Outer|Inset)SurfaceClass/);
+      expect(source, file).not.toMatch(/\brounded-(t-|b-)?4xl\b/);
+      // Hand-made hairlines and translucent washes: coss Card/Frame own borders and fills.
+      expect(source, file).not.toMatch(/\bborder-border\/\d+/);
+      expect(source, file).not.toMatch(/\bbg-(muted|card)\/\d+/);
+      expect(source, file).not.toMatch(/\btracking-/);
+    }
   });
 
   it("does not apply forced h=2 layout clamping in DashboardGrid", () => {

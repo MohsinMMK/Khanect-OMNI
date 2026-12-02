@@ -185,6 +185,6 @@ Historical note from attempted Wave A: DO token listed **zero** clusters and `DO
 
 ## Related
 
-- Full audit: `graphify-out/audits/VERSIONS_AUDIT.md`
+- Version pins: `node scripts/audit-versions.mjs --strict`
 - Billing/Gotenberg ops: this file’s sibling content in `docs/30-runbooks/deployment.md`
 - OpenFGA sync: `scripts/openfga/README.md`

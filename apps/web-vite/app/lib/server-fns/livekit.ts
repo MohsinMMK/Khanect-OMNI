@@ -48,7 +48,7 @@ export const requestLiveKitTokenServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(RequestLiveKitTokenInputSchema, input))
+  .validator((input: unknown) => v.parse(RequestLiveKitTokenInputSchema, input))
   .handler(async ({ context, data }): Promise<LiveKitTokenResponse> => {
     const ctx = context as TenantFunctionContext;
     const participantIdentity = `user:${ctx.userId}`;
@@ -106,7 +106,7 @@ export const endLiveKitSessionServerFn = createServerFn({ method: "POST" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(EndLiveKitSessionInputSchema, input))
+  .validator((input: unknown) => v.parse(EndLiveKitSessionInputSchema, input))
   .handler(async ({ context, data }): Promise<void> => {
     const ctx = context as TenantFunctionContext;
 

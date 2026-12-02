@@ -26,6 +26,7 @@ vi.mock("./middleware/audit", () => ({
 
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
 import {
+  SCHEDULE_ROW_CAP,
   fetchTenantScheduleWindow,
   fetchTenantScheduleFormOptions,
   setTenantScheduleEventStatus,
@@ -271,6 +272,116 @@ describe("fetchTenantScheduleWindow", () => {
       status: "confirmed",
       reason: "Review lab result",
     });
+  });
+});
+
+describe("fetchTenantScheduleWindow truncation and window bounds", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const WINDOW = { from: "2026-11-11T18:30:00.000Z", to: "2026-11-12T18:30:00.000Z" };
+
+  function appointmentRow(i: number) {
+    const minutes = String(i % 60).padStart(2, "0");
+    return {
+      id: `appt-${String(i).padStart(4, "0")}`,
+      patient_id: "00000000-0000-0000-0000-000000000201",
+      provider_id: "00000000-0000-0000-0000-000000000301",
+      scheduled_at: `2026-11-12T0${Math.floor(i / 60) % 10}:${minutes}:00.000Z`,
+      duration_minutes: 30,
+      status: "scheduled",
+      reason: "Review",
+      notes: null,
+      patient: null,
+    };
+  }
+
+  function mockTables(appointments: unknown[], tasks: unknown[] = []) {
+    const chains: Record<string, Record<string, ReturnType<typeof vi.fn>>> = {};
+    const from = vi.fn().mockImplementation((table: string) => {
+      const rows = table === "tasks" ? tasks : appointments;
+      const chain = {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        gte: vi.fn().mockReturnThis(),
+        lt: vi.fn().mockReturnThis(),
+        order: vi.fn().mockReturnThis(),
+        // Honour the requested limit, as PostgREST does.
+        limit: vi.fn().mockImplementation(async (n: number) => ({ data: rows.slice(0, n), error: null })),
+      };
+      chains[table] = chain;
+      return chain;
+    });
+    vi.mocked(createRequestSupabaseServerClient).mockResolvedValue({ from } as unknown as Awaited<
+      ReturnType<typeof createRequestSupabaseServerClient>
+    >);
+    return chains;
+  }
+
+  const fetchAsAdmin = (input: Record<string, unknown> = {}) =>
+    fetchTenantScheduleWindow({
+      tenantId: VALID_TENANT_ID,
+      profileId: "00000000-0000-0000-0000-000000000999",
+      role: "admin",
+      input: { ...WINDOW, ...input },
+    });
+
+  it("is not truncated when every row fits", async () => {
+    mockTables([appointmentRow(1), appointmentRow(2)]);
+    const result = await fetchAsAdmin({ limit: 200 });
+    expect(result.events).toHaveLength(2);
+    expect(result.truncated).toBe(false);
+  });
+
+  it("is not truncated at exactly the row cap", async () => {
+    mockTables(Array.from({ length: SCHEDULE_ROW_CAP }, (_, i) => appointmentRow(i)));
+    const result = await fetchAsAdmin({ limit: SCHEDULE_ROW_CAP });
+    expect(result.events).toHaveLength(SCHEDULE_ROW_CAP);
+    expect(result.truncated).toBe(false);
+  });
+
+  it("asks each table for one row past the cap and flags a capped appointments table", async () => {
+    const chains = mockTables(Array.from({ length: SCHEDULE_ROW_CAP + 5 }, (_, i) => appointmentRow(i)));
+    const result = await fetchAsAdmin({ limit: 1000 });
+    expect(chains.appointments.limit).toHaveBeenCalledWith(SCHEDULE_ROW_CAP + 1);
+    expect(chains.tasks.limit).toHaveBeenCalledWith(SCHEDULE_ROW_CAP + 1);
+    // The probe row is dropped: never more than the cap per table.
+    expect(result.events).toHaveLength(SCHEDULE_ROW_CAP);
+    expect(result.truncated).toBe(true);
+  });
+
+  it("flags a capped tasks table", async () => {
+    const tasks = Array.from({ length: SCHEDULE_ROW_CAP + 1 }, (_, i) => ({
+      id: `task-${i}`,
+      assigned_to: "00000000-0000-0000-0000-000000000301",
+      title: "Task",
+      description: null,
+      status: "pending",
+      priority: "low",
+      due_at: "2026-11-12T05:00:00.000Z",
+      created_at: "2026-11-01T05:00:00.000Z",
+    }));
+    mockTables([], tasks);
+    const result = await fetchAsAdmin({ limit: 1000 });
+    expect(result.events).toHaveLength(SCHEDULE_ROW_CAP);
+    expect(result.truncated).toBe(true);
+  });
+
+  it("flags a page cut by the requested limit", async () => {
+    mockTables(Array.from({ length: 5 }, (_, i) => appointmentRow(i)));
+    const result = await fetchAsAdmin({ limit: 3 });
+    expect(result.events).toHaveLength(3);
+    expect(result.truncated).toBe(true);
+  });
+
+  it("queries the exact window the client sent, not the server's local midnight", async () => {
+    const chains = mockTables([]);
+    await fetchAsAdmin();
+    expect(chains.appointments.gte).toHaveBeenCalledWith("scheduled_at", WINDOW.from);
+    expect(chains.appointments.lt).toHaveBeenCalledWith("scheduled_at", WINDOW.to);
+    expect(chains.tasks.gte).toHaveBeenCalledWith("due_at", WINDOW.from);
+    expect(chains.tasks.lt).toHaveBeenCalledWith("due_at", WINDOW.to);
   });
 });
 

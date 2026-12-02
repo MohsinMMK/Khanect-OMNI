@@ -1,6 +1,8 @@
 import {
   Activity,
+  Suspense,
   createContext,
+  lazy,
   useContext,
   useState,
   useMemo,
@@ -9,10 +11,9 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { scheduleWindowQueryOptions, type ScheduleEvent } from "@khanect/data-layer";
-import { CalendarDots } from "@/components/icons/hugeicons";
+import { CalendarDaysIcon } from "lucide-react";
 import {
   Badge,
-  CalendarDayButton,
   cn,
   Empty,
   EmptyDescription,
@@ -24,29 +25,30 @@ import {
   ToggleGroupItem,
 } from "@khanect/ui";
 import { Calendar } from "@khanect/ui";
-import { Card, CardContent, CardHeader, CardTitle } from "@khanect/ui";
+import { Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
 import { ScrollArea } from "@khanect/ui";
 import { Button } from "@khanect/ui";
 import { format } from "date-fns";
-import { DayButton } from "react-day-picker";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { AIChatPanel } from "../ai";
 import {
-  DAY_HOURS,
-  DAY_START_HOUR,
   STATUS_META,
-  endOfDay,
-  endOfMonth,
+  dayKeyOf,
   eventsForDay,
-  formatHourLabel,
-  formatTime,
-  isSameDay,
-  layoutDayEvents,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
-  endOfWeek,
+  formatIstTime,
+  istDayKey,
+  istToday,
+  scheduleItems,
+  scheduleWindow,
 } from "../schedule/schedule-utils";
+
+/**
+ * The sidebar is part of the app shell, so the kloq-backed calendar (~147 KB gzipped) loads only
+ * when the Time view is first shown, never with the shell bundle.
+ */
+const ScheduleCalendar = lazy(() =>
+  import("../schedule/ScheduleCalendar").then((m) => ({ default: m.ScheduleCalendar })),
+);
 
 // Module-level singleton runtime for the sidebar — reuses the same transport as the rest of the app.
 const sidebarRuntime = createWebRuntime();
@@ -125,136 +127,148 @@ export function RightSidebarDrawer() {
       {state.isOpen && <div className="w-[480px] mr-2 shrink-0" aria-hidden="true" />}
 
       {/*
-        Tool panel sits on the inset canvas (bg-background), not the outer sidebar chrome.
-        Using bg-sidebar here made a second "sidebar-colored" island inside pure white content.
-        Official surface language: same as SidebarInset — background + soft shadow + 2xl radius.
+        Tool panel floats over the inset canvas as a coss Card (border, card fill, radius and
+        shadow come from coss); this file adds positioning and the open/close transition only.
       */}
-      <div
+      <Card
+        data-slot="right-sidebar-panel"
         className={cn(
           "fixed top-[calc(var(--header-height)+0.5rem)] bottom-4 right-4 z-40",
-          "w-[480px] overflow-hidden rounded-2xl border bg-background shadow-sm",
+          "w-[480px] overflow-hidden",
           "transition-[opacity,transform,visibility] duration-200 ease-out will-change-transform",
           state.isOpen
-            ? "right-4 visible opacity-100 translate-x-0"
-            : "right-4 invisible opacity-0 translate-x-2",
+            ? "visible translate-x-0 opacity-100"
+            : "invisible translate-x-2 opacity-0",
         )}
       >
         <div className="h-full w-full p-0">
           <Activity mode={state.panel === "calendar" ? "visible" : "hidden"}>
-            <CalendarPanel />
+            {/* The shell renders this on every admin/provider page: fetch only while it is shown. */}
+            <CalendarPanel active={state.isOpen && state.panel === "calendar"} />
           </Activity>
           <Activity mode={state.panel === "assistant" ? "visible" : "hidden"}>
             <AIChatPanel compact onClose={closeDrawer} />
           </Activity>
         </div>
-      </div>
+      </Card>
     </>
   );
 }
 
-function useEventCountByDate(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
-  return useMemo<Map<string, number>>(() => {
-    const map = new Map<string, number>();
-    for (const event of monthData?.events ?? []) {
-      const key = format(new Date(event.scheduledAt), "yyyy-MM-dd");
-      map.set(key, (map.get(key) ?? 0) + 1);
-    }
-    return map;
-  }, [monthData]);
-}
-
-interface CalendarDayButtonWrapperProps {
-  eventCountByDate: Map<string, number>;
-  props: React.ComponentProps<typeof DayButton>;
-}
-
-function CalendarDayButtonWrapper({ eventCountByDate, props }: CalendarDayButtonWrapperProps) {
-  const dateKey = format(props.day.date, "yyyy-MM-dd");
-  const count = eventCountByDate.get(dateKey) ?? 0;
-  return (
-    <CalendarDayButton {...props}>
-      {props.children}
-      {count > 0 && (
-        <span className="pointer-events-none absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />
-      )}
-    </CalendarDayButton>
+/** The IST days that hold an event, matched against the date picker's days (anchors). */
+function useEventDateKeys(monthData: { events: Array<{ scheduledAt: string }> } | undefined) {
+  return useMemo<Set<string>>(
+    () => new Set((monthData?.events ?? []).map((event) => istDayKey(new Date(event.scheduledAt)))),
+    [monthData],
   );
 }
 
+/**
+ * Event-day marker: a dot in the day button's top-end corner (the day cell's child).
+ * The coss Calendar already draws its "today" dot under the day number via `*:after`,
+ * so the event marker uses `*:before` on a different edge to stay distinguishable.
+ */
+const HAS_EVENTS_DAY_CLASS =
+  "*:before:pointer-events-none *:before:absolute *:before:top-1 *:before:end-1 *:before:size-1 *:before:rounded-full *:before:bg-primary [&[data-selected]>*]:before:bg-primary-foreground";
+
 type CalendarDrawerView = "agenda" | "time";
 
-function CalendarPanel() {
+/** The 1st of an anchor's month: the month the date picker shows. */
+function firstOfMonth(anchor: Date): Date {
+  return new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+}
+
+interface CalendarPanelProps {
+  /** True while the panel is on screen. Its queries run only then. */
+  active: boolean;
+}
+
+/**
+ * Dates here follow schedule-utils: the picker's days are anchors for IST days, "today" is the IST
+ * date, and events land on (and deep-link to) their IST day.
+ */
+function CalendarPanel({ active }: CalendarPanelProps) {
   const navigate = useNavigate();
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [today] = useState(istToday);
+  const [date, setDate] = useState<Date | undefined>(today);
+  // The month the picker shows. Paging months moves it without changing the selected day, and the
+  // event dots follow it, so every month paged to shows its own events.
+  const [month, setMonth] = useState<Date>(() => firstOfMonth(today));
   const [view, setView] = useState<CalendarDrawerView>("agenda");
 
-  const anchor = date ?? new Date();
-  const selectedDateKey = format(anchor, "yyyy-MM-dd");
+  const anchor = date ?? today;
+  const selectedDateKey = dayKeyOf(anchor);
+
+  const selectDate = (next: Date | undefined) => {
+    setDate(next);
+    if (next) setMonth(firstOfMonth(next));
+  };
 
   const openScheduleEvent = (event: ScheduleEvent) => {
     navigate({
       to: "/schedule",
       search: {
-        date: format(new Date(event.scheduledAt), "yyyy-MM-dd"),
+        date: istDayKey(new Date(event.scheduledAt)),
         view: "day",
         eventId: event.id,
       } as never,
     });
   };
 
-  const { data: dayData, isLoading: dayLoading } = useQuery(
-    scheduleWindowQueryOptions(sidebarRuntime, {
-      from: startOfDay(anchor).toISOString(),
-      to: endOfDay(anchor).toISOString(),
+  const { data: dayData, isLoading: dayLoading } = useQuery({
+    ...scheduleWindowQueryOptions(sidebarRuntime, {
+      ...scheduleWindow("day", anchor),
       sortBy: "scheduledAt",
       sortDirection: "asc",
       limit: 200,
       offset: 0,
     }),
-  );
+    enabled: active,
+  });
 
-  const { data: monthData } = useQuery(
-    scheduleWindowQueryOptions(sidebarRuntime, {
-      from: startOfWeek(startOfMonth(anchor)).toISOString(),
-      to: endOfWeek(endOfMonth(anchor)).toISOString(),
+  const { data: monthData } = useQuery({
+    // Six weeks from the Sunday on or before the visible month's 1st: every day the picker shows.
+    ...scheduleWindowQueryOptions(sidebarRuntime, {
+      ...scheduleWindow("month", month),
       sortBy: "scheduledAt",
       sortDirection: "asc",
       limit: 500,
       offset: 0,
     }),
-  );
+    enabled: active,
+  });
 
-  const eventCountByDate = useEventCountByDate(monthData);
+  const eventDateKeys = useEventDateKeys(monthData);
   const dayEvents = useMemo(() => eventsForDay(dayData?.events ?? [], anchor), [dayData, anchor]);
 
   return (
     <div className="flex h-full flex-col gap-4 p-4">
-      <Card size="sm" className="shrink-0 shadow-xs">
+      <Card className="shrink-0 shadow-xs">
         <CardHeader className="px-4 pb-0">
           <CardTitle className="flex items-center justify-between gap-3 text-sm">
-            <span className="font-semibold">{format(anchor, "MMMM yyyy")}</span>
+            <span className="font-semibold">{format(month, "MMMM yyyy")}</span>
             <Badge variant="secondary" className="shrink-0 tabular-nums">
               {dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}
             </Badge>
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-4">
+        <CardPanel className="px-4">
           <Calendar
             mode="single"
             captionLayout="label"
             selected={date}
-            onSelect={setDate}
+            onSelect={selectDate}
+            month={month}
+            onMonthChange={setMonth}
+            today={today}
             className="w-full bg-transparent p-0 [--cell-size:2.65rem]"
             classNames={{
               today: "text-foreground data-[selected=true]:bg-transparent",
             }}
-            components={{
-              DayButton: (props) => (
-                <CalendarDayButtonWrapper eventCountByDate={eventCountByDate} props={props} />
-              ),
-            }}
+            modifiers={{ hasEvents: (day: Date) => eventDateKeys.has(dayKeyOf(day)) }}
+            modifiersClassNames={{ hasEvents: HAS_EVENTS_DAY_CLASS }}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <Card className="flex min-h-0 flex-1 flex-col gap-3 border-0 bg-transparent py-4 shadow-none ring-0">
@@ -264,12 +278,12 @@ function CalendarPanel() {
             <ToggleGroup
               value={[view]}
               onValueChange={(value) => {
-                const next = Array.isArray(value) ? value.at(-1) : value;
+                // Single-select group: re-pressing the active item yields [] — keep the current view.
+                const next = value[0];
                 if (next === "agenda" || next === "time") setView(next);
               }}
               variant="outline"
               size="sm"
-              spacing={1}
               className="shrink-0"
               aria-label="Calendar drawer view"
             >
@@ -278,7 +292,7 @@ function CalendarPanel() {
             </ToggleGroup>
           </CardTitle>
         </CardHeader>
-        <CardContent className="min-h-0 flex-1 px-4">
+        <CardPanel className="min-h-0 flex-1 px-4">
           {view === "agenda" ? (
             <ScheduleAgenda
               events={dayEvents}
@@ -287,14 +301,14 @@ function CalendarPanel() {
               onSelectEvent={openScheduleEvent}
             />
           ) : (
-            <ScheduleMiniTimeGrid
+            <ScheduleDayCalendar
               events={dayEvents}
               isLoading={dayLoading}
               selectedDate={anchor}
               onSelectEvent={openScheduleEvent}
             />
           )}
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );
@@ -308,6 +322,11 @@ interface SchedulePreviewProps {
 
 interface ScheduleAgendaProps extends SchedulePreviewProps {
   dateKey: string;
+}
+
+/** The one label for an event, shared by the agenda rows and the calendar items. */
+function eventTitle(event: ScheduleEvent): string {
+  return event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned";
 }
 
 function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleAgendaProps) {
@@ -328,35 +347,27 @@ function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleA
             <Button
               key={event.id}
               type="button"
-              variant="ghost"
-              className={cn(
-                "h-auto w-full justify-start rounded-3xl px-3 py-3 text-left ring-1",
-                meta.card,
-              )}
+              variant="outline"
+              className="h-auto w-full flex-col items-stretch justify-start gap-1 px-3 py-3 text-left sm:h-auto"
               onClick={() => onSelectEvent(event)}
             >
-              <div className="flex w-full min-w-0 items-start gap-3">
-                <span className={cn("mt-1 size-2 shrink-0 rounded-full", meta.bar)} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-heading text-sm font-semibold">
-                      {event.patientId ? `Patient ${event.patientId.slice(0, 8)}` : "Unassigned"}
-                    </span>
-                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {formatTime(event.scheduledAt)}
-                    </span>
-                  </div>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {event.reason ?? "No reason recorded"}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <Badge className={cn("shrink-0", meta.badge)}>{meta.label}</Badge>
-                    <span className="text-xs text-muted-foreground">
-                      {event.durationMinutes} min
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <span className="flex items-center justify-between gap-2">
+                <span className="truncate font-heading text-sm font-semibold">
+                  {eventTitle(event)}
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {formatIstTime(new Date(event.scheduledAt))}
+                </span>
+              </span>
+              <span className="truncate text-xs font-normal text-muted-foreground">
+                {event.reason ?? "No reason recorded"}
+              </span>
+              <span className="flex items-center justify-between gap-2">
+                <Badge variant={meta.badge}>{meta.label}</Badge>
+                <span className="text-xs font-normal text-muted-foreground">
+                  {event.durationMinutes} min
+                </span>
+              </span>
             </Button>
           );
         })}
@@ -365,101 +376,42 @@ function ScheduleAgenda({ events, isLoading, dateKey, onSelectEvent }: ScheduleA
   );
 }
 
-const DRAWER_HOUR_HEIGHT = 44;
-const DRAWER_HOURS = Array.from({ length: DAY_HOURS + 1 }, (_, i) => DAY_START_HOUR + i);
-
-function ScheduleMiniTimeGrid({
+/**
+ * The selected day on the shared, read-only ScheduleCalendar (kloq). The calendar needs a definite
+ * height, so it fills an absolutely positioned box inside a container with a minimum height.
+ */
+function ScheduleDayCalendar({
   events,
   isLoading,
   selectedDate,
   onSelectEvent,
 }: SchedulePreviewProps & { selectedDate: Date }) {
+  const items = useMemo(() => scheduleItems(events, eventTitle), [events]);
+
   if (isLoading) {
     return <SchedulePreviewSkeleton />;
   }
 
-  if (events.length === 0) {
-    return <ScheduleEmptyState label={format(selectedDate, "yyyy-MM-dd")} />;
-  }
-
-  const positioned = layoutDayEvents(events, {
-    hourHeight: DRAWER_HOUR_HEIGHT,
-    startHour: DAY_START_HOUR,
-  });
-  const today = new Date();
-  const showToday = isSameDay(selectedDate, today);
+  // kloq hands back only an id: open it only if it is one of the day's loaded events.
+  const openItem = (id: string) => {
+    const event = events.find((candidate) => candidate.id === id);
+    if (event) onSelectEvent(event);
+  };
 
   return (
-    <ScrollArea className="h-full">
-      <div
-        className="relative grid rounded-3xl bg-transparent"
-        style={{
-          gridTemplateColumns: "3.25rem 1fr",
-          height: `${DRAWER_HOUR_HEIGHT * DAY_HOURS}px`,
-        }}
-      >
-        <div className="relative border-r bg-muted/20">
-          {DRAWER_HOURS.slice(0, -1).map((hour, idx) => (
-            <div
-              key={hour}
-              className="absolute right-2 text-[0.625rem] font-semibold text-muted-foreground"
-              style={{ top: `${idx * DRAWER_HOUR_HEIGHT - 6}px` }}
-            >
-              {formatHourLabel(hour)}
-            </div>
-          ))}
-        </div>
-
-        <div className="relative">
-          {DRAWER_HOURS.slice(0, -1).map((hour, idx) => (
-            <div
-              key={hour}
-              className={cn(
-                "absolute inset-x-0 border-t border-dashed border-border/40",
-                idx % 2 === 0 && "bg-muted/10",
-              )}
-              style={{ top: `${idx * DRAWER_HOUR_HEIGHT}px`, height: `${DRAWER_HOUR_HEIGHT}px` }}
-            />
-          ))}
-
-          {showToday ? <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary" /> : null}
-
-          <div className="relative h-full">
-            {positioned.map((item) => {
-              const meta = STATUS_META[item.event.status];
-              const widthPercent = 100 / item.columnCount;
-              const leftPercent = widthPercent * item.column;
-              return (
-                <button
-                  key={item.event.id}
-                  type="button"
-                  onClick={() => onSelectEvent(item.event)}
-                  className={cn(
-                    "absolute z-10 overflow-hidden rounded-2xl px-2 py-1 text-left ring-1 transition-all hover:z-20",
-                    meta.card,
-                  )}
-                  style={{
-                    top: `${item.top + 2}px`,
-                    height: `${Math.max(item.height - 4, 28)}px`,
-                    left: `calc(${leftPercent}% + 0.35rem)`,
-                    width: `calc(${widthPercent}% - 0.7rem)`,
-                  }}
-                >
-                  <span className="block truncate text-[0.625rem] font-semibold">
-                    {item.event.patientId
-                      ? `Patient ${item.event.patientId.slice(0, 6)}`
-                      : "Unassigned"}
-                  </span>
-                  <span className="block truncate text-[0.55rem] text-muted-foreground">
-                    {formatTime(item.event.scheduledAt)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+    <div className="relative h-full min-h-72">
+      <div className="absolute inset-0">
+        <Suspense fallback={<Skeleton className="h-full w-full" />}>
+          <ScheduleCalendar
+            view="day"
+            date={selectedDate}
+            items={items}
+            onOpenItem={openItem}
+            className="h-full"
+          />
+        </Suspense>
       </div>
-    </ScrollArea>
+    </div>
   );
 }
 
@@ -467,7 +419,7 @@ function SchedulePreviewSkeleton() {
   return (
     <div className="flex flex-col gap-2">
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="h-16 rounded-3xl" />
+        <Skeleton key={i} className="h-16" />
       ))}
     </div>
   );
@@ -475,9 +427,9 @@ function SchedulePreviewSkeleton() {
 
 function ScheduleEmptyState({ label }: { label: string }) {
   return (
-    <Empty className="h-full min-h-60 border border-dashed border-border/80 bg-transparent p-6 shadow-none">
+    <Empty className="h-full min-h-60 rounded-xl border border-dashed p-6">
       <EmptyMedia variant="icon">
-        <CalendarDots />
+        <CalendarDaysIcon />
       </EmptyMedia>
       <EmptyHeader>
         <EmptyTitle>No appointments</EmptyTitle>

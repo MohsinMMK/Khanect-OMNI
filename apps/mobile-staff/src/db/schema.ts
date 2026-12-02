@@ -1,7 +1,10 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
+/**
+ * Bump `version` only together with a matching step in ./migrations.ts.
+ */
 export const staffDbSchema = appSchema({
-  version: 4,
+  version: 5,
   tables: [
     tableSchema({
       name: 'tasks',
@@ -62,6 +65,9 @@ export const staffDbSchema = appSchema({
         { name: 'next_attempt_at', type: 'string', isOptional: true, isIndexed: true },
         { name: 'created_at_iso', type: 'string', isIndexed: true },
         { name: 'updated_at_iso', type: 'string' },
+        // v5: author of the queued write (see lib/sync/author.ts)
+        { name: 'staff_id', type: 'string', isOptional: true, isIndexed: true },
+        { name: 'tenant_id', type: 'string', isOptional: true, isIndexed: true },
       ],
     }),
     tableSchema({

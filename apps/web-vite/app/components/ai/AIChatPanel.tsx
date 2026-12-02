@@ -1,38 +1,43 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { queryAiServerFn } from "@/lib/server-fns/ai";
-import { toast } from "sonner";
 import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  Avatar,
+  AvatarFallback,
   Card,
-  CardContent,
+  CardPanel,
   CardHeader,
   CardTitle,
   Input,
   Button,
-  Badge,
   cn,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  Spinner,
+  toastManager,
 } from "@khanect/ui";
 import {
-  PaperPlaneRight,
-  ClipboardText,
-  Check,
-  Trash,
-  Brain,
-  CalendarCheck,
-  Users,
-  TrendUp,
-  Shield,
-  Robot,
-  Spinner,
-  X,
-  ArrowClockwise,
-  WarningCircle,
-} from "@/components/icons/hugeicons";
+  BotIcon,
+  BrainIcon,
+  CalendarCheckIcon,
+  CheckIcon,
+  CircleAlertIcon,
+  CopyIcon,
+  RefreshCwIcon,
+  SendIcon,
+  ShieldIcon,
+  Trash2Icon,
+  TrendingUpIcon,
+  UsersIcon,
+  XIcon,
+} from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -42,21 +47,29 @@ interface Message {
 const PROMPT_TEMPLATES = [
   {
     label: "Bed occupancy",
-    icon: CalendarCheck,
+    icon: CalendarCheckIcon,
     prompt: "What is the current bed occupancy rate across all wards?",
   },
-  { label: "Staff on duty", icon: Users, prompt: "How many staff members are currently on duty?" },
+  {
+    label: "Staff on duty",
+    icon: UsersIcon,
+    prompt: "How many staff members are currently on duty?",
+  },
   {
     label: "Revenue today",
-    icon: TrendUp,
+    icon: TrendingUpIcon,
     prompt: "What is today's total revenue and payment collection status?",
   },
   {
     label: "Compliance check",
-    icon: Shield,
+    icon: ShieldIcon,
     prompt: "Are there any pending compliance or audit issues?",
   },
-  { label: "General help", icon: Brain, prompt: "How can I optimize patient discharge workflows?" },
+  {
+    label: "General help",
+    icon: BrainIcon,
+    prompt: "How can I optimize patient discharge workflows?",
+  },
 ];
 
 interface AIChatPanelProps {
@@ -117,10 +130,12 @@ export function AIChatPanel({
         setSessionId(response.session_id);
         setMessages((prev) => [...prev, { role: "assistant", content: response.content }]);
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to get AI response";
+        // SafeMessage: the server's text can carry internals, so the user sees a fixed message.
+        console.error("AI query failed", err);
+        const message = "Couldn't get a response from the AI assistant. Try again.";
         setError(message);
         setFailedMessage(trimmed);
-        toast.error(message);
+        toastManager.add({ type: "error", title: message });
       } finally {
         setIsLoading(false);
       }
@@ -165,7 +180,7 @@ export function AIChatPanel({
       {!compact && showHeader && (
         <div className="flex flex-col gap-6 p-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">AI Assistant</h1>
+            <h1 className="font-heading text-2xl font-bold">AI Assistant</h1>
             <p className="text-muted-foreground mt-1">
               Ask questions and get help from the AI assistant
             </p>
@@ -175,17 +190,17 @@ export function AIChatPanel({
             {PROMPT_TEMPLATES.map((t) => {
               const Icon = t.icon;
               return (
-                <Badge
+                <Button
                   key={t.label}
                   variant="outline"
-                  className="cursor-pointer gap-1.5 py-1.5 hover:bg-muted transition-colors"
+                  size="sm"
                   onClick={() => {
                     setInput(t.prompt);
                   }}
                 >
-                  <Icon className="size-3.5" />
+                  <Icon data-icon="inline-start" />
                   {t.label}
-                </Badge>
+                </Button>
               );
             })}
           </div>
@@ -206,11 +221,7 @@ export function AIChatPanel({
           )}
         >
           <div className="flex items-center gap-2">
-            {compact && (
-              <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                <Robot className="size-4" weight="fill" />
-              </div>
-            )}
+            {compact && <AssistantAvatar />}
             <CardTitle className={cn("text-sm", compact && "leading-none")}>
               {compact ? (
                 <span className="font-semibold">AI Assistant</span>
@@ -225,11 +236,10 @@ export function AIChatPanel({
             {messages.length > 1 && (
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-7 text-xs text-muted-foreground hover:text-destructive gap-1"
+                size="xs"
                 onClick={() => setClearDialogOpen(true)}
               >
-                <Trash data-icon="inline-end" />
+                <Trash2Icon data-icon="inline-start" />
                 Clear
               </Button>
             )}
@@ -237,17 +247,16 @@ export function AIChatPanel({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="h-7 w-7 text-muted-foreground hover:bg-muted"
                 onClick={onClose}
                 aria-label="Close assistant"
               >
-                <X data-icon="inline-start" />
+                <XIcon data-icon="inline-start" />
               </Button>
             )}
           </div>
         </CardHeader>
 
-        <CardContent
+        <CardPanel
           ref={scrollRef}
           className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 min-h-0"
         >
@@ -259,17 +268,13 @@ export function AIChatPanel({
                 message.role === "user" ? "justify-end" : "justify-start",
               )}
             >
-              {message.role === "assistant" && (
-                <div className="flex-shrink-0 size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <Robot className="size-4" />
-                </div>
-              )}
+              {message.role === "assistant" && <AssistantAvatar />}
 
               <div
                 className={cn(
                   "max-w-[80%] rounded-lg px-4 py-2 text-sm whitespace-pre-wrap",
                   message.role === "user"
-                    ? "bg-primary/10 text-foreground"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-muted text-foreground",
                 )}
               >
@@ -278,15 +283,15 @@ export function AIChatPanel({
                 {message.role === "assistant" && index > 0 && (
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="xs"
                     onClick={() => handleCopy(message.content, index)}
-                    className="mt-1 h-auto px-0 py-0 text-xs text-muted-foreground hover:text-foreground gap-1"
+                    className="mt-1 flex"
                     aria-label="Copy response"
                   >
                     {copiedId === index ? (
-                      <Check data-icon="inline-end" />
+                      <CheckIcon data-icon="inline-start" />
                     ) : (
-                      <ClipboardText data-icon="inline-end" />
+                      <CopyIcon data-icon="inline-start" />
                     )}
                     {copiedId === index ? "Copied" : "Copy"}
                   </Button>
@@ -294,45 +299,39 @@ export function AIChatPanel({
               </div>
 
               {message.role === "user" && (
-                <div className="flex-shrink-0 size-8 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground">
-                  <span className="text-xs font-medium">You</span>
-                </div>
+                <Avatar>
+                  <AvatarFallback>You</AvatarFallback>
+                </Avatar>
               )}
             </div>
           ))}
 
           {isLoading && (
             <div className="flex justify-start gap-2">
-              <div className="flex-shrink-0 size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                <Robot className="size-4" />
-              </div>
+              <AssistantAvatar />
               <div className="flex items-center gap-2 rounded-lg bg-muted px-4 py-2">
-                <Spinner className="size-4 text-muted-foreground animate-spin" />
+                <Spinner className="text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">Thinking...</span>
               </div>
             </div>
           )}
-        </CardContent>
+        </CardPanel>
 
         {error && (
-          <div className="mx-4 mb-2 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive flex items-center gap-2 justify-between">
-            <span className="flex items-center gap-2">
-              <WarningCircle className="size-4 shrink-0" />
-              {error}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 text-xs gap-1 text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={handleRetry}
-              disabled={isLoading}
-            >
-              <ArrowClockwise
-                className={cn("size-3", isLoading && "animate-spin")}
-                data-icon="inline-start"
-              />
-              Retry
-            </Button>
+          <div className="px-4 pb-2">
+            <Alert variant="error">
+              <CircleAlertIcon />
+              <AlertDescription className="text-destructive">{error}</AlertDescription>
+              <AlertAction>
+                <Button variant="ghost" size="xs" onClick={handleRetry} disabled={isLoading}>
+                  <RefreshCwIcon
+                    className={cn(isLoading && "animate-spin")}
+                    data-icon="inline-start"
+                  />
+                  Retry
+                </Button>
+              </AlertAction>
+            </Alert>
           </div>
         )}
 
@@ -351,30 +350,39 @@ export function AIChatPanel({
             disabled={isLoading || !input.trim()}
             aria-label="Send message"
           >
-            <PaperPlaneRight data-icon="inline-start" />
+            <SendIcon data-icon="inline-start" />
             Send
           </Button>
         </div>
       </Card>
 
-      <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Clear conversation?</DialogTitle>
-            <DialogDescription>
+      <AlertDialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
+        <AlertDialogPopup>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Clear conversation?</AlertDialogTitle>
+            <AlertDialogDescription>
               This will remove all messages and start a fresh session. This action cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setClearDialogOpen(false)}>
-              Cancel
-            </Button>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" />}>Cancel</AlertDialogClose>
             <Button variant="destructive" onClick={handleClear}>
               Clear conversation
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialog>
     </div>
+  );
+}
+
+/** The assistant's coss Avatar (bot icon fallback). */
+function AssistantAvatar() {
+  return (
+    <Avatar>
+      <AvatarFallback>
+        <BotIcon className="size-4" />
+      </AvatarFallback>
+    </Avatar>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 function read(relativePath: string) {
   return readFileSync(new URL(relativePath, import.meta.url), "utf8");
@@ -13,7 +13,7 @@ describe("phase 30 admin/provider table wave", () => {
     const adminPatientsLazy = read("../_authenticated._admin.patients.lazy.tsx");
     const providerPatientsLazy = read("../_authenticated._provider.provider_.patients.lazy.tsx");
 
-    expect(patientsTable).toContain("useReactTable");
+    expect(patientsTable).toContain("useTable(");
     expect(patientsTable).toContain("useVirtualizer");
     expect(patientsTable).toContain("md:hidden");
     expect(patientsTable).toContain("hidden md:block");
@@ -51,11 +51,12 @@ describe("phase 30 admin/provider table wave", () => {
     const patientToolbar = read("../../components/patient/PatientToolbar.tsx");
     const viewToggle = read("../../components/staff/ViewToggle.tsx");
 
-    expect(patientToolbar).toContain('className="pl-9 w-[200px] lg:w-[280px]"');
+    // coss InputGroup carries the width; the search icon is an addon, not padding on the input.
+    expect(patientToolbar).toContain('<InputGroup className="w-[200px] lg:w-[280px]">');
+    expect(patientToolbar).not.toContain("pl-9");
     expect(patientToolbar).not.toContain("h-10");
     expect(patientToolbar).toContain('className="gap-2"');
-    expect(viewToggle).toContain("h-9");
-    expect(viewToggle).toContain("p-0.5");
+    expect(viewToggle).toContain("<ToggleGroup");
   });
 
   it("does not keep unsupported patient filters in route state or chips", () => {
@@ -73,27 +74,21 @@ describe("phase 30 admin/provider table wave", () => {
     expect(adminPatientsLazy).not.toContain("source.status");
   });
 
-  it("keeps staff table responsive and the schedule screen calendar-driven", () => {
-    const staffTable = read("../../components/tables/staff-table.tsx");
+  it("keeps the staff screen on StaffDataTable and the schedule screen calendar-driven", () => {
     const schedulePage = read("../../components/schedule/SchedulePageContent.tsx");
-    const dayView = read("../../components/schedule/DayTimelineView.tsx");
-    const weekView = read("../../components/schedule/WeekTimelineView.tsx");
-    const monthView = read("../../components/schedule/MonthTimelineView.tsx");
     const staffRoute = read("../_authenticated._admin.staff.tsx");
     const scheduleRoute = read("../_authenticated._admin.schedule.tsx");
     const staffLazy = read("../_authenticated._admin.staff.lazy.tsx");
     const scheduleLazy = read("../_authenticated._admin.schedule.lazy.tsx");
 
-    expect(staffTable).toContain("useReactTable");
-    expect(staffTable).toContain("manualPagination");
-    expect(staffTable).toContain("md:hidden");
+    // The old components/tables/staff-table.tsx was never rendered and has been deleted:
+    // the staff route renders StaffDataTable.
+    expect(existsSync(new URL("../../components/tables/staff-table.tsx", import.meta.url))).toBe(false);
     expect(schedulePage).toContain("scheduleWindowQueryOptions");
-    expect(schedulePage).toContain("DayTimelineView");
-    expect(schedulePage).toContain("WeekTimelineView");
-    expect(schedulePage).toContain("MonthTimelineView");
-    expect(dayView).toContain("layoutDayEvents");
-    expect(weekView).toContain("getWeekDays");
-    expect(monthView).toContain("getMonthGridDays");
+    expect(schedulePage).toContain("<ScheduleCalendar");
+    expect(schedulePage).toContain("scheduleItems(");
+    expect(schedulePage).toContain("onOpenItem={setSelectedEventId}");
+    expect(schedulePage).not.toMatch(/DayTimelineView|WeekTimelineView|MonthTimelineView/);
     expect(staffRoute).toContain('ssr: "data-only"');
     expect(staffRoute).toContain("prefetchAdminStaff");
     expect(scheduleRoute).toContain('ssr: "data-only"');
@@ -102,7 +97,7 @@ describe("phase 30 admin/provider table wave", () => {
     expect(scheduleRoute).toContain("date?: string");
     expect(scheduleRoute).toContain('view?: "day" | "week" | "month"');
     expect(scheduleRoute).toContain("eventId?: string");
-    expect(staffTable).toContain("keepPreviousData");
+    expect(scheduleRoute).toContain("loaderDeps");
     expect(staffLazy).toContain("StaffDataTable");
     expect(staffLazy).toContain("useSuspenseQuery");
     expect(scheduleLazy).toContain("SchedulePageContent");

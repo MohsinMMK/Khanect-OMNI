@@ -1,21 +1,21 @@
 import type { ComponentType } from "react";
 import {
-  ChartBar,
-  Clock,
-  Coins,
-  Buildings,
-  Users,
-  UsersThree,
-  CalendarCheck,
-  Bed,
-  Bell,
-  Heartbeat,
-  Pill,
-  Flask,
-  Package,
-  BookOpen,
-} from "@/components/icons/hugeicons";
-import type { Icon } from "@/components/icons/hugeicons";
+  BedIcon,
+  BellIcon,
+  BookOpenIcon,
+  Building2Icon,
+  CalendarCheckIcon,
+  ChartColumnIcon,
+  ClockIcon,
+  CoinsIcon,
+  FlaskConicalIcon,
+  HeartPulseIcon,
+  IdCardLanyardIcon,
+  type LucideIcon,
+  PackageIcon,
+  PillIcon,
+  UsersIcon,
+} from "lucide-react";
 
 import { AverageWaitTimeCard } from "../../dashboard/AverageWaitTimeCard";
 import { DepartmentRevenueCard } from "../../dashboard/DepartmentRevenueCard";
@@ -51,7 +51,7 @@ export type WidgetKind = "kpi" | "panel";
 export interface WidgetDef {
   id: string;
   title: string;
-  icon: Icon;
+  icon: LucideIcon;
   // Widget props vary; grid always injects href from this registry.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   component: ComponentType<any>;
@@ -68,7 +68,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "patient-count",
     title: "Total Patients",
-    icon: Users,
+    icon: UsersIcon,
     href: "/patients",
     kind: "kpi",
     component: PatientCountWidget,
@@ -79,7 +79,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "staff-count",
     title: "Total Staff",
-    icon: UsersThree,
+    icon: IdCardLanyardIcon,
     href: "/staff",
     kind: "kpi",
     component: StaffCountWidget,
@@ -90,7 +90,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "appointments-today",
     title: "Today's Appointments",
-    icon: CalendarCheck,
+    icon: CalendarCheckIcon,
     href: "/schedule",
     kind: "kpi",
     component: AppointmentsTodayWidget,
@@ -101,7 +101,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "bed-availability",
     title: "Bed Availability",
-    icon: Bed,
+    icon: BedIcon,
     href: "/bed-board",
     kind: "kpi",
     component: BedAvailabilityWidget,
@@ -112,7 +112,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "department-occupancy",
     title: "Department Occupancy",
-    icon: Buildings,
+    icon: Building2Icon,
     href: "/bed-board",
     kind: "panel",
     component: DepartmentOccupancyCard,
@@ -123,7 +123,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "inpatient-overview",
     title: "Inpatient Trend",
-    icon: ChartBar,
+    icon: ChartColumnIcon,
     href: "/bed-board",
     kind: "panel",
     component: InpatientOverviewCard,
@@ -134,7 +134,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "average-wait-time",
     title: "Avg. Wait Time",
-    icon: Clock,
+    icon: ClockIcon,
     href: "/statistics",
     kind: "panel",
     component: AverageWaitTimeCard,
@@ -145,7 +145,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "department-revenue",
     title: "Department Revenue",
-    icon: Coins,
+    icon: CoinsIcon,
     href: "/billing",
     kind: "panel",
     component: DepartmentRevenueCard,
@@ -156,7 +156,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "alerts-feed",
     title: "Active Alerts",
-    icon: Bell,
+    icon: BellIcon,
     href: "/alert-rules",
     kind: "panel",
     component: AlertsFeedWidget,
@@ -167,7 +167,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "recent-activity",
     title: "Recent Activity",
-    icon: Clock,
+    icon: ClockIcon,
     href: "/compliance/audit-logs",
     kind: "panel",
     component: RecentActivityWidget,
@@ -178,7 +178,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "patient-vitals",
     title: "Patient Vitals",
-    icon: Heartbeat,
+    icon: HeartPulseIcon,
     href: "/patients",
     kind: "panel",
     component: PatientVitalsWidget,
@@ -189,7 +189,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "medication-history",
     title: "Medication History",
-    icon: Pill,
+    icon: PillIcon,
     href: "/patients",
     kind: "panel",
     component: MedicationHistoryWidget,
@@ -200,7 +200,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "lab-results",
     title: "Lab Results",
-    icon: Flask,
+    icon: FlaskConicalIcon,
     href: "/patients",
     kind: "panel",
     component: LabResultsWidget,
@@ -211,7 +211,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "inventory-alerts",
     title: "Inventory Alerts",
-    icon: Package,
+    icon: PackageIcon,
     href: "/inventory",
     kind: "panel",
     component: InventoryAlertWidget,
@@ -222,7 +222,7 @@ export const WIDGET_REGISTRY: WidgetDef[] = [
   {
     id: "health-education",
     title: "Health Education",
-    icon: BookOpen,
+    icon: BookOpenIcon,
     href: "/engagement/education",
     kind: "panel",
     component: HealthEducationWidget,

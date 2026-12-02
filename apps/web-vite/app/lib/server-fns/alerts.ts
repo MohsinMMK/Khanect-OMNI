@@ -41,7 +41,7 @@ export const listAlertsServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .inputValidator((input: unknown) => v.parse(AlertsListInputSchema, input))
+  .validator((input: unknown) => v.parse(AlertsListInputSchema, input))
   .handler(async ({ context }): Promise<AlertItem[]> => {
     const ctx = context as TenantFunctionContext;
     return fetchTenantAlerts(ctx.tenantId);

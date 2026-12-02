@@ -3,18 +3,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
   Label,
   Select,
-  SelectContent,
+  SelectPopup,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  toastManager,
 } from "@khanect/ui";
-import { toast } from "sonner";
 import { getProfileServerFn, updateReminderSettingsServerFn } from "../../lib/server-fns/settings";
 
 const APPOINTMENT_OPTIONS = [1, 2, 6, 12, 24, 48] as const;
@@ -35,20 +35,29 @@ interface ReminderSelectProps {
 }
 
 function ReminderSelect({ id, label, value, options, onChange, disabled }: ReminderSelectProps) {
+  const items = options.map((hours) => ({ value: String(hours), label: formatHourLabel(hours) }));
+
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Select value={String(value)} onValueChange={(v) => onChange(Number(v))} disabled={disabled}>
+      <Select
+        items={items}
+        value={String(value)}
+        onValueChange={(v) => {
+          if (v != null) onChange(Number(v));
+        }}
+        disabled={disabled}
+      >
         <SelectTrigger id={id} className="h-10 w-full">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
-          {options.map((hours) => (
-            <SelectItem key={hours} value={String(hours)}>
-              {formatHourLabel(hours)}
+        <SelectPopup>
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
             </SelectItem>
           ))}
-        </SelectContent>
+        </SelectPopup>
       </Select>
     </div>
   );
@@ -71,10 +80,14 @@ export function ReminderSettings() {
     }) => updateReminderSettingsServerFn({ data }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Reminder settings saved");
+      toastManager.add({ type: "success", title: "Reminder settings saved" });
     },
     onError: (error: Error) => {
-      toast.error(error.message || "Failed to save reminder settings");
+      console.error("Reminder settings save failed", error);
+      toastManager.add({
+        type: "error",
+        title: "Couldn't save the reminder settings. Try again.",
+      });
     },
   });
 
@@ -104,11 +117,11 @@ export function ReminderSettings() {
             <CardTitle>Reminder Timing</CardTitle>
             <CardDescription>How far in advance to send reminders</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardPanel className="flex flex-col gap-4">
             <div className="h-10 rounded-md bg-muted animate-pulse" />
             <div className="h-10 rounded-md bg-muted animate-pulse" />
             <div className="h-10 rounded-md bg-muted animate-pulse" />
-          </CardContent>
+          </CardPanel>
         </Card>
       </div>
     );
@@ -126,7 +139,7 @@ export function ReminderSettings() {
           <CardTitle>Reminder Timing</CardTitle>
           <CardDescription>How far in advance to send reminders</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <ReminderSelect
             id="appt-reminder"
             label="Appointment reminders"
@@ -151,7 +164,7 @@ export function ReminderSettings() {
             onChange={(v) => handleChange("reminderTaskHours", v)}
             disabled={mutation.isPending}
           />
-        </CardContent>
+        </CardPanel>
       </Card>
     </div>
   );

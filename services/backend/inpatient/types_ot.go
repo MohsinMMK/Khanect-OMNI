@@ -53,33 +53,33 @@ type OTStaffAssignment struct {
 
 // OTEquipment represents surgical equipment.
 type OTEquipment struct {
-	ID               uuid.UUID  `json:"id"`
-	TenantID         uuid.UUID  `json:"tenant_id"`
-	Name             string     `json:"name"`
-	EquipmentType    string     `json:"equipment_type"`
-	Status           string     `json:"status"`
-	MaintenanceDue   *time.Time `json:"maintenance_due,omitempty"`
-	LastMaintenance  *time.Time `json:"last_maintenance_at,omitempty"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
+	ID              uuid.UUID  `json:"id"`
+	TenantID        uuid.UUID  `json:"tenant_id"`
+	Name            string     `json:"name"`
+	EquipmentType   string     `json:"equipment_type"`
+	Status          string     `json:"status"`
+	MaintenanceDue  *time.Time `json:"maintenance_due,omitempty"`
+	LastMaintenance *time.Time `json:"last_maintenance_at,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 }
 
 // OTEquipmentBooking represents equipment reserved for an OT schedule.
 type OTEquipmentBooking struct {
-	ID           uuid.UUID `json:"id"`
-	TenantID     uuid.UUID `json:"tenant_id"`
-	ScheduleID   uuid.UUID `json:"schedule_id"`
-	EquipmentID  uuid.UUID `json:"equipment_id"`
-	CreatedAt    time.Time `json:"created_at"`
+	ID          uuid.UUID `json:"id"`
+	TenantID    uuid.UUID `json:"tenant_id"`
+	ScheduleID  uuid.UUID `json:"schedule_id"`
+	EquipmentID uuid.UUID `json:"equipment_id"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
 // CreateOTScheduleRequest creates a new OT schedule slot.
 type CreateOTScheduleRequest struct {
-	RoomName     string     `json:"room_name" validate:"required"`
-	ScheduleDate string     `json:"schedule_date" validate:"required"` // YYYY-MM-DD
-	StartTime    string     `json:"start_time" validate:"required"`    // HH:MM
-	EndTime      string     `json:"end_time" validate:"required"`      // HH:MM
-	Notes        *string    `json:"notes,omitempty"`
+	RoomName     string  `json:"room_name" validate:"required"`
+	ScheduleDate string  `json:"schedule_date" validate:"required"` // YYYY-MM-DD
+	StartTime    string  `json:"start_time" validate:"required"`    // HH:MM
+	EndTime      string  `json:"end_time" validate:"required"`      // HH:MM
+	Notes        *string `json:"notes,omitempty"`
 }
 
 // UpdateOTScheduleRequest updates an OT schedule.
@@ -110,10 +110,10 @@ type OTAssignStaffRequest struct {
 
 // OTEquipmentRequest creates or updates equipment.
 type OTEquipmentRequest struct {
-	Name          string     `json:"name" validate:"required"`
-	EquipmentType string     `json:"equipment_type" validate:"required"`
-	Status        string     `json:"status" validate:"omitempty,oneof=available in_use maintenance out_of_order"`
-	MaintenanceDue *string   `json:"maintenance_due,omitempty"` // YYYY-MM-DD
+	Name           string  `json:"name" validate:"required"`
+	EquipmentType  string  `json:"equipment_type" validate:"required"`
+	Status         string  `json:"status" validate:"omitempty,oneof=available in_use maintenance out_of_order"`
+	MaintenanceDue *string `json:"maintenance_due,omitempty"` // YYYY-MM-DD
 }
 
 // OTBookEquipmentRequest books equipment for a schedule.

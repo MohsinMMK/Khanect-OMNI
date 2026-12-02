@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -15,9 +15,9 @@ import {
   Alert,
   AlertDescription,
   AlertTitle,
+  toastManager,
 } from "@khanect/ui";
-import { Database, Flask, ArrowClockwise } from "@/components/icons/hugeicons";
-import { toast } from "sonner";
+import { DatabaseIcon, KeyRoundIcon, RefreshCwIcon } from "lucide-react";
 import {
   getIntegrationSettingsServerFn,
   updateIntegrationSettingsServerFn,
@@ -52,10 +52,14 @@ export function IntegrationSettings() {
     mutationFn: (values: { webhookUrl?: string; webhookEnabled?: boolean; apiKey?: string }) =>
       updateIntegrationSettingsServerFn({ data: values }),
     onSuccess: () => {
-      toast.success("Integration settings saved");
+      toastManager.add({ type: "success", title: "Integration settings saved" });
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Failed to save integration settings");
+      console.error("Integration settings save failed", err);
+      toastManager.add({
+        type: "error",
+        title: "Couldn't save the integration settings. Try again.",
+      });
     },
   });
 
@@ -74,11 +78,11 @@ export function IntegrationSettings() {
 
   const handleTestWebhook = async () => {
     if (!webhookUrl) {
-      toast.error("Please enter a webhook URL");
+      toastManager.add({ type: "error", title: "Please enter a webhook URL" });
       return;
     }
     if (!isValidHttpsUrl(webhookUrl)) {
-      toast.error("Webhook URL must start with https://");
+      toastManager.add({ type: "error", title: "Webhook URL must start with https://" });
       return;
     }
 
@@ -95,16 +99,23 @@ export function IntegrationSettings() {
       });
       clearTimeout(timeoutId);
       if (response.ok) {
-        toast.success("Webhook test succeeded");
+        toastManager.add({ type: "success", title: "Webhook test succeeded" });
       } else {
-        toast.error(`Webhook test failed: ${response.status} ${response.statusText}`);
+        toastManager.add({
+          type: "error",
+          title: `Webhook test failed: ${response.status} ${response.statusText}`,
+        });
       }
     } catch (err) {
       clearTimeout(timeoutId);
       if (err instanceof Error && err.name === "AbortError") {
-        toast.error("Webhook test timed out after 10 seconds");
+        toastManager.add({ type: "error", title: "Webhook test timed out after 10 seconds" });
       } else {
-        toast.error(`Webhook test failed: ${err instanceof Error ? err.message : "Unknown error"}`);
+        console.error("Webhook test failed", err);
+        toastManager.add({
+          type: "error",
+          title: "Webhook test failed. Check that the URL is reachable and try again.",
+        });
       }
     } finally {
       setTesting(false);
@@ -133,12 +144,12 @@ export function IntegrationSettings() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Database className="size-4 text-muted-foreground" />
+            <DatabaseIcon className="size-4 text-muted-foreground" />
             <CardTitle>Webhook</CardTitle>
           </div>
           <CardDescription>Receive real-time event payloads at your endpoint</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <Label htmlFor="webhook-enabled" className="text-sm font-medium">
               Enable webhook
@@ -180,23 +191,23 @@ export function IntegrationSettings() {
               data-testid="test-webhook-button"
             >
               {testing ? (
-                <ArrowClockwise className="animate-spin mr-2" data-icon="inline-end" />
+                <RefreshCwIcon className="animate-spin mr-2" data-icon="inline-end" />
               ) : null}
               Test Webhook
             </Button>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Flask className="size-4 text-muted-foreground" />
+            <KeyRoundIcon className="size-4 text-muted-foreground" />
             <CardTitle>API Key</CardTitle>
           </div>
           <CardDescription>For external service authentication</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
+        <CardPanel className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="api-key">Key</Label>
             <Input
@@ -211,7 +222,7 @@ export function IntegrationSettings() {
               Stored securely. Rotate regularly for security.
             </p>
           </div>
-        </CardContent>
+        </CardPanel>
       </Card>
 
       <div className="flex justify-end">
@@ -226,9 +237,11 @@ export function IntegrationSettings() {
       </div>
 
       {mutation.error && (
-        <Alert variant="destructive">
+        <Alert variant="error">
           <AlertTitle>Save failed</AlertTitle>
-          <AlertDescription>{mutation.error.message}</AlertDescription>
+          <AlertDescription>
+            Your integration settings weren&apos;t saved. Try again.
+          </AlertDescription>
         </Alert>
       )}
     </div>

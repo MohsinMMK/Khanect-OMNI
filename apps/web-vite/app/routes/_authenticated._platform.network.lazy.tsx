@@ -1,7 +1,6 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Network } from "@/components/icons/hugeicons";
 import {
   networkOccupancyQueryOptions,
   networkRevenueQueryOptions,
@@ -10,7 +9,7 @@ import {
 import { NetworkOccupancyChart } from "@/components/network/NetworkOccupancyChart";
 import { NetworkRevenueTable } from "@/components/network/NetworkRevenueTable";
 import { NetworkSatisfactionChart } from "@/components/network/NetworkSatisfactionChart";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_platform/network")({
   component: NetworkDashboardPage,
@@ -24,17 +23,7 @@ function NetworkDashboardPage() {
 
   return (
     <PageSurface>
-      <PageHeader
-        title={
-          <span className="inline-flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Network className="size-4" />
-            </span>
-            Network Dashboard
-          </span>
-        }
-        description="Multi-hospital network overview"
-      />
+      <PageHeader title="Network Dashboard" description="Multi-hospital network overview" />
 
       {/* Stats grid */}
       <div className="grid gap-4 lg:grid-cols-3">

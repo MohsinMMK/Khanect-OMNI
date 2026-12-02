@@ -211,8 +211,7 @@ const runtime = createMobilePatientRuntime();
 
 export default function ComplianceScreen() {
   const router = useRouter();
-  const { user } = useAuthStore();
-  const patientId = user?.user_metadata?.patient_id || user?.app_metadata?.patient_id;
+  const patientId = useAuthStore((state) => state.patientId);
 
   const [refreshing, setRefreshing] = useState(false);
 

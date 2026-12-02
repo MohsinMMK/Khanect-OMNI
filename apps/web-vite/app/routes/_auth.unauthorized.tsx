@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@khanect/ui";
-import { ArrowRight } from "@/components/icons/hugeicons";
+import { ArrowRightIcon } from "lucide-react";
 
 export const Route = createFileRoute("/_auth/unauthorized")({
   component: UnauthorizedPage,
@@ -13,7 +13,7 @@ function UnauthorizedPage() {
     <div className="flex flex-col gap-6 p-6 text-center md:p-8">
       <div>
         <p className="mb-1 text-sm text-muted-foreground">Access control</p>
-        <h1 className="font-heading text-2xl font-medium tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Access denied
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -28,7 +28,7 @@ function UnauthorizedPage() {
       ) : null}
       <Button className="w-full" render={<Link to="/" />}>
         Go to website
-        <ArrowRight data-icon="inline-end" />
+        <ArrowRightIcon data-icon="inline-end" />
       </Button>
     </div>
   );

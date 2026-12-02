@@ -227,7 +227,7 @@ The lazy sibling holds the component (and any pure render helpers like `humanize
 ```ts
 // apps/web-vite/app/routes/_authenticated._provider.$category.$feature.lazy.tsx
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 function humanizeSegment(value: string) {
   return value

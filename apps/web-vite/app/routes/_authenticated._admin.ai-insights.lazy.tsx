@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowsClockwise } from "@/components/icons/hugeicons";
+import { RefreshCwIcon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   bedOccupancyForecastQueryOptions,
@@ -13,7 +13,7 @@ import { BedOccupancyForecastPanel } from "@/components/analytics/BedOccupancyFo
 import { RevenueLeakagePanel } from "@/components/analytics/RevenueLeakagePanel";
 import { VoiceEscalationMetricsPanel } from "@/components/analytics/VoiceEscalationMetrics";
 import { Button, Skeleton } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/ai-insights")({
   component: AIInsightsPage,
@@ -36,7 +36,7 @@ function AIInsightsPage() {
         description="Predictive analytics and operational intelligence"
         actions={
           <Button variant="outline" size="sm" className="gap-1.5" onClick={handleRefresh}>
-            <ArrowsClockwise data-icon="inline-start" />
+            <RefreshCwIcon data-icon="inline-start" />
             Refresh
           </Button>
         }
@@ -44,10 +44,10 @@ function AIInsightsPage() {
       <Suspense
         fallback={
           <div className="grid gap-4 lg:grid-cols-3">
-            <Skeleton className="h-80 rounded-4xl lg:col-span-2" />
+            <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
             <div className="flex flex-col gap-4">
-              <Skeleton className="h-36 rounded-4xl" />
-              <Skeleton className="h-36 rounded-4xl" />
+              <Skeleton className="h-36 rounded-2xl" />
+              <Skeleton className="h-36 rounded-2xl" />
             </div>
           </div>
         }

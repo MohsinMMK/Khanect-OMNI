@@ -3,10 +3,22 @@
 import { useState, useMemo } from "react";
 import { isToday, formatDistanceToNow } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@khanect/ui";
-import { Badge, Button, ScrollArea, Separator, Skeleton } from "@khanect/ui";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@khanect/ui/components/tooltip";
-import { Bell, Check, ArrowRight } from "@/components/icons/hugeicons";
+import { Menu, MenuPopup, MenuTrigger } from "@khanect/ui";
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  ScrollArea,
+  Separator,
+  Skeleton,
+} from "@khanect/ui";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@khanect/ui/components/tooltip";
+import { ArrowRightIcon, BellIcon, CheckIcon, CircleAlertIcon } from "lucide-react";
 import { NotificationItem } from "./NotificationItem";
 import type { NotificationItemProps } from "./NotificationItem";
 import { alertsListQueryOptions } from "@/lib/server-fns/alerts";
@@ -62,11 +74,11 @@ export function NotificationCenter() {
   };
 
   return (
-    <DropdownMenu>
+    <Menu>
       <Tooltip>
         <TooltipTrigger
           render={
-            <DropdownMenuTrigger
+            <MenuTrigger
               render={
                 <Button
                   type="button"
@@ -77,33 +89,25 @@ export function NotificationCenter() {
                 />
               }
             >
-              <Bell data-icon="inline-start" />
+              <BellIcon data-icon="inline-start" />
               {unreadCount > 0 && (
-                <Badge
-                  variant="destructive"
-                  className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 text-[10px]"
-                >
+                <Badge variant="destructive" size="sm" className="absolute -top-0.5 -right-0.5">
                   {unreadCount}
                 </Badge>
               )}
-            </DropdownMenuTrigger>
+            </MenuTrigger>
           }
         />
-        <TooltipContent side="bottom">Notifications</TooltipContent>
+        <TooltipPopup side="bottom">Notifications</TooltipPopup>
       </Tooltip>
 
-      <DropdownMenuContent align="end" className="w-80 p-0">
+      <MenuPopup align="end" className="w-80 p-0">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm font-semibold text-foreground">Notifications</span>
           {unreadCount > 0 && (
-            <Button
-              variant="ghost"
-              size="xs"
-              className="h-auto gap-1.5 px-2 py-1 text-xs"
-              onClick={markAllAsRead}
-            >
-              <Check data-icon="inline-start" />
+            <Button variant="ghost" size="xs" onClick={markAllAsRead}>
+              <CheckIcon data-icon="inline-start" />
               Mark all read
             </Button>
           )}
@@ -119,13 +123,23 @@ export function NotificationCenter() {
           )}
 
           {error && (
-            <div className="px-4 py-3 text-sm text-destructive">Failed to load notifications.</div>
+            <div className="px-4 py-3">
+              <Alert variant="error">
+                <CircleAlertIcon aria-hidden="true" />
+                <AlertDescription>Failed to load notifications.</AlertDescription>
+              </Alert>
+            </div>
           )}
 
           {!isLoading && !error && notifications.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-8 text-sm text-muted-foreground">
-              No notifications
-            </div>
+            <Empty className="py-8 md:py-8">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BellIcon aria-hidden="true" />
+                </EmptyMedia>
+                <EmptyDescription>No notifications</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
 
           {/* Today */}
@@ -174,14 +188,14 @@ export function NotificationCenter() {
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-between text-xs"
+            className="w-full justify-between"
             onClick={() => (window.location.href = "/dashboard")}
           >
             View all notifications
-            <ArrowRight data-icon="inline-end" />
+            <ArrowRightIcon data-icon="inline-end" />
           </Button>
         </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </MenuPopup>
+    </Menu>
   );
 }
