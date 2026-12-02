@@ -3,17 +3,15 @@ package auth
 
 import (
 	"context"
-	"crypto/ecdsa"
-	"crypto/elliptic"
 	"crypto/rsa"
-	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
-	"encoding/pem"
 	"fmt"
+	"io"
 	"math/big"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -21,17 +19,17 @@ import (
 
 // TokenValidator validates JWT tokens.
 type TokenValidator struct {
-	config    *AuthGatewayConfig
-	jwksCache *JWKSResponse
-	lastFetch time.Time
-	cacheTTL  time.Duration
+	config *AuthGatewayConfig
+	jwks   *jwksCache
 }
 
-// NewTokenValidator creates a new token validator.
+// NewTokenValidator creates a new token validator. Validators are cheap: the
+// JWKS cache is shared process-wide, so constructing one per request does not
+// refetch keys.
 func NewTokenValidator(config *AuthGatewayConfig) *TokenValidator {
 	return &TokenValidator{
-		config:   config,
-		cacheTTL: 1 * time.Hour,
+		config: config,
+		jwks:   sharedJWKSCache,
 	}
 }
 
@@ -171,34 +169,26 @@ func (v *TokenValidator) verifyHMAC(tokenString string) error {
 
 // verifyRSA verifies RSA-signed tokens using JWKS.
 func (v *TokenValidator) verifyRSA(ctx context.Context, tokenString string) error {
-	// Fetch JWKS if needed
-	if err := v.fetchJWKS(ctx); err != nil {
-		return fmt.Errorf("failed to fetch JWKS: %w", err)
+	if v.config.SupabaseURL == "" {
+		return fmt.Errorf("supabase URL not configured")
 	}
+	jwksURL := strings.TrimSuffix(v.config.SupabaseURL, "/") + "/.well-known/jwks.json"
 
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 		// Get the key ID from the token header
 		kid, ok := token.Header["kid"].(string)
-		if !ok {
+		if !ok || kid == "" {
 			return nil, fmt.Errorf("token missing key ID")
 		}
 
-		// Find the matching key
-		var jwk *JWK
-		for _, key := range v.jwksCache.Keys {
-			if key.Kid == kid {
-				jwk = &key
-				break
-			}
-		}
-
-		if jwk == nil {
-			return nil, fmt.Errorf("key not found in JWKS")
+		jwk, err := v.jwks.key(ctx, jwksURL, kid)
+		if err != nil {
+			return nil, err
 		}
 
 		// Convert JWK to RSA public key
 		return jwkToRSAPublicKey(jwk)
-	})
+	}, jwt.WithValidMethods([]string{"RS256", "RS384", "RS512"}))
 
 	if err != nil {
 		return err
@@ -211,42 +201,106 @@ func (v *TokenValidator) verifyRSA(ctx context.Context, tokenString string) erro
 	return nil
 }
 
-// fetchJWKS fetches and caches the JWKS from Supabase.
-func (v *TokenValidator) fetchJWKS(ctx context.Context) error {
-	// Check cache
-	if v.jwksCache != nil && time.Since(v.lastFetch) < v.cacheTTL {
-		return nil
+const (
+	// jwksFetchTimeout bounds how long an auth request can block on Supabase.
+	jwksFetchTimeout = 5 * time.Second
+	// jwksCacheTTL is how long a fetched key set is trusted.
+	jwksCacheTTL = time.Hour
+	// jwksMinRefreshInterval rate-limits refetches triggered by unknown key IDs,
+	// so tokens with random kids cannot turn every request into a JWKS fetch.
+	jwksMinRefreshInterval = time.Minute
+)
+
+// sharedJWKSCache is the process-wide JWKS cache used by every TokenValidator.
+var sharedJWKSCache = newJWKSCache(&http.Client{Timeout: jwksFetchTimeout})
+
+type jwksCacheEntry struct {
+	keys      *JWKSResponse
+	fetchedAt time.Time
+}
+
+// jwksCache caches key sets per JWKS URL. Fetches happen under the lock, so
+// concurrent requests during a refresh wait for one fetch instead of stampeding.
+type jwksCache struct {
+	mu      sync.Mutex
+	entries map[string]*jwksCacheEntry
+	client  *http.Client
+	now     func() time.Time
+}
+
+func newJWKSCache(client *http.Client) *jwksCache {
+	return &jwksCache{
+		entries: make(map[string]*jwksCacheEntry),
+		client:  client,
+		now:     time.Now,
+	}
+}
+
+// key returns the JWK with the given kid, fetching the key set when the cache
+// is empty or expired, or (at most once per jwksMinRefreshInterval) when the
+// kid is unknown, which covers key rotation.
+func (c *jwksCache) key(ctx context.Context, jwksURL, kid string) (*JWK, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	now := c.now()
+	entry := c.entries[jwksURL]
+	fresh := entry != nil && now.Sub(entry.fetchedAt) < jwksCacheTTL
+
+	if fresh {
+		if jwk := findJWK(entry.keys, kid); jwk != nil {
+			return jwk, nil
+		}
+		if now.Sub(entry.fetchedAt) < jwksMinRefreshInterval {
+			return nil, fmt.Errorf("key not found in JWKS")
+		}
 	}
 
-	if v.config.SupabaseURL == "" {
-		return fmt.Errorf("supabase URL not configured")
-	}
-
-	jwksURL := strings.TrimSuffix(v.config.SupabaseURL, "/") + "/.well-known/jwks.json"
-
-	req, err := http.NewRequestWithContext(ctx, "GET", jwksURL, nil)
+	keys, err := c.fetch(ctx, jwksURL)
 	if err != nil {
-		return err
+		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+	}
+	c.entries[jwksURL] = &jwksCacheEntry{keys: keys, fetchedAt: now}
+
+	if jwk := findJWK(keys, kid); jwk != nil {
+		return jwk, nil
+	}
+	return nil, fmt.Errorf("key not found in JWKS")
+}
+
+func (c *jwksCache) fetch(ctx context.Context, jwksURL string) (*JWKSResponse, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, jwksURL, nil)
+	if err != nil {
+		return nil, err
 	}
 
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := c.client.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("failed to fetch JWKS: status %d", resp.StatusCode)
+		return nil, fmt.Errorf("status %d", resp.StatusCode)
 	}
 
 	var jwks JWKSResponse
-	if err := json.NewDecoder(resp.Body).Decode(&jwks); err != nil {
-		return fmt.Errorf("failed to decode JWKS: %w", err)
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&jwks); err != nil {
+		return nil, fmt.Errorf("failed to decode JWKS: %w", err)
 	}
+	return &jwks, nil
+}
 
-	v.jwksCache = &jwks
-	v.lastFetch = time.Now()
-
+func findJWK(keys *JWKSResponse, kid string) *JWK {
+	if keys == nil {
+		return nil
+	}
+	for i := range keys.Keys {
+		if keys.Keys[i].Kid == kid {
+			jwk := keys.Keys[i]
+			return &jwk
+		}
+	}
 	return nil
 }
 
@@ -277,72 +331,10 @@ func jwkToRSAPublicKey(jwk *JWK) (*rsa.PublicKey, error) {
 	}, nil
 }
 
-// jwkToECDSAPublicKey converts a JWK to an ECDSA public key.
-func jwkToECDSAPublicKey(jwk *JWK) (*ecdsa.PublicKey, error) {
-	if jwk.Kty != "EC" {
-		return nil, fmt.Errorf("unsupported key type: %s", jwk.Kty)
-	}
-
-	var curve elliptic.Curve
-	switch jwk.Crv {
-	case "P-256":
-		curve = elliptic.P256()
-	case "P-384":
-		curve = elliptic.P384()
-	case "P-521":
-		curve = elliptic.P521()
-	default:
-		return nil, fmt.Errorf("unsupported curve: %s", jwk.Crv)
-	}
-
-	xBytes, err := base64.RawURLEncoding.DecodeString(jwk.X)
-	if err != nil {
-		return nil, fmt.Errorf("failed to decode x coordinate: %w", err)
-	}
-
-	yBytes, err := base64.RawURLEncoding.DecodeString(jwk.Y)
-	if err != nil {
-		return nil, fmt.Errorf("failed to decode y coordinate: %w", err)
-	}
-
-	x := new(big.Int).SetBytes(xBytes)
-	y := new(big.Int).SetBytes(yBytes)
-
-	if !curve.IsOnCurve(x, y) {
-		return nil, fmt.Errorf("ECDSA public key is not on curve")
-	}
-
-	return &ecdsa.PublicKey{
-		Curve: curve,
-		X:     x,
-		Y:     y,
-	}, nil
-}
-
 // getStringClaim extracts a string claim from map claims.
 func getStringClaim(claims jwt.MapClaims, key string) string {
 	if val, ok := claims[key].(string); ok {
 		return val
 	}
 	return ""
-}
-
-// parseRSAPublicKeyFromPEM parses an RSA public key from PEM format.
-func parseRSAPublicKeyFromPEM(pemString string) (*rsa.PublicKey, error) {
-	block, _ := pem.Decode([]byte(pemString))
-	if block == nil {
-		return nil, fmt.Errorf("failed to parse PEM block")
-	}
-
-	pub, err := x509.ParsePKIXPublicKey(block.Bytes)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse public key: %w", err)
-	}
-
-	rsaPub, ok := pub.(*rsa.PublicKey)
-	if !ok {
-		return nil, fmt.Errorf("not an RSA public key")
-	}
-
-	return rsaPub, nil
 }

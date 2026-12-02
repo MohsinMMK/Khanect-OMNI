@@ -2,6 +2,8 @@ package auth
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
 	"fmt"
 	"os"
 	"time"
@@ -11,6 +13,7 @@ import (
 	"encore.dev/rlog"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"golang.org/x/time/rate"
 )
 
 // EmergencyAccessRequest represents an emergency access activation request.
@@ -23,6 +26,24 @@ type EmergencyAccessRequest struct {
 type EmergencyAccessResponse struct {
 	AccessToken string    `json:"access_token"`
 	ExpiresAt   time.Time `json:"expires_at"`
+}
+
+const (
+	// emergencyTokenTTL bounds the lifetime of a break-glass JWT.
+	emergencyTokenTTL = 15 * time.Minute
+
+	// minEmergencyJWTSecretLength is the minimum HS256 key length (256 bits).
+	minEmergencyJWTSecretLength = 32
+)
+
+// emergencyAttemptLimiter caps break-glass attempts per process. It is shared
+// by every caller on purpose: the endpoint is public and pre-auth, so a
+// per-caller key could be rotated by an attacker. Legitimate use is rare.
+var emergencyAttemptLimiter = newEmergencyAttemptLimiter()
+
+func newEmergencyAttemptLimiter() *rate.Limiter {
+	// Five immediate attempts, then one every 12 seconds.
+	return rate.NewLimiter(rate.Every(12*time.Second), 5)
 }
 
 // getEmergencyToken returns the pre-shared emergency token from environment.
@@ -49,20 +70,42 @@ var emergencyLogger = struct {
 	Info:  rlog.Info,
 }
 
-// getEmergencyJWTSecret returns the secret used to sign emergency JWTs.
+// getEmergencyJWTSecret returns the dedicated secret used to sign emergency JWTs.
+//
+// There is deliberately no fallback to the Supabase JWT secret: sharing that key
+// would let anyone holding it mint super_admin break-glass tokens. The secret
+// must be at least 256 bits and must differ from the Supabase secret; otherwise
+// emergency access is disabled (empty string).
 func getEmergencyJWTSecret() string {
-	if secret := os.Getenv("EMERGENCY_JWT_SECRET"); secret != "" {
-		return secret
+	secret := os.Getenv("EMERGENCY_JWT_SECRET")
+	if len(secret) < minEmergencyJWTSecretLength {
+		return ""
 	}
-	if secrets.SupabaseJWTSecret != "" {
-		return secrets.SupabaseJWTSecret
+	if secret == secrets.SupabaseJWTSecret || secret == os.Getenv("SUPABASE_JWT_SECRET") {
+		return ""
 	}
-	return os.Getenv("SUPABASE_JWT_SECRET")
+	return secret
+}
+
+// constantTimeTokenEqual compares two secrets without leaking their contents
+// or lengths through timing (both sides are hashed to a fixed size first).
+func constantTimeTokenEqual(provided, expected string) bool {
+	providedSum := sha256.Sum256([]byte(provided))
+	expectedSum := sha256.Sum256([]byte(expected))
+	return subtle.ConstantTimeCompare(providedSum[:], expectedSum[:]) == 1
 }
 
 // encore:api public path=/auth/emergency/access
 // ActivateEmergencyAccess validates the emergency token and returns a short-lived emergency JWT.
 func ActivateEmergencyAccess(ctx context.Context, req *EmergencyAccessRequest) (*EmergencyAccessResponse, error) {
+	if !emergencyAttemptLimiter.Allow() {
+		emergencyLogger.Warn("emergency access rate limit exceeded")
+		return nil, &errs.Error{
+			Code:    errs.ResourceExhausted,
+			Message: "too many emergency access attempts; retry later",
+		}
+	}
+
 	expectedToken := getEmergencyToken()
 	if expectedToken == "" {
 		emergencyLogger.Error("emergency access token not configured")
@@ -72,7 +115,7 @@ func ActivateEmergencyAccess(ctx context.Context, req *EmergencyAccessRequest) (
 		}
 	}
 
-	if req.Token != expectedToken {
+	if req == nil || !constantTimeTokenEqual(req.Token, expectedToken) {
 		emergencyLogger.Warn("invalid emergency token attempt")
 		return nil, &errs.Error{
 			Code:    errs.PermissionDenied,
@@ -80,29 +123,31 @@ func ActivateEmergencyAccess(ctx context.Context, req *EmergencyAccessRequest) (
 		}
 	}
 
-	if req.UserID == "" {
+	userUUID, err := uuid.Parse(req.UserID)
+	if err != nil || userUUID == uuid.Nil {
 		return nil, &errs.Error{
 			Code:    errs.InvalidArgument,
-			Message: "user_id is required",
+			Message: "user_id must be a valid UUID",
 		}
 	}
 
 	secret := getEmergencyJWTSecret()
 	if secret == "" {
-		emergencyLogger.Error("emergency JWT secret not configured")
+		emergencyLogger.Error("emergency JWT secret not configured (EMERGENCY_JWT_SECRET missing, too short, or reused)")
 		return nil, &errs.Error{
-			Code:    errs.Internal,
-			Message: "emergency JWT secret not configured",
+			Code:    errs.FailedPrecondition,
+			Message: "emergency access not configured",
 		}
 	}
 
-	expiresAt := time.Now().Add(15 * time.Minute)
+	now := time.Now()
+	expiresAt := now.Add(emergencyTokenTTL)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub":       req.UserID,
+		"sub":       userUUID.String(),
 		"emergency": true,
 		"role":      "super_admin",
 		"exp":       expiresAt.Unix(),
-		"iat":       time.Now().Unix(),
+		"iat":       now.Unix(),
 	})
 
 	accessToken, err := token.SignedString([]byte(secret))
@@ -114,18 +159,24 @@ func ActivateEmergencyAccess(ctx context.Context, req *EmergencyAccessRequest) (
 		}
 	}
 
-	// Audit log
-	userUUID, _ := uuid.Parse(req.UserID)
-	_ = emergencyAuditLogFn(ctx, auditlog.Entry{
+	// Break-glass access without an audit trail is not allowed: if the audit
+	// write fails the token is discarded.
+	if err := emergencyAuditLogFn(ctx, auditlog.Entry{
 		UserID:       userUUID,
 		Action:       "EMERGENCY_ACCESS_ACTIVATED",
 		ResourceType: "auth",
 		ResourceID:   userUUID,
 		NewValues:    []byte(`{"source":"emergency_access"}`),
-	})
+	}); err != nil {
+		emergencyLogger.Error("emergency access audit write failed; token withheld", "error", err.Error())
+		return nil, &errs.Error{
+			Code:    errs.Unavailable,
+			Message: "emergency access temporarily unavailable",
+		}
+	}
 
 	emergencyLogger.Info("emergency access activated",
-		"user_id", maskString(req.UserID, 8),
+		"user_id", maskString(userUUID.String(), 8),
 	)
 
 	return &EmergencyAccessResponse{
@@ -146,7 +197,7 @@ func ValidateEmergencyToken(tokenString string) (*JWTClaims, error) {
 			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 		}
 		return []byte(secret), nil
-	})
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 	if err != nil {
 		return nil, fmt.Errorf("invalid emergency token: %w", err)
 	}
@@ -173,6 +224,9 @@ func ValidateEmergencyToken(tokenString string) (*JWTClaims, error) {
 	}
 
 	userID := getStringClaim(claims, "sub")
+	if _, err := uuid.Parse(userID); err != nil {
+		return nil, fmt.Errorf("invalid emergency subject")
+	}
 	role := getStringClaim(claims, "role")
 	if role == "" {
 		role = "super_admin"

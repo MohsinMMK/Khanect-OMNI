@@ -27,20 +27,15 @@ func (s *Service) CreateABHA(ctx context.Context, req *CreateABHARequest) (*Crea
 		}
 	}
 
-	// Sanitize for logging
-	sanitizedReq := map[string]any{
-		"mobile": MaskMobile(req.Mobile),
-		"name":   req.Name,
-		"gender": req.Gender,
-	}
-	safeInfo("creating ABHA", "request", sanitizedReq)
+	// Log only masked identifiers: names, Aadhaar and full mobile numbers are PHI.
+	safeInfo("creating ABHA", "mobile", MaskMobile(req.Mobile))
 
 	resp, err := s.client.CreateABHA(ctx, req)
 	if err != nil {
 		safeError("failed to create ABHA", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Unavailable,
-			Message: "failed to create ABHA: " + err.Error(),
+			Message: "failed to create ABHA",
 		}
 	}
 
@@ -153,7 +148,7 @@ func (s *Service) SearchABHA(ctx context.Context, req *SearchABHARequest) (*Sear
 		safeError("failed to search ABHA", "error", err)
 		return nil, &errs.Error{
 			Code:    errs.Unavailable,
-			Message: "search failed: " + err.Error(),
+			Message: "ABHA search failed",
 		}
 	}
 

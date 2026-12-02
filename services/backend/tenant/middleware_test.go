@@ -113,49 +113,6 @@ func TestRequireTenant_InvalidTenant(t *testing.T) {
 	}
 }
 
-func TestTenantInjector_HeaderPresent(t *testing.T) {
-	ctx := context.Background()
-	hdrs := make(http.Header)
-	hdrs.Set(TenantHeaderKey, "tenant-789")
-	req := middleware.NewRequest(ctx, &encore.Request{Headers: hdrs})
-
-	var capturedCtx context.Context
-	next := func(r middleware.Request) middleware.Response {
-		capturedCtx = r.Context()
-		return middleware.Response{}
-	}
-
-	mw := TenantInjector()
-	mw(req, next)
-
-	if capturedCtx == nil {
-		t.Fatal("next was not called")
-	}
-	tc, ok := TenantContextFrom(capturedCtx)
-	if !ok {
-		t.Fatal("tenant context not found after injection")
-	}
-	if tc.TenantID != "tenant-789" {
-		t.Errorf("TenantID = %q, want %q", tc.TenantID, "tenant-789")
-	}
-}
-
-func TestTenantInjector_HeaderAbsent(t *testing.T) {
-	ctx := context.Background()
-	req := newTestRequest(ctx)
-	next, called := mockNext()
-
-	mw := TenantInjector()
-	res := mw(req, next)
-
-	if res.HTTPStatus != 0 && res.Err != nil {
-		t.Errorf("expected success, got HTTPStatus=%d, Err=%v", res.HTTPStatus, res.Err)
-	}
-	if !*called {
-		t.Error("next should be called")
-	}
-}
-
 func TestTenantResponse_WithTenant(t *testing.T) {
 	ctx := context.Background()
 	req := newTestRequest(ctx)

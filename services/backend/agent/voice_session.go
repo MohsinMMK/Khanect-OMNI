@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -200,7 +201,11 @@ func (m *VoiceSessionManager) CreateSession(ctx context.Context, tenantID uuid.U
 	return session, nil
 }
 
-// GetSession retrieves a session by its session ID
+// GetSession retrieves a session by its session ID.
+//
+// It is not tenant-scoped and is only for internal callers that already own
+// the session (the LiveKit agent worker). Request handlers acting on a
+// caller-supplied session ID must use GetSessionForTenant.
 func (m *VoiceSessionManager) GetSession(ctx context.Context, sessionID uuid.UUID) (*VoiceSession, error) {
 	session, err := m.repo.GetVoiceSessionBySessionID(ctx, sessionID)
 	if err != nil {
@@ -210,8 +215,7 @@ func (m *VoiceSessionManager) GetSession(ctx context.Context, sessionID uuid.UUI
 		return nil, nil
 	}
 
-	// Check if session has expired
-	if !session.State.IsTerminal() && time.Now().After(session.ExpiresAt) {
+	if isSessionExpired(session) {
 		// Auto-transition to disconnected
 		if err := m.CleanupSession(ctx, sessionID, "session_expired"); err != nil {
 			return nil, fmt.Errorf("cleanup expired session: %w", err)
@@ -220,6 +224,32 @@ func (m *VoiceSessionManager) GetSession(ctx context.Context, sessionID uuid.UUI
 	}
 
 	return session, nil
+}
+
+// GetSessionForTenant retrieves a session only if it belongs to tenantID.
+// Sessions of other tenants are reported as not found (nil, nil).
+func (m *VoiceSessionManager) GetSessionForTenant(ctx context.Context, tenantID, sessionID uuid.UUID) (*VoiceSession, error) {
+	session, err := m.repo.GetVoiceSessionForTenant(ctx, tenantID, sessionID)
+	if err != nil {
+		return nil, fmt.Errorf("get voice session: %w", err)
+	}
+	if session == nil {
+		return nil, nil
+	}
+
+	if isSessionExpired(session) {
+		if err := m.CleanupSessionForTenant(ctx, tenantID, sessionID, "session_expired"); err != nil {
+			return nil, fmt.Errorf("cleanup expired session: %w", err)
+		}
+		session.State = SessionStateDisconnected
+	}
+
+	return session, nil
+}
+
+// isSessionExpired reports whether a live session has passed its expiry.
+func isSessionExpired(session *VoiceSession) bool {
+	return !session.State.IsTerminal() && time.Now().After(session.ExpiresAt)
 }
 
 // UpdateSessionState updates the session state with validation
@@ -418,8 +448,17 @@ func (m *VoiceSessionManager) RecordConsent(ctx context.Context, sessionID uuid.
 	return m.repo.UpdateVoiceSession(ctx, sessionID, updates)
 }
 
-// CleanupSession marks a session as disconnected
+// CleanupSession marks a session as disconnected (not tenant-scoped; see GetSession).
 func (m *VoiceSessionManager) CleanupSession(ctx context.Context, sessionID uuid.UUID, reason string) error {
+	return m.repo.UpdateVoiceSession(ctx, sessionID, cleanupUpdates(reason))
+}
+
+// CleanupSessionForTenant marks a session as disconnected only if it belongs to tenantID.
+func (m *VoiceSessionManager) CleanupSessionForTenant(ctx context.Context, tenantID, sessionID uuid.UUID, reason string) error {
+	return m.repo.UpdateVoiceSessionForTenant(ctx, tenantID, sessionID, cleanupUpdates(reason))
+}
+
+func cleanupUpdates(reason string) map[string]any {
 	now := time.Now().UTC()
 	updates := map[string]any{
 		"state":            SessionStateDisconnected,
@@ -430,8 +469,7 @@ func (m *VoiceSessionManager) CleanupSession(ctx context.Context, sessionID uuid
 	if reason != "" {
 		updates["escalation_reason"] = reason
 	}
-
-	return m.repo.UpdateVoiceSession(ctx, sessionID, updates)
+	return updates
 }
 
 // ExpireOldSessions finds and disconnects expired sessions
@@ -492,9 +530,8 @@ func (r *Repository) CreateVoiceSession(ctx context.Context, session *VoiceSessi
 	return nil
 }
 
-// GetVoiceSessionBySessionID retrieves a session by its session_id
-func (r *Repository) GetVoiceSessionBySessionID(ctx context.Context, sessionID uuid.UUID) (*VoiceSession, error) {
-	query := `
+// voiceSessionSelectColumns is the column list scanVoiceSession expects.
+const voiceSessionSelectColumns = `
 		SELECT id, session_id, tenant_id, user_id, state, previous_state,
 			language, language_confidence, intent, intent_confidence,
 			triage_result, triage_urgency, booking_id,
@@ -503,15 +540,38 @@ func (r *Repository) GetVoiceSessionBySessionID(ctx context.Context, sessionID u
 			audio_format, sample_rate, connected_at, last_activity_at, disconnected_at, expires_at,
 			correlation_id, client_info, consent_given, consent_recorded_at, consent_purpose,
 			created_at, updated_at
-		FROM voice_sessions
+		FROM voice_sessions`
+
+// GetVoiceSessionBySessionID retrieves a session by its session_id (not tenant-scoped).
+func (r *Repository) GetVoiceSessionBySessionID(ctx context.Context, sessionID uuid.UUID) (*VoiceSession, error) {
+	query := voiceSessionSelectColumns + `
 		WHERE session_id = $1
 	`
 
 	return r.scanVoiceSession(r.db.QueryRow(ctx, query, sessionID))
 }
 
-// UpdateVoiceSession updates specific fields of a session
+// GetVoiceSessionForTenant retrieves a session by session_id within one tenant.
+func (r *Repository) GetVoiceSessionForTenant(ctx context.Context, tenantID, sessionID uuid.UUID) (*VoiceSession, error) {
+	query := voiceSessionSelectColumns + `
+		WHERE session_id = $1 AND tenant_id = $2
+	`
+
+	return r.scanVoiceSession(r.db.QueryRow(ctx, query, sessionID, tenantID))
+}
+
+// UpdateVoiceSession updates specific fields of a session (not tenant-scoped).
 func (r *Repository) UpdateVoiceSession(ctx context.Context, sessionID uuid.UUID, updates map[string]any) error {
+	return r.updateVoiceSession(ctx, sessionID, nil, updates)
+}
+
+// UpdateVoiceSessionForTenant updates specific fields of a session within one tenant.
+func (r *Repository) UpdateVoiceSessionForTenant(ctx context.Context, tenantID, sessionID uuid.UUID, updates map[string]any) error {
+	return r.updateVoiceSession(ctx, sessionID, &tenantID, updates)
+}
+
+// updateVoiceSession builds the UPDATE; a non-nil tenantID adds a tenant_id filter.
+func (r *Repository) updateVoiceSession(ctx context.Context, sessionID uuid.UUID, tenantID *uuid.UUID, updates map[string]any) error {
 	if len(updates) == 0 {
 		return nil
 	}
@@ -532,6 +592,11 @@ func (r *Repository) UpdateVoiceSession(ctx context.Context, sessionID uuid.UUID
 
 	query += fmt.Sprintf(" WHERE session_id = $%d", i)
 	args = append(args, sessionID)
+	if tenantID != nil {
+		i++
+		query += fmt.Sprintf(" AND tenant_id = $%d", i)
+		args = append(args, *tenantID)
+	}
 
 	_, err := r.db.Exec(ctx, query, args...)
 	if err != nil {
@@ -670,7 +735,8 @@ func (r *Repository) scanVoiceSession(scanner interface{ Scan(dest ...any) error
 		&session.CreatedAt, &session.UpdatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		// Encore wraps the driver error, so compare with errors.Is, not ==.
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("scan voice session: %w", err)

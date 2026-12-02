@@ -5,8 +5,11 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -152,7 +155,7 @@ func TestPushHIPData_PostsEncryptedPayloadToDataPushURL(t *testing.T) {
 	var requestPath string
 	var requestBody map[string]any
 
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestPath = r.URL.Path
 		if err := json.NewDecoder(r.Body).Decode(&requestBody); err != nil {
 			t.Fatalf("Decode() error = %v", err)
@@ -171,6 +174,7 @@ func TestPushHIPData_PostsEncryptedPayloadToDataPushURL(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewClient() error = %v", err)
 	}
+	client.httpClient = server.Client()
 
 	remotePrivateKey, remotePublicKey, err := GenerateX25519KeyPair(rand.Reader)
 	if err != nil {
@@ -234,5 +238,146 @@ func TestPushHIPData_PostsEncryptedPayloadToDataPushURL(t *testing.T) {
 	}
 	if keyPayload["nonce"] == keyMaterial.Nonce {
 		t.Fatal("response keyMaterial nonce should be HIP-generated, not the HIU nonce")
+	}
+}
+
+func TestPushHIPData_RejectsUnsafeDataPushURLWithoutContactingIt(t *testing.T) {
+	var hits atomic.Int32
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+	plainServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer plainServer.Close()
+
+	_, remotePublicKey, err := GenerateX25519KeyPair(rand.Reader)
+	if err != nil {
+		t.Fatalf("GenerateX25519KeyPair() error = %v", err)
+	}
+	keyMaterial := KeyMaterial{
+		CryptoAlg: "ECDH",
+		Curve:     "Curve25519",
+		DHPublicKey: DHPublicKey{
+			Expiry:     time.Now().Add(10 * time.Minute).UTC(),
+			Parameters: "Curve25519/32byteBase64",
+			KeyValue:   base64.StdEncoding.EncodeToString(remotePublicKey),
+		},
+		Nonce: base64.StdEncoding.EncodeToString([]byte("12345678901234567890")),
+	}
+
+	tests := []struct {
+		name             string
+		dataPushURL      string
+		allowedHosts     []string
+		requireAllowlist bool
+	}{
+		{name: "plain http", dataPushURL: plainServer.URL + "/push"},
+		{name: "host not allowlisted", dataPushURL: server.URL + "/push", allowedHosts: []string{"hiu.example.org"}},
+		{name: "production without allowlist", dataPushURL: server.URL + "/push", requireAllowlist: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client, err := NewClient(&ABDMConfig{
+				GatewayURL:               "https://gateway.example.org",
+				ClientID:                 "client-id",
+				ClientSecret:             "client-secret",
+				RequestTimeout:           2 * time.Second,
+				DataPushAllowedHosts:     tt.allowedHosts,
+				RequireDataPushAllowlist: tt.requireAllowlist,
+			})
+			if err != nil {
+				t.Fatalf("NewClient() error = %v", err)
+			}
+			client.httpClient = server.Client()
+
+			err = client.PushHIPData(context.Background(), HIPDataPushRequest{
+				TransactionID: "txn-unsafe",
+				DataPushURL:   tt.dataPushURL,
+				Document:      []byte(`{"resourceType":"Bundle"}`),
+				KeyMaterial:   keyMaterial,
+			})
+			if !errors.Is(err, errInvalidDataPushURL) {
+				t.Fatalf("PushHIPData() error = %v, want errInvalidDataPushURL", err)
+			}
+		})
+	}
+
+	if got := hits.Load(); got != 0 {
+		t.Fatalf("unsafe data push URLs were contacted %d times, want 0", got)
+	}
+}
+
+func TestPushHIPData_AllowlistedHostIsAccepted(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusAccepted)
+	}))
+	defer server.Close()
+
+	_, remotePublicKey, err := GenerateX25519KeyPair(rand.Reader)
+	if err != nil {
+		t.Fatalf("GenerateX25519KeyPair() error = %v", err)
+	}
+
+	client, err := NewClient(&ABDMConfig{
+		GatewayURL:               "https://gateway.example.org",
+		ClientID:                 "client-id",
+		ClientSecret:             "client-secret",
+		RequestTimeout:           2 * time.Second,
+		DataPushAllowedHosts:     []string{"127.0.0.1"},
+		RequireDataPushAllowlist: true,
+	})
+	if err != nil {
+		t.Fatalf("NewClient() error = %v", err)
+	}
+	client.httpClient = server.Client()
+
+	if err := client.PushHIPData(context.Background(), HIPDataPushRequest{
+		TransactionID: "txn-allowlisted",
+		DataPushURL:   server.URL + "/push",
+		Document:      []byte(`{"resourceType":"Bundle"}`),
+		KeyMaterial: KeyMaterial{
+			DHPublicKey: DHPublicKey{KeyValue: base64.StdEncoding.EncodeToString(remotePublicKey)},
+			Nonce:       base64.StdEncoding.EncodeToString([]byte("12345678901234567890")),
+		},
+	}); err != nil {
+		t.Fatalf("PushHIPData() error = %v, want nil for allowlisted host", err)
+	}
+}
+
+func TestDoRequest_ErrorsNeverIncludeResponseBody(t *testing.T) {
+	const phi = `{"name":"Ravi Kumar","healthIdNumber":"91-1234-5678-9012"}`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(phi))
+	}))
+	defer server.Close()
+
+	client, err := NewClient(&ABDMConfig{
+		GatewayURL:     server.URL,
+		ClientID:       "client-id",
+		ClientSecret:   "client-secret",
+		RequestTimeout: 2 * time.Second,
+	})
+	if err != nil {
+		t.Fatalf("NewClient() error = %v", err)
+	}
+
+	_, err = client.SearchABHA(context.Background(), &SearchABHARequest{Mobile: "9876543210"})
+	if err == nil {
+		t.Fatal("SearchABHA() error = nil, want API error")
+	}
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusBadRequest {
+		t.Fatalf("SearchABHA() error = %v, want *APIError with status 400", err)
+	}
+	for _, leaked := range []string{"Ravi", "1234-5678", "healthIdNumber"} {
+		if strings.Contains(err.Error(), leaked) {
+			t.Fatalf("error %q leaks response body fragment %q", err.Error(), leaked)
+		}
 	}
 }

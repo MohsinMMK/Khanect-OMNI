@@ -415,12 +415,27 @@ func (s *Service) CreateLabOrder(ctx context.Context, req *CreateLabOrderRequest
 			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid panel_id"}
 		}
 
+		// Panels are either the caller's own or the shared system panels.
+		// Never resolve another tenant's panel or panel tests by ID.
+		var panelVisible bool
+		if err := tx.QueryRow(ctx, `
+			SELECT EXISTS (
+				SELECT 1 FROM lab_panels
+				WHERE id = $1 AND (tenant_id = $2 OR tenant_id = $3)
+			)
+		`, panelID, tenantID, systemLabPanelTenantID).Scan(&panelVisible); err != nil {
+			return nil, fmt.Errorf("failed to check lab panel: %w", err)
+		}
+		if !panelVisible {
+			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid panel_id"}
+		}
+
 		rows, err := tx.Query(ctx, `
 			SELECT id, test_name, test_code, unit, reference_range
 			FROM lab_panel_tests
-			WHERE panel_id = $1
+			WHERE panel_id = $1 AND (tenant_id = $2 OR tenant_id = $3)
 			ORDER BY sort_order ASC
-		`, panelID)
+		`, panelID, tenantID, systemLabPanelTenantID)
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch panel tests: %w", err)
 		}
@@ -689,6 +704,10 @@ func (s *Service) ListLabResultsForPatient(ctx context.Context, id string) (*Pat
 	return &PatientLabResultsResponse{Orders: orders}, nil
 }
 
+// systemLabPanelTenantID owns the shared lab panels seeded for every tenant
+// (migrations/003_lab_panels_seed.up.sql); it mirrors the RLS policies.
+const systemLabPanelTenantID = "00000000-0000-0000-0000-000000000001"
+
 // ListLabPanels returns all lab panels with their tests.
 //
 //encore:api auth method=GET path=/lab-panels
@@ -702,9 +721,9 @@ func (s *Service) ListLabPanels(ctx context.Context) (*LabPanelListResponse, err
 	panelRows, err := s.db.Query(ctx, `
 		SELECT id, tenant_id, name, description, created_at
 		FROM lab_panels
-		WHERE tenant_id = $1 OR tenant_id = '00000000-0000-0000-0000-000000000001'
+		WHERE tenant_id = $1 OR tenant_id = $2
 		ORDER BY name ASC
-	`, tenantID)
+	`, tenantID, systemLabPanelTenantID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list lab panels: %w", err)
 	}
@@ -727,9 +746,9 @@ func (s *Service) ListLabPanels(ctx context.Context) (*LabPanelListResponse, err
 	testRows, err := s.db.Query(ctx, `
 		SELECT id, panel_id, tenant_id, test_name, test_code, unit, reference_range, sort_order
 		FROM lab_panel_tests
-		WHERE tenant_id = $1 OR tenant_id = '00000000-0000-0000-0000-000000000001'
+		WHERE tenant_id = $1 OR tenant_id = $2
 		ORDER BY panel_id ASC, sort_order ASC
-	`, tenantID)
+	`, tenantID, systemLabPanelTenantID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list lab panel tests: %w", err)
 	}

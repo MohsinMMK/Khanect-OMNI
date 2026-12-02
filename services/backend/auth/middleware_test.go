@@ -862,8 +862,8 @@ func TestHealthCheck(t *testing.T) {
 		t.Errorf("Service = %q, want auth-gateway", body.Service)
 	}
 
-	if body.Checks["jwt_verifier"] == "" {
-		t.Error("expected jwt_verifier check to be present")
+	if body.Checks["middleware"] != "ok" {
+		t.Error("expected middleware check to be ok")
 	}
 }
 
@@ -880,7 +880,7 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-active",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "active@example.com",
@@ -923,7 +923,7 @@ func TestEncoreAuthHandler_TrustedIdentityMetadata(t *testing.T) {
 			claims := jwt.MapClaims{
 				"sub":           "identity-user",
 				"iss":           "https://test.supabase.co",
-				"aud":           "test-audience",
+				"aud":           "authenticated",
 				"exp":           time.Now().Add(time.Hour).Unix(),
 				"iat":           time.Now().Unix(),
 				"role":          "admin",
@@ -957,7 +957,7 @@ func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-revoked",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "revoked@example.com",
@@ -996,7 +996,7 @@ func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-suspended",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "suspended@example.com",
@@ -1035,7 +1035,7 @@ func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-inactive",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "inactive@example.com",
@@ -1074,7 +1074,7 @@ func TestEncoreAuthHandler_StatusLookupUnavailable(t *testing.T) {
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
 		"sub":         "user-dberror",
 		"iss":         "https://test.supabase.co",
-		"aud":         "test-audience",
+		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
 		"iat":         time.Now().Unix(),
 		"email":       "dberror@example.com",

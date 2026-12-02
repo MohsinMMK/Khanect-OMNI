@@ -83,8 +83,16 @@ func WithRetries(n int) RequestOption {
 	}
 }
 
-// doRequest performs an HTTP request with retries and exponential backoff.
+// doRequest performs an HTTP request against the ABDM gateway with retries and
+// exponential backoff.
 func (c *Client) doRequest(ctx context.Context, method, path string, body any, result any, opts ...RequestOption) error {
+	return c.doRequestURL(ctx, method, c.baseURL.ResolveReference(&url.URL{Path: path}), body, result, opts...)
+}
+
+// doRequestURL performs an HTTP request to an absolute URL with retries and
+// exponential backoff. It never mutates shared client state, so concurrent
+// gateway calls and direct HIU pushes cannot be routed to each other's host.
+func (c *Client) doRequestURL(ctx context.Context, method string, u *url.URL, body any, result any, opts ...RequestOption) error {
 	cfg := &requestConfig{
 		retries: c.config.MaxRetries,
 	}
@@ -95,7 +103,6 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any, r
 		opt(cfg)
 	}
 
-	var bodyReader io.Reader
 	var bodyBytes []byte
 	if body != nil {
 		var err error
@@ -103,10 +110,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any, r
 		if err != nil {
 			return fmt.Errorf("failed to marshal request body: %w", err)
 		}
-		bodyReader = bytes.NewReader(bodyBytes)
 	}
-
-	u := c.baseURL.ResolveReference(&url.URL{Path: path})
 
 	var lastErr error
 	backoff := time.Second
@@ -125,6 +129,11 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any, r
 			}
 		}
 
+		// Fresh reader per attempt: a failed attempt may have consumed the previous one.
+		var bodyReader io.Reader
+		if bodyBytes != nil {
+			bodyReader = bytes.NewReader(bodyBytes)
+		}
 		req, err := http.NewRequestWithContext(ctx, method, u.String(), bodyReader)
 		if err != nil {
 			return fmt.Errorf("failed to create request: %w", err)
@@ -151,9 +160,9 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any, r
 			lastErr = fmt.Errorf("request failed: %w", err)
 			continue
 		}
-		defer resp.Body.Close()
 
 		respBody, err := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
 		if err != nil {
 			lastErr = fmt.Errorf("failed to read response: %w", err)
 			continue
@@ -169,22 +178,31 @@ func (c *Client) doRequest(ctx context.Context, method, path string, body any, r
 			return nil
 		}
 
+		// Response bodies can echo ABHA numbers, names or other PHI, so errors
+		// carry only the status code; they are logged and must never reach clients.
+		apiErr := &APIError{StatusCode: resp.StatusCode}
+
 		// Don't retry certain status codes
 		if resp.StatusCode == http.StatusBadRequest ||
 			resp.StatusCode == http.StatusUnauthorized ||
 			resp.StatusCode == http.StatusForbidden {
-			return fmt.Errorf("ABDM API error: %s - %s", resp.Status, string(respBody))
+			return apiErr
 		}
 
-		lastErr = fmt.Errorf("ABDM API error: %s - %s", resp.Status, string(respBody))
-
-		// Reset body reader for retry
-		if bodyBytes != nil {
-			bodyReader = bytes.NewReader(bodyBytes)
-		}
+		lastErr = apiErr
 	}
 
 	return fmt.Errorf("max retries exceeded: %w", lastErr)
+}
+
+// APIError is a non-2xx ABDM response. It deliberately excludes the response
+// body, which may contain PHI.
+type APIError struct {
+	StatusCode int
+}
+
+func (e *APIError) Error() string {
+	return fmt.Sprintf("ABDM API error: status %d", e.StatusCode)
 }
 
 // signRequest creates HMAC signature for request authentication.
@@ -429,6 +447,9 @@ func (c *Client) PushHIPData(ctx context.Context, req HIPDataPushRequest) error 
 	if req.DataPushURL == "" {
 		return fmt.Errorf("data push URL is required")
 	}
+	if err := ValidateDataPushURL(req.DataPushURL, c.config.DataPushAllowedHosts, c.config.RequireDataPushAllowlist); err != nil {
+		return err
+	}
 	if len(req.Document) == 0 {
 		return fmt.Errorf("document payload is required")
 	}
@@ -486,13 +507,7 @@ func (c *Client) doDirectRequest(ctx context.Context, method, rawURL string, bod
 		return fmt.Errorf("invalid direct request URL: %w", err)
 	}
 
-	originalBaseURL := c.baseURL
-	c.baseURL = targetURL
-	defer func() {
-		c.baseURL = originalBaseURL
-	}()
-
-	return c.doRequest(ctx, method, targetURL.Path, body, result, opts...)
+	return c.doRequestURL(ctx, method, targetURL, body, result, opts...)
 }
 
 func encodeSHA256(data []byte) string {

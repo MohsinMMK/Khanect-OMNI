@@ -620,19 +620,15 @@ func (s *Service) GetProviderAvailability(ctx context.Context, req *Availability
 	workEnd := 17
 	slotDuration := 30
 
-	// Parse date from query; default to today if not provided
-	date := time.Now().Truncate(24 * time.Hour)
-	if req.Date != "" {
-		parsedDate, err := time.Parse("2006-01-02", req.Date)
-		if err != nil {
-			return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid date format, expected YYYY-MM-DD"}
-		}
-		date = parsedDate
+	// Parse date from query; default to today. Both the calendar day and the
+	// working hours are hospital wall-clock time (IST), not UTC.
+	date, err := availabilityDate(req.Date, availabilityNow())
+	if err != nil {
+		return nil, &errs.Error{Code: errs.InvalidArgument, Message: "invalid date format, expected YYYY-MM-DD"}
 	}
 
 	// Get booked appointments for this provider on this date
-	dayStart := time.Date(date.Year(), date.Month(), date.Day(), workStart, 0, 0, 0, time.UTC)
-	dayEnd := time.Date(date.Year(), date.Month(), date.Day(), workEnd, 0, 0, 0, time.UTC)
+	dayStart, dayEnd := workingWindow(date, workStart, workEnd)
 
 	query := `
 		SELECT scheduled_at, ends_at FROM appointments

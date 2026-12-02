@@ -46,11 +46,6 @@ func (c *Claims) IsValid() bool {
 	return true
 }
 
-// Middleware is a minimal compatibility type used by TokenService.
-type Middleware struct {
-	config *AuthGatewayConfig
-}
-
 type claimsContextKey struct{}
 
 // ContextWithClaims stores claims in context.

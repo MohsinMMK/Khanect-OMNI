@@ -56,9 +56,10 @@ func (a *AgentAdapter) FindAvailableSlots(
 		endTime, _ := time.Parse("15:04", slot.EndTime)
 
 		slots = append(slots, VoiceSlotInfo{
-			SlotID:       fmt.Sprintf("%s-%s", dateStr, slot.StartTime),
-			StartTime:    time.Date(date.Year(), date.Month(), date.Day(), startTime.Hour(), startTime.Minute(), 0, 0, time.UTC),
-			EndTime:      time.Date(date.Year(), date.Month(), date.Day(), endTime.Hour(), endTime.Minute(), 0, 0, time.UTC),
+			SlotID: fmt.Sprintf("%s-%s", dateStr, slot.StartTime),
+			// Slot times are hospital wall-clock (IST), matching GetProviderAvailability.
+			StartTime:    time.Date(date.Year(), date.Month(), date.Day(), startTime.Hour(), startTime.Minute(), 0, 0, hospitalLocation),
+			EndTime:      time.Date(date.Year(), date.Month(), date.Day(), endTime.Hour(), endTime.Minute(), 0, 0, hospitalLocation),
 			ProviderID:   availResp.ProviderID,
 			ProviderName: "Dr. " + department + " Specialist",
 			Department:   department,

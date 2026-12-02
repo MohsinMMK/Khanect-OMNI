@@ -2,6 +2,17 @@
 
 > Billing storage, Supabase Kong CORS, and related infra ops.
 
+## Before the next backend deploy (Dec 2026 hardening)
+
+The December 2026 security pass made these backend behaviours fail closed. Provision the values in the DOKS backend Secret before deploying, or the affected flows are refused:
+
+| Env var | Effect when unset in production |
+|---------|---------------------------------|
+| `ABDM_DATA_PUSH_ALLOWED_HOSTS` | Every ABDM HIP data push is rejected (comma-separated hosts; `*.host` matches subdomains). |
+| `EMERGENCY_ACCESS_TOKEN`, `EMERGENCY_JWT_SECRET` | Break-glass `/auth/emergency` refuses with a safe 400. Secret ≥ 32 chars and must differ from the Supabase JWT secret. |
+
+Also: the backend auth handler now only accepts tokens with `aud == "authenticated"`, and `ABDM_ENABLE_CALLBACK_VERIFY=false` is ignored in production. Details: `services/backend/.env.example`, `services/backend/abdm/README.md`.
+
 
 ---
 
@@ -244,9 +255,9 @@ Access-Control-Allow-Headers: Accept,Authorization,Content-Type,apikey,x-client-
 
 ## Related docs
 
-- [Auth & security troubleshooting](../10-system/auth-and-security.md) â€” CORS and connectivity debugging
-- [Infra ingress manifest](../../infra/k8s/base/ingress.yaml) â€” Kubernetes ingress definitions
-- [Secret management](../10-system/auth-and-security.md) â€” handling secrets and credentials
+- [Auth & security troubleshooting](../10-system/auth-and-security.md) — CORS and connectivity debugging
+- [Infra ingress manifest](../../infra/k8s/base/ingress.yaml) — Kubernetes ingress definitions
+- [Secret management](../10-system/auth-and-security.md) — handling secrets and credentials
 
 
 ---
