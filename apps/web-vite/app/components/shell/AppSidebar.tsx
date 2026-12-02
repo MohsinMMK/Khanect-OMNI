@@ -46,6 +46,7 @@ import {
 // Subpath import: AdminSidebar.test.tsx mocks the "@khanect/ui" barrel without Kbd.
 import { Kbd } from "@khanect/ui/components/kbd";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { signOutAndClearClientSession } from "@/lib/auth/client-session";
 import {
   CommandPalette,
   type CommandMenuGroup,
@@ -99,9 +100,8 @@ function LogoutMenuItem() {
   const router = useRouter();
 
   async function handleLogout() {
-    const supabase = createSupabaseBrowserClient();
     try {
-      await supabase.auth.signOut();
+      await signOutAndClearClientSession(createSupabaseBrowserClient().auth);
     } finally {
       router.navigate({ to: "/login" });
     }

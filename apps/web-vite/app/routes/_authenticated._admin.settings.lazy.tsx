@@ -162,7 +162,7 @@ function AppearanceSettings() {
   return (
     <PageSection
       title="Appearance"
-      description="Official taupe preset — light, dark, or system. No custom accent palettes."
+      description="coss neutral theme — light, dark, or system. No custom accent palettes."
     >
       <div className="flex flex-col gap-6">
         <SettingsSection title="Theme" description="Choose light, dark, or system" headingLevel={3}>

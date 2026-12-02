@@ -1,7 +1,7 @@
 import { createLazyFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { PlatformHospitalsTable } from "../components/tables/platform-hospitals-table";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_platform/platform/hospitals")({
   component: PlatformHospitalsPage,

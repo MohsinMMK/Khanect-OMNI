@@ -173,6 +173,44 @@ describe("AppShell", () => {
     },
   );
 
+  describe("unknown persona guard", () => {
+    // AppShell logs the misconfiguration; keep the test output quiet.
+    const silenceConsoleError = () => vi.spyOn(console, "error").mockImplementation(() => {});
+    const unknownPersona = "ghost" as unknown as React.ComponentProps<typeof AppShell>["persona"];
+
+    it("shows a configuration error for an unknown persona", () => {
+      const consoleError = silenceConsoleError();
+      renderWithProviders(<AppShell persona={unknownPersona} />);
+
+      expect(screen.getByText("Configuration Error")).toBeInTheDocument();
+      expect(screen.getByText("Unknown persona: ghost")).toBeInTheDocument();
+      expect(screen.queryByTestId("outlet")).not.toBeInTheDocument();
+      consoleError.mockRestore();
+    });
+
+    it("runs the same hooks on every render, so switching to and from it never breaks", () => {
+      const consoleError = silenceConsoleError();
+      const { rerender } = renderWithProviders(<AppShell persona={unknownPersona} />);
+
+      // Before the fix the hooks sat after the guard: this rerender threw
+      // "Rendered more hooks than during the previous render".
+      expect(() => rerender(<AppShell persona="admin" />)).not.toThrow();
+      expect(screen.getByTestId("admin-sidebar")).toBeInTheDocument();
+
+      expect(() => rerender(<AppShell persona={unknownPersona} />)).not.toThrow();
+      expect(screen.getByText("Configuration Error")).toBeInTheDocument();
+
+      expect(() => rerender(<AppShell persona="provider" />)).not.toThrow();
+      expect(screen.getByTestId("provider-sidebar")).toBeInTheDocument();
+
+      const hookErrors = consoleError.mock.calls.filter((args) =>
+        args.some((arg) => typeof arg === "string" && /hooks|Hooks/.test(arg)),
+      );
+      expect(hookErrors).toEqual([]);
+      consoleError.mockRestore();
+    });
+  });
+
   it.each(["/schedule", "/provider/schedule"])(
     "lets %s scroll, so the calendar below the header and stats stays reachable",
     (pathname) => {

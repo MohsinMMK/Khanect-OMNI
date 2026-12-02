@@ -18,7 +18,7 @@ import { Button, Toolbar, ToolbarButton, ToolbarGroup, toastManager } from "@kha
 import { DownloadIcon, UsersIcon, XIcon } from "lucide-react";
 import { exportToCsv } from "../lib/csv-export";
 import { adminStaffListQuery } from "../lib/admin-table-queries";
-import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
 import {
   createStaffServerFn,
   updateStaffServerFn,

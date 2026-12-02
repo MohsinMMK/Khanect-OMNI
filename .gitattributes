@@ -26,3 +26,7 @@
 *.woff2 binary
 *.ttf binary
 *.eot binary
+
+# Vendored kloq source holds a literal NUL character (a cache-key separator), so git's binary
+# detection would hide its diffs. Force a text diff; do not edit the vendored file itself.
+apps/web-vite/app/components/kloq/lib/date-format.ts diff

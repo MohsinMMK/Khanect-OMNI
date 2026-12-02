@@ -16,11 +16,9 @@ import {
   BanknoteIcon,
   ChevronDownIcon,
   ChevronUpIcon,
-  DownloadIcon,
   EllipsisIcon,
   FileDownIcon,
   FileTextIcon,
-  PrinterIcon,
 } from "lucide-react";
 import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
 
@@ -157,17 +155,10 @@ export function ExpandableInvoiceRow({
               </MenuTrigger>
               <MenuPopup align="end">
                 <MenuGroup>
+                  {/* Export PDF is the download. There is no print flow yet, so no Print item. */}
                   <MenuItem onClick={() => exportInvoiceToPdf(invoice)}>
                     <FileDownIcon />
                     Export PDF
-                  </MenuItem>
-                  <MenuItem>
-                    <DownloadIcon />
-                    Download
-                  </MenuItem>
-                  <MenuItem>
-                    <PrinterIcon />
-                    Print
                   </MenuItem>
                 </MenuGroup>
               </MenuPopup>
@@ -272,12 +263,6 @@ export function ExpandableInvoiceRow({
                     aria-label="Export invoice to PDF"
                   >
                     <FileDownIcon />
-                  </Button>
-                  <Button variant="outline" size="icon" aria-label="Download invoice">
-                    <DownloadIcon />
-                  </Button>
-                  <Button variant="outline" size="icon" aria-label="Print invoice">
-                    <PrinterIcon />
                   </Button>
                 </div>
               )}

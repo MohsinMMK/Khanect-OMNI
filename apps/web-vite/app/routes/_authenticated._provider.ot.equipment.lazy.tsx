@@ -2,7 +2,7 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Badge, Card, CardPanel, CardHeader, CardTitle } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/ot/equipment")({
   component: OTEquipmentPage,

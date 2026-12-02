@@ -171,11 +171,14 @@ describe("PaymentSheet", () => {
     await user.click(screen.getByText("Cash"));
     expect(screen.getByText("Cash Payment")).toBeInTheDocument();
 
-    const backButton = screen.getAllByRole("button").find((b) => b.querySelector("svg"));
-    if (backButton) await user.click(backButton);
+    // The icon-only back control has an accessible name.
+    const backButton = screen.getByRole("button", { name: "Back" });
+    expect(backButton.textContent).toBe("");
+    await user.click(backButton);
 
     // After going back to method step, we should see all payment methods
     expect(screen.getByText("Select Payment Method")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
   });
 
   it("keeps the payment-method label stacked above the method list at every breakpoint", () => {

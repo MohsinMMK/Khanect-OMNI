@@ -41,7 +41,7 @@ import {
   FrameTitle,
   cn,
 } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 import {
   FilterToggleGroup,
   QueueItemRow,

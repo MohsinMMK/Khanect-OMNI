@@ -6,6 +6,8 @@ vi.mock("@supabase/ssr", () => ({
   createBrowserClient: (...args: unknown[]) => mockCreateBrowserClient(...args),
 }));
 
+const mockOnAuthStateChange = vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } }));
+
 // Import after mocking
 import { createSupabaseBrowserClient, resetSupabaseBrowserClientForTests } from "./client";
 
@@ -18,6 +20,7 @@ describe("createSupabaseBrowserClient", () => {
     mockCreateBrowserClient.mockReturnValue({
       auth: {
         getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }),
+        onAuthStateChange: mockOnAuthStateChange,
       },
     });
   });
@@ -65,5 +68,22 @@ describe("createSupabaseBrowserClient", () => {
       persistSession: true,
       detectSessionInUrl: true,
     });
+  });
+
+  it("clears the previous user's cached data on SIGNED_OUT, wired once per client", async () => {
+    const { queryClient } = await import("../query-client");
+    queryClient.setQueryData(["patients", "list"], [{ id: "previous-user-patient" }]);
+
+    createSupabaseBrowserClient();
+    createSupabaseBrowserClient(); // cached: must not subscribe twice
+
+    expect(mockOnAuthStateChange).toHaveBeenCalledTimes(1);
+    const [[listener]] = mockOnAuthStateChange.mock.calls as unknown as [[(event: string) => void]];
+
+    listener("TOKEN_REFRESHED");
+    expect(queryClient.getQueryData(["patients", "list"])).toBeDefined();
+
+    listener("SIGNED_OUT");
+    expect(queryClient.getQueryData(["patients", "list"])).toBeUndefined();
   });
 });

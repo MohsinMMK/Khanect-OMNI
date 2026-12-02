@@ -3,7 +3,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { HealthEducation } from "@/components/engagement/HealthEducation";
 import { createWebRuntime } from "@/lib/data-layer/runtime";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/engagement/education")({
   component: EngagementEducationPage,

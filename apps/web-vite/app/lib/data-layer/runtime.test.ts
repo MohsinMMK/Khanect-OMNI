@@ -155,6 +155,18 @@ describe("createWebRuntime — schedule.listWindow", () => {
     expect(result.events).toHaveLength(0);
     expect(result.warning).toBe("No appointments found");
   });
+
+  it.each([true, false])("passes the server's truncated flag (%s) through", async (truncated) => {
+    vi.mocked(listScheduleWindowServerFn).mockResolvedValue({
+      events: [],
+      warning: null,
+      truncated,
+    } as any);
+
+    const result = await createWebRuntime().schedule.listWindow(TODAY_INPUT);
+
+    expect(result.truncated).toBe(truncated);
+  });
 });
 
 describe("createWebRuntime — schedule.listFormOptions", () => {

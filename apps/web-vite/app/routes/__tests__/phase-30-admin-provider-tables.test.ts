@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 function read(relativePath: string) {
   return readFileSync(new URL(relativePath, import.meta.url), "utf8");
@@ -74,17 +74,16 @@ describe("phase 30 admin/provider table wave", () => {
     expect(adminPatientsLazy).not.toContain("source.status");
   });
 
-  it("keeps staff table responsive and the schedule screen calendar-driven", () => {
-    const staffTable = read("../../components/tables/staff-table.tsx");
+  it("keeps the staff screen on StaffDataTable and the schedule screen calendar-driven", () => {
     const schedulePage = read("../../components/schedule/SchedulePageContent.tsx");
     const staffRoute = read("../_authenticated._admin.staff.tsx");
     const scheduleRoute = read("../_authenticated._admin.schedule.tsx");
     const staffLazy = read("../_authenticated._admin.staff.lazy.tsx");
     const scheduleLazy = read("../_authenticated._admin.schedule.lazy.tsx");
 
-    expect(staffTable).toContain("useTable(");
-    expect(staffTable).toContain("manualPagination");
-    expect(staffTable).toContain("md:hidden");
+    // The old components/tables/staff-table.tsx was never rendered and has been deleted:
+    // the staff route renders StaffDataTable.
+    expect(existsSync(new URL("../../components/tables/staff-table.tsx", import.meta.url))).toBe(false);
     expect(schedulePage).toContain("scheduleWindowQueryOptions");
     expect(schedulePage).toContain("<ScheduleCalendar");
     expect(schedulePage).toContain("scheduleItems(");
@@ -98,7 +97,7 @@ describe("phase 30 admin/provider table wave", () => {
     expect(scheduleRoute).toContain("date?: string");
     expect(scheduleRoute).toContain('view?: "day" | "week" | "month"');
     expect(scheduleRoute).toContain("eventId?: string");
-    expect(staffTable).toContain("keepPreviousData");
+    expect(scheduleRoute).toContain("loaderDeps");
     expect(staffLazy).toContain("StaffDataTable");
     expect(staffLazy).toContain("useSuspenseQuery");
     expect(scheduleLazy).toContain("SchedulePageContent");

@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { FulfillmentQueueItem } from "@khanect/data-layer";
+import { toastManager } from "@khanect/ui";
 
 const { queueState, mutate } = vi.hoisted(() => ({
   queueState: { items: [] as FulfillmentQueueItem[] },
@@ -202,5 +203,48 @@ describe("fulfillment queue page", () => {
     await user.type(screen.getByPlaceholderText("Search patients, orders…"), "no such patient");
 
     expect(screen.getByText("No items match").closest('[data-slot="empty"]')).not.toBeNull();
+  });
+
+  it("shows the real empty state for an empty tenant queue — never demo patients", async () => {
+    queueState.items = [];
+    renderQueuePage();
+
+    const title = await screen.findByText("Queue is empty", undefined, { timeout: 5000 });
+    expect(title.closest('[data-slot="empty"]')).not.toBeNull();
+    expect(screen.queryByText("No items match")).toBeNull();
+    for (const demoPatient of ["Raza Ahmed Khan", "Omar Sharif", "Fatima Malik"]) {
+      expect(screen.queryByText(new RegExp(demoPatient))).toBeNull();
+    }
+    const group = screen.getByRole("group", { name: "Filter by status" });
+    expect(within(group).getByRole("button", { name: "All 0" })).toBeInTheDocument();
+  });
+
+  it("toasts a fixed error and keeps the drawer open when a status update fails", async () => {
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    const user = renderQueuePage();
+    await user.click(await row("Asha Rao"));
+    const dialog = await screen.findByRole("dialog", { name: "Asha Rao" });
+    await user.click(within(dialog).getByRole("button", { name: "Process Order" }));
+
+    const [, callbacks] = mutate.mock.calls[0] as [unknown, { onError: (e: Error) => void }];
+    callbacks.onError(new Error("relation fulfillment_queue does not exist"));
+
+    expect(addToast).toHaveBeenCalledWith({
+      type: "error",
+      title: "Couldn't update the status. Try again.",
+    });
+    expect(JSON.stringify(addToast.mock.calls)).not.toContain("fulfillment_queue");
+    expect(screen.getByRole("dialog", { name: "Asha Rao" })).toBeInTheDocument();
+    addToast.mockRestore();
+  });
+
+  it("no longer ships demo queue data in the route", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const source = readFileSync(
+      resolve(import.meta.dirname, "_authenticated._fulfillment.queue.lazy.tsx"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/DEMO_QUEUE|demo-q\d/);
   });
 });

@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { toastManager } from "@khanect/ui";
 
 vi.mock("@tanstack/react-router", async () => {
   const actual =
@@ -68,6 +69,8 @@ describe("ICU alarm panel", () => {
   beforeEach(() => {
     vi.mocked(listIcuAlarmsServerFn).mockReset();
     vi.mocked(acknowledgeAlarmServerFn).mockReset();
+    vi.restoreAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   it("puts the alarms card table directly in the DataCard frame, newest first", async () => {
@@ -136,5 +139,54 @@ describe("ICU alarm panel", () => {
 
     const cell = await table.findByText("No active alarms.");
     expect(cell.closest("td")).toHaveAttribute("colspan", "8");
+  });
+
+  it("shows a safe error Alert (not the empty state) when alarms fail to load", async () => {
+    vi.mocked(listIcuAlarmsServerFn).mockRejectedValue(
+      new Error('relation "icu_alarms" does not exist'),
+    );
+    renderAlarms();
+
+    const alert = await screen.findByTestId("alarms-load-error");
+    expect(alert).toHaveAttribute("data-slot", "alert");
+    expect(alert.className).toContain("border-destructive");
+    expect(alert).toHaveTextContent("Couldn't load ICU alarms.");
+    expect(screen.queryByText(/icu_alarms/)).toBeNull();
+    expect(screen.queryByText("No active alarms.")).toBeNull();
+  });
+
+  it("clears the load error once a refresh succeeds", async () => {
+    vi.mocked(listIcuAlarmsServerFn)
+      .mockRejectedValueOnce(new Error("timeout"))
+      .mockResolvedValue(ALARMS as never);
+    const user = userEvent.setup();
+    renderAlarms();
+
+    await screen.findByTestId("alarms-load-error");
+    await user.click(await screen.findByRole("button", { name: "Refresh" }));
+
+    await waitFor(() => expect(screen.queryByTestId("alarms-load-error")).toBeNull());
+    expect(await screen.findByText("heart_rate")).toBeInTheDocument();
+  });
+
+  it("toasts a fixed error and keeps the alarm active when acknowledging fails", async () => {
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    vi.mocked(listIcuAlarmsServerFn).mockResolvedValue(ALARMS as never);
+    vi.mocked(acknowledgeAlarmServerFn).mockRejectedValue(
+      new Error("permission denied for table icu_alarms"),
+    );
+    const user = userEvent.setup();
+    renderAlarms();
+
+    await user.click(await screen.findByRole("button", { name: "Acknowledge" }));
+
+    await waitFor(() =>
+      expect(addToast).toHaveBeenCalledWith({
+        type: "error",
+        title: "Couldn't acknowledge the alarm. Try again.",
+      }),
+    );
+    expect(JSON.stringify(addToast.mock.calls)).not.toContain("permission denied");
+    expect(screen.getByRole("button", { name: "Acknowledge" })).toBeInTheDocument();
   });
 });

@@ -61,13 +61,16 @@ const UPPER_TEETH = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 // Lower arch teeth (17-32)
 const LOWER_TEETH = [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
 
-/** Neutral teeth use theme tokens; the two findings keep their legend colours. */
+/**
+ * Every condition uses theme tokens. The two findings get a chart colour: a light tint of it as the
+ * fill and the full colour as the outline, so the number on top stays readable in light and dark.
+ */
 const CONDITION_COLORS: Record<string, string> = {
   healthy: "fill-card stroke-border",
-  caries: "fill-blue-200 stroke-blue-400",
+  caries: "fill-chart-2/30 stroke-chart-2",
   filled: "fill-muted stroke-muted-foreground",
   missing: "fill-transparent stroke-border",
-  root_canal: "fill-purple-200 stroke-purple-400",
+  root_canal: "fill-chart-4/30 stroke-chart-4",
 };
 
 function ToothShape({
@@ -115,7 +118,7 @@ function ToothShape({
         className={cn(
           "font-medium select-none",
           tooth.condition === "caries" || tooth.condition === "root_canal"
-            ? "fill-white"
+            ? "fill-foreground"
             : "fill-muted-foreground",
         )}
         transform={`rotate(${-pos.angle}, ${pos.cx}, ${pos.cy})`}

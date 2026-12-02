@@ -12,7 +12,7 @@ import {
   EmptyTitle,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui";
-import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_facilities/facilities/map")({
   component: FacilitiesMapPage,

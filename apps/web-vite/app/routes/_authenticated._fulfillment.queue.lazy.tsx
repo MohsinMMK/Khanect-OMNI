@@ -3,7 +3,7 @@ import { useState, useMemo, type ReactNode } from "react";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import { fulfillmentQueueQueryOptions, useTenantSessionQuery } from "@khanect/data-layer";
-import type { FulfillmentQueueResult, FulfillmentQueueItem } from "@khanect/data-layer";
+import type { FulfillmentQueueItem } from "@khanect/data-layer";
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -51,7 +51,7 @@ import {
   toastManager,
 } from "@khanect/ui";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
 
@@ -59,108 +59,6 @@ export const Route = createLazyFileRoute("/_authenticated/_fulfillment/queue")({
   component: FulfillmentQueuePage,
   pendingComponent: ContentSkeleton,
 });
-
-// ---------------------------------------------------------------------------
-// Demo data — shown when the backend returns no queue items
-// ---------------------------------------------------------------------------
-
-const NOW = Date.now();
-
-const DEMO_QUEUE: FulfillmentQueueResult = {
-  items: [
-    {
-      id: "demo-q1",
-      type: "pharmacy",
-      patient_name: "Raza Ahmed Khan",
-      description: "Paracetamol 500mg × 20 tabs — IP Bed 12",
-      status: "pending",
-      priority: "stat",
-      created_at: new Date(NOW - 5 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q2",
-      type: "pharmacy",
-      patient_name: "Omar Sharif",
-      description: "Insulin Glargine 100U/mL — 3 vials (ICU)",
-      status: "pending",
-      priority: "urgent",
-      created_at: new Date(NOW - 23 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q3",
-      type: "lab",
-      patient_name: "Fatima Malik",
-      description: "CBC with differential + blood culture × 2",
-      status: "pending",
-      priority: "urgent",
-      created_at: new Date(NOW - 12 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q4",
-      type: "diagnostic",
-      patient_name: "Amna Hussain",
-      description: "Portable chest X-ray — ICU Ward B",
-      status: "pending",
-      priority: "routine",
-      created_at: new Date(NOW - 45 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q5",
-      type: "service",
-      patient_name: "Ward B — Bed 14",
-      description: "IV line replacement + post-procedure blood draw",
-      status: "pending",
-      priority: "urgent",
-      created_at: new Date(NOW - 67 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q6",
-      type: "lab",
-      patient_name: "Hira Baig",
-      description: "Lipid panel + HbA1c — fasting sample collected",
-      status: "in_progress",
-      priority: "urgent",
-      created_at: new Date(NOW - 90 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q7",
-      type: "pharmacy",
-      patient_name: "Khalid Mehmood",
-      description: "Metformin 500mg × 60 tabs — OPD discharge",
-      status: "in_progress",
-      priority: "routine",
-      created_at: new Date(NOW - 105 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q8",
-      type: "pharmacy",
-      patient_name: "Sana Iqbal",
-      description: "Ceftriaxone 1g IV — post-op prophylaxis",
-      status: "completed",
-      priority: "routine",
-      created_at: new Date(NOW - 180 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q9",
-      type: "lab",
-      patient_name: "Tariq Hussain",
-      description: "Urine R/E + culture sensitivity",
-      status: "completed",
-      priority: "routine",
-      created_at: new Date(NOW - 210 * 60_000).toISOString(),
-    },
-    {
-      id: "demo-q10",
-      type: "service",
-      patient_name: "Ward A — Bed 7",
-      description: "Wheelchair transport to radiology",
-      status: "cancelled",
-      priority: "routine",
-      created_at: new Date(NOW - 240 * 60_000).toISOString(),
-    },
-  ],
-  pageInfo: { hasMore: false, total: 10, limit: 100, offset: 0 },
-};
 
 // ---------------------------------------------------------------------------
 // Filters
@@ -202,9 +100,9 @@ function FulfillmentQueuePage() {
   const queueQuery = useQuery(fulfillmentQueueQueryOptions(webRuntime, tenantId));
   const queueResult = queueQuery.data;
 
-  // Fall back to demo data when the backend returns an empty list
-  const isEmpty = queueResult ? queueResult.items.length === 0 : false;
-  const items = queueResult && isEmpty ? DEMO_QUEUE.items : (queueResult?.items ?? []);
+  const items = queueResult?.items ?? [];
+  // The tenant's queue really is empty (loaded, no items) — as opposed to filters hiding items.
+  const isQueueEmpty = queueResult !== undefined && items.length === 0;
   const warning = queueResult?.warning;
 
   const [activeStatus, setActiveStatus] = useState<StatusFilter>("all");
@@ -271,6 +169,9 @@ function FulfillmentQueuePage() {
         onSuccess: () => {
           toastManager.add({ type: "success", title: "Status updated" });
           setSheetOpen(false);
+        },
+        onError: () => {
+          toastManager.add({ type: "error", title: "Couldn't update the status. Try again." });
         },
       },
     );
@@ -362,11 +263,22 @@ function FulfillmentQueuePage() {
                   <EmptyMedia variant="icon">
                     <ClipboardListIcon />
                   </EmptyMedia>
-                  <EmptyTitle>No items match</EmptyTitle>
-                  <EmptyDescription>
-                    No queue items match the current filters. Try clearing filters or check back
-                    later.
-                  </EmptyDescription>
+                  {isQueueEmpty ? (
+                    <>
+                      <EmptyTitle>Queue is empty</EmptyTitle>
+                      <EmptyDescription>
+                        There are no pharmacy, lab or service orders for this hospital yet.
+                      </EmptyDescription>
+                    </>
+                  ) : (
+                    <>
+                      <EmptyTitle>No items match</EmptyTitle>
+                      <EmptyDescription>
+                        No queue items match the current filters. Try clearing filters or check
+                        back later.
+                      </EmptyDescription>
+                    </>
+                  )}
                 </EmptyHeader>
               </Empty>
             </FramePanel>

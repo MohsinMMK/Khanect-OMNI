@@ -35,7 +35,7 @@ import {
   deletePatientServerFn,
 } from "../lib/server-fns/patients";
 import { countActiveFilters } from "../components/patient/PatientFilterSheet";
-import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
 
 const STATUSES: PatientStatus[] = ["active", "admitted", "discharged", "critical"];
 

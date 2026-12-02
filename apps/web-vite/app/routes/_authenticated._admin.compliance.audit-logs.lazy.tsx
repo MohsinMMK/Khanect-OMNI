@@ -30,7 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@khanect/ui";
-import { DataCard, PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSurface } from "../components/shell/page-kit";
 import {
   CalendarIcon,
   ClipboardListIcon,

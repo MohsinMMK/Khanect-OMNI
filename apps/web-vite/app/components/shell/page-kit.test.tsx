@@ -217,10 +217,3 @@ describe("page kit (coss compositions)", () => {
   });
 });
 
-it("PageSurface.tsx re-exports the kit for existing imports", async () => {
-  const legacy = await import("./PageSurface");
-  const kit = await import("./page-kit");
-  for (const name of ["PageSurface", "PageHeader", "PageSection", "StatCard", "StatCardGrid"] as const) {
-    expect(legacy[name]).toBe(kit[name]);
-  }
-});

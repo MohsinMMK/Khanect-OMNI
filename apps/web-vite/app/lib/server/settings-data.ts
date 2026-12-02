@@ -14,6 +14,7 @@ import type {
 } from "@khanect/data-layer";
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
 import { createSupabaseServiceClient } from "../supabase/server";
+import { safeServerError } from "./safe-error";
 
 interface ProfileRow {
   id: string;
@@ -44,7 +45,7 @@ export async function fetchUserProfile({ userId }: { userId: string }) {
     .eq("id", userId)
     .single();
 
-  if (error) throw new Error(`Failed to fetch profile: ${error.message}`);
+  if (error) throw safeServerError("Failed to fetch profile", error);
 
   const row = data as ProfileRow;
 
@@ -90,7 +91,7 @@ export async function updateUserProfile({
 
   const { error } = await supabase.from("profiles").update(update).eq("id", userId);
 
-  if (error) throw new Error(`Failed to update profile: ${error.message}`);
+  if (error) throw safeServerError("Failed to update profile", error);
   return { success: true };
 }
 
@@ -148,7 +149,7 @@ export async function uploadAvatarToStorage({
     .upload(path, buffer, { contentType, upsert: true });
 
   if (error) {
-    throw new Error(`Failed to upload avatar: ${error.message}`);
+    throw safeServerError("Failed to upload avatar", error);
   }
 
   const { data: publicUrlData } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
@@ -184,7 +185,7 @@ export async function updateUserReminderSettings({
     })
     .eq("id", userId);
 
-  if (error) throw new Error(`Failed to update reminder settings: ${error.message}`);
+  if (error) throw safeServerError("Failed to update reminder settings", error);
   return { success: true };
 }
 
@@ -209,7 +210,7 @@ export async function fetchIntegrationSettings({ userId }: { userId: string }) {
     .eq("id", userId)
     .single();
 
-  if (error) throw new Error(`Failed to fetch integration settings: ${error.message}`);
+  if (error) throw safeServerError("Failed to fetch integration settings", error);
 
   const row = data as IntegrationSettingsRow;
   return {
@@ -241,6 +242,6 @@ export async function updateIntegrationSettings({
 
   const { error } = await supabase.from("profiles").update(update).eq("id", userId);
 
-  if (error) throw new Error(`Failed to update integration settings: ${error.message}`);
+  if (error) throw safeServerError("Failed to update integration settings", error);
   return { success: true };
 }

@@ -66,7 +66,7 @@ import {
   ToggleGroupItem,
 } from "@khanect/ui";
 import { cn } from "@khanect/ui/lib/utils";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 // ---------------------------------------------------------------------------
 // Runtime

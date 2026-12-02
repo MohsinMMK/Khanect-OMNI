@@ -38,7 +38,7 @@ import {
 import { AdjustStockDialog } from "../components/fulfillment/AdjustStockDialog";
 import { useState } from "react";
 import type { InventoryItem } from "@khanect/data-layer";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
 
@@ -193,6 +193,11 @@ function FulfillmentAlertsContent() {
                       {
                         onSuccess: () =>
                           toastManager.add({ type: "success", title: "Alert acknowledged" }),
+                        onError: () =>
+                          toastManager.add({
+                            type: "error",
+                            title: "Couldn't acknowledge the alert. Try again.",
+                          }),
                       },
                     );
                   }}

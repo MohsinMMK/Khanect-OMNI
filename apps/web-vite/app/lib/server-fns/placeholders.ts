@@ -13,6 +13,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import * as v from "valibot";
+import { jwtInterceptorMiddleware, tenantFunctionMiddleware } from "./middleware";
 
 export type ProviderPlaceholderRoute = {
   title: string;
@@ -39,13 +40,14 @@ export function parseProviderPlaceholderCatalog(
 }
 
 /**
- * Server function returning the full placeholder catalog. The catalog is
+ * Server function returning the full placeholder catalog (authenticated, like every server
+ * function: the JWT interceptor runs first, then tenant context validation). The catalog is
  * server-only: JSON is read inside the handler and never ships in the client
  * bundle — only the RPC stub returned by `createServerFn` is exposed to the client.
  */
-export const listProviderPlaceholdersServerFn = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Record<string, ProviderPlaceholderRoute>> => {
+export const listProviderPlaceholdersServerFn = createServerFn({ method: "GET" })
+  .middleware([jwtInterceptorMiddleware, tenantFunctionMiddleware])
+  .handler(async (): Promise<Record<string, ProviderPlaceholderRoute>> => {
     const { loadProviderPlaceholderCatalog } = await import("./placeholders.server");
     return loadProviderPlaceholderCatalog();
-  },
-);
+  });

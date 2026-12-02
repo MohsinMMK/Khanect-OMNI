@@ -32,9 +32,28 @@ interface AppShellProps {
  *                 └── content (py-4 md:py-6, px-4 lg:px-6)
  *
  * Content canvas is pure --background; cards use --card on top of it.
- * Outer frame is --sidebar (warmer taupe) — that contrast is intentional.
+ * Outer frame is --sidebar (the preset's sidebar token) — that contrast is intentional.
  */
 export function AppShell({ persona }: AppShellProps) {
+  // Hooks run before the unknown-persona guard below, so their order never changes between renders.
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement;
+        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+          return;
+        e.preventDefault();
+        setShortcutsOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const pathname = useRouterState().location.pathname;
+
   const SidebarComponent = {
     admin: AdminSidebar,
     provider: ProviderSidebar,
@@ -56,23 +75,6 @@ export function AppShell({ persona }: AppShellProps) {
   }
 
   const showRightDrawer = persona === "admin" || persona === "provider";
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const target = e.target as HTMLElement;
-        if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
-          return;
-        e.preventDefault();
-        setShortcutsOpen((open) => !open);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const pathname = useRouterState().location.pathname;
   // Fill-height routes lay out to the viewport and never scroll. The schedules are not among
   // them: their calendar sits below the header and stats, so the page scrolls to reach it.
   const isFillHeightRoute =

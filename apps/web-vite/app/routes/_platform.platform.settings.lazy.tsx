@@ -18,6 +18,7 @@ import {
 import {
   BellIcon,
   CheckIcon,
+  InfoIcon,
   MoonIcon,
   PaletteIcon,
   RotateCcwIcon,
@@ -41,6 +42,12 @@ import {
 import { PageHeader, PageSurface, SettingsSection } from "../components/shell/page-kit";
 
 const STORAGE_KEY = "khanect-platform-settings-v2";
+
+/**
+ * Honest copy for the security switches: no server reads these settings yet, so they do not
+ * change how sign-in or sessions behave.
+ */
+const SECURITY_NOT_ENFORCED_NOTICE = "Not yet enforced (stored in this browser only).";
 
 interface PersistedPlatformSettings {
   platformName: string;
@@ -117,16 +124,21 @@ export const Route = createLazyFileRoute("/_platform/platform/settings")({
 
 function PlatformSettingsPage() {
   const { isDark, setIsDark } = useTheme();
-  const [settings, setSettings] = useState<PersistedPlatformSettings>(loadSettings);
+  // The server cannot see localStorage, so the first render (SSR and hydration) always uses the
+  // defaults; the stored values are read after mount to avoid a hydration mismatch.
+  const [settings, setSettings] = useState<PersistedPlatformSettings>(DEFAULT_SETTINGS);
+  const [storedSettings, setStoredSettings] = useState<PersistedPlatformSettings>(DEFAULT_SETTINGS);
   const [saved, setSaved] = useState(false);
-  const [hasChanges, setHasChanges] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
 
   useEffect(() => {
-    const current = loadSettings();
-    setHasChanges(JSON.stringify(settings) !== JSON.stringify(current));
-  }, [settings]);
+    const stored = loadSettings();
+    setSettings(stored);
+    setStoredSettings(stored);
+  }, []);
+
+  const hasChanges = JSON.stringify(settings) !== JSON.stringify(storedSettings);
 
   const update = useCallback(
     <K extends keyof PersistedPlatformSettings>(key: K, value: PersistedPlatformSettings[K]) => {
@@ -144,22 +156,22 @@ function PlatformSettingsPage() {
       return;
     }
     saveSettings(settings);
+    setStoredSettings(settings);
     setSaved(true);
-    setHasChanges(false);
     setTimeout(() => setSaved(false), 2000);
   };
 
   const handleCancel = () => {
-    setSettings(loadSettings());
+    setSettings(storedSettings);
     setEmailError(null);
   };
 
   const handleResetToDefaults = () => {
     setSettings({ ...DEFAULT_SETTINGS });
     saveSettings({ ...DEFAULT_SETTINGS });
+    setStoredSettings({ ...DEFAULT_SETTINGS });
     setResetDialogOpen(false);
     setSaved(true);
-    setHasChanges(false);
     setTimeout(() => setSaved(false), 2000);
   };
 
@@ -226,10 +238,14 @@ function PlatformSettingsPage() {
       </SettingsSection>
 
       <SettingsSection icon={sectionIcon(ShieldIcon)} title="Security" description="Security and access settings">
+        <Alert data-testid="security-not-enforced">
+          <InfoIcon />
+          <AlertDescription>{SECURITY_NOT_ENFORCED_NOTICE}</AlertDescription>
+        </Alert>
         <SettingRow
           id="require-mfa"
           label="Require MFA"
-          description="Require two-factor authentication for all users"
+          description={`Require two-factor authentication for all users. ${SECURITY_NOT_ENFORCED_NOTICE}`}
         >
           <Switch
             id="require-mfa"
@@ -242,7 +258,7 @@ function PlatformSettingsPage() {
         <SettingRow
           id="auto-logout"
           label="Auto Logout"
-          description="Automatically log out inactive users"
+          description={`Automatically log out inactive users. ${SECURITY_NOT_ENFORCED_NOTICE}`}
         >
           <Switch
             id="auto-logout"
@@ -274,7 +290,7 @@ function PlatformSettingsPage() {
           </div>
         </SettingRow>
         <p className="text-xs text-muted-foreground">
-          Palette is locked to the official taupe preset (light/dark only).
+          Palette is locked to the coss neutral theme (light/dark only).
         </p>
       </SettingsSection>
 

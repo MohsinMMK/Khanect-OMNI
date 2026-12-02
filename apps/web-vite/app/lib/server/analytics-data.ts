@@ -3,6 +3,7 @@
  */
 
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
+import { safeServerError } from "./safe-error";
 
 export interface BedOccupancyForecast {
   current_occupancy: number;
@@ -52,7 +53,7 @@ export async function fetchBedOccupancyForecast(tenantId: string): Promise<BedOc
     .eq("tenant_id", tenantId);
 
   if (error) {
-    throw new Error(`Failed to fetch beds: ${error.message}`);
+    throw safeServerError("Failed to fetch beds", error);
   }
 
   const totalBeds = beds?.length ?? 0;
@@ -93,7 +94,7 @@ export async function fetchRevenueLeakage(tenantId: string): Promise<RevenueLeak
     .gte("created_at", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
 
   if (error) {
-    throw new Error(`Failed to fetch invoices: ${error.message}`);
+    throw safeServerError("Failed to fetch invoices", error);
   }
 
   const totalBilled =

@@ -1,5 +1,6 @@
 import { createSupabaseServiceClient } from "../supabase/server";
 import type { CreateAppointmentInput, Appointment } from "@khanect/data-layer";
+import { safeServerError } from "./safe-error";
 
 export async function insertTenantAppointment({
   tenantId,
@@ -29,7 +30,7 @@ export async function insertTenantAppointment({
     .select()
     .single();
   if (error)
-    throw new Error(`Failed to create appointment: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to create appointment", error);
   const r = row as any;
   return {
     id: r.id,

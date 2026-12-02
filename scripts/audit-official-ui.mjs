@@ -3,8 +3,8 @@
  * Audit authenticated web UI for non-official shadcn patterns.
  *
  * Scope: apps/web-vite/app/{routes,components,lib} excluding landing/
- * Includes auth routes. Fails on hex colors, non-lucide icon imports, and banned
- * patterns that fight the coss ui theme.
+ * Includes auth routes. Fails on hex colors, raw palette colours (bg-black, text-white, …),
+ * non-lucide icon imports, and banned patterns that fight the coss ui theme.
  *
  * Usage:
  *   node scripts/audit-official-ui.mjs
@@ -67,6 +67,13 @@ export const RULES = [
     re: /\bvariant=\{(?:\s*["'](?:success|warning|critical|normal)["']|[^}\n]*[?:]\s*["'](?:success|warning|critical|normal)["'])/,
   },
   { id: "custom-glow-shadow", re: /shadow-\[0_0_/ },
+  // Raw palette colours ignore the light/dark theme: use semantic tokens (bg-background, bg-muted,
+  // text-foreground, text-muted-foreground, text-destructive, chart-*) instead.
+  // Matches bg-black, hover:text-white/70, border-t-white, fill-blue-200; not bg-background.
+  {
+    id: "raw-palette-color",
+    re: /(?<![\w-])(?:bg|text|border(?:-[xytrblse])?|ring|fill|stroke)-(?:black|white|gray|slate|zinc|neutral|stone|red|green|blue|yellow)(?=$|[^\w-]|-\d)/,
+  },
   // Icons: lucide-react only (coss ui convention), imported directly as `…Icon` names.
   { id: "hugeicons-import", re: /from ["']@hugeicons\// },
   { id: "icon-wrapper-import", re: /from ["'][^"']*\bicons\/hugeicons["']/ },

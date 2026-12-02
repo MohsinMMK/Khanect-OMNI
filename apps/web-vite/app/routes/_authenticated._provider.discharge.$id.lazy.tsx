@@ -3,7 +3,7 @@ import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardPanel, Button, Badge } from "@khanect/ui";
 import { PrinterIcon } from "lucide-react";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/discharge/$id")({
   component: DischargeSummaryPage,

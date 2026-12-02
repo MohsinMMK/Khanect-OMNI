@@ -47,7 +47,7 @@ import {
   PageSurface,
   StatCard,
   StatCardGrid,
-} from "../components/shell/PageSurface";
+} from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_platform/platform")({
   component: PlatformOverviewPage,

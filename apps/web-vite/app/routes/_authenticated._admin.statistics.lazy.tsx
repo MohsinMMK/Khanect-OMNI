@@ -39,7 +39,7 @@ import { downloadStatisticsFile } from "../lib/statistics/export";
 import { buildStatisticsReportData } from "../lib/statistics/reporting-view-model";
 import type { DashboardStatsResult, StatisticsTrendDatum } from "../lib/server/view-types";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/statistics")({
   component: StatisticsPage,

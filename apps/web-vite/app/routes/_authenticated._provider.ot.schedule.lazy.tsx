@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createLazyFileRoute } from "@tanstack/react-router";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 import { CalendarNav } from "../components/schedule/CalendarNav";
 import {
   ScheduleCalendar,

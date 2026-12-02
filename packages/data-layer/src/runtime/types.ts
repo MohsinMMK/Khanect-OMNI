@@ -126,6 +126,8 @@ import type {
 export interface ScheduleWindowResult {
   events: ScheduleEvent[]
   warning?: string
+  /** True when the window holds more events than `events` (a row cap or the page limit cut it). */
+  truncated?: boolean
 }
 
 export interface PatientListResult {

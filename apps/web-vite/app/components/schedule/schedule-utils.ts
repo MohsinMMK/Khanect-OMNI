@@ -64,10 +64,12 @@ export function addDays(date: Date, amount: number): Date {
   return next;
 }
 
+/**
+ * The 1st of the month `amount` months from `date`'s month, at local midnight (as kloq's month step).
+ * Stepping to the 1st, not the same day, keeps 31 Jan → Feb from overflowing into March.
+ */
 function addMonths(date: Date, amount: number): Date {
-  const next = new Date(date);
-  next.setMonth(next.getMonth() + amount);
-  return next;
+  return new Date(date.getFullYear(), date.getMonth() + amount, 1);
 }
 
 /** Weeks start on Sunday across the app; ScheduleCalendar passes the same value to kloq. */
@@ -84,21 +86,24 @@ export function startOfWeek(date: Date): Date {
   return next;
 }
 
+/** The hospitals' zone. Pass it to every `Intl.DateTimeFormat` so SSR and the browser agree. */
+export const IST_TIME_ZONE = "Asia/Kolkata";
+
 /** IST has no daylight saving: every Kolkata wall-clock time is UTC+05:30. */
 const IST_OFFSET = "+05:30";
 const IST_DAY = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Kolkata",
+  timeZone: IST_TIME_ZONE,
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
 });
 const IST_TIME = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
+  timeZone: IST_TIME_ZONE,
   hour: "numeric",
   minute: "2-digit",
 });
 const IST_DATE_LONG = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
+  timeZone: IST_TIME_ZONE,
   weekday: "long",
   day: "numeric",
   month: "long",
@@ -135,6 +140,16 @@ export function dayKeyOf(anchor: Date): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+/**
+ * `value` if it is a real calendar day written `YYYY-MM-DD`, else undefined. Rejects impossible
+ * days such as `2026-02-31` (which `Date` would silently roll into March), so a `?date=` deep link
+ * either names the day it says or is ignored.
+ */
+export function parseDayKey(value: unknown): string | undefined {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  return dayKeyOf(anchorFromDayKey(value)) === value ? value : undefined;
+}
+
 /** The anchor (local midnight) of a `YYYY-MM-DD` day. */
 export function anchorFromDayKey(dayKey: string): Date {
   const [year, month, day] = dayKey.split("-").map(Number);
@@ -146,6 +161,20 @@ export function istToday(now: Date = new Date()): Date {
   return anchorFromDayKey(istDayKey(now));
 }
 
+const IST_HOUR_FORMAT = new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric",
+  hourCycle: "h23",
+  timeZone: IST_TIME_ZONE,
+});
+
+/** Time-of-day greeting for the IST clock, so a UTC server and an IST browser agree. */
+export function istGreeting(now: Date = new Date()): "Good morning" | "Good afternoon" | "Good evening" {
+  const hour = Number(IST_HOUR_FORMAT.format(now));
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 /** The events on an anchor's IST day, in time order. */
 export function eventsForDay(events: ReadonlyArray<ScheduleEvent>, anchor: Date): ScheduleEvent[] {
   const dayKey = dayKeyOf(anchor);
@@ -154,7 +183,7 @@ export function eventsForDay(events: ReadonlyArray<ScheduleEvent>, anchor: Date)
     .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
 }
 
-/** One step of the calendar nav: a day, a week or a month, on the anchor's calendar. */
+/** One step of the calendar nav: a day or a week on the anchor's calendar, or to the 1st of a month. */
 export function stepDate(unit: ScheduleViewMode, date: Date, direction: -1 | 1): Date {
   return unit === "month" ? addMonths(date, direction) : addDays(date, direction * (unit === "week" ? 7 : 1));
 }

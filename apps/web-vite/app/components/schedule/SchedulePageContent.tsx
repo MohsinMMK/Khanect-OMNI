@@ -8,7 +8,15 @@ import {
   useSetScheduleEventStatusMutation,
   useTenantSessionQuery,
 } from "@khanect/data-layer";
-import { Alert, AlertDescription, Skeleton } from "@khanect/ui";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Skeleton,
+} from "@khanect/ui";
+import { CircleAlertIcon, InfoIcon, RefreshCwIcon } from "lucide-react";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
 import { ScheduleHeader } from "./ScheduleHeader";
 import { ScheduleStats } from "./ScheduleStats";
@@ -22,6 +30,13 @@ import {
 } from "./schedule-utils";
 
 const webRuntime = createWebRuntime();
+
+/** Fixed copy for a failed load: the server's error text never reaches the page (SafeMessage). */
+export const SCHEDULE_LOAD_ERROR = "The schedule couldn't be loaded. Check your connection and try again.";
+
+/** Shown when the server says the window holds more events than it returned. */
+export const SCHEDULE_TRUNCATED_WARNING =
+  "Not every appointment in this range is shown. Narrow the view or add filters to see them all.";
 
 /** kloq also has a timeline view; the admin and provider schedule offer day, week and month only. */
 function isScheduleViewMode(view: ScheduleCalendarView): view is ScheduleViewMode {
@@ -114,6 +129,10 @@ export function SchedulePageContent({
     placeholderData: keepPreviousData,
   });
   const events = scheduleQuery.data?.events ?? [];
+  // A failed first load has no events to show: an empty calendar with zero stats would read as
+  // "nothing booked", so the error replaces them. A failed refetch keeps the events it has.
+  const loadFailed = scheduleQuery.isError;
+  const showSchedule = !loadFailed || Boolean(scheduleQuery.data);
 
   const resolvePatient = React.useCallback(
     (event: ScheduleEvent) => {
@@ -171,9 +190,27 @@ export function SchedulePageContent({
         patientOptions={formOptionsQuery.data?.patients ?? []}
         surface={surface}
         showProviderFilter={!isProviderSurface}
-        showCreateButton={!isProviderSurface}
         totalEvents={events.length}
       />
+
+      {loadFailed ? (
+        <Alert variant="error">
+          <CircleAlertIcon />
+          <AlertTitle>Couldn&apos;t load the schedule</AlertTitle>
+          <AlertDescription>{SCHEDULE_LOAD_ERROR}</AlertDescription>
+          <AlertAction>
+            <Button
+              variant="outline"
+              size="xs"
+              disabled={scheduleQuery.isFetching}
+              onClick={() => void scheduleQuery.refetch()}
+            >
+              <RefreshCwIcon data-icon="inline-start" />
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
+      ) : null}
 
       {scheduleQuery.data?.warning ? (
         <Alert>
@@ -181,22 +218,33 @@ export function SchedulePageContent({
         </Alert>
       ) : null}
 
-      <ScheduleStats events={events} />
+      {scheduleQuery.data?.truncated ? (
+        <Alert>
+          <InfoIcon />
+          <AlertDescription>{SCHEDULE_TRUNCATED_WARNING}</AlertDescription>
+        </Alert>
+      ) : null}
 
-      <div className="h-[32rem] sm:h-[44rem]">
-        {isInitialLoading ? (
-          <Skeleton className="h-full w-full" />
-        ) : (
-          <ScheduleCalendar
-            items={items}
-            view={view}
-            date={anchor}
-            onOpenItem={setSelectedEventId}
-            onViewChange={handleCalendarViewChange}
-            onDateChange={setAnchor}
-          />
-        )}
-      </div>
+      {showSchedule ? (
+        <>
+          <ScheduleStats events={events} />
+
+          <div className="h-[32rem] sm:h-[44rem]">
+            {isInitialLoading ? (
+              <Skeleton className="h-full w-full" />
+            ) : (
+              <ScheduleCalendar
+                items={items}
+                view={view}
+                date={anchor}
+                onOpenItem={setSelectedEventId}
+                onViewChange={handleCalendarViewChange}
+                onDateChange={setAnchor}
+              />
+            )}
+          </div>
+        </>
+      ) : null}
 
       <AppointmentDetailSheet
         event={selectedEvent}

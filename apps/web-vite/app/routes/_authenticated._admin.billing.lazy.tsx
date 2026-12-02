@@ -21,7 +21,7 @@ import { ClaimDetailSheet } from "../components/claims/ClaimDetailSheet";
 import { claimsListQueryOptions, claimKeys } from "../lib/server-fns/claims";
 import type { InsuranceClaim } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/billing")({
   component: BillingPage,

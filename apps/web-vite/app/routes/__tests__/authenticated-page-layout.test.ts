@@ -26,17 +26,11 @@ function routeFiles() {
 
 describe("authenticated page layout contract", () => {
   it("provides shared page surface and header primitives", () => {
-    const barrelPath = join(appRoot, "components/shell/PageSurface.tsx");
     const kitPath = join(appRoot, "components/shell/page-kit.tsx");
 
-    expect(existsSync(barrelPath)).toBe(true);
+    // page-kit is the single entry point; the old PageSurface.tsx re-export barrel is gone.
+    expect(existsSync(join(appRoot, "components/shell/PageSurface.tsx"))).toBe(false);
     expect(existsSync(kitPath)).toBe(true);
-
-    // Compatibility barrel re-exports from the official page kit.
-    const barrel = readFileSync(barrelPath, "utf8");
-    expect(barrel).toContain('from "./page-kit"');
-    expect(barrel).toContain("PageSurface");
-    expect(barrel).toContain("PageHeader");
 
     // Implementations live in page-kit (coss AppHeader pattern; rendering is covered by page-kit.test.tsx).
     const kit = readFileSync(kitPath, "utf8");

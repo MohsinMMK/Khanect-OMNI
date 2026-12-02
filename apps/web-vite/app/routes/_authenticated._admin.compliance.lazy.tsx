@@ -5,7 +5,7 @@ import { complianceListQueryOptions } from "../lib/server-fns/compliance";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { Badge } from "@khanect/ui";
 import { Card, CardPanel } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/compliance")({
   component: CompliancePage,

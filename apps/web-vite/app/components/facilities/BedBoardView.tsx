@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { PageHeader, PageSurface } from "../shell/PageSurface";
+import { PageHeader, PageSurface } from "../shell/page-kit";
 import { BED_STATUS, BedTile, WardBedsCard, type BedStatus } from "./BedCard";
 
 interface BedItem {

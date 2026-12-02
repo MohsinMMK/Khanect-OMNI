@@ -67,8 +67,9 @@ import {
 } from "lucide-react";
 
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 import { createWebRuntime } from "../lib/data-layer/runtime";
+import { IST_TIME_ZONE, istGreeting, istToday, scheduleWindowInput } from "../components/schedule/schedule-utils";
 
 const webRuntime = createWebRuntime();
 
@@ -78,7 +79,8 @@ export const Route = createLazyFileRoute("/_authenticated/_provider/provider")({
 });
 
 function ProviderDashboardPage() {
-  const todayWindow = getTodayWindow();
+  // Today is the IST day on the server and in every browser; the loader prefetched this exact input.
+  const todayWindow = scheduleWindowInput("day", istToday());
   const sessionQuery = useTenantSessionQuery(webRuntime);
   const { data: scheduleResult } = useSuspenseQuery(
     scheduleWindowQueryOptions(webRuntime, todayWindow),
@@ -144,7 +146,7 @@ function ProviderDashboardPage() {
             </Badge>
             <div className="flex flex-col gap-1">
               <h2 className="font-heading text-2xl font-bold">
-                {getGreeting()}, {providerName}
+                {istGreeting()}, {providerName}
               </h2>
               <FrameDescription className="max-w-2xl">
                 Clinical worklist, pending tasks, and smart alerts for your shift at {tenantName}.
@@ -482,24 +484,9 @@ function QuickActions() {
   );
 }
 
-function getTodayWindow() {
-  const now = new Date();
-  const dayStart = new Date(now);
-  dayStart.setHours(0, 0, 0, 0);
-  const dayEnd = new Date(now);
-  dayEnd.setHours(23, 59, 59, 999);
-  return { from: dayStart.toISOString(), to: dayEnd.toISOString() };
-}
-
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-}
-
 function formatTime(value: string) {
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
@@ -507,6 +494,7 @@ function formatTime(value: string) {
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TIME_ZONE,
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -517,6 +505,7 @@ function formatRelativeDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "time unavailable";
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TIME_ZONE,
     day: "numeric",
     month: "short",
     hour: "2-digit",

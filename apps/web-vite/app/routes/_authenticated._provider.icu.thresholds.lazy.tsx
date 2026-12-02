@@ -1,7 +1,10 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { InfoIcon, TriangleAlertIcon } from "lucide-react";
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Table,
   TableHeader,
   TableBody,
@@ -18,9 +21,9 @@ import {
   Button,
   cn,
 } from "@khanect/ui";
-import { DataCard, PageHeader, PageSurface } from "../../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSurface } from "../components/shell/page-kit";
 
-export const Route = createLazyFileRoute("/icu/thresholds")({
+export const Route = createLazyFileRoute("/_authenticated/_provider/icu/thresholds")({
   component: ThresholdsPage,
 });
 
@@ -63,29 +66,15 @@ const INITIAL_ROWS: ThresholdRow[] = VITALS.map((v) => ({
   enabled: true,
 }));
 
+/**
+ * No server function stores alarm thresholds yet, so edits here only live in this page's state.
+ * Saving is disabled and the page says so, rather than pretending to persist clinical settings.
+ */
 function ThresholdsPage() {
   const [rows, setRows] = useState<ThresholdRow[]>(INITIAL_ROWS);
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
 
   const updateRow = (id: string, patch: Partial<ThresholdRow>) => {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-    setSaved((prev) => ({ ...prev, [id]: false }));
-  };
-
-  const handleSaveRow = (id: string) => {
-    setSaved((prev) => ({ ...prev, [id]: true }));
-    setTimeout(() => {
-      setSaved((prev) => ({ ...prev, [id]: false }));
-    }, 2000);
-  };
-
-  const handleSaveAll = () => {
-    const next: Record<string, boolean> = {};
-    rows.forEach((r) => (next[r.id] = true));
-    setSaved(next);
-    setTimeout(() => {
-      setSaved({});
-    }, 2000);
   };
 
   return (
@@ -94,11 +83,20 @@ function ThresholdsPage() {
         title="Alarm Thresholds"
         description="Configure vital sign alarm thresholds for ICU monitoring"
         actions={
-          <Button onClick={handleSaveAll} className="shrink-0">
-            Save All
+          <Button disabled className="shrink-0">
+            Save All (not yet persisted)
           </Button>
         }
       />
+
+      <Alert data-testid="thresholds-not-persisted">
+        <InfoIcon aria-hidden="true" />
+        <AlertTitle>Not yet persisted</AlertTitle>
+        <AlertDescription>
+          Threshold changes are not saved and do not change live ICU alarms. They are lost when you
+          leave this page.
+        </AlertDescription>
+      </Alert>
 
       <DataCard
         title="Thresholds"
@@ -113,7 +111,6 @@ function ThresholdsPage() {
               <TableHead>Max</TableHead>
               <TableHead>Severity</TableHead>
               <TableHead>Enabled</TableHead>
-              <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -166,23 +163,6 @@ function ThresholdsPage() {
                     checked={row.enabled}
                     onCheckedChange={(v) => updateRow(row.id, { enabled: v })}
                   />
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleSaveRow(row.id)}
-                    className={cn("gap-1.5", saved[row.id] && "border-primary text-primary")}
-                  >
-                    {saved[row.id] ? (
-                      <>
-                        <CircleCheckIcon data-icon="inline-end" />
-                        Saved
-                      </>
-                    ) : (
-                      "Save"
-                    )}
-                  </Button>
                 </TableCell>
               </TableRow>
             ))}

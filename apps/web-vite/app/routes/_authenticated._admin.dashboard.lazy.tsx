@@ -12,7 +12,7 @@ import { createWebRuntime } from "../lib/data-layer/runtime";
 import { useDashboardLayout } from "../lib/dashboard/useDashboardLayout";
 import type { BedAvailabilityWidgetProps } from "../components/dashboard/widgets/BedAvailabilityWidget";
 import { statisticsOverviewQueryOptions } from "../lib/server-fns/statistics";
-import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface, shellContentFillClass } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
 

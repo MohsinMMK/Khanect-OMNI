@@ -10,6 +10,7 @@
  */
 
 import { createRequestSupabaseServerClient } from "../supabase/request.server";
+import { safeServerError } from "./safe-error";
 import type { ScheduleWindowInput } from "@khanect/data-layer";
 
 // ---------------------------------------------------------------------------
@@ -89,12 +90,6 @@ function normalizeRole(role: string | null | undefined): string {
     .replace(/[\s-]+/g, "_");
 }
 
-function startOfDay(date: Date): Date {
-  const value = new Date(date);
-  value.setHours(0, 0, 0, 0);
-  return value;
-}
-
 function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60_000);
 }
@@ -169,6 +164,11 @@ export interface ScheduleEventItem {
 export interface ScheduleWindowResult {
   events: ScheduleEventItem[];
   warning: string | null;
+  /**
+   * True when the window holds more events than were returned: a table hit its row cap or the
+   * page `limit` cut the list. The UI must say so instead of showing a silently partial calendar.
+   */
+  truncated: boolean;
 }
 
 export interface ScheduleOptionItem {
@@ -205,6 +205,17 @@ export interface SetScheduleEventStatusParams {
 // fetchTenantScheduleWindow
 // ---------------------------------------------------------------------------
 
+/** Rows read per table for one window (and the default page size). */
+export const SCHEDULE_ROW_CAP = 300;
+
+/**
+ * Asks for one row past the cap so a full window can be told apart from a cut one, then drops it.
+ * Returns the rows to use and whether more existed.
+ */
+function capRows<T>(rows: readonly T[]): { rows: T[]; capped: boolean } {
+  return { rows: rows.slice(0, SCHEDULE_ROW_CAP), capped: rows.length > SCHEDULE_ROW_CAP };
+}
+
 /**
  * Returns schedule events (appointments + tasks) for a time window,
  * explicitly scoped to `tenantId`.
@@ -223,19 +234,18 @@ export async function fetchTenantScheduleWindow({
 
   const supabase = await createRequestSupabaseServerClient();
   const normalizedRole = normalizeRole(role);
-  const from = new Date(input.from);
-  const to = new Date(input.to);
-  const windowStart = startOfDay(from);
-  const windowEnd = new Date(to);
-  const startIso = windowStart.toISOString();
-  const endIso = windowEnd.toISOString();
+  // The client sends the exact window it draws (IST midnights, `to` exclusive). Rounding `from` to
+  // the server's own midnight would pull in up to a day of earlier events on a UTC host.
+  const startIso = new Date(input.from).toISOString();
+  const endIso = new Date(input.to).toISOString();
   const search = input.search?.trim().toLowerCase() ?? "";
   const sortBy = input.sortBy ?? "scheduledAt";
   const sortDirection = input.sortDirection ?? "asc";
-  const limit = input.limit ?? 300;
+  const limit = input.limit ?? SCHEDULE_ROW_CAP;
   const offset = input.offset ?? 0;
   const statusFilter = input.status as readonly string[] | undefined;
   const warnings: string[] = [];
+  let rowsCapped = false;
 
   let appointmentRows: AppointmentRow[] = [];
 
@@ -260,13 +270,15 @@ export async function fetchTenantScheduleWindow({
       appointmentQuery = appointmentQuery.eq("provider_id", profileId);
     }
 
-    appointmentQuery = appointmentQuery.limit(300);
+    appointmentQuery = appointmentQuery.limit(SCHEDULE_ROW_CAP + 1);
 
     const { data, error } = await appointmentQuery;
     if (error) {
       warnings.push("appointments");
     } else {
-      appointmentRows = (data ?? []) as AppointmentRow[];
+      const capped = capRows((data ?? []) as AppointmentRow[]);
+      appointmentRows = capped.rows;
+      rowsCapped ||= capped.capped;
     }
   }
 
@@ -282,14 +294,16 @@ export async function fetchTenantScheduleWindow({
     taskQuery = taskQuery.eq("assigned_to", profileId);
   }
 
-  taskQuery = taskQuery.limit(300);
+  taskQuery = taskQuery.limit(SCHEDULE_ROW_CAP + 1);
 
   const { data: taskData, error: taskError } = await taskQuery;
   if (taskError) {
     warnings.push("tasks");
   }
 
-  const taskRows = (taskData ?? []) as TaskRow[];
+  const cappedTasks = capRows((taskData ?? []) as TaskRow[]);
+  const taskRows = cappedTasks.rows;
+  rowsCapped ||= cappedTasks.capped;
 
   const events: ScheduleEventItem[] = [];
 
@@ -377,6 +391,7 @@ export async function fetchTenantScheduleWindow({
   return {
     events: pagedEvents,
     warning: warnings.length > 0 ? "Some schedule data could not be loaded." : null,
+    truncated: rowsCapped || sortedEvents.length > offset + limit,
   };
 }
 
@@ -489,6 +504,6 @@ export async function setTenantScheduleEventStatus({
   const { error } = await query.select();
 
   if (error) {
-    throw new Error(`Failed to update appointment status: ${error.message}`);
+    throw safeServerError("Failed to update appointment status", error);
   }
 }

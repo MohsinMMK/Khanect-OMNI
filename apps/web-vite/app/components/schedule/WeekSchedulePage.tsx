@@ -22,10 +22,17 @@ import {
 } from "@khanect/ui";
 import { CalendarDaysIcon, CircleAlertIcon, ClockIcon } from "lucide-react";
 import { createWebRuntime } from "../../lib/data-layer/runtime";
-import { PageHeader, PageSurface } from "../shell/PageSurface";
+import { PageHeader, PageSurface } from "../shell/page-kit";
 import { CalendarNav } from "./CalendarNav";
 import { ScheduleCalendar } from "./ScheduleCalendar";
-import { STATUS_META, formatIstTime, istToday, scheduleItems, weekWindow } from "./schedule-utils";
+import {
+  IST_TIME_ZONE,
+  STATUS_META,
+  formatIstTime,
+  istToday,
+  scheduleItems,
+  weekWindow,
+} from "./schedule-utils";
 
 const webRuntime = createWebRuntime();
 
@@ -114,7 +121,7 @@ function ScheduleItemDrawer({ event, onClose }: { event: ScheduleEvent | null; o
               <DrawerTitle>{titleOf(event)}</DrawerTitle>
               <DrawerDescription>
                 {start.toLocaleDateString("en-IN", {
-                  timeZone: "Asia/Kolkata",
+                  timeZone: IST_TIME_ZONE,
                   weekday: "long",
                   day: "numeric",
                   month: "long",

@@ -29,7 +29,7 @@ describe("platform settings source contract", () => {
     expect(source).not.toContain("setAccent");
     expect(source).not.toContain("bg-secondary");
     expect(source).not.toContain("bg-primary/10");
-    expect(source).toContain("official taupe preset");
+    expect(source).toContain("coss neutral theme");
   });
 
   it("does not contain the old broken light/dark/system theme select", () => {

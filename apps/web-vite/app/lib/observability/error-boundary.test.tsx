@@ -69,3 +69,24 @@ describe("ErrorBoundary default fallback", () => {
     expect(screen.getByText("custom")).toBeInTheDocument();
   });
 });
+
+describe("route error components", () => {
+  it("observability no longer ships a duplicate RouteErrorComponent (RouteErrorCard is the one)", async () => {
+    const observability = await import("./index");
+    const boundary = await import("./error-boundary");
+    expect(Object.keys(observability)).not.toContain("RouteErrorComponent");
+    expect(Object.keys(boundary)).not.toContain("RouteErrorComponent");
+  });
+
+  it("the facilities beds route renders the shared RouteErrorCard", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const route = readFileSync(
+      resolve(import.meta.dirname, "../../routes/_authenticated._facilities.facilities_.beds.tsx"),
+      "utf8",
+    );
+    expect(route).toContain('import { RouteErrorCard } from "../components/shell/error-components"');
+    expect(route).toMatch(/errorComponent: BedsRouteError/);
+    expect(route).toMatch(/<RouteErrorCard title="Could not load beds" error=\{error\} \/>/);
+  });
+});

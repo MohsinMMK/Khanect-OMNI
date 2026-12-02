@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { exportInvoiceToPdf } from "@/lib/billing/export-invoice";
 import { BillingTable } from "./BillingTable";
 import type { Invoice } from "./ExpandableInvoiceRow";
 
@@ -111,5 +112,34 @@ describe("BillingTable", () => {
     await user.click(screen.getByRole("button", { name: "Set Payment" }));
 
     expect(onPaymentClick).toHaveBeenCalledWith(inv);
+  });
+
+  it("offers only invoice actions that do something: no dead Download or Print", async () => {
+    const user = userEvent.setup({ delay: null });
+    render(<BillingTable invoices={[invoice()]} isLoading={false} onPaymentClick={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Show bill details for #INV-2026-001" }));
+    expect(screen.queryByRole("button", { name: "Download invoice" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Print invoice" })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Invoice inv-001 actions" }));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Export PDF"]);
+  });
+
+  it("exports the invoice PDF from the row menu and from the expanded invoice", async () => {
+    const user = userEvent.setup({ delay: null });
+    const inv = invoice();
+    vi.mocked(exportInvoiceToPdf).mockClear();
+    render(<BillingTable invoices={[inv]} isLoading={false} onPaymentClick={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Invoice inv-001 actions" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Export PDF" }));
+    expect(exportInvoiceToPdf).toHaveBeenLastCalledWith(inv);
+
+    await user.click(screen.getByRole("button", { name: "Show bill details for #INV-2026-001" }));
+    const exportButtons = screen.getAllByRole("button", { name: "Export invoice to PDF" });
+    await user.click(exportButtons.at(-1)!);
+    expect(exportInvoiceToPdf).toHaveBeenCalledTimes(2);
   });
 });

@@ -12,7 +12,7 @@ import {
 import { cn } from "@khanect/ui/lib/utils";
 import { ActivityIcon, GaugeIcon, HeartIcon, RefreshCwIcon, WindIcon } from "lucide-react";
 import { listIcuBedsServerFn } from "@/lib/server-fns/icu";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/nurse-station")({
   component: NurseStationPage,

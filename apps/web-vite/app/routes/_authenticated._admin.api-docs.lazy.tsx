@@ -27,7 +27,7 @@ import {
 } from "@khanect/ui";
 import { useState, useMemo } from "react";
 import { CheckIcon, CopyIcon, SearchIcon, SearchXIcon, XIcon } from "lucide-react";
-import { DataCard, PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/api-docs")({
   component: APIDocsPage,

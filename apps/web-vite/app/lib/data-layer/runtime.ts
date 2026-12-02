@@ -222,6 +222,7 @@ export function createWebRuntime(): DataLayerRuntime {
             }),
           ),
           warning: result.warning ?? undefined,
+          truncated: result.truncated,
         };
       },
 

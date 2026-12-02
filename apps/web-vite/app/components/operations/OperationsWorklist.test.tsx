@@ -149,14 +149,33 @@ describe("OperationsWorklist", () => {
     expect(formatOperationsDate(undefined)).toBe("-");
     expect(formatOperationsDateTime(undefined)).toBe("-");
     expect(formatOperationsDate("2026-11-10T09:30:00Z")).toBe(
-      new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date("2026-11-10T09:30:00Z")),
-    );
-    expect(formatOperationsDateTime("2026-11-10T09:30:00Z")).toBe(
-      new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(
+      new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }).format(
         new Date("2026-11-10T09:30:00Z"),
       ),
     );
+    expect(formatOperationsDateTime("2026-11-10T09:30:00Z")).toBe(
+      new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date("2026-11-10T09:30:00Z")),
+    );
     expect(formatOperationsInr(125000)).toBe("₹1,25,000");
+  });
+
+  it("formats in IST whatever the machine zone, so SSR (UTC) and the browser agree", () => {
+    // 20:00Z on 10 Nov is 01:30 on 11 Nov in Kolkata, still 10 Nov in UTC.
+    const instant = "2026-11-10T20:00:00Z";
+    const utcDay = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", dateStyle: "medium" }).format(
+      new Date(instant),
+    );
+    const istDay = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }).format(
+      new Date(instant),
+    );
+    expect(istDay).not.toBe(utcDay);
+    expect(formatOperationsDate(instant)).toBe(istDay);
+    expect(formatOperationsDate(instant)).toContain("11");
+    expect(formatOperationsDateTime(instant)).toMatch(/1:30\s?am/i);
   });
 
   it("StatusPill shows the status with spaces instead of underscores", () => {

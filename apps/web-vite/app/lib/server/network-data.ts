@@ -4,6 +4,7 @@
 
 import { getTenantSession } from "./session.server";
 import { getEncoreApiBaseUrl } from "./encore-fetch";
+import { safeServerError } from "./safe-error";
 
 async function apiHeaders() {
   const session = await getTenantSession();
@@ -19,8 +20,8 @@ async function safeFetch<T>(url: string, init?: RequestInit): Promise<T> {
     headers: { ...(await apiHeaders()), ...init?.headers },
   });
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`${res.status}: ${text || res.statusText}`);
+    const body = await res.text().catch(() => "");
+    throw safeServerError("Network analytics request failed", { url, status: res.status, body });
   }
   return res.json() as Promise<T>;
 }

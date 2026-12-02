@@ -113,3 +113,67 @@ describe("ScheduleHeader status filter", () => {
     expect(onStatusChange).toHaveBeenLastCalledWith("all");
   });
 });
+
+describe("ScheduleHeader new appointment button", () => {
+  it("is hidden when there is no new-appointment flow to open", () => {
+    renderHeader();
+    expect(screen.queryByRole("button", { name: /New appointment/ })).toBeNull();
+  });
+
+  it("is shown and opens the flow when a handler is given", async () => {
+    const user = userEvent.setup();
+    const onCreateClick = vi.fn();
+    renderHeader({ onCreateClick });
+
+    await user.click(screen.getByRole("button", { name: /New appointment/ }));
+    expect(onCreateClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ScheduleHeader reset all", () => {
+  it("counts the search as an active filter", async () => {
+    const user = userEvent.setup();
+    renderHeader({ search: "asha" });
+
+    const filters = screen.getByRole("button", { name: /Filters/ });
+    expect(filters).toHaveTextContent("1");
+    await user.click(filters);
+    expect(await screen.findByRole("button", { name: "Reset all" })).toBeInTheDocument();
+  });
+
+  it("clears every filter the badge counts, the search included", async () => {
+    const user = userEvent.setup();
+    const onStatusChange = vi.fn();
+    const onProviderChange = vi.fn();
+    const onPatientChange = vi.fn();
+    const onSearchChange = vi.fn();
+    renderHeader({
+      search: "asha",
+      statusFilter: "confirmed",
+      providerFilter: "prov-1",
+      patientFilter: "pat-1",
+      onStatusChange,
+      onProviderChange,
+      onPatientChange,
+      onSearchChange,
+    });
+
+    const filters = screen.getByRole("button", { name: /Filters/ });
+    expect(filters).toHaveTextContent("4");
+    await user.click(filters);
+    await user.click(await screen.findByRole("button", { name: "Reset all" }));
+
+    expect(onStatusChange).toHaveBeenLastCalledWith("all");
+    expect(onProviderChange).toHaveBeenLastCalledWith("");
+    expect(onPatientChange).toHaveBeenLastCalledWith("");
+    expect(onSearchChange).toHaveBeenLastCalledWith("");
+  });
+
+  it("is not offered when nothing is filtered", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    await user.click(screen.getByRole("button", { name: /Filters/ }));
+    await screen.findByRole("heading", { name: "Refine results" });
+    expect(screen.queryByRole("button", { name: "Reset all" })).toBeNull();
+  });
+});

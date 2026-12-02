@@ -40,3 +40,51 @@ describe("DentalChart", () => {
     expect(screen.queryByText("#5")).not.toBeInTheDocument();
   });
 });
+
+describe("DentalChart colours", () => {
+  /** The rect and number of one tooth, found by its number. */
+  function tooth(container: HTMLElement, number: string) {
+    const text = Array.from(container.querySelectorAll("svg text")).find(
+      (el) => el.textContent === number,
+    )!;
+    const rect = text.parentElement!.querySelector("rect")!;
+    return { rect: rect.getAttribute("class") ?? "", text: text.getAttribute("class") ?? "" };
+  }
+
+  it("draws a finding (caries) with theme chart tokens, not raw palette colours", () => {
+    const { container } = render(<DentalChart />);
+    // Tooth 22 is a demo caries finding.
+    const caries = tooth(container, "22");
+    expect(caries.rect).toContain("fill-chart-2/30");
+    expect(caries.rect).toContain("stroke-chart-2");
+    expect(caries.text).toContain("fill-foreground");
+  });
+
+  it("draws a root canal with its own chart token", () => {
+    const { container } = render(
+      <DentalChart teeth={[{ number: 3, condition: "root_canal" }]} />,
+    );
+    const rootCanal = tooth(container, "3");
+    expect(rootCanal.rect).toContain("fill-chart-4/30");
+    expect(rootCanal.rect).toContain("stroke-chart-4");
+  });
+
+  it("uses no raw palette colour anywhere in the chart", () => {
+    const { container } = render(
+      <DentalChart
+        teeth={[
+          { number: 1, condition: "healthy" },
+          { number: 2, condition: "filled" },
+          { number: 3, condition: "root_canal" },
+          { number: 4, condition: "missing" },
+        ]}
+      />,
+    );
+    const classes = Array.from(container.querySelectorAll("svg *")).map(
+      (el) => el.getAttribute("class") ?? "",
+    );
+    for (const cls of classes) {
+      expect(cls).not.toMatch(/(?:fill|stroke)-(?:white|black|blue|purple|gray)/);
+    }
+  });
+});

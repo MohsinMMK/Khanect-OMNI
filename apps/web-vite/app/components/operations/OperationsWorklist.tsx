@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@khanect/ui";
 import { DataCard, PageHeader, PageSurface } from "@/components/shell/page-kit";
+import { IST_TIME_ZONE } from "@/components/schedule/schedule-utils";
 
 /**
  * Shared operations worklist (facilities, insurance/TPA, platform, supply chain): a page header and
@@ -105,16 +106,27 @@ export function StatusPill({ value }: { value: string }) {
   );
 }
 
-/** Medium date in en-IN, or "-" when missing. */
+/*
+ * Dates are formatted in the hospitals' zone (IST), not the machine's: the server renders these
+ * pages in UTC and the browser hydrates them in its own zone, so a zone-less format can disagree.
+ */
+const OPERATIONS_DATE = new Intl.DateTimeFormat("en-IN", { timeZone: IST_TIME_ZONE, dateStyle: "medium" });
+const OPERATIONS_DATE_TIME = new Intl.DateTimeFormat("en-IN", {
+  timeZone: IST_TIME_ZONE,
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+/** Medium date in en-IN (IST), or "-" when missing. */
 export function formatOperationsDate(value?: string) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(value));
+  return OPERATIONS_DATE.format(new Date(value));
 }
 
-/** Medium date and short time in en-IN, or "-" when missing. */
+/** Medium date and short time in en-IN (IST), or "-" when missing. */
 export function formatOperationsDateTime(value?: string) {
   if (!value) return "-";
-  return new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return OPERATIONS_DATE_TIME.format(new Date(value));
 }
 
 /** Whole-rupee amount in en-IN grouping, e.g. ₹1,25,000. */

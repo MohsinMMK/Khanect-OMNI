@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { useAppForm } from "../components/forms/form-hook";
 import { patientKeys } from "@khanect/data-layer";
 import { createPatientServerFn } from "../lib/server-fns/patients";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 import { Alert, AlertDescription } from "@khanect/ui";
 import { CircleAlertIcon } from "lucide-react";
 

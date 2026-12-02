@@ -271,7 +271,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
           <>
             <DrawerHeader>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={handleBack}>
+                <Button variant="ghost" size="icon" aria-label="Back" onClick={handleBack}>
                   <ChevronLeftIcon data-icon="inline-start" />
                 </Button>
                 <DrawerTitle>Select Payment Method</DrawerTitle>
@@ -303,7 +303,7 @@ export function PaymentSheet({ invoice, isOpen, onClose, onPaymentComplete }: Pa
           <>
             <DrawerHeader>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon" onClick={handleBack}>
+                <Button variant="ghost" size="icon" aria-label="Back" onClick={handleBack}>
                   <ChevronLeftIcon data-icon="inline-start" />
                 </Button>
                 <DrawerTitle>Cash Payment</DrawerTitle>

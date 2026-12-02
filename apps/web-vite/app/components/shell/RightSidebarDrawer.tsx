@@ -143,7 +143,8 @@ export function RightSidebarDrawer() {
       >
         <div className="h-full w-full p-0">
           <Activity mode={state.panel === "calendar" ? "visible" : "hidden"}>
-            <CalendarPanel />
+            {/* The shell renders this on every admin/provider page: fetch only while it is shown. */}
+            <CalendarPanel active={state.isOpen && state.panel === "calendar"} />
           </Activity>
           <Activity mode={state.panel === "assistant" ? "visible" : "hidden"}>
             <AIChatPanel compact onClose={closeDrawer} />
@@ -172,18 +173,36 @@ const HAS_EVENTS_DAY_CLASS =
 
 type CalendarDrawerView = "agenda" | "time";
 
+/** The 1st of an anchor's month: the month the date picker shows. */
+function firstOfMonth(anchor: Date): Date {
+  return new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+}
+
+interface CalendarPanelProps {
+  /** True while the panel is on screen. Its queries run only then. */
+  active: boolean;
+}
+
 /**
  * Dates here follow schedule-utils: the picker's days are anchors for IST days, "today" is the IST
  * date, and events land on (and deep-link to) their IST day.
  */
-function CalendarPanel() {
+function CalendarPanel({ active }: CalendarPanelProps) {
   const navigate = useNavigate();
   const [today] = useState(istToday);
   const [date, setDate] = useState<Date | undefined>(today);
+  // The month the picker shows. Paging months moves it without changing the selected day, and the
+  // event dots follow it, so every month paged to shows its own events.
+  const [month, setMonth] = useState<Date>(() => firstOfMonth(today));
   const [view, setView] = useState<CalendarDrawerView>("agenda");
 
   const anchor = date ?? today;
   const selectedDateKey = dayKeyOf(anchor);
+
+  const selectDate = (next: Date | undefined) => {
+    setDate(next);
+    if (next) setMonth(firstOfMonth(next));
+  };
 
   const openScheduleEvent = (event: ScheduleEvent) => {
     navigate({
@@ -196,26 +215,28 @@ function CalendarPanel() {
     });
   };
 
-  const { data: dayData, isLoading: dayLoading } = useQuery(
-    scheduleWindowQueryOptions(sidebarRuntime, {
+  const { data: dayData, isLoading: dayLoading } = useQuery({
+    ...scheduleWindowQueryOptions(sidebarRuntime, {
       ...scheduleWindow("day", anchor),
       sortBy: "scheduledAt",
       sortDirection: "asc",
       limit: 200,
       offset: 0,
     }),
-  );
+    enabled: active,
+  });
 
-  const { data: monthData } = useQuery(
-    // Six weeks from the Sunday on or before the 1st: covers every day the picker shows.
-    scheduleWindowQueryOptions(sidebarRuntime, {
-      ...scheduleWindow("month", anchor),
+  const { data: monthData } = useQuery({
+    // Six weeks from the Sunday on or before the visible month's 1st: every day the picker shows.
+    ...scheduleWindowQueryOptions(sidebarRuntime, {
+      ...scheduleWindow("month", month),
       sortBy: "scheduledAt",
       sortDirection: "asc",
       limit: 500,
       offset: 0,
     }),
-  );
+    enabled: active,
+  });
 
   const eventDateKeys = useEventDateKeys(monthData);
   const dayEvents = useMemo(() => eventsForDay(dayData?.events ?? [], anchor), [dayData, anchor]);
@@ -225,7 +246,7 @@ function CalendarPanel() {
       <Card className="shrink-0 shadow-xs">
         <CardHeader className="px-4 pb-0">
           <CardTitle className="flex items-center justify-between gap-3 text-sm">
-            <span className="font-semibold">{format(anchor, "MMMM yyyy")}</span>
+            <span className="font-semibold">{format(month, "MMMM yyyy")}</span>
             <Badge variant="secondary" className="shrink-0 tabular-nums">
               {dayEvents.length} {dayEvents.length === 1 ? "event" : "events"}
             </Badge>
@@ -236,7 +257,9 @@ function CalendarPanel() {
             mode="single"
             captionLayout="label"
             selected={date}
-            onSelect={setDate}
+            onSelect={selectDate}
+            month={month}
+            onMonthChange={setMonth}
             today={today}
             className="w-full bg-transparent p-0 [--cell-size:2.65rem]"
             classNames={{

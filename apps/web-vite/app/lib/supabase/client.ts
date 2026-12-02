@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { clearClientSessionOnSignOut } from "../auth/client-session";
 
 let cachedClient: ReturnType<typeof createBrowserClient> | null = null;
 
@@ -35,6 +36,10 @@ export function createSupabaseBrowserClient() {
       detectSessionInUrl: true,
     },
   });
+
+  // One listener per browser client: a SIGNED_OUT from any source (this tab, another tab, a
+  // revoked refresh token) must drop the previous user's cached data.
+  clearClientSessionOnSignOut(cachedClient.auth);
 
   return cachedClient;
 }

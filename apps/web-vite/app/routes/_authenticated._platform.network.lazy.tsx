@@ -9,7 +9,7 @@ import {
 import { NetworkOccupancyChart } from "@/components/network/NetworkOccupancyChart";
 import { NetworkRevenueTable } from "@/components/network/NetworkRevenueTable";
 import { NetworkSatisfactionChart } from "@/components/network/NetworkSatisfactionChart";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_platform/network")({
   component: NetworkDashboardPage,

@@ -1,4 +1,4 @@
-import React, { Component, type ReactNode, type ErrorInfo } from "react";
+import { Component, type ReactNode, type ErrorInfo } from "react";
 import { createLogger } from "./logging";
 import {
   Alert,
@@ -137,29 +137,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     return this.props.children;
   }
-}
-
-/**
- * Simple error component for route-level error handling.
- */
-export function RouteErrorComponent({ error }: { error: unknown }): React.ReactElement {
-  const errorId = `err_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-  logger.error("Route error", error instanceof Error ? error : new Error(String(error)), { errorId });
-
-  return (
-    <div className="flex min-h-[400px] items-center justify-center p-4">
-      <div className="text-center">
-        <h2 className="mb-2 text-xl font-semibold">Unable to load this page</h2>
-        <p className="mb-4 text-muted-foreground">
-          There was a problem loading this content. Please try again.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Reference: <code>{errorId}</code>
-        </p>
-      </div>
-    </div>
-  );
 }
 
 /**

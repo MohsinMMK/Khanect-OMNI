@@ -6,7 +6,7 @@ import { createWebRuntime } from "../lib/data-layer/runtime";
 import { Tabs, TabsPanel, TabsList, TabsTab, Button } from "@khanect/ui";
 import { useState } from "react";
 import { ArrowLeftIcon, PrinterIcon } from "lucide-react";
-import { PageSurface } from "../components/shell/PageSurface";
+import { PageSurface } from "../components/shell/page-kit";
 import {
   PatientDetailHeader,
   PatientInformationTab,

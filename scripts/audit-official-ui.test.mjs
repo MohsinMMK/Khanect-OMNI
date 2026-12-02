@@ -43,6 +43,61 @@ test("negative letter-spacing is banned (Cal Sans typography guide: no letter-sp
   assert.deepEqual(ruleIds('<span className="uppercase tracking-wide">'), []);
 });
 
+test("raw palette colours are banned in every utility that takes a colour", () => {
+  for (const cls of [
+    "bg-black",
+    "text-white",
+    "text-white/70",
+    "border-white/30",
+    "border-t-white",
+    "border-x-gray-200",
+    "ring-red-500",
+    "fill-blue-200",
+    "stroke-blue-400",
+    "bg-gray-100",
+    "text-slate-500",
+    "bg-zinc-900",
+    "text-neutral-600",
+    "bg-stone-50",
+    "text-green-600",
+    "bg-yellow-300",
+    "hover:bg-black/50",
+    "dark:text-white",
+    "!bg-white",
+    "md:data-open:border-red-500",
+  ]) {
+    assert.deepEqual(ruleIds(`<div className="${cls}" />`), ["raw-palette-color"], cls);
+  }
+});
+
+test("semantic tokens and look-alike names are not raw palette colours", () => {
+  for (const cls of [
+    "bg-background",
+    "text-foreground",
+    "text-muted-foreground",
+    "bg-muted",
+    "border-border",
+    "ring-ring",
+    "fill-card",
+    "stroke-border",
+    "text-destructive",
+    "fill-chart-1",
+    "bg-blackout",
+    "text-whitespace",
+    "text-redirect",
+    "my-bg-black",
+    "whitespace-nowrap",
+  ]) {
+    assert.deepEqual(ruleIds(`<div className="${cls}" />`), [], cls);
+  }
+});
+
+test("raw palette colours are caught in plain strings and class maps too", () => {
+  assert.deepEqual(ruleIds('  caries: "fill-blue-200 stroke-blue-400",'), ["raw-palette-color"]);
+  assert.deepEqual(ruleIds("cn(isActive && 'text-white')"), ["raw-palette-color"]);
+  assert.deepEqual(ruleIds("`bg-black ${extra}`"), ["raw-palette-color"]);
+});
+
 test("existing token rules still apply", () => {
   assert.deepEqual(ruleIds('<div className="bg-emerald-500" />'), ["bg-emerald"]);
   assert.deepEqual(ruleIds('<Badge variant="success" />'), ["variant-success"]);

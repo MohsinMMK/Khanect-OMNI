@@ -13,7 +13,7 @@ vi.mock("@tanstack/react-router", async () => {
   };
 });
 
-import { Route } from "./thresholds.lazy";
+import { Route } from "./_authenticated._provider.icu.thresholds.lazy";
 
 function renderThresholds() {
   const Page = (Route as unknown as { options: { component: ComponentType } }).options.component;
@@ -38,13 +38,13 @@ describe("ICU alarm thresholds page", () => {
     const { container } = renderThresholds();
     const table = getCardTable(container);
     expect(screen.getByText("Thresholds")).toBeInTheDocument();
-    expect(table.getByRole("columnheader", { name: "Action" })).toHaveClass("text-right");
+    expect(table.getByRole("columnheader", { name: "Enabled" })).toBeInTheDocument();
     // header row + 11 vitals
     expect(table.getAllByRole("row")).toHaveLength(12);
     expect(table.getByText("Heart Rate")).toBeInTheDocument();
   });
 
-  it("keeps per-row editing and saving working", async () => {
+  it("keeps per-row editing working", async () => {
     const user = userEvent.setup();
     const { container } = renderThresholds();
     const row = getCardTable(container).getByText("Heart Rate").closest("tr")!;
@@ -58,8 +58,40 @@ describe("ICU alarm thresholds page", () => {
     const toggle = within(row).getByRole("switch");
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "false");
+  });
 
-    await user.click(within(row).getByRole("button", { name: "Save" }));
-    expect(within(row).getByRole("button", { name: "Saved" })).toBeInTheDocument();
+  it("is honest that thresholds are not persisted: saving is disabled and explained", () => {
+    const { container } = renderThresholds();
+
+    const notice = screen.getByTestId("thresholds-not-persisted");
+    expect(notice).toHaveAttribute("data-slot", "alert");
+    expect(notice).toHaveTextContent("Not yet persisted");
+    expect(notice).toHaveTextContent("do not change live ICU alarms");
+
+    expect(screen.getByRole("button", { name: "Save All (not yet persisted)" })).toBeDisabled();
+    // No per-row "Save" that only pretends to save.
+    const table = getCardTable(container);
+    expect(table.queryByRole("button", { name: /^Save/ })).toBeNull();
+    expect(screen.queryByText("Saved")).toBeNull();
+  });
+});
+
+describe("ICU alarm thresholds route", () => {
+  it("lives under the authenticated provider layout, not as a public route", async () => {
+    const { readFileSync, existsSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const routesDir = import.meta.dirname;
+
+    expect(existsSync(resolve(routesDir, "icu/thresholds.tsx"))).toBe(false);
+    expect(existsSync(resolve(routesDir, "icu/thresholds.lazy.tsx"))).toBe(false);
+
+    const tree = readFileSync(resolve(routesDir, "../routeTree.gen.ts"), "utf8");
+    expect(tree).toContain("'/_authenticated/_provider/icu/thresholds'");
+    expect(tree).not.toContain("./routes/icu/thresholds");
+    expect(tree).not.toContain("IcuThresholdsRouteImport.update");
+    // The route's parent is the provider layout (role gate) under _authenticated (session gate).
+    expect(tree).toMatch(
+      /AuthenticatedProviderIcuThresholdsLazyRouteImport\.update\(\{\s*id: '\/icu\/thresholds',\s*path: '\/icu\/thresholds',\s*getParentRoute: \(\) => AuthenticatedProviderRoute,/,
+    );
   });
 });

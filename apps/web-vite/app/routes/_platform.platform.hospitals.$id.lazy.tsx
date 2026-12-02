@@ -28,12 +28,14 @@ import {
   SelectTrigger,
   SelectValue,
   cn,
+  toastManager,
 } from "@khanect/ui";
 import {
   platformHospitalDetailQueryOptions,
   updatePlatformHospitalServerFn,
   toggleHospitalStatusServerFn,
   createPlatformHospitalUserServerFn,
+  type PlatformInviteRole,
 } from "../lib/server-fns/platform";
 import { ContentSkeleton } from "../components/shell/ContentSkeleton";
 import {
@@ -48,7 +50,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { PlatformHospitalUsersTable } from "../components/tables/platform-hospital-users-table";
-import { PageHeader, PageSection, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSection, PageSurface } from "../components/shell/page-kit";
 
 const PLAN_TYPE_ITEMS = [
   { label: "Active", value: "active" },
@@ -63,7 +65,9 @@ const USER_ROLE_ITEMS = [
   { label: "Nurse — patient care and vitals", value: "nurse" },
   { label: "Admin — full hospital management access", value: "admin" },
   { label: "Billing — invoices, payments, and claims", value: "billing" },
-] as const;
+] as const satisfies readonly { label: string; value: PlatformInviteRole }[];
+
+const DEFAULT_INVITE_ROLE: PlatformInviteRole = "staff";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -116,21 +120,35 @@ function PlatformHospitalDetailPage() {
     slug: hospital.slug,
     planType: hospital.planType,
   });
-  const [addUserForm, setAddUserForm] = useState({
+  const [addUserForm, setAddUserForm] = useState<{
+    fullName: string;
+    email: string;
+    role: PlatformInviteRole;
+  }>({
     fullName: "",
     email: "",
-    role: "staff",
+    role: DEFAULT_INVITE_ROLE,
   });
+
+  /** Everything a change to this hospital can make stale: its detail, the lists, the overview and the activity feed. */
+  const invalidateHospital = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: platformHospitalDetailQueryOptions(id).queryKey }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "users"] }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "overview"] }),
+      queryClient.invalidateQueries({ queryKey: ["platform", "activity"] }),
+    ]);
 
   const handleToggleStatus = async () => {
     setIsToggling(true);
     try {
       await toggleHospitalStatusServerFn({ data: { id } });
-      await queryClient.invalidateQueries({
-        queryKey: platformHospitalDetailQueryOptions(id).queryKey,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
+      await invalidateHospital();
+    } catch (error) {
+      // SafeMessage: the error's own text can carry server internals, so it is never shown.
+      console.error("Hospital status toggle failed", error);
+      toastManager.add({ type: "error", title: "Couldn't change the hospital status. Try again." });
     } finally {
       setIsToggling(false);
     }
@@ -151,19 +169,18 @@ function PlatformHospitalDetailPage() {
       await updatePlatformHospitalServerFn({
         data: { id, name: editForm.name, slug: editForm.slug, planType: editForm.planType },
       });
-      await queryClient.invalidateQueries({
-        queryKey: platformHospitalDetailQueryOptions(id).queryKey,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
+      await invalidateHospital();
       setEditOpen(false);
+    } catch (error) {
+      console.error("Hospital update failed", error);
+      toastManager.add({ type: "error", title: "Couldn't save the hospital. Try again." });
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleOpenAddUser = () => {
-    setAddUserForm({ fullName: "", email: "", role: "staff" });
+    setAddUserForm({ fullName: "", email: "", role: DEFAULT_INVITE_ROLE });
     setAddUserError(null);
     setAddUserOpen(true);
   };
@@ -180,12 +197,7 @@ function PlatformHospitalDetailPage() {
           role: addUserForm.role,
         },
       });
-      await queryClient.invalidateQueries({
-        queryKey: platformHospitalDetailQueryOptions(id).queryKey,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "users"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "hospitals"] });
-      await queryClient.invalidateQueries({ queryKey: ["platform", "overview"] });
+      await invalidateHospital();
       setAddUserOpen(false);
     } catch (error) {
       console.error("Hospital user invite failed", error);
@@ -372,7 +384,7 @@ function PlatformHospitalDetailPage() {
                 items={USER_ROLE_ITEMS}
                 value={addUserForm.role}
                 onValueChange={(role) =>
-                  setAddUserForm((prev) => ({ ...prev, role: role ?? "staff" }))
+                  setAddUserForm((prev) => ({ ...prev, role: role ?? DEFAULT_INVITE_ROLE }))
                 }
               >
                 <SelectTrigger id="user-role">

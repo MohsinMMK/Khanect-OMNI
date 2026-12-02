@@ -93,4 +93,54 @@ describe("platform settings on coss parts", () => {
     expect(screen.getByTestId("email-error")).toHaveTextContent("Please enter a valid email address");
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
+
+  it("says the security switches are not enforced and only stored in this browser", () => {
+    renderPlatformSettings();
+
+    const notice = screen.getByTestId("security-not-enforced");
+    expect(notice).toHaveAttribute("data-slot", "alert");
+    expect(notice).toHaveTextContent("Not yet enforced (stored in this browser only).");
+    const security = screen.getByRole("heading", { name: "Security" }).closest('[data-slot="frame"]');
+    expect(security).toHaveTextContent(
+      "Require two-factor authentication for all users. Not yet enforced (stored in this browser only).",
+    );
+    expect(security).toHaveTextContent(
+      "Automatically log out inactive users. Not yet enforced (stored in this browser only).",
+    );
+  });
+
+  it("reads stored settings after mount, not during the first (hydrated) render", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ requireMfa: true, autoLogout: false }));
+    const getItem = vi.spyOn(localStorage, "getItem");
+    const { renderToString } = await import("react-dom/server");
+
+    // The server render (and so the HTML the client hydrates) uses the defaults.
+    const html = renderToString(
+      <ThemeProvider>
+        <PlatformSettingsPage />
+      </ThemeProvider>,
+    );
+    expect(getItem).not.toHaveBeenCalledWith(STORAGE_KEY);
+    expect(html).toContain("Require MFA");
+
+    // After mount the stored values apply, without flagging unsaved changes.
+    renderPlatformSettings();
+    expect(await screen.findByRole("switch", { name: "Require MFA" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Auto Logout" })).not.toBeChecked();
+    expect(screen.queryByTestId("unsaved-changes-banner")).toBeNull();
+  });
+
+  it("discarding restores the stored values, not the defaults", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ requireMfa: true }));
+    const { user } = renderPlatformSettings();
+    const mfa = await screen.findByRole("switch", { name: "Require MFA" });
+    await vi.waitFor(() => expect(mfa).toBeChecked());
+
+    await user.click(mfa);
+    const banner = await screen.findByTestId("unsaved-changes-banner");
+    await user.click(within(banner).getByRole("button", { name: "Discard" }));
+
+    expect(screen.getByRole("switch", { name: "Require MFA" })).toBeChecked();
+    expect(screen.queryByTestId("unsaved-changes-banner")).toBeNull();
+  });
 });

@@ -119,21 +119,3 @@ export function createAuthorizationMiddleware(options: AuthorizationMiddlewareOp
     });
   });
 }
-
-/**
- * Flexible authorization middleware that checks authorization but doesn't enforce.
- *
- * Use this when you need to check authorization but handle the denial
- * differently (e.g., return partial data, show upgrade UI, etc.)
- */
-export const authorizationCheckMiddleware = createMiddleware({
-  type: "function",
-}).server(async ({ next }) => {
-  // This is a placeholder - in practice you'd need to know what to check
-  // Most use cases should use createAuthorizationMiddleware()
-  return next({
-    context: {
-      authorizationDecision: { allowed: true, source: "fallback" as const },
-    } as AuthorizationMiddlewareContext,
-  });
-});

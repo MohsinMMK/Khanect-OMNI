@@ -18,7 +18,7 @@ import {
 } from "@khanect/ui";
 import { useCreateQueueItemMutation } from "@khanect/data-layer";
 import { createWebRuntime } from "../lib/data-layer/runtime";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
 

@@ -6,7 +6,7 @@ import { PatientsTable } from "../components/tables/patients-table";
 import { Badge, InputGroup, InputGroupAddon, InputGroupInput } from "@khanect/ui";
 import { SearchIcon } from "lucide-react";
 import { useState, useMemo } from "react";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 const webRuntime = createWebRuntime();
 

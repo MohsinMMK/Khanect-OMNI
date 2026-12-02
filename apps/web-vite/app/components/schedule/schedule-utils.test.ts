@@ -2,7 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ScheduleEvent } from "@khanect/data-layer";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
 import {
+  IST_TIME_ZONE,
+  istGreeting,
   STATUS_META,
+  anchorFromDayKey,
   STATUS_ORDER,
   dayKeyOf,
   eventsForDay,
@@ -10,6 +13,7 @@ import {
   istDateAt,
   istDayKey,
   istToday,
+  parseDayKey,
   scheduleItems,
   scheduleWindow,
   scheduleWindowInput,
@@ -67,13 +71,40 @@ describe("scheduleItems", () => {
 describe("stepDate", () => {
   const anchor = new Date(2026, 10, 10, 9, 30);
 
-  it("steps a day, a week or a month on the local calendar, keeping the time of day", () => {
+  it("steps a day or a week on the local calendar, keeping the time of day", () => {
     expect(stepDate("day", anchor, 1)).toEqual(new Date(2026, 10, 11, 9, 30));
     expect(stepDate("day", anchor, -1)).toEqual(new Date(2026, 10, 9, 9, 30));
     expect(stepDate("week", anchor, 1)).toEqual(new Date(2026, 10, 17, 9, 30));
     expect(stepDate("week", anchor, -1)).toEqual(new Date(2026, 10, 3, 9, 30));
-    expect(stepDate("month", anchor, 1)).toEqual(new Date(2026, 11, 10, 9, 30));
-    expect(stepDate("month", anchor, -1)).toEqual(new Date(2026, 9, 10, 9, 30));
+  });
+
+  it("steps a month to the 1st of the next or previous month (as kloq does)", () => {
+    expect(stepDate("month", anchor, 1)).toEqual(new Date(2026, 11, 1));
+    expect(stepDate("month", anchor, -1)).toEqual(new Date(2026, 9, 1));
+  });
+
+  it.each([
+    // [anchor, next, previous]: setMonth on the 29th–31st would overflow and skip a month.
+    ["31 Jan", new Date(2026, 0, 31), new Date(2026, 1, 1), new Date(2025, 11, 1)],
+    ["30 Jan (leap year)", new Date(2028, 0, 30), new Date(2028, 1, 1), new Date(2027, 11, 1)],
+    ["29 Feb (leap day)", new Date(2028, 1, 29), new Date(2028, 2, 1), new Date(2028, 0, 1)],
+    ["31 Mar", new Date(2026, 2, 31), new Date(2026, 3, 1), new Date(2026, 1, 1)],
+    ["31 May", new Date(2026, 4, 31), new Date(2026, 5, 1), new Date(2026, 3, 1)],
+    ["31 Dec", new Date(2026, 11, 31, 23, 59), new Date(2027, 0, 1), new Date(2026, 10, 1)],
+  ])("never skips a month from %s", (_label, from, next, previous) => {
+    expect(stepDate("month", from, 1)).toEqual(next);
+    expect(stepDate("month", from, -1)).toEqual(previous);
+  });
+
+  it("walks every month of a year from the 31st without skipping one", () => {
+    let date = new Date(2026, 0, 31);
+    const months: number[] = [];
+    for (let i = 0; i < 12; i += 1) {
+      months.push(date.getMonth());
+      date = stepDate("month", date, 1);
+    }
+    expect(months).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(date).toEqual(new Date(2027, 0, 1));
   });
 
   it("never mutates the anchor", () => {
@@ -192,6 +223,42 @@ describe("IST today and anchors", () => {
   });
 });
 
+describe("parseDayKey (the one strict ?date= parser)", () => {
+  it.each(["2026-11-12", "2026-01-01", "2026-12-31", "2028-02-29", "2026-02-28"])(
+    "accepts the real day %s",
+    (value) => {
+      expect(parseDayKey(value)).toBe(value);
+      expect(dayKeyOf(anchorFromDayKey(value))).toBe(value);
+    },
+  );
+
+  it.each([
+    "2026-02-31",
+    "2026-02-29",
+    "2026-04-31",
+    "2026-13-01",
+    "2026-00-10",
+    "2026-11-00",
+    "2026-11-32",
+    "2026-1-01",
+    "2026-11-1",
+    "26-11-12",
+    "2026/11/12",
+    "2026-11-12T00:00:00",
+    " 2026-11-12",
+    "",
+  ])("rejects %j", (value) => {
+    expect(parseDayKey(value)).toBeUndefined();
+  });
+
+  it.each([undefined, null, 20261112, ["2026-11-12"], { date: "2026-11-12" }])(
+    "rejects the non-string %j",
+    (value) => {
+      expect(parseDayKey(value)).toBeUndefined();
+    },
+  );
+});
+
 describe("eventsForDay", () => {
   it("keeps the events on the anchor's IST day, in time order", () => {
     const late = { ...EVENT, id: "late", scheduledAt: "2026-11-11T20:00:00.000Z" }; // 12 Nov 01:30 IST
@@ -229,6 +296,12 @@ describe("formatRangeForView", () => {
   });
 });
 
+describe("IST_TIME_ZONE", () => {
+  it("is the zone the schedule formats in", () => {
+    expect(IST_TIME_ZONE).toBe("Asia/Kolkata");
+  });
+});
+
 describe("IST day helpers", () => {
   it("names the Asia/Kolkata calendar day of an instant, around IST midnight too", () => {
     expect(istDayKey(new Date("2026-11-10T18:29:59.000Z"))).toBe("2026-11-10");
@@ -240,5 +313,18 @@ describe("IST day helpers", () => {
     expect(istDateAt("2026-11-10", 8).toISOString()).toBe("2026-11-10T02:30:00.000Z");
     expect(istDateAt("2026-11-10", 20).toISOString()).toBe("2026-11-10T14:30:00.000Z");
     expect(istDateAt("2026-11-10", 14, 30).toISOString()).toBe("2026-11-10T09:00:00.000Z");
+  });
+});
+
+describe("istGreeting", () => {
+  it.each([
+    ["2026-12-02T00:00:00Z", "Good morning"], // 05:30 IST
+    ["2026-12-02T06:29:00Z", "Good morning"], // 11:59 IST
+    ["2026-12-02T06:30:00Z", "Good afternoon"], // 12:00 IST
+    ["2026-12-02T11:29:00Z", "Good afternoon"], // 16:59 IST
+    ["2026-12-02T11:30:00Z", "Good evening"], // 17:00 IST
+    ["2026-12-01T19:00:00Z", "Good morning"], // 00:30 IST next day, still UTC evening
+  ])("greets %s as %s on the IST clock", (iso, expected) => {
+    expect(istGreeting(new Date(iso))).toBe(expected);
   });
 });

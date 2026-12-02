@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { FulfillmentAlert, InventoryItem } from "@khanect/data-layer";
+import { toastManager } from "@khanect/ui";
 
 const { alertsState, mutate } = vi.hoisted(() => ({
   alertsState: { alerts: [] as FulfillmentAlert[], inventory: [] as InventoryItem[] },
@@ -138,5 +139,23 @@ describe("fulfillment alerts page", () => {
 
     const title = await screen.findByText("All Clear", undefined, { timeout: 5000 });
     expect(title.closest('[data-slot="empty"]')).not.toBeNull();
+  });
+
+  it.each([
+    ["success", "onSuccess", { type: "success", title: "Alert acknowledged" }],
+    ["failure", "onError", { type: "error", title: "Couldn't acknowledge the alert. Try again." }],
+  ] as const)("toasts the acknowledge %s", async (_label, callback, toast) => {
+    const addToast = vi.spyOn(toastManager, "add").mockReturnValue("toast-id");
+    const user = renderAlertsPage();
+    const title = await screen.findByText("Amoxicillin expired", undefined, { timeout: 5000 });
+    const panel = title.closest('[data-slot="frame-panel"]') as HTMLElement;
+    await user.click(within(panel).getByRole("button", { name: "Acknowledge" }));
+
+    const [, callbacks] = mutate.mock.calls[0] as [unknown, Record<string, (e?: Error) => void>];
+    callbacks[callback](new Error("permission denied for table fulfillment_alerts"));
+
+    expect(addToast).toHaveBeenCalledWith(toast);
+    expect(JSON.stringify(addToast.mock.calls)).not.toContain("permission denied");
+    addToast.mockRestore();
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { ScheduleEvent } from "@khanect/data-layer";
@@ -118,15 +118,74 @@ describe("AppointmentDetailSheet", () => {
     expect(screen.getByRole("button", { name: "Confirmed" })).toBeDisabled();
   });
 
-  it("cancels through a destructive-outline coss Button", async () => {
+  it("cancels through a destructive-outline coss Button, only after confirming", async () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();
-    render(<AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} onCancel={onCancel} />);
+    render(
+      <AppointmentDetailSheet
+        event={event}
+        open
+        onOpenChange={vi.fn()}
+        onCancel={onCancel}
+        resolvePatient={() => "Ravi Kumar"}
+      />,
+    );
 
     const cancel = screen.getByRole("button", { name: "Cancel appointment" });
     expect(cancel.className).toMatch(/text-destructive-foreground/);
     await user.click(cancel);
+    // The first click only asks.
+    expect(onCancel).not.toHaveBeenCalled();
+
+    const dialog = await screen.findByRole("alertdialog");
+    expect(within(dialog).getByText("Cancel this appointment?")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Ravi Kumar, Tuesday, 10 November 2026 at 3:00 pm/)).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Yes, cancel it" }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onCancel).toHaveBeenCalledWith(event);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+
+  it("keeps the appointment when the confirmation is dismissed", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(<AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} onCancel={onCancel} />);
+
+    await user.click(screen.getByRole("button", { name: "Cancel appointment" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Keep appointment" }));
+
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("marks cancelling with a calendar icon, not a delete (trash) icon", () => {
+    render(<AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} onCancel={vi.fn()} />);
+
+    const cancel = screen.getByRole("button", { name: "Cancel appointment" });
+    const icon = cancel.querySelector("svg");
+    expect(icon).toHaveClass("lucide-calendar-x");
+    expect(cancel.querySelector(".lucide-trash-2, .lucide-trash")).toBeNull();
+  });
+
+  it("cannot cancel an appointment that is already cancelled", () => {
+    render(
+      <AppointmentDetailSheet
+        event={{ ...event, status: "cancelled" }}
+        open
+        onOpenChange={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Cancel appointment" })).toBeDisabled();
+  });
+
+  it("offers no reminder button, since nothing sends one yet", () => {
+    render(<AppointmentDetailSheet event={event} open onOpenChange={vi.fn()} />);
+
+    expect(screen.queryByRole("button", { name: /reminder/i })).toBeNull();
   });
 
   it("shows the date and time slot in IST, whatever the machine's zone", () => {

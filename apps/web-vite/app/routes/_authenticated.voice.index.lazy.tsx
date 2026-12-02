@@ -5,7 +5,7 @@ import { ActiveCall } from "../components/voice/ActiveCall";
 import { CallControls } from "../components/voice/CallControls";
 import type { LocalUserChoices } from "@livekit/components-react";
 import { Button, Card, CardPanel } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/voice/")({
   component: VoicePage,

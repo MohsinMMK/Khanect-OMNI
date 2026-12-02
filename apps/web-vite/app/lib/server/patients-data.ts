@@ -30,6 +30,7 @@ import type {
   CreatePatientDocumentInput,
   PatientDocument,
 } from "@khanect/data-layer";
+import { safeServerError } from "./safe-error";
 
 interface PatientRow {
   id: string;
@@ -308,7 +309,7 @@ export async function fetchTenantPatients({
         warning: "Patient records are not available in this environment yet.",
       };
     }
-    throw new Error(`Failed to fetch patients: ${error.message}`);
+    throw safeServerError("Failed to fetch patients", error);
   }
 
   const rows = (data ?? []) as PatientRow[];
@@ -410,7 +411,7 @@ export async function fetchTenantPatientById({
     .single();
 
   if (error) {
-    throw new Error(`Failed to fetch patient: ${error.message}`);
+    throw safeServerError("Failed to fetch patient", error);
   }
 
   if (!data) {
@@ -460,7 +461,7 @@ export async function fetchTenantPatientRecordById({
     .single();
 
   if (patientError) {
-    throw new Error(`Failed to fetch patient: ${patientError.message}`);
+    throw safeServerError("Failed to fetch patient", patientError);
   }
   if (!patientData) {
     throw new Error("Patient not found");
@@ -729,7 +730,7 @@ export async function insertTenantPatient({
     .single();
 
   if (error) {
-    throw new Error(`Failed to create patient: ${error.message}`);
+    throw safeServerError("Failed to create patient", error);
   }
 
   return patient;
@@ -755,7 +756,7 @@ export async function fetchTenantPatientMedications({
     if (isSchemaMismatchError(error)) {
       return { medications: [], warning: "Medications table not yet available" };
     }
-    throw new Error(`Failed to fetch medications: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to fetch medications", error);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -807,7 +808,7 @@ export async function insertTenantPatientVital({
     .select()
     .single();
 
-  if (error) throw new Error(`Failed to record vital: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to record vital", error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const r = row as any;
@@ -856,7 +857,7 @@ export async function insertTenantPatientClinicalNote({
     .single();
 
   if (error)
-    throw new Error(`Failed to add clinical note: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to add clinical note", error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const r = row as any;
@@ -895,7 +896,7 @@ export async function updateTenantPatientClinicalNote({
     .single();
 
   if (error) {
-    throw new Error(`Failed to fetch clinical note: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to fetch clinical note", error);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -972,7 +973,7 @@ export async function insertTenantPatientDiagnosis({
     .select()
     .single();
 
-  if (error) throw new Error(`Failed to add diagnosis: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to add diagnosis", error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const r = row as any;
@@ -1012,7 +1013,7 @@ export async function updateTenantPatientDiagnosis({
     .single();
 
   if (error)
-    throw new Error(`Failed to update diagnosis: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to update diagnosis", error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const r = row as any;
@@ -1062,7 +1063,7 @@ export async function insertTenantPatientMedication({
     .single();
 
   if (error)
-    throw new Error(`Failed to prescribe medication: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to prescribe medication", error);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const r = row as any;
@@ -1109,7 +1110,7 @@ export async function insertTenantPatientDocument({
     .single();
 
   if (error)
-    throw new Error(`Failed to upload document: ${(error as { message: string }).message}`);
+    throw safeServerError("Failed to upload document", error);
 
   const r = row as any;
   let storagePath: string | null = null;
@@ -1134,7 +1135,7 @@ export async function insertTenantPatientDocument({
         .eq("tenant_id", tenantId);
 
       if (updateError) {
-        throw new Error(`Failed to update document with storage path: ${updateError.message}`);
+        throw safeServerError("Failed to update document with storage path", updateError);
       }
     } catch (storageError) {
       // Attempt to clean up the orphaned metadata row on storage failure
@@ -1170,7 +1171,7 @@ export async function deleteTenantPatient({
     .eq("id", patientId)
     .eq("tenant_id", tenantId);
 
-  if (error) throw new Error(`Failed to delete patient: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to delete patient", error);
 
   return { success: true };
 }
@@ -1208,7 +1209,7 @@ export async function updateTenantPatient({
     .eq("id", patientId)
     .eq("tenant_id", tenantId);
 
-  if (error) throw new Error(`Failed to update patient: ${(error as { message: string }).message}`);
+  if (error) throw safeServerError("Failed to update patient", error);
 
   return fetchTenantPatientById({ tenantId, id: patientId });
 }

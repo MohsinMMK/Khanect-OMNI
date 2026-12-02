@@ -13,7 +13,7 @@ import { BedOccupancyForecastPanel } from "@/components/analytics/BedOccupancyFo
 import { RevenueLeakagePanel } from "@/components/analytics/RevenueLeakagePanel";
 import { VoiceEscalationMetricsPanel } from "@/components/analytics/VoiceEscalationMetrics";
 import { Button, Skeleton } from "@khanect/ui";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/ai-insights")({
   component: AIInsightsPage,

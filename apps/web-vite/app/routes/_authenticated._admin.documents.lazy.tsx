@@ -7,7 +7,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, Select, SelectItem, Selec
 import { exportToCsv } from "../lib/csv-export";
 import { DownloadIcon, FileTextIcon, FolderOpenIcon, SearchIcon, XIcon } from "lucide-react";
 import { useMemo, useState } from "react";
-import { PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_admin/documents")({
   component: DocumentsPage,

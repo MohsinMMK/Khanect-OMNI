@@ -50,7 +50,11 @@ vi.mock("../schedule/ScheduleCalendar", () => ({
 }));
 
 import { useQuery } from "@tanstack/react-query";
-import { RightSidebarDrawer, RightSidebarDrawerProvider } from "./RightSidebarDrawer";
+import {
+  RightSidebarDrawer,
+  RightSidebarDrawerProvider,
+  useRightSidebarDrawer,
+} from "./RightSidebarDrawer";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(path.resolve(__dirname, "RightSidebarDrawer.tsx"), "utf8");
@@ -355,5 +359,158 @@ describe("RightSidebarDrawer agenda", () => {
     const { container } = renderDrawerWith([]);
     expect(screen.getByText("No appointments")).toBeInTheDocument();
     expect(container.querySelector('[data-slot="empty"]')).not.toBeNull();
+  });
+});
+
+/** Every query option object the drawer handed to useQuery, newest last. */
+function queryCalls() {
+  return vi.mocked(useQuery).mock.calls.map(
+    ([options]) =>
+      options as unknown as { queryKey: [{ from: string; to: string }]; enabled?: boolean },
+  );
+}
+
+/** The month-grid queries (42 days) among the drawer's queries. */
+function monthWindows() {
+  return queryCalls()
+    .map(({ queryKey: [{ from, to }] }) => ({ from, to }))
+    .filter(({ from, to }) => new Date(to).getTime() - new Date(from).getTime() === 42 * 86_400_000);
+}
+
+function OpenCalendarButton() {
+  const { openCalendar, openAssistant } = useRightSidebarDrawer();
+  return (
+    <>
+      <button type="button" onClick={openCalendar}>
+        open calendar
+      </button>
+      <button type="button" onClick={openAssistant}>
+        open assistant
+      </button>
+    </>
+  );
+}
+
+function renderToggleableDrawer() {
+  vi.mocked(useQuery).mockReturnValue({
+    data: { events: [EVENT] },
+    isLoading: false,
+  } as unknown as ReturnType<typeof useQuery>);
+  return render(
+    <RightSidebarDrawerProvider>
+      <OpenCalendarButton />
+      <RightSidebarDrawer />
+    </RightSidebarDrawerProvider>,
+  );
+}
+
+describe("RightSidebarDrawer fetches only while the calendar is shown", () => {
+  it("disables both schedule queries while the drawer is closed", () => {
+    renderToggleableDrawer();
+
+    const calls = queryCalls();
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls.every((options) => options.enabled === false)).toBe(true);
+  });
+
+  it("enables them once the calendar panel opens", async () => {
+    const user = userEvent.setup();
+    renderToggleableDrawer();
+    vi.mocked(useQuery).mockClear();
+
+    await user.click(screen.getByRole("button", { name: "open calendar" }));
+
+    const calls = queryCalls();
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+    expect(calls.every((options) => options.enabled === true)).toBe(true);
+  });
+
+  it("keeps them disabled while the drawer shows the assistant instead", async () => {
+    const user = userEvent.setup();
+    renderToggleableDrawer();
+    await user.click(screen.getByRole("button", { name: "open assistant" }));
+
+    const calls = queryCalls();
+    expect(calls.at(-1)?.enabled).toBe(false);
+  });
+});
+
+describe("RightSidebarDrawer event dots follow the visible month", () => {
+  it("fetches the month the picker pages to, keeping the selected day", async () => {
+    const user = userEvent.setup();
+    renderToggleableDrawer();
+    await user.click(screen.getByRole("button", { name: "open calendar" }));
+
+    // Opens on November 2026 (today, 12 Nov IST): Sun 1 Nov – Sat 12 Dec.
+    expect(monthWindows().at(-1)).toEqual({
+      from: "2026-10-31T18:30:00.000Z",
+      to: "2026-12-12T18:30:00.000Z",
+    });
+
+    await user.click(screen.getByRole("button", { name: /next month/i, hidden: true }));
+    // December 2026 starts on a Tuesday: Sun 29 Nov – Sat 9 Jan.
+    expect(monthWindows().at(-1)).toEqual({
+      from: "2026-11-28T18:30:00.000Z",
+      to: "2027-01-09T18:30:00.000Z",
+    });
+    // The card title names the visible month too.
+    expect(screen.getAllByText("December 2026").length).toBeGreaterThan(0);
+    expect(screen.queryByText("November 2026")).toBeNull();
+
+    // The selected day (and so its agenda) stays on 12 Nov.
+    const dayWindow = queryCalls()
+      .map(({ queryKey: [{ from, to }] }) => ({ from, to }))
+      .filter(({ from, to }) => new Date(to).getTime() - new Date(from).getTime() === 86_400_000)
+      .at(-1);
+    expect(dayWindow).toEqual({ from: "2026-11-11T18:30:00.000Z", to: "2026-11-12T18:30:00.000Z" });
+
+    await user.click(screen.getByRole("button", { name: /previous month/i, hidden: true }));
+    await user.click(screen.getByRole("button", { name: /previous month/i, hidden: true }));
+    // October 2026 starts on a Thursday: Sun 27 Sep – Sat 7 Nov.
+    expect(monthWindows().at(-1)).toEqual({
+      from: "2026-09-26T18:30:00.000Z",
+      to: "2026-11-07T18:30:00.000Z",
+    });
+  });
+
+  it("draws dots for the paged-to month's events", async () => {
+    const user = userEvent.setup();
+    const decemberEvent = { ...EVENT, id: "evt-dec", scheduledAt: "2026-12-20T05:00:00.000Z" };
+    vi.mocked(useQuery).mockImplementation(((options: { queryKey: [{ from: string }] }) => ({
+      data: {
+        events: options.queryKey[0].from.startsWith("2026-11-28") ? [decemberEvent] : [],
+      },
+      isLoading: false,
+    })) as unknown as typeof useQuery);
+    const { container } = render(
+      <RightSidebarDrawerProvider>
+        <OpenCalendarButton />
+        <RightSidebarDrawer />
+      </RightSidebarDrawerProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "open calendar" }));
+    await user.click(screen.getByRole("button", { name: /next month/i, hidden: true }));
+
+    const marked = container.querySelector('[data-day="2026-12-20"]');
+    expect(marked).not.toBeNull();
+    expect(pseudoClasses(marked!, "before")).toContain("rounded-full");
+    const unmarked = container.querySelector('[data-day="2026-12-21"]');
+    expect(pseudoClasses(unmarked!, "before")).toEqual([]);
+  });
+
+  it("moves the visible month to a day picked from a neighbouring month", async () => {
+    const user = userEvent.setup();
+    const { container } = renderToggleableDrawer();
+    await user.click(screen.getByRole("button", { name: "open calendar" }));
+
+    // Sat 5 Dec is an outside day on November's (five-week) grid.
+    const outside = container.querySelector('[data-day="2026-12-05"] button');
+    expect(outside).not.toBeNull();
+    await user.click(outside!);
+
+    expect(monthWindows().at(-1)).toEqual({
+      from: "2026-11-28T18:30:00.000Z",
+      to: "2027-01-09T18:30:00.000Z",
+    });
   });
 });

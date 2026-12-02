@@ -1,8 +1,16 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 import type { ScheduleEvent, ScheduleEventStatus } from "@khanect/data-layer";
 import {
   Alert,
   AlertDescription,
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   AlertTitle,
   Avatar,
   AvatarFallback,
@@ -27,6 +35,7 @@ import {
 } from "@khanect/ui";
 import {
   CalendarCheckIcon,
+  CalendarXIcon,
   CircleAlertIcon,
   CircleCheckIcon,
   CircleXIcon,
@@ -35,9 +44,7 @@ import {
   type LucideIcon,
   MessageCircleIcon,
   PhoneIcon,
-  SendIcon,
   StethoscopeIcon,
-  Trash2Icon,
   UserIcon,
 } from "lucide-react";
 import { STATUS_META, STATUS_ORDER, formatIstDate, formatIstTime } from "./schedule-utils";
@@ -83,6 +90,7 @@ export function AppointmentDetailSheet({
   canUpdateStatus = true,
 }: AppointmentDetailSheetProps) {
   const statusHeadingId = useId();
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
   if (!event) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange} position="right">
@@ -229,26 +237,51 @@ export function AppointmentDetailSheet({
 
         <DrawerFooter className="flex-row items-center justify-between sm:justify-between">
           {canUpdateStatus ? (
-            <Button
-              variant="destructive-outline"
-              size="sm"
-              disabled={isPending || event.status === "cancelled"}
-              onClick={() => onCancel?.(event)}
-            >
-              {isPending && pendingStatus === "cancelled" ? (
-                <Spinner data-icon="inline-start" />
-              ) : (
-                <Trash2Icon data-icon="inline-start" />
-              )}
-              {isPending && pendingStatus === "cancelled" ? "Cancelling…" : "Cancel appointment"}
-            </Button>
+            // Cancelling releases the patient's slot, so it asks first.
+            <AlertDialog open={confirmCancelOpen} onOpenChange={setConfirmCancelOpen}>
+              <AlertDialogTrigger
+                render={
+                  <Button
+                    variant="destructive-outline"
+                    size="sm"
+                    disabled={isPending || event.status === "cancelled"}
+                  />
+                }
+              >
+                {isPending && pendingStatus === "cancelled" ? (
+                  <Spinner data-icon="inline-start" />
+                ) : (
+                  <CalendarXIcon data-icon="inline-start" />
+                )}
+                {isPending && pendingStatus === "cancelled" ? "Cancelling…" : "Cancel appointment"}
+              </AlertDialogTrigger>
+              <AlertDialogPopup>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel this appointment?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {patientName}, {dateLabel} at {formatIstTime(start)}. The slot is released
+                    and the appointment is marked cancelled.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogClose render={<Button variant="outline" />}>
+                    Keep appointment
+                  </AlertDialogClose>
+                  <Button
+                    variant="destructive"
+                    onClick={() => {
+                      setConfirmCancelOpen(false);
+                      onCancel?.(event);
+                    }}
+                  >
+                    Yes, cancel it
+                  </Button>
+                </AlertDialogFooter>
+              </AlertDialogPopup>
+            </AlertDialog>
           ) : (
             <span className="text-xs text-muted-foreground">Task event</span>
           )}
-          <Button size="sm" disabled={isPending}>
-            <SendIcon data-icon="inline-start" />
-            Send reminder
-          </Button>
         </DrawerFooter>
       </DrawerPopup>
     </Drawer>

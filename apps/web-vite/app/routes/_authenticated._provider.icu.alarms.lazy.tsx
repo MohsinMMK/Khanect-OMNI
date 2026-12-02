@@ -1,6 +1,8 @@
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Select,
@@ -14,11 +16,12 @@ import {
   TableRow,
   TableHead,
   TableCell,
+  toastManager,
 } from "@khanect/ui";
-import { CircleCheckIcon, FunnelIcon, TriangleAlertIcon } from "lucide-react";
+import { CircleCheckIcon, CircleXIcon, FunnelIcon, TriangleAlertIcon } from "lucide-react";
 import { cn } from "@khanect/ui/lib/utils";
 import { listIcuAlarmsServerFn, acknowledgeAlarmServerFn } from "@/lib/server-fns/icu";
-import { DataCard, PageHeader, PageSurface } from "../components/shell/PageSurface";
+import { DataCard, PageHeader, PageSurface } from "../components/shell/page-kit";
 
 export const Route = createLazyFileRoute("/_authenticated/_provider/icu/alarms")({
   component: AlarmsPage,
@@ -48,6 +51,7 @@ function AlarmsPage() {
   const [alarms, setAlarms] = useState<Alarm[]>([]);
   const [filter, setFilter] = useState<SeverityFilter>("all");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const refreshAlarms = useCallback(async () => {
     setLoading(true);
@@ -68,8 +72,12 @@ function AlarmsPage() {
           status: a.status as "active" | "acknowledged",
         })),
       );
-    } catch {
-      // keep existing on error
+      setLoadFailed(false);
+    } catch (error) {
+      // Keep the alarms already shown, but say they may be out of date (SafeMessage: never the
+      // error's own text).
+      console.error("ICU alarms load failed", error);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -97,8 +105,9 @@ function AlarmsPage() {
       setAlarms((prev) =>
         prev.map((a) => (a.id === id ? { ...a, status: "acknowledged" as const } : a)),
       );
-    } catch {
-      // swallow error; UI stays unchanged
+    } catch (error) {
+      console.error("ICU alarm acknowledge failed", error);
+      toastManager.add({ type: "error", title: "Couldn't acknowledge the alarm. Try again." });
     }
   };
 
@@ -134,6 +143,15 @@ function AlarmsPage() {
           </div>
         }
       />
+
+      {loadFailed ? (
+        <Alert variant="error" data-testid="alarms-load-error">
+          <CircleXIcon aria-hidden="true" />
+          <AlertDescription>
+            Couldn&apos;t load ICU alarms. The list may be out of date. Try refreshing.
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <DataCard layout="table">
         <Table variant="card">
@@ -194,7 +212,7 @@ function AlarmsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {filteredAlarms.length === 0 && !loading && (
+            {filteredAlarms.length === 0 && !loading && !loadFailed && (
               <TableRow>
                 <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
                   No active alarms.

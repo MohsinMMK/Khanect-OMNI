@@ -49,7 +49,7 @@ interface ScheduleHeaderProps {
   providerOptions: ReadonlyArray<ScheduleOption>;
   patientOptions: ReadonlyArray<ScheduleOption>;
   showProviderFilter?: boolean;
-  showCreateButton?: boolean;
+  /** Opens the new-appointment flow. The button is shown only when there is one to open. */
   onCreateClick?: () => void;
   totalEvents: number;
 }
@@ -87,7 +87,6 @@ export function ScheduleHeader({
   providerOptions,
   patientOptions,
   showProviderFilter = true,
-  showCreateButton = true,
   onCreateClick,
   totalEvents,
 }: ScheduleHeaderProps) {
@@ -116,14 +115,14 @@ export function ScheduleHeader({
                 : "All providers, all departments, real-time"}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {showCreateButton ? (
+          {onCreateClick ? (
+            <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={onCreateClick}>
                 <PlusIcon data-icon="inline-start" />
                 New appointment
               </Button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -192,6 +191,7 @@ export function ScheduleHeader({
                         onStatusChange("all");
                         onProviderChange("");
                         onPatientChange("");
+                        onSearchChange("");
                       }}
                     >
                       Reset all

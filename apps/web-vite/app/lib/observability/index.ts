@@ -6,7 +6,7 @@
  */
 
 // Error handling
-export { ErrorBoundary, RouteErrorComponent, useErrorHandler } from "./error-boundary";
+export { ErrorBoundary, useErrorHandler } from "./error-boundary";
 
 // Logging
 export {

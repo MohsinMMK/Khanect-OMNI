@@ -29,7 +29,6 @@ import { Route as PlatformPlatformRouteImport } from './routes/_platform.platfor
 import { Route as ApiConfigRouteImport } from './routes/api.config'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiReadyRouteImport } from './routes/api.ready'
-import { Route as IcuThresholdsRouteImport } from './routes/icu/thresholds'
 import { Route as WebsitePlatformRouteImport } from './routes/website.platform'
 import { Route as WebsiteRolesRouteImport } from './routes/website.roles'
 import { Route as WebsiteSecurityRouteImport } from './routes/website.security'
@@ -114,6 +113,9 @@ const AuthenticatedProviderIcuAlarmsLazyRouteImport = createFileRoute(
 )()
 const AuthenticatedProviderIcuNurseStationLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/icu/nurse-station',
+)()
+const AuthenticatedProviderIcuThresholdsLazyRouteImport = createFileRoute(
+  '/_authenticated/_provider/icu/thresholds',
 )()
 const AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport = createFileRoute(
   '/_authenticated/_provider/insurance-tpa/claims',
@@ -253,13 +255,6 @@ const ApiReadyRoute = ApiReadyRouteImport.update({
   path: '/api/ready',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IcuThresholdsRoute = IcuThresholdsRouteImport.update({
-  id: '/icu/thresholds',
-  path: '/icu/thresholds',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/icu/thresholds.lazy').then((d) => d.Route),
-)
 const WebsitePlatformRoute = WebsitePlatformRouteImport.update({
   id: '/website/platform',
   path: '/website/platform',
@@ -787,6 +782,16 @@ const AuthenticatedProviderIcuNurseStationLazyRoute =
       (d) => d.Route,
     ),
   )
+const AuthenticatedProviderIcuThresholdsLazyRoute =
+  AuthenticatedProviderIcuThresholdsLazyRouteImport.update({
+    id: '/icu/thresholds',
+    path: '/icu/thresholds',
+    getParentRoute: () => AuthenticatedProviderRoute,
+  } as any).lazy(() =>
+    import('./routes/_authenticated._provider.icu.thresholds.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AuthenticatedProviderInsuranceTpaClaimsLazyRoute =
   AuthenticatedProviderInsuranceTpaClaimsLazyRouteImport.update({
     id: '/insurance-tpa/claims',
@@ -1010,7 +1015,6 @@ export interface FileRoutesByFullPath {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
-  '/icu/thresholds': typeof IcuThresholdsRoute
   '/website/platform': typeof WebsitePlatformRoute
   '/website/roles': typeof WebsiteRolesRoute
   '/website/security': typeof WebsiteSecurityRoute
@@ -1073,6 +1077,7 @@ export interface FileRoutesByFullPath {
   '/facilities/room-cleaning': typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   '/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
   '/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  '/icu/thresholds': typeof AuthenticatedProviderIcuThresholdsLazyRoute
   '/insurance-tpa/claims': typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   '/insurance-tpa/preauth': typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   '/insurance-tpa/reconciliation': typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -1102,7 +1107,6 @@ export interface FileRoutesByTo {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
-  '/icu/thresholds': typeof IcuThresholdsRoute
   '/website/platform': typeof WebsitePlatformRoute
   '/website/roles': typeof WebsiteRolesRoute
   '/website/security': typeof WebsiteSecurityRoute
@@ -1165,6 +1169,7 @@ export interface FileRoutesByTo {
   '/facilities/room-cleaning': typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   '/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
   '/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  '/icu/thresholds': typeof AuthenticatedProviderIcuThresholdsLazyRoute
   '/insurance-tpa/claims': typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   '/insurance-tpa/preauth': typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   '/insurance-tpa/reconciliation': typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -1203,7 +1208,6 @@ export interface FileRoutesById {
   '/api/config': typeof ApiConfigRoute
   '/api/health': typeof ApiHealthRoute
   '/api/ready': typeof ApiReadyRoute
-  '/icu/thresholds': typeof IcuThresholdsRoute
   '/website/platform': typeof WebsitePlatformRoute
   '/website/roles': typeof WebsiteRolesRoute
   '/website/security': typeof WebsiteSecurityRoute
@@ -1266,6 +1270,7 @@ export interface FileRoutesById {
   '/_authenticated/_provider/facilities/room-cleaning': typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   '/_authenticated/_provider/icu/alarms': typeof AuthenticatedProviderIcuAlarmsLazyRoute
   '/_authenticated/_provider/icu/nurse-station': typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  '/_authenticated/_provider/icu/thresholds': typeof AuthenticatedProviderIcuThresholdsLazyRoute
   '/_authenticated/_provider/insurance-tpa/claims': typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   '/_authenticated/_provider/insurance-tpa/preauth': typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   '/_authenticated/_provider/insurance-tpa/reconciliation': typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -1298,7 +1303,6 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
-    | '/icu/thresholds'
     | '/website/platform'
     | '/website/roles'
     | '/website/security'
@@ -1361,6 +1365,7 @@ export interface FileRouteTypes {
     | '/facilities/room-cleaning'
     | '/icu/alarms'
     | '/icu/nurse-station'
+    | '/icu/thresholds'
     | '/insurance-tpa/claims'
     | '/insurance-tpa/preauth'
     | '/insurance-tpa/reconciliation'
@@ -1390,7 +1395,6 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
-    | '/icu/thresholds'
     | '/website/platform'
     | '/website/roles'
     | '/website/security'
@@ -1453,6 +1457,7 @@ export interface FileRouteTypes {
     | '/facilities/room-cleaning'
     | '/icu/alarms'
     | '/icu/nurse-station'
+    | '/icu/thresholds'
     | '/insurance-tpa/claims'
     | '/insurance-tpa/preauth'
     | '/insurance-tpa/reconciliation'
@@ -1490,7 +1495,6 @@ export interface FileRouteTypes {
     | '/api/config'
     | '/api/health'
     | '/api/ready'
-    | '/icu/thresholds'
     | '/website/platform'
     | '/website/roles'
     | '/website/security'
@@ -1553,6 +1557,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_provider/facilities/room-cleaning'
     | '/_authenticated/_provider/icu/alarms'
     | '/_authenticated/_provider/icu/nurse-station'
+    | '/_authenticated/_provider/icu/thresholds'
     | '/_authenticated/_provider/insurance-tpa/claims'
     | '/_authenticated/_provider/insurance-tpa/preauth'
     | '/_authenticated/_provider/insurance-tpa/reconciliation'
@@ -1581,7 +1586,6 @@ export interface RootRouteChildren {
   ApiConfigRoute: typeof ApiConfigRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiReadyRoute: typeof ApiReadyRoute
-  IcuThresholdsRoute: typeof IcuThresholdsRoute
   WebsitePlatformRoute: typeof WebsitePlatformRoute
   WebsiteRolesRoute: typeof WebsiteRolesRoute
   WebsiteSecurityRoute: typeof WebsiteSecurityRoute
@@ -1714,13 +1718,6 @@ declare module '@tanstack/react-router' {
       path: '/api/ready'
       fullPath: '/api/ready'
       preLoaderRoute: typeof ApiReadyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/icu/thresholds': {
-      id: '/icu/thresholds'
-      path: '/icu/thresholds'
-      fullPath: '/icu/thresholds'
-      preLoaderRoute: typeof IcuThresholdsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/website/platform': {
@@ -2129,6 +2126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderIcuNurseStationLazyRouteImport
       parentRoute: typeof AuthenticatedProviderRoute
     }
+    '/_authenticated/_provider/icu/thresholds': {
+      id: '/_authenticated/_provider/icu/thresholds'
+      path: '/icu/thresholds'
+      fullPath: '/icu/thresholds'
+      preLoaderRoute: typeof AuthenticatedProviderIcuThresholdsLazyRouteImport
+      parentRoute: typeof AuthenticatedProviderRoute
+    }
     '/_authenticated/_provider/insurance-tpa/claims': {
       id: '/_authenticated/_provider/insurance-tpa/claims'
       path: '/insurance-tpa/claims'
@@ -2487,6 +2491,7 @@ interface AuthenticatedProviderRouteChildren {
   AuthenticatedProviderFacilitiesRoomCleaningLazyRoute: typeof AuthenticatedProviderFacilitiesRoomCleaningLazyRoute
   AuthenticatedProviderIcuAlarmsLazyRoute: typeof AuthenticatedProviderIcuAlarmsLazyRoute
   AuthenticatedProviderIcuNurseStationLazyRoute: typeof AuthenticatedProviderIcuNurseStationLazyRoute
+  AuthenticatedProviderIcuThresholdsLazyRoute: typeof AuthenticatedProviderIcuThresholdsLazyRoute
   AuthenticatedProviderInsuranceTpaClaimsLazyRoute: typeof AuthenticatedProviderInsuranceTpaClaimsLazyRoute
   AuthenticatedProviderInsuranceTpaPreauthLazyRoute: typeof AuthenticatedProviderInsuranceTpaPreauthLazyRoute
   AuthenticatedProviderInsuranceTpaReconciliationLazyRoute: typeof AuthenticatedProviderInsuranceTpaReconciliationLazyRoute
@@ -2532,6 +2537,8 @@ const AuthenticatedProviderRouteChildren: AuthenticatedProviderRouteChildren = {
     AuthenticatedProviderIcuAlarmsLazyRoute,
   AuthenticatedProviderIcuNurseStationLazyRoute:
     AuthenticatedProviderIcuNurseStationLazyRoute,
+  AuthenticatedProviderIcuThresholdsLazyRoute:
+    AuthenticatedProviderIcuThresholdsLazyRoute,
   AuthenticatedProviderInsuranceTpaClaimsLazyRoute:
     AuthenticatedProviderInsuranceTpaClaimsLazyRoute,
   AuthenticatedProviderInsuranceTpaPreauthLazyRoute:
@@ -2656,7 +2663,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiConfigRoute: ApiConfigRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiReadyRoute: ApiReadyRoute,
-  IcuThresholdsRoute: IcuThresholdsRoute,
   WebsitePlatformRoute: WebsitePlatformRoute,
   WebsiteRolesRoute: WebsiteRolesRoute,
   WebsiteSecurityRoute: WebsiteSecurityRoute,
