@@ -14,7 +14,6 @@ import {
   jwtInterceptorMiddleware,
   tenantFunctionMiddleware,
   createAuthorizationMiddleware,
-  type TenantFunctionContext,
 } from "./middleware";
 import {
   fetchHealthTimeline,
@@ -54,13 +53,8 @@ export const getHealthTimelineServerFn = createServerFn({ method: "GET" })
     }
     return input as { patientId: string };
   })
-  .handler(async ({ context, data }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    return fetchHealthTimeline(data.patientId, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async ({ data }): Promise<any> => {
+    return fetchHealthTimeline(data.patientId);
   });
 
 export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
@@ -78,13 +72,8 @@ export const getAppointmentRemindersServerFn = createServerFn({ method: "GET" })
     }
     return input as { patientId: string };
   })
-  .handler(async ({ context, data }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    return fetchReminders(data.patientId, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async ({ data }): Promise<any> => {
+    return fetchReminders(data.patientId);
   });
 
 export const getAllRemindersServerFn = createServerFn({ method: "GET" })
@@ -96,13 +85,8 @@ export const getAllRemindersServerFn = createServerFn({ method: "GET" })
       getResource: (ctx) => ({ type: "tenant", id: ctx.tenantId }),
     }),
   ])
-  .handler(async ({ context }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    return fetchAllReminders({
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async (): Promise<any> => {
+    return fetchAllReminders();
   });
 
 export const createReminderServerFn = createServerFn({ method: "POST" })
@@ -115,13 +99,8 @@ export const createReminderServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .validator((input: unknown) => v.parse(CreateReminderInputSchema, input))
-  .handler(async ({ context, data }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    const reminder = await createReminder(data, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async ({ data }): Promise<any> => {
+    const reminder = await createReminder(data);
     return { id: reminder.id };
   });
 
@@ -135,13 +114,8 @@ export const updateReminderServerFn = createServerFn({ method: "POST" })
     }),
   ])
   .validator((input: unknown) => v.parse(UpdateReminderServerInputSchema, input))
-  .handler(async ({ context, data }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    await updateReminder(data.id, data.input, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async ({ data }): Promise<any> => {
+    await updateReminder(data.id, data.input);
     return { success: true };
   });
 
@@ -160,13 +134,8 @@ export const deleteReminderServerFn = createServerFn({ method: "POST" })
     }
     return input as { id: string };
   })
-  .handler(async ({ context, data }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    await deleteReminder(data.id, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async ({ data }): Promise<any> => {
+    await deleteReminder(data.id);
     return { success: true };
   });
 
@@ -182,13 +151,8 @@ export const getHealthEducationServerFn = createServerFn({ method: "GET" })
   .validator((input: unknown) => {
     return v.parse(HealthEducationListInputSchema, input ?? {});
   })
-  .handler(async ({ context, data }): Promise<any> => {
-    const ctx = context as TenantFunctionContext;
-    return fetchHealthEducation(data, {
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      role: ctx.role,
-    });
+  .handler(async ({ data }): Promise<any> => {
+    return fetchHealthEducation(data);
   });
 
 // ============================================================================

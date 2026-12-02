@@ -42,5 +42,7 @@ export async function encoreFetch<T>(
     throw new Error(`Encore request failed: ${res.status} ${res.statusText}`);
   }
 
-  return res.json() as Promise<T>;
+  // Encore endpoints without a response payload (e.g. DELETE) return no body.
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
