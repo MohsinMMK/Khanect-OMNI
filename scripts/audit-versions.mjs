@@ -132,7 +132,7 @@ const versionFindings = collectVersionFindings({
   goVersion: goMod.goVersion,
   rootPackage: rootPkg,
   workspaces: listPackageJsonFiles().map((filePath) => ({
-    path: path.relative(ROOT, filePath),
+    path: path.relative(ROOT, filePath).split(path.sep).join('/'),
     manifest: readJson(filePath),
   })),
   documents: {

@@ -27,10 +27,16 @@ describe("icons (coss ui convention: lucide-react only)", () => {
     expect(offenders.map((file) => relative(appDir, file))).toEqual([]);
   });
 
-  it("the web app depends on lucide-react 1.70.0 and not on hugeicons", () => {
+  it("the web app pins the same lucide-react as @khanect/ui and has no hugeicons", () => {
     const deps = { ...packageJson.dependencies, ...packageJson.devDependencies };
+    const uiPackageJson = JSON.parse(
+      readFileSync(resolve(appDir, "../../../packages/ui/package.json"), "utf8"),
+    ) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string> };
+    const uiLucide = uiPackageJson.dependencies?.["lucide-react"] ?? uiPackageJson.peerDependencies?.["lucide-react"];
 
-    expect(deps["lucide-react"]).toBe("1.70.0");
+    // Exact pin (no range) so icon names cannot drift between installs, and one version across web + ui.
+    expect(deps["lucide-react"]).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(deps["lucide-react"]).toBe(uiLucide);
     expect(Object.keys(deps).filter((name) => name.startsWith("@hugeicons/"))).toEqual([]);
   });
 });

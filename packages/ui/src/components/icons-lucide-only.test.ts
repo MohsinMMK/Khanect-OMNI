@@ -37,14 +37,14 @@ describe("icons (coss ui convention: lucide-react only)", () => {
     expect(offenders.map((file) => relative(srcDir, file))).toEqual([]);
   });
 
-  it("@khanect/ui depends on lucide-react 1.70.0 and not on hugeicons", () => {
+  it("@khanect/ui pins an exact lucide-react version and has no hugeicons", () => {
     const deps = {
       ...packageJson.dependencies,
       ...packageJson.devDependencies,
       ...packageJson.peerDependencies,
     };
 
-    expect(deps["lucide-react"]).toBe("1.70.0");
+    expect(deps["lucide-react"]).toMatch(/^\d+\.\d+\.\d+$/);
     expect(Object.keys(deps).filter((name) => name.startsWith("@hugeicons/"))).toEqual([]);
   });
 });

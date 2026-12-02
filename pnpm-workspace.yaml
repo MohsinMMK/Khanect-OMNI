@@ -9,16 +9,13 @@ allowBuilds:
 
 overrides:
   # Vite+ trio intentionally aligned — do not split (vite / vite-plus / vitest).
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   "vite@>=8.0.0 <8.2.6": 8.2.6
-  vitest: 5.1.0
+  vitest: 5.1.1
   "@types/react": ^19.2.17
   # coss ui targets Base UI 1.9.0; pin it workspace-wide so registry items (e.g. @coss/chat pins 1.8.0) cannot split versions.
   "@base-ui/react": 1.9.0
   tmp: ">=0.2.6"
-  "@expo/dom-webview": "57.0.1"
-  "@expo/metro-runtime": "57.0.5"
-  "@expo/log-box": "57.0.1"
   "@babel/runtime": ">=7.26.10"
   "@xmldom/xmldom": "0.8.15"
   # Exact convergence (pkg@) — rewrite only edges whose range admits the target.
@@ -30,7 +27,7 @@ overrides:
   "js-yaml@": 4.3.2
   "nanoid@": 3.3.18
   "postcss@": 8.5.23
-  "shell-quote@": 1.11.0
+  "shell-quote@": 1.12.0
   "undici@": 7.30.2
   # Narrow selectors for exact-pinned parents that convergence cannot rewrite.
   "axios@<1.20.0": 1.20.0
@@ -56,7 +53,7 @@ overrides:
   diff: ">=8.0.3"
   qs: ">=6.15.2"
   uuid: ">=11.1.1"
-  ws: ">=8.20.1"
+  ws: ">=8.23.0"
   # Metro 0.84.5 removes vulnerable image-size, retaining the supported asset API.
   "metro@>=0.84.0 <0.84.5": 0.84.5
   "metro-babel-transformer@>=0.84.0 <0.84.5": 0.84.5
