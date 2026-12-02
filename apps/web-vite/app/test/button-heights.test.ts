@@ -12,12 +12,7 @@ import { describe, expect, it } from "vite-plus/test";
 const appDir = resolve(import.meta.dirname, "..");
 
 /** Surfaces outside the authenticated coss app, or owned elsewhere. */
-const EXCLUDED = [
-  /(^|\/)NotesTab\.tsx$/,
-  /^components\/kloq\//,
-  /^components\/landing\//,
-  /^routes\/_auth\./,
-];
+const EXCLUDED = [/(^|\/)NotesTab\.tsx$/, /^components\/kloq\//];
 
 const ELEMENTS = ["Button", "ToggleGroupItem", "Toggle"];
 
@@ -83,7 +78,8 @@ function classNameOf(tag: string): string | null {
 }
 
 /** An unprefixed height utility (no variant like `sm:` / `before:` and not inside `[...]`). */
-const BASE_HEIGHT = /(?<![\w:\-[])(?:h|size)-(?:auto|full|fit|screen|px|\d[\w.]*|\[[^\]\s]*\])(?![\w-])/;
+const BASE_HEIGHT =
+  /(?<![\w:\-[])(?:h|size)-(?:auto|full|fit|screen|px|\d[\w.]*|\[[^\]\s]*\])(?![\w-])/;
 const SM_HEIGHT = /(?<![\w\-[])sm:(?:h|size)-/;
 
 function heightOverrideOffenders(text: string): string[] {
@@ -105,16 +101,21 @@ describe("coss Button / Toggle height overrides", () => {
     for (const file of sourceFiles(appDir)) {
       const rel = relative(appDir, file).split(sep).join("/");
       if (EXCLUDED.some((pattern) => pattern.test(rel))) continue;
-      for (const hit of heightOverrideOffenders(readFileSync(file, "utf8"))) offenders.push(`${rel} ${hit}`);
+      for (const hit of heightOverrideOffenders(readFileSync(file, "utf8")))
+        offenders.push(`${rel} ${hit}`);
     }
 
     expect(offenders).toEqual([]);
   });
 
   it("detects single-line, multi-line and cn() overrides and accepts matching sm: overrides", () => {
-    expect(heightOverrideOffenders(`<Button className="h-30 w-35">x</Button>`)).toEqual(["Button:1"]);
+    expect(heightOverrideOffenders(`<Button className="h-30 w-35">x</Button>`)).toEqual([
+      "Button:1",
+    ]);
     expect(
-      heightOverrideOffenders(`<Button\n  variant="ghost"\n  className={cn(\n    "h-auto w-full",\n    a && "x",\n  )}\n>`),
+      heightOverrideOffenders(
+        `<Button\n  variant="ghost"\n  className={cn(\n    "h-auto w-full",\n    a && "x",\n  )}\n>`,
+      ),
     ).toEqual(["Button:1"]);
     expect(heightOverrideOffenders(`<ToggleGroupItem value="a" className="size-10" />`)).toEqual([
       "ToggleGroupItem:1",
@@ -123,11 +124,17 @@ describe("coss Button / Toggle height overrides", () => {
 
     expect(heightOverrideOffenders(`<Button className="h-auto sm:h-auto">x</Button>`)).toEqual([]);
     expect(heightOverrideOffenders(`<Button className="size-10 sm:size-10" />`)).toEqual([]);
-    expect(heightOverrideOffenders(`<Button className="min-h-24 w-full [&_svg]:size-4" />`)).toEqual([]);
-    expect(heightOverrideOffenders(`<Button onClick={() => a > b} className="w-full" />`)).toEqual([]);
+    expect(
+      heightOverrideOffenders(`<Button className="min-h-24 w-full [&_svg]:size-4" />`),
+    ).toEqual([]);
+    expect(heightOverrideOffenders(`<Button onClick={() => a > b} className="w-full" />`)).toEqual(
+      [],
+    );
     expect(heightOverrideOffenders(`<ButtonGroup className="h-10" />`)).toEqual([]);
     expect(
-      heightOverrideOffenders(`<Button render={<Link className="h-10" to="/" />} className="w-full" />`),
+      heightOverrideOffenders(
+        `<Button render={<Link className="h-10" to="/" />} className="w-full" />`,
+      ),
     ).toEqual([]);
   });
 });

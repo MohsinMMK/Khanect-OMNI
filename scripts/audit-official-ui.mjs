@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Audit authenticated web UI for non-official shadcn patterns.
+ * Audit the web UI for patterns that fight coss ui.
  *
- * Scope: apps/web-vite/app/{routes,components,lib} excluding landing/
- * Includes auth routes. Fails on hex colors, raw palette colours (bg-black, text-white, …),
+ * Scope: apps/web-vite/app/{routes,components,lib}, including the auth routes and the public
+ * website (components/landing, since Stage 7). Only vendored kloq is skipped. Fails on hex colors, raw palette colours (bg-black, text-white, …),
  * non-lucide icon imports, and banned patterns that fight the coss ui theme.
  *
  * Usage:
@@ -24,10 +24,8 @@ const SCAN_DIRS = [
 ];
 
 /** `kloq` is vendored (shadcn add @kloq/kloq); apps/web-vite/app/test/kloq-vendor.test.ts guards it. */
-const EXCLUDE_DIR_NAMES = new Set(["landing", "kloq", "node_modules", "__tests__", "e2e"]);
+const EXCLUDE_DIR_NAMES = new Set(["kloq", "node_modules", "__tests__", "e2e"]);
 const EXCLUDE_FILE_RE = /\.(test|spec)\.(tsx?|jsx?)$/;
-/** Marketing/landing stays out of scope; auth routes are now stock-token gated. */
-const EXCLUDE_PATH_RE = null;
 
 /** Hex colors in className / style (allow pure white/black in rare SVG only via allowlist). */
 const HEX_RE = /(?:className|class|style)=\{?[`'"][^`'"]*#[0-9a-fA-F]{3,8}/g;
@@ -83,6 +81,9 @@ export const RULES = [
   { id: "react-day-picker-import", re: /from ["']react-day-picker(\/[^"']*)?["']/ },
   // Cal Sans typography guide: no letter-spacing on headings or body.
   { id: "tracking-tight", re: /\btracking-tight(er)?\b/ },
+  { id: "arbitrary-tracking", re: /\btracking-\[/ },
+  // coss particles ship next/link; this app routes with TanStack Router `Link`.
+  { id: "next-link-import", re: /from ["']next\/(link|navigation|router)["']/ },
   // Base UI sets data-open/data-closed/data-starting-style, never Radix's data-state, so these never apply.
   { id: "radix-data-state", re: /data-\[state=/ },
 ];
@@ -137,9 +138,6 @@ function main() {
 
   for (const dir of SCAN_DIRS) {
     for (const file of auditedFiles(dir)) {
-      // Skip marketing landing components (separate surface)
-      if (file.includes(`${path.sep}landing${path.sep}`)) continue;
-      if (EXCLUDE_PATH_RE && EXCLUDE_PATH_RE.test(file)) continue;
       // globals.css holds layout tokens only
       if (file.endsWith("globals.css")) continue;
 
@@ -160,7 +158,7 @@ function main() {
   const strict = process.argv.includes("--strict");
 
   if (unique.length === 0) {
-    console.log("Official UI audit: clean (no banned patterns in app UI; landing excluded).");
+    console.log("Official UI audit: clean (no banned patterns in app UI, auth or website).");
     process.exit(0);
   }
 
