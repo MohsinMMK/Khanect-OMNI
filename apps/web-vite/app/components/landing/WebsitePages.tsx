@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -15,47 +13,29 @@ import {
   SparklesIcon,
   UsersIcon,
 } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardFooter,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+  Field,
+  FieldLabel,
+  Form,
+  Input,
+  Textarea,
+} from "@khanect/ui";
+import { KhanectLogo } from "@/components/brand/KhanectLogo";
+import {
+  MarketingEyebrow,
+  MarketingHeading,
+  MarketingSection,
+  MarketingText,
+} from "./marketing-kit";
 import { ProductConsoleMockup } from "./ProductMockups";
 import { WebsiteNav } from "./WebsiteNav";
-
-export const websiteHighlights = [
-  {
-    label: "Platform",
-    title: "Platform",
-    href: "/website/platform",
-    cta: "See platform coverage",
-    kicker: "Operational surfaces in one place.",
-    headline: "One layer for daily hospital work.",
-    summary: "Admin, provider, facilities, fulfillment, network, and supervised AI support.",
-  },
-  {
-    label: "Solutions",
-    title: "Solutions",
-    href: "/website/solutions",
-    cta: "Review workflows",
-    kicker: "Start from flow, beds, claims, inventory, or compliance.",
-    headline: "Move work from queue to resolution.",
-    summary: "Admissions, bed turnover, TPA follow-up, ward requests, and compliance review.",
-  },
-  {
-    label: "Roles",
-    title: "Roles",
-    href: "/website/roles",
-    cta: "Compare role workflows",
-    kicker: "Show each team its next handoff.",
-    headline: "Worklists for each hospital role.",
-    summary: "Administrators, doctors, facilities, pharmacy, and group operators.",
-  },
-  {
-    label: "Security",
-    title: "Security",
-    href: "/website/security",
-    cta: "Review trust controls",
-    kicker: "Data, access, consent, and AI posture.",
-    headline: "Trust controls without overclaiming.",
-    summary: "DPDP 2023, tenant isolation, audit logs, consents, anonymization, India residency.",
-  },
-];
 
 const moduleGroups = [
   {
@@ -187,63 +167,43 @@ const trustBlocks = [
 
 function WebsiteFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="landing-root min-h-screen bg-white text-[#212121]">
+    <div className="min-h-screen bg-background text-foreground">
       <WebsiteNav />
-      <main className="pt-[72px]">{children}</main>
+      <main className="pt-16">{children}</main>
       <WebsiteFooter />
     </div>
   );
 }
 
-function PageHero({
-  eyebrow,
-  title,
-  text,
-}: {
-  eyebrow: string;
-  title: string;
-  text: string;
-}) {
+function PageHero({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
   return (
-    <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-        <div>
-          <p className="mb-6 font-mono text-sm uppercase tracking-[0.08em] text-[#75758a]">
-            {eyebrow}
-          </p>
-          <h1 className="text-6xl leading-[0.9] tracking-[-0.05em] text-black md:text-8xl">
-            {title}
-          </h1>
-        </div>
-        <p className="max-w-2xl text-lg leading-8 text-[#5f5f68]">{text}</p>
+    <MarketingSection innerClassName="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+      <div className="flex flex-col gap-4">
+        <MarketingEyebrow>{eyebrow}</MarketingEyebrow>
+        <MarketingHeading level={1}>{title}</MarketingHeading>
       </div>
-    </section>
+      <MarketingText size="lead" className="max-w-2xl">
+        {text}
+      </MarketingText>
+    </MarketingSection>
   );
 }
 
 export function WebsiteFooter() {
   return (
-    <footer className="bg-[#17171c] px-4 py-14 text-white sm:px-6 lg:px-8">
+    <footer className="border-t bg-background px-4 py-14 sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="mb-4 text-sm text-[#ffad9b]">Khanect</p>
-          <h2 className="max-w-xl text-4xl leading-none tracking-[-0.03em]">
+        <div className="flex flex-col gap-4">
+          <KhanectLogo />
+          <MarketingHeading level={3} as="p" className="max-w-xl">
             Public pages explain Khanect. Hospital work stays protected.
-          </h2>
+          </MarketingHeading>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <a
-            href="/request-demo"
-            className="rounded-full bg-white px-5 py-3 text-sm font-medium text-[#17171c]"
-          >
-            Request demo
-          </a>
-          <Link
-            to="/login"
-            className="rounded-full border border-white/30 px-5 py-3 text-sm font-medium text-white"
-          >
+          <Button render={<Link to="/request-demo" />}>Request demo</Button>
+          <Button variant="outline" render={<Link to="/login" />}>
             Sign in
-          </Link>
+          </Button>
         </div>
       </div>
     </footer>
@@ -258,29 +218,36 @@ export function PlatformPage() {
         title="The operational surfaces hospitals cannot drop."
         text="Patient administration, provider work, beds, facilities, fulfillment, network oversight, and supervised AI support."
       />
-      <section className="px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-2">
-          {moduleGroups.map((group) => {
-            const Icon = group.icon;
-            return (
-              <article key={group.name} className="rounded-[22px] border border-[#d9d9dd] p-6">
-                <div className="mb-8 flex size-12 items-center justify-center rounded-full bg-[#eeece7] text-[#003c33]">
-                  <Icon className="size-6" />
-                </div>
-                <h2 className="text-3xl tracking-[-0.03em] text-[#17171c]">{group.name}</h2>
-                <p className="mt-4 text-base leading-7 text-[#5f5f68]">{group.summary}</p>
-                <div className="mt-6 grid gap-2 sm:grid-cols-2">
+      <MarketingSection className="pt-0 lg:pt-0" innerClassName="grid gap-5 lg:grid-cols-2">
+        {moduleGroups.map((group) => {
+          const Icon = group.icon;
+          return (
+            <Card key={group.name}>
+              <CardHeader className="gap-4">
+                <Icon className="mb-4 size-6 text-muted-foreground" />
+                <CardTitle render={<h2 />} className="font-bold text-2xl">
+                  {group.name}
+                </CardTitle>
+                <MarketingText>{group.summary}</MarketingText>
+              </CardHeader>
+              <CardPanel>
+                {/* A list, not Badges: the items are phrases, and a no-wrap Badge would widen the page at 375px. */}
+                <ul className="flex flex-col gap-2 text-foreground text-sm/normal">
                   {group.items.map((item) => (
-                    <div key={item} className="rounded-full border border-[#e5e7eb] px-4 py-2 text-sm">
+                    <li key={item} className="flex gap-2">
+                      <CheckIcon
+                        aria-hidden="true"
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                      />
                       {item}
-                    </div>
+                    </li>
                   ))}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+                </ul>
+              </CardPanel>
+            </Card>
+          );
+        })}
+      </MarketingSection>
     </WebsiteFrame>
   );
 }
@@ -293,36 +260,34 @@ export function SolutionsPage() {
         title="Workflows hospitals need moving."
         text="Patient flow, bed turnover, billing, TPA follow-up, ward requisitions, inventory, and compliance."
       />
-      <section className="bg-[#003c33] px-4 py-24 text-white sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-5 lg:grid-cols-5">
-          {solutionGroups.map((solution) => (
-            <article key={solution.title} className="rounded-[22px] border border-white/10 bg-white/[0.04] p-5">
-              <h2 className="text-3xl leading-tight tracking-[-0.03em]">{solution.title}</h2>
-              <p className="mt-5 text-sm leading-6 text-white/65">{solution.text}</p>
-              <div className="mt-8 grid gap-2">
-                {solution.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-white/10 px-3 py-2 text-xs text-white/80">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+      <MarketingSection muted innerClassName="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+        {solutionGroups.map((solution) => (
+          <Card key={solution.title}>
+            <CardHeader className="gap-4">
+              <CardTitle render={<h2 />} className="font-bold text-2xl">
+                {solution.title}
+              </CardTitle>
+              <MarketingText size="small">{solution.text}</MarketingText>
+            </CardHeader>
+            <CardPanel className="flex flex-wrap gap-2">
+              {solution.tags.map((tag) => (
+                <Badge key={tag} variant="outline">
+                  {tag}
+                </Badge>
+              ))}
+            </CardPanel>
+          </Card>
+        ))}
+      </MarketingSection>
+      <MarketingSection innerClassName="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+        <div className="flex flex-col gap-4">
+          <MarketingEyebrow>Product proof</MarketingEyebrow>
+          <MarketingHeading level={2}>
+            Operational proof without live patient records.
+          </MarketingHeading>
         </div>
-      </section>
-      <section className="px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div>
-            <p className="mb-5 font-mono text-sm uppercase tracking-[0.08em] text-[#75758a]">
-              Product proof
-            </p>
-            <h2 className="text-5xl leading-none tracking-[-0.035em] text-black md:text-7xl">
-              Operational proof without live patient records.
-            </h2>
-          </div>
-          <ProductConsoleMockup />
-        </div>
-      </section>
+        <ProductConsoleMockup />
+      </MarketingSection>
     </WebsiteFrame>
   );
 }
@@ -335,27 +300,25 @@ export function RolesPage() {
         title="Each team sees its work."
         text="Administrators, doctors, facilities, pharmacy, fulfillment, and group operators."
       />
-      <section className="px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-4 lg:grid-cols-5">
-          {roleWorkflows.map((item) => (
-            <article
-              key={item.role}
-              className="flex min-h-[320px] flex-col justify-between rounded-[22px] bg-[#eeece7] p-5"
-            >
-              <div>
-                <UsersIcon className="mb-8 size-6 text-[#003c33]" />
-                <h2 className="text-2xl leading-tight tracking-[-0.02em] text-[#17171c]">
-                  {item.role}
-                </h2>
-                <p className="mt-4 text-sm leading-6 text-[#5f5f68]">{item.outcome}</p>
-              </div>
-              <p className="mt-8 border-t border-[#d9d9dd] pt-4 font-mono text-xs leading-5 tracking-[0.04em] text-[#75758a]">
-                {item.workflow}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <MarketingSection
+        className="pt-0 lg:pt-0"
+        innerClassName="grid gap-4 md:grid-cols-2 lg:grid-cols-5"
+      >
+        {roleWorkflows.map((item) => (
+          <Card key={item.role} className="justify-between">
+            <CardHeader className="gap-4">
+              <UsersIcon className="mb-4 size-6 text-muted-foreground" />
+              <CardTitle render={<h2 />} className="font-bold text-2xl">
+                {item.role}
+              </CardTitle>
+              <MarketingText size="small">{item.outcome}</MarketingText>
+            </CardHeader>
+            <CardFooter className="border-t">
+              <code className="text-muted-foreground text-xs">{item.workflow}</code>
+            </CardFooter>
+          </Card>
+        ))}
+      </MarketingSection>
     </WebsiteFrame>
   );
 }
@@ -368,80 +331,104 @@ export function SecurityPage() {
         title="Controls buyers can review."
         text="DPDP 2023, tenant boundaries, audit logs, consents, anonymization, India data residency, ABDM readiness, and supervised AI."
       />
-      <section className="px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="mx-auto rounded-[22px] bg-[#eeece7] p-6 md:p-10 lg:max-w-7xl lg:p-14">
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <div className="mb-8 flex size-14 items-center justify-center rounded-full bg-white text-[#003c33]">
-                <ShieldCheckIcon className="size-7" />
-              </div>
-              <h2 className="text-5xl leading-none tracking-[-0.035em] text-black md:text-6xl">
-                DPDP 2023, tenant isolation, and supervised AI.
-              </h2>
-            </div>
-            <div className="divide-y divide-[#d9d9dd]">
-              {trustBlocks.map((item) => (
-                <div key={item} className="flex gap-4 py-5 first:pt-0">
-                  <CheckIcon className="mt-1 size-4 shrink-0 text-[#003c33]" />
-                  <p className="text-lg leading-7 text-[#212121]">{item}</p>
-                </div>
-              ))}
-            </div>
+      <MarketingSection muted innerClassName="flex flex-col gap-12">
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="flex flex-col gap-6">
+            <ShieldCheckIcon className="size-8 text-muted-foreground" />
+            <MarketingHeading level={2}>
+              DPDP 2023, tenant isolation, and supervised AI.
+            </MarketingHeading>
           </div>
-          <div className="mt-12 grid gap-4 lg:grid-cols-3">
-            {[
-              "Audit logs and consents support compliance checks.",
-              "Anonymization and India residency support DPDP review.",
-              "ABDM readiness avoids deployed-integration claims.",
-            ].map((text) => (
-              <article key={text} className="rounded-2xl bg-white p-5">
-                <LockKeyholeIcon className="mb-8 size-6 text-[#003c33]" />
-                <p className="text-base leading-7 text-[#212121]">{text}</p>
-              </article>
-            ))}
-          </div>
+          <Card>
+            <CardPanel>
+              <ul className="flex flex-col">
+                {trustBlocks.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-4 border-t py-4 first:border-t-0 first:pt-0 last:pb-0"
+                  >
+                    <CheckIcon className="mt-1 size-4 shrink-0 text-foreground" />
+                    <MarketingText tone="default">{item}</MarketingText>
+                  </li>
+                ))}
+              </ul>
+            </CardPanel>
+          </Card>
         </div>
-      </section>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {[
+            "Audit logs and consents support compliance checks.",
+            "Anonymization and India residency support DPDP review.",
+            "ABDM readiness avoids deployed-integration claims.",
+          ].map((text) => (
+            <Card key={text}>
+              <CardHeader className="gap-6">
+                <LockKeyholeIcon className="size-6 text-muted-foreground" />
+                <MarketingText tone="default">{text}</MarketingText>
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+      </MarketingSection>
     </WebsiteFrame>
   );
 }
 
+const demoFields = [
+  { id: "demo-name", label: "Name", type: "text", autoComplete: "name" },
+  { id: "demo-email", label: "Work email", type: "email", autoComplete: "email" },
+  {
+    id: "demo-organization",
+    label: "Hospital or group",
+    type: "text",
+    autoComplete: "organization",
+  },
+  { id: "demo-role", label: "Role", type: "text", autoComplete: "organization-title" },
+];
+
 export function RequestDemoPage() {
   return (
     <WebsiteFrame>
-      <section className="bg-[#071829] px-4 py-24 text-white sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <p className="mb-5 text-sm text-[#ffad9b]">Request demo</p>
-            <h1 className="text-6xl leading-none tracking-[-0.045em] md:text-8xl">
-              Show us your hospital workflow priorities.
-            </h1>
-            <p className="mt-6 max-w-md text-base leading-7 text-white/65">
-              Choose patient flow, bed turnover, claims pre-auth, ward requisitions, compliance,
-              inventory, or network occupancy.
-            </p>
-          </div>
-          <form className="rounded-[22px] bg-white p-5 text-[#17171c] md:p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <input className="rounded-md border border-[#d9d9dd] px-4 py-3 text-sm" placeholder="Name" />
-              <input className="rounded-md border border-[#d9d9dd] px-4 py-3 text-sm" placeholder="Work email" />
-              <input className="rounded-md border border-[#d9d9dd] px-4 py-3 text-sm" placeholder="Hospital or group" />
-              <input className="rounded-md border border-[#d9d9dd] px-4 py-3 text-sm" placeholder="Role" />
-            </div>
-            <textarea
-              className="mt-4 min-h-28 w-full rounded-md border border-[#d9d9dd] px-4 py-3 text-sm"
-              placeholder="Which workflow should we cover first?"
-            />
-            <button
-              type="button"
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#17171c] px-6 py-3 text-sm font-medium text-white"
-            >
-              Request demo
-              <ArrowRightIcon className="size-4" />
-            </button>
-          </form>
+      <MarketingSection innerClassName="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-col gap-6">
+          <MarketingEyebrow>Request demo</MarketingEyebrow>
+          <MarketingHeading level={1}>Show us your hospital workflow priorities.</MarketingHeading>
+          <MarketingText className="max-w-md">
+            Choose patient flow, bed turnover, claims pre-auth, ward requisitions, compliance,
+            inventory, or network occupancy.
+          </MarketingText>
         </div>
-      </section>
+        <Card>
+          <CardPanel>
+            {/* No endpoint takes demo requests yet, so the form does not submit (unchanged in Stage 7). */}
+            <Form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {demoFields.map((field) => (
+                  <Field key={field.id}>
+                    <FieldLabel htmlFor={field.id}>{field.label}</FieldLabel>
+                    <Input
+                      id={field.id}
+                      name={field.id}
+                      type={field.type}
+                      autoComplete={field.autoComplete}
+                    />
+                  </Field>
+                ))}
+              </div>
+              <Field>
+                <FieldLabel htmlFor="demo-workflow">
+                  Which workflow should we cover first?
+                </FieldLabel>
+                <Textarea id="demo-workflow" name="demo-workflow" className="min-h-28" />
+              </Field>
+              <Button type="button" size="lg" className="self-start">
+                Request demo
+                <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+            </Form>
+          </CardPanel>
+        </Card>
+      </MarketingSection>
     </WebsiteFrame>
   );
 }

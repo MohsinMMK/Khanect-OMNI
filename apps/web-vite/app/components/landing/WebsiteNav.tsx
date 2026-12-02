@@ -1,9 +1,22 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon, ChevronDownIcon, MenuIcon, XIcon } from "lucide-react";
-import { cn } from "@khanect/ui";
+import { ArrowRightIcon, ChevronDownIcon, MenuIcon } from "lucide-react";
+import {
+  Button,
+  cn,
+  Drawer,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerPanel,
+  DrawerPopup,
+  DrawerTitle,
+  DrawerTrigger,
+  Menu,
+  MenuLinkItem,
+  MenuPopup,
+  MenuTrigger,
+} from "@khanect/ui";
+import { KhanectLogo } from "@/components/brand/KhanectLogo";
 
 export const PRODUCT_NAV_GROUPS = [
   {
@@ -26,130 +39,96 @@ export const PRODUCT_NAV_GROUPS = [
     href: "/website/security",
     items: ["DPDP 2023", "RLS isolation", "India residency"],
   },
-];
+] as const;
 
+/**
+ * Website header: coss Menus of links on desktop (`p-menu-5`), a left Drawer on mobile (`p-drawer-11`).
+ * The drawer's links stay links (a `DrawerClose` render would announce them as buttons) and
+ * close the controlled drawer on click.
+ */
 export function WebsiteNav({ className }: { className?: string }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [mobileOpen]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
-        scrolled ? "border-[#d9d9dd] bg-white/95 backdrop-blur" : "border-transparent bg-white",
+        "fixed inset-x-0 top-0 z-50 border-b bg-background/95 backdrop-blur",
         className,
       )}
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-3" aria-label="Khanect home">
-          <span className="flex size-8 items-center justify-center rounded-md bg-black text-sm font-medium text-white">
-            K
-          </span>
-          <span className="text-[15px] font-medium text-[#17171c]">Khanect</span>
-        </Link>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <KhanectLogo />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Website navigation">
           {PRODUCT_NAV_GROUPS.map((group) => (
-            <div key={group.label} className="group relative">
-              <a
-                href={group.href}
-                className="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm text-[#212121] transition-colors hover:bg-[#eeece7]"
-              >
+            <Menu key={group.label}>
+              <MenuTrigger openOnHover render={<Button variant="ghost" />}>
                 {group.label}
-                <ChevronDownIcon className="size-3.5 text-[#75758a]" />
-              </a>
-              <div className="pointer-events-none absolute left-0 top-full w-64 translate-y-2 rounded-2xl border border-[#d9d9dd] bg-white p-2 opacity-0 shadow-sm transition duration-150 group-hover:pointer-events-auto group-hover:translate-y-3 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-3 group-focus-within:opacity-100">
+                <ChevronDownIcon className="text-muted-foreground" />
+              </MenuTrigger>
+              <MenuPopup align="start" className="min-w-56">
                 {group.items.map((item) => (
-                  <a
-                    key={item}
-                    href={group.href}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm text-[#212121] hover:bg-[#eeece7]"
-                  >
+                  <MenuLinkItem key={item} render={<Link to={group.href} />}>
                     {item}
-                    <ArrowRightIcon className="size-3 text-[#93939f]" />
-                  </a>
+                  </MenuLinkItem>
                 ))}
-              </div>
-            </div>
+              </MenuPopup>
+            </Menu>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
-          <Link to="/login" className="text-sm text-[#212121] underline-offset-4 hover:underline">
+        <div className="hidden items-center gap-2 lg:flex">
+          <Button variant="ghost" render={<Link to="/login" />}>
             Sign in
-          </Link>
-          <a
-            href="/request-demo"
-            className="inline-flex items-center gap-2 rounded-full bg-[#17171c] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-          >
+          </Button>
+          <Button render={<Link to="/request-demo" />}>
             Request demo
-            <ArrowRightIcon className="size-3.5" />
-          </a>
+            <ArrowRightIcon data-icon="inline-end" />
+          </Button>
         </div>
 
-        <button
-          type="button"
-          className="flex size-10 items-center justify-center rounded-full border border-[#d9d9dd] text-[#17171c] lg:hidden"
-          onClick={() => setMobileOpen((value) => !value)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <XIcon className="size-5" /> : <MenuIcon className="size-5" />}
-        </button>
-      </div>
-
-      {mobileOpen && (
-        <div className="fixed inset-0 top-[72px] z-40 overflow-y-auto bg-white px-4 pb-10 pt-6 lg:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile website navigation">
-            {PRODUCT_NAV_GROUPS.map((group) => (
-              <a
-                key={group.label}
-                href={group.href}
-                onClick={() => {
-                  setMobileOpen(false);
-                }}
-                className="flex items-center justify-between border-b border-[#d9d9dd] py-5 text-left text-2xl text-[#17171c]"
+        <Drawer position="left" open={menuOpen} onOpenChange={setMenuOpen}>
+          <DrawerTrigger
+            render={
+              <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu" />
+            }
+          >
+            <MenuIcon />
+          </DrawerTrigger>
+          <DrawerPopup showCloseButton variant="straight">
+            <DrawerHeader>
+              <DrawerTitle>Menu</DrawerTitle>
+            </DrawerHeader>
+            <DrawerPanel>
+              <nav
+                className="-mx-[calc(--spacing(3)-1px)] flex flex-col gap-0.5"
+                aria-label="Mobile website navigation"
               >
-                {group.label}
-                <ArrowRightIcon className="size-5 text-[#75758a]" />
-              </a>
-            ))}
-          </nav>
-          <div className="mt-8 flex flex-col gap-3">
-            <a
-              href="/request-demo"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#17171c] px-5 py-3 text-sm font-medium text-white"
-            >
-              Request demo
-              <ArrowRightIcon className="size-4" />
-            </a>
-            <Link
-              to="/login"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center justify-center rounded-full border border-[#17171c] px-5 py-3 text-sm font-medium text-[#17171c]"
-            >
-              Sign in
-            </Link>
-          </div>
-        </div>
-      )}
+                {PRODUCT_NAV_GROUPS.map((group) => (
+                  <Button
+                    key={group.label}
+                    className="justify-start"
+                    variant="ghost"
+                    render={<Link to={group.href} onClick={closeMenu} />}
+                  >
+                    {group.label}
+                  </Button>
+                ))}
+              </nav>
+            </DrawerPanel>
+            <DrawerFooter>
+              <Button render={<Link to="/request-demo" onClick={closeMenu} />}>
+                Request demo
+                <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+              <Button variant="outline" render={<Link to="/login" onClick={closeMenu} />}>
+                Sign in
+              </Button>
+            </DrawerFooter>
+          </DrawerPopup>
+        </Drawer>
+      </div>
     </header>
   );
 }
