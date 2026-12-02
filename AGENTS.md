@@ -100,8 +100,8 @@ Web app (`apps/web-vite`, `packages/ui`) follows **coss ui** (coss.com, Base UI 
 - **Spacing:** `gap-*` only (not `space-y-*` / `space-x-*`).
 - **Badges / Alerts:** Badge `default | secondary | outline | destructive` for clinical statuses (coss also ships `error | info | success | warning`; clinical status colours keep their meaning, no amber/green triage). Alert `default | error` (no `destructive`).
 - **Icons:** `lucide-react` only on web, imported directly as `…Icon` names (`import { BellIcon } from "lucide-react"`) — no Hugeicons/Radix icons, no wrapper. (Mobile apps use `phosphor-react-native`; this rule is web-only.) Gated by `audit-official-ui`.
-- **Auth:** stock semantic tokens + Card/Button (gated by `audit-official-ui`).
-- **Landing/marketing:** still a separate surface (`components/landing/`) excluded from `audit-official-ui`; its coss rebuild is Stage 7 of the coss plan (pending).
+- **Auth:** every `_auth` page is an `AuthCard` (`components/auth/`, coss card particles), with `PasswordInput` and the 6-digit `VerificationCodeField` (password reset by code at `/forgot-password`).
+- **Landing/marketing:** neutral coss (`components/landing/`), with type set once in `marketing-kit.tsx` (Cal Sans guide) and one `KhanectLogo` (`components/brand/`). Covered by `audit-official-ui` and `app/test/coss-marketing.test.ts`; no hex, `next/*` imports, arbitrary leading/tracking or `clamp()` type.
 
 ```bash
 pnpm --dir packages/ui exec shadcn add @coss/<name> --overwrite   # add/refresh a coss component
@@ -134,7 +134,7 @@ Use the `shadcn` and `coss-ui-ux` skills before adding or fixing components.
 
 ## Current State
 
-**v0.5–v0.7 complete** · **v0.8 docs-aligned router refactor complete** (`9a4dc3f6`) · **v0.9 perf pass complete** (`a50f163a`) · **coss UI migration Stages 1–6** (PR #18, Dec 2026; Stage 7 auth/marketing pending)
+**v0.5–v0.7 complete** · **v0.8 docs-aligned router refactor complete** (`9a4dc3f6`) · **v0.9 perf pass complete** (`a50f163a`) · **coss UI migration Stages 1–7** (Stages 1–6 PR #18; Stage 7 auth/marketing Dec 2026)
 
 ### Recent performance work (Jun 2026)
 | Area | What |

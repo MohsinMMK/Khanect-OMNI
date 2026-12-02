@@ -54,7 +54,7 @@ Each stage is one PR to `master`, merged when CI is green. Stages 2–8 each get
 | **4. Shell and page kit** | `Sidebar variant="inset"` from `@coss/sidebar`. `page-kit.tsx` is rebuilt from coss Card, CardFrame, Frame and Table `variant="card"`. The Cal Sans typography guide is applied to page headings and body. The dashboard hairline CSS is replaced by coss Card. The global `p { color }` rule is dropped. | Layout chrome | Done |
 | **5. Screens** | Each area (admin, provider, facilities, fulfillment, platform, voice) moves to coss particles wherever one fits. Tables follow the TanStack Table decision (upgrade to v9, or adapt the particles to v8). | Per screen | Done |
 | **6. Scheduling on kloq** | `@kloq/kloq` sits in front of the existing schedule data as a read-only viewer. The custom Day/Week/Month timeline views and the dead `ShiftCalendar.tsx` are deleted. | Schedule screens | Done |
-| **7. Auth and marketing** | Auth screens use the auth-card and OTP particles. The landing pages are rebuilt as neutral coss (brand hex palette removed), and the audit covers `landing/`. | Login and website | Pending |
+| **7. Auth and marketing** | Auth screens use the auth-card and OTP particles. The landing pages are rebuilt as neutral coss (brand hex palette removed), and the audit covers `landing/`. | Login and website | Done |
 | **8. Rules and docs** | The `AGENTS.md` Design System section, `docs/20-design/*` and the final `audit-official-ui` rules all enforce coss. Then the production deploy. | None | Docs done; audit + deploy pending |
 
 The audit rules change in the stage that needs them (Stages 2, 3 and 7), so CI stays green throughout. Stage 8 is the final consolidation.
@@ -790,3 +790,9 @@ Branch: `claude/festive-nash-f26cd6`, cut from `master` after PR #18 (Stages 1�
 - `pnpm exec nx run-many -t lint,typecheck,test,build --projects=@khanect/web-vite,@khanect/ui`, `pnpm audit:official-ui:strict`, `node scripts/audit-versions.mjs --strict`.
 - Browser check of `/login`, `/signup`, `/forgot-password` (email and code steps), `/`, `/website/platform` and `/request-demo` in light and dark at 1280px, plus the nav drawer at 375px.
 - Roadmap: Stage 7 → Done. Update the `AGENTS.md` Design System bullet that still says landing is pending.
+
+**Stage 7 outcome (2026-12-02).** Done on `claude/festive-nash-f26cd6`. Deviations found in the browser check:
+- The platform page's module tags are a `CheckIcon` list, not `Badge`s: a no-wrap `Badge` overflowed at 375px.
+- The landing highlight `Tabs` stack the list above the panel below `lg` (coss Tabs is `flex-row` when vertical, which overflowed at 375px).
+- The recovery email field is `type="text" inputMode="email"`, so the valibot message shows instead of the browser's native one.
+- Still open: the request-demo form does not submit (no endpoint), and the GoTrue SMTP and recovery-template change above.
