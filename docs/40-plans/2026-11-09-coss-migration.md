@@ -713,3 +713,80 @@ Branch: `feat/coss-schedule`, cut from `feat/coss-screens`. The PR is stacked on
 - Review the three areas and fix test-first.
 - Full verification, plus a browser check of the schedule in light and dark at 1280px and 375px.
 - Open the PR with base `feat/coss-screens`, titled `feat(web): schedule on kloq`.
+
+---
+
+## Stage 7: Auth and marketing
+
+Branch: `claude/festive-nash-f26cd6`, cut from `master` after PR #18 (Stages 1–6) merged.
+
+**Inventory (2026-12-02).**
+- **Auth** (`routes/_auth.*`): login, signup, account-inactive, unauthorized and the ABDM consent page all render inside one `Card` in `_auth.lazy.tsx`, beside `AuthProductPanel`, a brand-teal (`#003c33`) panel. The pages hand-build their header, an "or" divider, the password toggle (an absolutely positioned `Button` over an `Input`) and tinted boxes (`rounded-lg border bg-muted`, `bg-primary/10` icon circles).
+- **Dead links:** the login page's "Forgot password?" goes to `/forgot-password`, which has no route. Signup sends `/login?message=…`, but the login page never reads it.
+- **No OTP screen** exists. The owner chose (2026-12-02) to give the OTP particle a real home: password reset by a 6-digit code at `/forgot-password`. This fixes the dead link instead of adding a new sign-in path.
+- **Landing** (`components/landing/*`, the `index`, `website.*` and `request-demo` routes): 4 files, about 1,020 lines. They hard-code the brand palette (`#003c33` teal, `#ffad9b`/`#ff7759` coral, `#17171c`/`#071829` near-black, `#eeece7` sand, plus greys), use bespoke hero type (`text-[clamp(4rem,11vw,9.5rem)]`, `leading-[0.88]`, `tracking-[-0.055em]`), and hand-build their controls: a raw `<button>` highlight switcher, a raw `<input>`/`<textarea>` demo form, a CSS hover dropdown, a hand-built mobile overlay with a body-scroll lock, and `rounded-[22px]` surfaces.
+- **App CSS:** `globals.css` keeps the `.landing-root` variables, `.website-console-card` and about 20 unused landing keyframes and `land-*` classes.
+- **Guards:** `audit-official-ui.mjs`, `coss-screens.test.ts`, `button-heights.test.ts`, `coss-primitives.test.ts` and `coss-shell.test.ts` all skip `landing/`, and the first three skip the auth routes too.
+
+**Stage 7 constraints (in addition to the plan's Global Constraints and the Stage 5 hard bans):**
+- **Particles are the pattern.** As in Stage 5, a particle's source is the composition to follow. Screens import parts only from `@khanect/ui`; particles are not installed into `packages/ui`. Sources, fetched from `https://coss.com/ui/r/<name>.json`:
+  - `p-card-2` (auth card with a header action) and `p-card-3` (auth card with a header and footer separated by borders);
+  - `p-otp-field-3` (6 slots in two groups with a separator) and `p-otp-field-7` (invalid state and `FieldError`);
+  - `p-input-9` (password field with a visibility toggle in an `InputGroup` and a Tooltip);
+  - `p-menu-5` (menu of links) and `p-drawer-11` (mobile menu drawer from the left).
+  - `next/link` in `p-card-2`, `p-menu-5` and `p-drawer-11` becomes TanStack Router `Link`.
+  - `p-input-group-26` (password strength) is not adopted: it colours strength red, orange, amber and green, and a recovery form does not need a strength meter.
+- **Neutral coss marketing.** Pages use `background`, `card`, `muted`, `foreground`, `muted-foreground`, `border` and `primary` only. No hex, no palette class, no `rounded-[Npx]`, no arbitrary `leading-[…]`/`tracking-[…]`, no `clamp()` type.
+- **Cal Sans guide on the website,** set once in `components/landing/marketing-kit.tsx`:
+  - `MarketingHeading` levels 1–3: bold, `text-[2.5rem] md:text-[4rem]` (40/64 px), `text-[2rem] md:text-[2.5rem]` (32/40 px) and `text-2xl` (24 px), with `leading-tight` and no letter-spacing.
+  - `MarketingText` sizes `lead | body | small`: 20/16/14 px at 150% line height (`text-xl/normal`, `text-base/normal`, `text-sm/normal`).
+  - `MarketingSection` gives every section the same width and padding, so no page repeats them.
+- **One logo.** `KhanectLogo` (the "K" mark plus the "Khanect" wordmark) is used by the website nav, the website footer and the auth layout. Copy stays word for word, except where an old string described the removed brand surface.
+- **Behaviour unchanged,** except for the password reset the owner chose. Supabase sign-in, sign-up, tenant lookup, redirects and the consent placeholder flow stay as they are. The request-demo form still does not submit; it gains real labels.
+- **Errors follow SafeMessage.** The recovery flow never shows raw Supabase errors and never reveals whether an email has an account.
+
+**Stage 7 review focus:**
+1. **Account enumeration.** Asking for a code shows the same message whether or not the email exists.
+2. **Recovery session.** After the password changes, the recovery session is signed out and the user signs in again.
+3. **Keyboard and screen readers.** The OTP slots announce their position, pasting a full code fills every slot, the "Forgot password?" link is reachable by Tab (it was `tabIndex={-1}`), and the nav menu and drawer work by keyboard.
+4. **Dark mode** on every website section (the old pages forced light, with `bg-white`).
+5. **375px** for the nav drawer, the hero and the auth card.
+
+**Infra follow-up (not in this stage).** In `infra/k8s/supabase/gotrue.yaml`, GoTrue has no SMTP settings and no recovery template. For the code to arrive by email, production needs SMTP plus `GOTRUE_MAILER_TEMPLATES_RECOVERY` pointing at a template that includes `{{ .Token }}`. The default template sends only a link.
+
+### Task 7.1: Shared compositions (test-first)
+- `components/brand/KhanectLogo.tsx`: the mark and wordmark, as a TanStack `Link` to `/`. Its test checks the accessible name and the target.
+- `components/auth/AuthCard.tsx` (`p-card-2` + `p-card-3`): `Card` → `CardHeader` (`border-b`) with `CardTitle` (the page `h1`), `CardDescription` and an optional `CardAction`, then `CardPanel`, then an optional `CardFooter` (`border-t`). Its tests check the heading and that the action and footer are optional.
+- `components/auth/PasswordInput.tsx` (`p-input-9`): `InputGroup` + `InputGroupInput` + a ghost `icon-xs` toggle `Button` inside a Tooltip. Its tests check the type toggle, the accessible name, and that input props pass through.
+- `components/auth/VerificationCodeField.tsx` (`p-otp-field-3`/`-7`): `Field` + `FieldLabel` + `OTPField length={6}` in two groups of 3 with an `OTPFieldSeparator`, numeric input mode, per-slot `aria-label`s, `aria-invalid` and a `FieldError`. Its tests check the slot labels, typing to completion, `onValueComplete` and the invalid state.
+- `lib/auth/password-recovery.ts`: `requestRecoveryCode`, `verifyRecoveryCode` and `setNewPassword` over the Supabase client. Each returns `{ ok: true } | { ok: false, message }` with fixed safe messages: the same result for unknown and known emails; one message for an invalid or expired code; a "choose a stronger password" message for `weak_password`; a generic fallback otherwise. Unit tests cover every branch and the sign-out after a successful change.
+
+### Task 7.2: Auth screens
+- `_auth.lazy.tsx`: `WebsiteNav` on top, then a two-column layout at `lg`. The left column is a neutral intro (the old panel's copy, set with the marketing kit) above the neutral `ProductConsoleMockup`; the right column holds the `Outlet`. The card moves into each page, as `AuthCard`. `AuthProductPanel` is deleted.
+- Login: `AuthCard` with a "Sign up" `CardAction` (the `p-card-2` pattern) and a `PasswordInput`. "Forgot password?" becomes a TanStack `Link` to `/forgot-password`, reachable by keyboard. The hand-made "or" divider goes. The login route validates a `notice` search key (`check-email` | `password-updated`) and shows fixed copy in an `Alert`, so no URL text is ever rendered. Signup sends `notice: "check-email"`.
+- Signup: `AuthCard`, coss `Field`/`FieldLabel` and `PasswordInput`. Validation and the tenant `Select` are unchanged.
+- `/forgot-password` (new `_auth.forgot-password.tsx` + `.lazy.tsx`) runs three steps in one `AuthCard`:
+  1. **Email:** `requestRecoveryCode`, then always move on to the code step with the neutral message.
+  2. **Code:** `VerificationCodeField`, which verifies on complete or on submit. It offers "Resend code" with a 60-second cooldown (GoTrue's recovery rate limit) and "Use a different email".
+  3. **New password:** `PasswordInput` twice, at least 6 characters (the same rule as login) and matching. Then `setNewPassword`, which signs out, and a redirect to `/login?notice=password-updated`.
+- Account-inactive, unauthorized and consent: `AuthCard`. The reason box becomes an `Alert`. The consent ID and the approved/denied states use `Alert`/`Empty` (`EmptyMedia variant="icon"`) instead of tinted circles.
+- Tests: `login-form.test.tsx` keeps its contracts and adds the notice map and the keyboard-reachable link. A new `forgot-password` test renders the flow with a mocked client: the email step, the code step, a wrong code, resend with its cooldown, the password mismatch and success.
+
+### Task 7.3: Landing pages
+- `marketing-kit.tsx` as above, with a test that the heading sizes are the guide's and that nothing sets letter-spacing.
+- `WebsiteNav`: `KhanectLogo`, desktop groups as coss `Menu`s whose `MenuLinkItem`s render TanStack `Link`s (`p-menu-5`), "Sign in" as a ghost `Button` and "Request demo" as a primary `Button` (both `render={<Link/>}`), and the mobile menu as a left `Drawer` (`p-drawer-11`). The scroll listener and body-scroll lock go, because coss Drawer owns scroll locking. The header is `border-b bg-background/95 backdrop-blur`.
+- `LandingPage`: the hero and sections on the marketing kit. The highlight switcher becomes vertical coss `Tabs` (`TabsList`/`TabsTab`/`TabsPanel`), the proof and role teasers coss `Card`s, the "workflow proof" band a `Card` grid on `bg-muted`, and the role links outline `Button` links. The copy is unchanged.
+- `ProductMockups`: `ProductConsoleMockup` and `HospitalPhotoCard` become coss `Card` / `CardFrame` compositions, with `Badge variant="outline"` for "Live operations" and "ABDM ready" and lists of rows with `border-t`. No traffic-light dots.
+- `WebsitePages`: `WebsiteFrame`, `PageHero` and the footer on the kit. Module and role cards are `Card`s, tags are `Badge variant="outline"`, the trust list is a `Card` with `CheckIcon` rows, and the request-demo form is `Form` + `Field` + `FieldLabel` + `Input` + `Textarea` + `Button` (still not submitting).
+- `globals.css`: drop `.landing-root`, `.website-console-card`, the `land-*` classes and every keyframe that nothing references.
+- Tests: `public-root-route.test.tsx` keeps its copy contracts (the word budgets stay) and loses the `landing-root` assertion. New render tests cover the nav (menus and drawer links, the sign-in and demo links), the highlight tabs (switching panels) and the demo form's labels.
+
+### Task 7.4: Guards and audit
+- `coss-screens.test.ts`, `button-heights.test.ts`, `coss-primitives.test.ts` and `coss-shell.test.ts` drop their `landing/` and `_auth.` exclusions. The Stage 5 hard bans now cover every screen except vendored kloq.
+- New `app/test/coss-marketing.test.ts` over `components/landing/**`, `components/auth/**`, `components/brand/**`, the `_auth.*`, `index*`, `website.*` and `request-demo` routes: no `next/link`, no `rounded-[`, no `leading-[`/`tracking-[`, no `clamp(`, no hex, and `globals.css` has no `land-`/`landing-`/`website-console` rules.
+- `scripts/audit-official-ui.mjs`: remove `landing` from `EXCLUDE_DIR_NAMES` and the per-file `landing/` skip; add a `next-link-import` rule and an `arbitrary-tracking` rule (`tracking-[`). The clean message no longer says "landing excluded".
+
+### Task 7.5: Verification and docs
+- `pnpm exec nx run-many -t lint,typecheck,test,build --projects=@khanect/web-vite,@khanect/ui`, `pnpm audit:official-ui:strict`, `node scripts/audit-versions.mjs --strict`.
+- Browser check of `/login`, `/signup`, `/forgot-password` (email and code steps), `/`, `/website/platform` and `/request-demo` in light and dark at 1280px, plus the nav drawer at 375px.
+- Roadmap: Stage 7 → Done. Update the `AGENTS.md` Design System bullet that still says landing is pending.
