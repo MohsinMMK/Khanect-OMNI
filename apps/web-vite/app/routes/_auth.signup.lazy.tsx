@@ -1,14 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { EyeIcon, EyeOffIcon, LoaderCircleIcon } from "lucide-react";
+import { LoaderCircleIcon } from "lucide-react";
 import * as v from "valibot";
 import {
   Alert,
   AlertDescription,
   AlertTitle,
   Button,
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Form,
   Input,
-  Label,
   Select,
   SelectPopup,
   SelectItem,
@@ -16,6 +20,8 @@ import {
   SelectValue,
   Skeleton,
 } from "@khanect/ui";
+import { AuthCard } from "../components/auth/AuthCard";
+import { PasswordInput } from "../components/auth/PasswordInput";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 
 // Simple Valibot schema for form validation
@@ -36,7 +42,6 @@ export const Route = createLazyFileRoute("/_auth/signup")({
 });
 
 function SignupPage() {
-  const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [tenants, setTenants] = useState<ActiveTenant[]>([]);
   const [tenantsLoading, setTenantsLoading] = useState(true);
@@ -121,7 +126,7 @@ function SignupPage() {
 
       navigate({
         to: "/login",
-        search: { message: "Check your email to confirm your account" },
+        search: { notice: "check-email" },
       });
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "Unable to create account");
@@ -131,142 +136,115 @@ function SignupPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-8">
-      <div>
-        <p className="mb-1 text-sm text-muted-foreground">Tenant onboarding</p>
-        <h1 className="font-heading text-2xl font-bold text-foreground">
-          Create account
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create an account connected to an active hospital organization.
-        </p>
-      </div>
+    <AuthCard
+      title="Create account"
+      description="Create an account connected to an active hospital organization."
+      action={
+        <Link
+          to="/login"
+          className="text-muted-foreground text-sm hover:text-foreground hover:underline"
+        >
+          Log in
+        </Link>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {serverError && (
+          <Alert variant="error">
+            <AlertTitle>Sign-up failed</AlertTitle>
+            <AlertDescription>{serverError}</AlertDescription>
+          </Alert>
+        )}
+        {tenantsError && (
+          <Alert variant="error">
+            <AlertTitle>Organization lookup failed</AlertTitle>
+            <AlertDescription>{tenantsError}</AlertDescription>
+          </Alert>
+        )}
 
-      {serverError && (
-        <Alert variant="error">
-          <AlertTitle>Sign-up failed</AlertTitle>
-          <AlertDescription>{serverError}</AlertDescription>
-        </Alert>
-      )}
-      {tenantsError && (
-        <Alert variant="error">
-          <AlertTitle>Organization lookup failed</AlertTitle>
-          <AlertDescription>{tenantsError}</AlertDescription>
-        </Alert>
-      )}
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="fullName">Full Name</Label>
-          <Input
-            id="fullName"
-            name="fullName"
-            type="text"
-            placeholder="eg. Dr. Jane Smith"
-            autoComplete="name"
-            required
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="eg. john@hospital.com"
-            autoComplete="email"
-            required
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">Password</Label>
-          <div className="relative">
+        <Form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
+          <Field>
+            <FieldLabel>Full Name</FieldLabel>
             <Input
-              id="password"
+              name="fullName"
+              type="text"
+              placeholder="eg. Dr. Jane Smith"
+              autoComplete="name"
+              required
+            />
+            <FieldError />
+          </Field>
+
+          <Field>
+            <FieldLabel>Email</FieldLabel>
+            <Input
+              name="email"
+              type="email"
+              placeholder="eg. john@hospital.com"
+              autoComplete="email"
+              required
+            />
+            <FieldError />
+          </Field>
+
+          <Field>
+            <FieldLabel>Password</FieldLabel>
+            <PasswordInput
               name="password"
-              type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               autoComplete="new-password"
               required
-              className="pr-10"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-1 top-1/2 -translate-y-1/2"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? <EyeOffIcon data-icon="inline-end" /> : <EyeIcon data-icon="inline-end" />}
-            </Button>
-          </div>
-        </div>
+            <FieldError />
+          </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="tenantId">Organization</Label>
-          {tenantsLoading ? (
-            <Skeleton className="h-9 w-full" />
-          ) : (
-            <Select
-              items={tenantItems}
-              value={selectedTenant}
-              disabled={!!tenantsError || tenants.length === 0}
-              onValueChange={(value) => setSelectedTenant(value ?? "")}
-            >
-              <SelectTrigger id="tenantId" className="w-full">
-                <SelectValue placeholder="Select organization" />
-              </SelectTrigger>
-              <SelectPopup>
-                {tenantItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-          )}
-          {!tenantsLoading && !tenantsError && tenants.length === 0 && (
-            <p className="text-xs text-destructive">
-              No active organizations available for signup.
-            </p>
-          )}
-        </div>
+          <Field>
+            <FieldLabel>Organization</FieldLabel>
+            {tenantsLoading ? (
+              <Skeleton className="h-9 w-full sm:h-8" />
+            ) : (
+              <Select
+                items={tenantItems}
+                value={selectedTenant}
+                disabled={!!tenantsError || tenants.length === 0}
+                onValueChange={(value) => setSelectedTenant(value ?? "")}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select organization" />
+                </SelectTrigger>
+                <SelectPopup>
+                  {tenantItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            )}
+            {!tenantsLoading && !tenantsError && tenants.length === 0 && (
+              <FieldDescription className="text-destructive">
+                No active organizations available for signup.
+              </FieldDescription>
+            )}
+          </Field>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting || tenantsLoading || !!tenantsError || tenants.length === 0}
-          size="lg"
-          className="mt-2 w-full"
-        >
-          {isSubmitting ? (
-            <>
-              <LoaderCircleIcon data-icon="inline-start" />
-              Creating account…
-            </>
-          ) : (
-            "Sign Up"
-          )}
-        </Button>
-      </form>
-
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-2 text-muted-foreground">or</span>
-        </div>
+          <Button
+            type="submit"
+            disabled={isSubmitting || tenantsLoading || !!tenantsError || tenants.length === 0}
+            size="lg"
+            className="mt-2 w-full"
+          >
+            {isSubmitting ? (
+              <>
+                <LoaderCircleIcon data-icon="inline-start" />
+                Creating account…
+              </>
+            ) : (
+              "Sign Up"
+            )}
+          </Button>
+        </Form>
       </div>
-
-      <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link to="/login" className="font-medium text-foreground underline underline-offset-4">
-          Log in
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   );
 }

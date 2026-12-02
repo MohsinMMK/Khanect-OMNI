@@ -1,38 +1,35 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@khanect/ui";
 import { ArrowRightIcon } from "lucide-react";
+import { AuthCard } from "../components/auth/AuthCard";
 
 export const Route = createFileRoute("/_auth/account-inactive")({
   component: AccountInactivePage,
 });
 
+const reasonText: Record<string, string> = {
+  revoked: "Your account access has been revoked by an administrator.",
+  suspended: "Your account has been suspended. Please contact support for assistance.",
+  inactive: "Your account is inactive. Please contact your administrator to reactivate it.",
+};
+
 function AccountInactivePage() {
   const search = Route.useSearch() as { reason?: string };
 
-  const reasonText: Record<string, string> = {
-    revoked: "Your account access has been revoked by an administrator.",
-    suspended: "Your account has been suspended. Please contact support for assistance.",
-    inactive: "Your account is inactive. Please contact your administrator to reactivate it.",
-  };
-
   return (
-    <div className="flex flex-col gap-6 p-6 text-center md:p-8">
-      <div>
-        <p className="mb-1 text-sm text-muted-foreground">Account status</p>
-        <h1 className="font-heading text-2xl font-bold text-foreground">
-          Account inactive
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {reasonText[search.reason ?? ""] ?? "Your account is currently inactive."}
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <AuthCard
+      title="Account inactive"
+      description={reasonText[search.reason ?? ""] ?? "Your account is currently inactive."}
+    >
+      <div className="flex flex-col gap-4">
+        <p className="text-muted-foreground text-sm/normal">
           If you believe this is an error, contact your hospital administrator or Khanect support.
         </p>
+        <Button className="w-full" render={<Link to="/login" />}>
+          Return to login
+          <ArrowRightIcon data-icon="inline-end" />
+        </Button>
       </div>
-      <Button className="w-full" render={<Link to="/login" />}>
-        Return to login
-        <ArrowRightIcon data-icon="inline-end" />
-      </Button>
-    </div>
+    </AuthCard>
   );
 }

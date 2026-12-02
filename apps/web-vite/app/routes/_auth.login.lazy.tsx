@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, createLazyFileRoute } from "@tanstack/react-router";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { CircleCheckIcon, ShieldCheckIcon } from "lucide-react";
 import * as v from "valibot";
-import { Alert, AlertDescription, AlertTitle, Button, Input } from "@khanect/ui";
+import { Alert, AlertDescription, AlertTitle, Form } from "@khanect/ui";
+import { AuthCard } from "../components/auth/AuthCard";
+import { PasswordInput } from "../components/auth/PasswordInput";
+import { LOGIN_NOTICES } from "../lib/auth/login-notices";
 import { getAuthenticatedHomePath, waitForBrowserAuthSession } from "../lib/auth/login-flow";
 import { createSupabaseBrowserClient } from "../lib/supabase/client";
 import { useAppForm } from "../components/forms/form-hook";
@@ -25,7 +28,7 @@ export const Route = createLazyFileRoute("/_auth/login")({
 });
 
 function LoginPage() {
-  const [showPassword, setShowPassword] = useState(false);
+  const { notice } = Route.useSearch();
   const [serverError, setServerError] = useState<string | null>(null);
   const navigate = useNavigate();
 
@@ -88,111 +91,91 @@ function LoginPage() {
   });
 
   return (
-    <div className="flex flex-col gap-6 p-6 md:p-8">
-      <div>
-        <p className="mb-1 text-sm text-muted-foreground">Secure access</p>
-        <h1 className="font-heading text-2xl font-bold text-foreground">
-          Sign in
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Enter your credentials to access the protected Khanect workspace.
-        </p>
-      </div>
-
-      {serverError && (
-        <Alert variant="error">
-          <AlertTitle>Sign-in failed</AlertTitle>
-          <AlertDescription>{serverError}</AlertDescription>
-        </Alert>
-      )}
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          form.handleSubmit();
-        }}
-        className="flex flex-col gap-4"
-      >
-        <form.AppField name="email">
-          {(field) => (
-            <field.TextField
-              label="Email"
-              type="email"
-              placeholder="eg. john@hospital.com"
-              autoComplete="email"
-            />
-          )}
-        </form.AppField>
-
-        <form.AppField name="password">
-          {(field) => (
-            <Field invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
-              <div className="flex w-full items-center justify-between">
-                <FieldLabel>Password</FieldLabel>
-                <a
-                  href="/forgot-password"
-                  className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-                  tabIndex={-1}
-                >
-                  Forgot password?
-                </a>
-              </div>
-              <div className="relative w-full">
-                <Input
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  aria-invalid={field.state.meta.isTouched && field.state.meta.errors.length > 0}
-                  className="pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-1 top-1/2 -translate-y-1/2"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <EyeOffIcon data-icon="inline-end" />
-                  ) : (
-                    <EyeIcon data-icon="inline-end" />
-                  )}
-                </Button>
-              </div>
-              {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
-                <FieldErrors errors={field.state.meta.errors} />
-              )}
-            </Field>
-          )}
-        </form.AppField>
-
-        <form.AppForm>
-          <form.SubmitButton label="Sign In" loadingLabel="Signing in..." />
-        </form.AppForm>
-      </form>
-
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card px-2 text-muted-foreground">or</span>
-        </div>
-      </div>
-
-      <p className="text-center text-sm text-muted-foreground">
-        Don&apos;t have an account?{" "}
+    <AuthCard
+      title="Sign in"
+      description="Enter your credentials to access the protected Khanect workspace."
+      action={
         <Link
           to="/signup"
-          className="font-medium text-foreground underline underline-offset-4"
+          className="text-muted-foreground text-sm hover:text-foreground hover:underline"
         >
           Sign up
         </Link>
-      </p>
-    </div>
+      }
+      footer={
+        <span className="flex gap-1.5">
+          <ShieldCheckIcon aria-hidden="true" className="size-3 h-lh shrink-0" />
+          Your credentials are sent over an encrypted connection.
+        </span>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {notice ? (
+          <Alert>
+            <CircleCheckIcon />
+            <AlertTitle>{LOGIN_NOTICES[notice].title}</AlertTitle>
+            <AlertDescription>{LOGIN_NOTICES[notice].description}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        {serverError && (
+          <Alert variant="error">
+            <AlertTitle>Sign-in failed</AlertTitle>
+            <AlertDescription>{serverError}</AlertDescription>
+          </Alert>
+        )}
+
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+          className="flex w-full flex-col gap-4"
+        >
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label="Email"
+                type="email"
+                placeholder="eg. john@hospital.com"
+                autoComplete="email"
+              />
+            )}
+          </form.AppField>
+
+          <form.AppField name="password">
+            {(field) => {
+              const invalid = field.state.meta.isTouched && field.state.meta.errors.length > 0;
+              return (
+                <Field invalid={invalid}>
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <FieldLabel>Password</FieldLabel>
+                    <Link
+                      to="/forgot-password"
+                      className="text-muted-foreground text-xs hover:text-foreground hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <PasswordInput
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                    aria-invalid={invalid}
+                  />
+                  {invalid && <FieldErrors errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.AppField>
+
+          <form.AppForm>
+            <form.SubmitButton label="Sign In" loadingLabel="Signing in..." />
+          </form.AppForm>
+        </Form>
+      </div>
+    </AuthCard>
   );
 }
