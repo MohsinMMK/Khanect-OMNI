@@ -39,19 +39,45 @@ func (s *Service) ListMortuaryRegistration(ctx context.Context) (*MortuaryRegist
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DeceasedName, &a, &g, &dod, &tod, &pod, &cod, &bra, &rb, &nokn, &nokp, &nokr, &pcn, &ifc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mortuary registration"}
 		}
-		if a.Valid { i.Age = &a.V }
-		if g.Valid { i.Gender = &g.V }
-		if dod.Valid { i.DateOfDeath = &dod.V }
-		if tod.Valid { i.TimeOfDeath = &tod.V }
-		if pod.Valid { i.PlaceOfDeath = &pod.V }
-		if cod.Valid { i.CauseOfDeath = &cod.V }
-		if bra.Valid { i.BodyReceivedAt = &bra.V }
-		if rb.Valid { i.ReceivedBy = &rb.V }
-		if nokn.Valid { i.NextOfKinName = &nokn.V }
-		if nokp.Valid { i.NextOfKinPhone = &nokp.V }
-		if nokr.Valid { i.NextOfKinRelation = &nokr.V }
-		if pcn.Valid { i.PoliceCaseNumber = &pcn.V }
-		if ifc.Valid { i.IsForensicCase = &ifc.V }
+		if a.Valid {
+			i.Age = &a.V
+		}
+		if g.Valid {
+			i.Gender = &g.V
+		}
+		if dod.Valid {
+			i.DateOfDeath = &dod.V
+		}
+		if tod.Valid {
+			i.TimeOfDeath = &tod.V
+		}
+		if pod.Valid {
+			i.PlaceOfDeath = &pod.V
+		}
+		if cod.Valid {
+			i.CauseOfDeath = &cod.V
+		}
+		if bra.Valid {
+			i.BodyReceivedAt = &bra.V
+		}
+		if rb.Valid {
+			i.ReceivedBy = &rb.V
+		}
+		if nokn.Valid {
+			i.NextOfKinName = &nokn.V
+		}
+		if nokp.Valid {
+			i.NextOfKinPhone = &nokp.V
+		}
+		if nokr.Valid {
+			i.NextOfKinRelation = &nokr.V
+		}
+		if pcn.Valid {
+			i.PoliceCaseNumber = &pcn.V
+		}
+		if ifc.Valid {
+			i.IsForensicCase = &ifc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -85,16 +111,36 @@ func (s *Service) ListMortuaryIdentification(ctx context.Context) (*MortuaryIden
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &ib, &id, &idt, &idn, &im, &wn, &wp, &pon, &ps, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan body identification"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if ib.Valid { i.IdentifiedBy = &ib.V }
-		if id.Valid { i.IdentificationDate = &id.V }
-		if idt.Valid { i.IDDocumentType = &idt.V }
-		if idn.Valid { i.IDDocumentNumber = &idn.V }
-		if im.Valid { i.IdentificationMethod = &im.V }
-		if wn.Valid { i.WitnessName = &wn.V }
-		if wp.Valid { i.WitnessPhone = &wp.V }
-		if pon.Valid { i.PoliceOfficerName = &pon.V }
-		if ps.Valid { i.PoliceStation = &ps.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if ib.Valid {
+			i.IdentifiedBy = &ib.V
+		}
+		if id.Valid {
+			i.IdentificationDate = &id.V
+		}
+		if idt.Valid {
+			i.IDDocumentType = &idt.V
+		}
+		if idn.Valid {
+			i.IDDocumentNumber = &idn.V
+		}
+		if im.Valid {
+			i.IdentificationMethod = &im.V
+		}
+		if wn.Valid {
+			i.WitnessName = &wn.V
+		}
+		if wp.Valid {
+			i.WitnessPhone = &wp.V
+		}
+		if pon.Valid {
+			i.PoliceOfficerName = &pon.V
+		}
+		if ps.Valid {
+			i.PoliceStation = &ps.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -129,16 +175,36 @@ func (s *Service) ListMortuaryPostMortem(ctx context.Context) (*MortuaryPostMort
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &sd, &did, &adid, &mn, &et, &fs, &codc, &i.SamplesCollected, &ri, &rd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan post-mortem"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if sd.Valid { i.ScheduledDate = &sd.V }
-		if did.Valid { i.DoctorID = &did.V }
-		if adid.Valid { i.AssistantDoctorID = &adid.V }
-		if mn.Valid { i.MortuaryNumber = &mn.V }
-		if et.Valid { i.ExaminationType = &et.V }
-		if fs.Valid { i.FindingsSummary = &fs.V }
-		if codc.Valid { i.CauseOfDeathConfirmed = &codc.V }
-		if ri.Valid { i.ReportIssued = &ri.V }
-		if rd.Valid { i.ReportDate = &rd.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if sd.Valid {
+			i.ScheduledDate = &sd.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
+		if adid.Valid {
+			i.AssistantDoctorID = &adid.V
+		}
+		if mn.Valid {
+			i.MortuaryNumber = &mn.V
+		}
+		if et.Valid {
+			i.ExaminationType = &et.V
+		}
+		if fs.Valid {
+			i.FindingsSummary = &fs.V
+		}
+		if codc.Valid {
+			i.CauseOfDeathConfirmed = &codc.V
+		}
+		if ri.Valid {
+			i.ReportIssued = &ri.V
+		}
+		if rd.Valid {
+			i.ReportDate = &rd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -172,15 +238,33 @@ func (s *Service) ListMortuaryForensic(ctx context.Context) (*MortuaryForensicLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &i.CaseNumber, &fir, &ps, &io, &op, &ct, &cl, &cf, &ct2, &i.CourtOrders, &i.ExhibitItems, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan forensic case"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if fir.Valid { i.FIRNumber = &fir.V }
-		if ps.Valid { i.PoliceStation = &ps.V }
-		if io.Valid { i.InvestigatingOfficer = &io.V }
-		if op.Valid { i.OfficerPhone = &op.V }
-		if ct.Valid { i.CrimeType = &ct.V }
-		if cl.Valid { i.CrimeLocation = &cl.V }
-		if cf.Valid { i.CustodyFrom = &cf.V }
-		if ct2.Valid { i.CustodyTo = &ct2.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if fir.Valid {
+			i.FIRNumber = &fir.V
+		}
+		if ps.Valid {
+			i.PoliceStation = &ps.V
+		}
+		if io.Valid {
+			i.InvestigatingOfficer = &io.V
+		}
+		if op.Valid {
+			i.OfficerPhone = &op.V
+		}
+		if ct.Valid {
+			i.CrimeType = &ct.V
+		}
+		if cl.Valid {
+			i.CrimeLocation = &cl.V
+		}
+		if cf.Valid {
+			i.CustodyFrom = &cf.V
+		}
+		if ct2.Valid {
+			i.CustodyTo = &ct2.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -215,15 +299,33 @@ func (s *Service) ListMortuaryOrganDonation(ctx context.Context) (*MortuaryOrgan
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &dc, &cdu, &nokc, &i.OrgansDonated, &rh, &tc, &rt, &rt2, &pm, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan organ donation"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if dc.Valid { i.DonorConsent = &dc.V }
-		if cdu.Valid { i.ConsentDocumentURL = &cdu.V }
-		if nokc.Valid { i.NextOfKinConsent = &nokc.V }
-		if rh.Valid { i.RecipientHospital = &rh.V }
-		if tc.Valid { i.TransplantCoordinator = &tc.V }
-		if rt.Valid { i.RetrievalTeam = &rt.V }
-		if rt2.Valid { i.RetrievalTime = &rt2.V }
-		if pm.Valid { i.PreservationMethod = &pm.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if dc.Valid {
+			i.DonorConsent = &dc.V
+		}
+		if cdu.Valid {
+			i.ConsentDocumentURL = &cdu.V
+		}
+		if nokc.Valid {
+			i.NextOfKinConsent = &nokc.V
+		}
+		if rh.Valid {
+			i.RecipientHospital = &rh.V
+		}
+		if tc.Valid {
+			i.TransplantCoordinator = &tc.V
+		}
+		if rt.Valid {
+			i.RetrievalTeam = &rt.V
+		}
+		if rt2.Valid {
+			i.RetrievalTime = &rt2.V
+		}
+		if pm.Valid {
+			i.PreservationMethod = &pm.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -259,19 +361,45 @@ func (s *Service) ListMortuaryDeathCertificate(ctx context.Context) (*MortuaryDe
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &cn, &id, &ib, &cod1, &cod2, &mod, &pod, &in, &ir, &ia, &idr, &dr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan death certificate"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if cn.Valid { i.CertificateNumber = &cn.V }
-		if id.Valid { i.IssueDate = &id.V }
-		if ib.Valid { i.IssuedBy = &ib.V }
-		if cod1.Valid { i.CauseOfDeathLine1 = &cod1.V }
-		if cod2.Valid { i.CauseOfDeathLine2 = &cod2.V }
-		if mod.Valid { i.MannerOfDeath = &mod.V }
-		if pod.Valid { i.PlaceOfDeath = &pod.V }
-		if in.Valid { i.InformantName = &in.V }
-		if ir.Valid { i.InformantRelation = &ir.V }
-		if ia.Valid { i.InformantAddress = &ia.V }
-		if idr.Valid { i.IsDelayedRegistration = &idr.V }
-		if dr.Valid { i.DelayReason = &dr.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if cn.Valid {
+			i.CertificateNumber = &cn.V
+		}
+		if id.Valid {
+			i.IssueDate = &id.V
+		}
+		if ib.Valid {
+			i.IssuedBy = &ib.V
+		}
+		if cod1.Valid {
+			i.CauseOfDeathLine1 = &cod1.V
+		}
+		if cod2.Valid {
+			i.CauseOfDeathLine2 = &cod2.V
+		}
+		if mod.Valid {
+			i.MannerOfDeath = &mod.V
+		}
+		if pod.Valid {
+			i.PlaceOfDeath = &pod.V
+		}
+		if in.Valid {
+			i.InformantName = &in.V
+		}
+		if ir.Valid {
+			i.InformantRelation = &ir.V
+		}
+		if ia.Valid {
+			i.InformantAddress = &ia.V
+		}
+		if idr.Valid {
+			i.IsDelayedRegistration = &idr.V
+		}
+		if dr.Valid {
+			i.DelayReason = &dr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -306,13 +434,27 @@ func (s *Service) ListMortuaryCoroner(ctx context.Context) (*MortuaryCoronerList
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &cn, &cj, &io, &id, &i.InquestFindings, &v, &i.Recommendations, &i.BodyReleaseApproved, &rd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan coroner record"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if cn.Valid { i.CoronerName = &cn.V }
-		if cj.Valid { i.CoronerJurisdiction = &cj.V }
-		if io.Valid { i.InquestOrdered = &io.V }
-		if id.Valid { i.InquestDate = &id.V }
-		if v.Valid { i.Verdict = &v.V }
-		if rd.Valid { i.ReleaseDate = &rd.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if cn.Valid {
+			i.CoronerName = &cn.V
+		}
+		if cj.Valid {
+			i.CoronerJurisdiction = &cj.V
+		}
+		if io.Valid {
+			i.InquestOrdered = &io.V
+		}
+		if id.Valid {
+			i.InquestDate = &id.V
+		}
+		if v.Valid {
+			i.Verdict = &v.V
+		}
+		if rd.Valid {
+			i.ReleaseDate = &rd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -347,16 +489,36 @@ func (s *Service) ListMortuaryBodyRelease(ctx context.Context) (*MortuaryBodyRel
 		if err := rows.Scan(&i.ID, &i.TenantID, &rid, &i.ReleasedToName, &rtr, &rit, &rin, &rd, &rb, &ta, &tp, &d, &hsu, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan body release"}
 		}
-		if rid.Valid { i.RegistrationID = &rid.V }
-		if rtr.Valid { i.ReleasedToRelation = &rtr.V }
-		if rit.Valid { i.ReleasedToIDType = &rit.V }
-		if rin.Valid { i.ReleasedToIDNumber = &rin.V }
-		if rd.Valid { i.ReleaseDate = &rd.V }
-		if rb.Valid { i.ReleasedBy = &rb.V }
-		if ta.Valid { i.TransportArranged = &ta.V }
-		if tp.Valid { i.TransportProvider = &tp.V }
-		if d.Valid { i.Destination = &d.V }
-		if hsu.Valid { i.HandoverSignatureURL = &hsu.V }
+		if rid.Valid {
+			i.RegistrationID = &rid.V
+		}
+		if rtr.Valid {
+			i.ReleasedToRelation = &rtr.V
+		}
+		if rit.Valid {
+			i.ReleasedToIDType = &rit.V
+		}
+		if rin.Valid {
+			i.ReleasedToIDNumber = &rin.V
+		}
+		if rd.Valid {
+			i.ReleaseDate = &rd.V
+		}
+		if rb.Valid {
+			i.ReleasedBy = &rb.V
+		}
+		if ta.Valid {
+			i.TransportArranged = &ta.V
+		}
+		if tp.Valid {
+			i.TransportProvider = &tp.V
+		}
+		if d.Valid {
+			i.Destination = &d.V
+		}
+		if hsu.Valid {
+			i.HandoverSignatureURL = &hsu.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -390,13 +552,27 @@ func (s *Service) ListMortuaryInventory(ctx context.Context) (*MortuaryInventory
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ItemName, &ic, &q, &u, &sl, &ed, &rl, &s, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mortuary inventory"}
 		}
-		if ic.Valid { i.ItemCategory = &ic.V }
-		if q.Valid { i.Quantity = &q.V }
-		if u.Valid { i.Unit = &u.V }
-		if sl.Valid { i.StorageLocation = &sl.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if rl.Valid { i.ReorderLevel = &rl.V }
-		if s.Valid { i.Supplier = &s.V }
+		if ic.Valid {
+			i.ItemCategory = &ic.V
+		}
+		if q.Valid {
+			i.Quantity = &q.V
+		}
+		if u.Valid {
+			i.Unit = &u.V
+		}
+		if sl.Valid {
+			i.StorageLocation = &sl.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if rl.Valid {
+			i.ReorderLevel = &rl.V
+		}
+		if s.Valid {
+			i.Supplier = &s.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -431,14 +607,30 @@ func (s *Service) ListMortuaryStaff(ctx context.Context) (*MortuaryStaffListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &sid, &i.StaffName, &d, &q, &ln, &le, &s, &cn, &ioc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mortuary staff"}
 		}
-		if sid.Valid { i.StaffID = &sid.V }
-		if d.Valid { i.Designation = &d.V }
-		if q.Valid { i.Qualification = &q.V }
-		if ln.Valid { i.LicenseNumber = &ln.V }
-		if le.Valid { i.LicenseExpiry = &le.V }
-		if s.Valid { i.Shift = &s.V }
-		if cn.Valid { i.ContactNumber = &cn.V }
-		if ioc.Valid { i.IsOnCall = &ioc.V }
+		if sid.Valid {
+			i.StaffID = &sid.V
+		}
+		if d.Valid {
+			i.Designation = &d.V
+		}
+		if q.Valid {
+			i.Qualification = &q.V
+		}
+		if ln.Valid {
+			i.LicenseNumber = &ln.V
+		}
+		if le.Valid {
+			i.LicenseExpiry = &le.V
+		}
+		if s.Valid {
+			i.Shift = &s.V
+		}
+		if cn.Valid {
+			i.ContactNumber = &cn.V
+		}
+		if ioc.Valid {
+			i.IsOnCall = &ioc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -473,14 +665,30 @@ func (s *Service) ListMortuaryAudit(ctx context.Context) (*MortuaryAuditListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &ad, &a, &bc, &bv, &i.DiscrepanciesFound, &i.CorrectiveActions, &tc, &hc, &sc, &nad, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mortuary audit"}
 		}
-		if ad.Valid { i.AuditDate = &ad.V }
-		if a.Valid { i.Auditor = &a.V }
-		if bc.Valid { i.BodiesCount = &bc.V }
-		if bv.Valid { i.BodiesVerified = &bv.V }
-		if tc.Valid { i.TemperatureCheck = &tc.V }
-		if hc.Valid { i.HygieneCheck = &hc.V }
-		if sc.Valid { i.SecurityCheck = &sc.V }
-		if nad.Valid { i.NextAuditDue = &nad.V }
+		if ad.Valid {
+			i.AuditDate = &ad.V
+		}
+		if a.Valid {
+			i.Auditor = &a.V
+		}
+		if bc.Valid {
+			i.BodiesCount = &bc.V
+		}
+		if bv.Valid {
+			i.BodiesVerified = &bv.V
+		}
+		if tc.Valid {
+			i.TemperatureCheck = &tc.V
+		}
+		if hc.Valid {
+			i.HygieneCheck = &hc.V
+		}
+		if sc.Valid {
+			i.SecurityCheck = &sc.V
+		}
+		if nad.Valid {
+			i.NextAuditDue = &nad.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -515,15 +723,33 @@ func (s *Service) ListMortuaryReports(ctx context.Context) (*MortuaryReportsList
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &rp, &ta, &tr, &fc, &od, &ppm, &ash, &cs, &i.Findings, &i.Recommendations, &gb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mortuary report"}
 		}
-		if rp.Valid { i.ReportPeriod = &rp.V }
-		if ta.Valid { i.TotalAdmissions = &ta.V }
-		if tr.Valid { i.TotalReleases = &tr.V }
-		if fc.Valid { i.ForensicCases = &fc.V }
-		if od.Valid { i.OrganDonations = &od.V }
-		if ppm.Valid { i.PendingPostMortems = &ppm.V }
-		if ash.Valid { i.AverageStayHours = &ash.V }
-		if cs.Valid { i.ComplianceScore = &cs.V }
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if rp.Valid {
+			i.ReportPeriod = &rp.V
+		}
+		if ta.Valid {
+			i.TotalAdmissions = &ta.V
+		}
+		if tr.Valid {
+			i.TotalReleases = &tr.V
+		}
+		if fc.Valid {
+			i.ForensicCases = &fc.V
+		}
+		if od.Valid {
+			i.OrganDonations = &od.V
+		}
+		if ppm.Valid {
+			i.PendingPostMortems = &ppm.V
+		}
+		if ash.Valid {
+			i.AverageStayHours = &ash.V
+		}
+		if cs.Valid {
+			i.ComplianceScore = &cs.V
+		}
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

@@ -36,12 +36,24 @@ func (s *Service) ListPharmAutoDispensing(ctx context.Context) (*PharmAutoDispen
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MachineID, &ml, &i.DrugName, &gn, &i.StockQuantity, &i.DispensedQuantity, &pid, &patid, &phid, &dt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dispensing"}
 		}
-		if ml.Valid { i.MachineLocation = &ml.V }
-		if gn.Valid { i.GenericName = &gn.V }
-		if pid.Valid { i.PrescriptionID = &pid.V }
-		if patid.Valid { i.PatientID = &patid.V }
-		if phid.Valid { i.PharmacistID = &phid.V }
-		if dt.Valid { i.DispenseTime = &dt.V }
+		if ml.Valid {
+			i.MachineLocation = &ml.V
+		}
+		if gn.Valid {
+			i.GenericName = &gn.V
+		}
+		if pid.Valid {
+			i.PrescriptionID = &pid.V
+		}
+		if patid.Valid {
+			i.PatientID = &patid.V
+		}
+		if phid.Valid {
+			i.PharmacistID = &phid.V
+		}
+		if dt.Valid {
+			i.DispenseTime = &dt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -74,11 +86,21 @@ func (s *Service) ListPharmAutoRobots(ctx context.Context) (*PharmAutoRobotListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RobotName, &rm, &sn, &loc, &i.Capabilities, &lmd, &nmd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan robot"}
 		}
-		if rm.Valid { i.RobotModel = &rm.V }
-		if sn.Valid { i.SerialNumber = &sn.V }
-		if loc.Valid { i.Location = &loc.V }
-		if lmd.Valid { i.LastMaintenanceDate = &lmd.V }
-		if nmd.Valid { i.NextMaintenanceDate = &nmd.V }
+		if rm.Valid {
+			i.RobotModel = &rm.V
+		}
+		if sn.Valid {
+			i.SerialNumber = &sn.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		if lmd.Valid {
+			i.LastMaintenanceDate = &lmd.V
+		}
+		if nmd.Valid {
+			i.NextMaintenanceDate = &nmd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -113,11 +135,21 @@ func (s *Service) ListPharmAutoCompounding(ctx context.Context) (*PharmAutoCompo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.CompoundName, &f, &i.Ingredients, &i.BatchSize, &pb, &pd, &ed, &qcp, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan compounding"}
 		}
-		if f.Valid { i.Formula = &f.V }
-		if pb.Valid { i.PreparedBy = &pb.V }
-		if pd.Valid { i.PreparationDate = &pd.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if qcp.Valid { i.QualityCheckPassed = &qcp.V }
+		if f.Valid {
+			i.Formula = &f.V
+		}
+		if pb.Valid {
+			i.PreparedBy = &pb.V
+		}
+		if pd.Valid {
+			i.PreparationDate = &pd.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if qcp.Valid {
+			i.QualityCheckPassed = &qcp.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -152,16 +184,36 @@ func (s *Service) ListPharmAutoIVAdmixture(ctx context.Context) (*PharmAutoIVAdm
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &oid, &i.DrugName, &c, &d, &vm, &pb, &cb, &pt, &et, &ar, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan IV admixture"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if oid.Valid { i.OrderID = &oid.V }
-		if c.Valid { i.Concentration = &c.V }
-		if d.Valid { i.Diluent = &d.V }
-		if vm.Valid { i.VolumeML = &vm.V }
-		if pb.Valid { i.PreparedBy = &pb.V }
-		if cb.Valid { i.CheckedBy = &cb.V }
-		if pt.Valid { i.PreparationTime = &pt.V }
-		if et.Valid { i.ExpiryTime = &et.V }
-		if ar.Valid { i.AdministrationRoute = &ar.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if oid.Valid {
+			i.OrderID = &oid.V
+		}
+		if c.Valid {
+			i.Concentration = &c.V
+		}
+		if d.Valid {
+			i.Diluent = &d.V
+		}
+		if vm.Valid {
+			i.VolumeML = &vm.V
+		}
+		if pb.Valid {
+			i.PreparedBy = &pb.V
+		}
+		if cb.Valid {
+			i.CheckedBy = &cb.V
+		}
+		if pt.Valid {
+			i.PreparationTime = &pt.V
+		}
+		if et.Valid {
+			i.ExpiryTime = &et.V
+		}
+		if ar.Valid {
+			i.AdministrationRoute = &ar.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -197,13 +249,27 @@ func (s *Service) ListPharmAutoAntimicrobial(ctx context.Context) (*PharmAutoAnt
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &i.DrugName, &ind, &i.StartDate, &ed, &dot, &mr, &der, &pr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan antimicrobial"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if ind.Valid { i.Indication = &ind.V }
-		if ed.Valid { i.EndDate = &ed.V }
-		if dot.Valid { i.DaysOfTherapy = &dot.V }
-		if mr.Valid { i.MicrobiologyResults = &mr.V }
-		if der.Valid { i.DeEscalationRecommended = &der.V }
-		if pr.Valid { i.PharmacistReview = &pr.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if ed.Valid {
+			i.EndDate = &ed.V
+		}
+		if dot.Valid {
+			i.DaysOfTherapy = &dot.V
+		}
+		if mr.Valid {
+			i.MicrobiologyResults = &mr.V
+		}
+		if der.Valid {
+			i.DeEscalationRecommended = &der.V
+		}
+		if pr.Valid {
+			i.PharmacistReview = &pr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -236,11 +302,21 @@ func (s *Service) ListPharmAutoNarcotics(ctx context.Context) (*PharmAutoNarcoti
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DrugName, &i.Schedule, &i.StockQuantity, &i.DispensedQuantity, &i.RemainingBalance, &pid, &ppid, &dpid, &wid, &dd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan narcotic"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if ppid.Valid { i.PrescribingPhysicianID = &ppid.V }
-		if dpid.Valid { i.DispensingPharmacistID = &dpid.V }
-		if wid.Valid { i.WitnessID = &wid.V }
-		if dd.Valid { i.DispenseDate = &dd.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if ppid.Valid {
+			i.PrescribingPhysicianID = &ppid.V
+		}
+		if dpid.Valid {
+			i.DispensingPharmacistID = &dpid.V
+		}
+		if wid.Valid {
+			i.WitnessID = &wid.V
+		}
+		if dd.Valid {
+			i.DispenseDate = &dd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -273,9 +349,15 @@ func (s *Service) ListPharmAutoOperations(ctx context.Context) (*PharmAutoOperat
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ShiftDate, &i.ShiftType, &phid, &tid, &i.OrdersProcessed, &i.OrdersVerified, &i.EmergenciesHandled, &i.Stockouts, &notes, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan operation"}
 		}
-		if phid.Valid { i.PharmacistID = &phid.V }
-		if tid.Valid { i.TechnicianID = &tid.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if phid.Valid {
+			i.PharmacistID = &phid.V
+		}
+		if tid.Valid {
+			i.TechnicianID = &tid.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -311,15 +393,33 @@ func (s *Service) ListPharmAutoInventory(ctx context.Context) (*PharmAutoInvento
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DrugName, &gn, &sku, &bn, &i.StockQuantity, &rl, &rq, &sid, &cpu, &ed, &loc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan inventory"}
 		}
-		if gn.Valid { i.GenericName = &gn.V }
-		if sku.Valid { i.SKU = &sku.V }
-		if bn.Valid { i.BatchNumber = &bn.V }
-		if rl.Valid { i.ReorderLevel = &rl.V }
-		if rq.Valid { i.ReorderQuantity = &rq.V }
-		if sid.Valid { i.SupplierID = &sid.V }
-		if cpu.Valid { i.CostPerUnit = &cpu.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if loc.Valid { i.Location = &loc.V }
+		if gn.Valid {
+			i.GenericName = &gn.V
+		}
+		if sku.Valid {
+			i.SKU = &sku.V
+		}
+		if bn.Valid {
+			i.BatchNumber = &bn.V
+		}
+		if rl.Valid {
+			i.ReorderLevel = &rl.V
+		}
+		if rq.Valid {
+			i.ReorderQuantity = &rq.V
+		}
+		if sid.Valid {
+			i.SupplierID = &sid.V
+		}
+		if cpu.Valid {
+			i.CostPerUnit = &cpu.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -354,17 +454,39 @@ func (s *Service) ListPharmAutoValidation(ctx context.Context) (*PharmAutoValida
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &patid, &i.DrugName, &d, &f, &dd, &ac, &dic, &cc, &phid, &vr, &rr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan validation"}
 		}
-		if pid.Valid { i.PrescriptionID = &pid.V }
-		if patid.Valid { i.PatientID = &patid.V }
-		if d.Valid { i.Dose = &d.V }
-		if f.Valid { i.Frequency = &f.V }
-		if dd.Valid { i.DurationDays = &dd.V }
-		if ac.Valid { i.AllergiesChecked = &ac.V }
-		if dic.Valid { i.DrugInteractionsChecked = &dic.V }
-		if cc.Valid { i.ContraindicationsChecked = &cc.V }
-		if phid.Valid { i.PharmacistID = &phid.V }
-		if vr.Valid { i.ValidationResult = &vr.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
+		if pid.Valid {
+			i.PrescriptionID = &pid.V
+		}
+		if patid.Valid {
+			i.PatientID = &patid.V
+		}
+		if d.Valid {
+			i.Dose = &d.V
+		}
+		if f.Valid {
+			i.Frequency = &f.V
+		}
+		if dd.Valid {
+			i.DurationDays = &dd.V
+		}
+		if ac.Valid {
+			i.AllergiesChecked = &ac.V
+		}
+		if dic.Valid {
+			i.DrugInteractionsChecked = &dic.V
+		}
+		if cc.Valid {
+			i.ContraindicationsChecked = &cc.V
+		}
+		if phid.Valid {
+			i.PharmacistID = &phid.V
+		}
+		if vr.Valid {
+			i.ValidationResult = &vr.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -398,12 +520,24 @@ func (s *Service) ListPharmAutoBatch(ctx context.Context) (*PharmAutoBatchListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BatchName, &i.BatchType, &i.DrugName, &i.BatchSize, &pb, &pd, &ed, &qcr, &rb, &rd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan batch"}
 		}
-		if pb.Valid { i.PreparedBy = &pb.V }
-		if pd.Valid { i.PreparationDate = &pd.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if qcr.Valid { i.QualityControlResult = &qcr.V }
-		if rb.Valid { i.ReleasedBy = &rb.V }
-		if rd.Valid { i.ReleaseDate = &rd.V }
+		if pb.Valid {
+			i.PreparedBy = &pb.V
+		}
+		if pd.Valid {
+			i.PreparationDate = &pd.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if qcr.Valid {
+			i.QualityControlResult = &qcr.V
+		}
+		if rb.Valid {
+			i.ReleasedBy = &rb.V
+		}
+		if rd.Valid {
+			i.ReleaseDate = &rd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -437,13 +571,27 @@ func (s *Service) ListPharmAutoQuality(ctx context.Context) (*PharmAutoQualityLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &bid, &i.DrugName, &i.TestType, &tr, &td, &tb, &ab, &sr, &dn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan quality"}
 		}
-		if bid.Valid { i.BatchID = &bid.V }
-		if tr.Valid { i.TestResult = &tr.V }
-		if td.Valid { i.TestDate = &td.V }
-		if tb.Valid { i.TestedBy = &tb.V }
-		if ab.Valid { i.ApprovedBy = &ab.V }
-		if sr.Valid { i.SpecificationRange = &sr.V }
-		if dn.Valid { i.DeviationNotes = &dn.V }
+		if bid.Valid {
+			i.BatchID = &bid.V
+		}
+		if tr.Valid {
+			i.TestResult = &tr.V
+		}
+		if td.Valid {
+			i.TestDate = &td.V
+		}
+		if tb.Valid {
+			i.TestedBy = &tb.V
+		}
+		if ab.Valid {
+			i.ApprovedBy = &ab.V
+		}
+		if sr.Valid {
+			i.SpecificationRange = &sr.V
+		}
+		if dn.Valid {
+			i.DeviationNotes = &dn.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -478,10 +626,18 @@ func (s *Service) ListPharmAutoCompliance(ctx context.Context) (*PharmAutoCompli
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &i.ReportPeriod, &i.ReportType, &ds, &i.TotalTransactions, &i.DiscrepanciesFound, &cs, &rb, &rd, &i.ActionItems, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan compliance"}
 		}
-		if ds.Valid { i.DrugSchedule = &ds.V }
-		if cs.Valid { i.ComplianceScore = &cs.V }
-		if rb.Valid { i.ReviewedBy = &rb.V }
-		if rd.Valid { i.ReviewDate = &rd.V }
+		if ds.Valid {
+			i.DrugSchedule = &ds.V
+		}
+		if cs.Valid {
+			i.ComplianceScore = &cs.V
+		}
+		if rb.Valid {
+			i.ReviewedBy = &rb.V
+		}
+		if rd.Valid {
+			i.ReviewDate = &rd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

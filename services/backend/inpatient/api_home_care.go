@@ -35,8 +35,12 @@ func (s *Service) ListHomeCareBookings(ctx context.Context) (*HomeCareBookingLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.BookingType, &i.ScheduledDate, &i.Status, &i.Address, &notes, &assignedStaffID, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home care booking"}
 		}
-		if notes.Valid { i.Notes = &notes.V }
-		if assignedStaffID.Valid { i.AssignedStaffID = &assignedStaffID.V }
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if assignedStaffID.Valid {
+			i.AssignedStaffID = &assignedStaffID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -69,9 +73,15 @@ func (s *Service) ListHomeNurseVisits(ctx context.Context) (*HomeNurseVisitListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &bookingID, &i.PatientID, &i.NurseID, &i.VisitDate, &i.Status, &i.VitalsRecorded, &i.ProceduresDone, &notes, &patientSignature, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home nurse visit"}
 		}
-		if bookingID.Valid { i.BookingID = &bookingID.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if patientSignature.Valid { i.PatientSignature = &patientSignature.V }
+		if bookingID.Valid {
+			i.BookingID = &bookingID.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if patientSignature.Valid {
+			i.PatientSignature = &patientSignature.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -105,10 +115,18 @@ func (s *Service) ListHomeMedicineDelivery(ctx context.Context) (*HomeMedicineDe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &prescriptionID, &deliveryDate, &i.Status, &i.Items, &i.DeliveryAddress, &deliveryNotes, &deliveredBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home medicine delivery"}
 		}
-		if prescriptionID.Valid { i.PrescriptionID = &prescriptionID.V }
-		if deliveryDate.Valid { i.DeliveryDate = &deliveryDate.V }
-		if deliveryNotes.Valid { i.DeliveryNotes = &deliveryNotes.V }
-		if deliveredBy.Valid { i.DeliveredBy = &deliveredBy.V }
+		if prescriptionID.Valid {
+			i.PrescriptionID = &prescriptionID.V
+		}
+		if deliveryDate.Valid {
+			i.DeliveryDate = &deliveryDate.V
+		}
+		if deliveryNotes.Valid {
+			i.DeliveryNotes = &deliveryNotes.V
+		}
+		if deliveredBy.Valid {
+			i.DeliveredBy = &deliveredBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -141,8 +159,12 @@ func (s *Service) ListHomeDeviceRentals(ctx context.Context) (*HomeDeviceRentalL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.DeviceName, &i.DeviceType, &i.RentalStartDate, &rentalEndDate, &i.Status, &i.DailyRent, &i.DepositAmount, &i.TotalPaid, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home device rental"}
 		}
-		if rentalEndDate.Valid { i.RentalEndDate = &rentalEndDate.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if rentalEndDate.Valid {
+			i.RentalEndDate = &rentalEndDate.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -178,13 +200,27 @@ func (s *Service) ListHomeRecoveryTracking(ctx context.Context) (*HomeRecoveryTr
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TrackingDate, &recoveryScore, &mobilityStatus, &painLevel, &woundHealingStatus, &medicationCompliance, &i.FollowUpNeeded, &notes, &recordedBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home recovery tracking"}
 		}
-		if recoveryScore.Valid { i.RecoveryScore = &recoveryScore.V }
-		if mobilityStatus.Valid { i.MobilityStatus = &mobilityStatus.V }
-		if painLevel.Valid { i.PainLevel = &painLevel.V }
-		if woundHealingStatus.Valid { i.WoundHealingStatus = &woundHealingStatus.V }
-		if medicationCompliance.Valid { i.MedicationCompliance = &medicationCompliance.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if recordedBy.Valid { i.RecordedBy = &recordedBy.V }
+		if recoveryScore.Valid {
+			i.RecoveryScore = &recoveryScore.V
+		}
+		if mobilityStatus.Valid {
+			i.MobilityStatus = &mobilityStatus.V
+		}
+		if painLevel.Valid {
+			i.PainLevel = &painLevel.V
+		}
+		if woundHealingStatus.Valid {
+			i.WoundHealingStatus = &woundHealingStatus.V
+		}
+		if medicationCompliance.Valid {
+			i.MedicationCompliance = &medicationCompliance.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if recordedBy.Valid {
+			i.RecordedBy = &recordedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -218,9 +254,15 @@ func (s *Service) ListHomeReadmissionAlerts(ctx context.Context) (*HomeReadmissi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AlertType, &i.Severity, &i.Status, &i.Description, &i.TriggeredAt, &resolvedAt, &resolvedBy, &actionTaken, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home readmission alert"}
 		}
-		if resolvedAt.Valid { i.ResolvedAt = &resolvedAt.V }
-		if resolvedBy.Valid { i.ResolvedBy = &resolvedBy.V }
-		if actionTaken.Valid { i.ActionTaken = &actionTaken.V }
+		if resolvedAt.Valid {
+			i.ResolvedAt = &resolvedAt.V
+		}
+		if resolvedBy.Valid {
+			i.ResolvedBy = &resolvedBy.V
+		}
+		if actionTaken.Valid {
+			i.ActionTaken = &actionTaken.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -252,9 +294,15 @@ func (s *Service) ListHomeCaregivers(ctx context.Context) (*HomeCaregiverListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.Name, &i.Phone, &email, &i.Relationship, &i.PatientID, &i.IsPrimary, &i.IsEmergencyContact, &address, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home caregiver"}
 		}
-		if email.Valid { i.Email = &email.V }
-		if address.Valid { i.Address = &address.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if email.Valid {
+			i.Email = &email.V
+		}
+		if address.Valid {
+			i.Address = &address.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -286,7 +334,9 @@ func (s *Service) ListHomeCarePlans(ctx context.Context) (*HomeCarePlanListRespo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PlanName, &i.PlanType, &i.StartDate, &endDate, &i.Goals, &i.Interventions, &i.Schedule, &i.Status, &i.CreatedBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home care plan"}
 		}
-		if endDate.Valid { i.EndDate = &endDate.V }
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -321,17 +371,39 @@ func (s *Service) ListHomeVitals(ctx context.Context) (*HomeVitalListResponse, e
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RecordedAt, &bps, &bpd, &hr, &rr, &temp, &o2, &bg, &weight, &notes, &recordedBy, &deviceID, &i.IsAlertTriggered, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home vital"}
 		}
-		if bps.Valid { i.BloodPressureSystolic = &bps.V }
-		if bpd.Valid { i.BloodPressureDiastolic = &bpd.V }
-		if hr.Valid { i.HeartRate = &hr.V }
-		if rr.Valid { i.RespiratoryRate = &rr.V }
-		if temp.Valid { i.Temperature = &temp.V }
-		if o2.Valid { i.OxygenSaturation = &o2.V }
-		if bg.Valid { i.BloodGlucose = &bg.V }
-		if weight.Valid { i.Weight = &weight.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if recordedBy.Valid { i.RecordedBy = &recordedBy.V }
-		if deviceID.Valid { i.DeviceID = &deviceID.V }
+		if bps.Valid {
+			i.BloodPressureSystolic = &bps.V
+		}
+		if bpd.Valid {
+			i.BloodPressureDiastolic = &bpd.V
+		}
+		if hr.Valid {
+			i.HeartRate = &hr.V
+		}
+		if rr.Valid {
+			i.RespiratoryRate = &rr.V
+		}
+		if temp.Valid {
+			i.Temperature = &temp.V
+		}
+		if o2.Valid {
+			i.OxygenSaturation = &o2.V
+		}
+		if bg.Valid {
+			i.BloodGlucose = &bg.V
+		}
+		if weight.Valid {
+			i.Weight = &weight.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if recordedBy.Valid {
+			i.RecordedBy = &recordedBy.V
+		}
+		if deviceID.Valid {
+			i.DeviceID = &deviceID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -364,8 +436,12 @@ func (s *Service) ListHomeMedicationAdherence(ctx context.Context) (*HomeMedicat
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.MedicationName, &i.Dosage, &i.Schedule, &i.ScheduledTime, &takenAt, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home medication adherence"}
 		}
-		if takenAt.Valid { i.TakenAt = &takenAt.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if takenAt.Valid {
+			i.TakenAt = &takenAt.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -398,9 +474,15 @@ func (s *Service) ListHomeIncidents(ctx context.Context) (*HomeIncidentListRespo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.IncidentType, &i.Severity, &i.Status, &i.Description, &i.OccurredAt, &reportedBy, &actionTaken, &i.FollowUpRequired, &followUpNotes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home incident"}
 		}
-		if reportedBy.Valid { i.ReportedBy = &reportedBy.V }
-		if actionTaken.Valid { i.ActionTaken = &actionTaken.V }
-		if followUpNotes.Valid { i.FollowUpNotes = &followUpNotes.V }
+		if reportedBy.Valid {
+			i.ReportedBy = &reportedBy.V
+		}
+		if actionTaken.Valid {
+			i.ActionTaken = &actionTaken.V
+		}
+		if followUpNotes.Valid {
+			i.FollowUpNotes = &followUpNotes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -435,11 +517,21 @@ func (s *Service) ListHomeFeedback(ctx context.Context) (*HomeFeedbackListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.FeedbackType, &rating, &comment, &i.IsAnonymous, &i.Status, &response, &respondedBy, &respondedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan home feedback"}
 		}
-		if rating.Valid { i.Rating = &rating.V }
-		if comment.Valid { i.Comment = &comment.V }
-		if response.Valid { i.Response = &response.V }
-		if respondedBy.Valid { i.RespondedBy = &respondedBy.V }
-		if respondedAt.Valid { i.RespondedAt = &respondedAt.V }
+		if rating.Valid {
+			i.Rating = &rating.V
+		}
+		if comment.Valid {
+			i.Comment = &comment.V
+		}
+		if response.Valid {
+			i.Response = &response.V
+		}
+		if respondedBy.Valid {
+			i.RespondedBy = &respondedBy.V
+		}
+		if respondedAt.Valid {
+			i.RespondedAt = &respondedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

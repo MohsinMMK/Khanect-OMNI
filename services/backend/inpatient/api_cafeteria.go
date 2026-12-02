@@ -34,8 +34,12 @@ func (s *Service) ListCafeteriaMealOrders(ctx context.Context) (*CafeteriaMealOr
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.OrderDate, &i.MealType, &dt, &i.Items, &si, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan meal order"}
 		}
-		if dt.Valid { i.DietType = &dt.V }
-		if si.Valid { i.SpecialInstructions = &si.V }
+		if dt.Valid {
+			i.DietType = &dt.V
+		}
+		if si.Valid {
+			i.SpecialInstructions = &si.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -69,13 +73,27 @@ func (s *Service) ListCafeteriaDietPrescriptions(ctx context.Context) (*Cafeteri
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.DietName, &i.DietCategory, &cpd, &pg, &cg, &fg, &sm, &i.Restrictions, &i.StartDate, &ed, &pb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan diet prescription"}
 		}
-		if cpd.Valid { i.CaloriesPerDay = &cpd.V }
-		if pg.Valid { i.ProteinGrams = &pg.V }
-		if cg.Valid { i.CarbohydrateGrams = &cg.V }
-		if fg.Valid { i.FatGrams = &fg.V }
-		if sm.Valid { i.SodiumMg = &sm.V }
-		if ed.Valid { i.EndDate = &ed.V }
-		if pb.Valid { i.PrescribedBy = &pb.V }
+		if cpd.Valid {
+			i.CaloriesPerDay = &cpd.V
+		}
+		if pg.Valid {
+			i.ProteinGrams = &pg.V
+		}
+		if cg.Valid {
+			i.CarbohydrateGrams = &cg.V
+		}
+		if fg.Valid {
+			i.FatGrams = &fg.V
+		}
+		if sm.Valid {
+			i.SodiumMg = &sm.V
+		}
+		if ed.Valid {
+			i.EndDate = &ed.V
+		}
+		if pb.Valid {
+			i.PrescribedBy = &pb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -109,11 +127,21 @@ func (s *Service) ListCafeteriaKitchenInventory(ctx context.Context) (*Cafeteria
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ItemName, &i.ItemCategory, &i.Quantity, &i.Unit, &sup, &cpu, &ed, &rl, &loc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan kitchen inventory"}
 		}
-		if sup.Valid { i.Supplier = &sup.V }
-		if cpu.Valid { i.CostPerUnit = &cpu.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if rl.Valid { i.ReorderLevel = &rl.V }
-		if loc.Valid { i.Location = &loc.V }
+		if sup.Valid {
+			i.Supplier = &sup.V
+		}
+		if cpu.Valid {
+			i.CostPerUnit = &cpu.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if rl.Valid {
+			i.ReorderLevel = &rl.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -146,8 +174,12 @@ func (s *Service) ListCafeteriaAllergyAlerts(ctx context.Context) (*CafeteriaAll
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Allergen, &i.Severity, &rd, &i.AlertDate, &ast, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan allergy alert"}
 		}
-		if rd.Valid { i.ReactionDescription = &rd.V }
-		if ast.Valid { i.AlertedStaff = &ast.V }
+		if rd.Valid {
+			i.ReactionDescription = &rd.V
+		}
+		if ast.Valid {
+			i.AlertedStaff = &ast.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -181,9 +213,15 @@ func (s *Service) ListCafeteriaNutritionCounseling(ctx context.Context) (*Cafete
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &cid, &i.SessionDate, &i.SessionType, &notes, &i.Recommendations, &i.FollowUpRequired, &fud, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan nutrition counseling"}
 		}
-		if cid.Valid { i.CounselorID = &cid.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
+		if cid.Valid {
+			i.CounselorID = &cid.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -216,9 +254,15 @@ func (s *Service) ListCafeteriaMenuPlanning(ctx context.Context) (*CafeteriaMenu
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MenuDate, &i.MealType, &i.MenuItems, &i.DietCompatibility, &ec, &pb, &ab, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan menu planning"}
 		}
-		if ec.Valid { i.EstimatedCost = &ec.V }
-		if pb.Valid { i.PreparedBy = &pb.V }
-		if ab.Valid { i.ApprovedBy = &ab.V }
+		if ec.Valid {
+			i.EstimatedCost = &ec.V
+		}
+		if pb.Valid {
+			i.PreparedBy = &pb.V
+		}
+		if ab.Valid {
+			i.ApprovedBy = &ab.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -251,9 +295,15 @@ func (s *Service) ListCafeteriaFoodPreparation(ctx context.Context) (*CafeteriaF
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PreparationDate, &i.MealType, &mid, &cid, &i.MealsPrepared, &i.MealsDelivered, &wk, &i.HygieneCheckPassed, &i.TemperatureCheckPassed, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan food preparation"}
 		}
-		if mid.Valid { i.MenuID = &mid.V }
-		if cid.Valid { i.ChefID = &cid.V }
-		if wk.Valid { i.WastageKg = &wk.V }
+		if mid.Valid {
+			i.MenuID = &mid.V
+		}
+		if cid.Valid {
+			i.ChefID = &cid.V
+		}
+		if wk.Valid {
+			i.WastageKg = &wk.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -287,13 +337,27 @@ func (s *Service) ListCafeteriaSuppliers(ctx context.Context) (*CafeteriaSupplie
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.SupplierName, &cp, &phone, &email, &addr, &i.SupplyCategory, &cs, &ce, &r, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan supplier"}
 		}
-		if cp.Valid { i.ContactPerson = &cp.V }
-		if phone.Valid { i.Phone = &phone.V }
-		if email.Valid { i.Email = &email.V }
-		if addr.Valid { i.Address = &addr.V }
-		if cs.Valid { i.ContractStart = &cs.V }
-		if ce.Valid { i.ContractEnd = &ce.V }
-		if r.Valid { i.Rating = &r.V }
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if phone.Valid {
+			i.Phone = &phone.V
+		}
+		if email.Valid {
+			i.Email = &email.V
+		}
+		if addr.Valid {
+			i.Address = &addr.V
+		}
+		if cs.Valid {
+			i.ContractStart = &cs.V
+		}
+		if ce.Valid {
+			i.ContractEnd = &ce.V
+		}
+		if r.Valid {
+			i.Rating = &r.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -328,12 +392,24 @@ func (s *Service) ListCafeteriaMealDelivery(ctx context.Context) (*CafeteriaMeal
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.OrderID, &i.PatientID, &dt, &dbid, &w, &bn, &tad, &i.PatientAccepted, &rr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan meal delivery"}
 		}
-		if dt.Valid { i.DeliveryTime = &dt.V }
-		if dbid.Valid { i.DeliveredBy = &dbid.V }
-		if w.Valid { i.Ward = &w.V }
-		if bn.Valid { i.BedNumber = &bn.V }
-		if tad.Valid { i.TemperatureAtDelivery = &tad.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
+		if dt.Valid {
+			i.DeliveryTime = &dt.V
+		}
+		if dbid.Valid {
+			i.DeliveredBy = &dbid.V
+		}
+		if w.Valid {
+			i.Ward = &w.V
+		}
+		if bn.Valid {
+			i.BedNumber = &bn.V
+		}
+		if tad.Valid {
+			i.TemperatureAtDelivery = &tad.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -366,9 +442,15 @@ func (s *Service) ListCafeteriaDietaryCompliance(ctx context.Context) (*Cafeteri
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &pid, &i.ComplianceDate, &i.MealsOrdered, &i.MealsConsumed, &cs, &i.Deviations, &rb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dietary compliance"}
 		}
-		if pid.Valid { i.PrescriptionID = &pid.V }
-		if cs.Valid { i.ComplianceScore = &cs.V }
-		if rb.Valid { i.ReviewedBy = &rb.V }
+		if pid.Valid {
+			i.PrescriptionID = &pid.V
+		}
+		if cs.Valid {
+			i.ComplianceScore = &cs.V
+		}
+		if rb.Valid {
+			i.ReviewedBy = &rb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -402,9 +484,15 @@ func (s *Service) ListCafeteriaFoodSafety(ctx context.Context) (*CafeteriaFoodSa
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditDate, &i.Auditor, &i.AuditType, &i.AreasChecked, &findings, &i.CorrectiveActions, &score, &nad, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan food safety"}
 		}
-		if findings.Valid { i.Findings = &findings.V }
-		if score.Valid { i.Score = &score.V }
-		if nad.Valid { i.NextAuditDate = &nad.V }
+		if findings.Valid {
+			i.Findings = &findings.V
+		}
+		if score.Valid {
+			i.Score = &score.V
+		}
+		if nad.Valid {
+			i.NextAuditDate = &nad.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -438,9 +526,15 @@ func (s *Service) ListCafeteriaEventCatering(ctx context.Context) (*CafeteriaEve
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.EventName, &i.EventDate, &i.EventType, &i.ExpectedGuests, &i.MenuItems, &b, &c, &sr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan event catering"}
 		}
-		if b.Valid { i.Budget = &b.V }
-		if c.Valid { i.Coordinator = &c.V }
-		if sr.Valid { i.SpecialRequirements = &sr.V }
+		if b.Valid {
+			i.Budget = &b.V
+		}
+		if c.Valid {
+			i.Coordinator = &c.V
+		}
+		if sr.Valid {
+			i.SpecialRequirements = &sr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

@@ -103,17 +103,17 @@ type RecordVitalRequest struct {
 	Notes               *string   `json:"notes,omitempty"`
 
 	// ICU-specific fields
-	CVP        *float64 `json:"cvp,omitempty"`
-	EtCO2      *float64 `json:"etco2,omitempty"`
-	FiO2       *float64 `json:"fio2,omitempty"`
-	PEEP       *float64 `json:"peep,omitempty"`
-	GCSTotal   *int     `json:"gcs_total,omitempty"`
-	GCSEye     *int     `json:"gcs_eye,omitempty"`
-	GCSVerbal  *int     `json:"gcs_verbal,omitempty"`
-	GCSMotor   *int     `json:"gcs_motor,omitempty"`
-	AdmissionID *string `json:"admission_id,omitempty"`
-	BedID      *string  `json:"bed_id,omitempty"`
-	Source     string   `json:"source,omitempty"`
+	CVP         *float64 `json:"cvp,omitempty"`
+	EtCO2       *float64 `json:"etco2,omitempty"`
+	FiO2        *float64 `json:"fio2,omitempty"`
+	PEEP        *float64 `json:"peep,omitempty"`
+	GCSTotal    *int     `json:"gcs_total,omitempty"`
+	GCSEye      *int     `json:"gcs_eye,omitempty"`
+	GCSVerbal   *int     `json:"gcs_verbal,omitempty"`
+	GCSMotor    *int     `json:"gcs_motor,omitempty"`
+	AdmissionID *string  `json:"admission_id,omitempty"`
+	BedID       *string  `json:"bed_id,omitempty"`
+	Source      string   `json:"source,omitempty"`
 
 	// Alias fields for backward compatibility
 	Temperature     *float64 `json:"temperature,omitempty"`
@@ -216,20 +216,20 @@ type MedicationResponse struct {
 
 // LabResult represents a patient-facing lab result.
 type LabResult struct {
-	ID               uuid.UUID  `json:"id"`
-	PatientID        uuid.UUID  `json:"patient_id"`
-	ResultedAt       time.Time  `json:"resulted_at"`
-	TestName         string     `json:"test_name"`
-	Status           string     `json:"status"`
-	ResultValue      *string    `json:"result_value,omitempty"`
-	ReferenceRange   *string    `json:"reference_range,omitempty"`
+	ID                uuid.UUID `json:"id"`
+	PatientID         uuid.UUID `json:"patient_id"`
+	ResultedAt        time.Time `json:"resulted_at"`
+	TestName          string    `json:"test_name"`
+	Status            string    `json:"status"`
+	ResultValue       *string   `json:"result_value,omitempty"`
+	ReferenceRange    *string   `json:"reference_range,omitempty"`
 	ReferenceRangeMin *float64  `json:"reference_range_min,omitempty"`
 	ReferenceRangeMax *float64  `json:"reference_range_max,omitempty"`
-	Unit             string     `json:"unit,omitempty"`
-	Interpretation   *string    `json:"interpretation,omitempty"`
-	Notes            *string    `json:"notes,omitempty"`
-	CreatedAt        time.Time  `json:"created_at"`
-	UpdatedAt        time.Time  `json:"updated_at"`
+	Unit              string    `json:"unit,omitempty"`
+	Interpretation    *string   `json:"interpretation,omitempty"`
+	Notes             *string   `json:"notes,omitempty"`
+	CreatedAt         time.Time `json:"created_at"`
+	UpdatedAt         time.Time `json:"updated_at"`
 }
 
 // ListVitalsResponse wraps a list of vitals for API responses.
@@ -244,7 +244,7 @@ type ListLabResultsResponse struct {
 
 // TimelineEvent represents a single event in the patient health timeline.
 type TimelineEvent struct {
-	Kind       string    `json:"kind"`        // "appointment", "vital", "lab"
+	Kind       string    `json:"kind"` // "appointment", "vital", "lab"
 	OccurredAt time.Time `json:"occurred_at"`
 	Title      string    `json:"title"`
 	Subtitle   *string   `json:"subtitle,omitempty"`

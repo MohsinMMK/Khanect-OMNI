@@ -36,18 +36,42 @@ func (s *Service) ListMentalHealthAssessments(ctx context.Context) (*MentalHealt
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssessmentDate, &aid, &pc, &hopi, &pph, &fh, &ph, &su, &mse, &i.RiskAssessment, &dx, &icd, &tp, &fud, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mental health assessment"}
 		}
-		if aid.Valid { i.AssessorID = &aid.V }
-		if pc.Valid { i.PresentingComplaint = &pc.V }
-		if hopi.Valid { i.HistoryOfPresentIllness = &hopi.V }
-		if pph.Valid { i.PastPsychiatricHistory = &pph.V }
-		if fh.Valid { i.FamilyHistory = &fh.V }
-		if ph.Valid { i.PersonalHistory = &ph.V }
-		if su.Valid { i.SubstanceUse = &su.V }
-		if mse.Valid { i.MentalStatusExamination = &mse.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if icd.Valid { i.ICD10Code = &icd.V }
-		if tp.Valid { i.TreatmentPlan = &tp.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
+		if aid.Valid {
+			i.AssessorID = &aid.V
+		}
+		if pc.Valid {
+			i.PresentingComplaint = &pc.V
+		}
+		if hopi.Valid {
+			i.HistoryOfPresentIllness = &hopi.V
+		}
+		if pph.Valid {
+			i.PastPsychiatricHistory = &pph.V
+		}
+		if fh.Valid {
+			i.FamilyHistory = &fh.V
+		}
+		if ph.Valid {
+			i.PersonalHistory = &ph.V
+		}
+		if su.Valid {
+			i.SubstanceUse = &su.V
+		}
+		if mse.Valid {
+			i.MentalStatusExamination = &mse.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if icd.Valid {
+			i.ICD10Code = &icd.V
+		}
+		if tp.Valid {
+			i.TreatmentPlan = &tp.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -80,14 +104,30 @@ func (s *Service) ListMentalHealthMoodTracking(ctx context.Context) (*MentalHeal
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RecordedDate, &ms, &as, &sq, &el, &app, &conc, &si, &notes, &i.Triggers, &i.MedicationsTaken, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mood tracking"}
 		}
-		if ms.Valid { i.MoodScore = &ms.V }
-		if as.Valid { i.AnxietyScore = &as.V }
-		if sq.Valid { i.SleepQuality = &sq.V }
-		if el.Valid { i.EnergyLevel = &el.V }
-		if app.Valid { i.Appetite = &app.V }
-		if conc.Valid { i.Concentration = &conc.V }
-		if si.Valid { i.SocialInteraction = &si.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if ms.Valid {
+			i.MoodScore = &ms.V
+		}
+		if as.Valid {
+			i.AnxietyScore = &as.V
+		}
+		if sq.Valid {
+			i.SleepQuality = &sq.V
+		}
+		if el.Valid {
+			i.EnergyLevel = &el.V
+		}
+		if app.Valid {
+			i.Appetite = &app.V
+		}
+		if conc.Valid {
+			i.Concentration = &conc.V
+		}
+		if si.Valid {
+			i.SocialInteraction = &si.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -122,16 +162,36 @@ func (s *Service) ListMentalHealthTherapyNotes(ctx context.Context) (*MentalHeal
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SessionDate, &tid, &st, &dm, &subj, &obj, &assess, &plan, &hw, &pn, &nsd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan therapy note"}
 		}
-		if tid.Valid { i.TherapistID = &tid.V }
-		if st.Valid { i.SessionType = &st.V }
-		if dm.Valid { i.DurationMinutes = &dm.V }
-		if subj.Valid { i.Subjective = &subj.V }
-		if obj.Valid { i.Objective = &obj.V }
-		if assess.Valid { i.Assessment = &assess.V }
-		if plan.Valid { i.Plan = &plan.V }
-		if hw.Valid { i.Homework = &hw.V }
-		if pn.Valid { i.ProgressNotes = &pn.V }
-		if nsd.Valid { i.NextSessionDate = &nsd.V }
+		if tid.Valid {
+			i.TherapistID = &tid.V
+		}
+		if st.Valid {
+			i.SessionType = &st.V
+		}
+		if dm.Valid {
+			i.DurationMinutes = &dm.V
+		}
+		if subj.Valid {
+			i.Subjective = &subj.V
+		}
+		if obj.Valid {
+			i.Objective = &obj.V
+		}
+		if assess.Valid {
+			i.Assessment = &assess.V
+		}
+		if plan.Valid {
+			i.Plan = &plan.V
+		}
+		if hw.Valid {
+			i.Homework = &hw.V
+		}
+		if pn.Valid {
+			i.ProgressNotes = &pn.V
+		}
+		if nsd.Valid {
+			i.NextSessionDate = &nsd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -167,17 +227,39 @@ func (s *Service) ListMentalHealthCrisisIntervention(ctx context.Context) (*Ment
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.CrisisDate, &te, &sev, &rl, &i.PresentingSymptoms, &ip, &i.MedicationsGiven, &ru, &rdm, &out, &disp, &fur, &fud, &ici, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan crisis intervention"}
 		}
-		if te.Valid { i.TriggerEvent = &te.V }
-		if sev.Valid { i.Severity = &sev.V }
-		if rl.Valid { i.RiskLevel = &rl.V }
-		if ip.Valid { i.InterventionProvided = &ip.V }
-		if ru.Valid { i.RestraintUsed = &ru.V }
-		if rdm.Valid { i.RestraintDurationMinutes = &rdm.V }
-		if out.Valid { i.Outcome = &out.V }
-		if disp.Valid { i.Disposition = &disp.V }
-		if fur.Valid { i.FollowUpRequired = &fur.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if ici.Valid { i.InterveningClinicianID = &ici.V }
+		if te.Valid {
+			i.TriggerEvent = &te.V
+		}
+		if sev.Valid {
+			i.Severity = &sev.V
+		}
+		if rl.Valid {
+			i.RiskLevel = &rl.V
+		}
+		if ip.Valid {
+			i.InterventionProvided = &ip.V
+		}
+		if ru.Valid {
+			i.RestraintUsed = &ru.V
+		}
+		if rdm.Valid {
+			i.RestraintDurationMinutes = &rdm.V
+		}
+		if out.Valid {
+			i.Outcome = &out.V
+		}
+		if disp.Valid {
+			i.Disposition = &disp.V
+		}
+		if fur.Valid {
+			i.FollowUpRequired = &fur.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if ici.Valid {
+			i.InterveningClinicianID = &ici.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -212,17 +294,39 @@ func (s *Service) ListMentalHealthECTScheduling(ctx context.Context) (*MentalHea
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SessionDate, &sn, &aid, &pid, &ppa, &sds, &msd, &esd, &rtm, &comp, &csp, &nsd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ECT scheduling"}
 		}
-		if sn.Valid { i.SessionNumber = &sn.V }
-		if aid.Valid { i.AnesthesiologistID = &aid.V }
-		if pid.Valid { i.PsychiatristID = &pid.V }
-		if ppa.Valid { i.PreProcedureAssessment = &ppa.V }
-		if sds.Valid { i.SeizureDurationSeconds = &sds.V }
-		if msd.Valid { i.MotorSeizureDuration = &msd.V }
-		if esd.Valid { i.EEGSeizureDuration = &esd.V }
-		if rtm.Valid { i.RecoveryTimeMinutes = &rtm.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if csp.Valid { i.CognitiveStatusPost = &csp.V }
-		if nsd.Valid { i.NextSessionDate = &nsd.V }
+		if sn.Valid {
+			i.SessionNumber = &sn.V
+		}
+		if aid.Valid {
+			i.AnesthesiologistID = &aid.V
+		}
+		if pid.Valid {
+			i.PsychiatristID = &pid.V
+		}
+		if ppa.Valid {
+			i.PreProcedureAssessment = &ppa.V
+		}
+		if sds.Valid {
+			i.SeizureDurationSeconds = &sds.V
+		}
+		if msd.Valid {
+			i.MotorSeizureDuration = &msd.V
+		}
+		if esd.Valid {
+			i.EEGSeizureDuration = &esd.V
+		}
+		if rtm.Valid {
+			i.RecoveryTimeMinutes = &rtm.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if csp.Valid {
+			i.CognitiveStatusPost = &csp.V
+		}
+		if nsd.Valid {
+			i.NextSessionDate = &nsd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -256,13 +360,27 @@ func (s *Service) ListMentalHealthGroupTherapy(ctx context.Context) (*MentalHeal
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.GroupName, &i.SessionDate, &fid, &cfid, &topic, &obj, &i.Activities, &i.Attendance, &pf, &out, &nsd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan group therapy"}
 		}
-		if fid.Valid { i.FacilitatorID = &fid.V }
-		if cfid.Valid { i.CoFacilitatorID = &cfid.V }
-		if topic.Valid { i.Topic = &topic.V }
-		if obj.Valid { i.Objectives = &obj.V }
-		if pf.Valid { i.ParticipantFeedback = &pf.V }
-		if out.Valid { i.Outcomes = &out.V }
-		if nsd.Valid { i.NextSessionDate = &nsd.V }
+		if fid.Valid {
+			i.FacilitatorID = &fid.V
+		}
+		if cfid.Valid {
+			i.CoFacilitatorID = &cfid.V
+		}
+		if topic.Valid {
+			i.Topic = &topic.V
+		}
+		if obj.Valid {
+			i.Objectives = &obj.V
+		}
+		if pf.Valid {
+			i.ParticipantFeedback = &pf.V
+		}
+		if out.Valid {
+			i.Outcomes = &out.V
+		}
+		if nsd.Valid {
+			i.NextSessionDate = &nsd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -296,15 +414,33 @@ func (s *Service) ListMentalHealthRehabPsychiatry(ctx context.Context) (*MentalH
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EnrollmentDate, &i.RehabGoals, &cr, &sst, &vr, &fp, &pa, &fo, &dp, &dd, &rcid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan rehab psychiatry"}
 		}
-		if cr.Valid { i.CognitiveRehabilitation = &cr.V }
-		if sst.Valid { i.SocialSkillsTraining = &sst.V }
-		if vr.Valid { i.VocationalRehabilitation = &vr.V }
-		if fp.Valid { i.FamilyPsychoeducation = &fp.V }
-		if pa.Valid { i.ProgressAssessment = &pa.V }
-		if fo.Valid { i.FunctionalOutcomes = &fo.V }
-		if dp.Valid { i.DischargePlan = &dp.V }
-		if dd.Valid { i.DischargeDate = &dd.V }
-		if rcid.Valid { i.RehabCoordinatorID = &rcid.V }
+		if cr.Valid {
+			i.CognitiveRehabilitation = &cr.V
+		}
+		if sst.Valid {
+			i.SocialSkillsTraining = &sst.V
+		}
+		if vr.Valid {
+			i.VocationalRehabilitation = &vr.V
+		}
+		if fp.Valid {
+			i.FamilyPsychoeducation = &fp.V
+		}
+		if pa.Valid {
+			i.ProgressAssessment = &pa.V
+		}
+		if fo.Valid {
+			i.FunctionalOutcomes = &fo.V
+		}
+		if dp.Valid {
+			i.DischargePlan = &dp.V
+		}
+		if dd.Valid {
+			i.DischargeDate = &dd.V
+		}
+		if rcid.Valid {
+			i.RehabCoordinatorID = &rcid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -339,14 +475,30 @@ func (s *Service) ListMentalHealthMedicationManagement(ctx context.Context) (*Me
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PrescriptionDate, &i.DrugName, &dose, &freq, &route, &ind, &i.SideEffects, &as, &blc, &blr, &pid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medication management"}
 		}
-		if dose.Valid { i.Dose = &dose.V }
-		if freq.Valid { i.Frequency = &freq.V }
-		if route.Valid { i.Route = &route.V }
-		if ind.Valid { i.Indication = &ind.V }
-		if as.Valid { i.AdherenceScore = &as.V }
-		if blc.Valid { i.BloodLevelChecked = &blc.V }
-		if blr.Valid { i.BloodLevelResult = &blr.V }
-		if pid.Valid { i.PsychiatristID = &pid.V }
+		if dose.Valid {
+			i.Dose = &dose.V
+		}
+		if freq.Valid {
+			i.Frequency = &freq.V
+		}
+		if route.Valid {
+			i.Route = &route.V
+		}
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if as.Valid {
+			i.AdherenceScore = &as.V
+		}
+		if blc.Valid {
+			i.BloodLevelChecked = &blc.V
+		}
+		if blr.Valid {
+			i.BloodLevelResult = &blr.V
+		}
+		if pid.Valid {
+			i.PsychiatristID = &pid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -381,15 +533,33 @@ func (s *Service) ListMentalHealthSuicideRiskAssessment(ctx context.Context) (*M
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssessmentDate, &id, &pl, &intent, &ma, &i.ProtectiveFactors, &i.RiskFactors, &orl, &id, &spd, &aid, &nad, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan suicide risk assessment"}
 		}
-		if id.Valid { i.Ideation = &id.V }
-		if pl.Valid { i.Plan = &pl.V }
-		if intent.Valid { i.Intent = &intent.V }
-		if ma.Valid { i.MeansAccess = &ma.V }
-		if orl.Valid { i.OverallRiskLevel = &orl.V }
-		if id.Valid { i.SafetyPlanCreated = &id.V }
-		if spd.Valid { i.SafetyPlanDetails = &spd.V }
-		if aid.Valid { i.AssessorID = &aid.V }
-		if nad.Valid { i.NextAssessmentDate = &nad.V }
+		if id.Valid {
+			i.Ideation = &id.V
+		}
+		if pl.Valid {
+			i.Plan = &pl.V
+		}
+		if intent.Valid {
+			i.Intent = &intent.V
+		}
+		if ma.Valid {
+			i.MeansAccess = &ma.V
+		}
+		if orl.Valid {
+			i.OverallRiskLevel = &orl.V
+		}
+		if id.Valid {
+			i.SafetyPlanCreated = &id.V
+		}
+		if spd.Valid {
+			i.SafetyPlanDetails = &spd.V
+		}
+		if aid.Valid {
+			i.AssessorID = &aid.V
+		}
+		if nad.Valid {
+			i.NextAssessmentDate = &nad.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -423,13 +593,27 @@ func (s *Service) ListMentalHealthPsychologicalTesting(ctx context.Context) (*Me
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TestDate, &i.TestName, &tt, &rs, &ss, &perc, &interp, &rec, &pid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan psychological testing"}
 		}
-		if tt.Valid { i.TestType = &tt.V }
-		if rs.Valid { i.RawScore = &rs.V }
-		if ss.Valid { i.ScaledScore = &ss.V }
-		if perc.Valid { i.Percentile = &perc.V }
-		if interp.Valid { i.Interpretation = &interp.V }
-		if rec.Valid { i.Recommendations = &rec.V }
-		if pid.Valid { i.PsychologistID = &pid.V }
+		if tt.Valid {
+			i.TestType = &tt.V
+		}
+		if rs.Valid {
+			i.RawScore = &rs.V
+		}
+		if ss.Valid {
+			i.ScaledScore = &ss.V
+		}
+		if perc.Valid {
+			i.Percentile = &perc.V
+		}
+		if interp.Valid {
+			i.Interpretation = &interp.V
+		}
+		if rec.Valid {
+			i.Recommendations = &rec.V
+		}
+		if pid.Valid {
+			i.PsychologistID = &pid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -463,12 +647,24 @@ func (s *Service) ListMentalHealthCaseManagement(ctx context.Context) (*MentalHe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssignedDate, &cmid, &i.CarePlan, &i.Referrals, &i.Appointments, &bar, &pn, &out, &cd, &cr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan case management"}
 		}
-		if cmid.Valid { i.CaseManagerID = &cmid.V }
-		if bar.Valid { i.Barriers = &bar.V }
-		if pn.Valid { i.ProgressNotes = &pn.V }
-		if out.Valid { i.Outcomes = &out.V }
-		if cd.Valid { i.ClosureDate = &cd.V }
-		if cr.Valid { i.ClosureReason = &cr.V }
+		if cmid.Valid {
+			i.CaseManagerID = &cmid.V
+		}
+		if bar.Valid {
+			i.Barriers = &bar.V
+		}
+		if pn.Valid {
+			i.ProgressNotes = &pn.V
+		}
+		if out.Valid {
+			i.Outcomes = &out.V
+		}
+		if cd.Valid {
+			i.ClosureDate = &cd.V
+		}
+		if cr.Valid {
+			i.ClosureReason = &cr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -502,13 +698,27 @@ func (s *Service) ListMentalHealthFamilyTherapy(ctx context.Context) (*MentalHea
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.SessionDate, &i.FamilyMembers, &tid, &pi, &fd, &inter, &hw, &prog, &nsd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan family therapy"}
 		}
-		if tid.Valid { i.TherapistID = &tid.V }
-		if pi.Valid { i.PresentingIssues = &pi.V }
-		if fd.Valid { i.FamilyDynamics = &fd.V }
-		if inter.Valid { i.Interventions = &inter.V }
-		if hw.Valid { i.Homework = &hw.V }
-		if prog.Valid { i.Progress = &prog.V }
-		if nsd.Valid { i.NextSessionDate = &nsd.V }
+		if tid.Valid {
+			i.TherapistID = &tid.V
+		}
+		if pi.Valid {
+			i.PresentingIssues = &pi.V
+		}
+		if fd.Valid {
+			i.FamilyDynamics = &fd.V
+		}
+		if inter.Valid {
+			i.Interventions = &inter.V
+		}
+		if hw.Valid {
+			i.Homework = &hw.V
+		}
+		if prog.Valid {
+			i.Progress = &prog.V
+		}
+		if nsd.Valid {
+			i.NextSessionDate = &nsd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

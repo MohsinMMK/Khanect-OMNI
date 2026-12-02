@@ -154,15 +154,39 @@ type PortalAnalytics struct {
 }
 
 // Response wrappers
-type PortalRegistrationListResponse struct{ Data []PortalRegistration `json:"data"` }
-type PortalBookingListResponse struct{ Data []PortalBooking `json:"data"` }
-type PortalPaymentListResponse struct{ Data []PortalPayment `json:"data"` }
-type PortalRecordListResponse struct{ Data []PortalRecord `json:"data"` }
-type PortalPrescriptionRenewalListResponse struct{ Data []PortalPrescriptionRenewal `json:"data"` }
-type PortalLabNotificationListResponse struct{ Data []PortalLabNotification `json:"data"` }
-type PortalHealthTimelineListResponse struct{ Data []PortalHealthTimeline `json:"data"` }
-type PortalDependentListResponse struct{ Data []PortalDependent `json:"data"` }
-type PortalConsentListResponse struct{ Data []PortalConsent `json:"data"` }
-type PortalFeedbackListResponse struct{ Data []PortalFeedback `json:"data"` }
-type PortalHealthArticleListResponse struct{ Data []PortalHealthArticle `json:"data"` }
-type PortalAnalyticsListResponse struct{ Data []PortalAnalytics `json:"data"` }
+type PortalRegistrationListResponse struct {
+	Data []PortalRegistration `json:"data"`
+}
+type PortalBookingListResponse struct {
+	Data []PortalBooking `json:"data"`
+}
+type PortalPaymentListResponse struct {
+	Data []PortalPayment `json:"data"`
+}
+type PortalRecordListResponse struct {
+	Data []PortalRecord `json:"data"`
+}
+type PortalPrescriptionRenewalListResponse struct {
+	Data []PortalPrescriptionRenewal `json:"data"`
+}
+type PortalLabNotificationListResponse struct {
+	Data []PortalLabNotification `json:"data"`
+}
+type PortalHealthTimelineListResponse struct {
+	Data []PortalHealthTimeline `json:"data"`
+}
+type PortalDependentListResponse struct {
+	Data []PortalDependent `json:"data"`
+}
+type PortalConsentListResponse struct {
+	Data []PortalConsent `json:"data"`
+}
+type PortalFeedbackListResponse struct {
+	Data []PortalFeedback `json:"data"`
+}
+type PortalHealthArticleListResponse struct {
+	Data []PortalHealthArticle `json:"data"`
+}
+type PortalAnalyticsListResponse struct {
+	Data []PortalAnalytics `json:"data"`
+}

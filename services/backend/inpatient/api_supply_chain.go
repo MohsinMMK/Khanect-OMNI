@@ -32,9 +32,15 @@ func (s *Service) ListInventoryMaster(ctx context.Context) (*InventoryMasterList
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ItemCode, &i.ItemName, &i.Category, &subCat, &i.UnitOfMeasure, &i.CurrentStock, &i.ReorderLevel, &i.ReorderQuantity, &loc, &bc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan inventory"}
 		}
-		if subCat.Valid { i.SubCategory = &subCat.V }
-		if loc.Valid { i.StorageLocation = &loc.V }
-		if bc.Valid { i.Barcode = &bc.V }
+		if subCat.Valid {
+			i.SubCategory = &subCat.V
+		}
+		if loc.Valid {
+			i.StorageLocation = &loc.V
+		}
+		if bc.Valid {
+			i.Barcode = &bc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -64,7 +70,9 @@ func (s *Service) ListReorderRules(ctx context.Context) (*ReorderRuleListRespons
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InventoryItemID, &i.MinStockLevel, &i.MaxStockLevel, &i.ReorderPoint, &i.ReorderQuantity, &i.LeadTimeDays, &i.AutoReorder, &pvid, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan reorder rule"}
 		}
-		if pvid.Valid { i.PreferredVendorID = &pvid.V }
+		if pvid.Valid {
+			i.PreferredVendorID = &pvid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -95,14 +103,30 @@ func (s *Service) ListVendorContracts(ctx context.Context) (*VendorContractListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.VendorName, &i.VendorCode, &cp, &em, &ph, &ad, &cs, &ce, &pt, &dt, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan vendor"}
 		}
-		if cp.Valid { i.ContactPerson = &cp.V }
-		if em.Valid { i.Email = &em.V }
-		if ph.Valid { i.Phone = &ph.V }
-		if ad.Valid { i.Address = &ad.V }
-		if cs.Valid { i.ContractStart = &cs.V }
-		if ce.Valid { i.ContractEnd = &ce.V }
-		if pt.Valid { i.PaymentTerms = &pt.V }
-		if dt.Valid { i.DeliveryTerms = &dt.V }
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if em.Valid {
+			i.Email = &em.V
+		}
+		if ph.Valid {
+			i.Phone = &ph.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if cs.Valid {
+			i.ContractStart = &cs.V
+		}
+		if ce.Valid {
+			i.ContractEnd = &ce.V
+		}
+		if pt.Valid {
+			i.PaymentTerms = &pt.V
+		}
+		if dt.Valid {
+			i.DeliveryTerms = &dt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -133,9 +157,15 @@ func (s *Service) ListPurchaseRequisitions(ctx context.Context) (*PurchaseRequis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PRNumber, &i.RequestedBy, &dept, &i.Priority, &i.Status, &i.TotalAmount, &rd, &rem, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan purchase requisition"}
 		}
-		if dept.Valid { i.Department = &dept.V }
-		if rd.Valid { i.RequiredDate = &rd.V }
-		if rem.Valid { i.Remarks = &rem.V }
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if rd.Valid {
+			i.RequiredDate = &rd.V
+		}
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -166,9 +196,15 @@ func (s *Service) ListGoodsReceiptNotes(ctx context.Context) (*GoodsReceiptNoteL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.GRNNumber, &po, &vid, &i.ReceivedBy, &i.ReceiptDate, &i.TotalItems, &i.TotalAmount, &i.Status, &rem, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan GRN"}
 		}
-		if po.Valid { i.POReference = &po.V }
-		if vid.Valid { i.VendorID = &vid.V }
-		if rem.Valid { i.Remarks = &rem.V }
+		if po.Valid {
+			i.POReference = &po.V
+		}
+		if vid.Valid {
+			i.VendorID = &vid.V
+		}
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -227,11 +263,21 @@ func (s *Service) ListConsumptionTracking(ctx context.Context) (*ConsumptionTrac
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InventoryItemID, &dept, &i.ConsumedQuantity, &cb, &i.ConsumptionDate, &rt, &rid, &rem, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan consumption"}
 		}
-		if dept.Valid { i.Department = &dept.V }
-		if cb.Valid { i.ConsumedBy = &cb.V }
-		if rt.Valid { i.ReferenceType = &rt.V }
-		if rid.Valid { i.ReferenceID = &rid.V }
-		if rem.Valid { i.Remarks = &rem.V }
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if cb.Valid {
+			i.ConsumedBy = &cb.V
+		}
+		if rt.Valid {
+			i.ReferenceType = &rt.V
+		}
+		if rid.Valid {
+			i.ReferenceID = &rid.V
+		}
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -261,7 +307,9 @@ func (s *Service) ListExpiryAlerts(ctx context.Context) (*ExpiryAlertListRespons
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.InventoryItemID, &bn, &i.ExpiryDate, &i.AlertThresholdDays, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan expiry alert"}
 		}
-		if bn.Valid { i.BatchNumber = &bn.V }
+		if bn.Valid {
+			i.BatchNumber = &bn.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -293,13 +341,27 @@ func (s *Service) ListAssetTracking(ctx context.Context) (*AssetTrackingListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AssetTag, &i.AssetName, &i.AssetCategory, &sn, &mf, &md, &pd, &we, &loc, &at, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan asset"}
 		}
-		if sn.Valid { i.SerialNumber = &sn.V }
-		if mf.Valid { i.Manufacturer = &mf.V }
-		if md.Valid { i.Model = &md.V }
-		if pd.Valid { i.PurchaseDate = &pd.V }
-		if we.Valid { i.WarrantyExpiry = &we.V }
-		if loc.Valid { i.Location = &loc.V }
-		if at.Valid { i.AssignedTo = &at.V }
+		if sn.Valid {
+			i.SerialNumber = &sn.V
+		}
+		if mf.Valid {
+			i.Manufacturer = &mf.V
+		}
+		if md.Valid {
+			i.Model = &md.V
+		}
+		if pd.Valid {
+			i.PurchaseDate = &pd.V
+		}
+		if we.Valid {
+			i.WarrantyExpiry = &we.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		if at.Valid {
+			i.AssignedTo = &at.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -330,8 +392,12 @@ func (s *Service) ListIndentManagement(ctx context.Context) (*IndentManagementLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IndentNumber, &i.RequestingDepartment, &i.RequestedBy, &i.Priority, &i.Status, &rd, &rem, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan indent"}
 		}
-		if rd.Valid { i.RequiredDate = &rd.V }
-		if rem.Valid { i.Remarks = &rem.V }
+		if rd.Valid {
+			i.RequiredDate = &rd.V
+		}
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -361,7 +427,9 @@ func (s *Service) ListInventoryAudits(ctx context.Context) (*InventoryAuditListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditNumber, &i.AuditType, &i.ConductedBy, &i.AuditDate, &i.TotalItems, &i.MatchedItems, &i.DiscrepancyItems, &i.Status, &rem, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan audit"}
 		}
-		if rem.Valid { i.Remarks = &rem.V }
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -391,8 +459,12 @@ func (s *Service) ListSupplyChainAnalytics(ctx context.Context) (*SupplyChainAna
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &i.MetricValue, &mu, &i.Period, &dept, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan supply chain analytics"}
 		}
-		if mu.Valid { i.MetricUnit = &mu.V }
-		if dept.Valid { i.Department = &dept.V }
+		if mu.Valid {
+			i.MetricUnit = &mu.V
+		}
+		if dept.Valid {
+			i.Department = &dept.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

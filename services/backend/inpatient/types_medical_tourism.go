@@ -259,15 +259,39 @@ type MedicalTourismReport struct {
 }
 
 // Response wrappers
-type MedicalTourismPatientListResponse struct{ Data []MedicalTourismPatient `json:"data"` }
-type MedicalTourismPackageListResponse struct{ Data []MedicalTourismPackage `json:"data"` }
-type MedicalTourismVisaListResponse struct{ Data []MedicalTourismVisa `json:"data"` }
-type MedicalTourismInterpreterListResponse struct{ Data []MedicalTourismInterpreter `json:"data"` }
-type MedicalTourismTransferListResponse struct{ Data []MedicalTourismTransfer `json:"data"` }
-type MedicalTourismAccommodationListResponse struct{ Data []MedicalTourismAccommodation `json:"data"` }
-type MedicalTourismBillingListResponse struct{ Data []MedicalTourismBilling `json:"data"` }
-type MedicalTourismInsuranceListResponse struct{ Data []MedicalTourismInsurance `json:"data"` }
-type MedicalTourismFeedbackListResponse struct{ Data []MedicalTourismFeedback `json:"data"` }
-type MedicalTourismAgentListResponse struct{ Data []MedicalTourismAgent `json:"data"` }
-type MedicalTourismCaregiverListResponse struct{ Data []MedicalTourismCaregiver `json:"data"` }
-type MedicalTourismReportListResponse struct{ Data []MedicalTourismReport `json:"data"` }
+type MedicalTourismPatientListResponse struct {
+	Data []MedicalTourismPatient `json:"data"`
+}
+type MedicalTourismPackageListResponse struct {
+	Data []MedicalTourismPackage `json:"data"`
+}
+type MedicalTourismVisaListResponse struct {
+	Data []MedicalTourismVisa `json:"data"`
+}
+type MedicalTourismInterpreterListResponse struct {
+	Data []MedicalTourismInterpreter `json:"data"`
+}
+type MedicalTourismTransferListResponse struct {
+	Data []MedicalTourismTransfer `json:"data"`
+}
+type MedicalTourismAccommodationListResponse struct {
+	Data []MedicalTourismAccommodation `json:"data"`
+}
+type MedicalTourismBillingListResponse struct {
+	Data []MedicalTourismBilling `json:"data"`
+}
+type MedicalTourismInsuranceListResponse struct {
+	Data []MedicalTourismInsurance `json:"data"`
+}
+type MedicalTourismFeedbackListResponse struct {
+	Data []MedicalTourismFeedback `json:"data"`
+}
+type MedicalTourismAgentListResponse struct {
+	Data []MedicalTourismAgent `json:"data"`
+}
+type MedicalTourismCaregiverListResponse struct {
+	Data []MedicalTourismCaregiver `json:"data"`
+}
+type MedicalTourismReportListResponse struct {
+	Data []MedicalTourismReport `json:"data"`
+}

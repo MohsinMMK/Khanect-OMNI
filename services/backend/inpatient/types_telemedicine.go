@@ -105,7 +105,7 @@ type TeleICUSession struct {
 	StartedAt      time.Time       `json:"started_at"`
 	EndedAt        *time.Time      `json:"ended_at,omitempty"`
 	VitalsSnapshot json.RawMessage `json:"vitals_snapshot,omitempty"`
-	Notes          *string          `json:"notes,omitempty"`
+	Notes          *string         `json:"notes,omitempty"`
 	CreatedAt      time.Time       `json:"created_at"`
 	UpdatedAt      time.Time       `json:"updated_at"`
 }
@@ -161,31 +161,31 @@ type DigitalReferral struct {
 // ── 10 Tele Schedules ──────────────────────────────────────────────────
 
 type TeleSchedule struct {
-	ID                 uuid.UUID `json:"id"`
-	TenantID           uuid.UUID `json:"tenant_id"`
-	DoctorID           uuid.UUID `json:"doctor_id"`
-	DayOfWeek          int       `json:"day_of_week"`
-	StartTime          time.Time `json:"start_time"`
-	EndTime            time.Time `json:"end_time"`
-	SlotDurationMinutes int      `json:"slot_duration_minutes"`
-	IsAvailable        bool      `json:"is_available"`
-	CreatedAt          time.Time `json:"created_at"`
-	UpdatedAt          time.Time `json:"updated_at"`
+	ID                  uuid.UUID `json:"id"`
+	TenantID            uuid.UUID `json:"tenant_id"`
+	DoctorID            uuid.UUID `json:"doctor_id"`
+	DayOfWeek           int       `json:"day_of_week"`
+	StartTime           time.Time `json:"start_time"`
+	EndTime             time.Time `json:"end_time"`
+	SlotDurationMinutes int       `json:"slot_duration_minutes"`
+	IsAvailable         bool      `json:"is_available"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 }
 
 // ── 11 Tele Recordings ─────────────────────────────────────────────────
 
 type TeleRecording struct {
-	ID             uuid.UUID  `json:"id"`
-	TenantID       uuid.UUID  `json:"tenant_id"`
-	ConsultationID uuid.UUID  `json:"consultation_id"`
-	RecordingURL   string     `json:"recording_url"`
-	DurationSeconds *int      `json:"duration_seconds,omitempty"`
-	FileSizeBytes  *int64     `json:"file_size_bytes,omitempty"`
-	Format         string     `json:"format"`
-	StorageProvider *string   `json:"storage_provider,omitempty"`
-	RetentionUntil *time.Time `json:"retention_until,omitempty"`
-	CreatedAt      time.Time  `json:"created_at"`
+	ID              uuid.UUID  `json:"id"`
+	TenantID        uuid.UUID  `json:"tenant_id"`
+	ConsultationID  uuid.UUID  `json:"consultation_id"`
+	RecordingURL    string     `json:"recording_url"`
+	DurationSeconds *int       `json:"duration_seconds,omitempty"`
+	FileSizeBytes   *int64     `json:"file_size_bytes,omitempty"`
+	Format          string     `json:"format"`
+	StorageProvider *string    `json:"storage_provider,omitempty"`
+	RetentionUntil  *time.Time `json:"retention_until,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
 }
 
 // ── 12 Tele Billing ────────────────────────────────────────────────────
@@ -208,15 +208,39 @@ type TeleBilling struct {
 
 // ── Response wrappers ──────────────────────────────────────────────────
 
-type TeleConsultationListResponse struct{ Data []TeleConsultation `json:"data"` }
-type TelePrescriptionListResponse struct{ Data []TelePrescription `json:"data"` }
-type TeleMonitoringListResponse struct{ Data []TeleMonitoring `json:"data"` }
-type TeleSOAPNoteListResponse struct{ Data []TeleSOAPNote `json:"data"` }
-type VirtualWardListResponse struct{ Data []VirtualWard `json:"data"` }
-type TeleICUSessionListResponse struct{ Data []TeleICUSession `json:"data"` }
-type CaregiverConnectListResponse struct{ Data []CaregiverConnect `json:"data"` }
-type RemoteVitalsListResponse struct{ Data []RemoteVitals `json:"data"` }
-type DigitalReferralListResponse struct{ Data []DigitalReferral `json:"data"` }
-type TeleScheduleListResponse struct{ Data []TeleSchedule `json:"data"` }
-type TeleRecordingListResponse struct{ Data []TeleRecording `json:"data"` }
-type TeleBillingListResponse struct{ Data []TeleBilling `json:"data"` }
+type TeleConsultationListResponse struct {
+	Data []TeleConsultation `json:"data"`
+}
+type TelePrescriptionListResponse struct {
+	Data []TelePrescription `json:"data"`
+}
+type TeleMonitoringListResponse struct {
+	Data []TeleMonitoring `json:"data"`
+}
+type TeleSOAPNoteListResponse struct {
+	Data []TeleSOAPNote `json:"data"`
+}
+type VirtualWardListResponse struct {
+	Data []VirtualWard `json:"data"`
+}
+type TeleICUSessionListResponse struct {
+	Data []TeleICUSession `json:"data"`
+}
+type CaregiverConnectListResponse struct {
+	Data []CaregiverConnect `json:"data"`
+}
+type RemoteVitalsListResponse struct {
+	Data []RemoteVitals `json:"data"`
+}
+type DigitalReferralListResponse struct {
+	Data []DigitalReferral `json:"data"`
+}
+type TeleScheduleListResponse struct {
+	Data []TeleSchedule `json:"data"`
+}
+type TeleRecordingListResponse struct {
+	Data []TeleRecording `json:"data"`
+}
+type TeleBillingListResponse struct {
+	Data []TeleBilling `json:"data"`
+}

@@ -38,23 +38,57 @@ func (s *Service) ListPatientFinancingLenders(ctx context.Context) (*FinancingLe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LenderName, &lc, &lt, &cp, &ce, &cph, &ad, &ci, &st, &irm, &irx, &pfp, &mla, &mtm, &mcs, &asd, &aed, &ia, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing lender"}
 		}
-		if lc.Valid { i.LenderCode = &lc.V }
-		if lt.Valid { i.LenderType = &lt.V }
-		if cp.Valid { i.ContactPerson = &cp.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if cph.Valid { i.ContactPhone = &cph.V }
-		if ad.Valid { i.Address = &ad.V }
-		if ci.Valid { i.City = &ci.V }
-		if st.Valid { i.State = &st.V }
-		if irm.Valid { i.InterestRateMin = &irm.V }
-		if irx.Valid { i.InterestRateMax = &irx.V }
-		if pfp.Valid { i.ProcessingFeePercent = &pfp.V }
-		if mla.Valid { i.MaxLoanAmount = &mla.V }
-		if mtm.Valid { i.MaxTenureMonths = &mtm.V }
-		if mcs.Valid { i.MinCreditScore = &mcs.V }
-		if asd.Valid { i.AgreementStartDate = &asd.V }
-		if aed.Valid { i.AgreementEndDate = &aed.V }
-		if ia.Valid { i.IsActive = &ia.V }
+		if lc.Valid {
+			i.LenderCode = &lc.V
+		}
+		if lt.Valid {
+			i.LenderType = &lt.V
+		}
+		if cp.Valid {
+			i.ContactPerson = &cp.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if cph.Valid {
+			i.ContactPhone = &cph.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if ci.Valid {
+			i.City = &ci.V
+		}
+		if st.Valid {
+			i.State = &st.V
+		}
+		if irm.Valid {
+			i.InterestRateMin = &irm.V
+		}
+		if irx.Valid {
+			i.InterestRateMax = &irx.V
+		}
+		if pfp.Valid {
+			i.ProcessingFeePercent = &pfp.V
+		}
+		if mla.Valid {
+			i.MaxLoanAmount = &mla.V
+		}
+		if mtm.Valid {
+			i.MaxTenureMonths = &mtm.V
+		}
+		if mcs.Valid {
+			i.MinCreditScore = &mcs.V
+		}
+		if asd.Valid {
+			i.AgreementStartDate = &asd.V
+		}
+		if aed.Valid {
+			i.AgreementEndDate = &aed.V
+		}
+		if ia.Valid {
+			i.IsActive = &ia.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -89,15 +123,33 @@ func (s *Service) ListPatientFinancingEligibility(ctx context.Context) (*Financi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LenderID, &ecd, &cs, &mi, &ee, &ela, &etm, &iro, &pf, &i.EligibilityStatus, &rr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing eligibility"}
 		}
-		if ecd.Valid { i.EligibilityCheckDate = &ecd.V }
-		if cs.Valid { i.CreditScore = &cs.V }
-		if mi.Valid { i.MonthlyIncome = &mi.V }
-		if ee.Valid { i.ExistingEMIs = &ee.V }
-		if ela.Valid { i.EligibleLoanAmount = &ela.V }
-		if etm.Valid { i.EligibleTenureMonths = &etm.V }
-		if iro.Valid { i.InterestRateOffered = &iro.V }
-		if pf.Valid { i.ProcessingFee = &pf.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
+		if ecd.Valid {
+			i.EligibilityCheckDate = &ecd.V
+		}
+		if cs.Valid {
+			i.CreditScore = &cs.V
+		}
+		if mi.Valid {
+			i.MonthlyIncome = &mi.V
+		}
+		if ee.Valid {
+			i.ExistingEMIs = &ee.V
+		}
+		if ela.Valid {
+			i.EligibleLoanAmount = &ela.V
+		}
+		if etm.Valid {
+			i.EligibleTenureMonths = &etm.V
+		}
+		if iro.Valid {
+			i.InterestRateOffered = &iro.V
+		}
+		if pf.Valid {
+			i.ProcessingFee = &pf.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -131,13 +183,27 @@ func (s *Service) ListPatientFinancingLoans(ctx context.Context) (*FinancingLoan
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LenderID, &eid, &i.LoanNumber, &i.LoanAmount, &i.InterestRate, &i.TenureMonths, &i.EMIAmount, &i.TotalInterestPayable, &i.TotalAmountPayable, &i.ProcessingFee, &i.InsuranceFee, &i.OtherCharges, &dd, &fed, &led, &pur, &td, &i.LoanStatus, &rr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing loan"}
 		}
-		if eid.Valid { i.EligibilityID = &eid.V }
-		if dd.Valid { i.DisbursementDate = &dd.V }
-		if fed.Valid { i.FirstEMIDate = &fed.V }
-		if led.Valid { i.LastEMIDate = &led.V }
-		if pur.Valid { i.Purpose = &pur.V }
-		if td.Valid { i.TreatmentDetails = &td.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
+		if eid.Valid {
+			i.EligibilityID = &eid.V
+		}
+		if dd.Valid {
+			i.DisbursementDate = &dd.V
+		}
+		if fed.Valid {
+			i.FirstEMIDate = &fed.V
+		}
+		if led.Valid {
+			i.LastEMIDate = &led.V
+		}
+		if pur.Valid {
+			i.Purpose = &pur.V
+		}
+		if td.Valid {
+			i.TreatmentDetails = &td.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -170,11 +236,21 @@ func (s *Service) ListPatientFinancingRepayments(ctx context.Context) (*Financin
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LoanID, &i.EMINumber, &dd, &i.EMIAmount, &i.PrincipalComponent, &i.InterestComponent, &i.PaidAmount, &pd, &pm, &pr, &i.PenaltyAmount, &prea, &i.RepaymentStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing repayment"}
 		}
-		if dd.Valid { i.DueDate = &dd.V }
-		if pd.Valid { i.PaidDate = &pd.V }
-		if pm.Valid { i.PaymentMode = &pm.V }
-		if pr.Valid { i.PaymentReference = &pr.V }
-		if prea.Valid { i.PenaltyReason = &prea.V }
+		if dd.Valid {
+			i.DueDate = &dd.V
+		}
+		if pd.Valid {
+			i.PaidDate = &pd.V
+		}
+		if pm.Valid {
+			i.PaymentMode = &pm.V
+		}
+		if pr.Valid {
+			i.PaymentReference = &pr.V
+		}
+		if prea.Valid {
+			i.PenaltyReason = &prea.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -210,19 +286,45 @@ func (s *Service) ListPatientFinancingCreditBureau(ctx context.Context) (*Financ
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.BureauName, &bri, &cs, &ta, &aa, &ca, &oa, &tcl, &tb, &tmo, &re, &rd, &rvu, &rfurl, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing credit bureau"}
 		}
-		if bri.Valid { i.BureauReportID = &bri.V }
-		if cs.Valid { i.CreditScore = &cs.V }
-		if ta.Valid { i.TotalAccounts = &ta.V }
-		if aa.Valid { i.ActiveAccounts = &aa.V }
-		if ca.Valid { i.ClosedAccounts = &ca.V }
-		if oa.Valid { i.OverdueAccounts = &oa.V }
-		if tcl.Valid { i.TotalCreditLimit = &tcl.V }
-		if tb.Valid { i.TotalBalance = &tb.V }
-		if tmo.Valid { i.TotalMonthlyObligations = &tmo.V }
-		if re.Valid { i.RecentEnquiries = &re.V }
-		if rd.Valid { i.ReportDate = &rd.V }
-		if rvu.Valid { i.ReportValidUntil = &rvu.V }
-		if rfurl.Valid { i.ReportFileURL = &rfurl.V }
+		if bri.Valid {
+			i.BureauReportID = &bri.V
+		}
+		if cs.Valid {
+			i.CreditScore = &cs.V
+		}
+		if ta.Valid {
+			i.TotalAccounts = &ta.V
+		}
+		if aa.Valid {
+			i.ActiveAccounts = &aa.V
+		}
+		if ca.Valid {
+			i.ClosedAccounts = &ca.V
+		}
+		if oa.Valid {
+			i.OverdueAccounts = &oa.V
+		}
+		if tcl.Valid {
+			i.TotalCreditLimit = &tcl.V
+		}
+		if tb.Valid {
+			i.TotalBalance = &tb.V
+		}
+		if tmo.Valid {
+			i.TotalMonthlyObligations = &tmo.V
+		}
+		if re.Valid {
+			i.RecentEnquiries = &re.V
+		}
+		if rd.Valid {
+			i.ReportDate = &rd.V
+		}
+		if rvu.Valid {
+			i.ReportValidUntil = &rvu.V
+		}
+		if rfurl.Valid {
+			i.ReportFileURL = &rfurl.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -256,9 +358,15 @@ func (s *Service) ListPatientFinancingEMICalculations(ctx context.Context) (*Fin
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &lid, &i.LoanAmount, &i.InterestRate, &i.TenureMonths, &i.CalculatedEMI, &i.TotalInterest, &i.TotalPayment, &i.ProcessingFee, &asch, &cd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing EMI calculation"}
 		}
-		if lid.Valid { i.LenderID = &lid.V }
-		if asch.Valid { i.AmortizationSchedule = asch.V }
-		if cd.Valid { i.CalculationDate = &cd.V }
+		if lid.Valid {
+			i.LenderID = &lid.V
+		}
+		if asch.Valid {
+			i.AmortizationSchedule = asch.V
+		}
+		if cd.Valid {
+			i.CalculationDate = &cd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -293,15 +401,33 @@ func (s *Service) ListPatientFinancingApplications(ctx context.Context) (*Financ
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LenderID, &i.ApplicationNumber, &i.RequestedAmount, &rt, &pur, &mi, &et, &en, &ds, &i.ApplicationStatus, &i.ApprovedAmount, &rt, &air, &rr, &sd, &ad, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing application"}
 		}
-		if pur.Valid { i.Purpose = &pur.V }
-		if mi.Valid { i.MonthlyIncome = &mi.V }
-		if et.Valid { i.EmploymentType = &et.V }
-		if en.Valid { i.EmployerName = &en.V }
-		if ds.Valid { i.DocumentsSubmitted = &ds.V }
-		if air.Valid { i.ApprovedInterestRate = &air.V }
-		if rr.Valid { i.RejectionReason = &rr.V }
-		if sd.Valid { i.SubmittedDate = &sd.V }
-		if ad.Valid { i.ApprovedDate = &ad.V }
+		if pur.Valid {
+			i.Purpose = &pur.V
+		}
+		if mi.Valid {
+			i.MonthlyIncome = &mi.V
+		}
+		if et.Valid {
+			i.EmploymentType = &et.V
+		}
+		if en.Valid {
+			i.EmployerName = &en.V
+		}
+		if ds.Valid {
+			i.DocumentsSubmitted = &ds.V
+		}
+		if air.Valid {
+			i.ApprovedInterestRate = &air.V
+		}
+		if rr.Valid {
+			i.RejectionReason = &rr.V
+		}
+		if sd.Valid {
+			i.SubmittedDate = &sd.V
+		}
+		if ad.Valid {
+			i.ApprovedDate = &ad.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -335,15 +461,33 @@ func (s *Service) ListPatientFinancingGuarantors(ctx context.Context) (*Financin
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LoanID, &i.GuarantorName, &r, &cp, &ce, &ad, &mi, &et, &en, &cs, &ds, &i.GuarantorStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing guarantor"}
 		}
-		if r.Valid { i.Relationship = &r.V }
-		if cp.Valid { i.ContactPhone = &cp.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if ad.Valid { i.Address = &ad.V }
-		if mi.Valid { i.MonthlyIncome = &mi.V }
-		if et.Valid { i.EmploymentType = &et.V }
-		if en.Valid { i.EmployerName = &en.V }
-		if cs.Valid { i.CreditScore = &cs.V }
-		if ds.Valid { i.DocumentsSubmitted = &ds.V }
+		if r.Valid {
+			i.Relationship = &r.V
+		}
+		if cp.Valid {
+			i.ContactPhone = &cp.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if mi.Valid {
+			i.MonthlyIncome = &mi.V
+		}
+		if et.Valid {
+			i.EmploymentType = &et.V
+		}
+		if en.Valid {
+			i.EmployerName = &en.V
+		}
+		if cs.Valid {
+			i.CreditScore = &cs.V
+		}
+		if ds.Valid {
+			i.DocumentsSubmitted = &ds.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -377,12 +521,24 @@ func (s *Service) ListPatientFinancingCollateral(ctx context.Context) (*Financin
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LoanID, &i.CollateralType, &desc, &ev, &vd, &vrurl, &ipn, &ia, &i.CollateralStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing collateral"}
 		}
-		if desc.Valid { i.Description = &desc.V }
-		if ev.Valid { i.EstimatedValue = &ev.V }
-		if vd.Valid { i.ValuationDate = &vd.V }
-		if vrurl.Valid { i.ValuationReportURL = &vrurl.V }
-		if ipn.Valid { i.InsurancePolicyNumber = &ipn.V }
-		if ia.Valid { i.InsuranceAmount = &ia.V }
+		if desc.Valid {
+			i.Description = &desc.V
+		}
+		if ev.Valid {
+			i.EstimatedValue = &ev.V
+		}
+		if vd.Valid {
+			i.ValuationDate = &vd.V
+		}
+		if vrurl.Valid {
+			i.ValuationReportURL = &vrurl.V
+		}
+		if ipn.Valid {
+			i.InsurancePolicyNumber = &ipn.V
+		}
+		if ia.Valid {
+			i.InsuranceAmount = &ia.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -416,11 +572,21 @@ func (s *Service) ListPatientFinancingNPATracking(ctx context.Context) (*Financi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LoanID, &i.DaysPastDue, &i.OverdueAmount, &i.OverdueEMICount, &lpd, &i.RecoveryAttempts, &i.RecoveryStatus, &lnd, &lns, &so, &sa, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing NPA tracking"}
 		}
-		if lpd.Valid { i.LastPaymentDate = &lpd.V }
-		if lnd.Valid { i.LegalNoticeDate = &lnd.V }
-		if lns.Valid { i.LegalNoticeSent = &lns.V }
-		if so.Valid { i.SettlementOffered = &so.V }
-		if sa.Valid { i.SettlementAmount = &sa.V }
+		if lpd.Valid {
+			i.LastPaymentDate = &lpd.V
+		}
+		if lnd.Valid {
+			i.LegalNoticeDate = &lnd.V
+		}
+		if lns.Valid {
+			i.LegalNoticeSent = &lns.V
+		}
+		if so.Valid {
+			i.SettlementOffered = &so.V
+		}
+		if sa.Valid {
+			i.SettlementAmount = &sa.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -453,11 +619,21 @@ func (s *Service) ListPatientFinancingSettlementOffers(ctx context.Context) (*Fi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.LoanID, &od, &i.OriginalAmount, &i.SettlementAmount, &i.DiscountAmount, &dp, &pd, &i.OfferStatus, &ad, &sd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing settlement offer"}
 		}
-		if od.Valid { i.OfferDate = &od.V }
-		if dp.Valid { i.DiscountPercent = &dp.V }
-		if pd.Valid { i.PaymentDeadline = &pd.V }
-		if ad.Valid { i.AcceptedDate = &ad.V }
-		if sd.Valid { i.SettledDate = &sd.V }
+		if od.Valid {
+			i.OfferDate = &od.V
+		}
+		if dp.Valid {
+			i.DiscountPercent = &dp.V
+		}
+		if pd.Valid {
+			i.PaymentDeadline = &pd.V
+		}
+		if ad.Valid {
+			i.AcceptedDate = &ad.V
+		}
+		if sd.Valid {
+			i.SettledDate = &sd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -491,11 +667,21 @@ func (s *Service) ListPatientFinancingReports(ctx context.Context) (*FinancingRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &rp, &rt, &i.TotalLoans, &i.TotalDisbursed, &i.TotalOutstanding, &i.TotalRepayments, &i.OverdueAmount, &i.NPACount, &i.NPAAmount, &ala, &at, &gb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan financing report"}
 		}
-		if rp.Valid { i.ReportPeriod = &rp.V }
-		if rt.Valid { i.ReportType = &rt.V }
-		if ala.Valid { i.AverageLoanAmount = &ala.V }
-		if at.Valid { i.AverageTenure = &at.V }
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if rp.Valid {
+			i.ReportPeriod = &rp.V
+		}
+		if rt.Valid {
+			i.ReportType = &rt.V
+		}
+		if ala.Valid {
+			i.AverageLoanAmount = &ala.V
+		}
+		if at.Valid {
+			i.AverageTenure = &at.V
+		}
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

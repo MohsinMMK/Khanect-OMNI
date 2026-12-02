@@ -87,7 +87,9 @@ func (s *Service) ListAnalyticsDemographics(ctx context.Context) (*AnalyticsDemo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AgeGroup, &gender, &i.Count, &i.Period, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan demographics"}
 		}
-		if gender.Valid { i.Gender = &gender.V }
+		if gender.Valid {
+			i.Gender = &gender.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -117,7 +119,9 @@ func (s *Service) ListAnalyticsClinicalOutcomes(ctx context.Context) (*Analytics
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.OutcomeType, &dept, &i.SuccessCount, &i.TotalCount, &i.Period, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan clinical outcome"}
 		}
-		if dept.Valid { i.Department = &dept.V }
+		if dept.Valid {
+			i.Department = &dept.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -147,8 +151,12 @@ func (s *Service) ListAnalyticsOperationalEfficiency(ctx context.Context) (*Anal
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &i.MetricValue, &unit, &dept, &i.Period, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan operational efficiency"}
 		}
-		if unit.Valid { i.Unit = &unit.V }
-		if dept.Valid { i.Department = &dept.V }
+		if unit.Valid {
+			i.Unit = &unit.V
+		}
+		if dept.Valid {
+			i.Department = &dept.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -178,7 +186,9 @@ func (s *Service) ListAnalyticsPredictiveOccupancy(ctx context.Context) (*Analyt
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.WardType, &i.PredictedOccupancy, &i.PredictionDate, &cs, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan predictive occupancy"}
 		}
-		if cs.Valid { i.ConfidenceScore = &cs.V }
+		if cs.Valid {
+			i.ConfidenceScore = &cs.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -208,7 +218,9 @@ func (s *Service) ListAnalyticsALOS(ctx context.Context) (*AnalyticsALOSListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.Department, &i.AvgLengthOfStay, &i.Period, &bench, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ALOS"}
 		}
-		if bench.Valid { i.Benchmark = &bench.V }
+		if bench.Valid {
+			i.Benchmark = &bench.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -239,8 +251,12 @@ func (s *Service) ListAnalyticsReadmissionRates(ctx context.Context) (*Analytics
 		if err := rows.Scan(&i.ID, &i.TenantID, &dept, &i.ReadmissionCount, &i.TotalDischarges, &rp, &i.Period, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan readmission rate"}
 		}
-		if dept.Valid { i.Department = &dept.V }
-		if rp.Valid { i.RatePercent = &rp.V }
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if rp.Valid {
+			i.RatePercent = &rp.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -271,8 +287,12 @@ func (s *Service) ListAnalyticsDoctorPerformance(ctx context.Context) (*Analytic
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DoctorID, &i.PatientCount, &act, &ss, &i.Period, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan doctor performance"}
 		}
-		if act.Valid { i.AvgConsultationTime = &act.V }
-		if ss.Valid { i.SatisfactionScore = &ss.V }
+		if act.Valid {
+			i.AvgConsultationTime = &act.V
+		}
+		if ss.Valid {
+			i.SatisfactionScore = &ss.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -330,7 +350,9 @@ func (s *Service) ListAnalyticsCustomReports(ctx context.Context) (*AnalyticsCus
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &i.ReportQuery, &i.ReportConfig, &cb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan custom report"}
 		}
-		if cb.Valid { i.CreatedBy = &cb.V }
+		if cb.Valid {
+			i.CreatedBy = &cb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -361,9 +383,15 @@ func (s *Service) ListAnalyticsDataExports(ctx context.Context) (*AnalyticsDataE
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ExportName, &i.ExportFormat, &eq, &i.Status, &fu, &cb, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan data export"}
 		}
-		if eq.Valid { i.ExportQuery = &eq.V }
-		if fu.Valid { i.FileURL = &fu.V }
-		if cb.Valid { i.CreatedBy = &cb.V }
+		if eq.Valid {
+			i.ExportQuery = &eq.V
+		}
+		if fu.Valid {
+			i.FileURL = &fu.V
+		}
+		if cb.Valid {
+			i.CreatedBy = &cb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

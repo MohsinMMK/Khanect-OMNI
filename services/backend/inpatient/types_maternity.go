@@ -7,71 +7,71 @@ import (
 )
 
 type MaternityAntenatalReg struct {
-	ID                           uuid.UUID  `json:"id"`
-	TenantID                     uuid.UUID  `json:"tenant_id"`
-	PatientID                    uuid.UUID  `json:"patient_id"`
-	RegistrationDate             time.Time  `json:"registration_date"`
-	LMP                          *time.Time `json:"lmp,omitempty"`
-	EDD                          *time.Time `json:"edd,omitempty"`
-	Gravida                      *int       `json:"gravida,omitempty"`
-	Para                         *int       `json:"para,omitempty"`
-	Abortions                    *int       `json:"abortions,omitempty"`
-	BloodGroup                   *string    `json:"blood_group,omitempty"`
-	RhFactor                     *string    `json:"rh_factor,omitempty"`
-	PreviousPregnancyComplications *string  `json:"previous_pregnancy_complications,omitempty"`
-	MedicalHistory               *string    `json:"medical_history,omitempty"`
-	ObstetricHistory             *string    `json:"obstetric_history,omitempty"`
-	HusbandName                  *string    `json:"husband_name,omitempty"`
-	HusbandBloodGroup            *string    `json:"husband_blood_group,omitempty"`
-	ContactNumber                *string    `json:"contact_number,omitempty"`
-	Address                      *string    `json:"address,omitempty"`
-	RiskStratification           *string    `json:"risk_stratification,omitempty"`
-	Status                       string     `json:"status"`
-	CreatedAt                    time.Time  `json:"created_at"`
-	UpdatedAt                    time.Time  `json:"updated_at"`
+	ID                             uuid.UUID  `json:"id"`
+	TenantID                       uuid.UUID  `json:"tenant_id"`
+	PatientID                      uuid.UUID  `json:"patient_id"`
+	RegistrationDate               time.Time  `json:"registration_date"`
+	LMP                            *time.Time `json:"lmp,omitempty"`
+	EDD                            *time.Time `json:"edd,omitempty"`
+	Gravida                        *int       `json:"gravida,omitempty"`
+	Para                           *int       `json:"para,omitempty"`
+	Abortions                      *int       `json:"abortions,omitempty"`
+	BloodGroup                     *string    `json:"blood_group,omitempty"`
+	RhFactor                       *string    `json:"rh_factor,omitempty"`
+	PreviousPregnancyComplications *string    `json:"previous_pregnancy_complications,omitempty"`
+	MedicalHistory                 *string    `json:"medical_history,omitempty"`
+	ObstetricHistory               *string    `json:"obstetric_history,omitempty"`
+	HusbandName                    *string    `json:"husband_name,omitempty"`
+	HusbandBloodGroup              *string    `json:"husband_blood_group,omitempty"`
+	ContactNumber                  *string    `json:"contact_number,omitempty"`
+	Address                        *string    `json:"address,omitempty"`
+	RiskStratification             *string    `json:"risk_stratification,omitempty"`
+	Status                         string     `json:"status"`
+	CreatedAt                      time.Time  `json:"created_at"`
+	UpdatedAt                      time.Time  `json:"updated_at"`
 }
 
 type MaternityANCVisit struct {
-	ID                   uuid.UUID  `json:"id"`
-	TenantID             uuid.UUID  `json:"tenant_id"`
-	PatientID            uuid.UUID  `json:"patient_id"`
-	VisitDate            time.Time  `json:"visit_date"`
-	GestationalAgeWeeks  *int       `json:"gestational_age_weeks,omitempty"`
-	WeightKg             *float64   `json:"weight_kg,omitempty"`
-	BloodPressure        *string    `json:"blood_pressure,omitempty"`
-	FundalHeightCm       *float64   `json:"fundal_height_cm,omitempty"`
-	FetalHeartRate       *int       `json:"fetal_heart_rate,omitempty"`
-	FetalMovement        *bool      `json:"fetal_movement,omitempty"`
-	Hemoglobin           *float64   `json:"hemoglobin,omitempty"`
-	UrineProtein         *string    `json:"urine_protein,omitempty"`
-	UrineSugar           *string    `json:"urine_sugar,omitempty"`
-	Complaints           *string    `json:"complaints,omitempty"`
-	ExaminationFindings  *string    `json:"examination_findings,omitempty"`
-	Advice               *string    `json:"advice,omitempty"`
-	NextVisitDate        *time.Time `json:"next_visit_date,omitempty"`
-	DoctorID             *uuid.UUID `json:"doctor_id,omitempty"`
-	Status               string     `json:"status"`
-	CreatedAt            time.Time  `json:"created_at"`
-	UpdatedAt            time.Time  `json:"updated_at"`
+	ID                  uuid.UUID  `json:"id"`
+	TenantID            uuid.UUID  `json:"tenant_id"`
+	PatientID           uuid.UUID  `json:"patient_id"`
+	VisitDate           time.Time  `json:"visit_date"`
+	GestationalAgeWeeks *int       `json:"gestational_age_weeks,omitempty"`
+	WeightKg            *float64   `json:"weight_kg,omitempty"`
+	BloodPressure       *string    `json:"blood_pressure,omitempty"`
+	FundalHeightCm      *float64   `json:"fundal_height_cm,omitempty"`
+	FetalHeartRate      *int       `json:"fetal_heart_rate,omitempty"`
+	FetalMovement       *bool      `json:"fetal_movement,omitempty"`
+	Hemoglobin          *float64   `json:"hemoglobin,omitempty"`
+	UrineProtein        *string    `json:"urine_protein,omitempty"`
+	UrineSugar          *string    `json:"urine_sugar,omitempty"`
+	Complaints          *string    `json:"complaints,omitempty"`
+	ExaminationFindings *string    `json:"examination_findings,omitempty"`
+	Advice              *string    `json:"advice,omitempty"`
+	NextVisitDate       *time.Time `json:"next_visit_date,omitempty"`
+	DoctorID            *uuid.UUID `json:"doctor_id,omitempty"`
+	Status              string     `json:"status"`
+	CreatedAt           time.Time  `json:"created_at"`
+	UpdatedAt           time.Time  `json:"updated_at"`
 }
 
 type MaternityHighRisk struct {
-	ID                    uuid.UUID  `json:"id"`
-	TenantID              uuid.UUID  `json:"tenant_id"`
-	PatientID             uuid.UUID  `json:"patient_id"`
-	RiskIdentifiedDate    time.Time  `json:"risk_identified_date"`
-	RiskCategory          string     `json:"risk_category"`
-	RiskFactors           []byte     `json:"risk_factors,omitempty"`
-	Severity              *string    `json:"severity,omitempty"`
-	ManagementPlan        *string    `json:"management_plan,omitempty"`
-	ReferralNeeded        *bool      `json:"referral_needed,omitempty"`
-	ReferredTo            *string    `json:"referred_to,omitempty"`
-	FollowUpFrequency     *string    `json:"follow_up_frequency,omitempty"`
-	Outcome               *string    `json:"outcome,omitempty"`
-	DoctorID              *uuid.UUID `json:"doctor_id,omitempty"`
-	Status                string     `json:"status"`
-	CreatedAt             time.Time  `json:"created_at"`
-	UpdatedAt             time.Time  `json:"updated_at"`
+	ID                 uuid.UUID  `json:"id"`
+	TenantID           uuid.UUID  `json:"tenant_id"`
+	PatientID          uuid.UUID  `json:"patient_id"`
+	RiskIdentifiedDate time.Time  `json:"risk_identified_date"`
+	RiskCategory       string     `json:"risk_category"`
+	RiskFactors        []byte     `json:"risk_factors,omitempty"`
+	Severity           *string    `json:"severity,omitempty"`
+	ManagementPlan     *string    `json:"management_plan,omitempty"`
+	ReferralNeeded     *bool      `json:"referral_needed,omitempty"`
+	ReferredTo         *string    `json:"referred_to,omitempty"`
+	FollowUpFrequency  *string    `json:"follow_up_frequency,omitempty"`
+	Outcome            *string    `json:"outcome,omitempty"`
+	DoctorID           *uuid.UUID `json:"doctor_id,omitempty"`
+	Status             string     `json:"status"`
+	CreatedAt          time.Time  `json:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at"`
 }
 
 type MaternityLaborDelivery struct {
@@ -103,28 +103,28 @@ type MaternityLaborDelivery struct {
 }
 
 type MaternityNICUAdmission struct {
-	ID                uuid.UUID  `json:"id"`
-	TenantID          uuid.UUID  `json:"tenant_id"`
-	BabyID            uuid.UUID  `json:"baby_id"`
-	MotherID          uuid.UUID  `json:"mother_id"`
-	AdmissionDate     time.Time  `json:"admission_date"`
-	GestationalAgeWeeks *int     `json:"gestational_age_weeks,omitempty"`
-	BirthWeightG      *int       `json:"birth_weight_g,omitempty"`
-	AdmissionWeightG  *int       `json:"admission_weight_g,omitempty"`
-	ReasonForAdmission *string   `json:"reason_for_admission,omitempty"`
-	Diagnosis         []byte     `json:"diagnosis,omitempty"`
-	VentilationSupport *string   `json:"ventilation_support,omitempty"`
-	FeedingMethod     *string    `json:"feeding_method,omitempty"`
-	Phototherapy      *bool      `json:"phototherapy,omitempty"`
-	IVAccess          *string    `json:"iv_access,omitempty"`
-	DoctorID          *uuid.UUID `json:"doctor_id,omitempty"`
-	NurseID           *uuid.UUID `json:"nurse_id,omitempty"`
-	DischargeDate     *time.Time `json:"discharge_date,omitempty"`
-	DischargeWeightG  *int       `json:"discharge_weight_g,omitempty"`
-	DischargeStatus   *string    `json:"discharge_status,omitempty"`
-	Status            string     `json:"status"`
-	CreatedAt         time.Time  `json:"created_at"`
-	UpdatedAt         time.Time  `json:"updated_at"`
+	ID                  uuid.UUID  `json:"id"`
+	TenantID            uuid.UUID  `json:"tenant_id"`
+	BabyID              uuid.UUID  `json:"baby_id"`
+	MotherID            uuid.UUID  `json:"mother_id"`
+	AdmissionDate       time.Time  `json:"admission_date"`
+	GestationalAgeWeeks *int       `json:"gestational_age_weeks,omitempty"`
+	BirthWeightG        *int       `json:"birth_weight_g,omitempty"`
+	AdmissionWeightG    *int       `json:"admission_weight_g,omitempty"`
+	ReasonForAdmission  *string    `json:"reason_for_admission,omitempty"`
+	Diagnosis           []byte     `json:"diagnosis,omitempty"`
+	VentilationSupport  *string    `json:"ventilation_support,omitempty"`
+	FeedingMethod       *string    `json:"feeding_method,omitempty"`
+	Phototherapy        *bool      `json:"phototherapy,omitempty"`
+	IVAccess            *string    `json:"iv_access,omitempty"`
+	DoctorID            *uuid.UUID `json:"doctor_id,omitempty"`
+	NurseID             *uuid.UUID `json:"nurse_id,omitempty"`
+	DischargeDate       *time.Time `json:"discharge_date,omitempty"`
+	DischargeWeightG    *int       `json:"discharge_weight_g,omitempty"`
+	DischargeStatus     *string    `json:"discharge_status,omitempty"`
+	Status              string     `json:"status"`
+	CreatedAt           time.Time  `json:"created_at"`
+	UpdatedAt           time.Time  `json:"updated_at"`
 }
 
 type MaternityNeonatalVitals struct {
@@ -149,23 +149,23 @@ type MaternityNeonatalVitals struct {
 }
 
 type MaternityLactationSupport struct {
-	ID                     uuid.UUID  `json:"id"`
-	TenantID               uuid.UUID  `json:"tenant_id"`
-	MotherID               uuid.UUID  `json:"mother_id"`
-	ConsultationDate       time.Time  `json:"consultation_date"`
-	ConsultationType       *string    `json:"consultation_type,omitempty"`
-	BreastfeedingChallenges *string   `json:"breastfeeding_challenges,omitempty"`
-	NippleCondition        *string    `json:"nipple_condition,omitempty"`
-	MilkSupply             *string    `json:"milk_supply,omitempty"`
-	LatchAssessment        *string    `json:"latch_assessment,omitempty"`
-	Positioning            *string    `json:"positioning,omitempty"`
-	Interventions          []byte     `json:"interventions,omitempty"`
-	FollowUpPlan           *string    `json:"follow_up_plan,omitempty"`
-	LactationConsultantID  *uuid.UUID `json:"lactation_consultant_id,omitempty"`
-	SatisfactionScore      *int       `json:"satisfaction_score,omitempty"`
-	Status                 string     `json:"status"`
-	CreatedAt              time.Time  `json:"created_at"`
-	UpdatedAt              time.Time  `json:"updated_at"`
+	ID                      uuid.UUID  `json:"id"`
+	TenantID                uuid.UUID  `json:"tenant_id"`
+	MotherID                uuid.UUID  `json:"mother_id"`
+	ConsultationDate        time.Time  `json:"consultation_date"`
+	ConsultationType        *string    `json:"consultation_type,omitempty"`
+	BreastfeedingChallenges *string    `json:"breastfeeding_challenges,omitempty"`
+	NippleCondition         *string    `json:"nipple_condition,omitempty"`
+	MilkSupply              *string    `json:"milk_supply,omitempty"`
+	LatchAssessment         *string    `json:"latch_assessment,omitempty"`
+	Positioning             *string    `json:"positioning,omitempty"`
+	Interventions           []byte     `json:"interventions,omitempty"`
+	FollowUpPlan            *string    `json:"follow_up_plan,omitempty"`
+	LactationConsultantID   *uuid.UUID `json:"lactation_consultant_id,omitempty"`
+	SatisfactionScore       *int       `json:"satisfaction_score,omitempty"`
+	Status                  string     `json:"status"`
+	CreatedAt               time.Time  `json:"created_at"`
+	UpdatedAt               time.Time  `json:"updated_at"`
 }
 
 type MaternityPostpartumCare struct {
@@ -191,27 +191,27 @@ type MaternityPostpartumCare struct {
 }
 
 type MaternityNewbornScreening struct {
-	ID                             uuid.UUID  `json:"id"`
-	TenantID                       uuid.UUID  `json:"tenant_id"`
-	BabyID                         uuid.UUID  `json:"baby_id"`
-	ScreeningDate                  time.Time  `json:"screening_date"`
-	HearingScreen                  *bool      `json:"hearing_screen,omitempty"`
-	HearingResult                  *string    `json:"hearing_result,omitempty"`
-	MetabolicScreen                *bool      `json:"metabolic_screen,omitempty"`
-	MetabolicResult                *string    `json:"metabolic_result,omitempty"`
-	CongenitalHeartScreen          *bool      `json:"congenital_heart_screen,omitempty"`
-	CongenitalHeartResult          *string    `json:"congenital_heart_result,omitempty"`
-	HipDysplasiaScreen             *bool      `json:"hip_dysplasia_screen,omitempty"`
-	HipDysplasiaResult             *string    `json:"hip_dysplasia_result,omitempty"`
-	OphthalmiaNeonatorumProphylaxis *bool     `json:"ophthalmia_neonatorum_prophylaxis,omitempty"`
-	VitaminKGiven                  *bool      `json:"vitamin_k_given,omitempty"`
-	HepatitisBVaccineGiven         *bool      `json:"hepatitis_b_vaccine_given,omitempty"`
-	BcgVaccineGiven                *bool      `json:"bcg_vaccine_given,omitempty"`
-	Remarks                        *string    `json:"remarks,omitempty"`
-	NurseID                        *uuid.UUID `json:"nurse_id,omitempty"`
-	Status                         string     `json:"status"`
-	CreatedAt                      time.Time  `json:"created_at"`
-	UpdatedAt                      time.Time  `json:"updated_at"`
+	ID                              uuid.UUID  `json:"id"`
+	TenantID                        uuid.UUID  `json:"tenant_id"`
+	BabyID                          uuid.UUID  `json:"baby_id"`
+	ScreeningDate                   time.Time  `json:"screening_date"`
+	HearingScreen                   *bool      `json:"hearing_screen,omitempty"`
+	HearingResult                   *string    `json:"hearing_result,omitempty"`
+	MetabolicScreen                 *bool      `json:"metabolic_screen,omitempty"`
+	MetabolicResult                 *string    `json:"metabolic_result,omitempty"`
+	CongenitalHeartScreen           *bool      `json:"congenital_heart_screen,omitempty"`
+	CongenitalHeartResult           *string    `json:"congenital_heart_result,omitempty"`
+	HipDysplasiaScreen              *bool      `json:"hip_dysplasia_screen,omitempty"`
+	HipDysplasiaResult              *string    `json:"hip_dysplasia_result,omitempty"`
+	OphthalmiaNeonatorumProphylaxis *bool      `json:"ophthalmia_neonatorum_prophylaxis,omitempty"`
+	VitaminKGiven                   *bool      `json:"vitamin_k_given,omitempty"`
+	HepatitisBVaccineGiven          *bool      `json:"hepatitis_b_vaccine_given,omitempty"`
+	BcgVaccineGiven                 *bool      `json:"bcg_vaccine_given,omitempty"`
+	Remarks                         *string    `json:"remarks,omitempty"`
+	NurseID                         *uuid.UUID `json:"nurse_id,omitempty"`
+	Status                          string     `json:"status"`
+	CreatedAt                       time.Time  `json:"created_at"`
+	UpdatedAt                       time.Time  `json:"updated_at"`
 }
 
 type MaternityPrenatalDiagnostics struct {
@@ -236,48 +236,72 @@ type MaternityPrenatalDiagnostics struct {
 }
 
 type MaternityWard struct {
-	ID           uuid.UUID  `json:"id"`
-	TenantID     uuid.UUID  `json:"tenant_id"`
-	WardName     string     `json:"ward_name"`
-	WardType     *string    `json:"ward_type,omitempty"`
-	Capacity     int        `json:"capacity"`
-	Occupied     int        `json:"occupied"`
-	Floor        *string    `json:"floor,omitempty"`
-	Wing         *string    `json:"wing,omitempty"`
-	HeadNurseID  *uuid.UUID `json:"head_nurse_id,omitempty"`
-	Facilities   []byte     `json:"facilities,omitempty"`
-	Status       string     `json:"status"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
+	ID          uuid.UUID  `json:"id"`
+	TenantID    uuid.UUID  `json:"tenant_id"`
+	WardName    string     `json:"ward_name"`
+	WardType    *string    `json:"ward_type,omitempty"`
+	Capacity    int        `json:"capacity"`
+	Occupied    int        `json:"occupied"`
+	Floor       *string    `json:"floor,omitempty"`
+	Wing        *string    `json:"wing,omitempty"`
+	HeadNurseID *uuid.UUID `json:"head_nurse_id,omitempty"`
+	Facilities  []byte     `json:"facilities,omitempty"`
+	Status      string     `json:"status"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
 type MaternityPharmacy struct {
-	ID                        uuid.UUID  `json:"id"`
-	TenantID                  uuid.UUID  `json:"tenant_id"`
-	DrugName                  string     `json:"drug_name"`
-	GenericName               *string    `json:"generic_name,omitempty"`
-	Category                  *string    `json:"category,omitempty"`
-	DosageForms               []byte     `json:"dosage_forms,omitempty"`
-	Indications               *string    `json:"indications,omitempty"`
-	ContraindicationsPregnancy *string   `json:"contraindications_pregnancy,omitempty"`
-	FDACategory               *string    `json:"fda_category,omitempty"`
-	StockQuantity             int        `json:"stock_quantity"`
-	ReorderLevel              *int       `json:"reorder_level,omitempty"`
-	SupplierID                *uuid.UUID `json:"supplier_id,omitempty"`
-	Status                    string     `json:"status"`
-	CreatedAt                 time.Time  `json:"created_at"`
-	UpdatedAt                 time.Time  `json:"updated_at"`
+	ID                         uuid.UUID  `json:"id"`
+	TenantID                   uuid.UUID  `json:"tenant_id"`
+	DrugName                   string     `json:"drug_name"`
+	GenericName                *string    `json:"generic_name,omitempty"`
+	Category                   *string    `json:"category,omitempty"`
+	DosageForms                []byte     `json:"dosage_forms,omitempty"`
+	Indications                *string    `json:"indications,omitempty"`
+	ContraindicationsPregnancy *string    `json:"contraindications_pregnancy,omitempty"`
+	FDACategory                *string    `json:"fda_category,omitempty"`
+	StockQuantity              int        `json:"stock_quantity"`
+	ReorderLevel               *int       `json:"reorder_level,omitempty"`
+	SupplierID                 *uuid.UUID `json:"supplier_id,omitempty"`
+	Status                     string     `json:"status"`
+	CreatedAt                  time.Time  `json:"created_at"`
+	UpdatedAt                  time.Time  `json:"updated_at"`
 }
 
-type MaternityAntenatalRegListResponse struct{ Data []MaternityAntenatalReg `json:"data"` }
-type MaternityANCVisitListResponse struct{ Data []MaternityANCVisit `json:"data"` }
-type MaternityHighRiskListResponse struct{ Data []MaternityHighRisk `json:"data"` }
-type MaternityLaborDeliveryListResponse struct{ Data []MaternityLaborDelivery `json:"data"` }
-type MaternityNICUAdmissionListResponse struct{ Data []MaternityNICUAdmission `json:"data"` }
-type MaternityNeonatalVitalsListResponse struct{ Data []MaternityNeonatalVitals `json:"data"` }
-type MaternityLactationSupportListResponse struct{ Data []MaternityLactationSupport `json:"data"` }
-type MaternityPostpartumCareListResponse struct{ Data []MaternityPostpartumCare `json:"data"` }
-type MaternityNewbornScreeningListResponse struct{ Data []MaternityNewbornScreening `json:"data"` }
-type MaternityPrenatalDiagnosticsListResponse struct{ Data []MaternityPrenatalDiagnostics `json:"data"` }
-type MaternityWardListResponse struct{ Data []MaternityWard `json:"data"` }
-type MaternityPharmacyListResponse struct{ Data []MaternityPharmacy `json:"data"` }
+type MaternityAntenatalRegListResponse struct {
+	Data []MaternityAntenatalReg `json:"data"`
+}
+type MaternityANCVisitListResponse struct {
+	Data []MaternityANCVisit `json:"data"`
+}
+type MaternityHighRiskListResponse struct {
+	Data []MaternityHighRisk `json:"data"`
+}
+type MaternityLaborDeliveryListResponse struct {
+	Data []MaternityLaborDelivery `json:"data"`
+}
+type MaternityNICUAdmissionListResponse struct {
+	Data []MaternityNICUAdmission `json:"data"`
+}
+type MaternityNeonatalVitalsListResponse struct {
+	Data []MaternityNeonatalVitals `json:"data"`
+}
+type MaternityLactationSupportListResponse struct {
+	Data []MaternityLactationSupport `json:"data"`
+}
+type MaternityPostpartumCareListResponse struct {
+	Data []MaternityPostpartumCare `json:"data"`
+}
+type MaternityNewbornScreeningListResponse struct {
+	Data []MaternityNewbornScreening `json:"data"`
+}
+type MaternityPrenatalDiagnosticsListResponse struct {
+	Data []MaternityPrenatalDiagnostics `json:"data"`
+}
+type MaternityWardListResponse struct {
+	Data []MaternityWard `json:"data"`
+}
+type MaternityPharmacyListResponse struct {
+	Data []MaternityPharmacy `json:"data"`
+}

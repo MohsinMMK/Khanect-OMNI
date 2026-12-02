@@ -36,19 +36,45 @@ func (s *Service) ListMedicalTourismPatients(ctx context.Context) (*MedicalTouri
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientName, &pn, &nat, &dob, &gen, &ce, &cp, &ha, &la, &ecn, &ecp, &rs, &aid, &pid, &i.VisaStatus, &i.TreatmentStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism patient"}
 		}
-		if pn.Valid { i.PassportNumber = &pn.V }
-		if nat.Valid { i.Nationality = &nat.V }
-		if dob.Valid { i.DateOfBirth = &dob.V }
-		if gen.Valid { i.Gender = &gen.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if cp.Valid { i.ContactPhone = &cp.V }
-		if ha.Valid { i.HomeAddress = &ha.V }
-		if la.Valid { i.LocalAddress = &la.V }
-		if ecn.Valid { i.EmergencyContactName = &ecn.V }
-		if ecp.Valid { i.EmergencyContactPhone = &ecp.V }
-		if rs.Valid { i.ReferralSource = &rs.V }
-		if aid.Valid { i.AgentID = &aid.V }
-		if pid.Valid { i.PackageID = &pid.V }
+		if pn.Valid {
+			i.PassportNumber = &pn.V
+		}
+		if nat.Valid {
+			i.Nationality = &nat.V
+		}
+		if dob.Valid {
+			i.DateOfBirth = &dob.V
+		}
+		if gen.Valid {
+			i.Gender = &gen.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if cp.Valid {
+			i.ContactPhone = &cp.V
+		}
+		if ha.Valid {
+			i.HomeAddress = &ha.V
+		}
+		if la.Valid {
+			i.LocalAddress = &la.V
+		}
+		if ecn.Valid {
+			i.EmergencyContactName = &ecn.V
+		}
+		if ecp.Valid {
+			i.EmergencyContactPhone = &ecp.V
+		}
+		if rs.Valid {
+			i.ReferralSource = &rs.V
+		}
+		if aid.Valid {
+			i.AgentID = &aid.V
+		}
+		if pid.Valid {
+			i.PackageID = &pid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -83,14 +109,30 @@ func (s *Service) ListMedicalTourismPackages(ctx context.Context) (*MedicalTouri
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PackageName, &pc, &desc, &dept, &i.ProceduresIncluded, &dd, &bc, &curr, &i.Inclusions, &i.Exclusions, &tc, &ia, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism package"}
 		}
-		if pc.Valid { i.PackageCode = &pc.V }
-		if desc.Valid { i.Description = &desc.V }
-		if dept.Valid { i.Department = &dept.V }
-		if dd.Valid { i.DurationDays = &dd.V }
-		if bc.Valid { i.BaseCost = &bc.V }
-		if curr.Valid { i.Currency = &curr.V }
-		if tc.Valid { i.TermsConditions = &tc.V }
-		if ia.Valid { i.IsActive = &ia.V }
+		if pc.Valid {
+			i.PackageCode = &pc.V
+		}
+		if desc.Valid {
+			i.Description = &desc.V
+		}
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if dd.Valid {
+			i.DurationDays = &dd.V
+		}
+		if bc.Valid {
+			i.BaseCost = &bc.V
+		}
+		if curr.Valid {
+			i.Currency = &curr.V
+		}
+		if tc.Valid {
+			i.TermsConditions = &tc.V
+		}
+		if ia.Valid {
+			i.IsActive = &ia.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -124,17 +166,39 @@ func (s *Service) ListMedicalTourismVisa(ctx context.Context) (*MedicalTourismVi
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &vt, &pn, &pe, &vad, &vid, &ved, &vn, &mil, &hli, &en, &i.ApplicationStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism visa"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if vt.Valid { i.VisaType = &vt.V }
-		if pn.Valid { i.PassportNumber = &pn.V }
-		if pe.Valid { i.PassportExpiry = &pe.V }
-		if vad.Valid { i.VisaApplicationDate = &vad.V }
-		if vid.Valid { i.VisaIssueDate = &vid.V }
-		if ved.Valid { i.VisaExpiryDate = &ved.V }
-		if vn.Valid { i.VisaNumber = &vn.V }
-		if mil.Valid { i.MedicalInvitationLetterURL = &mil.V }
-		if hli.Valid { i.HospitalLetterIssuedBy = &hli.V }
-		if en.Valid { i.EmbassyName = &en.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if vt.Valid {
+			i.VisaType = &vt.V
+		}
+		if pn.Valid {
+			i.PassportNumber = &pn.V
+		}
+		if pe.Valid {
+			i.PassportExpiry = &pe.V
+		}
+		if vad.Valid {
+			i.VisaApplicationDate = &vad.V
+		}
+		if vid.Valid {
+			i.VisaIssueDate = &vid.V
+		}
+		if ved.Valid {
+			i.VisaExpiryDate = &ved.V
+		}
+		if vn.Valid {
+			i.VisaNumber = &vn.V
+		}
+		if mil.Valid {
+			i.MedicalInvitationLetterURL = &mil.V
+		}
+		if hli.Valid {
+			i.HospitalLetterIssuedBy = &hli.V
+		}
+		if en.Valid {
+			i.EmbassyName = &en.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -170,15 +234,33 @@ func (s *Service) ListMedicalTourismInterpreters(ctx context.Context) (*MedicalT
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &i.InterpreterName, &i.Languages, &ad, &ast, &aen, &dept, &cph, &tc, &fr, &fn, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism interpreter"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if ad.Valid { i.AssignmentDate = &ad.V }
-		if ast.Valid { i.AssignmentStart = &ast.V }
-		if aen.Valid { i.AssignmentEnd = &aen.V }
-		if dept.Valid { i.Department = &dept.V }
-		if cph.Valid { i.CostPerHour = &cph.V }
-		if tc.Valid { i.TotalCost = &tc.V }
-		if fr.Valid { i.FeedbackRating = &fr.V }
-		if fn.Valid { i.FeedbackNotes = &fn.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if ad.Valid {
+			i.AssignmentDate = &ad.V
+		}
+		if ast.Valid {
+			i.AssignmentStart = &ast.V
+		}
+		if aen.Valid {
+			i.AssignmentEnd = &aen.V
+		}
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if cph.Valid {
+			i.CostPerHour = &cph.V
+		}
+		if tc.Valid {
+			i.TotalCost = &tc.V
+		}
+		if fr.Valid {
+			i.FeedbackRating = &fr.V
+		}
+		if fn.Valid {
+			i.FeedbackNotes = &fn.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -214,18 +296,42 @@ func (s *Service) ListMedicalTourismTransfers(ctx context.Context) (*MedicalTour
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &i.TransferType, &pl, &dl, &sd, &ad, &vt, &dn, &dp, &vn, &c, &cur, &iwa, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism transfer"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if pl.Valid { i.PickupLocation = &pl.V }
-		if dl.Valid { i.DropLocation = &dl.V }
-		if sd.Valid { i.ScheduledDatetime = &sd.V }
-		if ad.Valid { i.ActualDatetime = &ad.V }
-		if vt.Valid { i.VehicleType = &vt.V }
-		if dn.Valid { i.DriverName = &dn.V }
-		if dp.Valid { i.DriverPhone = &dp.V }
-		if vn.Valid { i.VehicleNumber = &vn.V }
-		if c.Valid { i.Cost = &c.V }
-		if cur.Valid { i.Currency = &cur.V }
-		if iwa.Valid { i.IsWheelchairAccessible = &iwa.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if pl.Valid {
+			i.PickupLocation = &pl.V
+		}
+		if dl.Valid {
+			i.DropLocation = &dl.V
+		}
+		if sd.Valid {
+			i.ScheduledDatetime = &sd.V
+		}
+		if ad.Valid {
+			i.ActualDatetime = &ad.V
+		}
+		if vt.Valid {
+			i.VehicleType = &vt.V
+		}
+		if dn.Valid {
+			i.DriverName = &dn.V
+		}
+		if dp.Valid {
+			i.DriverPhone = &dp.V
+		}
+		if vn.Valid {
+			i.VehicleNumber = &vn.V
+		}
+		if c.Valid {
+			i.Cost = &c.V
+		}
+		if cur.Valid {
+			i.Currency = &cur.V
+		}
+		if iwa.Valid {
+			i.IsWheelchairAccessible = &iwa.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -261,17 +367,39 @@ func (s *Service) ListMedicalTourismAccommodation(ctx context.Context) (*Medical
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &pn, &pt, &rn, &ci, &co, &nr, &tc, &cur, &dfh, &i.Amenities, &cr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism accommodation"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if pn.Valid { i.PropertyName = &pn.V }
-		if pt.Valid { i.PropertyType = &pt.V }
-		if rn.Valid { i.RoomNumber = &rn.V }
-		if ci.Valid { i.CheckIn = &ci.V }
-		if co.Valid { i.CheckOut = &co.V }
-		if nr.Valid { i.NightlyRate = &nr.V }
-		if tc.Valid { i.TotalCost = &tc.V }
-		if cur.Valid { i.Currency = &cur.V }
-		if dfh.Valid { i.DistanceFromHospitalKm = &dfh.V }
-		if cr.Valid { i.CaregiverRooms = &cr.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if pn.Valid {
+			i.PropertyName = &pn.V
+		}
+		if pt.Valid {
+			i.PropertyType = &pt.V
+		}
+		if rn.Valid {
+			i.RoomNumber = &rn.V
+		}
+		if ci.Valid {
+			i.CheckIn = &ci.V
+		}
+		if co.Valid {
+			i.CheckOut = &co.V
+		}
+		if nr.Valid {
+			i.NightlyRate = &nr.V
+		}
+		if tc.Valid {
+			i.TotalCost = &tc.V
+		}
+		if cur.Valid {
+			i.Currency = &cur.V
+		}
+		if dfh.Valid {
+			i.DistanceFromHospitalKm = &dfh.V
+		}
+		if cr.Valid {
+			i.CaregiverRooms = &cr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -306,22 +434,54 @@ func (s *Service) ListMedicalTourismBilling(ctx context.Context) (*MedicalTouris
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &inum, &id, &dd, &tc, &ac, &trc, &ic, &oc, &da, &ta, &tot, &cur, &er, &ai, &i.PaymentStatus, &pm, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism billing"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if inum.Valid { i.InvoiceNumber = &inum.V }
-		if id.Valid { i.InvoiceDate = &id.V }
-		if dd.Valid { i.DueDate = &dd.V }
-		if tc.Valid { i.TreatmentCost = &tc.V }
-		if ac.Valid { i.AccommodationCost = &ac.V }
-		if trc.Valid { i.TransportCost = &trc.V }
-		if ic.Valid { i.InterpreterCost = &ic.V }
-		if oc.Valid { i.OtherCharges = &oc.V }
-		if da.Valid { i.DiscountAmount = &da.V }
-		if ta.Valid { i.TaxAmount = &ta.V }
-		if tot.Valid { i.TotalAmount = &tot.V }
-		if cur.Valid { i.Currency = &cur.V }
-		if er.Valid { i.ExchangeRate = &er.V }
-		if ai.Valid { i.AmountInINR = &ai.V }
-		if pm.Valid { i.PaymentMethod = &pm.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if inum.Valid {
+			i.InvoiceNumber = &inum.V
+		}
+		if id.Valid {
+			i.InvoiceDate = &id.V
+		}
+		if dd.Valid {
+			i.DueDate = &dd.V
+		}
+		if tc.Valid {
+			i.TreatmentCost = &tc.V
+		}
+		if ac.Valid {
+			i.AccommodationCost = &ac.V
+		}
+		if trc.Valid {
+			i.TransportCost = &trc.V
+		}
+		if ic.Valid {
+			i.InterpreterCost = &ic.V
+		}
+		if oc.Valid {
+			i.OtherCharges = &oc.V
+		}
+		if da.Valid {
+			i.DiscountAmount = &da.V
+		}
+		if ta.Valid {
+			i.TaxAmount = &ta.V
+		}
+		if tot.Valid {
+			i.TotalAmount = &tot.V
+		}
+		if cur.Valid {
+			i.Currency = &cur.V
+		}
+		if er.Valid {
+			i.ExchangeRate = &er.V
+		}
+		if ai.Valid {
+			i.AmountInINR = &ai.V
+		}
+		if pm.Valid {
+			i.PaymentMethod = &pm.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -355,16 +515,36 @@ func (s *Service) ListMedicalTourismInsurance(ctx context.Context) (*MedicalTour
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &ic, &pn, &pt, &ca, &cur, &pan, &paa, &i.PreAuthStatus, &cn, &i.ClaimStatus, &sa, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism insurance"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if ic.Valid { i.InsuranceCompany = &ic.V }
-		if pn.Valid { i.PolicyNumber = &pn.V }
-		if pt.Valid { i.PolicyType = &pt.V }
-		if ca.Valid { i.CoverageAmount = &ca.V }
-		if cur.Valid { i.Currency = &cur.V }
-		if pan.Valid { i.PreAuthNumber = &pan.V }
-		if paa.Valid { i.PreAuthAmount = &paa.V }
-		if cn.Valid { i.ClaimNumber = &cn.V }
-		if sa.Valid { i.SettledAmount = &sa.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if ic.Valid {
+			i.InsuranceCompany = &ic.V
+		}
+		if pn.Valid {
+			i.PolicyNumber = &pn.V
+		}
+		if pt.Valid {
+			i.PolicyType = &pt.V
+		}
+		if ca.Valid {
+			i.CoverageAmount = &ca.V
+		}
+		if cur.Valid {
+			i.Currency = &cur.V
+		}
+		if pan.Valid {
+			i.PreAuthNumber = &pan.V
+		}
+		if paa.Valid {
+			i.PreAuthAmount = &paa.V
+		}
+		if cn.Valid {
+			i.ClaimNumber = &cn.V
+		}
+		if sa.Valid {
+			i.SettledAmount = &sa.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -400,18 +580,42 @@ func (s *Service) ListMedicalTourismFeedback(ctx context.Context) (*MedicalTouri
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &or, &tr, &ar, &trr, &ir, &sr, &ft, &wr, &tcons, &tt, &fur, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism feedback"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if or.Valid { i.OverallRating = &or.V }
-		if tr.Valid { i.TreatmentRating = &tr.V }
-		if ar.Valid { i.AccommodationRating = &ar.V }
-		if trr.Valid { i.TransportRating = &trr.V }
-		if ir.Valid { i.InterpreterRating = &ir.V }
-		if sr.Valid { i.StaffRating = &sr.V }
-		if ft.Valid { i.FeedbackText = &ft.V }
-		if wr.Valid { i.WouldRecommend = &wr.V }
-		if tcons.Valid { i.TestimonialConsent = &tcons.V }
-		if tt.Valid { i.TestimonialText = &tt.V }
-		if fur.Valid { i.FollowUpRequired = &fur.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if or.Valid {
+			i.OverallRating = &or.V
+		}
+		if tr.Valid {
+			i.TreatmentRating = &tr.V
+		}
+		if ar.Valid {
+			i.AccommodationRating = &ar.V
+		}
+		if trr.Valid {
+			i.TransportRating = &trr.V
+		}
+		if ir.Valid {
+			i.InterpreterRating = &ir.V
+		}
+		if sr.Valid {
+			i.StaffRating = &sr.V
+		}
+		if ft.Valid {
+			i.FeedbackText = &ft.V
+		}
+		if wr.Valid {
+			i.WouldRecommend = &wr.V
+		}
+		if tcons.Valid {
+			i.TestimonialConsent = &tcons.V
+		}
+		if tt.Valid {
+			i.TestimonialText = &tt.V
+		}
+		if fur.Valid {
+			i.FollowUpRequired = &fur.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -448,19 +652,45 @@ func (s *Service) ListMedicalTourismAgents(ctx context.Context) (*MedicalTourism
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AgentCompanyName, &acn, &ae, &ap, &c, &ct, &cr, &comt, &pr, &tr, &ast, &aen, &adu, &ia, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism agent"}
 		}
-		if acn.Valid { i.AgentContactName = &acn.V }
-		if ae.Valid { i.AgentEmail = &ae.V }
-		if ap.Valid { i.AgentPhone = &ap.V }
-		if c.Valid { i.Country = &c.V }
-		if ct.Valid { i.City = &ct.V }
-		if cr.Valid { i.CommissionRate = &cr.V }
-		if comt.Valid { i.CommissionType = &comt.V }
-		if pr.Valid { i.PatientsReferred = &pr.V }
-		if tr.Valid { i.TotalRevenue = &tr.V }
-		if ast.Valid { i.AgreementStart = &ast.V }
-		if aen.Valid { i.AgreementEnd = &aen.V }
-		if adu.Valid { i.AgreementDocumentURL = &adu.V }
-		if ia.Valid { i.IsActive = &ia.V }
+		if acn.Valid {
+			i.AgentContactName = &acn.V
+		}
+		if ae.Valid {
+			i.AgentEmail = &ae.V
+		}
+		if ap.Valid {
+			i.AgentPhone = &ap.V
+		}
+		if c.Valid {
+			i.Country = &c.V
+		}
+		if ct.Valid {
+			i.City = &ct.V
+		}
+		if cr.Valid {
+			i.CommissionRate = &cr.V
+		}
+		if comt.Valid {
+			i.CommissionType = &comt.V
+		}
+		if pr.Valid {
+			i.PatientsReferred = &pr.V
+		}
+		if tr.Valid {
+			i.TotalRevenue = &tr.V
+		}
+		if ast.Valid {
+			i.AgreementStart = &ast.V
+		}
+		if aen.Valid {
+			i.AgreementEnd = &aen.V
+		}
+		if adu.Valid {
+			i.AgreementDocumentURL = &adu.V
+		}
+		if ia.Valid {
+			i.IsActive = &ia.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -495,17 +725,39 @@ func (s *Service) ListMedicalTourismCaregivers(ctx context.Context) (*MedicalTou
 		if err := rows.Scan(&i.ID, &i.TenantID, &pid, &i.CaregiverName, &r, &pn, &nat, &cp, &ce, &acid, &vs, &ad, &dd, &ipc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism caregiver"}
 		}
-		if pid.Valid { i.PatientID = &pid.V }
-		if r.Valid { i.Relationship = &r.V }
-		if pn.Valid { i.PassportNumber = &pn.V }
-		if nat.Valid { i.Nationality = &nat.V }
-		if cp.Valid { i.ContactPhone = &cp.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if acid.Valid { i.AccommodationID = &acid.V }
-		if vs.Valid { i.VisaStatus = &vs.V }
-		if ad.Valid { i.ArrivalDate = &ad.V }
-		if dd.Valid { i.DepartureDate = &dd.V }
-		if ipc.Valid { i.IsPrimaryCaregiver = &ipc.V }
+		if pid.Valid {
+			i.PatientID = &pid.V
+		}
+		if r.Valid {
+			i.Relationship = &r.V
+		}
+		if pn.Valid {
+			i.PassportNumber = &pn.V
+		}
+		if nat.Valid {
+			i.Nationality = &nat.V
+		}
+		if cp.Valid {
+			i.ContactPhone = &cp.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if acid.Valid {
+			i.AccommodationID = &acid.V
+		}
+		if vs.Valid {
+			i.VisaStatus = &vs.V
+		}
+		if ad.Valid {
+			i.ArrivalDate = &ad.V
+		}
+		if dd.Valid {
+			i.DepartureDate = &dd.V
+		}
+		if ipc.Valid {
+			i.IsPrimaryCaregiver = &ipc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -541,18 +793,42 @@ func (s *Service) ListMedicalTourismReports(ctx context.Context) (*MedicalTouris
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &rp, &tp, &tr, &tri, &pbc, &pbt, &apc, &alosd, &ss, &tra, &tpk, &gb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medical tourism report"}
 		}
-		if rp.Valid { i.ReportPeriod = &rp.V }
-		if tp.Valid { i.TotalPatients = &tp.V }
-		if tr.Valid { i.TotalRevenue = &tr.V }
-		if tri.Valid { i.TotalRevenueINR = &tri.V }
-		if pbc.Valid { i.PatientsByCountry = pbc.V }
-		if pbt.Valid { i.PatientsByTreatment = pbt.V }
-		if apc.Valid { i.AveragePackageCost = &apc.V }
-		if alosd.Valid { i.AverageLengthOfStayDays = &alosd.V }
-		if ss.Valid { i.SatisfactionScore = &ss.V }
-		if tra.Valid { i.TopReferringAgents = tra.V }
-		if tpk.Valid { i.TopPackages = tpk.V }
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if rp.Valid {
+			i.ReportPeriod = &rp.V
+		}
+		if tp.Valid {
+			i.TotalPatients = &tp.V
+		}
+		if tr.Valid {
+			i.TotalRevenue = &tr.V
+		}
+		if tri.Valid {
+			i.TotalRevenueINR = &tri.V
+		}
+		if pbc.Valid {
+			i.PatientsByCountry = pbc.V
+		}
+		if pbt.Valid {
+			i.PatientsByTreatment = pbt.V
+		}
+		if apc.Valid {
+			i.AveragePackageCost = &apc.V
+		}
+		if alosd.Valid {
+			i.AverageLengthOfStayDays = &alosd.V
+		}
+		if ss.Valid {
+			i.SatisfactionScore = &ss.V
+		}
+		if tra.Valid {
+			i.TopReferringAgents = tra.V
+		}
+		if tpk.Valid {
+			i.TopPackages = tpk.V
+		}
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

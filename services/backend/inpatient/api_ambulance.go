@@ -37,13 +37,27 @@ func (s *Service) ListAmbulanceFleet(ctx context.Context) (*AmbulanceFleetListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.VehicleNumber, &i.VehicleType, &make, &model, &year, &i.RegistrationNumber, &insuranceExpiry, &fitnessCertificateExpiry, &i.Status, &currentLocation, &fuelCapacity, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance fleet"}
 		}
-		if make.Valid { i.Make = &make.V }
-		if model.Valid { i.Model = &model.V }
-		if year.Valid { i.Year = &year.V }
-		if insuranceExpiry.Valid { i.InsuranceExpiry = &insuranceExpiry.V }
-		if fitnessCertificateExpiry.Valid { i.FitnessCertificateExpiry = &fitnessCertificateExpiry.V }
-		if currentLocation.Valid { i.CurrentLocation = &currentLocation.V }
-		if fuelCapacity.Valid { i.FuelCapacity = &fuelCapacity.V }
+		if make.Valid {
+			i.Make = &make.V
+		}
+		if model.Valid {
+			i.Model = &model.V
+		}
+		if year.Valid {
+			i.Year = &year.V
+		}
+		if insuranceExpiry.Valid {
+			i.InsuranceExpiry = &insuranceExpiry.V
+		}
+		if fitnessCertificateExpiry.Valid {
+			i.FitnessCertificateExpiry = &fitnessCertificateExpiry.V
+		}
+		if currentLocation.Valid {
+			i.CurrentLocation = &currentLocation.V
+		}
+		if fuelCapacity.Valid {
+			i.FuelCapacity = &fuelCapacity.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -75,8 +89,12 @@ func (s *Service) ListAmbulanceGPSTracking(ctx context.Context) (*AmbulanceGPSTr
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AmbulanceID, &i.Latitude, &i.Longitude, &speed, &heading, &i.RecordedAt, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance GPS tracking"}
 		}
-		if speed.Valid { i.Speed = &speed.V }
-		if heading.Valid { i.Heading = &heading.V }
+		if speed.Valid {
+			i.Speed = &speed.V
+		}
+		if heading.Valid {
+			i.Heading = &heading.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -111,16 +129,36 @@ func (s *Service) ListAmbulanceDispatch(ctx context.Context) (*AmbulanceDispatch
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DispatchCode, &ambulanceID, &patientID, &i.PickupAddress, &pickupLatitude, &pickupLongitude, &destinationAddress, &destinationLatitude, &destinationLongitude, &i.Priority, &i.Status, &i.DispatchedAt, &arrivedAt, &completedAt, &i.DispatcherID, &i.CrewMembers, &remarks, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance dispatch"}
 		}
-		if ambulanceID.Valid { i.AmbulanceID = &ambulanceID.V }
-		if patientID.Valid { i.PatientID = &patientID.V }
-		if pickupLatitude.Valid { i.PickupLatitude = &pickupLatitude.V }
-		if pickupLongitude.Valid { i.PickupLongitude = &pickupLongitude.V }
-		if destinationAddress.Valid { i.DestinationAddress = &destinationAddress.V }
-		if destinationLatitude.Valid { i.DestinationLatitude = &destinationLatitude.V }
-		if destinationLongitude.Valid { i.DestinationLongitude = &destinationLongitude.V }
-		if arrivedAt.Valid { i.ArrivedAt = &arrivedAt.V }
-		if completedAt.Valid { i.CompletedAt = &completedAt.V }
-		if remarks.Valid { i.Remarks = &remarks.V }
+		if ambulanceID.Valid {
+			i.AmbulanceID = &ambulanceID.V
+		}
+		if patientID.Valid {
+			i.PatientID = &patientID.V
+		}
+		if pickupLatitude.Valid {
+			i.PickupLatitude = &pickupLatitude.V
+		}
+		if pickupLongitude.Valid {
+			i.PickupLongitude = &pickupLongitude.V
+		}
+		if destinationAddress.Valid {
+			i.DestinationAddress = &destinationAddress.V
+		}
+		if destinationLatitude.Valid {
+			i.DestinationLatitude = &destinationLatitude.V
+		}
+		if destinationLongitude.Valid {
+			i.DestinationLongitude = &destinationLongitude.V
+		}
+		if arrivedAt.Valid {
+			i.ArrivedAt = &arrivedAt.V
+		}
+		if completedAt.Valid {
+			i.CompletedAt = &completedAt.V
+		}
+		if remarks.Valid {
+			i.Remarks = &remarks.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -154,14 +192,30 @@ func (s *Service) ListAmbulancePatientHandoff(ctx context.Context) (*AmbulancePa
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DispatchID, &patientID, &i.HandoffFrom, &i.HandoffTo, &vitalSigns, &treatmentGiven, &medicationsAdministered, &i.HandoffTime, &receivingFacility, &receivingDepartment, &signatureFrom, &signatureTo, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance patient handoff"}
 		}
-		if patientID.Valid { i.PatientID = &patientID.V }
-		if len(vitalSigns) > 0 { i.VitalSigns = vitalSigns }
-		if treatmentGiven.Valid { i.TreatmentGiven = &treatmentGiven.V }
-		if medicationsAdministered.Valid { i.MedicationsAdministered = &medicationsAdministered.V }
-		if receivingFacility.Valid { i.ReceivingFacility = &receivingFacility.V }
-		if receivingDepartment.Valid { i.ReceivingDepartment = &receivingDepartment.V }
-		if signatureFrom.Valid { i.SignatureFrom = &signatureFrom.V }
-		if signatureTo.Valid { i.SignatureTo = &signatureTo.V }
+		if patientID.Valid {
+			i.PatientID = &patientID.V
+		}
+		if len(vitalSigns) > 0 {
+			i.VitalSigns = vitalSigns
+		}
+		if treatmentGiven.Valid {
+			i.TreatmentGiven = &treatmentGiven.V
+		}
+		if medicationsAdministered.Valid {
+			i.MedicationsAdministered = &medicationsAdministered.V
+		}
+		if receivingFacility.Valid {
+			i.ReceivingFacility = &receivingFacility.V
+		}
+		if receivingDepartment.Valid {
+			i.ReceivingDepartment = &receivingDepartment.V
+		}
+		if signatureFrom.Valid {
+			i.SignatureFrom = &signatureFrom.V
+		}
+		if signatureTo.Valid {
+			i.SignatureTo = &signatureTo.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -195,11 +249,21 @@ func (s *Service) ListAmbulanceMaintenance(ctx context.Context) (*AmbulanceMaint
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AmbulanceID, &i.MaintenanceType, &description, &i.ScheduledDate, &completedDate, &i.Cost, &serviceProvider, &i.Status, &nextDueDate, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance maintenance"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if completedDate.Valid { i.CompletedDate = &completedDate.V }
-		if serviceProvider.Valid { i.ServiceProvider = &serviceProvider.V }
-		if nextDueDate.Valid { i.NextDueDate = &nextDueDate.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if completedDate.Valid {
+			i.CompletedDate = &completedDate.V
+		}
+		if serviceProvider.Valid {
+			i.ServiceProvider = &serviceProvider.V
+		}
+		if nextDueDate.Valid {
+			i.NextDueDate = &nextDueDate.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -233,9 +297,15 @@ func (s *Service) ListAmbulanceFuelTracking(ctx context.Context) (*AmbulanceFuel
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AmbulanceID, &i.FuelDate, &i.FuelType, &i.QuantityLiters, &i.CostPerLiter, &i.TotalCost, &odometerReading, &fuelStation, &i.PaymentMethod, &recordedBy, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance fuel tracking"}
 		}
-		if odometerReading.Valid { i.OdometerReading = &odometerReading.V }
-		if fuelStation.Valid { i.FuelStation = &fuelStation.V }
-		if recordedBy.Valid { i.RecordedBy = &recordedBy.V }
+		if odometerReading.Valid {
+			i.OdometerReading = &odometerReading.V
+		}
+		if fuelStation.Valid {
+			i.FuelStation = &fuelStation.V
+		}
+		if recordedBy.Valid {
+			i.RecordedBy = &recordedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -270,13 +340,27 @@ func (s *Service) ListAmbulanceResponseAnalytics(ctx context.Context) (*Ambulanc
 		if err := rows.Scan(&i.ID, &i.TenantID, &dispatchID, &responseTimeSeconds, &sceneTimeSeconds, &transportTimeSeconds, &totalTimeSeconds, &distanceKm, &i.Priority, &outcome, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance response analytics"}
 		}
-		if dispatchID.Valid { i.DispatchID = &dispatchID.V }
-		if responseTimeSeconds.Valid { i.ResponseTimeSeconds = &responseTimeSeconds.V }
-		if sceneTimeSeconds.Valid { i.SceneTimeSeconds = &sceneTimeSeconds.V }
-		if transportTimeSeconds.Valid { i.TransportTimeSeconds = &transportTimeSeconds.V }
-		if totalTimeSeconds.Valid { i.TotalTimeSeconds = &totalTimeSeconds.V }
-		if distanceKm.Valid { i.DistanceKm = &distanceKm.V }
-		if outcome.Valid { i.Outcome = &outcome.V }
+		if dispatchID.Valid {
+			i.DispatchID = &dispatchID.V
+		}
+		if responseTimeSeconds.Valid {
+			i.ResponseTimeSeconds = &responseTimeSeconds.V
+		}
+		if sceneTimeSeconds.Valid {
+			i.SceneTimeSeconds = &sceneTimeSeconds.V
+		}
+		if transportTimeSeconds.Valid {
+			i.TransportTimeSeconds = &transportTimeSeconds.V
+		}
+		if totalTimeSeconds.Valid {
+			i.TotalTimeSeconds = &totalTimeSeconds.V
+		}
+		if distanceKm.Valid {
+			i.DistanceKm = &distanceKm.V
+		}
+		if outcome.Valid {
+			i.Outcome = &outcome.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -310,10 +394,18 @@ func (s *Service) ListAmbulanceStaff(ctx context.Context) (*AmbulanceStaffListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.StaffID, &i.Role, &certificationNumber, &certificationExpiry, &shiftPreference, &i.Status, &assignedAmbulanceID, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance staff"}
 		}
-		if certificationNumber.Valid { i.CertificationNumber = &certificationNumber.V }
-		if certificationExpiry.Valid { i.CertificationExpiry = &certificationExpiry.V }
-		if shiftPreference.Valid { i.ShiftPreference = &shiftPreference.V }
-		if assignedAmbulanceID.Valid { i.AssignedAmbulanceID = &assignedAmbulanceID.V }
+		if certificationNumber.Valid {
+			i.CertificationNumber = &certificationNumber.V
+		}
+		if certificationExpiry.Valid {
+			i.CertificationExpiry = &certificationExpiry.V
+		}
+		if shiftPreference.Valid {
+			i.ShiftPreference = &shiftPreference.V
+		}
+		if assignedAmbulanceID.Valid {
+			i.AssignedAmbulanceID = &assignedAmbulanceID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -346,10 +438,18 @@ func (s *Service) ListAmbulanceEquipment(ctx context.Context) (*AmbulanceEquipme
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AmbulanceID, &i.EquipmentName, &i.EquipmentType, &serialNumber, &i.Quantity, &i.Condition, &expiryDate, &lastCheckedDate, &nextCheckDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance equipment"}
 		}
-		if serialNumber.Valid { i.SerialNumber = &serialNumber.V }
-		if expiryDate.Valid { i.ExpiryDate = &expiryDate.V }
-		if lastCheckedDate.Valid { i.LastCheckedDate = &lastCheckedDate.V }
-		if nextCheckDate.Valid { i.NextCheckDate = &nextCheckDate.V }
+		if serialNumber.Valid {
+			i.SerialNumber = &serialNumber.V
+		}
+		if expiryDate.Valid {
+			i.ExpiryDate = &expiryDate.V
+		}
+		if lastCheckedDate.Valid {
+			i.LastCheckedDate = &lastCheckedDate.V
+		}
+		if nextCheckDate.Valid {
+			i.NextCheckDate = &nextCheckDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -382,8 +482,12 @@ func (s *Service) ListAmbulanceRoutes(ctx context.Context) (*AmbulanceRouteListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RouteName, &i.StartLocation, &i.EndLocation, &i.Waypoints, &estimatedDistanceKm, &estimatedDurationMinutes, &i.RouteType, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance route"}
 		}
-		if estimatedDistanceKm.Valid { i.EstimatedDistanceKm = &estimatedDistanceKm.V }
-		if estimatedDurationMinutes.Valid { i.EstimatedDurationMinutes = &estimatedDurationMinutes.V }
+		if estimatedDistanceKm.Valid {
+			i.EstimatedDistanceKm = &estimatedDistanceKm.V
+		}
+		if estimatedDurationMinutes.Valid {
+			i.EstimatedDurationMinutes = &estimatedDurationMinutes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -416,11 +520,21 @@ func (s *Service) ListAmbulanceIncidents(ctx context.Context) (*AmbulanceInciden
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IncidentNumber, &ambulanceID, &dispatchID, &i.IncidentType, &description, &i.Severity, &i.OccurredAt, &reportedBy, &i.Status, &resolutionNotes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance incident"}
 		}
-		if ambulanceID.Valid { i.AmbulanceID = &ambulanceID.V }
-		if dispatchID.Valid { i.DispatchID = &dispatchID.V }
-		if description.Valid { i.Description = &description.V }
-		if reportedBy.Valid { i.ReportedBy = &reportedBy.V }
-		if resolutionNotes.Valid { i.ResolutionNotes = &resolutionNotes.V }
+		if ambulanceID.Valid {
+			i.AmbulanceID = &ambulanceID.V
+		}
+		if dispatchID.Valid {
+			i.DispatchID = &dispatchID.V
+		}
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if reportedBy.Valid {
+			i.ReportedBy = &reportedBy.V
+		}
+		if resolutionNotes.Valid {
+			i.ResolutionNotes = &resolutionNotes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -453,8 +567,12 @@ func (s *Service) ListAmbulanceSchedules(ctx context.Context) (*AmbulanceSchedul
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AmbulanceID, &i.ScheduleDate, &i.ShiftStart, &i.ShiftEnd, &i.CrewMembers, &routeID, &i.Status, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance schedule"}
 		}
-		if routeID.Valid { i.RouteID = &routeID.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if routeID.Valid {
+			i.RouteID = &routeID.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

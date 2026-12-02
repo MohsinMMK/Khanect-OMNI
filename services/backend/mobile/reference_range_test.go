@@ -7,74 +7,74 @@ import (
 
 func TestParseReferenceRange(t *testing.T) {
 	tests := []struct {
-		name    string
-		input   string
-		wantMin *float64
-		wantMax *float64
+		name     string
+		input    string
+		wantMin  *float64
+		wantMax  *float64
 		wantUnit string
-		wantNil bool
+		wantNil  bool
 	}{
 		{
-			name:    "range_with_dash_and_unit",
-			input:   "70-110 mg/dL",
-			wantMin: ptrFloat64(70),
-			wantMax: ptrFloat64(110),
+			name:     "range_with_dash_and_unit",
+			input:    "70-110 mg/dL",
+			wantMin:  ptrFloat64(70),
+			wantMax:  ptrFloat64(110),
 			wantUnit: "mg/dl",
 		},
 		{
-			name:    "range_with_en_dash_and_unit",
-			input:   "70–110 mg/dL",
-			wantMin: ptrFloat64(70),
-			wantMax: ptrFloat64(110),
+			name:     "range_with_en_dash_and_unit",
+			input:    "70–110 mg/dL",
+			wantMin:  ptrFloat64(70),
+			wantMax:  ptrFloat64(110),
 			wantUnit: "mg/dl",
 		},
 		{
-			name:    "range_with_em_dash_and_unit",
-			input:   "70—110 mg/dL",
-			wantMin: ptrFloat64(70),
-			wantMax: ptrFloat64(110),
+			name:     "range_with_em_dash_and_unit",
+			input:    "70—110 mg/dL",
+			wantMin:  ptrFloat64(70),
+			wantMax:  ptrFloat64(110),
 			wantUnit: "mg/dl",
 		},
 		{
-			name:    "range_no_unit",
-			input:   "10-20",
-			wantMin: ptrFloat64(10),
-			wantMax: ptrFloat64(20),
+			name:     "range_no_unit",
+			input:    "10-20",
+			wantMin:  ptrFloat64(10),
+			wantMax:  ptrFloat64(20),
 			wantUnit: "",
 		},
 		{
-			name:    "greater_than",
-			input:   "> 40",
-			wantMin: ptrFloat64(40),
-			wantMax: nil,
+			name:     "greater_than",
+			input:    "> 40",
+			wantMin:  ptrFloat64(40),
+			wantMax:  nil,
 			wantUnit: "",
 		},
 		{
-			name:    "greater_than_equal",
-			input:   ">=40 mg/dL",
-			wantMin: ptrFloat64(40),
-			wantMax: nil,
+			name:     "greater_than_equal",
+			input:    ">=40 mg/dL",
+			wantMin:  ptrFloat64(40),
+			wantMax:  nil,
 			wantUnit: "mg/dl",
 		},
 		{
-			name:    "less_than",
-			input:   "< 150",
-			wantMin: nil,
-			wantMax: ptrFloat64(150),
+			name:     "less_than",
+			input:    "< 150",
+			wantMin:  nil,
+			wantMax:  ptrFloat64(150),
 			wantUnit: "",
 		},
 		{
-			name:    "less_than_equal",
-			input:   "<=150 U/L",
-			wantMin: nil,
-			wantMax: ptrFloat64(150),
+			name:     "less_than_equal",
+			input:    "<=150 U/L",
+			wantMin:  nil,
+			wantMax:  ptrFloat64(150),
 			wantUnit: "u/l",
 		},
 		{
-			name:    "decimal_range",
-			input:   "3.5-5.0 g/dL",
-			wantMin: ptrFloat64(3.5),
-			wantMax: ptrFloat64(5.0),
+			name:     "decimal_range",
+			input:    "3.5-5.0 g/dL",
+			wantMin:  ptrFloat64(3.5),
+			wantMax:  ptrFloat64(5.0),
 			wantUnit: "g/dl",
 		},
 		{

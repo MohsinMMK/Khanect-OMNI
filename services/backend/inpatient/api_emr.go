@@ -36,11 +36,21 @@ func (s *Service) ListEMRProblemLists(ctx context.Context) (*EMRProblemListListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ProblemDescription, &icdCode, &onsetDate, &i.Status, &severity, &recordedBy, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan problem list"}
 		}
-		if icdCode.Valid { i.ICDCode = &icdCode.V }
-		if onsetDate.Valid { i.OnsetDate = &onsetDate.V }
-		if severity.Valid { i.Severity = &severity.V }
-		if recordedBy.Valid { i.RecordedBy = &recordedBy.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if icdCode.Valid {
+			i.ICDCode = &icdCode.V
+		}
+		if onsetDate.Valid {
+			i.OnsetDate = &onsetDate.V
+		}
+		if severity.Valid {
+			i.Severity = &severity.V
+		}
+		if recordedBy.Valid {
+			i.RecordedBy = &recordedBy.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -74,9 +84,15 @@ func (s *Service) ListEMRAllergyAlerts(ctx context.Context) (*EMRAllergyAlertLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Allergen, &allergenType, &i.ReactionDescription, &i.Severity, &onsetDate, &verifiedBy, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan allergy alert"}
 		}
-		if allergenType.Valid { i.AllergenType = &allergenType.V }
-		if onsetDate.Valid { i.OnsetDate = &onsetDate.V }
-		if verifiedBy.Valid { i.VerifiedBy = &verifiedBy.V }
+		if allergenType.Valid {
+			i.AllergenType = &allergenType.V
+		}
+		if onsetDate.Valid {
+			i.OnsetDate = &onsetDate.V
+		}
+		if verifiedBy.Valid {
+			i.VerifiedBy = &verifiedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -110,16 +126,36 @@ func (s *Service) ListEMRMedicationHistory(ctx context.Context) (*EMRMedicationH
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.MedicationName, &genericName, &dosage, &route, &frequency, &prescribedBy, &prescribedDate, &startDate, &endDate, &i.Status, &indication, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medication history"}
 		}
-		if genericName.Valid { i.GenericName = &genericName.V }
-		if dosage.Valid { i.Dosage = &dosage.V }
-		if route.Valid { i.Route = &route.V }
-		if frequency.Valid { i.Frequency = &frequency.V }
-		if prescribedBy.Valid { i.PrescribedBy = &prescribedBy.V }
-		if prescribedDate.Valid { i.PrescribedDate = &prescribedDate.V }
-		if startDate.Valid { i.StartDate = &startDate.V }
-		if endDate.Valid { i.EndDate = &endDate.V }
-		if indication.Valid { i.Indication = &indication.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if genericName.Valid {
+			i.GenericName = &genericName.V
+		}
+		if dosage.Valid {
+			i.Dosage = &dosage.V
+		}
+		if route.Valid {
+			i.Route = &route.V
+		}
+		if frequency.Valid {
+			i.Frequency = &frequency.V
+		}
+		if prescribedBy.Valid {
+			i.PrescribedBy = &prescribedBy.V
+		}
+		if prescribedDate.Valid {
+			i.PrescribedDate = &prescribedDate.V
+		}
+		if startDate.Valid {
+			i.StartDate = &startDate.V
+		}
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
+		if indication.Valid {
+			i.Indication = &indication.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -154,15 +190,33 @@ func (s *Service) ListEMRImmunizationRecords(ctx context.Context) (*EMRImmunizat
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VaccineName, &vaccineCode, &doseNumber, &i.AdministrationDate, &administeringProvider, &lotNumber, &expirationDate, &site, &route, &reaction, &nextDueDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan immunization record"}
 		}
-		if vaccineCode.Valid { i.VaccineCode = &vaccineCode.V }
-		if doseNumber.Valid { i.DoseNumber = &doseNumber.V }
-		if administeringProvider.Valid { i.AdministeringProvider = &administeringProvider.V }
-		if lotNumber.Valid { i.LotNumber = &lotNumber.V }
-		if expirationDate.Valid { i.ExpirationDate = &expirationDate.V }
-		if site.Valid { i.Site = &site.V }
-		if route.Valid { i.Route = &route.V }
-		if reaction.Valid { i.Reaction = &reaction.V }
-		if nextDueDate.Valid { i.NextDueDate = &nextDueDate.V }
+		if vaccineCode.Valid {
+			i.VaccineCode = &vaccineCode.V
+		}
+		if doseNumber.Valid {
+			i.DoseNumber = &doseNumber.V
+		}
+		if administeringProvider.Valid {
+			i.AdministeringProvider = &administeringProvider.V
+		}
+		if lotNumber.Valid {
+			i.LotNumber = &lotNumber.V
+		}
+		if expirationDate.Valid {
+			i.ExpirationDate = &expirationDate.V
+		}
+		if site.Valid {
+			i.Site = &site.V
+		}
+		if route.Valid {
+			i.Route = &route.V
+		}
+		if reaction.Valid {
+			i.Reaction = &reaction.V
+		}
+		if nextDueDate.Valid {
+			i.NextDueDate = &nextDueDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -196,15 +250,33 @@ func (s *Service) ListEMRClinicalNotes(ctx context.Context) (*EMRClinicalNoteLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &encounterID, &i.NoteType, &chiefComplaint, &historyOfPresentIllness, &assessment, &plan, &subjective, &objective, &i.AuthorID, &cosignerID, &i.Status, &signedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan clinical note"}
 		}
-		if encounterID.Valid { i.EncounterID = &encounterID.V }
-		if chiefComplaint.Valid { i.ChiefComplaint = &chiefComplaint.V }
-		if historyOfPresentIllness.Valid { i.HistoryOfPresentIllness = &historyOfPresentIllness.V }
-		if assessment.Valid { i.Assessment = &assessment.V }
-		if plan.Valid { i.Plan = &plan.V }
-		if subjective.Valid { i.Subjective = &subjective.V }
-		if objective.Valid { i.Objective = &objective.V }
-		if cosignerID.Valid { i.CosignerID = &cosignerID.V }
-		if signedAt.Valid { i.SignedAt = &signedAt.V }
+		if encounterID.Valid {
+			i.EncounterID = &encounterID.V
+		}
+		if chiefComplaint.Valid {
+			i.ChiefComplaint = &chiefComplaint.V
+		}
+		if historyOfPresentIllness.Valid {
+			i.HistoryOfPresentIllness = &historyOfPresentIllness.V
+		}
+		if assessment.Valid {
+			i.Assessment = &assessment.V
+		}
+		if plan.Valid {
+			i.Plan = &plan.V
+		}
+		if subjective.Valid {
+			i.Subjective = &subjective.V
+		}
+		if objective.Valid {
+			i.Objective = &objective.V
+		}
+		if cosignerID.Valid {
+			i.CosignerID = &cosignerID.V
+		}
+		if signedAt.Valid {
+			i.SignedAt = &signedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -236,8 +308,12 @@ func (s *Service) ListEMRDigitalSignatures(ctx context.Context) (*EMRDigitalSign
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DocumentID, &i.DocumentType, &i.SignerID, &i.SignatureHash, &i.SignedAt, &ipAddress, &userAgent, &i.ValidityStatus, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan digital signature"}
 		}
-		if ipAddress.Valid { i.IPAddress = &ipAddress.V }
-		if userAgent.Valid { i.UserAgent = &userAgent.V }
+		if ipAddress.Valid {
+			i.IPAddress = &ipAddress.V
+		}
+		if userAgent.Valid {
+			i.UserAgent = &userAgent.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -270,15 +346,33 @@ func (s *Service) ListEMREncounterSummaries(ctx context.Context) (*EMREncounterS
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.EncounterID, &i.EncounterType, &i.EncounterDate, &providerID, &department, &chiefComplaint, &diagnosis, &procedures, &medications, &followUpInstructions, &dischargeDisposition, &summaryText, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan encounter summary"}
 		}
-		if providerID.Valid { i.ProviderID = &providerID.V }
-		if department.Valid { i.Department = &department.V }
-		if chiefComplaint.Valid { i.ChiefComplaint = &chiefComplaint.V }
-		if diagnosis.Valid { i.Diagnosis = &diagnosis.V }
-		if procedures.Valid { i.Procedures = &procedures.V }
-		if medications.Valid { i.Medications = &medications.V }
-		if followUpInstructions.Valid { i.FollowUpInstructions = &followUpInstructions.V }
-		if dischargeDisposition.Valid { i.DischargeDisposition = &dischargeDisposition.V }
-		if summaryText.Valid { i.SummaryText = &summaryText.V }
+		if providerID.Valid {
+			i.ProviderID = &providerID.V
+		}
+		if department.Valid {
+			i.Department = &department.V
+		}
+		if chiefComplaint.Valid {
+			i.ChiefComplaint = &chiefComplaint.V
+		}
+		if diagnosis.Valid {
+			i.Diagnosis = &diagnosis.V
+		}
+		if procedures.Valid {
+			i.Procedures = &procedures.V
+		}
+		if medications.Valid {
+			i.Medications = &medications.V
+		}
+		if followUpInstructions.Valid {
+			i.FollowUpInstructions = &followUpInstructions.V
+		}
+		if dischargeDisposition.Valid {
+			i.DischargeDisposition = &dischargeDisposition.V
+		}
+		if summaryText.Valid {
+			i.SummaryText = &summaryText.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -311,10 +405,18 @@ func (s *Service) ListEMRCareTransitions(ctx context.Context) (*EMRCareTransitio
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.FromLocation, &i.ToLocation, &i.TransitionType, &i.TransitionDate, &handoffProviderID, &receivingProviderID, &handoffNotes, &criticalItems, &i.MedicationsReconciled, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan care transition"}
 		}
-		if handoffProviderID.Valid { i.HandoffProviderID = &handoffProviderID.V }
-		if receivingProviderID.Valid { i.ReceivingProviderID = &receivingProviderID.V }
-		if handoffNotes.Valid { i.HandoffNotes = &handoffNotes.V }
-		if criticalItems.Valid { i.CriticalItems = &criticalItems.V }
+		if handoffProviderID.Valid {
+			i.HandoffProviderID = &handoffProviderID.V
+		}
+		if receivingProviderID.Valid {
+			i.ReceivingProviderID = &receivingProviderID.V
+		}
+		if handoffNotes.Valid {
+			i.HandoffNotes = &handoffNotes.V
+		}
+		if criticalItems.Valid {
+			i.CriticalItems = &criticalItems.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -347,11 +449,21 @@ func (s *Service) ListEMRDocumentVersions(ctx context.Context) (*EMRDocumentVers
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DocumentID, &i.DocumentType, &i.VersionNumber, &content, &contentHash, &changesSummary, &changedBy, &changeReason, &i.IsCurrent, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan document version"}
 		}
-		if content.Valid { i.Content = &content.V }
-		if contentHash.Valid { i.ContentHash = &contentHash.V }
-		if changesSummary.Valid { i.ChangesSummary = &changesSummary.V }
-		if changedBy.Valid { i.ChangedBy = &changedBy.V }
-		if changeReason.Valid { i.ChangeReason = &changeReason.V }
+		if content.Valid {
+			i.Content = &content.V
+		}
+		if contentHash.Valid {
+			i.ContentHash = &contentHash.V
+		}
+		if changesSummary.Valid {
+			i.ChangesSummary = &changesSummary.V
+		}
+		if changedBy.Valid {
+			i.ChangedBy = &changedBy.V
+		}
+		if changeReason.Valid {
+			i.ChangeReason = &changeReason.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -385,13 +497,27 @@ func (s *Service) ListEMRAuditTrails(ctx context.Context) (*EMRAuditTrailListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &patientID, &i.RecordID, &i.RecordType, &i.Action, &performedBy, &i.PerformedAt, &ipAddress, &userAgent, &oldValues, &newValues, &accessReason, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan audit trail"}
 		}
-		if patientID.Valid { i.PatientID = &patientID.V }
-		if performedBy.Valid { i.PerformedBy = &performedBy.V }
-		if ipAddress.Valid { i.IPAddress = &ipAddress.V }
-		if userAgent.Valid { i.UserAgent = &userAgent.V }
-		if len(oldValues) > 0 { i.OldValues = oldValues }
-		if len(newValues) > 0 { i.NewValues = newValues }
-		if accessReason.Valid { i.AccessReason = &accessReason.V }
+		if patientID.Valid {
+			i.PatientID = &patientID.V
+		}
+		if performedBy.Valid {
+			i.PerformedBy = &performedBy.V
+		}
+		if ipAddress.Valid {
+			i.IPAddress = &ipAddress.V
+		}
+		if userAgent.Valid {
+			i.UserAgent = &userAgent.V
+		}
+		if len(oldValues) > 0 {
+			i.OldValues = oldValues
+		}
+		if len(newValues) > 0 {
+			i.NewValues = newValues
+		}
+		if accessReason.Valid {
+			i.AccessReason = &accessReason.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -425,11 +551,21 @@ func (s *Service) ListEMRDataExports(ctx context.Context) (*EMRDataExportListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &patientID, &i.ExportType, &i.ExportFormat, &i.Sections, &requestedBy, &requestReason, &i.Status, &fileURL, &completedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan data export"}
 		}
-		if patientID.Valid { i.PatientID = &patientID.V }
-		if requestedBy.Valid { i.RequestedBy = &requestedBy.V }
-		if requestReason.Valid { i.RequestReason = &requestReason.V }
-		if fileURL.Valid { i.FileURL = &fileURL.V }
-		if completedAt.Valid { i.CompletedAt = &completedAt.V }
+		if patientID.Valid {
+			i.PatientID = &patientID.V
+		}
+		if requestedBy.Valid {
+			i.RequestedBy = &requestedBy.V
+		}
+		if requestReason.Valid {
+			i.RequestReason = &requestReason.V
+		}
+		if fileURL.Valid {
+			i.FileURL = &fileURL.V
+		}
+		if completedAt.Valid {
+			i.CompletedAt = &completedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -463,12 +599,24 @@ func (s *Service) ListEMRPatientPortals(ctx context.Context) (*EMRPatientPortalL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PortalAccessEnabled, &i.AccessLevel, &lastLogin, &preferredLanguage, &communicationPreferences, &emergencyContactName, &emergencyContactPhone, &emergencyContactRelationship, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan patient portal"}
 		}
-		if lastLogin.Valid { i.LastLogin = &lastLogin.V }
-		if preferredLanguage.Valid { i.PreferredLanguage = &preferredLanguage.V }
-		if len(communicationPreferences) > 0 { i.CommunicationPreferences = communicationPreferences }
-		if emergencyContactName.Valid { i.EmergencyContactName = &emergencyContactName.V }
-		if emergencyContactPhone.Valid { i.EmergencyContactPhone = &emergencyContactPhone.V }
-		if emergencyContactRelationship.Valid { i.EmergencyContactRelationship = &emergencyContactRelationship.V }
+		if lastLogin.Valid {
+			i.LastLogin = &lastLogin.V
+		}
+		if preferredLanguage.Valid {
+			i.PreferredLanguage = &preferredLanguage.V
+		}
+		if len(communicationPreferences) > 0 {
+			i.CommunicationPreferences = communicationPreferences
+		}
+		if emergencyContactName.Valid {
+			i.EmergencyContactName = &emergencyContactName.V
+		}
+		if emergencyContactPhone.Valid {
+			i.EmergencyContactPhone = &emergencyContactPhone.V
+		}
+		if emergencyContactRelationship.Valid {
+			i.EmergencyContactRelationship = &emergencyContactRelationship.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

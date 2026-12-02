@@ -36,21 +36,51 @@ func (s *Service) ListMaternityAntenatalReg(ctx context.Context) (*MaternityAnte
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RegistrationDate, &lmp, &edd, &g, &p, &a, &bg, &rh, &ppc, &mh, &oh, &hn, &hbg, &cn, &addr, &rs, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan antenatal registration"}
 		}
-		if lmp.Valid { i.LMP = &lmp.V }
-		if edd.Valid { i.EDD = &edd.V }
-		if g.Valid { i.Gravida = &g.V }
-		if p.Valid { i.Para = &p.V }
-		if a.Valid { i.Abortions = &a.V }
-		if bg.Valid { i.BloodGroup = &bg.V }
-		if rh.Valid { i.RhFactor = &rh.V }
-		if ppc.Valid { i.PreviousPregnancyComplications = &ppc.V }
-		if mh.Valid { i.MedicalHistory = &mh.V }
-		if oh.Valid { i.ObstetricHistory = &oh.V }
-		if hn.Valid { i.HusbandName = &hn.V }
-		if hbg.Valid { i.HusbandBloodGroup = &hbg.V }
-		if cn.Valid { i.ContactNumber = &cn.V }
-		if addr.Valid { i.Address = &addr.V }
-		if rs.Valid { i.RiskStratification = &rs.V }
+		if lmp.Valid {
+			i.LMP = &lmp.V
+		}
+		if edd.Valid {
+			i.EDD = &edd.V
+		}
+		if g.Valid {
+			i.Gravida = &g.V
+		}
+		if p.Valid {
+			i.Para = &p.V
+		}
+		if a.Valid {
+			i.Abortions = &a.V
+		}
+		if bg.Valid {
+			i.BloodGroup = &bg.V
+		}
+		if rh.Valid {
+			i.RhFactor = &rh.V
+		}
+		if ppc.Valid {
+			i.PreviousPregnancyComplications = &ppc.V
+		}
+		if mh.Valid {
+			i.MedicalHistory = &mh.V
+		}
+		if oh.Valid {
+			i.ObstetricHistory = &oh.V
+		}
+		if hn.Valid {
+			i.HusbandName = &hn.V
+		}
+		if hbg.Valid {
+			i.HusbandBloodGroup = &hbg.V
+		}
+		if cn.Valid {
+			i.ContactNumber = &cn.V
+		}
+		if addr.Valid {
+			i.Address = &addr.V
+		}
+		if rs.Valid {
+			i.RiskStratification = &rs.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -87,20 +117,48 @@ func (s *Service) ListMaternityANCVisits(ctx context.Context) (*MaternityANCVisi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &gaw, &wk, &bp, &fhc, &fhr, &fm, &hb, &up, &us, &comp, &ef, &advice, &nvd, &did, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ANC visit"}
 		}
-		if gaw.Valid { i.GestationalAgeWeeks = &gaw.V }
-		if wk.Valid { i.WeightKg = &wk.V }
-		if bp.Valid { i.BloodPressure = &bp.V }
-		if fhc.Valid { i.FundalHeightCm = &fhc.V }
-		if fhr.Valid { i.FetalHeartRate = &fhr.V }
-		if fm.Valid { i.FetalMovement = &fm.V }
-		if hb.Valid { i.Hemoglobin = &hb.V }
-		if up.Valid { i.UrineProtein = &up.V }
-		if us.Valid { i.UrineSugar = &us.V }
-		if comp.Valid { i.Complaints = &comp.V }
-		if ef.Valid { i.ExaminationFindings = &ef.V }
-		if advice.Valid { i.Advice = &advice.V }
-		if nvd.Valid { i.NextVisitDate = &nvd.V }
-		if did.Valid { i.DoctorID = &did.V }
+		if gaw.Valid {
+			i.GestationalAgeWeeks = &gaw.V
+		}
+		if wk.Valid {
+			i.WeightKg = &wk.V
+		}
+		if bp.Valid {
+			i.BloodPressure = &bp.V
+		}
+		if fhc.Valid {
+			i.FundalHeightCm = &fhc.V
+		}
+		if fhr.Valid {
+			i.FetalHeartRate = &fhr.V
+		}
+		if fm.Valid {
+			i.FetalMovement = &fm.V
+		}
+		if hb.Valid {
+			i.Hemoglobin = &hb.V
+		}
+		if up.Valid {
+			i.UrineProtein = &up.V
+		}
+		if us.Valid {
+			i.UrineSugar = &us.V
+		}
+		if comp.Valid {
+			i.Complaints = &comp.V
+		}
+		if ef.Valid {
+			i.ExaminationFindings = &ef.V
+		}
+		if advice.Valid {
+			i.Advice = &advice.V
+		}
+		if nvd.Valid {
+			i.NextVisitDate = &nvd.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -134,13 +192,27 @@ func (s *Service) ListMaternityHighRisk(ctx context.Context) (*MaternityHighRisk
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RiskIdentifiedDate, &i.RiskCategory, &i.RiskFactors, &sev, &mp, &rn, &rt, &fuf, &out, &did, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan high-risk pregnancy"}
 		}
-		if sev.Valid { i.Severity = &sev.V }
-		if mp.Valid { i.ManagementPlan = &mp.V }
-		if rn.Valid { i.ReferralNeeded = &rn.V }
-		if rt.Valid { i.ReferredTo = &rt.V }
-		if fuf.Valid { i.FollowUpFrequency = &fuf.V }
-		if out.Valid { i.Outcome = &out.V }
-		if did.Valid { i.DoctorID = &did.V }
+		if sev.Valid {
+			i.Severity = &sev.V
+		}
+		if mp.Valid {
+			i.ManagementPlan = &mp.V
+		}
+		if rn.Valid {
+			i.ReferralNeeded = &rn.V
+		}
+		if rt.Valid {
+			i.ReferredTo = &rt.V
+		}
+		if fuf.Valid {
+			i.FollowUpFrequency = &fuf.V
+		}
+		if out.Valid {
+			i.Outcome = &out.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -176,24 +248,60 @@ func (s *Service) ListMaternityLaborDelivery(ctx context.Context) (*MaternityLab
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AdmissionDate, &dd, &gad, &mod, &lo, &ind, &aug, &analg, &ep, &ld, &bl, &pl, &bw, &ba1, &ba5, &bg, &bo, &did, &mid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan labor & delivery"}
 		}
-		if dd.Valid { i.DeliveryDate = &dd.V }
-		if gad.Valid { i.GestationalAgeAtDelivery = &gad.V }
-		if mod.Valid { i.ModeOfDelivery = &mod.V }
-		if lo.Valid { i.LaborOnset = &lo.V }
-		if ind.Valid { i.Induction = &ind.V }
-		if aug.Valid { i.Augmentation = &aug.V }
-		if analg.Valid { i.Analgesia = &analg.V }
-		if ep.Valid { i.Episiotomy = &ep.V }
-		if ld.Valid { i.LacerationDegree = &ld.V }
-		if bl.Valid { i.BloodLossML = &bl.V }
-		if pl.Valid { i.Placenta = &pl.V }
-		if bw.Valid { i.BabyWeightG = &bw.V }
-		if ba1.Valid { i.BabyApgar1 = &ba1.V }
-		if ba5.Valid { i.BabyApgar5 = &ba5.V }
-		if bg.Valid { i.BabyGender = &bg.V }
-		if bo.Valid { i.BabyOutcome = &bo.V }
-		if did.Valid { i.DoctorID = &did.V }
-		if mid.Valid { i.MidwifeID = &mid.V }
+		if dd.Valid {
+			i.DeliveryDate = &dd.V
+		}
+		if gad.Valid {
+			i.GestationalAgeAtDelivery = &gad.V
+		}
+		if mod.Valid {
+			i.ModeOfDelivery = &mod.V
+		}
+		if lo.Valid {
+			i.LaborOnset = &lo.V
+		}
+		if ind.Valid {
+			i.Induction = &ind.V
+		}
+		if aug.Valid {
+			i.Augmentation = &aug.V
+		}
+		if analg.Valid {
+			i.Analgesia = &analg.V
+		}
+		if ep.Valid {
+			i.Episiotomy = &ep.V
+		}
+		if ld.Valid {
+			i.LacerationDegree = &ld.V
+		}
+		if bl.Valid {
+			i.BloodLossML = &bl.V
+		}
+		if pl.Valid {
+			i.Placenta = &pl.V
+		}
+		if bw.Valid {
+			i.BabyWeightG = &bw.V
+		}
+		if ba1.Valid {
+			i.BabyApgar1 = &ba1.V
+		}
+		if ba5.Valid {
+			i.BabyApgar5 = &ba5.V
+		}
+		if bg.Valid {
+			i.BabyGender = &bg.V
+		}
+		if bo.Valid {
+			i.BabyOutcome = &bo.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
+		if mid.Valid {
+			i.MidwifeID = &mid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -230,19 +338,45 @@ func (s *Service) ListMaternityNICUAdmission(ctx context.Context) (*MaternityNIC
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BabyID, &i.MotherID, &i.AdmissionDate, &gaw, &bwg, &awg, &rfa, &i.Diagnosis, &vs, &fm, &pt, &iv, &did, &nid, &dd, &dwg, &ds, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan NICU admission"}
 		}
-		if gaw.Valid { i.GestationalAgeWeeks = &gaw.V }
-		if bwg.Valid { i.BirthWeightG = &bwg.V }
-		if awg.Valid { i.AdmissionWeightG = &awg.V }
-		if rfa.Valid { i.ReasonForAdmission = &rfa.V }
-		if vs.Valid { i.VentilationSupport = &vs.V }
-		if fm.Valid { i.FeedingMethod = &fm.V }
-		if pt.Valid { i.Phototherapy = &pt.V }
-		if iv.Valid { i.IVAccess = &iv.V }
-		if did.Valid { i.DoctorID = &did.V }
-		if nid.Valid { i.NurseID = &nid.V }
-		if dd.Valid { i.DischargeDate = &dd.V }
-		if dwg.Valid { i.DischargeWeightG = &dwg.V }
-		if ds.Valid { i.DischargeStatus = &ds.V }
+		if gaw.Valid {
+			i.GestationalAgeWeeks = &gaw.V
+		}
+		if bwg.Valid {
+			i.BirthWeightG = &bwg.V
+		}
+		if awg.Valid {
+			i.AdmissionWeightG = &awg.V
+		}
+		if rfa.Valid {
+			i.ReasonForAdmission = &rfa.V
+		}
+		if vs.Valid {
+			i.VentilationSupport = &vs.V
+		}
+		if fm.Valid {
+			i.FeedingMethod = &fm.V
+		}
+		if pt.Valid {
+			i.Phototherapy = &pt.V
+		}
+		if iv.Valid {
+			i.IVAccess = &iv.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
+		if nid.Valid {
+			i.NurseID = &nid.V
+		}
+		if dd.Valid {
+			i.DischargeDate = &dd.V
+		}
+		if dwg.Valid {
+			i.DischargeWeightG = &dwg.V
+		}
+		if ds.Valid {
+			i.DischargeStatus = &ds.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -277,17 +411,39 @@ func (s *Service) ListMaternityNeonatalVitals(ctx context.Context) (*MaternityNe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BabyID, &i.RecordedAt, &temp, &hr, &rr, &bp, &spo2, &wg, &bg, &jl, &act, &po, &nid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan neonatal vitals"}
 		}
-		if temp.Valid { i.Temperature = &temp.V }
-		if hr.Valid { i.HeartRate = &hr.V }
-		if rr.Valid { i.RespiratoryRate = &rr.V }
-		if bp.Valid { i.BloodPressure = &bp.V }
-		if spo2.Valid { i.SpO2 = &spo2.V }
-		if wg.Valid { i.WeightG = &wg.V }
-		if bg.Valid { i.BloodGlucose = &bg.V }
-		if jl.Valid { i.JaundiceLevel = &jl.V }
-		if act.Valid { i.Activity = &act.V }
-		if po.Valid { i.PulseOximetry = &po.V }
-		if nid.Valid { i.NurseID = &nid.V }
+		if temp.Valid {
+			i.Temperature = &temp.V
+		}
+		if hr.Valid {
+			i.HeartRate = &hr.V
+		}
+		if rr.Valid {
+			i.RespiratoryRate = &rr.V
+		}
+		if bp.Valid {
+			i.BloodPressure = &bp.V
+		}
+		if spo2.Valid {
+			i.SpO2 = &spo2.V
+		}
+		if wg.Valid {
+			i.WeightG = &wg.V
+		}
+		if bg.Valid {
+			i.BloodGlucose = &bg.V
+		}
+		if jl.Valid {
+			i.JaundiceLevel = &jl.V
+		}
+		if act.Valid {
+			i.Activity = &act.V
+		}
+		if po.Valid {
+			i.PulseOximetry = &po.V
+		}
+		if nid.Valid {
+			i.NurseID = &nid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -321,15 +477,33 @@ func (s *Service) ListMaternityLactationSupport(ctx context.Context) (*Maternity
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MotherID, &i.ConsultationDate, &ct, &bc, &nc, &ms, &la, &pos, &i.Interventions, &fup, &lcid, &ss, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan lactation support"}
 		}
-		if ct.Valid { i.ConsultationType = &ct.V }
-		if bc.Valid { i.BreastfeedingChallenges = &bc.V }
-		if nc.Valid { i.NippleCondition = &nc.V }
-		if ms.Valid { i.MilkSupply = &ms.V }
-		if la.Valid { i.LatchAssessment = &la.V }
-		if pos.Valid { i.Positioning = &pos.V }
-		if fup.Valid { i.FollowUpPlan = &fup.V }
-		if lcid.Valid { i.LactationConsultantID = &lcid.V }
-		if ss.Valid { i.SatisfactionScore = &ss.V }
+		if ct.Valid {
+			i.ConsultationType = &ct.V
+		}
+		if bc.Valid {
+			i.BreastfeedingChallenges = &bc.V
+		}
+		if nc.Valid {
+			i.NippleCondition = &nc.V
+		}
+		if ms.Valid {
+			i.MilkSupply = &ms.V
+		}
+		if la.Valid {
+			i.LatchAssessment = &la.V
+		}
+		if pos.Valid {
+			i.Positioning = &pos.V
+		}
+		if fup.Valid {
+			i.FollowUpPlan = &fup.V
+		}
+		if lcid.Valid {
+			i.LactationConsultantID = &lcid.V
+		}
+		if ss.Valid {
+			i.SatisfactionScore = &ss.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -365,17 +539,39 @@ func (s *Service) ListMaternityPostpartumCare(ctx context.Context) (*MaternityPo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &delid, &i.VisitDate, &dp, &ui, &loch, &per, &bc, &ma, &cc, &i.VaccinationGiven, &comp, &docid, &nvd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan postpartum care"}
 		}
-		if delid.Valid { i.DeliveryID = &delid.V }
-		if dp.Valid { i.DaysPostpartum = &dp.V }
-		if ui.Valid { i.UterineInvolution = &ui.V }
-		if loch.Valid { i.Lochia = &loch.V }
-		if per.Valid { i.Perineum = &per.V }
-		if bc.Valid { i.BreastCondition = &bc.V }
-		if ma.Valid { i.MoodAssessment = &ma.V }
-		if cc.Valid { i.ContraceptionCounseling = &cc.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if docid.Valid { i.DoctorID = &docid.V }
-		if nvd.Valid { i.NextVisitDate = &nvd.V }
+		if delid.Valid {
+			i.DeliveryID = &delid.V
+		}
+		if dp.Valid {
+			i.DaysPostpartum = &dp.V
+		}
+		if ui.Valid {
+			i.UterineInvolution = &ui.V
+		}
+		if loch.Valid {
+			i.Lochia = &loch.V
+		}
+		if per.Valid {
+			i.Perineum = &per.V
+		}
+		if bc.Valid {
+			i.BreastCondition = &bc.V
+		}
+		if ma.Valid {
+			i.MoodAssessment = &ma.V
+		}
+		if cc.Valid {
+			i.ContraceptionCounseling = &cc.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if docid.Valid {
+			i.DoctorID = &docid.V
+		}
+		if nvd.Valid {
+			i.NextVisitDate = &nvd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -409,20 +605,48 @@ func (s *Service) ListMaternityNewbornScreening(ctx context.Context) (*Maternity
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BabyID, &i.ScreeningDate, &hs, &hr, &ms, &mr, &chs, &chr, &hds, &hdr, &onp, &vk, &hbv, &bcg, &rem, &nid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan newborn screening"}
 		}
-		if hs.Valid { i.HearingScreen = &hs.V }
-		if hr.Valid { i.HearingResult = &hr.V }
-		if ms.Valid { i.MetabolicScreen = &ms.V }
-		if mr.Valid { i.MetabolicResult = &mr.V }
-		if chs.Valid { i.CongenitalHeartScreen = &chs.V }
-		if chr.Valid { i.CongenitalHeartResult = &chr.V }
-		if hds.Valid { i.HipDysplasiaScreen = &hds.V }
-		if hdr.Valid { i.HipDysplasiaResult = &hdr.V }
-		if onp.Valid { i.OphthalmiaNeonatorumProphylaxis = &onp.V }
-		if vk.Valid { i.VitaminKGiven = &vk.V }
-		if hbv.Valid { i.HepatitisBVaccineGiven = &hbv.V }
-		if bcg.Valid { i.BcgVaccineGiven = &bcg.V }
-		if rem.Valid { i.Remarks = &rem.V }
-		if nid.Valid { i.NurseID = &nid.V }
+		if hs.Valid {
+			i.HearingScreen = &hs.V
+		}
+		if hr.Valid {
+			i.HearingResult = &hr.V
+		}
+		if ms.Valid {
+			i.MetabolicScreen = &ms.V
+		}
+		if mr.Valid {
+			i.MetabolicResult = &mr.V
+		}
+		if chs.Valid {
+			i.CongenitalHeartScreen = &chs.V
+		}
+		if chr.Valid {
+			i.CongenitalHeartResult = &chr.V
+		}
+		if hds.Valid {
+			i.HipDysplasiaScreen = &hds.V
+		}
+		if hdr.Valid {
+			i.HipDysplasiaResult = &hdr.V
+		}
+		if onp.Valid {
+			i.OphthalmiaNeonatorumProphylaxis = &onp.V
+		}
+		if vk.Valid {
+			i.VitaminKGiven = &vk.V
+		}
+		if hbv.Valid {
+			i.HepatitisBVaccineGiven = &hbv.V
+		}
+		if bcg.Valid {
+			i.BcgVaccineGiven = &bcg.V
+		}
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
+		if nid.Valid {
+			i.NurseID = &nid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -457,16 +681,36 @@ func (s *Service) ListMaternityPrenatalDiagnostics(ctx context.Context) (*Matern
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TestDate, &i.TestType, &gaw, &ntm, &nt, &cvs, &amnio, &qs, &nipt, &asf, &fef, &did, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan prenatal diagnostics"}
 		}
-		if gaw.Valid { i.GestationalAgeWeeks = &gaw.V }
-		if ntm.Valid { i.NTMeasurement = &ntm.V }
-		if nt.Valid { i.NuchalTranslucency = &nt.V }
-		if cvs.Valid { i.CVSResult = &cvs.V }
-		if amnio.Valid { i.AmniocentesisResult = &amnio.V }
-		if qs.Valid { i.QuadrupleScreenResult = &qs.V }
-		if nipt.Valid { i.NIPTResult = &nipt.V }
-		if asf.Valid { i.AnomalyScanFindings = &asf.V }
-		if fef.Valid { i.FetalEchoFindings = &fef.V }
-		if did.Valid { i.DoctorID = &did.V }
+		if gaw.Valid {
+			i.GestationalAgeWeeks = &gaw.V
+		}
+		if ntm.Valid {
+			i.NTMeasurement = &ntm.V
+		}
+		if nt.Valid {
+			i.NuchalTranslucency = &nt.V
+		}
+		if cvs.Valid {
+			i.CVSResult = &cvs.V
+		}
+		if amnio.Valid {
+			i.AmniocentesisResult = &amnio.V
+		}
+		if qs.Valid {
+			i.QuadrupleScreenResult = &qs.V
+		}
+		if nipt.Valid {
+			i.NIPTResult = &nipt.V
+		}
+		if asf.Valid {
+			i.AnomalyScanFindings = &asf.V
+		}
+		if fef.Valid {
+			i.FetalEchoFindings = &fef.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -499,10 +743,18 @@ func (s *Service) ListMaternityWard(ctx context.Context) (*MaternityWardListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.WardName, &wt, &i.Capacity, &i.Occupied, &fl, &wing, &hnid, &i.Facilities, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan maternity ward"}
 		}
-		if wt.Valid { i.WardType = &wt.V }
-		if fl.Valid { i.Floor = &fl.V }
-		if wing.Valid { i.Wing = &wing.V }
-		if hnid.Valid { i.HeadNurseID = &hnid.V }
+		if wt.Valid {
+			i.WardType = &wt.V
+		}
+		if fl.Valid {
+			i.Floor = &fl.V
+		}
+		if wing.Valid {
+			i.Wing = &wing.V
+		}
+		if hnid.Valid {
+			i.HeadNurseID = &hnid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -536,13 +788,27 @@ func (s *Service) ListMaternityPharmacy(ctx context.Context) (*MaternityPharmacy
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DrugName, &gn, &cat, &i.DosageForms, &ind, &cp, &fda, &i.StockQuantity, &rl, &sid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan maternity pharmacy"}
 		}
-		if gn.Valid { i.GenericName = &gn.V }
-		if cat.Valid { i.Category = &cat.V }
-		if ind.Valid { i.Indications = &ind.V }
-		if cp.Valid { i.ContraindicationsPregnancy = &cp.V }
-		if fda.Valid { i.FDACategory = &fda.V }
-		if rl.Valid { i.ReorderLevel = &rl.V }
-		if sid.Valid { i.SupplierID = &sid.V }
+		if gn.Valid {
+			i.GenericName = &gn.V
+		}
+		if cat.Valid {
+			i.Category = &cat.V
+		}
+		if ind.Valid {
+			i.Indications = &ind.V
+		}
+		if cp.Valid {
+			i.ContraindicationsPregnancy = &cp.V
+		}
+		if fda.Valid {
+			i.FDACategory = &fda.V
+		}
+		if rl.Valid {
+			i.ReorderLevel = &rl.V
+		}
+		if sid.Valid {
+			i.SupplierID = &sid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

@@ -37,17 +37,39 @@ func (s *Service) ListPedGrowthCharts(ctx context.Context) (*PedGrowthChartListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.MeasurementDate, &am, &wk, &hc, &hcc, &bmi, &wap, &hap, &whp, &hcp, &notes, &mb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan growth chart"}
 		}
-		if am.Valid { i.AgeMonths = &am.V }
-		if wk.Valid { i.WeightKg = &wk.V }
-		if hc.Valid { i.HeightCm = &hc.V }
-		if hcc.Valid { i.HeadCircumferenceCm = &hcc.V }
-		if bmi.Valid { i.BMI = &bmi.V }
-		if wap.Valid { i.WeightForAgePercentile = &wap.V }
-		if hap.Valid { i.HeightForAgePercentile = &hap.V }
-		if whp.Valid { i.WeightForHeightPercentile = &whp.V }
-		if hcp.Valid { i.HeadCircumferencePercentile = &hcp.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if mb.Valid { i.MeasuredBy = &mb.V }
+		if am.Valid {
+			i.AgeMonths = &am.V
+		}
+		if wk.Valid {
+			i.WeightKg = &wk.V
+		}
+		if hc.Valid {
+			i.HeightCm = &hc.V
+		}
+		if hcc.Valid {
+			i.HeadCircumferenceCm = &hcc.V
+		}
+		if bmi.Valid {
+			i.BMI = &bmi.V
+		}
+		if wap.Valid {
+			i.WeightForAgePercentile = &wap.V
+		}
+		if hap.Valid {
+			i.HeightForAgePercentile = &hap.V
+		}
+		if whp.Valid {
+			i.WeightForHeightPercentile = &whp.V
+		}
+		if hcp.Valid {
+			i.HeadCircumferencePercentile = &hcp.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if mb.Valid {
+			i.MeasuredBy = &mb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -80,15 +102,33 @@ func (s *Service) ListPedDevMilestones(ctx context.Context) (*PedDevMilestoneLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssessmentDate, &ag, &gm, &fm, &lang, &se, &cog, &i.MilestonesAchieved, &i.MilestonesDelayed, &con, &rec, &ab, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan developmental milestone"}
 		}
-		if ag.Valid { i.AgeGroup = &ag.V }
-		if gm.Valid { i.GrossMotor = &gm.V }
-		if fm.Valid { i.FineMotor = &fm.V }
-		if lang.Valid { i.Language = &lang.V }
-		if se.Valid { i.SocialEmotional = &se.V }
-		if cog.Valid { i.Cognitive = &cog.V }
-		if con.Valid { i.Concerns = &con.V }
-		if rec.Valid { i.Recommendations = &rec.V }
-		if ab.Valid { i.AssessedBy = &ab.V }
+		if ag.Valid {
+			i.AgeGroup = &ag.V
+		}
+		if gm.Valid {
+			i.GrossMotor = &gm.V
+		}
+		if fm.Valid {
+			i.FineMotor = &fm.V
+		}
+		if lang.Valid {
+			i.Language = &lang.V
+		}
+		if se.Valid {
+			i.SocialEmotional = &se.V
+		}
+		if cog.Valid {
+			i.Cognitive = &cog.V
+		}
+		if con.Valid {
+			i.Concerns = &con.V
+		}
+		if rec.Valid {
+			i.Recommendations = &rec.V
+		}
+		if ab.Valid {
+			i.AssessedBy = &ab.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -123,15 +163,33 @@ func (s *Service) ListPedVaccinations(ctx context.Context) (*PedVaccinationListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VaccineName, &dn, &dg, &dd, &site, &bn, &mfr, &ed, &ar, &ab, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan vaccination"}
 		}
-		if dn.Valid { i.DoseNumber = &dn.V }
-		if dg.Valid { i.DateGiven = &dg.V }
-		if dd.Valid { i.DueDate = &dd.V }
-		if site.Valid { i.Site = &site.V }
-		if bn.Valid { i.BatchNumber = &bn.V }
-		if mfr.Valid { i.Manufacturer = &mfr.V }
-		if ed.Valid { i.ExpiryDate = &ed.V }
-		if ar.Valid { i.AdverseReaction = &ar.V }
-		if ab.Valid { i.AdministeredBy = &ab.V }
+		if dn.Valid {
+			i.DoseNumber = &dn.V
+		}
+		if dg.Valid {
+			i.DateGiven = &dg.V
+		}
+		if dd.Valid {
+			i.DueDate = &dd.V
+		}
+		if site.Valid {
+			i.Site = &site.V
+		}
+		if bn.Valid {
+			i.BatchNumber = &bn.V
+		}
+		if mfr.Valid {
+			i.Manufacturer = &mfr.V
+		}
+		if ed.Valid {
+			i.ExpiryDate = &ed.V
+		}
+		if ar.Valid {
+			i.AdverseReaction = &ar.V
+		}
+		if ab.Valid {
+			i.AdministeredBy = &ab.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -167,21 +225,51 @@ func (s *Service) ListPedWellChildVisits(ctx context.Context) (*PedWellChildVisi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.VisitDate, &am, &wk, &hc, &temp, &hr, &rr, &bp, &pe, &vs, &hs, &ds, &na, &ag, &nvd, &did, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan well child visit"}
 		}
-		if am.Valid { i.AgeMonths = &am.V }
-		if wk.Valid { i.WeightKg = &wk.V }
-		if hc.Valid { i.HeightCm = &hc.V }
-		if temp.Valid { i.Temperature = &temp.V }
-		if hr.Valid { i.HeartRate = &hr.V }
-		if rr.Valid { i.RespiratoryRate = &rr.V }
-		if bp.Valid { i.BloodPressure = &bp.V }
-		if pe.Valid { i.PhysicalExam = &pe.V }
-		if vs.Valid { i.VisionScreening = &vs.V }
-		if hs.Valid { i.HearingScreening = &hs.V }
-		if ds.Valid { i.DevelopmentalScreening = &ds.V }
-		if na.Valid { i.NutritionalAssessment = &na.V }
-		if ag.Valid { i.AdviceGiven = &ag.V }
-		if nvd.Valid { i.NextVisitDate = &nvd.V }
-		if did.Valid { i.DoctorID = &did.V }
+		if am.Valid {
+			i.AgeMonths = &am.V
+		}
+		if wk.Valid {
+			i.WeightKg = &wk.V
+		}
+		if hc.Valid {
+			i.HeightCm = &hc.V
+		}
+		if temp.Valid {
+			i.Temperature = &temp.V
+		}
+		if hr.Valid {
+			i.HeartRate = &hr.V
+		}
+		if rr.Valid {
+			i.RespiratoryRate = &rr.V
+		}
+		if bp.Valid {
+			i.BloodPressure = &bp.V
+		}
+		if pe.Valid {
+			i.PhysicalExam = &pe.V
+		}
+		if vs.Valid {
+			i.VisionScreening = &vs.V
+		}
+		if hs.Valid {
+			i.HearingScreening = &hs.V
+		}
+		if ds.Valid {
+			i.DevelopmentalScreening = &ds.V
+		}
+		if na.Valid {
+			i.NutritionalAssessment = &na.V
+		}
+		if ag.Valid {
+			i.AdviceGiven = &ag.V
+		}
+		if nvd.Valid {
+			i.NextVisitDate = &nvd.V
+		}
+		if did.Valid {
+			i.DoctorID = &did.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -215,17 +303,39 @@ func (s *Service) ListPedDosing(ctx context.Context) (*PedDosingListResponse, er
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.DrugName, &gn, &ind, &wbd, &fd, &freq, &route, &md, &dd, &sp, &ar, &wr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dosing"}
 		}
-		if gn.Valid { i.GenericName = &gn.V }
-		if ind.Valid { i.Indication = &ind.V }
-		if wbd.Valid { i.WeightBasedDoseMgKg = &wbd.V }
-		if fd.Valid { i.FixedDoseMg = &fd.V }
-		if freq.Valid { i.Frequency = &freq.V }
-		if route.Valid { i.Route = &route.V }
-		if md.Valid { i.MaxDoseMg = &md.V }
-		if dd.Valid { i.DurationDays = &dd.V }
-		if sp.Valid { i.SpecialPopulation = &sp.V }
-		if ar.Valid { i.AgeRange = &ar.V }
-		if wr.Valid { i.WeightRangeKg = &wr.V }
+		if gn.Valid {
+			i.GenericName = &gn.V
+		}
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if wbd.Valid {
+			i.WeightBasedDoseMgKg = &wbd.V
+		}
+		if fd.Valid {
+			i.FixedDoseMg = &fd.V
+		}
+		if freq.Valid {
+			i.Frequency = &freq.V
+		}
+		if route.Valid {
+			i.Route = &route.V
+		}
+		if md.Valid {
+			i.MaxDoseMg = &md.V
+		}
+		if dd.Valid {
+			i.DurationDays = &dd.V
+		}
+		if sp.Valid {
+			i.SpecialPopulation = &sp.V
+		}
+		if ar.Valid {
+			i.AgeRange = &ar.V
+		}
+		if wr.Valid {
+			i.WeightRangeKg = &wr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -260,21 +370,51 @@ func (s *Service) ListPedSchoolHealth(ctx context.Context) (*PedSchoolHealthList
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &sn, &grade, &ay, &sd, &hc, &wk, &bmi, &vis, &hear, &dent, &skin, &ns, &is, &ref, &fun, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan school health"}
 		}
-		if sn.Valid { i.SchoolName = &sn.V }
-		if grade.Valid { i.Grade = &grade.V }
-		if ay.Valid { i.AcademicYear = &ay.V }
-		if sd.Valid { i.ScreeningDate = &sd.V }
-		if hc.Valid { i.HeightCm = &hc.V }
-		if wk.Valid { i.WeightKg = &wk.V }
-		if bmi.Valid { i.BMI = &bmi.V }
-		if vis.Valid { i.Vision = &vis.V }
-		if hear.Valid { i.Hearing = &hear.V }
-		if dent.Valid { i.Dental = &dent.V }
-		if skin.Valid { i.Skin = &skin.V }
-		if ns.Valid { i.NutritionalStatus = &ns.V }
-		if is.Valid { i.ImmunizationStatus = &is.V }
-		if ref.Valid { i.Referrals = &ref.V }
-		if fun.Valid { i.FollowUpNeeded = &fun.V }
+		if sn.Valid {
+			i.SchoolName = &sn.V
+		}
+		if grade.Valid {
+			i.Grade = &grade.V
+		}
+		if ay.Valid {
+			i.AcademicYear = &ay.V
+		}
+		if sd.Valid {
+			i.ScreeningDate = &sd.V
+		}
+		if hc.Valid {
+			i.HeightCm = &hc.V
+		}
+		if wk.Valid {
+			i.WeightKg = &wk.V
+		}
+		if bmi.Valid {
+			i.BMI = &bmi.V
+		}
+		if vis.Valid {
+			i.Vision = &vis.V
+		}
+		if hear.Valid {
+			i.Hearing = &hear.V
+		}
+		if dent.Valid {
+			i.Dental = &dent.V
+		}
+		if skin.Valid {
+			i.Skin = &skin.V
+		}
+		if ns.Valid {
+			i.NutritionalStatus = &ns.V
+		}
+		if is.Valid {
+			i.ImmunizationStatus = &is.V
+		}
+		if ref.Valid {
+			i.Referrals = &ref.V
+		}
+		if fun.Valid {
+			i.FollowUpNeeded = &fun.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -307,14 +447,30 @@ func (s *Service) ListPedNutrition(ctx context.Context) (*PedNutritionListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AssessmentDate, &ft, &bff, &fd, &cf, &app, &i.Allergies, &i.MicronutrientSupplements, &nr, &i.Anthropometry, &rec, &did, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan nutrition"}
 		}
-		if ft.Valid { i.FeedingType = &ft.V }
-		if bff.Valid { i.BreastFeedingFrequency = &bff.V }
-		if fd.Valid { i.FormulaDetails = &fd.V }
-		if cf.Valid { i.ComplementaryFoods = &cf.V }
-		if app.Valid { i.Appetite = &app.V }
-		if nr.Valid { i.NutritionalRisk = &nr.V }
-		if rec.Valid { i.Recommendations = &rec.V }
-		if did.Valid { i.DietitianID = &did.V }
+		if ft.Valid {
+			i.FeedingType = &ft.V
+		}
+		if bff.Valid {
+			i.BreastFeedingFrequency = &bff.V
+		}
+		if fd.Valid {
+			i.FormulaDetails = &fd.V
+		}
+		if cf.Valid {
+			i.ComplementaryFoods = &cf.V
+		}
+		if app.Valid {
+			i.Appetite = &app.V
+		}
+		if nr.Valid {
+			i.NutritionalRisk = &nr.V
+		}
+		if rec.Valid {
+			i.Recommendations = &rec.V
+		}
+		if did.Valid {
+			i.DietitianID = &did.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -348,18 +504,42 @@ func (s *Service) ListPedNeurology(ctx context.Context) (*PedNeurologyListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsultationDate, &cc, &hist, &exam, &mil, &tone, &ref, &sens, &gait, &dx, &i.Investigations, &tp, &fud, &nid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan neurology"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if hist.Valid { i.History = &hist.V }
-		if exam.Valid { i.Examination = &exam.V }
-		if mil.Valid { i.Milestones = &mil.V }
-		if tone.Valid { i.Tone = &tone.V }
-		if ref.Valid { i.Reflexes = &ref.V }
-		if sens.Valid { i.Sensory = &sens.V }
-		if gait.Valid { i.Gait = &gait.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if tp.Valid { i.TreatmentPlan = &tp.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if nid.Valid { i.NeurologistID = &nid.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if hist.Valid {
+			i.History = &hist.V
+		}
+		if exam.Valid {
+			i.Examination = &exam.V
+		}
+		if mil.Valid {
+			i.Milestones = &mil.V
+		}
+		if tone.Valid {
+			i.Tone = &tone.V
+		}
+		if ref.Valid {
+			i.Reflexes = &ref.V
+		}
+		if sens.Valid {
+			i.Sensory = &sens.V
+		}
+		if gait.Valid {
+			i.Gait = &gait.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if tp.Valid {
+			i.TreatmentPlan = &tp.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if nid.Valid {
+			i.NeurologistID = &nid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -394,18 +574,42 @@ func (s *Service) ListPedCardiology(ctx context.Context) (*PedCardiologyListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsultationDate, &cc, &hist, &exam, &murmur, &ecg, &echo, &cxr, &dx, &treat, &sn, &fud, &cid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan cardiology"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if hist.Valid { i.History = &hist.V }
-		if exam.Valid { i.Examination = &exam.V }
-		if murmur.Valid { i.Murmur = &murmur.V }
-		if ecg.Valid { i.ECGFindings = &ecg.V }
-		if echo.Valid { i.EchoFindings = &echo.V }
-		if cxr.Valid { i.ChestXray = &cxr.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if treat.Valid { i.Treatment = &treat.V }
-		if sn.Valid { i.SurgeryNeeded = &sn.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if cid.Valid { i.CardiologistID = &cid.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if hist.Valid {
+			i.History = &hist.V
+		}
+		if exam.Valid {
+			i.Examination = &exam.V
+		}
+		if murmur.Valid {
+			i.Murmur = &murmur.V
+		}
+		if ecg.Valid {
+			i.ECGFindings = &ecg.V
+		}
+		if echo.Valid {
+			i.EchoFindings = &echo.V
+		}
+		if cxr.Valid {
+			i.ChestXray = &cxr.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if treat.Valid {
+			i.Treatment = &treat.V
+		}
+		if sn.Valid {
+			i.SurgeryNeeded = &sn.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if cid.Valid {
+			i.CardiologistID = &cid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -442,19 +646,45 @@ func (s *Service) ListPedRespiratory(ctx context.Context) (*PedRespiratoryListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsultationDate, &cc, &hist, &exam, &rr, &o2, &aus, &cxr, &spi, &dx, &treat, &it, &fud, &pid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan respiratory"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if hist.Valid { i.History = &hist.V }
-		if exam.Valid { i.Examination = &exam.V }
-		if rr.Valid { i.RespiratoryRate = &rr.V }
-		if o2.Valid { i.OxygenSaturation = &o2.V }
-		if aus.Valid { i.Auscultation = &aus.V }
-		if cxr.Valid { i.ChestXray = &cxr.V }
-		if spi.Valid { i.Spirometry = &spi.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if treat.Valid { i.Treatment = &treat.V }
-		if it.Valid { i.InhalerTeaching = &it.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if pid.Valid { i.PulmonologistID = &pid.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if hist.Valid {
+			i.History = &hist.V
+		}
+		if exam.Valid {
+			i.Examination = &exam.V
+		}
+		if rr.Valid {
+			i.RespiratoryRate = &rr.V
+		}
+		if o2.Valid {
+			i.OxygenSaturation = &o2.V
+		}
+		if aus.Valid {
+			i.Auscultation = &aus.V
+		}
+		if cxr.Valid {
+			i.ChestXray = &cxr.V
+		}
+		if spi.Valid {
+			i.Spirometry = &spi.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if treat.Valid {
+			i.Treatment = &treat.V
+		}
+		if it.Valid {
+			i.InhalerTeaching = &it.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if pid.Valid {
+			i.PulmonologistID = &pid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -488,18 +718,42 @@ func (s *Service) ListPedGastroenterology(ctx context.Context) (*PedGastroentero
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsultationDate, &cc, &hist, &exam, &abd, &sp, &fh, &wt, &dx, &i.Investigations, &treat, &da, &fud, &gid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan gastroenterology"}
 		}
-		if cc.Valid { i.ChiefComplaint = &cc.V }
-		if hist.Valid { i.History = &hist.V }
-		if exam.Valid { i.Examination = &exam.V }
-		if abd.Valid { i.Abdomen = &abd.V }
-		if sp.Valid { i.StoolPattern = &sp.V }
-		if fh.Valid { i.FeedingHistory = &fh.V }
-		if wt.Valid { i.WeightTrend = &wt.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if treat.Valid { i.Treatment = &treat.V }
-		if da.Valid { i.DietaryAdvice = &da.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if gid.Valid { i.GastroenterologistID = &gid.V }
+		if cc.Valid {
+			i.ChiefComplaint = &cc.V
+		}
+		if hist.Valid {
+			i.History = &hist.V
+		}
+		if exam.Valid {
+			i.Examination = &exam.V
+		}
+		if abd.Valid {
+			i.Abdomen = &abd.V
+		}
+		if sp.Valid {
+			i.StoolPattern = &sp.V
+		}
+		if fh.Valid {
+			i.FeedingHistory = &fh.V
+		}
+		if wt.Valid {
+			i.WeightTrend = &wt.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if treat.Valid {
+			i.Treatment = &treat.V
+		}
+		if da.Valid {
+			i.DietaryAdvice = &da.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if gid.Valid {
+			i.GastroenterologistID = &gid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -534,17 +788,39 @@ func (s *Service) ListPedInfectiousDisease(ctx context.Context) (*PedInfectiousD
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ConsultationDate, &fd, &rash, &eh, &th, &is, &dx, &org, &treat, &in, &i.ContactTracing, &fud, &iid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan infectious disease"}
 		}
-		if fd.Valid { i.FeverDuration = &fd.V }
-		if rash.Valid { i.Rash = &rash.V }
-		if eh.Valid { i.ExposureHistory = &eh.V }
-		if th.Valid { i.TravelHistory = &th.V }
-		if is.Valid { i.ImmunizationStatus = &is.V }
-		if dx.Valid { i.Diagnosis = &dx.V }
-		if org.Valid { i.Organism = &org.V }
-		if treat.Valid { i.Treatment = &treat.V }
-		if in.Valid { i.IsolationNeeded = &in.V }
-		if fud.Valid { i.FollowUpDate = &fud.V }
-		if iid.Valid { i.InfectiousDiseaseSpecialistID = &iid.V }
+		if fd.Valid {
+			i.FeverDuration = &fd.V
+		}
+		if rash.Valid {
+			i.Rash = &rash.V
+		}
+		if eh.Valid {
+			i.ExposureHistory = &eh.V
+		}
+		if th.Valid {
+			i.TravelHistory = &th.V
+		}
+		if is.Valid {
+			i.ImmunizationStatus = &is.V
+		}
+		if dx.Valid {
+			i.Diagnosis = &dx.V
+		}
+		if org.Valid {
+			i.Organism = &org.V
+		}
+		if treat.Valid {
+			i.Treatment = &treat.V
+		}
+		if in.Valid {
+			i.IsolationNeeded = &in.V
+		}
+		if fud.Valid {
+			i.FollowUpDate = &fud.V
+		}
+		if iid.Valid {
+			i.InfectiousDiseaseSpecialistID = &iid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

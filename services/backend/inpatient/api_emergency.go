@@ -34,7 +34,9 @@ func (s *Service) ListEmergencyTriage(ctx context.Context) (*ERTriageListRespons
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TriageLevel, &i.ChiefComplaint, &i.Vitals, &nurseID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan emergency triage"}
 		}
-		if nurseID.Valid { i.NurseID = &nurseID.V }
+		if nurseID.Valid {
+			i.NurseID = &nurseID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -67,8 +69,12 @@ func (s *Service) ListEmergencyTraumaWorkflows(ctx context.Context) (*ERTraumaWo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TraumaType, &i.Severity, &teamLeaderID, &i.Status, &i.StartedAt, &completedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan trauma workflow"}
 		}
-		if teamLeaderID.Valid { i.TeamLeaderID = &teamLeaderID.V }
-		if completedAt.Valid { i.CompletedAt = &completedAt.V }
+		if teamLeaderID.Valid {
+			i.TeamLeaderID = &teamLeaderID.V
+		}
+		if completedAt.Valid {
+			i.CompletedAt = &completedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -101,8 +107,12 @@ func (s *Service) ListEmergencyMassCasualty(ctx context.Context) (*ERMassCasualt
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IncidentName, &i.IncidentType, &location, &i.TotalPatients, &i.CriticalCount, &i.Status, &i.DeclaredAt, &resolvedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mass casualty incident"}
 		}
-		if location.Valid { i.Location = &location.V }
-		if resolvedAt.Valid { i.ResolvedAt = &resolvedAt.V }
+		if location.Valid {
+			i.Location = &location.V
+		}
+		if resolvedAt.Valid {
+			i.ResolvedAt = &resolvedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -135,8 +145,12 @@ func (s *Service) ListEmergencyBedAllocation(ctx context.Context) (*ERBedAllocat
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BedNumber, &i.WardType, &i.Status, &currentPatientID, &allocatedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan bed allocation"}
 		}
-		if currentPatientID.Valid { i.CurrentPatientID = &currentPatientID.V }
-		if allocatedAt.Valid { i.AllocatedAt = &allocatedAt.V }
+		if currentPatientID.Valid {
+			i.CurrentPatientID = &currentPatientID.V
+		}
+		if allocatedAt.Valid {
+			i.AllocatedAt = &allocatedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -168,7 +182,9 @@ func (s *Service) ListEmergencyBloodEmergency(ctx context.Context) (*ERBloodEmer
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.BloodGroup, &i.UnitsRequired, &i.UnitsAvailable, &i.Urgency, &i.Status, &requestedBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan blood emergency"}
 		}
-		if requestedBy.Valid { i.RequestedBy = &requestedBy.V }
+		if requestedBy.Valid {
+			i.RequestedBy = &requestedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -201,9 +217,15 @@ func (s *Service) ListEmergencyMedicoLegal(ctx context.Context) (*ERMedicoLegalL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.CaseNumber, &i.IncidentType, &policeStation, &firNumber, &examiningDoctorID, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medico-legal case"}
 		}
-		if policeStation.Valid { i.PoliceStation = &policeStation.V }
-		if firNumber.Valid { i.FIRNumber = &firNumber.V }
-		if examiningDoctorID.Valid { i.ExaminingDoctorID = &examiningDoctorID.V }
+		if policeStation.Valid {
+			i.PoliceStation = &policeStation.V
+		}
+		if firNumber.Valid {
+			i.FIRNumber = &firNumber.V
+		}
+		if examiningDoctorID.Valid {
+			i.ExaminingDoctorID = &examiningDoctorID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -236,9 +258,15 @@ func (s *Service) ListEmergencyAmbulanceHandoff(ctx context.Context) (*ERAmbulan
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AmbulanceID, &paramedicName, &i.HandoffTime, &i.VitalSigns, &treatmentGiven, &receivingNurseID, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ambulance handoff"}
 		}
-		if paramedicName.Valid { i.ParamedicName = &paramedicName.V }
-		if treatmentGiven.Valid { i.TreatmentGiven = &treatmentGiven.V }
-		if receivingNurseID.Valid { i.ReceivingNurseID = &receivingNurseID.V }
+		if paramedicName.Valid {
+			i.ParamedicName = &paramedicName.V
+		}
+		if treatmentGiven.Valid {
+			i.TreatmentGiven = &treatmentGiven.V
+		}
+		if receivingNurseID.Valid {
+			i.ReceivingNurseID = &receivingNurseID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -270,7 +298,9 @@ func (s *Service) ListEmergencyPatientTracking(ctx context.Context) (*ERPatientT
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.CurrentLocation, &i.Status, &i.EnteredAt, &exitedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan patient tracking"}
 		}
-		if exitedAt.Valid { i.ExitedAt = &exitedAt.V }
+		if exitedAt.Valid {
+			i.ExitedAt = &exitedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -333,10 +363,18 @@ func (s *Service) ListEmergencyEquipment(ctx context.Context) (*EREquipmentListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.EquipmentName, &i.EquipmentType, &serialNumber, &location, &i.Status, &lastMaintenance, &nextMaintenance, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan emergency equipment"}
 		}
-		if serialNumber.Valid { i.SerialNumber = &serialNumber.V }
-		if location.Valid { i.Location = &location.V }
-		if lastMaintenance.Valid { i.LastMaintenance = &lastMaintenance.V }
-		if nextMaintenance.Valid { i.NextMaintenance = &nextMaintenance.V }
+		if serialNumber.Valid {
+			i.SerialNumber = &serialNumber.V
+		}
+		if location.Valid {
+			i.Location = &location.V
+		}
+		if lastMaintenance.Valid {
+			i.LastMaintenance = &lastMaintenance.V
+		}
+		if nextMaintenance.Valid {
+			i.NextMaintenance = &nextMaintenance.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -369,8 +407,12 @@ func (s *Service) ListEmergencyProtocols(ctx context.Context) (*ERProtocolListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ProtocolName, &i.ProtocolType, &description, &i.Steps, &i.Status, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan emergency protocol"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -403,9 +445,15 @@ func (s *Service) ListEmergencyStatistics(ctx context.Context) (*ERStatisticList
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.Period, &i.TotalVisits, &avgWaitTime, &admissionRate, &mortalityRate, &i.AmbulanceArrivals, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan emergency statistic"}
 		}
-		if avgWaitTime.Valid { i.AvgWaitTimeMinutes = &avgWaitTime.V }
-		if admissionRate.Valid { i.AdmissionRate = &admissionRate.V }
-		if mortalityRate.Valid { i.MortalityRate = &mortalityRate.V }
+		if avgWaitTime.Valid {
+			i.AvgWaitTimeMinutes = &avgWaitTime.V
+		}
+		if admissionRate.Valid {
+			i.AdmissionRate = &admissionRate.V
+		}
+		if mortalityRate.Valid {
+			i.MortalityRate = &mortalityRate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

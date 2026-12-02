@@ -518,14 +518,14 @@ func (s *Service) CreateOTEquipment(ctx context.Context, req *OTEquipmentRequest
 	}
 
 	equip := &OTEquipment{
-		ID:            equipID,
-		TenantID:      tenantID,
-		Name:          req.Name,
-		EquipmentType: req.EquipmentType,
-		Status:        req.Status,
+		ID:             equipID,
+		TenantID:       tenantID,
+		Name:           req.Name,
+		EquipmentType:  req.EquipmentType,
+		Status:         req.Status,
 		MaintenanceDue: maintenanceDue,
-		CreatedAt:     now,
-		UpdatedAt:     now,
+		CreatedAt:      now,
+		UpdatedAt:      now,
 	}
 
 	s.auditLog(ctx, "OT_EQUIPMENT_CREATED", "ot_equipment", equipID, nil, equip)

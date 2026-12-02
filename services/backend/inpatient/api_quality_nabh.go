@@ -35,11 +35,21 @@ func (s *Service) ListQualityIndicators(ctx context.Context) (*QualityIndicatorL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IndicatorName, &indicatorType, &targetValue, &actualValue, &period, &department, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan quality indicator"}
 		}
-		if indicatorType.Valid { i.IndicatorType = &indicatorType.V }
-		if targetValue.Valid { i.TargetValue = &targetValue.V }
-		if actualValue.Valid { i.ActualValue = &actualValue.V }
-		if period.Valid { i.Period = &period.V }
-		if department.Valid { i.Department = &department.V }
+		if indicatorType.Valid {
+			i.IndicatorType = &indicatorType.V
+		}
+		if targetValue.Valid {
+			i.TargetValue = &targetValue.V
+		}
+		if actualValue.Valid {
+			i.ActualValue = &actualValue.V
+		}
+		if period.Valid {
+			i.Period = &period.V
+		}
+		if department.Valid {
+			i.Department = &department.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -73,12 +83,24 @@ func (s *Service) ListIncidentReports(ctx context.Context) (*IncidentReportListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.IncidentType, &severity, &description, &reportedBy, &assignedTo, &i.Status, &resolutionNotes, &occurredAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan incident report"}
 		}
-		if severity.Valid { i.Severity = &severity.V }
-		if description.Valid { i.Description = &description.V }
-		if reportedBy.Valid { i.ReportedBy = &reportedBy.V }
-		if assignedTo.Valid { i.AssignedTo = &assignedTo.V }
-		if resolutionNotes.Valid { i.ResolutionNotes = &resolutionNotes.V }
-		if occurredAt.Valid { i.OccurredAt = &occurredAt.V }
+		if severity.Valid {
+			i.Severity = &severity.V
+		}
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if reportedBy.Valid {
+			i.ReportedBy = &reportedBy.V
+		}
+		if assignedTo.Valid {
+			i.AssignedTo = &assignedTo.V
+		}
+		if resolutionNotes.Valid {
+			i.ResolutionNotes = &resolutionNotes.V
+		}
+		if occurredAt.Valid {
+			i.OccurredAt = &occurredAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -112,10 +134,18 @@ func (s *Service) ListRcaCapas(ctx context.Context) (*RcaCapaListResponse, error
 		if err := rows.Scan(&i.ID, &i.TenantID, &incidentID, &rcaSummary, &i.RootCauses, &i.CorrectiveActions, &i.PreventiveActions, &capaOwner, &dueDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan RCA/CAPA"}
 		}
-		if incidentID.Valid { i.IncidentID = &incidentID.V }
-		if rcaSummary.Valid { i.RcaSummary = &rcaSummary.V }
-		if capaOwner.Valid { i.CapaOwner = &capaOwner.V }
-		if dueDate.Valid { i.DueDate = &dueDate.V }
+		if incidentID.Valid {
+			i.IncidentID = &incidentID.V
+		}
+		if rcaSummary.Valid {
+			i.RcaSummary = &rcaSummary.V
+		}
+		if capaOwner.Valid {
+			i.CapaOwner = &capaOwner.V
+		}
+		if dueDate.Valid {
+			i.DueDate = &dueDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -149,11 +179,21 @@ func (s *Service) ListInfectionControls(ctx context.Context) (*InfectionControlL
 		if err := rows.Scan(&i.ID, &i.TenantID, &wardID, &infectionType, &pathogen, &i.AffectedPatients, &controlMeasures, &i.IsolationRequired, &reportedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan infection control"}
 		}
-		if wardID.Valid { i.WardID = &wardID.V }
-		if infectionType.Valid { i.InfectionType = &infectionType.V }
-		if pathogen.Valid { i.Pathogen = &pathogen.V }
-		if controlMeasures.Valid { i.ControlMeasures = &controlMeasures.V }
-		if reportedAt.Valid { i.ReportedAt = &reportedAt.V }
+		if wardID.Valid {
+			i.WardID = &wardID.V
+		}
+		if infectionType.Valid {
+			i.InfectionType = &infectionType.V
+		}
+		if pathogen.Valid {
+			i.Pathogen = &pathogen.V
+		}
+		if controlMeasures.Valid {
+			i.ControlMeasures = &controlMeasures.V
+		}
+		if reportedAt.Valid {
+			i.ReportedAt = &reportedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -186,13 +226,27 @@ func (s *Service) ListMedicationSafety(ctx context.Context) (*MedicationSafetyLi
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.EventType, &medicationName, &patientID, &prescribedBy, &administeredBy, &errorCategory, &severity, &actionTaken, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan medication safety"}
 		}
-		if medicationName.Valid { i.MedicationName = &medicationName.V }
-		if patientID.Valid { i.PatientID = &patientID.V }
-		if prescribedBy.Valid { i.PrescribedBy = &prescribedBy.V }
-		if administeredBy.Valid { i.AdministeredBy = &administeredBy.V }
-		if errorCategory.Valid { i.ErrorCategory = &errorCategory.V }
-		if severity.Valid { i.Severity = &severity.V }
-		if actionTaken.Valid { i.ActionTaken = &actionTaken.V }
+		if medicationName.Valid {
+			i.MedicationName = &medicationName.V
+		}
+		if patientID.Valid {
+			i.PatientID = &patientID.V
+		}
+		if prescribedBy.Valid {
+			i.PrescribedBy = &prescribedBy.V
+		}
+		if administeredBy.Valid {
+			i.AdministeredBy = &administeredBy.V
+		}
+		if errorCategory.Valid {
+			i.ErrorCategory = &errorCategory.V
+		}
+		if severity.Valid {
+			i.Severity = &severity.V
+		}
+		if actionTaken.Valid {
+			i.ActionTaken = &actionTaken.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -225,11 +279,21 @@ func (s *Service) ListPatientSafetyGoals(ctx context.Context) (*PatientSafetyGoa
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.GoalName, &goalDescription, &targetMetric, &currentMetric, &complianceRate, &period, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan patient safety goal"}
 		}
-		if goalDescription.Valid { i.GoalDescription = &goalDescription.V }
-		if targetMetric.Valid { i.TargetMetric = &targetMetric.V }
-		if currentMetric.Valid { i.CurrentMetric = &currentMetric.V }
-		if complianceRate.Valid { i.ComplianceRate = &complianceRate.V }
-		if period.Valid { i.Period = &period.V }
+		if goalDescription.Valid {
+			i.GoalDescription = &goalDescription.V
+		}
+		if targetMetric.Valid {
+			i.TargetMetric = &targetMetric.V
+		}
+		if currentMetric.Valid {
+			i.CurrentMetric = &currentMetric.V
+		}
+		if complianceRate.Valid {
+			i.ComplianceRate = &complianceRate.V
+		}
+		if period.Valid {
+			i.Period = &period.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -264,12 +328,24 @@ func (s *Service) ListClinicalAudits(ctx context.Context) (*ClinicalAuditListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.AuditName, &auditType, &department, &auditorID, &i.Findings, &recommendations, &score, &conductedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan clinical audit"}
 		}
-		if auditType.Valid { i.AuditType = &auditType.V }
-		if department.Valid { i.Department = &department.V }
-		if auditorID.Valid { i.AuditorID = &auditorID.V }
-		if recommendations.Valid { i.Recommendations = &recommendations.V }
-		if score.Valid { i.Score = &score.V }
-		if conductedAt.Valid { i.ConductedAt = &conductedAt.V }
+		if auditType.Valid {
+			i.AuditType = &auditType.V
+		}
+		if department.Valid {
+			i.Department = &department.V
+		}
+		if auditorID.Valid {
+			i.AuditorID = &auditorID.V
+		}
+		if recommendations.Valid {
+			i.Recommendations = &recommendations.V
+		}
+		if score.Valid {
+			i.Score = &score.V
+		}
+		if conductedAt.Valid {
+			i.ConductedAt = &conductedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -303,13 +379,27 @@ func (s *Service) ListNabhChecklists(ctx context.Context) (*NabhChecklistListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ChecklistName, &chapter, &standard, &objectiveElement, &complianceStatus, &evidence, &reviewedBy, &reviewedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan NABH checklist"}
 		}
-		if chapter.Valid { i.Chapter = &chapter.V }
-		if standard.Valid { i.Standard = &standard.V }
-		if objectiveElement.Valid { i.ObjectiveElement = &objectiveElement.V }
-		if complianceStatus.Valid { i.ComplianceStatus = &complianceStatus.V }
-		if evidence.Valid { i.Evidence = &evidence.V }
-		if reviewedBy.Valid { i.ReviewedBy = &reviewedBy.V }
-		if reviewedAt.Valid { i.ReviewedAt = &reviewedAt.V }
+		if chapter.Valid {
+			i.Chapter = &chapter.V
+		}
+		if standard.Valid {
+			i.Standard = &standard.V
+		}
+		if objectiveElement.Valid {
+			i.ObjectiveElement = &objectiveElement.V
+		}
+		if complianceStatus.Valid {
+			i.ComplianceStatus = &complianceStatus.V
+		}
+		if evidence.Valid {
+			i.Evidence = &evidence.V
+		}
+		if reviewedBy.Valid {
+			i.ReviewedBy = &reviewedBy.V
+		}
+		if reviewedAt.Valid {
+			i.ReviewedAt = &reviewedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -342,11 +432,21 @@ func (s *Service) ListAccreditationDocs(ctx context.Context) (*AccreditationDocL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DocName, &docType, &accreditationBody, &version, &fileURL, &i.Status, &validUntil, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan accreditation doc"}
 		}
-		if docType.Valid { i.DocType = &docType.V }
-		if accreditationBody.Valid { i.AccreditationBody = &accreditationBody.V }
-		if version.Valid { i.Version = &version.V }
-		if fileURL.Valid { i.FileURL = &fileURL.V }
-		if validUntil.Valid { i.ValidUntil = &validUntil.V }
+		if docType.Valid {
+			i.DocType = &docType.V
+		}
+		if accreditationBody.Valid {
+			i.AccreditationBody = &accreditationBody.V
+		}
+		if version.Valid {
+			i.Version = &version.V
+		}
+		if fileURL.Valid {
+			i.FileURL = &fileURL.V
+		}
+		if validUntil.Valid {
+			i.ValidUntil = &validUntil.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -379,8 +479,12 @@ func (s *Service) ListQualityDashboards(ctx context.Context) (*QualityDashboardL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.DashboardName, &i.DashboardConfig, &i.WidgetTypes, &refreshInterval, &i.IsPublic, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan quality dashboard"}
 		}
-		if refreshInterval.Valid { i.RefreshInterval = &refreshInterval.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if refreshInterval.Valid {
+			i.RefreshInterval = &refreshInterval.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -415,11 +519,21 @@ func (s *Service) ListPeerReviews(ctx context.Context) (*PeerReviewListResponse,
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RevieweeID, &i.ReviewerID, &reviewType, &clinicalCaseID, &feedback, &rating, &reviewedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan peer review"}
 		}
-		if reviewType.Valid { i.ReviewType = &reviewType.V }
-		if clinicalCaseID.Valid { i.ClinicalCaseID = &clinicalCaseID.V }
-		if feedback.Valid { i.Feedback = &feedback.V }
-		if rating.Valid { i.Rating = &rating.V }
-		if reviewedAt.Valid { i.ReviewedAt = &reviewedAt.V }
+		if reviewType.Valid {
+			i.ReviewType = &reviewType.V
+		}
+		if clinicalCaseID.Valid {
+			i.ClinicalCaseID = &clinicalCaseID.V
+		}
+		if feedback.Valid {
+			i.Feedback = &feedback.V
+		}
+		if rating.Valid {
+			i.Rating = &rating.V
+		}
+		if reviewedAt.Valid {
+			i.ReviewedAt = &reviewedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -452,12 +566,24 @@ func (s *Service) ListBenchmarking(ctx context.Context) (*BenchmarkingListRespon
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.BenchmarkName, &metricName, &internalValue, &externalValue, &benchmarkSource, &period, &department, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan benchmarking"}
 		}
-		if metricName.Valid { i.MetricName = &metricName.V }
-		if internalValue.Valid { i.InternalValue = &internalValue.V }
-		if externalValue.Valid { i.ExternalValue = &externalValue.V }
-		if benchmarkSource.Valid { i.BenchmarkSource = &benchmarkSource.V }
-		if period.Valid { i.Period = &period.V }
-		if department.Valid { i.Department = &department.V }
+		if metricName.Valid {
+			i.MetricName = &metricName.V
+		}
+		if internalValue.Valid {
+			i.InternalValue = &internalValue.V
+		}
+		if externalValue.Valid {
+			i.ExternalValue = &externalValue.V
+		}
+		if benchmarkSource.Valid {
+			i.BenchmarkSource = &benchmarkSource.V
+		}
+		if period.Valid {
+			i.Period = &period.V
+		}
+		if department.Valid {
+			i.Department = &department.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

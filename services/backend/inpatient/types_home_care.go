@@ -44,18 +44,18 @@ type HomeNurseVisit struct {
 // ── 03 Home Medicine Delivery ─────────────────────────────────────────
 
 type HomeMedicineDelivery struct {
-	ID               uuid.UUID       `json:"id"`
-	TenantID         uuid.UUID       `json:"tenant_id"`
-	PatientID        uuid.UUID       `json:"patient_id"`
-	PrescriptionID   *uuid.UUID      `json:"prescription_id,omitempty"`
-	DeliveryDate     *time.Time      `json:"delivery_date,omitempty"`
-	Status           string          `json:"status"`
-	Items            json.RawMessage `json:"items,omitempty"`
-	DeliveryAddress  string          `json:"delivery_address"`
-	DeliveryNotes    *string         `json:"delivery_notes,omitempty"`
-	DeliveredBy      *uuid.UUID      `json:"delivered_by,omitempty"`
-	CreatedAt        time.Time       `json:"created_at"`
-	UpdatedAt        time.Time       `json:"updated_at"`
+	ID              uuid.UUID       `json:"id"`
+	TenantID        uuid.UUID       `json:"tenant_id"`
+	PatientID       uuid.UUID       `json:"patient_id"`
+	PrescriptionID  *uuid.UUID      `json:"prescription_id,omitempty"`
+	DeliveryDate    *time.Time      `json:"delivery_date,omitempty"`
+	Status          string          `json:"status"`
+	Items           json.RawMessage `json:"items,omitempty"`
+	DeliveryAddress string          `json:"delivery_address"`
+	DeliveryNotes   *string         `json:"delivery_notes,omitempty"`
+	DeliveredBy     *uuid.UUID      `json:"delivered_by,omitempty"`
+	CreatedAt       time.Time       `json:"created_at"`
+	UpdatedAt       time.Time       `json:"updated_at"`
 }
 
 // ── 04 Home Device Rentals ────────────────────────────────────────────
@@ -80,20 +80,20 @@ type HomeDeviceRental struct {
 // ── 05 Home Recovery Tracking ─────────────────────────────────────────
 
 type HomeRecoveryTracking struct {
-	ID                 uuid.UUID  `json:"id"`
-	TenantID           uuid.UUID  `json:"tenant_id"`
-	PatientID          uuid.UUID  `json:"patient_id"`
-	TrackingDate       time.Time  `json:"tracking_date"`
-	RecoveryScore      *int       `json:"recovery_score,omitempty"`
-	MobilityStatus     *string    `json:"mobility_status,omitempty"`
-	PainLevel          *int       `json:"pain_level,omitempty"`
-	WoundHealingStatus *string    `json:"wound_healing_status,omitempty"`
-	MedicationCompliance *bool    `json:"medication_compliance,omitempty"`
-	FollowUpNeeded     bool       `json:"follow_up_needed"`
-	Notes              *string    `json:"notes,omitempty"`
-	RecordedBy         *uuid.UUID `json:"recorded_by,omitempty"`
-	CreatedAt          time.Time  `json:"created_at"`
-	UpdatedAt          time.Time  `json:"updated_at"`
+	ID                   uuid.UUID  `json:"id"`
+	TenantID             uuid.UUID  `json:"tenant_id"`
+	PatientID            uuid.UUID  `json:"patient_id"`
+	TrackingDate         time.Time  `json:"tracking_date"`
+	RecoveryScore        *int       `json:"recovery_score,omitempty"`
+	MobilityStatus       *string    `json:"mobility_status,omitempty"`
+	PainLevel            *int       `json:"pain_level,omitempty"`
+	WoundHealingStatus   *string    `json:"wound_healing_status,omitempty"`
+	MedicationCompliance *bool      `json:"medication_compliance,omitempty"`
+	FollowUpNeeded       bool       `json:"follow_up_needed"`
+	Notes                *string    `json:"notes,omitempty"`
+	RecordedBy           *uuid.UUID `json:"recorded_by,omitempty"`
+	CreatedAt            time.Time  `json:"created_at"`
+	UpdatedAt            time.Time  `json:"updated_at"`
 }
 
 // ── 06 Home Readmission Alerts ────────────────────────────────────────
@@ -117,19 +117,19 @@ type HomeReadmissionAlert struct {
 // ── 07 Home Caregivers ────────────────────────────────────────────────
 
 type HomeCaregiver struct {
-	ID                 uuid.UUID  `json:"id"`
-	TenantID           uuid.UUID  `json:"tenant_id"`
-	Name               string     `json:"name"`
-	Phone              string     `json:"phone"`
-	Email              *string    `json:"email,omitempty"`
-	Relationship       string     `json:"relationship"`
-	PatientID          uuid.UUID  `json:"patient_id"`
-	IsPrimary          bool       `json:"is_primary"`
-	IsEmergencyContact bool       `json:"is_emergency_contact"`
-	Address            *string    `json:"address,omitempty"`
-	Notes              *string    `json:"notes,omitempty"`
-	CreatedAt          time.Time  `json:"created_at"`
-	UpdatedAt          time.Time  `json:"updated_at"`
+	ID                 uuid.UUID `json:"id"`
+	TenantID           uuid.UUID `json:"tenant_id"`
+	Name               string    `json:"name"`
+	Phone              string    `json:"phone"`
+	Email              *string   `json:"email,omitempty"`
+	Relationship       string    `json:"relationship"`
+	PatientID          uuid.UUID `json:"patient_id"`
+	IsPrimary          bool      `json:"is_primary"`
+	IsEmergencyContact bool      `json:"is_emergency_contact"`
+	Address            *string   `json:"address,omitempty"`
+	Notes              *string   `json:"notes,omitempty"`
+	CreatedAt          time.Time `json:"created_at"`
+	UpdatedAt          time.Time `json:"updated_at"`
 }
 
 // ── 08 Home Care Plans ────────────────────────────────────────────────
@@ -154,23 +154,23 @@ type HomeCarePlan struct {
 // ── 09 Home Vitals ────────────────────────────────────────────────────
 
 type HomeVital struct {
-	ID                  uuid.UUID  `json:"id"`
-	TenantID            uuid.UUID  `json:"tenant_id"`
-	PatientID           uuid.UUID  `json:"patient_id"`
-	RecordedAt          time.Time  `json:"recorded_at"`
-	BloodPressureSystolic *int     `json:"blood_pressure_systolic,omitempty"`
-	BloodPressureDiastolic *int    `json:"blood_pressure_diastolic,omitempty"`
-	HeartRate           *int       `json:"heart_rate,omitempty"`
-	RespiratoryRate     *int       `json:"respiratory_rate,omitempty"`
-	Temperature         *float64   `json:"temperature,omitempty"`
-	OxygenSaturation    *float64   `json:"oxygen_saturation,omitempty"`
-	BloodGlucose        *float64   `json:"blood_glucose,omitempty"`
-	Weight              *float64   `json:"weight,omitempty"`
-	Notes               *string    `json:"notes,omitempty"`
-	RecordedBy          *uuid.UUID `json:"recorded_by,omitempty"`
-	DeviceID            *string    `json:"device_id,omitempty"`
-	IsAlertTriggered    bool       `json:"is_alert_triggered"`
-	CreatedAt           time.Time  `json:"created_at"`
+	ID                     uuid.UUID  `json:"id"`
+	TenantID               uuid.UUID  `json:"tenant_id"`
+	PatientID              uuid.UUID  `json:"patient_id"`
+	RecordedAt             time.Time  `json:"recorded_at"`
+	BloodPressureSystolic  *int       `json:"blood_pressure_systolic,omitempty"`
+	BloodPressureDiastolic *int       `json:"blood_pressure_diastolic,omitempty"`
+	HeartRate              *int       `json:"heart_rate,omitempty"`
+	RespiratoryRate        *int       `json:"respiratory_rate,omitempty"`
+	Temperature            *float64   `json:"temperature,omitempty"`
+	OxygenSaturation       *float64   `json:"oxygen_saturation,omitempty"`
+	BloodGlucose           *float64   `json:"blood_glucose,omitempty"`
+	Weight                 *float64   `json:"weight,omitempty"`
+	Notes                  *string    `json:"notes,omitempty"`
+	RecordedBy             *uuid.UUID `json:"recorded_by,omitempty"`
+	DeviceID               *string    `json:"device_id,omitempty"`
+	IsAlertTriggered       bool       `json:"is_alert_triggered"`
+	CreatedAt              time.Time  `json:"created_at"`
 }
 
 // ── 10 Home Medication Adherence ──────────────────────────────────────
@@ -212,32 +212,56 @@ type HomeIncident struct {
 // ── 12 Home Feedback ──────────────────────────────────────────────────
 
 type HomeFeedback struct {
-	ID          uuid.UUID  `json:"id"`
-	TenantID    uuid.UUID  `json:"tenant_id"`
-	PatientID   uuid.UUID  `json:"patient_id"`
-	FeedbackType string    `json:"feedback_type"`
-	Rating      *int       `json:"rating,omitempty"`
-	Comment     *string    `json:"comment,omitempty"`
-	IsAnonymous bool       `json:"is_anonymous"`
-	Status      string     `json:"status"`
-	Response    *string    `json:"response,omitempty"`
-	RespondedBy *uuid.UUID `json:"responded_by,omitempty"`
-	RespondedAt *time.Time `json:"responded_at,omitempty"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
+	ID           uuid.UUID  `json:"id"`
+	TenantID     uuid.UUID  `json:"tenant_id"`
+	PatientID    uuid.UUID  `json:"patient_id"`
+	FeedbackType string     `json:"feedback_type"`
+	Rating       *int       `json:"rating,omitempty"`
+	Comment      *string    `json:"comment,omitempty"`
+	IsAnonymous  bool       `json:"is_anonymous"`
+	Status       string     `json:"status"`
+	Response     *string    `json:"response,omitempty"`
+	RespondedBy  *uuid.UUID `json:"responded_by,omitempty"`
+	RespondedAt  *time.Time `json:"responded_at,omitempty"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 }
 
 // ── Response wrappers ─────────────────────────────────────────────────
 
-type HomeCareBookingListResponse struct{ Data []HomeCareBooking `json:"data"` }
-type HomeNurseVisitListResponse struct{ Data []HomeNurseVisit `json:"data"` }
-type HomeMedicineDeliveryListResponse struct{ Data []HomeMedicineDelivery `json:"data"` }
-type HomeDeviceRentalListResponse struct{ Data []HomeDeviceRental `json:"data"` }
-type HomeRecoveryTrackingListResponse struct{ Data []HomeRecoveryTracking `json:"data"` }
-type HomeReadmissionAlertListResponse struct{ Data []HomeReadmissionAlert `json:"data"` }
-type HomeCaregiverListResponse struct{ Data []HomeCaregiver `json:"data"` }
-type HomeCarePlanListResponse struct{ Data []HomeCarePlan `json:"data"` }
-type HomeVitalListResponse struct{ Data []HomeVital `json:"data"` }
-type HomeMedicationAdherenceListResponse struct{ Data []HomeMedicationAdherence `json:"data"` }
-type HomeIncidentListResponse struct{ Data []HomeIncident `json:"data"` }
-type HomeFeedbackListResponse struct{ Data []HomeFeedback `json:"data"` }
+type HomeCareBookingListResponse struct {
+	Data []HomeCareBooking `json:"data"`
+}
+type HomeNurseVisitListResponse struct {
+	Data []HomeNurseVisit `json:"data"`
+}
+type HomeMedicineDeliveryListResponse struct {
+	Data []HomeMedicineDelivery `json:"data"`
+}
+type HomeDeviceRentalListResponse struct {
+	Data []HomeDeviceRental `json:"data"`
+}
+type HomeRecoveryTrackingListResponse struct {
+	Data []HomeRecoveryTracking `json:"data"`
+}
+type HomeReadmissionAlertListResponse struct {
+	Data []HomeReadmissionAlert `json:"data"`
+}
+type HomeCaregiverListResponse struct {
+	Data []HomeCaregiver `json:"data"`
+}
+type HomeCarePlanListResponse struct {
+	Data []HomeCarePlan `json:"data"`
+}
+type HomeVitalListResponse struct {
+	Data []HomeVital `json:"data"`
+}
+type HomeMedicationAdherenceListResponse struct {
+	Data []HomeMedicationAdherence `json:"data"`
+}
+type HomeIncidentListResponse struct {
+	Data []HomeIncident `json:"data"`
+}
+type HomeFeedbackListResponse struct {
+	Data []HomeFeedback `json:"data"`
+}

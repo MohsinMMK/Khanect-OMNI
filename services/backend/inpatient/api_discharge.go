@@ -15,18 +15,18 @@ import (
 
 // DischargeSummaryDetail is the auto-generated discharge summary with episode data.
 type DischargeSummaryDetail struct {
-	ID                   string                 `json:"id"`
-	PatientID            string                 `json:"patient_id"`
-	AdmissionID          string                 `json:"admission_id"`
-	AdmissionDiagnosis   string                 `json:"admission_diagnosis"`
-	DischargeDiagnosis   string                 `json:"discharge_diagnosis"`
-	DischargeNotes       *string                `json:"discharge_notes,omitempty"`
-	FollowUpInstructions *string                `json:"follow_up_instructions,omitempty"`
-	AdmittedAt           time.Time              `json:"admitted_at"`
-	DischargedAt         *time.Time             `json:"discharged_at,omitempty"`
-	Vitals               []VitalSnapshot        `json:"vitals"`
-	Medications          []MedicationSnapshot   `json:"medications"`
-	Diagnoses            []DiagnosisSnapshot    `json:"diagnoses"`
+	ID                   string               `json:"id"`
+	PatientID            string               `json:"patient_id"`
+	AdmissionID          string               `json:"admission_id"`
+	AdmissionDiagnosis   string               `json:"admission_diagnosis"`
+	DischargeDiagnosis   string               `json:"discharge_diagnosis"`
+	DischargeNotes       *string              `json:"discharge_notes,omitempty"`
+	FollowUpInstructions *string              `json:"follow_up_instructions,omitempty"`
+	AdmittedAt           time.Time            `json:"admitted_at"`
+	DischargedAt         *time.Time           `json:"discharged_at,omitempty"`
+	Vitals               []VitalSnapshot      `json:"vitals"`
+	Medications          []MedicationSnapshot `json:"medications"`
+	Diagnoses            []DiagnosisSnapshot  `json:"diagnoses"`
 }
 
 type VitalSnapshot struct {

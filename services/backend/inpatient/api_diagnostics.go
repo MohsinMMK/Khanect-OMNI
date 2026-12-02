@@ -38,17 +38,39 @@ func (s *Service) ListDiagnosticsRadScheduling(ctx context.Context) (*Diagnostic
 			&i.ID, &i.TenantID, &i.PatientID, &i.OrderDate, &sd, &i.Modality, &i.BodyPart, &pc, &cr, &ct, &ac, &rpid, &rid, &tid, &prio, &ind, &ch, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan radiology scheduling"}
 		}
-		if sd.Valid { i.ScheduledDate = &sd.V }
-		if pc.Valid { i.ProcedureCode = &pc.V }
-		if cr.Valid { i.ContrastRequired = &cr.V }
-		if ct.Valid { i.ContrastType = &ct.V }
-		if ac.Valid { i.AllergiesChecked = &ac.V }
-		if rpid.Valid { i.ReferringPhysicianID = &rpid.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
-		if tid.Valid { i.TechnicianID = &tid.V }
-		if prio.Valid { i.Priority = &prio.V }
-		if ind.Valid { i.Indications = &ind.V }
-		if ch.Valid { i.ClinicalHistory = &ch.V }
+		if sd.Valid {
+			i.ScheduledDate = &sd.V
+		}
+		if pc.Valid {
+			i.ProcedureCode = &pc.V
+		}
+		if cr.Valid {
+			i.ContrastRequired = &cr.V
+		}
+		if ct.Valid {
+			i.ContrastType = &ct.V
+		}
+		if ac.Valid {
+			i.AllergiesChecked = &ac.V
+		}
+		if rpid.Valid {
+			i.ReferringPhysicianID = &rpid.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
+		if tid.Valid {
+			i.TechnicianID = &tid.V
+		}
+		if prio.Valid {
+			i.Priority = &prio.V
+		}
+		if ind.Valid {
+			i.Indications = &ind.V
+		}
+		if ch.Valid {
+			i.ClinicalHistory = &ch.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -85,15 +107,33 @@ func (s *Service) ListDiagnosticsCTWorkflow(ctx context.Context) (*DiagnosticsCT
 			&i.ID, &i.TenantID, &i.PatientID, &i.StudyDate, &i.ScanType, &i.BodyRegion, &prot, &sl, &cu, &cp, &rdm, &ia, &ri, &psuid, &rid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan CT workflow"}
 		}
-		if prot.Valid { i.Protocol = &prot.V }
-		if sl.Valid { i.Slices = &sl.V }
-		if cu.Valid { i.ContrastUsed = &cu.V }
-		if cp.Valid { i.ContrastPhase = &cp.V }
-		if rdm.Valid { i.RadiationDoseMSv = &rdm.V }
-		if ia.Valid { i.ImagesAcquired = &ia.V }
-		if ri.Valid { i.ReconstructedImages = &ri.V }
-		if psuid.Valid { i.PACSStudyUID = &psuid.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
+		if prot.Valid {
+			i.Protocol = &prot.V
+		}
+		if sl.Valid {
+			i.Slices = &sl.V
+		}
+		if cu.Valid {
+			i.ContrastUsed = &cu.V
+		}
+		if cp.Valid {
+			i.ContrastPhase = &cp.V
+		}
+		if rdm.Valid {
+			i.RadiationDoseMSv = &rdm.V
+		}
+		if ia.Valid {
+			i.ImagesAcquired = &ia.V
+		}
+		if ri.Valid {
+			i.ReconstructedImages = &ri.V
+		}
+		if psuid.Valid {
+			i.PACSStudyUID = &psuid.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -129,13 +169,27 @@ func (s *Service) ListDiagnosticsMRIWorkflow(ctx context.Context) (*DiagnosticsM
 			&i.ID, &i.TenantID, &i.PatientID, &i.StudyDate, &i.ScanType, &i.BodyRegion, &fs, &i.Sequences, &cu, &ca, &sdm, &ia, &psuid, &rid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan MRI workflow"}
 		}
-		if fs.Valid { i.FieldStrength = &fs.V }
-		if cu.Valid { i.ContrastUsed = &cu.V }
-		if ca.Valid { i.ContrastAgent = &ca.V }
-		if sdm.Valid { i.ScanDurationMinutes = &sdm.V }
-		if ia.Valid { i.ImagesAcquired = &ia.V }
-		if psuid.Valid { i.PACSStudyUID = &psuid.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
+		if fs.Valid {
+			i.FieldStrength = &fs.V
+		}
+		if cu.Valid {
+			i.ContrastUsed = &cu.V
+		}
+		if ca.Valid {
+			i.ContrastAgent = &ca.V
+		}
+		if sdm.Valid {
+			i.ScanDurationMinutes = &sdm.V
+		}
+		if ia.Valid {
+			i.ImagesAcquired = &ia.V
+		}
+		if psuid.Valid {
+			i.PACSStudyUID = &psuid.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -171,14 +225,30 @@ func (s *Service) ListDiagnosticsUltrasoundWorkflow(ctx context.Context) (*Diagn
 			&i.ID, &i.TenantID, &i.PatientID, &i.StudyDate, &i.ScanType, &i.BodyRegion, &pf, &cl, &ia, &i.Measurements, &df, &el, &psuid, &sid, &rid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan ultrasound workflow"}
 		}
-		if pf.Valid { i.ProbeFrequency = &pf.V }
-		if cl.Valid { i.CineLoops = &cl.V }
-		if ia.Valid { i.ImagesAcquired = &ia.V }
-		if df.Valid { i.DopplerFindings = &df.V }
-		if el.Valid { i.Elastography = &el.V }
-		if psuid.Valid { i.PACSStudyUID = &psuid.V }
-		if sid.Valid { i.SonographerID = &sid.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
+		if pf.Valid {
+			i.ProbeFrequency = &pf.V
+		}
+		if cl.Valid {
+			i.CineLoops = &cl.V
+		}
+		if ia.Valid {
+			i.ImagesAcquired = &ia.V
+		}
+		if df.Valid {
+			i.DopplerFindings = &df.V
+		}
+		if el.Valid {
+			i.Elastography = &el.V
+		}
+		if psuid.Valid {
+			i.PACSStudyUID = &psuid.V
+		}
+		if sid.Valid {
+			i.SonographerID = &sid.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -213,21 +283,51 @@ func (s *Service) ListDiagnosticsDICOMViewer(ctx context.Context) (*DiagnosticsD
 			&i.ID, &i.TenantID, &i.StudyID, &sn, &inum, &suid, &mod, &bp, &iw, &ih, &fp, &fsb, &ts, &wc, &ww, &st, &psx, &psy, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan DICOM viewer"}
 		}
-		if sn.Valid { i.SeriesNumber = &sn.V }
-		if inum.Valid { i.InstanceNumber = &inum.V }
-		if suid.Valid { i.SOPInstanceUID = &suid.V }
-		if mod.Valid { i.Modality = &mod.V }
-		if bp.Valid { i.BodyPart = &bp.V }
-		if iw.Valid { i.ImageWidth = &iw.V }
-		if ih.Valid { i.ImageHeight = &ih.V }
-		if fp.Valid { i.FilePath = &fp.V }
-		if fsb.Valid { i.FileSizeBytes = &fsb.V }
-		if ts.Valid { i.TransferSyntax = &ts.V }
-		if wc.Valid { i.WindowCenter = &wc.V }
-		if ww.Valid { i.WindowWidth = &ww.V }
-		if st.Valid { i.SliceThickness = &st.V }
-		if psx.Valid { i.PixelSpacingX = &psx.V }
-		if psy.Valid { i.PixelSpacingY = &psy.V }
+		if sn.Valid {
+			i.SeriesNumber = &sn.V
+		}
+		if inum.Valid {
+			i.InstanceNumber = &inum.V
+		}
+		if suid.Valid {
+			i.SOPInstanceUID = &suid.V
+		}
+		if mod.Valid {
+			i.Modality = &mod.V
+		}
+		if bp.Valid {
+			i.BodyPart = &bp.V
+		}
+		if iw.Valid {
+			i.ImageWidth = &iw.V
+		}
+		if ih.Valid {
+			i.ImageHeight = &ih.V
+		}
+		if fp.Valid {
+			i.FilePath = &fp.V
+		}
+		if fsb.Valid {
+			i.FileSizeBytes = &fsb.V
+		}
+		if ts.Valid {
+			i.TransferSyntax = &ts.V
+		}
+		if wc.Valid {
+			i.WindowCenter = &wc.V
+		}
+		if ww.Valid {
+			i.WindowWidth = &ww.V
+		}
+		if st.Valid {
+			i.SliceThickness = &st.V
+		}
+		if psx.Valid {
+			i.PixelSpacingX = &psx.V
+		}
+		if psy.Valid {
+			i.PixelSpacingY = &psy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -265,17 +365,39 @@ func (s *Service) ListDiagnosticsRadiologistWorklist(ctx context.Context) (*Diag
 			&i.ID, &i.TenantID, &i.StudyID, &i.PatientID, &i.Modality, &i.BodyPart, &prio, &i.ReceivedAt, &ato, &sta, &ca, &rt, &imp, &cf, &ns, &prr, &prb, &ttm, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan radiologist worklist"}
 		}
-		if prio.Valid { i.Priority = &prio.V }
-		if ato.Valid { i.AssignedTo = &ato.V }
-		if sta.Valid { i.StartedAt = &sta.V }
-		if ca.Valid { i.CompletedAt = &ca.V }
-		if rt.Valid { i.ReportText = &rt.V }
-		if imp.Valid { i.Impression = &imp.V }
-		if cf.Valid { i.CriticalFindings = &cf.V }
-		if ns.Valid { i.NotificationSent = &ns.V }
-		if prr.Valid { i.PeerReviewRequired = &prr.V }
-		if prb.Valid { i.PeerReviewedBy = &prb.V }
-		if ttm.Valid { i.TurnaroundTimeMinutes = &ttm.V }
+		if prio.Valid {
+			i.Priority = &prio.V
+		}
+		if ato.Valid {
+			i.AssignedTo = &ato.V
+		}
+		if sta.Valid {
+			i.StartedAt = &sta.V
+		}
+		if ca.Valid {
+			i.CompletedAt = &ca.V
+		}
+		if rt.Valid {
+			i.ReportText = &rt.V
+		}
+		if imp.Valid {
+			i.Impression = &imp.V
+		}
+		if cf.Valid {
+			i.CriticalFindings = &cf.V
+		}
+		if ns.Valid {
+			i.NotificationSent = &ns.V
+		}
+		if prr.Valid {
+			i.PeerReviewRequired = &prr.V
+		}
+		if prb.Valid {
+			i.PeerReviewedBy = &prb.V
+		}
+		if ttm.Valid {
+			i.TurnaroundTimeMinutes = &ttm.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -311,17 +433,39 @@ func (s *Service) ListDiagnosticsTATMonitoring(ctx context.Context) (*Diagnostic
 			&i.ID, &i.TenantID, &i.StudyID, &i.Modality, &i.OrderedAt, &sa, &aa, &ra, &va, &osm, &sam, &arm, &rvm, &ttm, &tm, &dr, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan TAT monitoring"}
 		}
-		if sa.Valid { i.ScheduledAt = &sa.V }
-		if aa.Valid { i.AcquiredAt = &aa.V }
-		if ra.Valid { i.ReportedAt = &ra.V }
-		if va.Valid { i.VerifiedAt = &va.V }
-		if osm.Valid { i.OrderToScheduleMinutes = &osm.V }
-		if sam.Valid { i.ScheduleToAcquisitionMinutes = &sam.V }
-		if arm.Valid { i.AcquisitionToReportMinutes = &arm.V }
-		if rvm.Valid { i.ReportToVerificationMinutes = &rvm.V }
-		if ttm.Valid { i.TotalTurnaroundMinutes = &ttm.V }
-		if tm.Valid { i.TargetMet = &tm.V }
-		if dr.Valid { i.DelayReason = &dr.V }
+		if sa.Valid {
+			i.ScheduledAt = &sa.V
+		}
+		if aa.Valid {
+			i.AcquiredAt = &aa.V
+		}
+		if ra.Valid {
+			i.ReportedAt = &ra.V
+		}
+		if va.Valid {
+			i.VerifiedAt = &va.V
+		}
+		if osm.Valid {
+			i.OrderToScheduleMinutes = &osm.V
+		}
+		if sam.Valid {
+			i.ScheduleToAcquisitionMinutes = &sam.V
+		}
+		if arm.Valid {
+			i.AcquisitionToReportMinutes = &arm.V
+		}
+		if rvm.Valid {
+			i.ReportToVerificationMinutes = &rvm.V
+		}
+		if ttm.Valid {
+			i.TotalTurnaroundMinutes = &ttm.V
+		}
+		if tm.Valid {
+			i.TargetMet = &tm.V
+		}
+		if dr.Valid {
+			i.DelayReason = &dr.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -355,16 +499,36 @@ func (s *Service) ListDiagnosticsImagingAnalytics(ctx context.Context) (*Diagnos
 			&i.ID, &i.TenantID, &i.Period, &i.Modality, &ts, &tcs, &atm, &swt, &set, &cfc, &prcp, &rdam, &crc, &eup, &i.RadiologistProductivity, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan imaging analytics"}
 		}
-		if ts.Valid { i.TotalStudies = &ts.V }
-		if tcs.Valid { i.TotalContrastStudies = &tcs.V }
-		if atm.Valid { i.AvgTurnaroundMinutes = &atm.V }
-		if swt.Valid { i.StudiesWithinTarget = &swt.V }
-		if set.Valid { i.StudiesExceedingTarget = &set.V }
-		if cfc.Valid { i.CriticalFindingsCount = &cfc.V }
-		if prcp.Valid { i.PeerReviewCompliancePercent = &prcp.V }
-		if rdam.Valid { i.RadiationDoseAvgMSv = &rdam.V }
-		if crc.Valid { i.ContrastReactionCount = &crc.V }
-		if eup.Valid { i.EquipmentUtilizationPercent = &eup.V }
+		if ts.Valid {
+			i.TotalStudies = &ts.V
+		}
+		if tcs.Valid {
+			i.TotalContrastStudies = &tcs.V
+		}
+		if atm.Valid {
+			i.AvgTurnaroundMinutes = &atm.V
+		}
+		if swt.Valid {
+			i.StudiesWithinTarget = &swt.V
+		}
+		if set.Valid {
+			i.StudiesExceedingTarget = &set.V
+		}
+		if cfc.Valid {
+			i.CriticalFindingsCount = &cfc.V
+		}
+		if prcp.Valid {
+			i.PeerReviewCompliancePercent = &prcp.V
+		}
+		if rdam.Valid {
+			i.RadiationDoseAvgMSv = &rdam.V
+		}
+		if crc.Valid {
+			i.ContrastReactionCount = &crc.V
+		}
+		if eup.Valid {
+			i.EquipmentUtilizationPercent = &eup.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -401,15 +565,33 @@ func (s *Service) ListDiagnosticsNuclearMedicine(ctx context.Context) (*Diagnost
 			&i.ID, &i.TenantID, &i.PatientID, &i.StudyDate, &i.ScanType, &i.Radiopharmaceutical, &aam, &it, &upm, &ct, &col, &ia, &psuid, &tid, &rid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan nuclear medicine"}
 		}
-		if aam.Valid { i.AdministeredActivityMCI = &aam.V }
-		if it.Valid { i.InjectionTime = &it.V }
-		if upm.Valid { i.UptakePeriodMinutes = &upm.V }
-		if ct.Valid { i.CameraType = &ct.V }
-		if col.Valid { i.Collimator = &col.V }
-		if ia.Valid { i.ImagesAcquired = &ia.V }
-		if psuid.Valid { i.PACSStudyUID = &psuid.V }
-		if tid.Valid { i.TechnologistID = &tid.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
+		if aam.Valid {
+			i.AdministeredActivityMCI = &aam.V
+		}
+		if it.Valid {
+			i.InjectionTime = &it.V
+		}
+		if upm.Valid {
+			i.UptakePeriodMinutes = &upm.V
+		}
+		if ct.Valid {
+			i.CameraType = &ct.V
+		}
+		if col.Valid {
+			i.Collimator = &col.V
+		}
+		if ia.Valid {
+			i.ImagesAcquired = &ia.V
+		}
+		if psuid.Valid {
+			i.PACSStudyUID = &psuid.V
+		}
+		if tid.Valid {
+			i.TechnologistID = &tid.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -446,15 +628,33 @@ func (s *Service) ListDiagnosticsMammography(ctx context.Context) (*DiagnosticsM
 			&i.ID, &i.TenantID, &i.PatientID, &i.StudyDate, &i.ViewType, &bd, &cf, &rdm, &f, &brc, &rr, &cp, &psuid, &rid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan mammography"}
 		}
-		if bd.Valid { i.BreastDensity = &bd.V }
-		if cf.Valid { i.CompressionForce = &cf.V }
-		if rdm.Valid { i.RadiationDoseMGy = &rdm.V }
-		if f.Valid { i.Findings = &f.V }
-		if brc.Valid { i.BIRADSCategory = &brc.V }
-		if rr.Valid { i.RecallRecommended = &rr.V }
-		if cp.Valid { i.ComparisonPrior = &cp.V }
-		if psuid.Valid { i.PACSStudyUID = &psuid.V }
-		if rid.Valid { i.RadiologistID = &rid.V }
+		if bd.Valid {
+			i.BreastDensity = &bd.V
+		}
+		if cf.Valid {
+			i.CompressionForce = &cf.V
+		}
+		if rdm.Valid {
+			i.RadiationDoseMGy = &rdm.V
+		}
+		if f.Valid {
+			i.Findings = &f.V
+		}
+		if brc.Valid {
+			i.BIRADSCategory = &brc.V
+		}
+		if rr.Valid {
+			i.RecallRecommended = &rr.V
+		}
+		if cp.Valid {
+			i.ComparisonPrior = &cp.V
+		}
+		if psuid.Valid {
+			i.PACSStudyUID = &psuid.V
+		}
+		if rid.Valid {
+			i.RadiologistID = &rid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -490,16 +690,36 @@ func (s *Service) ListDiagnosticsInterventionalRadiology(ctx context.Context) (*
 			&i.ID, &i.TenantID, &i.PatientID, &i.ProcedureDate, &i.ProcedureType, &ind, &at, &as, &i.DevicesUsed, &cvm, &ftm, &rdm, &comp, &out, &irid, &aid, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan interventional radiology"}
 		}
-		if ind.Valid { i.Indication = &ind.V }
-		if at.Valid { i.AnesthesiaType = &at.V }
-		if as.Valid { i.AccessSite = &as.V }
-		if cvm.Valid { i.ContrastVolumeML = &cvm.V }
-		if ftm.Valid { i.FluoroscopyTimeMinutes = &ftm.V }
-		if rdm.Valid { i.RadiationDoseMGy = &rdm.V }
-		if comp.Valid { i.Complications = &comp.V }
-		if out.Valid { i.Outcome = &out.V }
-		if irid.Valid { i.InterventionalRadiologistID = &irid.V }
-		if aid.Valid { i.AssistantID = &aid.V }
+		if ind.Valid {
+			i.Indication = &ind.V
+		}
+		if at.Valid {
+			i.AnesthesiaType = &at.V
+		}
+		if as.Valid {
+			i.AccessSite = &as.V
+		}
+		if cvm.Valid {
+			i.ContrastVolumeML = &cvm.V
+		}
+		if ftm.Valid {
+			i.FluoroscopyTimeMinutes = &ftm.V
+		}
+		if rdm.Valid {
+			i.RadiationDoseMGy = &rdm.V
+		}
+		if comp.Valid {
+			i.Complications = &comp.V
+		}
+		if out.Valid {
+			i.Outcome = &out.V
+		}
+		if irid.Valid {
+			i.InterventionalRadiologistID = &irid.V
+		}
+		if aid.Valid {
+			i.AssistantID = &aid.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -534,14 +754,30 @@ func (s *Service) ListDiagnosticsPACSIntegration(ctx context.Context) (*Diagnost
 			&i.ID, &i.TenantID, &i.PACSServerURL, &sn, &at, &p, &i.ModalitySupported, &scg, &usg, &lsa, &ss, &el, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan PACS integration"}
 		}
-		if sn.Valid { i.ServerName = &sn.V }
-		if at.Valid { i.AETitle = &at.V }
-		if p.Valid { i.Port = &p.V }
-		if scg.Valid { i.StorageCapacityGB = &scg.V }
-		if usg.Valid { i.UsedStorageGB = &usg.V }
-		if lsa.Valid { i.LastSyncAt = &lsa.V }
-		if ss.Valid { i.SyncStatus = &ss.V }
-		if el.Valid { i.ErrorLog = &el.V }
+		if sn.Valid {
+			i.ServerName = &sn.V
+		}
+		if at.Valid {
+			i.AETitle = &at.V
+		}
+		if p.Valid {
+			i.Port = &p.V
+		}
+		if scg.Valid {
+			i.StorageCapacityGB = &scg.V
+		}
+		if usg.Valid {
+			i.UsedStorageGB = &usg.V
+		}
+		if lsa.Valid {
+			i.LastSyncAt = &lsa.V
+		}
+		if ss.Valid {
+			i.SyncStatus = &ss.V
+		}
+		if el.Valid {
+			i.ErrorLog = &el.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

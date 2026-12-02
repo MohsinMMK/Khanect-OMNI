@@ -65,8 +65,12 @@ func (s *Service) ListScaleFeatureFlags(ctx context.Context) (*ScaleFeatureFlagL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.FeatureName, &i.FeatureKey, &i.Enabled, &i.RolloutPercentage, &i.TargetRoles, &i.TargetTiers, &description, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan feature flag"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -100,9 +104,15 @@ func (s *Service) ListScaleWebhooks(ctx context.Context) (*ScaleWebhookListRespo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.WebhookName, &i.EndpointURL, &i.EventTypes, &secretKey, &i.IsActive, &i.RetryCount, &i.TimeoutSeconds, &lastTriggeredAt, &lastStatusCode, &i.FailureCount, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan webhook"}
 		}
-		if secretKey.Valid { i.SecretKey = &secretKey.V }
-		if lastTriggeredAt.Valid { i.LastTriggeredAt = &lastTriggeredAt.V }
-		if lastStatusCode.Valid { i.LastStatusCode = &lastStatusCode.V }
+		if secretKey.Valid {
+			i.SecretKey = &secretKey.V
+		}
+		if lastTriggeredAt.Valid {
+			i.LastTriggeredAt = &lastTriggeredAt.V
+		}
+		if lastStatusCode.Valid {
+			i.LastStatusCode = &lastStatusCode.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -165,13 +175,27 @@ func (s *Service) ListScaleSSOConfigs(ctx context.Context) (*ScaleSSOConfigListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.Provider, &i.ProviderName, &metadataURL, &metadataXML, &entityID, &ssoURL, &sloURL, &certificate, &attributeMappings, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan SSO config"}
 		}
-		if metadataURL.Valid { i.MetadataURL = &metadataURL.V }
-		if metadataXML.Valid { i.MetadataXML = &metadataXML.V }
-		if entityID.Valid { i.EntityID = &entityID.V }
-		if ssoURL.Valid { i.SSOURL = &ssoURL.V }
-		if sloURL.Valid { i.SLOURL = &sloURL.V }
-		if certificate.Valid { i.Certificate = &certificate.V }
-		if len(attributeMappings) > 0 { i.AttributeMappings = attributeMappings }
+		if metadataURL.Valid {
+			i.MetadataURL = &metadataURL.V
+		}
+		if metadataXML.Valid {
+			i.MetadataXML = &metadataXML.V
+		}
+		if entityID.Valid {
+			i.EntityID = &entityID.V
+		}
+		if ssoURL.Valid {
+			i.SSOURL = &ssoURL.V
+		}
+		if sloURL.Valid {
+			i.SLOURL = &sloURL.V
+		}
+		if certificate.Valid {
+			i.Certificate = &certificate.V
+		}
+		if len(attributeMappings) > 0 {
+			i.AttributeMappings = attributeMappings
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -233,7 +257,9 @@ func (s *Service) ListScaleLoadBalancing(ctx context.Context) (*ScaleLoadBalanci
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RuleName, &i.ServiceName, &i.Algorithm, &backendInstances, &i.HealthCheckEnabled, &i.HealthCheckIntervalSeconds, &i.HealthCheckPath, &i.StickySessions, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan load balancing rule"}
 		}
-		if len(backendInstances) > 0 { i.BackendInstances = backendInstances }
+		if len(backendInstances) > 0 {
+			i.BackendInstances = backendInstances
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -296,9 +322,15 @@ func (s *Service) ListScaleDisasterRecovery(ctx context.Context) (*ScaleDisaster
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PlanName, &i.RecoveryObjectiveRPOMinutes, &i.RecoveryObjectiveRTOMinutes, &i.BackupFrequency, &i.BackupRetentionDays, &i.ReplicationRegions, &lastBackupAt, &lastDRTestAt, &drTestStatus, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan disaster recovery plan"}
 		}
-		if lastBackupAt.Valid { i.LastBackupAt = &lastBackupAt.V }
-		if lastDRTestAt.Valid { i.LastDRTestAt = &lastDRTestAt.V }
-		if drTestStatus.Valid { i.DRTestStatus = &drTestStatus.V }
+		if lastBackupAt.Valid {
+			i.LastBackupAt = &lastBackupAt.V
+		}
+		if lastDRTestAt.Valid {
+			i.LastDRTestAt = &lastDRTestAt.V
+		}
+		if drTestStatus.Valid {
+			i.DRTestStatus = &drTestStatus.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -332,9 +364,15 @@ func (s *Service) ListScaleBackupJobs(ctx context.Context) (*ScaleBackupJobListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.JobName, &i.BackupType, &i.TargetResource, &i.ScheduleCron, &i.StorageLocation, &i.EncryptionEnabled, &i.CompressionEnabled, &lastRunAt, &lastStatus, &lastSizeBytes, &i.RetentionDays, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan backup job"}
 		}
-		if lastRunAt.Valid { i.LastRunAt = &lastRunAt.V }
-		if lastStatus.Valid { i.LastStatus = &lastStatus.V }
-		if lastSizeBytes.Valid { i.LastSizeBytes = &lastSizeBytes.V }
+		if lastRunAt.Valid {
+			i.LastRunAt = &lastRunAt.V
+		}
+		if lastStatus.Valid {
+			i.LastStatus = &lastStatus.V
+		}
+		if lastSizeBytes.Valid {
+			i.LastSizeBytes = &lastSizeBytes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -366,9 +404,15 @@ func (s *Service) ListScaleMonitoringMetrics(ctx context.Context) (*ScaleMonitor
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.MetricName, &i.MetricCategory, &i.MetricValue, &metricUnit, &resourceID, &resourceType, &i.CollectedAt, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan monitoring metric"}
 		}
-		if metricUnit.Valid { i.MetricUnit = &metricUnit.V }
-		if resourceID.Valid { i.ResourceID = &resourceID.V }
-		if resourceType.Valid { i.ResourceType = &resourceType.V }
+		if metricUnit.Valid {
+			i.MetricUnit = &metricUnit.V
+		}
+		if resourceID.Valid {
+			i.ResourceID = &resourceID.V
+		}
+		if resourceType.Valid {
+			i.ResourceType = &resourceType.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -400,7 +444,9 @@ func (s *Service) ListScaleAlertingRules(ctx context.Context) (*ScaleAlertingRul
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.RuleName, &ruleDescription, &i.MetricName, &i.ConditionOperator, &i.ThresholdValue, &i.DurationMinutes, &i.Severity, &i.NotificationChannels, &i.AutoResolve, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan alerting rule"}
 		}
-		if ruleDescription.Valid { i.RuleDescription = &ruleDescription.V }
+		if ruleDescription.Valid {
+			i.RuleDescription = &ruleDescription.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

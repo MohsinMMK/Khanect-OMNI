@@ -37,12 +37,24 @@ func (s *Service) ListFeedbackSurveys(ctx context.Context) (*FeedbackSurveyListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.SurveyTitle, &i.SurveyType, &description, &questions, &targetAudience, &startDate, &endDate, &i.Status, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan feedback survey"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if len(questions) > 0 { i.Questions = questions }
-		if targetAudience.Valid { i.TargetAudience = &targetAudience.V }
-		if startDate.Valid { i.StartDate = &startDate.V }
-		if endDate.Valid { i.EndDate = &endDate.V }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if len(questions) > 0 {
+			i.Questions = questions
+		}
+		if targetAudience.Valid {
+			i.TargetAudience = &targetAudience.V
+		}
+		if startDate.Valid {
+			i.StartDate = &startDate.V
+		}
+		if endDate.Valid {
+			i.EndDate = &endDate.V
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -77,10 +89,18 @@ func (s *Service) ListFeedbackSurveyResponses(ctx context.Context) (*FeedbackSur
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.SurveyID, &respondentID, &i.RespondentType, &responseData, &overallScore, &i.SubmittedAt, &ipAddress, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan survey response"}
 		}
-		if respondentID.Valid { i.RespondentID = &respondentID.V }
-		if len(responseData) > 0 { i.ResponseData = responseData }
-		if overallScore.Valid { i.OverallScore = &overallScore.V }
-		if ipAddress.Valid { i.IPAddress = &ipAddress.V }
+		if respondentID.Valid {
+			i.RespondentID = &respondentID.V
+		}
+		if len(responseData) > 0 {
+			i.ResponseData = responseData
+		}
+		if overallScore.Valid {
+			i.OverallScore = &overallScore.V
+		}
+		if ipAddress.Valid {
+			i.IPAddress = &ipAddress.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -112,9 +132,15 @@ func (s *Service) ListFeedbackNPSScores(ctx context.Context) (*FeedbackNPSScoreL
 		if err := rows.Scan(&i.ID, &i.TenantID, &departmentID, &doctorID, &i.Score, &i.Category, &responseID, &i.Period, &i.CalculatedAt, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan NPS score"}
 		}
-		if departmentID.Valid { i.DepartmentID = &departmentID.V }
-		if doctorID.Valid { i.DoctorID = &doctorID.V }
-		if responseID.Valid { i.ResponseID = &responseID.V }
+		if departmentID.Valid {
+			i.DepartmentID = &departmentID.V
+		}
+		if doctorID.Valid {
+			i.DoctorID = &doctorID.V
+		}
+		if responseID.Valid {
+			i.ResponseID = &responseID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -208,10 +234,18 @@ func (s *Service) ListFeedbackComplaints(ctx context.Context) (*FeedbackComplain
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ComplaintNumber, &i.ComplainantName, &complainantContact, &i.ComplaintType, &i.Description, &i.Severity, &i.Status, &assignedTo, &resolutionNotes, &resolvedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan complaint"}
 		}
-		if complainantContact.Valid { i.ComplainantContact = &complainantContact.V }
-		if assignedTo.Valid { i.AssignedTo = &assignedTo.V }
-		if resolutionNotes.Valid { i.ResolutionNotes = &resolutionNotes.V }
-		if resolvedAt.Valid { i.ResolvedAt = &resolvedAt.V }
+		if complainantContact.Valid {
+			i.ComplainantContact = &complainantContact.V
+		}
+		if assignedTo.Valid {
+			i.AssignedTo = &assignedTo.V
+		}
+		if resolutionNotes.Valid {
+			i.ResolutionNotes = &resolutionNotes.V
+		}
+		if resolvedAt.Valid {
+			i.ResolvedAt = &resolvedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -276,12 +310,24 @@ func (s *Service) ListFeedbackImprovementTracking(ctx context.Context) (*Feedbac
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ImprovementTitle, &description, &sourceFeedbackID, &i.Category, &i.Priority, &i.Status, &assignedTo, &targetDate, &completedDate, &impactScore, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan improvement tracking"}
 		}
-		if description.Valid { i.Description = &description.V }
-		if sourceFeedbackID.Valid { i.SourceFeedbackID = &sourceFeedbackID.V }
-		if assignedTo.Valid { i.AssignedTo = &assignedTo.V }
-		if targetDate.Valid { i.TargetDate = &targetDate.V }
-		if completedDate.Valid { i.CompletedDate = &completedDate.V }
-		if impactScore.Valid { i.ImpactScore = &impactScore.V }
+		if description.Valid {
+			i.Description = &description.V
+		}
+		if sourceFeedbackID.Valid {
+			i.SourceFeedbackID = &sourceFeedbackID.V
+		}
+		if assignedTo.Valid {
+			i.AssignedTo = &assignedTo.V
+		}
+		if targetDate.Valid {
+			i.TargetDate = &targetDate.V
+		}
+		if completedDate.Valid {
+			i.CompletedDate = &completedDate.V
+		}
+		if impactScore.Valid {
+			i.ImpactScore = &impactScore.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -314,8 +360,12 @@ func (s *Service) ListFeedbackForms(ctx context.Context) (*FeedbackFormListRespo
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.FormName, &i.FormType, &formSchema, &i.IsActive, &createdBy, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan feedback form"}
 		}
-		if len(formSchema) > 0 { i.FormSchema = formSchema }
-		if createdBy.Valid { i.CreatedBy = &createdBy.V }
+		if len(formSchema) > 0 {
+			i.FormSchema = formSchema
+		}
+		if createdBy.Valid {
+			i.CreatedBy = &createdBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -348,8 +398,12 @@ func (s *Service) ListFeedbackResponseManagement(ctx context.Context) (*Feedback
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.FeedbackID, &i.FeedbackType, &i.ResponseText, &respondedBy, &responseChannel, &i.IsPublic, &i.RespondedAt, &i.CreatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan response management"}
 		}
-		if respondedBy.Valid { i.RespondedBy = &respondedBy.V }
-		if responseChannel.Valid { i.ResponseChannel = &responseChannel.V }
+		if respondedBy.Valid {
+			i.RespondedBy = &respondedBy.V
+		}
+		if responseChannel.Valid {
+			i.ResponseChannel = &responseChannel.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -381,8 +435,12 @@ func (s *Service) ListFeedbackEscalationWorkflows(ctx context.Context) (*Feedbac
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.EscalationName, &i.TriggerCondition, &triggerThreshold, &i.EscalationLevels, &i.NotifyRoles, &i.AutoAssign, &slaHours, &i.IsActive, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan escalation workflow"}
 		}
-		if triggerThreshold.Valid { i.TriggerThreshold = &triggerThreshold.V }
-		if slaHours.Valid { i.SLAHours = &slaHours.V }
+		if triggerThreshold.Valid {
+			i.TriggerThreshold = &triggerThreshold.V
+		}
+		if slaHours.Valid {
+			i.SLAHours = &slaHours.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -416,9 +474,15 @@ func (s *Service) ListFeedbackSatisfactionReports(ctx context.Context) (*Feedbac
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ReportName, &i.ReportType, &reportConfig, &i.PeriodStart, &i.PeriodEnd, &generatedBy, &fileURL, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan satisfaction report"}
 		}
-		if len(reportConfig) > 0 { i.ReportConfig = reportConfig }
-		if generatedBy.Valid { i.GeneratedBy = &generatedBy.V }
-		if fileURL.Valid { i.FileURL = &fileURL.V }
+		if len(reportConfig) > 0 {
+			i.ReportConfig = reportConfig
+		}
+		if generatedBy.Valid {
+			i.GeneratedBy = &generatedBy.V
+		}
+		if fileURL.Valid {
+			i.FileURL = &fileURL.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

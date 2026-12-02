@@ -37,21 +37,51 @@ func (s *Service) ListCorporateClients(ctx context.Context) (*CorporateClientLis
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.CompanyName, &cc, &it, &cpn, &ce, &cp, &ad, &ci, &st, &pc, &co, &asd, &aed, &cv, &ec, &i.PaymentTerms, &cl, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate client"}
 		}
-		if cc.Valid { i.CompanyCode = &cc.V }
-		if it.Valid { i.IndustryType = &it.V }
-		if cpn.Valid { i.ContactPersonName = &cpn.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if cp.Valid { i.ContactPhone = &cp.V }
-		if ad.Valid { i.Address = &ad.V }
-		if ci.Valid { i.City = &ci.V }
-		if st.Valid { i.State = &st.V }
-		if pc.Valid { i.Pincode = &pc.V }
-		if co.Valid { i.Country = &co.V }
-		if asd.Valid { i.AgreementStartDate = &asd.V }
-		if aed.Valid { i.AgreementEndDate = &aed.V }
-		if cv.Valid { i.ContractValue = &cv.V }
-		if ec.Valid { i.EmployeeCount = &ec.V }
-		if cl.Valid { i.CreditLimit = &cl.V }
+		if cc.Valid {
+			i.CompanyCode = &cc.V
+		}
+		if it.Valid {
+			i.IndustryType = &it.V
+		}
+		if cpn.Valid {
+			i.ContactPersonName = &cpn.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if cp.Valid {
+			i.ContactPhone = &cp.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if ci.Valid {
+			i.City = &ci.V
+		}
+		if st.Valid {
+			i.State = &st.V
+		}
+		if pc.Valid {
+			i.Pincode = &pc.V
+		}
+		if co.Valid {
+			i.Country = &co.V
+		}
+		if asd.Valid {
+			i.AgreementStartDate = &asd.V
+		}
+		if aed.Valid {
+			i.AgreementEndDate = &aed.V
+		}
+		if cv.Valid {
+			i.ContractValue = &cv.V
+		}
+		if ec.Valid {
+			i.EmployeeCount = &ec.V
+		}
+		if cl.Valid {
+			i.CreditLimit = &cl.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -84,10 +114,18 @@ func (s *Service) ListCorporateHealthCheckups(ctx context.Context) (*CorporateHe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.CheckupName, &i.CheckupType, &pc, &sd, &cd, &loc, &i.TotalEmployees, &i.CompletedCount, &i.PendingCount, &i.AbnormalCount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate health checkup"}
 		}
-		if pc.Valid { i.PackageCode = &pc.V }
-		if sd.Valid { i.ScheduledDate = &sd.V }
-		if cd.Valid { i.CompletedDate = &cd.V }
-		if loc.Valid { i.Location = &loc.V }
+		if pc.Valid {
+			i.PackageCode = &pc.V
+		}
+		if sd.Valid {
+			i.ScheduledDate = &sd.V
+		}
+		if cd.Valid {
+			i.CompletedDate = &cd.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -120,19 +158,45 @@ func (s *Service) ListCorporatePreEmployment(ctx context.Context) (*CorporatePre
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.CandidateName, &ce, &cp, &pa, &dept, &sd, &st, &mfs, &dtr, &vtr, &htr, &cxr, &ecgr, &i.OverallStatus, &rem, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate pre-employment"}
 		}
-		if ce.Valid { i.CandidateEmail = &ce.V }
-		if cp.Valid { i.CandidatePhone = &cp.V }
-		if pa.Valid { i.PositionApplied = &pa.V }
-		if dept.Valid { i.Department = &dept.V }
-		if sd.Valid { i.ScreeningDate = &sd.V }
-		if st.Valid { i.ScreeningType = &st.V }
-		if mfs.Valid { i.MedicalFitnessStatus = &mfs.V }
-		if dtr.Valid { i.DrugTestResult = &dtr.V }
-		if vtr.Valid { i.VisionTestResult = &vtr.V }
-		if htr.Valid { i.HearingTestResult = &htr.V }
-		if cxr.Valid { i.ChestXrayResult = &cxr.V }
-		if ecgr.Valid { i.ECGResult = &ecgr.V }
-		if rem.Valid { i.Remarks = &rem.V }
+		if ce.Valid {
+			i.CandidateEmail = &ce.V
+		}
+		if cp.Valid {
+			i.CandidatePhone = &cp.V
+		}
+		if pa.Valid {
+			i.PositionApplied = &pa.V
+		}
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if sd.Valid {
+			i.ScreeningDate = &sd.V
+		}
+		if st.Valid {
+			i.ScreeningType = &st.V
+		}
+		if mfs.Valid {
+			i.MedicalFitnessStatus = &mfs.V
+		}
+		if dtr.Valid {
+			i.DrugTestResult = &dtr.V
+		}
+		if vtr.Valid {
+			i.VisionTestResult = &vtr.V
+		}
+		if htr.Valid {
+			i.HearingTestResult = &htr.V
+		}
+		if cxr.Valid {
+			i.ChestXrayResult = &cxr.V
+		}
+		if ecgr.Valid {
+			i.ECGResult = &ecgr.V
+		}
+		if rem.Valid {
+			i.Remarks = &rem.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -167,17 +231,39 @@ func (s *Service) ListCorporateOccupationalHealth(ctx context.Context) (*Corpora
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.EmployeeID, &i.EmployeeName, &dept, &des, &wl, &he, &pp, &pc, &msd, &lme, &nme, &fcs, &hrl, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate occupational health"}
 		}
-		if dept.Valid { i.Department = &dept.V }
-		if des.Valid { i.Designation = &des.V }
-		if wl.Valid { i.WorkLocation = &wl.V }
-		if he.Valid { i.HazardExposure = &he.V }
-		if pp.Valid { i.PPEProvided = &pp.V }
-		if pc.Valid { i.PPECompliance = &pc.V }
-		if msd.Valid { i.MedicalSurveillanceDue = &msd.V }
-		if lme.Valid { i.LastMedicalExam = &lme.V }
-		if nme.Valid { i.NextMedicalExam = &nme.V }
-		if fcs.Valid { i.FitnessCertificateStatus = &fcs.V }
-		if hrl.Valid { i.HealthRiskLevel = &hrl.V }
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if des.Valid {
+			i.Designation = &des.V
+		}
+		if wl.Valid {
+			i.WorkLocation = &wl.V
+		}
+		if he.Valid {
+			i.HazardExposure = &he.V
+		}
+		if pp.Valid {
+			i.PPEProvided = &pp.V
+		}
+		if pc.Valid {
+			i.PPECompliance = &pc.V
+		}
+		if msd.Valid {
+			i.MedicalSurveillanceDue = &msd.V
+		}
+		if lme.Valid {
+			i.LastMedicalExam = &lme.V
+		}
+		if nme.Valid {
+			i.NextMedicalExam = &nme.V
+		}
+		if fcs.Valid {
+			i.FitnessCertificateStatus = &fcs.V
+		}
+		if hrl.Valid {
+			i.HealthRiskLevel = &hrl.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -211,12 +297,24 @@ func (s *Service) ListCorporateWellnessPrograms(ctx context.Context) (*Corporate
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.ProgramName, &i.ProgramType, &desc, &sd, &ed, &i.TargetParticipants, &i.EnrolledCount, &i.CompletedCount, &pc, &fn, &loc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate wellness program"}
 		}
-		if desc.Valid { i.Description = &desc.V }
-		if sd.Valid { i.StartDate = &sd.V }
-		if ed.Valid { i.EndDate = &ed.V }
-		if pc.Valid { i.ProgramCost = &pc.V }
-		if fn.Valid { i.FacilitatorName = &fn.V }
-		if loc.Valid { i.Location = &loc.V }
+		if desc.Valid {
+			i.Description = &desc.V
+		}
+		if sd.Valid {
+			i.StartDate = &sd.V
+		}
+		if ed.Valid {
+			i.EndDate = &ed.V
+		}
+		if pc.Valid {
+			i.ProgramCost = &pc.V
+		}
+		if fn.Valid {
+			i.FacilitatorName = &fn.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -248,10 +346,18 @@ func (s *Service) ListCorporateGroupBilling(ctx context.Context) (*CorporateGrou
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.InvoiceNumber, &id, &dd, &bps, &bpe, &i.HealthCheckupCharges, &i.ConsultationCharges, &i.ProcedureCharges, &i.MedicineCharges, &i.OtherCharges, &i.DiscountAmount, &i.TaxAmount, &i.TotalAmount, &i.AmountPaid, &i.BalanceDue, &i.PaymentStatus, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate group billing"}
 		}
-		if id.Valid { i.InvoiceDate = &id.V }
-		if dd.Valid { i.DueDate = &dd.V }
-		if bps.Valid { i.BillingPeriodStart = &bps.V }
-		if bpe.Valid { i.BillingPeriodEnd = &bpe.V }
+		if id.Valid {
+			i.InvoiceDate = &id.V
+		}
+		if dd.Valid {
+			i.DueDate = &dd.V
+		}
+		if bps.Valid {
+			i.BillingPeriodStart = &bps.V
+		}
+		if bpe.Valid {
+			i.BillingPeriodEnd = &bpe.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -285,12 +391,24 @@ func (s *Service) ListCorporateHealthCamps(ctx context.Context) (*CorporateHealt
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.CampName, &i.CampType, &cd, &loc, &ad, &ci, &st, &i.TotalRegistrations, &i.AttendedCount, &i.DoctorsAssigned, &i.ParamedicsAssigned, &cc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate health camp"}
 		}
-		if cd.Valid { i.CampDate = &cd.V }
-		if loc.Valid { i.Location = &loc.V }
-		if ad.Valid { i.Address = &ad.V }
-		if ci.Valid { i.City = &ci.V }
-		if st.Valid { i.State = &st.V }
-		if cc.Valid { i.CampCost = &cc.V }
+		if cd.Valid {
+			i.CampDate = &cd.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		if ad.Valid {
+			i.Address = &ad.V
+		}
+		if ci.Valid {
+			i.City = &ci.V
+		}
+		if st.Valid {
+			i.State = &st.V
+		}
+		if cc.Valid {
+			i.CampCost = &cc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -324,22 +442,54 @@ func (s *Service) ListCorporateEmployeeHealthRecords(ctx context.Context) (*Corp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.EmployeeID, &i.EmployeeName, &g, &dob, &bg, &dept, &des, &cp, &ce, &ecn, &ecp, &ka, &cc, &cm, &lcd, &ncd, &bmi, &bp, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate employee health record"}
 		}
-		if g.Valid { i.Gender = &g.V }
-		if dob.Valid { i.DateOfBirth = &dob.V }
-		if bg.Valid { i.BloodGroup = &bg.V }
-		if dept.Valid { i.Department = &dept.V }
-		if des.Valid { i.Designation = &des.V }
-		if cp.Valid { i.ContactPhone = &cp.V }
-		if ce.Valid { i.ContactEmail = &ce.V }
-		if ecn.Valid { i.EmergencyContactName = &ecn.V }
-		if ecp.Valid { i.EmergencyContactPhone = &ecp.V }
-		if ka.Valid { i.KnownAllergies = &ka.V }
-		if cc.Valid { i.ChronicConditions = &cc.V }
-		if cm.Valid { i.CurrentMedications = &cm.V }
-		if lcd.Valid { i.LastCheckupDate = &lcd.V }
-		if ncd.Valid { i.NextCheckupDue = &ncd.V }
-		if bmi.Valid { i.BMI = &bmi.V }
-		if bp.Valid { i.BloodPressure = &bp.V }
+		if g.Valid {
+			i.Gender = &g.V
+		}
+		if dob.Valid {
+			i.DateOfBirth = &dob.V
+		}
+		if bg.Valid {
+			i.BloodGroup = &bg.V
+		}
+		if dept.Valid {
+			i.Department = &dept.V
+		}
+		if des.Valid {
+			i.Designation = &des.V
+		}
+		if cp.Valid {
+			i.ContactPhone = &cp.V
+		}
+		if ce.Valid {
+			i.ContactEmail = &ce.V
+		}
+		if ecn.Valid {
+			i.EmergencyContactName = &ecn.V
+		}
+		if ecp.Valid {
+			i.EmergencyContactPhone = &ecp.V
+		}
+		if ka.Valid {
+			i.KnownAllergies = &ka.V
+		}
+		if cc.Valid {
+			i.ChronicConditions = &cc.V
+		}
+		if cm.Valid {
+			i.CurrentMedications = &cm.V
+		}
+		if lcd.Valid {
+			i.LastCheckupDate = &lcd.V
+		}
+		if ncd.Valid {
+			i.NextCheckupDue = &ncd.V
+		}
+		if bmi.Valid {
+			i.BMI = &bmi.V
+		}
+		if bp.Valid {
+			i.BloodPressure = &bp.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -374,14 +524,30 @@ func (s *Service) ListCorporateSafetyAudits(ctx context.Context) (*CorporateSafe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &ad, &an, &at, &wa, &i.FindingsCount, &i.CriticalFindings, &i.MajorFindings, &i.MinorFindings, &rec, &ca, &cs, &nad, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate safety audit"}
 		}
-		if ad.Valid { i.AuditDate = &ad.V }
-		if an.Valid { i.AuditorName = &an.V }
-		if at.Valid { i.AuditType = &at.V }
-		if wa.Valid { i.WorkArea = &wa.V }
-		if rec.Valid { i.Recommendations = &rec.V }
-		if ca.Valid { i.CorrectiveActions = &ca.V }
-		if cs.Valid { i.ComplianceScore = &cs.V }
-		if nad.Valid { i.NextAuditDue = &nad.V }
+		if ad.Valid {
+			i.AuditDate = &ad.V
+		}
+		if an.Valid {
+			i.AuditorName = &an.V
+		}
+		if at.Valid {
+			i.AuditType = &at.V
+		}
+		if wa.Valid {
+			i.WorkArea = &wa.V
+		}
+		if rec.Valid {
+			i.Recommendations = &rec.V
+		}
+		if ca.Valid {
+			i.CorrectiveActions = &ca.V
+		}
+		if cs.Valid {
+			i.ComplianceScore = &cs.V
+		}
+		if nad.Valid {
+			i.NextAuditDue = &nad.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -414,12 +580,24 @@ func (s *Service) ListCorporateVaccinationDrives(ctx context.Context) (*Corporat
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.VaccineName, &vt, &mfr, &bn, &dd, &loc, &i.TargetCount, &i.VaccinatedCount, &i.AdverseEventsCount, &cd, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate vaccination drive"}
 		}
-		if vt.Valid { i.VaccineType = &vt.V }
-		if mfr.Valid { i.Manufacturer = &mfr.V }
-		if bn.Valid { i.BatchNumber = &bn.V }
-		if dd.Valid { i.DriveDate = &dd.V }
-		if loc.Valid { i.Location = &loc.V }
-		if cd.Valid { i.ConductingDoctor = &cd.V }
+		if vt.Valid {
+			i.VaccineType = &vt.V
+		}
+		if mfr.Valid {
+			i.Manufacturer = &mfr.V
+		}
+		if bn.Valid {
+			i.BatchNumber = &bn.V
+		}
+		if dd.Valid {
+			i.DriveDate = &dd.V
+		}
+		if loc.Valid {
+			i.Location = &loc.V
+		}
+		if cd.Valid {
+			i.ConductingDoctor = &cd.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -453,13 +631,27 @@ func (s *Service) ListCorporateMentalWellness(ctx context.Context) (*CorporateMe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.ProgramName, &pt, &cn, &i.SessionCount, &i.ParticipantsEnrolled, &i.SessionsCompleted, &sas, &ehn, &sd, &ed, &pc, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate mental wellness"}
 		}
-		if pt.Valid { i.ProgramType = &pt.V }
-		if cn.Valid { i.CounselorName = &cn.V }
-		if sas.Valid { i.StressAssessmentScore = &sas.V }
-		if ehn.Valid { i.EAPHotlineNumber = &ehn.V }
-		if sd.Valid { i.StartDate = &sd.V }
-		if ed.Valid { i.EndDate = &ed.V }
-		if pc.Valid { i.ProgramCost = &pc.V }
+		if pt.Valid {
+			i.ProgramType = &pt.V
+		}
+		if cn.Valid {
+			i.CounselorName = &cn.V
+		}
+		if sas.Valid {
+			i.StressAssessmentScore = &sas.V
+		}
+		if ehn.Valid {
+			i.EAPHotlineNumber = &ehn.V
+		}
+		if sd.Valid {
+			i.StartDate = &sd.V
+		}
+		if ed.Valid {
+			i.EndDate = &ed.V
+		}
+		if pc.Valid {
+			i.ProgramCost = &pc.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -493,13 +685,27 @@ func (s *Service) ListCorporateHealthReports(ctx context.Context) (*CorporateHea
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.ClientID, &i.ReportName, &rp, &rt, &i.TotalEmployees, &i.ActiveEmployees, &i.HealthCheckupsCompleted, &i.AbnormalResultsCount, &i.HighRiskEmployees, &wpp, &vc, &tr, &oa, &gb, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan corporate health report"}
 		}
-		if rp.Valid { i.ReportPeriod = &rp.V }
-		if rt.Valid { i.ReportType = &rt.V }
-		if wpp.Valid { i.WellnessProgramParticipation = &wpp.V }
-		if vc.Valid { i.VaccinationCoverage = &vc.V }
-		if tr.Valid { i.TotalRevenue = &tr.V }
-		if oa.Valid { i.OutstandingAmount = &oa.V }
-		if gb.Valid { i.GeneratedBy = &gb.V }
+		if rp.Valid {
+			i.ReportPeriod = &rp.V
+		}
+		if rt.Valid {
+			i.ReportType = &rt.V
+		}
+		if wpp.Valid {
+			i.WellnessProgramParticipation = &wpp.V
+		}
+		if vc.Valid {
+			i.VaccinationCoverage = &vc.V
+		}
+		if tr.Valid {
+			i.TotalRevenue = &tr.V
+		}
+		if oa.Valid {
+			i.OutstandingAmount = &oa.V
+		}
+		if gb.Valid {
+			i.GeneratedBy = &gb.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {

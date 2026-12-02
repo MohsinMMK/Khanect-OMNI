@@ -35,9 +35,15 @@ func (s *Service) ListDentalCharting(ctx context.Context) (*DentalChartingListRe
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ToothNumber, &surface, &i.Condition, &notes, &chartedBy, &i.ChartedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dental charting"}
 		}
-		if surface.Valid { i.Surface = &surface.V }
-		if notes.Valid { i.Notes = &notes.V }
-		if chartedBy.Valid { i.ChartedBy = &chartedBy.V }
+		if surface.Valid {
+			i.Surface = &surface.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
+		if chartedBy.Valid {
+			i.ChartedBy = &chartedBy.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -71,9 +77,15 @@ func (s *Service) ListDentalTreatmentPlans(ctx context.Context) (*DentalTreatmen
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.PlanName, &i.Diagnosis, &proposedTreatments, &i.EstimatedCost, &i.Status, &approvedBy, &approvedAt, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dental treatment plan"}
 		}
-		if len(proposedTreatments) > 0 { i.ProposedTreatments = proposedTreatments }
-		if approvedBy.Valid { i.ApprovedBy = &approvedBy.V }
-		if approvedAt.Valid { i.ApprovedAt = &approvedAt.V }
+		if len(proposedTreatments) > 0 {
+			i.ProposedTreatments = proposedTreatments
+		}
+		if approvedBy.Valid {
+			i.ApprovedBy = &approvedBy.V
+		}
+		if approvedAt.Valid {
+			i.ApprovedAt = &approvedAt.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -106,9 +118,15 @@ func (s *Service) ListDentalOrthodonticTracking(ctx context.Context) (*DentalOrt
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.TreatmentType, &i.StartDate, &estimatedEndDate, &actualEndDate, &progressNotes, &i.AdjustmentCount, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan orthodontic tracking"}
 		}
-		if estimatedEndDate.Valid { i.EstimatedEndDate = &estimatedEndDate.V }
-		if actualEndDate.Valid { i.ActualEndDate = &actualEndDate.V }
-		if progressNotes.Valid { i.ProgressNotes = &progressNotes.V }
+		if estimatedEndDate.Valid {
+			i.EstimatedEndDate = &estimatedEndDate.V
+		}
+		if actualEndDate.Valid {
+			i.ActualEndDate = &actualEndDate.V
+		}
+		if progressNotes.Valid {
+			i.ProgressNotes = &progressNotes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -142,11 +160,21 @@ func (s *Service) ListDentalOralSurgery(ctx context.Context) (*DentalOralSurgery
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ProcedureType, &toothNumber, &surgeonID, &i.SurgeryDate, &anesthesiaType, &complications, &postOpInstructions, &i.FollowUpRequired, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan oral surgery"}
 		}
-		if toothNumber.Valid { i.ToothNumber = &toothNumber.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
-		if anesthesiaType.Valid { i.AnesthesiaType = &anesthesiaType.V }
-		if complications.Valid { i.Complications = &complications.V }
-		if postOpInstructions.Valid { i.PostOpInstructions = &postOpInstructions.V }
+		if toothNumber.Valid {
+			i.ToothNumber = &toothNumber.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
+		if anesthesiaType.Valid {
+			i.AnesthesiaType = &anesthesiaType.V
+		}
+		if complications.Valid {
+			i.Complications = &complications.V
+		}
+		if postOpInstructions.Valid {
+			i.PostOpInstructions = &postOpInstructions.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -180,11 +208,21 @@ func (s *Service) ListDentalEndodontics(ctx context.Context) (*DentalEndodonticL
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ToothNumber, &i.ProcedureType, &canalsTreated, &fillingMaterial, &dentistID, &i.ProcedureDate, &outcome, &notes, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan endodontic"}
 		}
-		if canalsTreated.Valid { i.CanalsTreated = &canalsTreated.V }
-		if fillingMaterial.Valid { i.FillingMaterial = &fillingMaterial.V }
-		if dentistID.Valid { i.DentistID = &dentistID.V }
-		if outcome.Valid { i.Outcome = &outcome.V }
-		if notes.Valid { i.Notes = &notes.V }
+		if canalsTreated.Valid {
+			i.CanalsTreated = &canalsTreated.V
+		}
+		if fillingMaterial.Valid {
+			i.FillingMaterial = &fillingMaterial.V
+		}
+		if dentistID.Valid {
+			i.DentistID = &dentistID.V
+		}
+		if outcome.Valid {
+			i.Outcome = &outcome.V
+		}
+		if notes.Valid {
+			i.Notes = &notes.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -218,11 +256,21 @@ func (s *Service) ListDentalProsthodontics(ctx context.Context) (*DentalProsthod
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.RestorationType, &i.ToothNumbers, &material, &labOrderID, &shade, &dentistID, &insertionDate, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan prosthodontic"}
 		}
-		if material.Valid { i.Material = &material.V }
-		if labOrderID.Valid { i.LabOrderID = &labOrderID.V }
-		if shade.Valid { i.Shade = &shade.V }
-		if dentistID.Valid { i.DentistID = &dentistID.V }
-		if insertionDate.Valid { i.InsertionDate = &insertionDate.V }
+		if material.Valid {
+			i.Material = &material.V
+		}
+		if labOrderID.Valid {
+			i.LabOrderID = &labOrderID.V
+		}
+		if shade.Valid {
+			i.Shade = &shade.V
+		}
+		if dentistID.Valid {
+			i.DentistID = &dentistID.V
+		}
+		if insertionDate.Valid {
+			i.InsertionDate = &insertionDate.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -256,9 +304,15 @@ func (s *Service) ListDentalImaging(ctx context.Context) (*DentalImagingListResp
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.ImageType, &i.ImageURL, &i.ToothNumbers, &findings, &radiologistID, &i.ImageDate, &radiationDose, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dental imaging"}
 		}
-		if findings.Valid { i.Findings = &findings.V }
-		if radiologistID.Valid { i.RadiologistID = &radiologistID.V }
-		if radiationDose.Valid { i.RadiationDoseMs = &radiationDose.V }
+		if findings.Valid {
+			i.Findings = &findings.V
+		}
+		if radiologistID.Valid {
+			i.RadiologistID = &radiologistID.V
+		}
+		if radiationDose.Valid {
+			i.RadiationDoseMs = &radiationDose.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -293,11 +347,21 @@ func (s *Service) ListDentalPeriodontics(ctx context.Context) (*DentalPeriodonti
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.Diagnosis, &pocketDepths, &i.BleedingOnProbing, &mobilityGrades, &recessionMm, &treatmentPlan, &dentistID, &i.AssessmentDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan periodontic"}
 		}
-		if len(pocketDepths) > 0 { i.PocketDepths = pocketDepths }
-		if len(mobilityGrades) > 0 { i.MobilityGrades = mobilityGrades }
-		if recessionMm.Valid { i.RecessionMm = &recessionMm.V }
-		if treatmentPlan.Valid { i.TreatmentPlan = &treatmentPlan.V }
-		if dentistID.Valid { i.DentistID = &dentistID.V }
+		if len(pocketDepths) > 0 {
+			i.PocketDepths = pocketDepths
+		}
+		if len(mobilityGrades) > 0 {
+			i.MobilityGrades = mobilityGrades
+		}
+		if recessionMm.Valid {
+			i.RecessionMm = &recessionMm.V
+		}
+		if treatmentPlan.Valid {
+			i.TreatmentPlan = &treatmentPlan.V
+		}
+		if dentistID.Valid {
+			i.DentistID = &dentistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -331,11 +395,21 @@ func (s *Service) ListDentalPediatric(ctx context.Context) (*DentalPediatricList
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.AgeAtVisit, &primaryTeeth, &permanentTeeth, &cariesRisk, &i.FluorideApplied, &i.SealantsApplied, &behavioralNotes, &dentistID, &i.VisitDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan pediatric dentistry"}
 		}
-		if primaryTeeth.Valid { i.PrimaryTeethPresent = &primaryTeeth.V }
-		if permanentTeeth.Valid { i.PermanentTeethPresent = &permanentTeeth.V }
-		if cariesRisk.Valid { i.CariesRisk = &cariesRisk.V }
-		if behavioralNotes.Valid { i.BehavioralNotes = &behavioralNotes.V }
-		if dentistID.Valid { i.DentistID = &dentistID.V }
+		if primaryTeeth.Valid {
+			i.PrimaryTeethPresent = &primaryTeeth.V
+		}
+		if permanentTeeth.Valid {
+			i.PermanentTeethPresent = &permanentTeeth.V
+		}
+		if cariesRisk.Valid {
+			i.CariesRisk = &cariesRisk.V
+		}
+		if behavioralNotes.Valid {
+			i.BehavioralNotes = &behavioralNotes.V
+		}
+		if dentistID.Valid {
+			i.DentistID = &dentistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -370,12 +444,24 @@ func (s *Service) ListDentalImplants(ctx context.Context) (*DentalImplantListRes
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &implantBrand, &implantSize, &i.PlacementSite, &surgeonID, &i.PlacementDate, &loadingDate, &boneQuality, &stabilityValue, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dental implant"}
 		}
-		if implantBrand.Valid { i.ImplantBrand = &implantBrand.V }
-		if implantSize.Valid { i.ImplantSize = &implantSize.V }
-		if surgeonID.Valid { i.SurgeonID = &surgeonID.V }
-		if loadingDate.Valid { i.LoadingDate = &loadingDate.V }
-		if boneQuality.Valid { i.BoneQuality = &boneQuality.V }
-		if stabilityValue.Valid { i.StabilityValue = &stabilityValue.V }
+		if implantBrand.Valid {
+			i.ImplantBrand = &implantBrand.V
+		}
+		if implantSize.Valid {
+			i.ImplantSize = &implantSize.V
+		}
+		if surgeonID.Valid {
+			i.SurgeonID = &surgeonID.V
+		}
+		if loadingDate.Valid {
+			i.LoadingDate = &loadingDate.V
+		}
+		if boneQuality.Valid {
+			i.BoneQuality = &boneQuality.V
+		}
+		if stabilityValue.Valid {
+			i.StabilityValue = &stabilityValue.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -409,11 +495,21 @@ func (s *Service) ListDentalOralPathology(ctx context.Context) (*DentalOralPatho
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LesionLocation, &i.LesionDescription, &lesionType, &i.BiopsyTaken, &biopsyDate, &histopathDiagnosis, &pathologistID, &dentistID, &i.ExaminationDate, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan oral pathology"}
 		}
-		if lesionType.Valid { i.LesionType = &lesionType.V }
-		if biopsyDate.Valid { i.BiopsyDate = &biopsyDate.V }
-		if histopathDiagnosis.Valid { i.HistopathDiagnosis = &histopathDiagnosis.V }
-		if pathologistID.Valid { i.PathologistID = &pathologistID.V }
-		if dentistID.Valid { i.DentistID = &dentistID.V }
+		if lesionType.Valid {
+			i.LesionType = &lesionType.V
+		}
+		if biopsyDate.Valid {
+			i.BiopsyDate = &biopsyDate.V
+		}
+		if histopathDiagnosis.Valid {
+			i.HistopathDiagnosis = &histopathDiagnosis.V
+		}
+		if pathologistID.Valid {
+			i.PathologistID = &pathologistID.V
+		}
+		if dentistID.Valid {
+			i.DentistID = &dentistID.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
@@ -447,10 +543,18 @@ func (s *Service) ListDentalLabOrders(ctx context.Context) (*DentalLabOrderListR
 		if err := rows.Scan(&i.ID, &i.TenantID, &i.PatientID, &i.LabName, &i.OrderType, &i.WorkDescription, &dueDate, &receivedDate, &qualityCheckPassed, &cost, &i.Status, &i.CreatedAt, &i.UpdatedAt); err != nil {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to scan dental lab order"}
 		}
-		if dueDate.Valid { i.DueDate = &dueDate.V }
-		if receivedDate.Valid { i.ReceivedDate = &receivedDate.V }
-		if qualityCheckPassed.Valid { i.QualityCheckPassed = &qualityCheckPassed.V }
-		if cost.Valid { i.Cost = &cost.V }
+		if dueDate.Valid {
+			i.DueDate = &dueDate.V
+		}
+		if receivedDate.Valid {
+			i.ReceivedDate = &receivedDate.V
+		}
+		if qualityCheckPassed.Valid {
+			i.QualityCheckPassed = &qualityCheckPassed.V
+		}
+		if cost.Valid {
+			i.Cost = &cost.V
+		}
 		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
