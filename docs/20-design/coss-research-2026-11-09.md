@@ -1,4 +1,4 @@
-# coss (coss.com) research report: products, costs, free assets, and what it means for the Khanect OMNI migration
+# coss (coss.com) research report: products, costs, free assets, and what it means for the Khanect Omni Health migration
 
 **Research date:** 2026-11-09. Every fact below links to its source; the full list is at the end. Where a skeptic review found a scout's claim was wrong, this report uses the corrected value. Claims that could not be verified are marked **(unconfirmed)**.
 

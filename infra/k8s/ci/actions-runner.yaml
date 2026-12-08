@@ -37,7 +37,7 @@ spec:
                   name: github-runner-token
                   key: token
             - name: RUNNER_REPOSITORY_URL
-              value: "https://github.com/MohsinMMK/Khanect-OMNI"
+              value: "https://github.com/MohsinMMK/Khanect-Omni-Health"
             - name: RUNNER_WORK_DIRECTORY
               value: "/_work"
           volumeMounts:

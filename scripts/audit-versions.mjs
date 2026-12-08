@@ -177,7 +177,7 @@ const report = {
 if (jsonMode) {
   console.log(JSON.stringify(report, null, 2))
 } else {
-  console.log('Khanect OMNI — version audit')
+  console.log('Khanect Omni Health — version audit')
   console.log(`Generated: ${report.generatedAt}`)
   console.log('')
   console.log('Toolchain')

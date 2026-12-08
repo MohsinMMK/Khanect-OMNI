@@ -9,7 +9,7 @@
 
 # Troubleshooting Index
 
-Consolidated troubleshooting guide and quick reference for common issues in Khanect OMNI development and operations.
+Consolidated troubleshooting guide and quick reference for common issues in Khanect Omni Health development and operations.
 
 ---
 

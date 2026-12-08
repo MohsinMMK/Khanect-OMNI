@@ -42,7 +42,7 @@ Local validation: 20 maintenance regression tests passed; Vite+ 0.2.9 lint and 4
 
 ## Noncalled Go advisory review
 
-Completed CI [37997706472](https://github.com/MohsinMMK/Khanect-OMNI/actions/runs/37997706472) at `2a6b6c97ff27af977b114c322801f5427113d605` passed the official fork install (Go 1.27.2-encore), same PostgreSQL image pull, schema checks, full backend tests, and Govuln with **0 called vulnerabilities**. Frontend/version/UI/E2E checks passed; only the 2-high JavaScript gate failed. The historical image-pull cause remains unproven, although the gate recovered. A completed local package-level inventory independently identified the four noncalled advisories; JSON scanner exit 0 alone is not a clean result.
+Completed CI [37997706472](https://github.com/MohsinMMK/Khanect-Omni-Health/actions/runs/37997706472) at `2a6b6c97ff27af977b114c322801f5427113d605` passed the official fork install (Go 1.27.2-encore), same PostgreSQL image pull, schema checks, full backend tests, and Govuln with **0 called vulnerabilities**. Frontend/version/UI/E2E checks passed; only the 2-high JavaScript gate failed. The historical image-pull cause remains unproven, although the gate recovered. A completed local package-level inventory independently identified the four noncalled advisories; JSON scanner exit 0 alone is not a clean result.
 
 |Advisory|Affected dependency/path at that head|Reachability|Scoped disposition|
 |---|---|---|---|

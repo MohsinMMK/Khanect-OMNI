@@ -59,7 +59,7 @@ interface PersistedPlatformSettings {
 }
 
 const DEFAULT_SETTINGS: PersistedPlatformSettings = {
-  platformName: "Khanect OMNI Health",
+  platformName: "Khanect Omni Health",
   supportEmail: "support@khanect.com",
   emailNotifications: true,
   newHospitalAlerts: true,

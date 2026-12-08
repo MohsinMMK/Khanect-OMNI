@@ -1,2 +1,2 @@
-// Package backend is the Encore application root for Khanect OMNI backend services.
+// Package backend is the Encore application root for Khanect Omni Health backend services.
 package backend

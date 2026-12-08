@@ -144,7 +144,7 @@ export function AuthProductPanel() {
     <aside className="hidden min-h-[calc(100svh-6rem)] rounded-[22px] bg-[#003c33] p-6 text-white lg:block">
       <div className="flex h-full flex-col justify-between">
         <div>
-          <p className="mb-5 text-xs uppercase tracking-[0.12em] text-white/55">Khanect OMNI</p>
+          <p className="mb-5 text-xs uppercase tracking-[0.12em] text-white/55">Khanect Omni Health</p>
           <h2 className="max-w-md text-5xl leading-none tracking-[-0.03em] text-white">
             Hospital operations, held in one controlled system.
           </h2>

@@ -6,7 +6,7 @@
 
 ## 1. Intent and why
 
-The owner wants the Khanect OMNI web app (`apps/web-vite`, with the shared `packages/ui` / `@khanect/ui`) to follow **coss** (coss.com, by the Cal.com team) completely. coss is the single source of truth for the look, the components and the patterns, so the app uses whatever coss offers before anything else. The reason: coss is a mature, well-designed shadcn-style system built on Base UI, the stack the app already uses. Following it end to end gives a consistent, current design language, and the team stops maintaining a home-grown variant ("Luma / taupe" preset plus bespoke pieces).
+The owner wants the Khanect Omni Health web app (`apps/web-vite`, with the shared `packages/ui` / `@khanect/ui`) to follow **coss** (coss.com, by the Cal.com team) completely. coss is the single source of truth for the look, the components and the patterns, so the app uses whatever coss offers before anything else. The reason: coss is a mature, well-designed shadcn-style system built on Base UI, the stack the app already uses. Following it end to end gives a consistent, current design language, and the team stops maintaining a home-grown variant ("Luma / taupe" preset plus bespoke pieces).
 
 In the owner's words: everything comes from coss, no custom-made things, the latest coss components and patterns, colors and design language followed "through and through", documentation included.
 
