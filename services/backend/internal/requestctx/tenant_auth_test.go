@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"encore.dev/beta/errs"
 	"github.com/google/uuid"
 
 	bauth "backend/auth"
@@ -11,47 +12,72 @@ import (
 	"backend/tenant"
 )
 
-const testTenantID = "550e8400-e29b-41d4-a716-446655440000"
+const (
+	testTenantID      = "550e8400-e29b-41d4-a716-446655440000"
+	testOtherTenantID = "550e8400-e29b-41d4-a716-4466554400ff"
+	testUserID        = "550e8400-e29b-41d4-a716-446655440001"
+)
+
+func withTenant(id string) context.Context {
+	return tenant.WithTenantContext(context.Background(), &tenant.TenantContext{TenantID: id})
+}
 
 func TestRequireTenantUUID(t *testing.T) {
-	validTenantID := uuid.MustParse(testTenantID)
-
 	tests := []struct {
-		name    string
-		ctx     context.Context
-		want    uuid.UUID
-		wantErr bool
+		name     string
+		ctx      context.Context
+		want     uuid.UUID
+		wantCode errs.ErrCode
 	}{
 		{
-			name:    "missing tenant context denied",
-			ctx:     context.Background(),
-			want:    uuid.Nil,
-			wantErr: true,
+			name:     "missing tenant and user denied",
+			ctx:      context.Background(),
+			wantCode: errs.PermissionDenied,
 		},
 		{
-			name: "invalid tenant uuid denied",
-			ctx: tenant.WithTenantContext(context.Background(), &tenant.TenantContext{
-				TenantID: "not-a-uuid",
-			}),
-			want:    uuid.Nil,
-			wantErr: true,
+			name:     "invalid tenant uuid denied as permission error",
+			ctx:      withTenant("not-a-uuid"),
+			wantCode: errs.PermissionDenied,
 		},
 		{
-			name: "valid tenant accepted",
-			ctx: tenant.WithTenantContext(context.Background(), &tenant.TenantContext{
-				TenantID: testTenantID,
+			name:     "nil tenant uuid denied",
+			ctx:      withTenant(uuid.Nil.String()),
+			wantCode: errs.PermissionDenied,
+		},
+		{
+			name: "tenant context accepted",
+			ctx:  withTenant(testTenantID),
+			want: uuid.MustParse(testTenantID),
+		},
+		{
+			name: "falls back to the user on the context",
+			ctx: bauth.WithUserContext(context.Background(), &bauth.UserContext{
+				UserID: testUserID, TenantID: testTenantID, Role: string(rbac.RoleAdmin),
 			}),
-			want: validTenantID,
+			want: uuid.MustParse(testTenantID),
+		},
+		{
+			name: "user without tenant denied",
+			ctx: bauth.WithUserContext(context.Background(), &bauth.UserContext{
+				UserID: testUserID, Role: string(rbac.RoleAdmin),
+			}),
+			wantCode: errs.PermissionDenied,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := RequireTenantUUID(tt.ctx)
-			if tt.wantErr && err == nil {
-				t.Fatal("expected error")
+			if tt.wantCode != errs.OK {
+				if errs.Code(err) != tt.wantCode {
+					t.Fatalf("error = %v (code %v), want code %v", err, errs.Code(err), tt.wantCode)
+				}
+				if got != uuid.Nil {
+					t.Fatalf("tenant = %s on error, want nil", got)
+				}
+				return
 			}
-			if !tt.wantErr && err != nil {
+			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			if got != tt.want {
@@ -61,70 +87,18 @@ func TestRequireTenantUUID(t *testing.T) {
 	}
 }
 
-func TestRequireTenantUUIDFromAuthData(t *testing.T) {
-	validTenantID := uuid.MustParse(testTenantID)
-	originalAuthData := authData
-	defer func() { authData = originalAuthData }()
-
-	tests := []struct {
-		name    string
-		data    any
-		want    uuid.UUID
-		wantErr bool
-	}{
-		{
-			name:    "missing auth data denied",
-			data:    nil,
-			want:    uuid.Nil,
-			wantErr: true,
-		},
-		{
-			name:    "missing tenant id denied",
-			data:    map[string]interface{}{},
-			want:    uuid.Nil,
-			wantErr: true,
-		},
-		{
-			name: "invalid tenant uuid denied",
-			data: map[string]interface{}{
-				"tenant_id": "not-a-uuid",
-			},
-			want:    uuid.Nil,
-			wantErr: true,
-		},
-		{
-			name: "valid tenant accepted",
-			data: map[string]interface{}{
-				"tenant_id": testTenantID,
-			},
-			want: validTenantID,
-		},
-		{
-			name: "typed auth data remains fail closed",
-			data: &bauth.UserContext{
-				UserID:   "550e8400-e29b-41d4-a716-446655440001",
-				TenantID: testTenantID,
-				Role:     string(rbac.RoleAdmin),
-			},
-			want:    uuid.Nil,
-			wantErr: true,
-		},
+func TestRequireTenantUUID_TenantContextWins(t *testing.T) {
+	// Middleware puts the authenticated user's tenant on the context; a stale
+	// user value must not override it.
+	ctx := bauth.WithUserContext(withTenant(testTenantID), &bauth.UserContext{
+		UserID: testUserID, TenantID: testOtherTenantID, Role: string(rbac.RoleAdmin),
+	})
+	got, err := RequireTenantUUID(ctx)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
 	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			authData = func() any { return tt.data }
-			got, err := RequireTenantUUIDFromAuthData(context.Background())
-			if tt.wantErr && err == nil {
-				t.Fatal("expected error")
-			}
-			if !tt.wantErr && err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if got != tt.want {
-				t.Fatalf("tenant = %s, want %s", got, tt.want)
-			}
-		})
+	if got != uuid.MustParse(testTenantID) {
+		t.Fatalf("tenant = %s, want %s", got, testTenantID)
 	}
 }
 
@@ -154,8 +128,8 @@ func TestRoleFromContext(t *testing.T) {
 			want: rbac.RoleSuperAdmin,
 		},
 		{
-			name: "claims role fallback",
-			ctx: bauth.ContextWithClaims(context.Background(), &bauth.Claims{
+			name: "admin role",
+			ctx: bauth.WithUserContext(context.Background(), &bauth.UserContext{
 				Role: string(rbac.RoleAdmin),
 			}),
 			want: rbac.RoleAdmin,

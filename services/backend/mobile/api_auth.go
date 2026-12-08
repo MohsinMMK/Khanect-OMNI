@@ -3,6 +3,7 @@ package mobile
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -95,7 +96,7 @@ func (s *Service) ExchangeDeviceToken(ctx context.Context, req *ExchangeDeviceTo
 		 WHERE token_hash = $1 AND hospital_id = $2 AND revoked_at IS NULL AND expires_at > now()`,
 		req.TokenHash, tenantID).Scan(&tokenUserID, &expiresAt)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return &ExchangeDeviceTokenResponse{Valid: false}, nil
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to validate device token"}

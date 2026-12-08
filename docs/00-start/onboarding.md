@@ -1,6 +1,6 @@
 # New Developer Setup Guide
 
-Complete onboarding guide for setting up Khanect OMNI for local development.
+Complete onboarding guide for setting up Khanect Omni Health for local development.
 
 Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 
@@ -56,7 +56,7 @@ Encore 1.57.5 includes an older Go fork. Build with the verified official `encor
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/MohsinMMK/Khanect-OMNI.git
+git clone https://github.com/MohsinMMK/Khanect-Omni-Health.git
 cd Khanect-OMNI
 ```
 

@@ -39,7 +39,7 @@ echo ""
 # (e.g. DOKS actions-runner) are listed only if present.
 echo "CI runners: GitHub-hosted ubuntu-latest"
 echo "Optional registered self-hosted runners:"
-RUNNER_LIST=$(gh api repos/MohsinMMK/Khanect-OMNI/actions/runners --jq '.runners[] | "  \(.name): \(if .status == "online" then "🟢" else "🔴" end) \(.status) \(if .busy then "(busy)" else "(idle)" end)"' 2>/dev/null || true)
+RUNNER_LIST=$(gh api repos/MohsinMMK/Khanect-Omni-Health/actions/runners --jq '.runners[] | "  \(.name): \(if .status == "online" then "🟢" else "🔴" end) \(.status) \(if .busy then "(busy)" else "(idle)" end)"' 2>/dev/null || true)
 if [ -n "$RUNNER_LIST" ]; then
   echo "$RUNNER_LIST"
 else
@@ -48,4 +48,4 @@ fi
 echo ""
 
 # Show link
-echo "View details: https://github.com/MohsinMMK/Khanect-OMNI/actions/runs/$RUN_ID"
+echo "View details: https://github.com/MohsinMMK/Khanect-Omni-Health/actions/runs/$RUN_ID"

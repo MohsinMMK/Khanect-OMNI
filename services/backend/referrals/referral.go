@@ -3,6 +3,7 @@ package referrals
 import (
 	"context"
 	"database/sql"
+	"errors"
 
 	"encore.dev/beta/errs"
 	"github.com/google/uuid"
@@ -32,7 +33,7 @@ func (s *Service) CreateReferral(ctx context.Context, input *CreateReferralInput
 		FROM patients
 		WHERE id = $1 AND tenant_id = $2
 	`, input.PatientID, tenantID).Scan(&patientExists)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, &errs.Error{Code: errs.NotFound, Message: "patient not found"}
 	}
 	if err != nil {
@@ -327,7 +328,7 @@ func (s *Service) UpdateReferralStatus(ctx context.Context, id string, input *Up
 		&referral.Reason, &referral.Priority, &sql.Null[string]{}, &sql.Null[string]{}, &referral.Status,
 		&sql.Null[string]{}, &sql.Null[string]{}, &referral.CreatedAt, &referral.UpdatedAt,
 	)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return nil, &errs.Error{Code: errs.NotFound, Message: "referral not found"}
 	}
 	if err != nil {

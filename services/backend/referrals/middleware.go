@@ -6,7 +6,7 @@ import (
 	bauth "backend/auth"
 )
 
-//encore:middleware
+//encore:middleware target=all
 func ReferralsAuthMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
 	return bauth.RequireClinicalMiddleware(req, next)
 }

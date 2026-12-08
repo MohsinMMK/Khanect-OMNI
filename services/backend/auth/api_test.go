@@ -7,37 +7,26 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"testing"
-	"time"
 )
 
 func TestService_GetCurrentUser_Authenticated(t *testing.T) {
 	svc := &Service{}
 
-	claims := &Claims{
-		Subject:   "user-1",
-		Issuer:    "https://test.supabase.co",
-		Audience:  []string{"test-audience"},
-		ExpiresAt: time.Now().Add(1 * time.Hour),
-		IssuedAt:  time.Now(),
-		TokenID:   "token-123",
-		UserID:    "user-1",
-		TenantID:  "tenant-1",
-		Role:      "admin",
-		Email:     "test@example.com",
-	}
-
-	ctx := ContextWithClaims(context.Background(), claims)
-	ctx = ContextWithUser(ctx, &UserContext{UserID: "user-1", TenantID: "tenant-1", Role: "admin"})
+	ctx := ContextWithUser(context.Background(), &UserContext{
+		UserID: "user-1", TenantID: "tenant-1", Role: "admin", Email: "test@example.com",
+		StaffID: "user-1", Status: "active",
+	})
 
 	resp, err := svc.GetCurrentUser(ctx)
 	if err != nil {
 		t.Fatalf("GetCurrentUser() error = %v", err)
 	}
-	if resp.UserID != "user-1" {
-		t.Errorf("UserID = %v, want %v", resp.UserID, "user-1")
+	want := &CurrentUserResponse{
+		UserID: "user-1", TenantID: "tenant-1", Role: "admin", Email: "test@example.com",
+		StaffID: "user-1", Status: "active",
 	}
-	if resp.TenantID != "tenant-1" {
-		t.Errorf("TenantID = %v, want %v", resp.TenantID, "tenant-1")
+	if !reflect.DeepEqual(resp, want) {
+		t.Errorf("GetCurrentUser() = %+v, want %+v", resp, want)
 	}
 }
 

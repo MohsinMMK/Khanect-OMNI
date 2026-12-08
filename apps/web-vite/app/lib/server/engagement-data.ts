@@ -1,9 +1,14 @@
 /**
- * Engagement data helpers — proxy to Encore backend.
+ * Engagement data helpers — proxy to the Encore engagement service.
+ *
+ * The engagement endpoints are `auth` endpoints: the shared encoreFetch
+ * forwards the caller's Supabase bearer token (sent by jwtInterceptorMiddleware)
+ * and the backend derives tenant, user and role from that token. No identity is
+ * sent in headers. Backend paths are `/engagement/...` (no `/api` prefix).
  */
 
 import type { UpdateReminderInput } from "@khanect/data-layer";
-import { getEncoreApiBaseUrl } from "./encore-fetch";
+import { encoreFetch } from "./encore-fetch";
 import { safeServerError } from "./safe-error";
 
 export interface HealthTimelineEvent {
@@ -61,152 +66,72 @@ export interface HealthEducationListResponse {
   articles: HealthEducationArticle[];
 }
 
-async function encoreFetch(
-  path: string,
-  options: RequestInit,
-  tenantId: string,
-  userId: string,
-  role: string,
-) {
-  const response = await fetch(`${getEncoreApiBaseUrl()}/api${path}`, {
-    ...options,
-    headers: {
-      ...options.headers,
-      "Content-Type": "application/json",
-      "X-Tenant-ID": tenantId,
-      "X-User-ID": userId,
-      "X-User-Role": role,
-    },
-  });
-
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw safeServerError("Engagement request failed", { path, status: response.status, body });
+async function engagementFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  try {
+    return await encoreFetch<T>(path, init);
+  } catch (error) {
+    throw safeServerError("Engagement request failed", { path, error });
   }
-
-  return response.json();
 }
 
-export async function fetchHealthTimeline(
-  patientId: string,
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<HealthTimelineResponse> {
-  return encoreFetch(
-    `/engagement/timeline/${encodeURIComponent(patientId)}`,
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function fetchHealthTimeline(patientId: string): Promise<HealthTimelineResponse> {
+  return engagementFetch(`/engagement/timeline/${encodeURIComponent(patientId)}`, {
+    method: "GET",
+  });
 }
 
-export async function createTimelineEvent(
-  data: {
-    patient_id: string;
-    type: string;
-    date: string;
-    title: string;
-    description?: string;
-    provider?: string;
-    department?: string;
-  },
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<HealthTimelineEvent> {
-  return encoreFetch(
-    "/engagement/timeline",
-    { method: "POST", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function createTimelineEvent(data: {
+  patient_id: string;
+  type: string;
+  date: string;
+  title: string;
+  description?: string;
+  provider?: string;
+  department?: string;
+}): Promise<HealthTimelineEvent> {
+  return engagementFetch("/engagement/timeline", { method: "POST", body: JSON.stringify(data) });
 }
 
-export async function fetchReminders(
-  patientId: string,
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<ReminderListResponse> {
-  return encoreFetch(
-    `/engagement/reminders/${encodeURIComponent(patientId)}`,
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function fetchReminders(patientId: string): Promise<ReminderListResponse> {
+  return engagementFetch(`/engagement/reminders/${encodeURIComponent(patientId)}`, {
+    method: "GET",
+  });
 }
 
-export async function createReminder(
-  data: {
-    patient_id: string;
-    appointment_id?: string;
-    type: string;
-    scheduled_at: string;
-    content?: string;
-  },
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<Reminder> {
-  return encoreFetch(
-    "/engagement/reminders",
-    { method: "POST", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function createReminder(data: {
+  patient_id: string;
+  appointment_id?: string;
+  type: string;
+  scheduled_at: string;
+  content?: string;
+}): Promise<Reminder> {
+  return engagementFetch("/engagement/reminders", { method: "POST", body: JSON.stringify(data) });
 }
 
-export async function updateReminder(
-  id: string,
-  data: UpdateReminderInput,
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<Reminder> {
-  return encoreFetch(
-    `/engagement/reminders/${encodeURIComponent(id)}`,
-    { method: "PATCH", body: JSON.stringify(data) },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function updateReminder(id: string, data: UpdateReminderInput): Promise<Reminder> {
+  return engagementFetch(`/engagement/reminders/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
 }
 
-export async function deleteReminder(
-  id: string,
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<void> {
-  await encoreFetch(
-    `/engagement/reminders/${encodeURIComponent(id)}`,
-    { method: "DELETE" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function deleteReminder(id: string): Promise<void> {
+  await engagementFetch<unknown>(`/engagement/reminders/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }
 
-export async function fetchAllReminders(ctx: {
-  tenantId: string;
-  userId: string;
-  role: string;
-}): Promise<ReminderListResponse> {
-  return encoreFetch(
-    "/engagement/reminders",
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+export async function fetchAllReminders(): Promise<ReminderListResponse> {
+  return engagementFetch("/engagement/reminders", { method: "GET" });
 }
 
-export async function fetchHealthEducation(
-  input: { language?: string; category?: string },
-  ctx: { tenantId: string; userId: string; role: string },
-): Promise<HealthEducationListResponse> {
+export async function fetchHealthEducation(input: {
+  language?: string;
+  category?: string;
+}): Promise<HealthEducationListResponse> {
   const params = new URLSearchParams();
   if (input.language) params.set("language", input.language);
   if (input.category) params.set("category", input.category);
   const qs = params.toString();
-  return encoreFetch(
-    `/engagement/education${qs ? "?" + qs : ""}`,
-    { method: "GET" },
-    ctx.tenantId,
-    ctx.userId,
-    ctx.role,
-  );
+  return engagementFetch(`/engagement/education${qs ? "?" + qs : ""}`, { method: "GET" });
 }

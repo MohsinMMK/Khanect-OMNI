@@ -4,12 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -73,9 +71,6 @@ func GetTenantID(ctx context.Context) string {
 }
 
 func GetTokenID(ctx context.Context) string {
-	if claims := GetClaims(ctx); claims != nil {
-		return claims.TokenID
-	}
 	tokenID, _ := ctx.Value(contextKeyTokenID).(string)
 	return tokenID
 }
@@ -137,42 +132,9 @@ func NewHTTPMiddleware(config *Config) func(http.Handler) http.Handler {
 	}
 }
 
-// mockVerifier is a test double for TokenVerifier.
-type mockVerifier struct {
-	claims *Claims
-	err    error
-}
-
-func (m *mockVerifier) VerifyToken(tokenString string) (*Claims, error) {
-	if m.err != nil {
-		return nil, m.err
-	}
-	return m.claims, nil
-}
-
 // generateTestRSAKey generates a test RSA key pair.
 func generateTestRSAKey() (*rsa.PrivateKey, error) {
 	return rsa.GenerateKey(rand.Reader, 2048)
-}
-
-// generateValidToken creates a valid JWT token for testing.
-func generateValidToken(privateKey *rsa.PrivateKey, claims *Claims) (string, error) {
-	jwtClaims := jwt.MapClaims{
-		"sub":         claims.Subject,
-		"iss":         claims.Issuer,
-		"aud":         claims.Audience,
-		"exp":         claims.ExpiresAt.Unix(),
-		"iat":         claims.IssuedAt.Unix(),
-		"nbf":         claims.NotBefore.Unix(),
-		"jti":         claims.TokenID,
-		"x-user-id":   claims.UserID,
-		"x-tenant-id": claims.TenantID,
-		"x-role":      claims.Role,
-		"email":       claims.Email,
-	}
-
-	token := jwt.NewWithClaims(jwt.SigningMethodRS256, jwtClaims)
-	return token.SignedString(privateKey)
 }
 
 // generateExpiredToken creates an expired JWT token for testing.
@@ -332,7 +294,7 @@ func TestContextWithUser(t *testing.T) {
 
 	// Inject user context
 	ctx = ContextWithUser(ctx, userCtx)
-	ctx = ContextWithClaims(ctx, &Claims{TokenID: "token-789"})
+	ctx = context.WithValue(ctx, contextKeyTokenID, "token-789")
 	ctx = context.WithValue(ctx, contextKeyCorrelationID, "corr-abc")
 
 	// Verify extraction
@@ -352,13 +314,10 @@ func TestContextWithUser(t *testing.T) {
 		t.Errorf("GetCorrelationID() = %v, want %v", got, "corr-abc")
 	}
 
-	// Test GetUserContext
-	fullCtx := GetUserContext(ctx)
-	if fullCtx == nil {
-		t.Fatal("GetUserContext() returned nil")
-	}
-	if fullCtx.UserID != "user-123" {
-		t.Errorf("GetUserContext().UserID = %v, want %v", fullCtx.UserID, "user-123")
+	// Test UserContextFrom
+	fullCtx, ok := UserContextFrom(ctx)
+	if !ok || fullCtx.UserID != "user-123" {
+		t.Errorf("UserContextFrom() = %v, %v; want user-123", fullCtx, ok)
 	}
 
 	// Test IsAuthenticated
@@ -370,123 +329,6 @@ func TestContextWithUser(t *testing.T) {
 	emptyCtx := ContextWithUser(context.Background(), nil)
 	if IsAuthenticated(emptyCtx) {
 		t.Error("IsAuthenticated() with nil user context should return false")
-	}
-}
-
-func TestContextWithClaims(t *testing.T) {
-	ctx := context.Background()
-
-	claims := &Claims{
-		Subject:   "user-123",
-		UserID:    "user-123",
-		TenantID:  "tenant-456",
-		Role:      "admin",
-		Email:     "test@example.com",
-		TokenID:   "token-789",
-		ExpiresAt: time.Now().Add(1 * time.Hour),
-	}
-
-	ctx = ContextWithClaims(ctx, claims)
-
-	retrievedClaims := GetClaims(ctx)
-	if retrievedClaims == nil {
-		t.Fatal("GetClaims() returned nil")
-	}
-
-	if retrievedClaims.UserID != claims.UserID {
-		t.Errorf("GetClaims().UserID = %v, want %v", retrievedClaims.UserID, claims.UserID)
-	}
-
-	if retrievedClaims.TenantID != claims.TenantID {
-		t.Errorf("GetClaims().TenantID = %v, want %v", retrievedClaims.TenantID, claims.TenantID)
-	}
-}
-
-func TestIsExpired(t *testing.T) {
-	tests := []struct {
-		name     string
-		claims   *Claims
-		expected bool
-	}{
-		{
-			name: "not expired",
-			claims: &Claims{
-				ExpiresAt: time.Now().Add(1 * time.Hour),
-			},
-			expected: false,
-		},
-		{
-			name: "expired",
-			claims: &Claims{
-				ExpiresAt: time.Now().Add(-1 * time.Hour),
-			},
-			expected: true,
-		},
-		{
-			name: "expires now",
-			claims: &Claims{
-				ExpiresAt: time.Now(),
-			},
-			expected: true, // After Now() check
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// For "expires now", allow a small margin of error
-			if tt.name == "expires now" {
-				time.Sleep(1 * time.Millisecond)
-			}
-
-			result := tt.claims.IsExpired()
-			if result != tt.expected {
-				t.Errorf("IsExpired() = %v, want %v", result, tt.expected)
-			}
-		})
-	}
-}
-
-func TestIsValid(t *testing.T) {
-	now := time.Now()
-
-	tests := []struct {
-		name     string
-		claims   *Claims
-		expected bool
-	}{
-		{
-			name: "valid token",
-			claims: &Claims{
-				NotBefore: now.Add(-1 * time.Hour),
-				ExpiresAt: now.Add(1 * time.Hour),
-			},
-			expected: true,
-		},
-		{
-			name: "not yet valid",
-			claims: &Claims{
-				NotBefore: now.Add(1 * time.Hour),
-				ExpiresAt: now.Add(2 * time.Hour),
-			},
-			expected: false,
-		},
-		{
-			name: "expired",
-			claims: &Claims{
-				NotBefore: now.Add(-2 * time.Hour),
-				ExpiresAt: now.Add(-1 * time.Hour),
-			},
-			expected: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := tt.claims.IsValid()
-			if result != tt.expected {
-				t.Errorf("IsValid() = %v, want %v", result, tt.expected)
-			}
-		})
 	}
 }
 
@@ -658,110 +500,6 @@ func TestRequireTenant(t *testing.T) {
 	})
 }
 
-func TestTokenVerifier_VerifyToken_Mock(t *testing.T) {
-	// Generate test keys
-	privateKey, err := generateTestRSAKey()
-	if err != nil {
-		t.Fatalf("Failed to generate test key: %v", err)
-	}
-
-	// Create a verifier with the public key in JWKS format
-	modulus := privateKey.PublicKey.N.Bytes()
-	exponent := big.NewInt(int64(privateKey.PublicKey.E)).Bytes()
-
-	jwks := &JWKS{
-		Keys: []VerifierJWK{
-			{
-				KeyType:   "RSA",
-				KeyID:     "test-key-1",
-				Algorithm: "RS256",
-				Usage:     "sig",
-				Modulus:   base64.RawURLEncoding.EncodeToString(modulus),
-				Exponent:  base64.RawURLEncoding.EncodeToString(exponent),
-			},
-		},
-	}
-
-	_ = NewTokenVerifierWithJWKS(
-		"https://test.supabase.co",
-		"test-audience",
-		jwks,
-	)
-
-	t.Run("valid token", func(t *testing.T) {
-		claims := &Claims{
-			Subject:   "user-123",
-			Issuer:    "https://test.supabase.co",
-			Audience:  []string{"test-audience"},
-			ExpiresAt: time.Now().Add(1 * time.Hour),
-			IssuedAt:  time.Now(),
-			NotBefore: time.Now().Add(-1 * time.Minute),
-			TokenID:   "token-123",
-			UserID:    "user-123",
-			TenantID:  "tenant-456",
-			Role:      "admin",
-			Email:     "test@example.com",
-		}
-
-		tokenString, err := generateValidToken(privateKey, claims)
-		if err != nil {
-			t.Fatalf("Failed to generate token: %v", err)
-		}
-
-		// Manually set the key ID in the token header
-		// Note: In real implementation, we'd properly inject the kid
-		// For this test, we'll verify the parsing works
-
-		// Since we can't easily inject the kid header in the simple jwt lib usage,
-		// we'll test the individual components instead
-
-		// Parse without verification to test claim extraction
-		token, _, err := new(jwt.Parser).ParseUnverified(tokenString, jwt.MapClaims{})
-		if err != nil {
-			t.Fatalf("Failed to parse token: %v", err)
-		}
-
-		if token == nil {
-			t.Fatal("Token is nil")
-		}
-	})
-
-	t.Run("expired token", func(t *testing.T) {
-		tokenString, err := generateExpiredToken(privateKey)
-		if err != nil {
-			t.Fatalf("Failed to generate expired token: %v", err)
-		}
-
-		// Parse should succeed but validation should fail
-		token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
-			return &privateKey.PublicKey, nil
-		})
-
-		if err == nil {
-			t.Error("Expected error for expired token")
-		}
-
-		if token != nil && token.Valid {
-			t.Error("Token should not be valid")
-		}
-	})
-
-	t.Run("invalid signature", func(t *testing.T) {
-		tokenString, err := generateTokenWithInvalidSignature()
-		if err != nil {
-			t.Fatalf("Failed to generate token: %v", err)
-		}
-
-		_, err = jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
-			return &privateKey.PublicKey, nil // Use different public key
-		})
-
-		if err == nil {
-			t.Error("Expected error for invalid signature")
-		}
-	})
-}
-
 func TestHTTPMiddleware(t *testing.T) {
 	config := &Config{
 		SupabaseURL:     "https://test.supabase.co",
@@ -878,7 +616,7 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
 
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
-		"sub":         "user-active",
+		"sub":         "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c14",
 		"iss":         "https://test.supabase.co",
 		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
@@ -886,7 +624,7 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 		"email":       "active@example.com",
 		"role":        "admin",
 		"tenant_id":   "tenant-123",
-		"x-user-id":   "user-active",
+		"x-user-id":   "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c14",
 		"x-tenant-id": "tenant-123",
 		"x-role":      "admin",
 	})
@@ -903,8 +641,8 @@ func TestEncoreAuthHandler_ActiveUser(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EncoreAuthHandler() error = %v, want nil", err)
 	}
-	if uid != "user-active" {
-		t.Errorf("uid = %v, want %v", uid, "user-active")
+	if uid != "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c14" {
+		t.Errorf("uid = %v, want %v", uid, "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c14")
 	}
 	if uc.Status != "active" {
 		t.Errorf("uc.Status = %v, want %v", uc.Status, "active")
@@ -921,7 +659,7 @@ func TestEncoreAuthHandler_TrustedIdentityMetadata(t *testing.T) {
 	for _, hasTrustedBindings := range []bool{false, true} {
 		t.Run(fmt.Sprintf("trusted_bindings_%t", hasTrustedBindings), func(t *testing.T) {
 			claims := jwt.MapClaims{
-				"sub":           "identity-user",
+				"sub":           "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c15",
 				"iss":           "https://test.supabase.co",
 				"aud":           "authenticated",
 				"exp":           time.Now().Add(time.Hour).Unix(),
@@ -930,7 +668,7 @@ func TestEncoreAuthHandler_TrustedIdentityMetadata(t *testing.T) {
 				"tenant_id":     "tenant-123",
 				"user_metadata": map[string]any{"patient_id": "victim-patient", "staff_id": "victim-staff"},
 			}
-			wantPatient, wantStaff := "", "identity-user"
+			wantPatient, wantStaff := "", "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c15"
 			if hasTrustedBindings {
 				claims["app_metadata"] = map[string]any{"patient_id": "owned-patient", "staff_id": "owned-staff"}
 				wantPatient, wantStaff = "owned-patient", "owned-staff"
@@ -955,7 +693,7 @@ func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
 
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
-		"sub":         "user-revoked",
+		"sub":         "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c11",
 		"iss":         "https://test.supabase.co",
 		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
@@ -963,7 +701,7 @@ func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
 		"email":       "revoked@example.com",
 		"role":        "admin",
 		"tenant_id":   "tenant-123",
-		"x-user-id":   "user-revoked",
+		"x-user-id":   "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c11",
 		"x-tenant-id": "tenant-123",
 		"x-role":      "admin",
 	})
@@ -980,13 +718,7 @@ func TestEncoreAuthHandler_RevokedUser(t *testing.T) {
 		t.Fatal("EncoreAuthHandler() error = nil, want error")
 	}
 
-	authErr, ok := err.(*AuthError)
-	if !ok {
-		t.Fatalf("error type = %T, want *AuthError", err)
-	}
-	if authErr.StatusCode != http.StatusForbidden {
-		t.Errorf("StatusCode = %d, want %d", authErr.StatusCode, http.StatusForbidden)
-	}
+	assertAuthHandlerStatus(t, err, errs.PermissionDenied, http.StatusForbidden)
 }
 
 func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
@@ -994,7 +726,7 @@ func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
 
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
-		"sub":         "user-suspended",
+		"sub":         "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c12",
 		"iss":         "https://test.supabase.co",
 		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
@@ -1002,7 +734,7 @@ func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
 		"email":       "suspended@example.com",
 		"role":        "provider",
 		"tenant_id":   "tenant-123",
-		"x-user-id":   "user-suspended",
+		"x-user-id":   "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c12",
 		"x-tenant-id": "tenant-123",
 		"x-role":      "provider",
 	})
@@ -1019,13 +751,7 @@ func TestEncoreAuthHandler_SuspendedUser(t *testing.T) {
 		t.Fatal("EncoreAuthHandler() error = nil, want error")
 	}
 
-	authErr, ok := err.(*AuthError)
-	if !ok {
-		t.Fatalf("error type = %T, want *AuthError", err)
-	}
-	if authErr.StatusCode != http.StatusForbidden {
-		t.Errorf("StatusCode = %d, want %d", authErr.StatusCode, http.StatusForbidden)
-	}
+	assertAuthHandlerStatus(t, err, errs.PermissionDenied, http.StatusForbidden)
 }
 
 func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
@@ -1033,7 +759,7 @@ func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
 
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
-		"sub":         "user-inactive",
+		"sub":         "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c13",
 		"iss":         "https://test.supabase.co",
 		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
@@ -1041,7 +767,7 @@ func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
 		"email":       "inactive@example.com",
 		"role":        "staff",
 		"tenant_id":   "tenant-123",
-		"x-user-id":   "user-inactive",
+		"x-user-id":   "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c13",
 		"x-tenant-id": "tenant-123",
 		"x-role":      "staff",
 	})
@@ -1058,13 +784,7 @@ func TestEncoreAuthHandler_InactiveUser(t *testing.T) {
 		t.Fatal("EncoreAuthHandler() error = nil, want error")
 	}
 
-	authErr, ok := err.(*AuthError)
-	if !ok {
-		t.Fatalf("error type = %T, want *AuthError", err)
-	}
-	if authErr.StatusCode != http.StatusForbidden {
-		t.Errorf("StatusCode = %d, want %d", authErr.StatusCode, http.StatusForbidden)
-	}
+	assertAuthHandlerStatus(t, err, errs.PermissionDenied, http.StatusForbidden)
 }
 
 func TestEncoreAuthHandler_StatusLookupUnavailable(t *testing.T) {
@@ -1072,7 +792,7 @@ func TestEncoreAuthHandler_StatusLookupUnavailable(t *testing.T) {
 	t.Setenv("SUPABASE_JWT_SECRET", secret)
 
 	token, err := generateTestHMACToken(secret, jwt.MapClaims{
-		"sub":         "user-dberror",
+		"sub":         "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c16",
 		"iss":         "https://test.supabase.co",
 		"aud":         "authenticated",
 		"exp":         time.Now().Add(1 * time.Hour).Unix(),
@@ -1080,7 +800,7 @@ func TestEncoreAuthHandler_StatusLookupUnavailable(t *testing.T) {
 		"email":       "dberror@example.com",
 		"role":        "admin",
 		"tenant_id":   "tenant-123",
-		"x-user-id":   "user-dberror",
+		"x-user-id":   "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c16",
 		"x-tenant-id": "tenant-123",
 		"x-role":      "admin",
 	})
@@ -1114,5 +834,19 @@ func TestEncoreAuthHandler_StatusLookupUnavailable(t *testing.T) {
 	}
 	if !strings.Contains(response.Body.String(), "Authentication status temporarily unavailable") {
 		t.Errorf("HTTP error lacks safe retryable message: %s", response.Body.String())
+	}
+}
+
+// assertAuthHandlerStatus checks the Encore error code and the HTTP status the
+// runtime derives from it.
+func assertAuthHandlerStatus(t *testing.T, err error, wantCode errs.ErrCode, wantHTTP int) {
+	t.Helper()
+	if errs.Code(err) != wantCode {
+		t.Fatalf("error = %v (code %v), want code %v", err, errs.Code(err), wantCode)
+	}
+	rec := httptest.NewRecorder()
+	errs.HTTPError(rec, err)
+	if rec.Code != wantHTTP {
+		t.Fatalf("HTTP status = %d, want %d", rec.Code, wantHTTP)
 	}
 }

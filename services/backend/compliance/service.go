@@ -613,7 +613,8 @@ func (s *Service) getConsentByID(ctx context.Context, tenantID, id uuid.UUID) (*
 }
 
 func requireTenant(ctx context.Context) (uuid.UUID, error) {
-	return requireTenantFromAuthData(ctx)
+	return resolveTenant(ctx)
 }
 
-var requireTenantFromAuthData = requestctx.RequireTenantUUIDFromAuthData
+// resolveTenant is swappable in tests.
+var resolveTenant = requestctx.RequireTenantUUID

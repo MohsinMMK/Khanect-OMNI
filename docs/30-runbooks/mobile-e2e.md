@@ -1,6 +1,6 @@
 # Mobile E2E Testing with Maestro
 
-This runbook covers end-to-end testing for the Khanect OMNI mobile apps using [Maestro](https://maestro.mobile.dev/).
+This runbook covers end-to-end testing for the Khanect Omni Health mobile apps using [Maestro](https://maestro.mobile.dev/).
 
 ---
 

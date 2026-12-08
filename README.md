@@ -43,7 +43,7 @@ Core platform characteristics:
 ### Clone And Install
 
 ```bash
-git clone https://github.com/MohsinMMK/Khanect-OMNI.git
+git clone https://github.com/MohsinMMK/Khanect-Omni-Health.git
 cd Khanect-OMNI
 pnpm install
 ```

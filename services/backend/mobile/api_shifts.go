@@ -3,6 +3,7 @@ package mobile
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -56,7 +57,7 @@ func (s *Service) CreateShift(ctx context.Context, req *CreateShiftRequest) (*Sh
 		req.StaffID, tenantID, req.StartsAt, req.EndsAt,
 	).Scan(&overlapExists)
 
-	if overlapErr != nil && overlapErr != sql.ErrNoRows {
+	if overlapErr != nil && !errors.Is(overlapErr, sql.ErrNoRows) {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to check shift overlap"}
 	}
 	if overlapErr == nil {
@@ -214,7 +215,7 @@ func (s *Service) ClockIn(ctx context.Context, id string) (*ClockInResponse, err
 
 	shift, err := s.getShiftByID(ctx, tenantID, shiftID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "shift not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get shift"}
@@ -291,7 +292,7 @@ func (s *Service) ClockOut(ctx context.Context, id string) (*ClockOutResponse, e
 
 	shift, err := s.getShiftByID(ctx, tenantID, shiftID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "shift not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get shift"}

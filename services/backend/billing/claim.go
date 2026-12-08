@@ -4,6 +4,7 @@ package billing
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -105,7 +106,7 @@ func (s *Service) GetInsuranceClaim(ctx context.Context, id string) (*InsuranceC
 
 	claim, err := s.getClaimByID(ctx, tenantID, claimID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "insurance claim not found"}
 		}
 		return nil, err
@@ -129,7 +130,7 @@ func (s *Service) UpdateInsuranceClaim(ctx context.Context, id string, req *Upda
 
 	old, err := s.getClaimByID(ctx, tenantID, claimID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "insurance claim not found"}
 		}
 		return nil, err
@@ -177,7 +178,7 @@ func (s *Service) UpdateClaimStatus(ctx context.Context, id string, req *UpdateC
 
 	old, err := s.getClaimByID(ctx, tenantID, claimID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "insurance claim not found"}
 		}
 		return nil, err
@@ -243,7 +244,7 @@ func (s *Service) UploadClaimDocument(ctx context.Context, id string, req *Uploa
 
 	_, err = s.getClaimByID(ctx, tenantID, claimID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "insurance claim not found"}
 		}
 		return nil, err

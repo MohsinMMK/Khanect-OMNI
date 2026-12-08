@@ -936,12 +936,12 @@ func TestCreateInvoice_MissingTenant(t *testing.T) {
 		t.Fatalf("initService() error = %v", err)
 	}
 
-	// Context without tenant
+	// Authenticated user without a tenant: the tenant is derived from the
+	// user, so there is none to use.
 	ctx := context.Background()
 	ctx = bauth.WithUserContext(ctx, &bauth.UserContext{
-		UserID:   uuid.New().String(),
-		TenantID: uuid.New().String(),
-		Role:     "admin",
+		UserID: uuid.New().String(),
+		Role:   "admin",
 	})
 
 	req := &CreateInvoiceRequest{

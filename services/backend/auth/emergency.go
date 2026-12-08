@@ -95,8 +95,13 @@ func constantTimeTokenEqual(provided, expected string) bool {
 	return subtle.ConstantTimeCompare(providedSum[:], expectedSum[:]) == 1
 }
 
-// encore:api public path=/auth/emergency/access
 // ActivateEmergencyAccess validates the emergency token and returns a short-lived emergency JWT.
+//
+// NOT EXPOSED: this function is not registered as an Encore endpoint (it never
+// was; an earlier "// encore:api" comment was not a directive). Exposing it is
+// a security decision, and emergency tokens carry no tenant, so the service
+// guards would refuse them on every tenant-scoped endpoint until the
+// break-glass flow decides how a tenant is chosen.
 func ActivateEmergencyAccess(ctx context.Context, req *EmergencyAccessRequest) (*EmergencyAccessResponse, error) {
 	if !emergencyAttemptLimiter.Allow() {
 		emergencyLogger.Warn("emergency access rate limit exceeded")
@@ -239,4 +244,18 @@ func ValidateEmergencyToken(tokenString string) (*JWTClaims, error) {
 		TenantID:    "",
 		IsEmergency: true,
 	}, nil
+}
+
+// maskString returns the first visible characters plus a fixed mask.
+func maskString(value string, visible int) string {
+	if value == "" {
+		return ""
+	}
+	if visible <= 0 {
+		return "***"
+	}
+	if len(value) <= visible {
+		return value
+	}
+	return value[:visible] + "***"
 }

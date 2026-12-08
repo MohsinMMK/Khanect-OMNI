@@ -19,7 +19,7 @@ function AuthLayout() {
       <div className="mx-auto grid min-h-svh max-w-7xl items-center gap-10 px-4 pt-24 pb-10 sm:px-6 lg:grid-cols-2 lg:px-8">
         <aside className="hidden flex-col gap-8 lg:flex">
           <div className="flex flex-col gap-4">
-            <MarketingEyebrow>Khanect OMNI</MarketingEyebrow>
+            <MarketingEyebrow>Khanect Omni Health</MarketingEyebrow>
             <MarketingHeading level={2}>
               Hospital operations, held in one controlled system.
             </MarketingHeading>

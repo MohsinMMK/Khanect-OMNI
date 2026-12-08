@@ -3,6 +3,7 @@ package inpatient
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -50,7 +51,7 @@ func (s *Service) AdmitPatient(ctx context.Context, req *AdmitPatientRequest) (*
 		`SELECT id, ward_id, bed_number, status, patient_id, created_at, updated_at FROM beds WHERE id = $1 AND tenant_id = $2`,
 		req.BedID, tenantID).Scan(&bed.ID, &bed.WardID, &bed.BedNumber, &bed.Status, &patientID, &bed.CreatedAt, &bed.UpdatedAt)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "bed not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get bed"}

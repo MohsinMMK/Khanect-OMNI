@@ -845,7 +845,7 @@ Deterministic mock-provider behavior (`AI_PROVIDER_MODE=mock`) enables full end-
 
 ## Saga Pattern
 
-The Saga pattern is the recommended approach for managing distributed transactions across multiple Encore services in the Khanect OMNI backend.
+The Saga pattern is the recommended approach for managing distributed transactions across multiple Encore services in the Khanect Omni Health backend.
 
 ### Why Not HTTP REST?
 
@@ -940,7 +940,7 @@ MCP (Model Context Protocol) is an open standard developed by Anthropic. It defi
 - Model-agnostic (works with any AI client implementing the spec)
 - Defines three primitives: **tools**, **resources**, and **prompts**
 
-### MCP Servers Used in Khanect OMNI
+### MCP Servers Used in Khanect Omni Health
 
 | Server | Purpose | Command / Location |
 |--------|---------|-------------------|

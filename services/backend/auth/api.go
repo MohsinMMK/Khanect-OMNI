@@ -21,20 +21,17 @@ import (
 //encore:service
 type Service struct{}
 
-// ClaimsDTO represents the JWT claims returned to clients (sanitized)
-type ClaimsDTO struct {
-	Subject   string    `json:"sub"`
-	Issuer    string    `json:"iss"`
-	Audience  []string  `json:"aud"`
-	ExpiresAt time.Time `json:"exp"`
-	IssuedAt  time.Time `json:"iat"`
-	TokenID   string    `json:"jti,omitempty"`
-
-	// Custom claims
-	UserID   string `json:"x-user-id"`
-	TenantID string `json:"x-tenant-id"`
-	Role     string `json:"x-role,omitempty"`
-	Email    string `json:"email,omitempty"`
+// CurrentUserResponse describes the authenticated caller, as established by
+// EncoreAuthHandler.
+type CurrentUserResponse struct {
+	UserID      string `json:"user_id"`
+	TenantID    string `json:"tenant_id"`
+	Role        string `json:"role"`
+	Email       string `json:"email,omitempty"`
+	PatientID   string `json:"patient_id,omitempty"`
+	StaffID     string `json:"staff_id,omitempty"`
+	Status      string `json:"status,omitempty"`
+	IsEmergency bool   `json:"is_emergency"`
 }
 
 // HealthResponse represents a health check response
@@ -57,7 +54,7 @@ func getDefaultAuthService() (*Service, error) {
 	return defaultAuthService()
 }
 
-// encore:api public raw path=/auth/health
+//encore:api public raw method=GET path=/auth/health
 func HealthCheck(w http.ResponseWriter, req *http.Request) {
 	service, err := getDefaultAuthService()
 	if err != nil {
@@ -90,39 +87,22 @@ func (s *Service) HealthCheck(ctx context.Context, w http.ResponseWriter, req *h
 	json.NewEncoder(w).Encode(response)
 }
 
-// encore:api auth path=/auth/me
-// GetCurrentUser returns the current authenticated user's information
-func (s *Service) GetCurrentUser(ctx context.Context) (*ClaimsDTO, error) {
-	_ = s
-
-	// Extract user context from request
-	userCtx := GetUserContext(ctx)
-	if userCtx == nil {
-		return nil, &errs.Error{
-			Code:    errs.Unauthenticated,
-			Message: "not authenticated",
-		}
+// GetCurrentUser returns the authenticated caller's identity.
+//
+//encore:api auth method=GET path=/auth/me
+func (s *Service) GetCurrentUser(ctx context.Context) (*CurrentUserResponse, error) {
+	uc, ok := UserContextFrom(ctx)
+	if !ok {
+		return nil, &errs.Error{Code: errs.Unauthenticated, Message: "not authenticated"}
 	}
-
-	// Get full claims from context
-	claims := GetClaims(ctx)
-	if claims == nil {
-		return nil, &errs.Error{
-			Code:    errs.Internal,
-			Message: "claims not available",
-		}
-	}
-
-	return &ClaimsDTO{
-		Subject:   claims.Subject,
-		Issuer:    claims.Issuer,
-		Audience:  claims.Audience,
-		ExpiresAt: claims.ExpiresAt,
-		IssuedAt:  claims.IssuedAt,
-		TokenID:   claims.TokenID,
-		UserID:    claims.UserID,
-		TenantID:  claims.TenantID,
-		Role:      claims.Role,
-		Email:     claims.Email,
+	return &CurrentUserResponse{
+		UserID:      uc.UserID,
+		TenantID:    uc.TenantID,
+		Role:        uc.Role,
+		Email:       uc.Email,
+		PatientID:   uc.PatientID,
+		StaffID:     uc.StaffID,
+		Status:      uc.Status,
+		IsEmergency: uc.IsEmergency,
 	}, nil
 }

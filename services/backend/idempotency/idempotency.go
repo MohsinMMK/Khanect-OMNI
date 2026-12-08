@@ -6,6 +6,7 @@ package idempotency
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -67,7 +68,7 @@ func (s *Service) StoreRequest(ctx context.Context, key string, tenantID, userID
 
 	// Check if key already exists
 	existing, err := s.GetKeyInfo(ctx, key)
-	if err != nil && err != sql.ErrNoRows {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("failed to check existing key: %w", err)
 	}
 
@@ -161,7 +162,7 @@ func (s *Service) GetKeyInfo(ctx context.Context, key string) (*KeyStore, error)
 		&resourceID, &ks.Status, &ks.RequestHash, &ks.CreatedAt, &ks.ExpiresAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, sql.ErrNoRows
 		}
 		return nil, fmt.Errorf("failed to get key info: %w", err)

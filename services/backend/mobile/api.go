@@ -3,6 +3,7 @@ package mobile
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -52,7 +53,7 @@ func (s *Service) UpdateTask(ctx context.Context, id string, req *UpdateTaskRequ
 
 	task, err := s.getTaskByID(ctx, tenantID, taskID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "task not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get task"}
@@ -171,7 +172,7 @@ func (s *Service) CompleteTask(ctx context.Context, id string, req *CompleteTask
 
 	task, err := s.getTaskByID(ctx, tenantID, taskID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "task not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get task"}
@@ -443,7 +444,7 @@ func (s *Service) UpdateClinicalNote(ctx context.Context, id string, req *Update
 
 	existing, err := s.getClinicalNoteByID(ctx, tenantID, noteID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "clinical note not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get clinical note"}
@@ -617,7 +618,7 @@ func (s *Service) AdministerMedication(ctx context.Context, id string, req *Admi
 
 	existing, err := s.getMedicationByID(ctx, tenantID, medicationID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "medication not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get medication"}
@@ -733,9 +734,6 @@ func getRole(ctx context.Context) rbac.Role {
 func getUserDisplayName(ctx context.Context) string {
 	if uc, ok := bauth.UserContextFrom(ctx); ok && uc.Email != "" {
 		return uc.Email
-	}
-	if claims := bauth.GetClaims(ctx); claims != nil && claims.Email != "" {
-		return claims.Email
 	}
 	return ""
 }

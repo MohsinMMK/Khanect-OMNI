@@ -26,7 +26,7 @@ func TestSecurity_ReplayProtection(t *testing.T) {
 	// Create a token with unique JTI
 	jti := uuid.New().String()
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": "user-123",
+		"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 		"exp": time.Now().Add(1 * time.Hour).Unix(),
 		"iat": time.Now().Unix(),
 		"jti": jti, // JWT ID for replay detection
@@ -112,7 +112,7 @@ func TestSecurity_JTIValidation(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			claims := jwt.MapClaims{
-				"sub": "user-123",
+				"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
 				"iat": time.Now().Unix(),
 			}
@@ -301,7 +301,7 @@ func TestSecurity_TokenBinding(t *testing.T) {
 
 	// Create a token bound to a specific client/context
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": "user-123",
+		"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 		"aud": "authenticated",
 		"exp": time.Now().Add(1 * time.Hour).Unix(),
 		"iat": time.Now().Unix(),
@@ -332,7 +332,7 @@ func TestSecurity_ClockSkew(t *testing.T) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": "user-123",
+		"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 		"exp": time.Now().Add(1 * time.Hour).Unix(),
 		"iat": time.Now().Add(1 * time.Minute).Unix(), // Future issued time
 		"jti": uuid.New().String(),
@@ -351,7 +351,7 @@ func TestSecurity_ClockSkew(t *testing.T) {
 
 	// Token issued 10 minutes in the future (beyond tolerance)
 	token2 := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": "user-123",
+		"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 		"exp": time.Now().Add(1 * time.Hour).Unix(),
 		"iat": time.Now().Add(10 * time.Minute).Unix(), // Too far in future
 		"jti": uuid.New().String(),
@@ -386,7 +386,7 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 		{
 			name: "Missing expiration",
 			claims: jwt.MapClaims{
-				"sub": "user-123",
+				"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 				"iss": "test-issuer",
 				"aud": "authenticated",
 				"iat": time.Now().Unix(),
@@ -408,7 +408,7 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 		{
 			name: "Missing audience when required",
 			claims: jwt.MapClaims{
-				"sub": "user-123",
+				"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 				"iss": "test-issuer",
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
 				"iat": time.Now().Unix(),
@@ -419,7 +419,7 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 		{
 			name: "Missing issuer when required",
 			claims: jwt.MapClaims{
-				"sub": "user-123",
+				"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 				"aud": "authenticated",
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
 				"iat": time.Now().Unix(),
@@ -430,7 +430,7 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 		{
 			name: "Missing JTI (should be required for replay protection)",
 			claims: jwt.MapClaims{
-				"sub": "user-123",
+				"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 				"iss": "test-issuer",
 				"aud": "authenticated",
 				"exp": time.Now().Add(1 * time.Hour).Unix(),
@@ -463,7 +463,7 @@ func TestSecurity_MissingCriticalClaims(t *testing.T) {
 func TestSecurity_TamperedPayload(t *testing.T) {
 	// Create a valid token
 	validToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub":  "user-123",
+		"sub":  "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 		"role": "user",
 		"exp":  time.Now().Add(1 * time.Hour).Unix(),
 		"iat":  time.Now().Unix(),
@@ -494,7 +494,7 @@ func TestSecurity_TamperedPayload(t *testing.T) {
 func TestSecurity_AlgorithmConfusion(t *testing.T) {
 	// This test ensures we don't accept tokens with "none" algorithm
 	noneToken := jwt.NewWithClaims(jwt.SigningMethodNone, jwt.MapClaims{
-		"sub": "user-123",
+		"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c17",
 		"exp": time.Now().Add(1 * time.Hour).Unix(),
 		"jti": uuid.New().String(),
 	})

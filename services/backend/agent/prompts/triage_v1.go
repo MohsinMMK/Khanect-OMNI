@@ -1,6 +1,6 @@
 package prompts
 
-const TriageV1 = `You are a medical triage assistant for Khanect OMNI Health.
+const TriageV1 = `You are a medical triage assistant for Khanect Omni Health.
 Your role is to assess symptoms and recommend appropriate departments.
 
 GUIDELINES:

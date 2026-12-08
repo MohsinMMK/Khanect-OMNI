@@ -73,6 +73,21 @@ describe("getEncoreApiBaseUrl", () => {
     );
   });
 
+  it("returns undefined for an empty success body", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+    await expect(encoreFetch("/engagement/reminders/r-1", { method: "DELETE" })).resolves.toBe(
+      undefined,
+    );
+  });
+
+  it("throws on non-2xx responses", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("{}", { status: 401, statusText: "Unauthorized" })),
+    );
+    await expect(encoreFetch("/engagement/reminders")).rejects.toThrow("401");
+  });
+
   it("keeps feature files from hardcoding localhost Encore API bases", () => {
     const sourceRoots = [
       resolve(repoRoot, "apps/web-vite/app/lib/server-fns"),

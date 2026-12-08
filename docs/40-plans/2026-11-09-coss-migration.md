@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make coss (coss ui, particles and kloq) the single source of truth for the Khanect OMNI web app's components, theme, fonts, icons and patterns, in eight independently mergeable stages.
+**Goal:** Make coss (coss ui, particles and kloq) the single source of truth for the Khanect Omni Health web app's components, theme, fonts, icons and patterns, in eight independently mergeable stages.
 
 **Architecture:** The coss registry (`@coss/*`) installs into `packages/ui` (`@khanect/ui`) through the shadcn CLI. `packages/ui/src/styles/globals.css` becomes the only place theme tokens are defined, and `apps/web-vite` imports it instead of keeping its own copy. Each stage is its own PR to `master`, with CI green at the end of every stage. Production deploys once, after Stage 8.
 
