@@ -204,3 +204,8 @@ services/backend/*.test
 graphify-out/**
 !graphify-out/GRAPH_REPORT.md
 .vitest/
+
+# Local agent tooling artifacts
+.pi-subagents/
+# graphify output generated inside app folders (only the root graphify-out is kept)
+apps/**/graphify-out/
