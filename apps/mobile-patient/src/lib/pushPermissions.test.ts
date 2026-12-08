@@ -1,20 +1,20 @@
-import { describe, expect, it } from 'vitest';
-import * as Notifications from 'expo-notifications';
-import { hasGrantedNotificationPermission } from './pushPermissions';
+import { describe, expect, it } from "vite-plus/test";
+import * as Notifications from "expo-notifications";
+import { hasGrantedNotificationPermission } from "./pushPermissions";
 
-describe('hasGrantedNotificationPermission', () => {
-  it('returns true when notification permission is granted', () => {
+describe("hasGrantedNotificationPermission", () => {
+  it("returns true when notification permission is granted", () => {
     expect(
       hasGrantedNotificationPermission({
-        status: 'granted',
+        status: "granted",
       } as unknown as Notifications.NotificationPermissionsStatus),
     ).toBe(true);
   });
 
-  it('returns true when iOS permission is provisional', () => {
+  it("returns true when iOS permission is provisional", () => {
     expect(
       hasGrantedNotificationPermission({
-        status: 'undetermined',
+        status: "undetermined",
         ios: {
           status: 3,
         },
@@ -22,10 +22,10 @@ describe('hasGrantedNotificationPermission', () => {
     ).toBe(true);
   });
 
-  it('returns false when notification permission is denied', () => {
+  it("returns false when notification permission is denied", () => {
     expect(
       hasGrantedNotificationPermission({
-        status: 'denied',
+        status: "denied",
         ios: {
           status: 1,
         },

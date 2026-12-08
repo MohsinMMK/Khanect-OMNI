@@ -1,21 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-const clearTokensBaseMock = vi.hoisted(() => vi.fn())
+const clearTokensBaseMock = vi.hoisted(() => vi.fn());
 
-vi.mock('../supabase', () => ({
+vi.mock("../supabase", () => ({
   supabase: {
     auth: {
       getSession: vi.fn(),
       refreshSession: vi.fn(),
     },
   },
-}))
+}));
 
-vi.mock('react-native', () => ({
-  Platform: { OS: 'ios' },
-}))
+vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+}));
 
-vi.mock('./token-storage', () => ({
+vi.mock("./token-storage", () => ({
   TokenStorageError: class TokenStorageError extends Error {},
   clearTokens: clearTokensBaseMock,
   getAccessToken: vi.fn(),
@@ -23,20 +23,20 @@ vi.mock('./token-storage', () => ({
   hasValidTokens: vi.fn(),
   shouldRefreshToken: vi.fn(),
   storeTokens: vi.fn(),
-}))
+}));
 
-describe('token clearTokens', () => {
+describe("token clearTokens", () => {
   beforeEach(() => {
-    vi.resetModules()
-    vi.clearAllMocks()
-  })
+    vi.resetModules();
+    vi.clearAllMocks();
+  });
 
-  it('delegates to token-storage clearTokens', async () => {
-    clearTokensBaseMock.mockResolvedValue(undefined)
+  it("delegates to token-storage clearTokens", async () => {
+    clearTokensBaseMock.mockResolvedValue(undefined);
 
-    const { clearTokens } = await import('./token')
+    const { clearTokens } = await import("./token");
 
-    await expect(clearTokens()).resolves.toBeUndefined()
-    expect(clearTokensBaseMock).toHaveBeenCalledTimes(1)
-  })
-})
+    await expect(clearTokens()).resolves.toBeUndefined();
+    expect(clearTokensBaseMock).toHaveBeenCalledTimes(1);
+  });
+});
