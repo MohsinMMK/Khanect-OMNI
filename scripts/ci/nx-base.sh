@@ -3,11 +3,11 @@
 set -euo pipefail
 
 event_name="${1:-local}"
-base_ref="${2:-master}"
+base_ref="${2:-main}"
 
 if [ "$event_name" = "pull_request" ]; then
   echo "origin/${base_ref}"
 else
-  # Manual runs on master must not compare HEAD to the same remote tip.
+  # Manual runs on main must not compare HEAD to the same remote tip.
   echo "HEAD~1"
 fi

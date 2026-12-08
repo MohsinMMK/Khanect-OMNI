@@ -182,7 +182,7 @@ jobs:
       - name: Determine affected base
         id: nx-base
         run: |
-          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'master' }}")"
+          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'main' }}")"
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
           echo "head=HEAD" >> "$GITHUB_OUTPUT"
           echo "Nx affected base: $BASE"
@@ -267,7 +267,7 @@ jobs:
       - name: Determine affected base
         id: nx-base
         run: |
-          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'master' }}")"
+          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'main' }}")"
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
           echo "head=HEAD" >> "$GITHUB_OUTPUT"
 
@@ -322,7 +322,7 @@ jobs:
       - name: Determine affected base
         id: nx-base
         run: |
-          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'master' }}")"
+          BASE="$(bash scripts/ci/nx-base.sh "${{ github.event_name }}" "${{ github.base_ref || 'main' }}")"
           echo "base=$BASE" >> "$GITHUB_OUTPUT"
           echo "head=HEAD" >> "$GITHUB_OUTPUT"
 

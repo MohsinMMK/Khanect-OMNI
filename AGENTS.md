@@ -121,7 +121,7 @@ Use the `shadcn` and `coss-ui-ux` skills before adding or fixing components.
 | Secrets | Env vars only; never commit `.env.local` |
 | JWT | Required on all API routes; `jwtInterceptorMiddleware` **first** in chain |
 | Data residency | All patient data in India |
-| Toolchain | pnpm + Nx (`defaultBase: master`). No Bun. |
+| Toolchain | pnpm + Nx (`defaultBase: main`). No Bun. |
 | Commits | Conventional: `feat(scope):`, `fix(scope):`, etc. |
 
 ### OpenFGA (shadow mode)
@@ -181,7 +181,7 @@ pnpm nx run mobile-patient:dev
 cd services/backend && encore run
 
 # Verify before claiming done
-pnpm exec nx affected -t lint,typecheck,test,build --base=master
+pnpm exec nx affected -t lint,typecheck,test,build --base=main
 pnpm --filter @khanect/web-vite run test:run
 cd apps/web-vite && pnpm exec tsc --noEmit && pnpm exec vp build
 ./scripts/test-backend.sh && cd services/backend && encore check
