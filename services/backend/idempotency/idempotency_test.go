@@ -3,6 +3,7 @@ package idempotency
 
 import (
 	"database/sql"
+	"errors"
 	"testing"
 	"time"
 
@@ -265,7 +266,7 @@ func TestErrorScenarios(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := tt.operation()
-			if tt.isNotFound && err != sql.ErrNoRows {
+			if tt.isNotFound && !errors.Is(err, sql.ErrNoRows) {
 				t.Errorf("Expected sql.ErrNoRows, got %v", err)
 			}
 		})

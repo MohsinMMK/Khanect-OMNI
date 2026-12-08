@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -80,7 +81,7 @@ func (r *Repository) GetABHARecordByID(ctx context.Context, tenantID, id uuid.UU
 		&record.UpdatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get ABHA record: %w", err)
@@ -121,7 +122,7 @@ func (r *Repository) GetABHARecordByNumber(ctx context.Context, tenantID uuid.UU
 		&record.UpdatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get ABHA record: %w", err)
@@ -164,7 +165,7 @@ func (r *Repository) GetABHARecordByPatient(ctx context.Context, tenantID, patie
 		&record.UpdatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get ABHA record: %w", err)
@@ -189,7 +190,7 @@ func (r *Repository) ResolveTenantByPatientReference(ctx context.Context, patien
 
 	var tenantID uuid.UUID
 	if err := r.db.QueryRow(ctx, query, patientRef).Scan(&tenantID); err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return uuid.Nil, nil
 		}
 		return uuid.Nil, fmt.Errorf("failed to resolve tenant by patient reference: %w", err)
@@ -310,7 +311,7 @@ func (r *Repository) GetConsentArtifactByID(ctx context.Context, tenantID, id uu
 		&artifact.CreatedBy,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get consent artifact: %w", err)
@@ -374,7 +375,7 @@ func (r *Repository) GetConsentArtifactByRequestID(ctx context.Context, tenantID
 		&artifact.CreatedBy,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get consent artifact by request ID: %w", err)
@@ -436,7 +437,7 @@ func (r *Repository) GetConsentArtifactByConsentID(ctx context.Context, tenantID
 		&artifact.CreatedBy,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get consent artifact: %w", err)
@@ -471,7 +472,7 @@ func (r *Repository) ResolveTenantByConsentID(ctx context.Context, consentID str
 
 	var tenantID uuid.UUID
 	if err := r.db.QueryRow(ctx, query, consentID).Scan(&tenantID); err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return uuid.Nil, nil
 		}
 		return uuid.Nil, fmt.Errorf("failed to resolve tenant by consent ID: %w", err)
@@ -694,7 +695,7 @@ func (r *Repository) GetCallbackLog(ctx context.Context, tenantID uuid.UUID, cal
 		&log.CreatedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get callback log: %w", err)

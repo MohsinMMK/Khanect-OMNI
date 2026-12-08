@@ -79,13 +79,6 @@
           "max_connections": 10,
           "min_connections": 2
         },
-        "auth": {
-          "name": "auth",
-          "username": "encore_backend",
-          "password": "${MANAGED_PG_PASSWORD}",
-          "max_connections": 20,
-          "min_connections": 5
-        },
         "compliance": {
           "name": "compliance",
           "username": "encore_backend",

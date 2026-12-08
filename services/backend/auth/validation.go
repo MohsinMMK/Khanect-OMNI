@@ -6,6 +6,7 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math/big"
@@ -170,7 +171,7 @@ func (v *TokenValidator) verifyHMAC(tokenString string) error {
 // verifyRSA verifies RSA-signed tokens using JWKS.
 func (v *TokenValidator) verifyRSA(ctx context.Context, tokenString string) error {
 	if v.config.SupabaseURL == "" {
-		return fmt.Errorf("supabase URL not configured")
+		return fmt.Errorf("%w: supabase URL not configured", errJWKSUnavailable)
 	}
 	jwksURL := strings.TrimSuffix(v.config.SupabaseURL, "/") + "/.well-known/jwks.json"
 
@@ -210,6 +211,10 @@ const (
 	// so tokens with random kids cannot turn every request into a JWKS fetch.
 	jwksMinRefreshInterval = time.Minute
 )
+
+// errJWKSUnavailable marks a failure to fetch the signing keys, an outage
+// rather than a credential problem.
+var errJWKSUnavailable = errors.New("JWKS unavailable")
 
 // sharedJWKSCache is the process-wide JWKS cache used by every TokenValidator.
 var sharedJWKSCache = newJWKSCache(&http.Client{Timeout: jwksFetchTimeout})
@@ -258,7 +263,7 @@ func (c *jwksCache) key(ctx context.Context, jwksURL, kid string) (*JWK, error) 
 
 	keys, err := c.fetch(ctx, jwksURL)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+		return nil, fmt.Errorf("%w: %w", errJWKSUnavailable, err)
 	}
 	c.entries[jwksURL] = &jwksCacheEntry{keys: keys, fetchedAt: now}
 

@@ -460,16 +460,17 @@ func (s *Service) ListAppointments(ctx context.Context, criteria *AppointmentLis
 		return nil, err
 	}
 
-	uc, ok := bauth.UserContextFrom(ctx)
-	if ok {
-		role := rbac.ParseRole(uc.Role)
-		if role == rbac.RolePatient && criteria.PatientID == "" {
-			return nil, &errs.Error{Code: errs.PermissionDenied, Message: "patient must filter by their own patient_id"}
-		}
-	}
-
 	if criteria == nil {
 		criteria = &AppointmentListCriteria{Page: 1, Limit: 50}
+	}
+
+	// Patients may only list their own appointments. Their patient ID comes
+	// from administrator-controlled app_metadata (UserContext.PatientID), never
+	// from the request alone.
+	if uc, ok := bauth.UserContextFrom(ctx); ok && rbac.ParseRole(uc.Role) == rbac.RolePatient {
+		if uc.PatientID == "" || criteria.PatientID != uc.PatientID {
+			return nil, &errs.Error{Code: errs.PermissionDenied, Message: "patient must filter by their own patient_id"}
+		}
 	}
 	if criteria.Limit <= 0 || criteria.Limit > 200 {
 		criteria.Limit = 50

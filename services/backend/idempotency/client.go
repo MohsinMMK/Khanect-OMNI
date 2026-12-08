@@ -4,6 +4,7 @@ package idempotency
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"encore.dev/beta/errs"
@@ -55,7 +56,7 @@ func (c *Client) ProcessRequest(
 
 	// Check for existing completed request
 	existing, err := c.svc.GetKeyInfo(ctx, key)
-	if err != nil && err != sql.ErrNoRows {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("failed to check idempotency key: %w", err)
 	}
 
@@ -161,7 +162,7 @@ func (c *Client) IsDuplicateRequest(ctx context.Context, key string, tenantID uu
 
 	existing, err := c.svc.GetKeyInfo(ctx, key)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, err
