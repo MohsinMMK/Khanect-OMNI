@@ -8,7 +8,7 @@
 # 4. We wrap the handler with a Node.js HTTP server (web-vite-start.mjs)
 # 5. Single-stage because pnpm's symlinked node_modules don't survive cross-stage COPY
 
-FROM node:25-alpine
+FROM node:26-alpine
 RUN npm install -g pnpm@11.13.1
 WORKDIR /app
 
