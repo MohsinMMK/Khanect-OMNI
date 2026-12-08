@@ -203,3 +203,4 @@ services/backend/*.test
 # graph.json / graph.html / caches are rebuilt locally (`graphify update .`).
 graphify-out/**
 !graphify-out/GRAPH_REPORT.md
+.vitest/

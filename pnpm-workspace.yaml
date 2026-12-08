@@ -9,9 +9,7 @@ allowBuilds:
 
 overrides:
   # Vite+ trio intentionally aligned — do not split (vite / vite-plus / vitest).
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   "vite@>=8.0.0 <8.2.6": 8.2.6
-  vitest: 5.1.1
   "@types/react": ^19.2.17
   # coss ui targets Base UI 1.9.0; pin it workspace-wide so registry items (e.g. @coss/chat pins 1.8.0) cannot split versions.
   "@base-ui/react": 1.9.0
@@ -71,6 +69,8 @@ overrides:
   "metro-symbolicate@>=0.84.0 <0.84.5": 0.84.5
   "metro-transform-plugins@>=0.84.0 <0.84.5": 0.84.5
   "metro-transform-worker@>=0.84.0 <0.84.5": 0.84.5
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
 
 # pnpm 11 default is 1440m (1 day). Allow freshly published Expo SDK line during upgrades.
 minimumReleaseAgeExclude:
@@ -79,3 +79,13 @@ minimumReleaseAgeExclude:
 
 patchedDependencies:
   decode-uri-component@0.2.2: patches/decode-uri-component@0.2.2.patch
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vitest: 5.1.2
+  vite-plus: 1.9.0
+  "@vitest/coverage-v8": 5.1.2
+peerDependencyRules:
+  allowAny:
+    - vitest
+  allowedVersions:
+    vitest: "*"

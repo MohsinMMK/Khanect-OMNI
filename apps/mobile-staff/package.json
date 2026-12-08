@@ -1,6 +1,7 @@
 {
   "name": "@khanect/mobile-staff",
   "version": "0.1.0",
+  "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "start": "node ../../scripts/mobile-expo-dev.mjs start",
@@ -9,7 +10,7 @@
     "web": "node ../../scripts/mobile-expo-dev.mjs start --web",
     "lint": "vp lint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest",
+    "test": "vp test",
     "test:run": "vp test --run",
     "e2e": "maestro test e2e/flows"
   },
@@ -65,9 +66,9 @@
     "react-test-renderer": "19.2.3",
     "tailwindcss": "^3.4.19",
     "typescript": "~6.0.3",
-    "vitest": "5.1.1"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   },
-  "private": true,
   "engines": {
     "node": ">=24.18.0",
     "pnpm": ">=11.0.0"
