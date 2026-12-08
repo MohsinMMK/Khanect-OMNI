@@ -13,16 +13,37 @@ const BANNED_PACKAGES = ["sonner", "cmdk", "react-day-picker", "input-otp"];
 // Component paths that coss renamed or does not ship. Sheet stays in the registry only because the
 // coss sidebar uses it; app code uses Drawer (coss marks Sheet as legacy).
 const REMOVED_PATHS = [
-  "sheet", "dropdown-menu", "hover-card", "button-group", "input-otp", "native-select", "item",
-  "sonner", "direction", "use-mobile", "aspect-ratio", "attachment", "bento-grid", "bubble",
-  "carousel", "marker", "menubar", "message", "message-scroller", "navigation-menu", "resizable",
+  "sheet",
+  "dropdown-menu",
+  "hover-card",
+  "button-group",
+  "input-otp",
+  "native-select",
+  "item",
+  "sonner",
+  "direction",
+  "use-mobile",
+  "aspect-ratio",
+  "attachment",
+  "bento-grid",
+  "bubble",
+  "carousel",
+  "marker",
+  "menubar",
+  "message",
+  "message-scroller",
+  "navigation-menu",
+  "resizable",
 ];
 // coss keeps legacy aliases in its registry files; the app uses the canonical names. Same map the
 // canonical-names codemod applies.
 const LEGACY_ALIASES = Object.keys(
   (
     JSON.parse(
-      readFileSync(resolve(appDir, "../../../scripts/codemods/coss-canonical-names.map.json"), "utf8"),
+      readFileSync(
+        resolve(appDir, "../../../scripts/codemods/coss-canonical-names.map.json"),
+        "utf8",
+      ),
     ) as { aliases: Record<string, string> }
   ).aliases,
 );
@@ -62,7 +83,11 @@ function uiImports(sf: ts.SourceFile) {
       ts.isNamedExports(st.exportClause)
     ) {
       for (const el of st.exportClause.elements) {
-        imports.push({ module: st.moduleSpecifier.text, name: (el.propertyName ?? el.name).text, local: el.name.text });
+        imports.push({
+          module: st.moduleSpecifier.text,
+          name: (el.propertyName ?? el.name).text,
+          local: el.name.text,
+        });
       }
       continue;
     }
@@ -84,7 +109,9 @@ describe("app uses the coss primitives", () => {
   it("no app file imports sonner, cmdk, react-day-picker or input-otp", () => {
     const offenders = files
       .filter(({ text }) =>
-        BANNED_PACKAGES.some((pkg) => new RegExp(`(from |mock\\()["']${pkg}(/[^"']*)?["']`).test(text)),
+        BANNED_PACKAGES.some((pkg) =>
+          new RegExp(`(from |mock\\()["']${pkg}(/[^"']*)?["']`).test(text),
+        ),
       )
       .map(({ rel }) => rel);
 
@@ -98,7 +125,9 @@ describe("app uses the coss primitives", () => {
   });
 
   it("no app file imports a removed or renamed component path", () => {
-    const pathRe = new RegExp(`["']@khanect/ui/(components|hooks)/(${REMOVED_PATHS.join("|")})["']`);
+    const pathRe = new RegExp(
+      `["']@khanect/ui/(components|hooks)/(${REMOVED_PATHS.join("|")})["']`,
+    );
     const offenders = files.filter(({ text }) => pathRe.test(text)).map(({ rel }) => rel);
 
     expect(offenders).toEqual([]);
@@ -152,18 +181,18 @@ describe("app uses the coss primitives", () => {
     // Full-bleed media dialogs opt out explicitly.
     const FULL_BLEED = new Set(["components/patient/modals/VideoCallDialog.tsx"]);
     const offenders = sourceOnly
-      .filter(({ rel, text }) => !FULL_BLEED.has(rel) && /<DialogPopup\b/.test(text) && /<DialogHeader\b/.test(text))
+      .filter(
+        ({ rel, text }) =>
+          !FULL_BLEED.has(rel) && /<DialogPopup\b/.test(text) && /<DialogHeader\b/.test(text),
+      )
       .filter(({ text }) => !/<DialogPanel\b/.test(text))
       .map(({ rel }) => rel);
 
     expect(offenders).toEqual([]);
   });
 
-  it("authenticated UI uses the coss Select, never a raw <select>", () => {
-    const offenders = sourceOnly
-      .filter(({ rel }) => !rel.includes("/landing/"))
-      .filter(({ text }) => /<select\b/.test(text))
-      .map(({ rel }) => rel);
+  it("the web app uses the coss Select, never a raw <select>", () => {
+    const offenders = sourceOnly.filter(({ text }) => /<select\b/.test(text)).map(({ rel }) => rel);
 
     expect(offenders).toEqual([]);
   });

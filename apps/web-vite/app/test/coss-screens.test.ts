@@ -3,21 +3,20 @@ import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 /**
- * Stage 5 hard bans (widened to the schedule screens in Stage 6): authenticated screens are built
- * from coss parts, never hand-built controls or surfaces. Out of scope: the vendored kloq source
- * (guarded by kloq-vendor.test.ts) and the auth and landing pages (Stage 7).
+ * Stage 5 hard bans (widened to the schedule screens in Stage 6, and to the auth and website
+ * pages in Stage 7): every screen is built from coss parts, never hand-built controls or
+ * surfaces. Out of scope: only the vendored kloq source (guarded by kloq-vendor.test.ts).
  */
 const appDir = resolve(import.meta.dirname, "..");
-const OUT_OF_SCOPE = [
-  /^components\/kloq\//,
-  /^components\/landing\//,
-  /^routes\/_auth\./,
-  /^routes\/(index|website)/,
-];
+const OUT_OF_SCOPE = [/^components\/kloq\//];
 
 function* sourceFiles(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (["node_modules", "__tests__", "test", "e2e"].includes(entry.name) || entry.name.startsWith(".")) continue;
+    if (
+      ["node_modules", "__tests__", "test", "e2e"].includes(entry.name) ||
+      entry.name.startsWith(".")
+    )
+      continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) yield* sourceFiles(full);
     else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx")) yield full;
@@ -25,7 +24,10 @@ function* sourceFiles(dir: string): Generator<string> {
 }
 
 const screens = [...sourceFiles(appDir)]
-  .map((file) => ({ rel: relative(appDir, file).replaceAll("\\", "/"), text: readFileSync(file, "utf8") }))
+  .map((file) => ({
+    rel: relative(appDir, file).replaceAll("\\", "/"),
+    text: readFileSync(file, "utf8"),
+  }))
   .filter(({ rel }) => !OUT_OF_SCOPE.some((re) => re.test(rel)));
 
 function offenders(re: RegExp) {
@@ -34,7 +36,7 @@ function offenders(re: RegExp) {
   );
 }
 
-describe("authenticated screens use coss parts (Stage 5)", () => {
+describe("every screen uses coss parts (Stages 5–7)", () => {
   it("no raw <button> (use coss Button / ToolbarButton / MenuItem)", () => {
     expect(offenders(/<button\b/)).toEqual([]);
   });
@@ -62,7 +64,9 @@ describe("authenticated screens use coss parts (Stage 5)", () => {
   it("Badges use only default, secondary, outline or destructive (red stays destructive)", () => {
     expect(offenders(/<Badge\b[^>]*\bvariant=["'](error|success|warning|info)["']/)).toEqual([]);
     // Badge config maps ({ label, variant: "error" }) and their variant unions.
-    expect(offenders(/\bvariant:\s*["'](error|success|warning|info)["']|variant:\s*["']error["']\s*\|/)).toEqual([]);
+    expect(
+      offenders(/\bvariant:\s*["'](error|success|warning|info)["']|variant:\s*["']error["']\s*\|/),
+    ).toEqual([]);
   });
 
   it("no coss error red reaches a Badge through a ternary, return or keyed map", () => {

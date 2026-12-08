@@ -37,7 +37,7 @@ describe("public root route", () => {
     expect(lazySource).toContain("component: LandingPage");
   });
 
-  it("uses the Cohere-inspired public website surface without importing app routes", () => {
+  it("uses the neutral coss website surface without importing app routes", () => {
     const landingSource = readAppSource("components", "landing", "LandingPage.tsx");
     const navSource = readAppSource("components", "landing", "WebsiteNav.tsx");
     const authLayoutSource = readRouteSource("_auth.lazy.tsx");
@@ -46,13 +46,14 @@ describe("public root route", () => {
     expect(landingSource).toContain("/request-demo");
     expect(landingSource).toContain("ProductConsoleMockup");
     expect(landingSource).not.toContain("ParticleCanvas");
-    expect(landingSource).not.toContain('className="landing-root dark"');
+    expect(landingSource).not.toContain("landing-root");
 
     expect(navSource).toContain("Request demo");
     expect(navSource).toContain("PRODUCT_NAV_GROUPS");
     expect(navSource).not.toContain("_authenticated");
 
-    expect(authLayoutSource).toContain("AuthProductPanel");
+    expect(authLayoutSource).toContain("ProductConsoleMockup");
+    expect(authLayoutSource).not.toContain("AuthProductPanel");
     expect(authLayoutSource).not.toContain("_authenticated");
   });
 
@@ -63,7 +64,9 @@ describe("public root route", () => {
     expect(landingSource).toContain("websiteHighlights");
     expect(landingSource).toContain("Run hospital work from one place.");
     expect(landingSource).toContain("See workflows");
-    expect(landingSource).toContain("For operations leads, doctors, facilities, pharmacy, and group teams");
+    expect(landingSource).toContain(
+      "For operations leads, doctors, facilities, pharmacy, and group teams",
+    );
     expect(landingSource).toContain("bed turnover");
     expect(landingSource).toContain("claims pre-auth");
     expect(landingSource).toContain("ward requisitions");
@@ -73,7 +76,9 @@ describe("public root route", () => {
     expect(landingSource).toContain("/website/security");
     expect(landingSource).toContain("/request-demo");
     expect(landingSource).not.toContain("Explore platform");
-    expect(landingSource).not.toContain("Run hospital operations without losing control between departments");
+    expect(landingSource).not.toContain(
+      "Run hospital operations without losing control between departments",
+    );
     expect(landingSource).not.toContain("moduleGroups.map");
     expect(landingSource).not.toContain("roleWorkflows.map");
     expect(landingSource).not.toContain("Apollo");
@@ -134,5 +139,20 @@ describe("public root route", () => {
     expect(pagesSource).not.toContain("live ABDM");
     expect(pagesSource).not.toContain("deployed ABDM");
     expect(pagesSource).not.toContain("trusted by");
+  });
+
+  it("keeps the website on coss tokens: no brand hex palette or bespoke landing classes", () => {
+    for (const file of [
+      "LandingPage.tsx",
+      "WebsiteNav.tsx",
+      "WebsitePages.tsx",
+      "ProductMockups.tsx",
+      "marketing-kit.tsx",
+    ]) {
+      const source = readAppSource("components", "landing", file);
+      expect(source, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(source, file).not.toContain("landing-root");
+      expect(source, file).not.toContain("website-console-card");
+    }
   });
 });

@@ -17,6 +17,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as PlatformRouteImport } from './routes/_platform'
 import { Route as RequestDemoRouteImport } from './routes/request-demo'
 import { Route as AuthAccountInactiveRouteImport } from './routes/_auth.account-inactive'
+import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthSignupRouteImport } from './routes/_auth.signup'
 import { Route as AuthUnauthorizedRouteImport } from './routes/_auth.unauthorized'
@@ -188,6 +189,13 @@ const AuthAccountInactiveRoute = AuthAccountInactiveRouteImport.update({
   path: '/account-inactive',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
+} as any).lazy(() =>
+  import('./routes/_auth.forgot-password.lazy').then((d) => d.Route),
+)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -1007,6 +1015,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/request-demo': typeof RequestDemoRoute
   '/account-inactive': typeof AuthAccountInactiveRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/unauthorized': typeof AuthUnauthorizedRoute
@@ -1100,6 +1109,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/request-demo': typeof RequestDemoRoute
   '/account-inactive': typeof AuthAccountInactiveRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/unauthorized': typeof AuthUnauthorizedRoute
@@ -1196,6 +1206,7 @@ export interface FileRoutesById {
   '/_platform': typeof PlatformRouteWithChildren
   '/request-demo': typeof RequestDemoRoute
   '/_auth/account-inactive': typeof AuthAccountInactiveRoute
+  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_auth/unauthorized': typeof AuthUnauthorizedRoute
@@ -1295,6 +1306,7 @@ export interface FileRouteTypes {
     | '/'
     | '/request-demo'
     | '/account-inactive'
+    | '/forgot-password'
     | '/login'
     | '/signup'
     | '/unauthorized'
@@ -1388,6 +1400,7 @@ export interface FileRouteTypes {
     | '/'
     | '/request-demo'
     | '/account-inactive'
+    | '/forgot-password'
     | '/login'
     | '/signup'
     | '/unauthorized'
@@ -1483,6 +1496,7 @@ export interface FileRouteTypes {
     | '/_platform'
     | '/request-demo'
     | '/_auth/account-inactive'
+    | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/signup'
     | '/_auth/unauthorized'
@@ -1634,6 +1648,13 @@ declare module '@tanstack/react-router' {
       path: '/account-inactive'
       fullPath: '/account-inactive'
       preLoaderRoute: typeof AuthAccountInactiveRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/forgot-password': {
+      id: '/_auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/login': {
@@ -2285,6 +2306,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthRouteChildren {
   AuthAccountInactiveRoute: typeof AuthAccountInactiveRoute
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
   AuthUnauthorizedRoute: typeof AuthUnauthorizedRoute
@@ -2293,6 +2315,7 @@ interface AuthRouteChildren {
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthAccountInactiveRoute: AuthAccountInactiveRoute,
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthSignupRoute: AuthSignupRoute,
   AuthUnauthorizedRoute: AuthUnauthorizedRoute,

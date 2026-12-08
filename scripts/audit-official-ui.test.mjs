@@ -116,6 +116,29 @@ test("vendored kloq source is not audited (kloq-vendor.test.ts guards it)", () =
   }
 });
 
+test("arbitrary letter-spacing is banned (Cal Sans typography guide)", () => {
+  assert.deepEqual(ruleIds('<h1 className="tracking-[-0.055em]">'), ["arbitrary-tracking"]);
+  assert.deepEqual(ruleIds('<p className="font-mono tracking-[0.08em] uppercase">'), ["arbitrary-tracking"]);
+});
+
+test("Next.js imports from coss particles are banned (TanStack Router Link instead)", () => {
+  assert.deepEqual(ruleIds('import Link from "next/link";'), ["next-link-import"]);
+  assert.deepEqual(ruleIds("import { useRouter } from 'next/navigation';"), ["next-link-import"]);
+  assert.deepEqual(ruleIds('import { Link } from "@tanstack/react-router";'), []);
+});
+
+test("the public website (landing/) is audited since Stage 7", () => {
+  const dir = mkdtempSync(join(tmpdir(), "audit-ui-"));
+  try {
+    mkdirSync(join(dir, "landing"), { recursive: true });
+    writeFileSync(join(dir, "landing", "LandingPage.tsx"), "x");
+    const scanned = [...auditedFiles(dir)].map((file) => file.slice(dir.length + 1).replaceAll("\\", "/"));
+    assert.deepEqual(scanned, ["landing/LandingPage.tsx"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("every rule has a unique id", () => {
   const ids = RULES.map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length);

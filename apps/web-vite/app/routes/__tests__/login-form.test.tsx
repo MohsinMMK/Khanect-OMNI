@@ -59,6 +59,45 @@ describe("login form source contracts", () => {
     expect(source).toContain("waitForBrowserAuthSession");
   });
 
+  it("login uses the coss auth card and password particle (Stage 7)", () => {
+    const source = readRouteSource("_auth.login.lazy.tsx");
+    expect(source).toContain("<AuthCard");
+    expect(source).toContain("<PasswordInput");
+    expect(source).not.toMatch(/<Input\b/);
+    // The hand-made "or" divider is gone.
+    expect(source).not.toContain("uppercase");
+  });
+
+  it("'Forgot password?' is a keyboard-reachable router link to the recovery route", () => {
+    const source = readRouteSource("_auth.login.lazy.tsx");
+    expect(source).toMatch(/<Link\s+to="\/forgot-password"/);
+    expect(source).not.toContain('href="/forgot-password"');
+    expect(source).not.toContain("tabIndex={-1}");
+  });
+
+  it("login shows only fixed notice copy keyed from the URL, never URL text", () => {
+    const route = readRouteSource("_auth.login.tsx");
+    const source = readRouteSource("_auth.login.lazy.tsx");
+    expect(route).toContain("validateSearch: parseLoginSearch");
+    expect(source).toContain("LOGIN_NOTICES[notice].title");
+    expect(source).not.toMatch(/search\.message|\{message\}/);
+  });
+
+  it("signup hands the login page a notice key instead of free text", () => {
+    const source = readRouteSource("_auth.signup.lazy.tsx");
+    expect(source).toContain('search: { notice: "check-email" }');
+    expect(source).not.toContain("search: { message");
+    expect(source).toContain("<AuthCard");
+    expect(source).toContain("<PasswordInput");
+  });
+
+  it("the recovery route wires the flow to Supabase and back to login", () => {
+    const source = readRouteSource("_auth.forgot-password.lazy.tsx");
+    expect(source).toContain('createLazyFileRoute("/_auth/forgot-password")');
+    expect(source).toContain("getClient={createSupabaseBrowserClient}");
+    expect(source).toContain('search: { notice: "password-updated" }');
+  });
+
   it("signup form preserves tenant lookup and Supabase signup flow", () => {
     const source = readRouteSource("_auth.signup.lazy.tsx");
     expect(source).toContain("createSupabaseBrowserClient");

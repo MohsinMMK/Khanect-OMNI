@@ -18,7 +18,8 @@ const appFiles = [...sourceFiles(appDir)].map((file) => ({
   rel: relative(appDir, file).replaceAll("\\", "/"),
   text: readFileSync(file, "utf8"),
 }));
-const authenticatedFiles = appFiles.filter(({ rel }) => !rel.includes("/landing/"));
+/** Every app file except vendored kloq (Stage 7 brought the website and auth pages in). */
+const authenticatedFiles = appFiles.filter(({ rel }) => !rel.startsWith("components/kloq/"));
 
 describe("coss shell and page kit", () => {
   it("app css has no global paragraph colour (muted text is explicit at each <p>)", () => {
@@ -34,8 +35,10 @@ describe("coss shell and page kit", () => {
     expect(appCss).not.toMatch(/\[data-slot="sidebar[^"]*"\][^{]*\{[^}]*!important/);
   });
 
-  it("no authenticated UI uses the Luma-era rounded-4xl radius", () => {
-    const offenders = authenticatedFiles.filter(({ text }) => /\brounded-(t-|b-)?4xl\b/.test(text)).map(({ rel }) => rel);
+  it("no app UI uses the Luma-era rounded-4xl radius", () => {
+    const offenders = authenticatedFiles
+      .filter(({ text }) => /\brounded-(t-|b-)?4xl\b/.test(text))
+      .map(({ rel }) => rel);
     expect(offenders).toEqual([]);
   });
 
