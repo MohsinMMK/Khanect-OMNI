@@ -2,7 +2,7 @@ name: EAS Build
 
 on:
   pull_request:
-    branches: [main, master]
+    branches: [main]
     paths:
       - 'apps/mobile-patient/**'
       - 'apps/mobile-staff/**'
