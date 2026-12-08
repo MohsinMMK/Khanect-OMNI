@@ -2,6 +2,8 @@ package auth
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/rsa"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -145,5 +147,127 @@ func TestEncoreAuthHandler_EmergencyTokenStillAccepted(t *testing.T) {
 	}
 	if string(uid) != testEmergencyUserID || !uc.IsEmergency {
 		t.Fatalf("EncoreAuthHandler() = (%q, %+v), want emergency context", uid, uc)
+	}
+}
+
+// TestEncoreAuthHandler_BadTokensAreUnauthenticated: invalid credentials must
+// map to 401, not 500. On public endpoints Encore only continues
+// unauthenticated for errs.Unauthenticated; any other code aborts the request.
+func TestEncoreAuthHandler_BadTokensAreUnauthenticated(t *testing.T) {
+	secret := "test-secret-bad-tokens"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+	t.Setenv("EMERGENCY_JWT_SECRET", "")
+
+	cases := map[string]string{
+		"garbage":           "not-a-jwt",
+		"empty":             "",
+		"expired":           authHandlerTestToken(t, secret, func(c jwt.MapClaims) { c["exp"] = time.Now().Add(-time.Hour).Unix() }),
+		"wrong secret":      authHandlerTestToken(t, "some-other-secret", nil),
+		"future iat":        authHandlerTestToken(t, secret, func(c jwt.MapClaims) { c["iat"] = time.Now().Add(time.Hour).Unix() }),
+		"non-uuid subject":  authHandlerTestToken(t, secret, func(c jwt.MapClaims) { c["sub"] = "user-123" }),
+		"wrong audience":    authHandlerTestToken(t, secret, func(c jwt.MapClaims) { c["aud"] = "anon" }),
+		"alg none":          "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiI2ZjFjMmI4ZS0yZDRhLTRjMWUtOWE3Ny0zZjViMmU4ZDljMTAifQ.",
+		"missing exp claim": authHandlerTestToken(t, secret, func(c jwt.MapClaims) { delete(c, "exp") }),
+	}
+	for name, token := range cases {
+		t.Run(name, func(t *testing.T) {
+			q := withCountingQueryer(t)
+			uid, uc, err := EncoreAuthHandler(context.Background(), token)
+			if uid != "" || uc != nil {
+				t.Fatalf("bad token authenticated uid=%q ctx=%v", uid, uc)
+			}
+			assertAuthHandlerStatus(t, err, errs.Unauthenticated, http.StatusUnauthorized)
+			if q.calls != 0 {
+				t.Fatal("revocation lookup must not run for an invalid token")
+			}
+		})
+	}
+}
+
+func TestEncoreAuthHandler_JWKSUnavailableIsRetryable(t *testing.T) {
+	t.Setenv("SUPABASE_JWT_SECRET", "")
+	t.Setenv("EMERGENCY_JWT_SECRET", "")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer srv.Close()
+	t.Setenv("SUPABASE_URL", srv.URL)
+
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{
+		"sub": "6f1c2b8e-2d4a-4c1e-9a77-3f5b2e8d9c10",
+		"aud": "authenticated",
+		"exp": time.Now().Add(time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	})
+	tok.Header["kid"] = "kid-unavailable-test"
+	signed, err := tok.SignedString(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	withCountingQueryer(t)
+	_, _, err = EncoreAuthHandler(context.Background(), signed)
+	assertAuthHandlerStatus(t, err, errs.Unavailable, http.StatusServiceUnavailable)
+}
+
+func TestEncoreAuthHandler_RoleAndTenantFromAppMetadata(t *testing.T) {
+	secret := "test-secret-app-metadata"
+	t.Setenv("SUPABASE_JWT_SECRET", secret)
+	t.Setenv("EMERGENCY_JWT_SECRET", "")
+
+	cases := []struct {
+		name       string
+		mutate     func(jwt.MapClaims)
+		wantRole   string
+		wantTenant string
+	}{
+		{
+			name: "real Supabase token: Postgres role ignored, app_metadata wins",
+			mutate: func(c jwt.MapClaims) {
+				delete(c, "tenant_id")
+				c["app_metadata"] = map[string]any{"role": "provider", "tenant_id": "550e8400-e29b-41d4-a716-446655440000"}
+			},
+			wantRole:   "provider",
+			wantTenant: "550e8400-e29b-41d4-a716-446655440000",
+		},
+		{
+			name: "app_metadata tenant overrides top-level claim",
+			mutate: func(c jwt.MapClaims) {
+				c["app_metadata"] = map[string]any{"role": "admin", "tenant_id": "550e8400-e29b-41d4-a716-446655440000"}
+			},
+			wantRole:   "admin",
+			wantTenant: "550e8400-e29b-41d4-a716-446655440000",
+		},
+		{
+			name:       "no app_metadata role leaves role empty (denied by guards)",
+			mutate:     nil,
+			wantRole:   "",
+			wantTenant: "tenant-123",
+		},
+		{
+			name: "user_metadata is never trusted",
+			mutate: func(c jwt.MapClaims) {
+				delete(c, "tenant_id")
+				c["user_metadata"] = map[string]any{"role": "super_admin", "tenant_id": "550e8400-e29b-41d4-a716-4466554400ff"}
+			},
+			wantRole:   "",
+			wantTenant: "",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			withCountingQueryer(t)
+			_, uc, err := EncoreAuthHandler(context.Background(), authHandlerTestToken(t, secret, tc.mutate))
+			if err != nil {
+				t.Fatalf("EncoreAuthHandler() error = %v", err)
+			}
+			if uc.Role != tc.wantRole || uc.TenantID != tc.wantTenant {
+				t.Fatalf("role/tenant = %q/%q, want %q/%q", uc.Role, uc.TenantID, tc.wantRole, tc.wantTenant)
+			}
+		})
 	}
 }

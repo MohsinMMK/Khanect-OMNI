@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -127,7 +128,7 @@ func (r *Repository) GetJob(ctx context.Context, tenantID, jobID uuid.UUID) (*Ag
 		&job.LastError, &job.CreatedAt, &job.UpdatedAt, &job.StartedAt, &job.CompletedAt,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("get agent job: %w", err)
@@ -238,7 +239,7 @@ func (r *Repository) GetBookingConfirmationByToken(ctx context.Context, tenantID
 
 	confirmation, err := scanBookingConfirmation(r.db.QueryRow(ctx, query, tenantID, token))
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("get booking confirmation: %w", err)
@@ -263,7 +264,7 @@ func (r *Repository) ResolveBookingConfirmation(ctx context.Context, tenantID uu
 
 	confirmation, err := scanBookingConfirmation(tx.QueryRow(ctx, query, tenantID, token))
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("lock booking confirmation: %w", err)

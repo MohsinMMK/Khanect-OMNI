@@ -4,6 +4,7 @@ package billing
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -36,7 +37,7 @@ func (s *Service) RecordPayment(ctx context.Context, req *CreatePaymentRequest) 
 	// Verify invoice exists and belongs to tenant
 	inv, err := s.getInvoiceByID(ctx, tenantID, invoiceID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
 		}
 		return nil, err
@@ -137,7 +138,7 @@ func (s *Service) GetPayment(ctx context.Context, id string) (*Payment, error) {
 
 	pay, err := s.getPaymentByID(ctx, tenantID, payID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "payment not found"}
 		}
 		return nil, err
@@ -168,7 +169,7 @@ func (s *Service) RefundPayment(ctx context.Context, id string, req *RefundReque
 
 	pay, err := s.getPaymentByID(ctx, tenantID, payID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "payment not found"}
 		}
 		return nil, err

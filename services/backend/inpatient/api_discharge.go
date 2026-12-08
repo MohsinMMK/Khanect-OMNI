@@ -3,6 +3,7 @@ package inpatient
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -85,7 +86,7 @@ func (s *Service) GetDischargeSummary(ctx context.Context, id string) (*Discharg
 		summaryID, tenantID).Scan(
 		&summary.ID, &patientID, &admissionID, &summary.DischargeDiagnosis, &summary.DischargeNotes, &summary.FollowUpInstructions, &summary.AdmittedAt, &dischargedAt)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "discharge summary not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get discharge summary"}
@@ -101,7 +102,7 @@ func (s *Service) GetDischargeSummary(ctx context.Context, id string) (*Discharg
 	if err := s.db.QueryRow(ctx,
 		`SELECT admission_diagnosis FROM admissions WHERE id = $1 AND tenant_id = $2`,
 		admissionID, tenantID).Scan(&admissionDiagnosis); err != nil {
-		if err != sql.ErrNoRows {
+		if !errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.Internal, Message: "failed to get admission diagnosis"}
 		}
 	}

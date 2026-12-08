@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -27,7 +28,7 @@ func (s *Service) getAnalyticsCache(ctx context.Context, tenantID uuid.UUID, cac
 		ORDER BY computed_at DESC
 		LIMIT 1
 	`, tenantID, cacheType, s.now()).Scan(&payload)
-	if err == sql.ErrNoRows {
+	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
 	if err != nil {

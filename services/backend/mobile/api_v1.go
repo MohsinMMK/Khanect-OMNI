@@ -70,21 +70,21 @@ func (s *Service) ClockOutV1(ctx context.Context, id string) (*ClockOutResponse,
 
 // GetMyVitalsV1 returns the authenticated patient's own vitals history.
 //
-//encore:api method=GET path=/mobile/v1/patient/vitals auth
+//encore:api method=GET path=/mobile/v1/patient/vitals auth tag:patient_access
 func (s *Service) GetMyVitalsV1(ctx context.Context) (*ListVitalsResponse, error) {
 	return s.GetMyVitals(ctx)
 }
 
 // GetMyLabResultsV1 returns the authenticated patient's own lab results.
 //
-//encore:api method=GET path=/mobile/v1/patient/labs auth
+//encore:api method=GET path=/mobile/v1/patient/labs auth tag:patient_access
 func (s *Service) GetMyLabResultsV1(ctx context.Context) (*ListLabResultsResponse, error) {
 	return s.GetMyLabResults(ctx)
 }
 
 // GetMyTimelineV1 returns a chronological health timeline for the authenticated patient.
 //
-//encore:api method=GET path=/mobile/v1/patient/timeline auth
+//encore:api method=GET path=/mobile/v1/patient/timeline auth tag:patient_access
 func (s *Service) GetMyTimelineV1(ctx context.Context) (*TimelineResponse, error) {
 	return s.GetMyTimeline(ctx)
 }

@@ -45,58 +45,27 @@ func RequireTenantContext(ctx context.Context) (*TenantContext, error) {
 	return tc, nil
 }
 
-// ExtractTenantFromAuth extracts tenant info from Encore auth data.
+// tenantIDer is implemented by the auth data EncoreAuthHandler returns
+// (*auth.UserContext). This package cannot import backend/auth (auth imports
+// tenant), so it depends on the method instead.
+type tenantIDer interface{ GetTenantID() string }
+
+// ExtractTenantFromAuth returns the tenant of the authenticated caller.
+//
+// The tenant comes from the Encore auth data (the *auth.UserContext returned by
+// the auth handler). Outside an authenticated request it falls back to a
+// tenant context already on ctx (tests and internal callers).
 func ExtractTenantFromAuth(ctx context.Context) (*TenantContext, error) {
-	// Get user info from Encore auth
-	data := auth.Data()
-	if data == nil {
-		// Fallback for tests and non-Encore contexts
-		if tc, ok := TenantContextFrom(ctx); ok && tc != nil && tc.TenantID != "" {
-			return tc, nil
+	if u, ok := auth.Data().(tenantIDer); ok && u != nil {
+		if tenantID := u.GetTenantID(); tenantID != "" {
+			return &TenantContext{TenantID: tenantID}, nil
 		}
-		return nil, fmt.Errorf("no user data in auth context")
-	}
-
-	var tenantID string
-
-	switch u := data.(type) {
-	case *map[string]any:
-		if u != nil {
-			if id, ok := (*u)["tenant_id"].(string); ok {
-				tenantID = id
-			}
-		}
-	case interface{ GetTenantID() string }:
-		tenantID = u.GetTenantID()
-	default:
-		// Try reflection-based extraction for common field names
-		// This handles *auth.UserContext and similar structs
-		if m, ok := data.(*map[string]any); ok && m != nil {
-			if id, ok := (*m)["tenant_id"].(string); ok {
-				tenantID = id
-			}
-		}
-	}
-
-	if tenantID == "" {
 		return nil, fmt.Errorf("tenant_id not found in user claims")
 	}
-
-	tc := &TenantContext{
-		TenantID: tenantID,
+	if tc, ok := TenantContextFrom(ctx); ok && tc != nil && tc.TenantID != "" {
+		return tc, nil
 	}
-
-	// Try to extract additional metadata if available as a map
-	if m, ok := data.(*map[string]any); ok && m != nil {
-		if name, ok := (*m)["tenant_name"].(string); ok {
-			tc.TenantName = name
-		}
-		if plan, ok := (*m)["plan"].(string); ok {
-			tc.Plan = plan
-		}
-	}
-
-	return tc, nil
+	return nil, fmt.Errorf("no user data in auth context")
 }
 
 // Middleware creates tenant context from JWT claims.

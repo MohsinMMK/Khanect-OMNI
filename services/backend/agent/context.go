@@ -8,7 +8,6 @@ import (
 
 	authctx "backend/auth"
 	"backend/tenant"
-	encauth "encore.dev/beta/auth"
 )
 
 type Identity struct {
@@ -22,6 +21,11 @@ type Identity struct {
 
 var tenantSlugSanitizer = regexp.MustCompile(`[^a-z0-9]+`)
 
+// resolveIdentity returns the caller's identity. Agent endpoints are public
+// (their raw handlers write compatibility error bodies themselves), so each
+// handler authorizes the caller through this function: the identity comes from
+// the authenticated user (EncoreAuthHandler's *UserContext, via
+// bauth.UserContextFrom) and the tenant from that user, never from headers.
 func resolveIdentity(ctx context.Context) (*Identity, error) {
 	identity := &Identity{}
 
@@ -30,46 +34,12 @@ func resolveIdentity(ctx context.Context) (*Identity, error) {
 		identity.TenantName = tc.TenantName
 	}
 
-	if userCtx, ok := authctx.UserContextFrom(ctx); ok && userCtx != nil {
+	if userCtx, ok := authctx.UserContextFrom(ctx); ok {
 		if identity.TenantID == "" {
 			identity.TenantID = userCtx.TenantID
 		}
 		identity.UserID = userCtx.UserID
 		identity.Role = userCtx.Role
-	}
-
-	if claims := authctx.GetClaims(ctx); claims != nil {
-		if identity.TenantID == "" {
-			identity.TenantID = claims.TenantID
-		}
-		if identity.UserID == "" {
-			identity.UserID = claims.UserID
-		}
-		if identity.Role == "" {
-			identity.Role = claims.Role
-		}
-	}
-
-	if data, ok := safeEncoreAuthData(); ok && data != nil {
-		m := *data
-		if identity.TenantID == "" {
-			identity.TenantID, _ = m["tenant_id"].(string)
-		}
-		if identity.TenantName == "" {
-			identity.TenantName, _ = m["tenant_name"].(string)
-		}
-		if identity.Role == "" {
-			identity.Role, _ = m["role"].(string)
-		}
-		if identity.UserID == "" {
-			identity.UserID, _ = m["user_id"].(string)
-		}
-	}
-
-	if identity.UserID == "" {
-		if uid, ok := safeEncoreUserID(); ok {
-			identity.UserID = string(uid)
-		}
 	}
 
 	if identity.TenantID == "" {
@@ -95,34 +65,4 @@ func slugifyTenant(name, fallback string) string {
 		return "tenant"
 	}
 	return source
-}
-
-func safeEncoreAuthData() (data *map[string]any, ok bool) {
-	defer func() {
-		if recover() != nil {
-			data = nil
-			ok = false
-		}
-	}()
-
-	raw := encauth.Data()
-	if raw == nil {
-		return nil, false
-	}
-
-	typed, typedOK := raw.(*map[string]any)
-	if !typedOK {
-		return nil, false
-	}
-	return typed, true
-}
-
-func safeEncoreUserID() (uid encauth.UID, ok bool) {
-	defer func() {
-		if recover() != nil {
-			uid = ""
-			ok = false
-		}
-	}()
-	return encauth.UserID()
 }

@@ -3,6 +3,7 @@ package inpatient
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -173,7 +174,7 @@ func (s *Service) UpdateOTSchedule(ctx context.Context, id string, req *UpdateOT
 		`SELECT status FROM ot_schedules WHERE id = $1 AND tenant_id = $2`,
 		scheduleID, tenantID).Scan(&existingStatus)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "schedule not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get schedule"}

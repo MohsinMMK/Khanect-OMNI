@@ -54,9 +54,9 @@ func (*recordingDB) Query(context.Context, string, ...any) (rowIterator, error) 
 
 func useTenant(t *testing.T, tenantID uuid.UUID) {
 	t.Helper()
-	original := requireTenantFromAuthData
-	requireTenantFromAuthData = func(context.Context) (uuid.UUID, error) { return tenantID, nil }
-	t.Cleanup(func() { requireTenantFromAuthData = original })
+	original := resolveTenant
+	resolveTenant = func(context.Context) (uuid.UUID, error) { return tenantID, nil }
+	t.Cleanup(func() { resolveTenant = original })
 }
 
 func compactSQL(query string) string {

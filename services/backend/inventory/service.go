@@ -4,6 +4,7 @@ package inventory
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -180,7 +181,7 @@ func (s *Service) GetInventoryItem(ctx context.Context, id string) (*InventoryIt
 
 	item, err := s.getByID(ctx, tenantID, itemID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "inventory item not found"}
 		}
 		return nil, err
@@ -204,7 +205,7 @@ func (s *Service) UpdateInventoryItem(ctx context.Context, id string, req *Updat
 
 	old, err := s.getByID(ctx, tenantID, itemID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "inventory item not found"}
 		}
 		return nil, err
@@ -299,7 +300,7 @@ func (s *Service) DeleteInventoryItem(ctx context.Context, id string) error {
 
 	old, err := s.getByID(ctx, tenantID, itemID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return &errs.Error{Code: errs.NotFound, Message: "inventory item not found"}
 		}
 		return err
@@ -341,7 +342,7 @@ func (s *Service) AdjustStock(ctx context.Context, id string, req *AdjustStockRe
 
 	old, err := s.getByID(ctx, tenantID, itemID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "inventory item not found"}
 		}
 		return nil, err
@@ -796,7 +797,7 @@ func (s *Service) AcknowledgeReorderAlert(ctx context.Context, id string, req *A
 		&alert.AcknowledgedAt, &alert.AcknowledgedBy,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "alert not found"}
 		}
 		return nil, err
@@ -893,7 +894,7 @@ func (s *Service) createReorderAlert(ctx context.Context, item *InventoryItem) e
 		// Alert already exists, skip
 		return nil
 	}
-	if err != sql.ErrNoRows {
+	if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 

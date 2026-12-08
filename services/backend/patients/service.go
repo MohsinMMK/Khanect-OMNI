@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -176,7 +177,7 @@ func (s *Service) GetPatient(ctx context.Context, id string) (*Patient, error) {
 
 	patient, err := s.getPatientByID(ctx, tenantID, patientID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "patient not found"}
 		}
 		return nil, err
@@ -202,7 +203,7 @@ func (s *Service) UpdatePatient(ctx context.Context, id string, req *UpdatePatie
 	// Get existing patient
 	oldPatient, err := s.getPatientByID(ctx, tenantID, patientID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "patient not found"}
 		}
 		return nil, err

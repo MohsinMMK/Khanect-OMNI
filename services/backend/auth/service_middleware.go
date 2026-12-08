@@ -1,152 +1,143 @@
 package auth
 
 import (
+	"context"
+
 	"net/http"
 
+	"encore.dev"
+	"encore.dev/beta/errs"
 	"encore.dev/middleware"
 
 	"backend/rbac"
 	"backend/tenant"
 )
 
-// RequireAuthMiddleware chains tenant validation + staff role requirement.
-// Use this as service-level middleware for backend services that should
-// only be accessible to authenticated staff members.
+// Service-level authorization middleware.
 //
-// Example:
+// Each Encore service declares its own middleware with an explicit target and
+// delegates to one of the Require*Middleware functions below:
 //
-//	//encore:middleware target=billing
+//	//encore:middleware target=all
 //	func BillingAuthMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
-//	    return RequireAuthMiddleware(req, next)
+//	    return bauth.RequireAuthMiddleware(req, next)
 //	}
+//
+// A bare //encore:middleware (no target=) is applied to no endpoint at all, so
+// every declaration must name its target.
+//
+// The guard derives the tenant from the authenticated user (EncoreAuthHandler's
+// *UserContext), never from request headers, and puts both the user and the
+// tenant on the request context for handlers. What happens per endpoint kind:
+//
+//   - auth endpoints: the user must be authenticated, belong to a tenant and
+//     hold a role the policy allows (emergency break-glass users skip the role
+//     check, but still need a tenant).
+//   - private endpoints called on behalf of a user (service-to-service with the
+//     caller's auth data propagated): same checks as auth endpoints.
+//   - private endpoints called without a user (cron jobs, internal system
+//     calls): passed through; they are unreachable from outside the app and the
+//     handler still has to establish its own tenant.
+//   - public endpoints: passed through; handlers authorize the caller
+//     themselves. When a valid token was sent, the user and tenant are still
+//     put on the context.
+
+// RolePolicy reports whether a (non-emergency) caller role may use an endpoint.
+type RolePolicy func(rbac.Role) bool
+
+// AnyValidRole admits every recognised role, patients included.
+func AnyValidRole(role rbac.Role) bool { return role.IsValid() }
+
+// StaffRoles admits every non-patient role.
+func StaffRoles(role rbac.Role) bool { return role.IsStaff() }
+
+// ClinicalRoles admits clinical staff and administrators.
+func ClinicalRoles(role rbac.Role) bool { return role.IsClinical() || role.IsAdmin() }
+
+// AdminRoles admits administrators only.
+func AdminRoles(role rbac.Role) bool { return role.IsAdmin() }
+
+// RequireTenantMemberMiddleware admits any authenticated tenant member,
+// patients included. Handlers must still scope patient callers to their own
+// records.
+func RequireTenantMemberMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
+	return Guard(req, next, AnyValidRole)
+}
+
+// RequireAuthMiddleware admits authenticated staff (any non-patient role).
 func RequireAuthMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
-	ctx := req.Context()
-
-	// Ensure tenant context exists
-	if tc, err := tenant.ExtractTenantFromAuth(ctx); err != nil {
-		res := middleware.Response{
-			HTTPStatus: http.StatusForbidden,
-			Err:        err,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	} else {
-		ctx = tenant.WithTenantContext(ctx, tc)
-		req = req.WithContext(ctx)
-	}
-
-	// Ensure user has a staff role (non-patient)
-	uc, ok := UserContextFrom(ctx)
-	if !ok || uc == nil {
-		res := middleware.Response{
-			HTTPStatus: http.StatusUnauthorized,
-			Err:        ErrMissingToken,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	}
-
-	if uc.IsEmergency {
-		return next(req)
-	}
-
-	role := rbac.ParseRole(uc.Role)
-	if !role.IsStaff() {
-		res := middleware.Response{
-			HTTPStatus: http.StatusForbidden,
-			Err:        rbac.ErrInsufficientPrivileges,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	}
-
-	return next(req)
+	return Guard(req, next, StaffRoles)
 }
 
-// RequireClinicalMiddleware chains tenant validation + clinical role requirement.
-// Use for services that handle clinical data (patients, inpatient, referrals, etc.)
+// RequireClinicalMiddleware admits clinical staff and administrators.
 func RequireClinicalMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
-	ctx := req.Context()
-
-	if tc, err := tenant.ExtractTenantFromAuth(ctx); err != nil {
-		res := middleware.Response{
-			HTTPStatus: http.StatusForbidden,
-			Err:        err,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	} else {
-		ctx = tenant.WithTenantContext(ctx, tc)
-		req = req.WithContext(ctx)
-	}
-
-	uc, ok := UserContextFrom(ctx)
-	if !ok || uc == nil {
-		res := middleware.Response{
-			HTTPStatus: http.StatusUnauthorized,
-			Err:        ErrMissingToken,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	}
-
-	if uc.IsEmergency {
-		return next(req)
-	}
-
-	role := rbac.ParseRole(uc.Role)
-	if !role.IsClinical() && !role.IsAdmin() {
-		res := middleware.Response{
-			HTTPStatus: http.StatusForbidden,
-			Err:        rbac.ErrInsufficientPrivileges,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	}
-
-	return next(req)
+	return Guard(req, next, ClinicalRoles)
 }
 
-// RequireAdminMiddleware chains tenant validation + admin role requirement.
-// Use for services that should only be accessible to admins.
+// RequireAdminMiddleware admits administrators only.
 func RequireAdminMiddleware(req middleware.Request, next middleware.Next) middleware.Response {
+	return Guard(req, next, AdminRoles)
+}
+
+// Guard enforces authentication, tenant membership and the role policy, then
+// calls next with the user and tenant on the request context.
+func Guard(req middleware.Request, next middleware.Next, allowed RolePolicy) middleware.Response {
 	ctx := req.Context()
+	uc, authenticated := UserContextFrom(ctx)
 
-	if tc, err := tenant.ExtractTenantFromAuth(ctx); err != nil {
-		res := middleware.Response{
-			HTTPStatus: http.StatusForbidden,
-			Err:        err,
+	if api := endpointDesc(req); api != nil && !api.AuthRequired {
+		if api.Exposed {
+			// Public endpoint: the handler authorizes; only enrich the context.
+			if authenticated {
+				ctx = withIdentity(ctx, uc)
+			}
+			return next(req.WithContext(ctx))
 		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	} else {
-		ctx = tenant.WithTenantContext(ctx, tc)
-		req = req.WithContext(ctx)
-	}
-
-	uc, ok := UserContextFrom(ctx)
-	if !ok || uc == nil {
-		res := middleware.Response{
-			HTTPStatus: http.StatusUnauthorized,
-			Err:        ErrMissingToken,
+		if !authenticated {
+			// Private endpoint invoked by the system, not on behalf of a user.
+			return next(req)
 		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
 	}
 
-	if uc.IsEmergency {
-		return next(req)
+	if !authenticated {
+		return denied(http.StatusUnauthorized, errs.Unauthenticated, "authentication required")
+	}
+	if uc.TenantID == "" {
+		return denied(http.StatusForbidden, errs.PermissionDenied, "tenant context required")
+	}
+	if !uc.IsEmergency && !allowed(rbac.ParseRole(uc.Role)) {
+		return denied(http.StatusForbidden, errs.PermissionDenied, rbac.ErrInsufficientPrivileges.Error())
 	}
 
-	role := rbac.ParseRole(uc.Role)
-	if !role.IsAdmin() {
-		res := middleware.Response{
-			HTTPStatus: http.StatusForbidden,
-			Err:        rbac.ErrInsufficientPrivileges,
-		}
-		res.Header().Set("Content-Type", "application/json")
-		return res
-	}
+	return next(req.WithContext(withIdentity(ctx, uc)))
+}
 
-	return next(req)
+// withIdentity stores the user and, when known, their tenant on ctx. The
+// tenant always comes from the authenticated user, replacing anything already
+// on the context.
+func withIdentity(ctx context.Context, uc *UserContext) context.Context {
+	ctx = WithUserContext(ctx, uc)
+	if uc.TenantID != "" {
+		ctx = tenant.WithTenantContext(ctx, &tenant.TenantContext{TenantID: uc.TenantID})
+	}
+	return ctx
+}
+
+// endpointDesc returns the metadata of the endpoint being called, or nil when
+// unavailable (in which case the guard treats the endpoint as requiring auth).
+func endpointDesc(req middleware.Request) *encore.APIDesc {
+	data := req.Data()
+	if data == nil {
+		return nil
+	}
+	return data.API
+}
+
+func denied(status int, code errs.ErrCode, message string) middleware.Response {
+	res := middleware.Response{
+		HTTPStatus: status,
+		Err:        &errs.Error{Code: code, Message: message},
+	}
+	res.Header().Set("Content-Type", "application/json")
+	return res
 }

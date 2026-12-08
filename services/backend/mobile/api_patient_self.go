@@ -13,7 +13,7 @@ import (
 
 // GetMyVitals returns the authenticated patient's own vitals history.
 //
-//encore:api method=GET path=/mobile/patient/vitals auth
+//encore:api method=GET path=/mobile/patient/vitals auth tag:patient_access
 func (s *Service) GetMyVitals(ctx context.Context) (*ListVitalsResponse, error) {
 	uc, err := bauth.RequireUserContext(ctx)
 	if err != nil {
@@ -64,7 +64,7 @@ func (s *Service) GetMyVitals(ctx context.Context) (*ListVitalsResponse, error) 
 
 // GetMyLabResults returns the authenticated patient's own lab results.
 //
-//encore:api method=GET path=/mobile/patient/labs auth
+//encore:api method=GET path=/mobile/patient/labs auth tag:patient_access
 func (s *Service) GetMyLabResults(ctx context.Context) (*ListLabResultsResponse, error) {
 	uc, err := bauth.RequireUserContext(ctx)
 	if err != nil {
@@ -123,7 +123,7 @@ func (s *Service) GetMyLabResults(ctx context.Context) (*ListLabResultsResponse,
 // GetMyTimeline returns a chronological health timeline for the authenticated patient.
 // Aggregates appointments (via appointments service), vitals, and lab results.
 //
-//encore:api method=GET path=/mobile/patient/timeline auth
+//encore:api method=GET path=/mobile/patient/timeline auth tag:patient_access
 func (s *Service) GetMyTimeline(ctx context.Context) (*TimelineResponse, error) {
 	uc, err := bauth.RequireUserContext(ctx)
 	if err != nil {

@@ -4,6 +4,7 @@ package billing
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -170,7 +171,7 @@ func (s *Service) GetInvoice(ctx context.Context, id string) (*Invoice, error) {
 
 	inv, err := s.getInvoiceByID(ctx, tenantID, invID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
 		}
 		return nil, err
@@ -194,7 +195,7 @@ func (s *Service) UpdateInvoice(ctx context.Context, id string, req *UpdateInvoi
 
 	old, err := s.getInvoiceByID(ctx, tenantID, invID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
 		}
 		return nil, err
@@ -282,7 +283,7 @@ func (s *Service) CancelInvoice(ctx context.Context, id string, req *CancelInvoi
 
 	old, err := s.getInvoiceByID(ctx, tenantID, invID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
 		}
 		return err
@@ -324,7 +325,7 @@ func (s *Service) SendInvoice(ctx context.Context, id string, req *SendInvoiceRe
 
 	old, err := s.getInvoiceByID(ctx, tenantID, invID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
 		}
 		return nil, err
@@ -371,7 +372,7 @@ func (s *Service) GetInvoicePDF(ctx context.Context, id string) (*InvoicePDFResp
 
 	inv, err := s.getInvoiceByID(ctx, tenantID, invID)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "invoice not found"}
 		}
 		return nil, err

@@ -4,6 +4,7 @@ package fulfillment
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -235,7 +236,7 @@ func (s *Service) GetQueueItem(ctx context.Context, id string) (*QueueItem, erro
 		&i.AssignedTo, &i.CreatedAt, &i.UpdatedAt, &i.CreatedBy, &i.UpdatedBy,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "queue item not found"}
 		}
 		return nil, err
@@ -518,7 +519,7 @@ func (s *Service) EnterLabResult(ctx context.Context, id string, req *EnterLabRe
 		"SELECT true FROM lab_results WHERE id = $1 AND tenant_id = $2",
 		resultID, tenantID).Scan(&exists)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "lab result not found"}
 		}
 		return nil, err
@@ -588,7 +589,7 @@ func (s *Service) ApproveLabResults(ctx context.Context, id string, req *Approve
 		"SELECT type FROM fulfillment_queue WHERE id = $1 AND tenant_id = $2",
 		itemID, tenantID).Scan(&itemType)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "lab order not found"}
 		}
 		return nil, err

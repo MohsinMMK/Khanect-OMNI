@@ -3,6 +3,7 @@ package inpatient
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"encore.dev/beta/errs"
@@ -419,7 +420,7 @@ func (s *Service) AcknowledgeAlarm(ctx context.Context, id string, req *AlarmAck
 		`SELECT status FROM icu_alarms WHERE id = $1 AND tenant_id = $2`,
 		alarmID, tenantID).Scan(&existingStatus)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "alarm not found"}
 		}
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to get alarm"}
@@ -577,7 +578,7 @@ func (s *Service) UpdateAlarmThreshold(ctx context.Context, req *AlarmThresholdR
 	err = s.db.QueryRow(ctx,
 		`SELECT id FROM icu_alarm_thresholds WHERE tenant_id = $1 AND vital_type = $2`,
 		tenantID, req.VitalType).Scan(&existingID)
-	if err != nil && err != sql.ErrNoRows {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, &errs.Error{Code: errs.Internal, Message: "failed to check existing threshold"}
 	}
 

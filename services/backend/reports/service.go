@@ -4,6 +4,7 @@ package reports
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -767,7 +768,7 @@ func (s *Service) UpdateScheduledReport(ctx context.Context, id string, req *Upd
 		&existing.Parameters, &existing.IsActive,
 	)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, &errs.Error{Code: errs.NotFound, Message: "scheduled report not found"}
 		}
 		return nil, err
