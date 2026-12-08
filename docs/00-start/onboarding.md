@@ -21,7 +21,7 @@ Verified against `package.json`, `.env.example`, and `AGENTS.md`.
 
 | Tool | Version | Install Command | Verification |
 |------|---------|-----------------|--------------|
-| **Node.js** | 24.18.0 (see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
+| **Node.js** | 26.13.0 (see `.nvmrc`) | [Download](https://nodejs.org/) or `nvm use` | `node --version` |
 | **pnpm** | 11.13.1 (see `packageManager`) | `corepack enable` | `pnpm --version` |
 | **Go** | 1.26.0 language minimum; install patched **1.26.11** or **1.27.4** | [Download](https://go.dev/dl/) | `go version` |
 | **Encore CLI** | 1.57.5 | [Pinned release](https://github.com/encoredev/encore/releases/tag/v1.57.5) | `encore version` |
@@ -131,7 +131,7 @@ docker run -d \
 
 ```bash
 # Check Node.js version
-node --version  # Should be 24.18.0 (matches .nvmrc)
+node --version  # Should be 26.13.0 (matches .nvmrc)
 
 # Check pnpm version
 pnpm --version  # Should be 11.13.1
@@ -224,8 +224,8 @@ pnpm install
 **Fix**:
 ```bash
 # If using nvm
-nvm install 24.18.0
-nvm use 24.18.0
+nvm install 26.13.0
+nvm use 26.13.0
 
 # Or update via official installer
 # https://nodejs.org/

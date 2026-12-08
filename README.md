@@ -35,7 +35,7 @@ Core platform characteristics:
 
 ### Prerequisites
 
-- Node.js 24.18.0 and `pnpm` 11.13.1
+- Node.js 26.13.0 and `pnpm` 11.13.1
 - Go 1.26.0 is the module language minimum; install patched Go **1.26.11** or **1.27.4** for development/scanning.
 - Encore 1.57.5 builds must select the official **encore-go1.27.3** fork using `ENCORE_GOROOT` before daemon startup. CI and fresh production builds use the checksum-verified helper; stock CLI 1.57.5 embeds an older unpatched fork.
 - Access to the required Supabase and project environment variables
