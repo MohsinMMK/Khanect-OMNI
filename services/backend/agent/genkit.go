@@ -295,7 +295,7 @@ func systemPromptForAgent(agentName string) string {
 	case "voice_agent":
 		return voiceAgentSystemPrompt()
 	default:
-		return "You are Khanect Omni's healthcare operations assistant. Be concise, safe, and explicit about uncertainty."
+		return "You are Khanect Omni Health's healthcare operations assistant. Be concise, safe, and explicit about uncertainty."
 	}
 }
 

@@ -1,6 +1,6 @@
 # Database Schema Documentation
 
-Comprehensive reference for Khanect OMNI's PostgreSQL database schema, RLS policies, and multi-tenant data isolation.
+Comprehensive reference for Khanect Omni Health's PostgreSQL database schema, RLS policies, and multi-tenant data isolation.
 
 Verified against `supabase/migrations/`, `services/backend/*/migrations/`, and `10-system/auth-and-security.md`.
 
@@ -18,7 +18,7 @@ Verified against `supabase/migrations/`, `services/backend/*/migrations/`, and `
 
 ## Schema Overview
 
-Khanect OMNI uses a **multi-tenant PostgreSQL database** with:
+Khanect Omni Health uses a **multi-tenant PostgreSQL database** with:
 
 - **Row Level Security (RLS)** policies for tenant isolation
 - **Encore.go service-per-database** pattern for backend services

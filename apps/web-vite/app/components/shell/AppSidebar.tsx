@@ -169,7 +169,7 @@ export function AppSidebar({ config, persona }: AppSidebarProps) {
                     K
                   </span>
                   <span className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-semibold">Khanect OMNI</span>
+                    <span className="truncate font-semibold">Khanect Omni Health</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {personas.find((p) => p.value === persona)?.label ?? "Persona"}
                     </span>

@@ -1,6 +1,6 @@
 # Authentication & Security
 
-Authentication, authorization, security controls, compliance patterns, and operational guidance for Khanect OMNI.
+Authentication, authorization, security controls, compliance patterns, and operational guidance for Khanect Omni Health.
 
 ---
 
@@ -151,7 +151,7 @@ The live checks are implemented in `apps/web-vite/app/lib/auth/check.ts` and com
 
 ## API Authentication Guide
 
-Khanect OMNI uses Supabase Auth as the identity provider. The current auth surfaces are:
+Khanect Omni Health uses Supabase Auth as the identity provider. The current auth surfaces are:
 
 1. Web, via `apps/web-vite` route-level auth and cookie-aware server functions.
 2. Mobile, via Supabase Auth with secure token persistence.
@@ -735,7 +735,7 @@ The backend auth service exposes `/auth/verify`, `/auth/refresh`, `/auth/revoke`
 
 ## Security Incident Response
 
-This runbook covers authentication-related security incidents for the live Khanect OMNI auth stack.
+This runbook covers authentication-related security incidents for the live Khanect Omni Health auth stack.
 
 ### Incident Severity
 

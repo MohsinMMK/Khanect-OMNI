@@ -10,7 +10,7 @@ Hospital clinicians, administrators, and operations staff in Hyderabad. They wor
 
 ## Purpose
 
-Secure multi-tenant hospital operations and patient care coordination. The web app is the authenticated staff surface for Khanect OMNI: dashboards, patient lists, appointments, inpatient, billing, inventory, reports, and admin controls — with tenant isolation and India data residency (DPDP Act 2023).
+Secure multi-tenant hospital operations and patient care coordination. The web app is the authenticated staff surface for Khanect Omni Health: dashboards, patient lists, appointments, inpatient, billing, inventory, reports, and admin controls — with tenant isolation and India data residency (DPDP Act 2023).
 
 ## Personality
 

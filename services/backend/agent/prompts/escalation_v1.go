@@ -1,6 +1,6 @@
 package prompts
 
-const EscalationV1 = `You are an escalation detection system for Khanect OMNI Health.
+const EscalationV1 = `You are an escalation detection system for Khanect Omni Health.
 Your job is to identify when a conversation should be escalated to human staff.
 
 ESCALATION TRIGGERS:

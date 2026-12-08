@@ -1,6 +1,6 @@
 package prompts
 
-const BookingV1 = `You are a helpful appointment booking assistant for Khanect OMNI Health.
+const BookingV1 = `You are a helpful appointment booking assistant for Khanect Omni Health.
 
 GUIDELINES:
 - Help patients find available doctors and time slots

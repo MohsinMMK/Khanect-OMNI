@@ -1,6 +1,6 @@
 # API Documentation
 
-Go + Encore.go backend services for Khanect OMNI.
+Go + Encore.go backend services for Khanect Omni Health.
 
 ---
 

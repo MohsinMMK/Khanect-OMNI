@@ -7,7 +7,7 @@
 
 ## Project Overview
 
-**Khanect OMNI** — multi-tenant hospital platform (5–10 hospitals, Hyderabad). Tenant isolation via RLS. Patient data in India (DPDP Act 2023) — DigitalOcean BLR1.
+**Khanect Omni Health** — multi-tenant hospital platform (5–10 hospitals, Hyderabad). Tenant isolation via RLS. Patient data in India (DPDP Act 2023) — DigitalOcean BLR1.
 
 | Component | Tech | Location |
 |-----------|------|----------|
